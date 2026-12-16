@@ -9,34 +9,43 @@ import re
 
 from stratbox.shared.data.space.layout import SOURCE_ROLES, coordinate, relative_path
 from stratbox.shared.data.space.refs import FileRef
-from ._space_intake import attachment_rule, identify, issue_key, native_issue, partition, scan
+from ._space_intake import attachment_rule, identify, issue_key, kep_workbook, native_issue, partition, scan
 from .analytical._run_state import request_digest
 
 
 class SpaceAccess:
-    def incoming(self, target, issue=None, *, asset_id=None):
-        """Show the admitted drop location, even before the first publication."""
+    def incoming(self, target, issue=None, *, asset_id=None, create=True):
+        """Prepare just this drop location, or preview it without creating directories."""
         self._check()
         if asset_id is None:
             prefixes = {r.prefix for r in self.routes.entries if r.target == target}
             if len(prefixes) == 1:
-                return self.store.incoming(prefixes.pop(), issue=issue_key(issue))
+                return self.store.incoming(prefixes.pop(), issue=issue_key(issue), create=create)
         route = self.routes.resolve(target, asset_id)
-        return self.store.incoming(route.prefix, issue=issue_key(issue))
+        return self.store.incoming(route.prefix, issue=issue_key(issue), create=create)
 
     def inspect(self, target, *, issue=None, asset_id=None, max_files=10000):
         """Candidates only. Inspection cannot change a publication decision."""
         self._check()
         route = self.routes.resolve(target, asset_id)
-        return scan(self.store.incoming(route.prefix), issue=issue_key(issue), max_files=max_files)
+        return self._scan_collection(route.prefix, issue=issue_key(issue), max_files=max_files)
+
+    def _scan_collection(self, prefix, **options):
+        folder = self.store.incoming(prefix, create=False)
+        if not folder.exists():
+            return ()
+        return tuple(item for item in scan(folder, **options)
+                     if not self.store.is_projection(item.path, item.stamp))
 
     def candidates(self, target, *, issue=None, asset_id=None):
         """Identify exact, stable copies. Conflicting revisions require explicit selection."""
+        from ._space_sources import matches_publisher
         route = self.routes.resolve(target, asset_id)
         day = issue_key(issue)
         candidates = defaultdict(dict)
         slots = {r.slot for r in self.routes.by_prefix[route.prefix]}
         inspected_bytes = 0
+        kept_inputs = None
         for item in self.inspect(target, issue=day, asset_id=asset_id):
             suffix = item.path.suffix[1:].lower()
             if route.formats and suffix not in route.formats:
@@ -47,16 +56,30 @@ class SpaceAccess:
             if len(slots) > 1 and not attachment and not route.slot.startswith('form-0409'):
                 # A collection with multiple eligible workbooks needs positive evidence.
                 allowed = {route.slot, route.asset_id, *route.aliases} - {'main'}
-                if item.path.stem.lower().replace('_','-') not in allowed and not native_issue(route, item.path.name) and not (
-                        route.slot == 'main-workbook' and re.fullmatch(r'[0-9]{4}-[0-9]{2}', item.path.stem)):
+                if (item.path.stem.lower().replace('_', '-') not in allowed
+                        and not native_issue(route, item.path.name)
+                        and not matches_publisher(self._catalog, route, item.path.name)
+                        and not (route.slot == 'main-workbook' and (
+                            re.fullmatch(r'[0-9]{4}-[0-9]{2}', item.path.stem)
+                            or kep_workbook(route, item.path.stem)))):
                     continue
             inspected_bytes += item.size
             if inspected_bytes > 16 * 1024**3:
                 raise ValueError('intake.limit: narrow the issue selection')
             data = item.bytes()
+            digest = sha256(data).hexdigest()
+            if kep_workbook(route, item.path.stem) and not item.declared:
+                # A renamed copy does not give a new publication date to the user's
+                # unchanged upload when next month's notebook is opened.
+                if kept_inputs is None:
+                    kept_inputs = {(ref.metadata.get('filename'), ref.sha256)
+                                   for ref in self.inventory(target, asset_id=asset_id)
+                                   if Path(ref.relative_path).name != ref.metadata.get('filename')}
+                if (item.path.name, digest) in kept_inputs:
+                    continue
             found = identify(route, item, data, requested=day, attachment=attachment)
             if found is not None:
-                candidates[found][sha256(data).hexdigest()] = item
+                candidates[found][digest] = item
         for key in sorted(candidates):
             options = candidates[key]
             if len(options) != 1:
@@ -89,6 +112,10 @@ class SpaceAccess:
         day = issue_key(issue) or ''
         key = '/'.join((route.prefix, partition(route, day), route.slot))
         info = dict(metadata or {})
+        if role != 'originals':
+            # Downstream releases have their own members and filenames.
+            info.pop('original_names', None)
+            info.pop('member_filenames', None)
         if parent is not None:
             if parent.prefix != key or parent.metadata.get('issue') != day:
                 raise ValueError('Parent refers to a different source revision.')
@@ -106,6 +133,8 @@ class SpaceAccess:
             if not re.fullmatch('[a-z0-9]{1,12}', ext):
                 raise ValueError('A carrier extension is required.')
             if role == 'originals':
+                if ext == 'htm' and 'html' in route.formats:
+                    ext = 'html'
                 if route.formats and ext not in route.formats:
                     raise ValueError(f'Unsupported carrier for {target}: {ext}')
                 member = 'source.' + ext
@@ -118,12 +147,28 @@ class SpaceAccess:
                 info.setdefault('source_sha256', sha256(payload).hexdigest())
         if filename:
             info['filename'] = filename
+        if role == 'originals':
+            # Store a leaf name separately from the immutable revision key.
+            # Only the KEP2 primary workbook has an optional publishing convention.
+            names = {}
+            for member in members:
+                if member.startswith('source.') and '/' not in member:
+                    leaf = info.get('filename') or (route.slot + Path(member).suffix)
+                    if (self.rename_kep and target == 'rosstat.short_term_indicators'
+                            and route.slot == 'main-workbook'):
+                        leaf = day + Path(leaf).suffix
+                else:
+                    leaf = info.get('member_filenames', {}).get(member, Path(member).name)
+                if '/' in relative_path(leaf) or leaf.startswith('.'):
+                    raise ValueError('Expected a portable publisher filename.')
+                names[member] = leaf
+            info['original_names'] = names
         info.update(target=target, publication_id=route.publication_id, asset_id=route.asset_id,
                     issue=day, issue_id=day, slot=route.slot)
         info.setdefault('received_at', datetime.now(timezone.utc).isoformat())
         stable = {k: v for k, v in info.items() if k not in {
             'received_at', 'filename', 'channel', 'run_id', 'source_path', 'member_sha256'}}
-        identity = request_digest([key, role, day, basis, parent.relative_path if parent else None, stable])
+        identity = request_digest([key, role, day, basis, parent.key if parent else None, stable])
         return self.store.publish(role, key, members, metadata=info, basis=identity, parent=parent)
 
     def inventory(self, target, *, role='originals', issue=None, asset_id=None):
@@ -143,8 +188,8 @@ class SpaceAccess:
         self._check()
         refs = self.inventory(target, role=role, issue=issue, asset_id=asset_id)
         if snapshot_id is not None:
-            allowed = {ref.relative_path for ref in self.store.load_snapshot(snapshot_id)}
-            refs = tuple(r for r in refs if r.relative_path in allowed)
+            allowed = {ref.key for ref in self.store.load_snapshot(snapshot_id)}
+            refs = tuple(r for r in refs if r.key in allowed)
         candidates = [r for r in refs if (revision is None or r.revision == revision)
                       and (build is None or r.build == build)]
         if candidates:
@@ -156,7 +201,7 @@ class SpaceAccess:
 
             def precedence(r):
                 return (r.metadata['issue'] if route.partition in {'day','month','year','quarter','capture'}
-                        else '', order.get(r.relative_path, 0), r.revision, r.build)
+                        else '', order.get(r.key, 0), r.revision, r.build)
             head = max(reversed(candidates), key=precedence)
             matches = [r for r in candidates if (r.prefix, r.revision, r.build) ==
                        (head.prefix, head.revision, head.build)
@@ -171,7 +216,7 @@ class SpaceAccess:
             if matches:
                 return matches[0]
         raise FileNotFoundError(f'{role}: {target} {issue or ""} {member or table or ""} '
-                                f'({self.incoming(target, asset_id=asset_id)})')
+                                f'({self.incoming(target, asset_id=asset_id, create=False)})')
 
     def read(self, ref_or_target, **selection):
         self._check()

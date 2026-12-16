@@ -27,7 +27,7 @@ class AnalyticalCapture:
     def select(self, ref):
         """Include an existing verified member without creating a new revision."""
         self.space.store.path(ref)
-        self._selection[ref.relative_path] = ref
+        self._selection[ref.key] = ref
 
     def _checked(self, reference):
         carrier = physical_material(reference)
@@ -46,7 +46,7 @@ class AnalyticalCapture:
         if not refs:
             raise ValueError('No confirmed data space members were returned.')
         if selected:
-            self._selection.update({ref.relative_path: ref for ref in refs})
+            self._selection.update({ref.key: ref for ref in refs})
         return refs
 
     def original(self, target, issue, material, filename, *, asset_id=None, metadata=None,

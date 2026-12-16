@@ -361,7 +361,7 @@ class AnalyticalWorkspace:
                     if context.fulfillment is not None:
                         coverage['fulfillment'] = context.fulfillment
                     if context.capture is not None:
-                        state.update(space_members=[ref.relative_path for ref in context.capture.selection])
+                        state.update(space_members=[ref.key for ref in context.capture.selection])
                     state.update(status='finalizing', groups=coverage['groups'],
                                  allow_partial=context.allow_partial, route_failure=failed)
                     with context.phase('reporting'):
@@ -413,7 +413,7 @@ class AnalyticalWorkspace:
                 'journal': journal, 'diagnostics': diagnostics, 'failure': failure,
             })
             if self.space is not None:
-                manifest['space_members'] = [ref.relative_path for ref in selection]
+                manifest['space_members'] = [ref.key for ref in selection]
             write_json(output / 'manifest.json', manifest)
         except BaseException:
             outcome = {'execution': 'failed', 'coverage': 'unknown'}

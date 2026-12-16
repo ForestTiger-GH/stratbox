@@ -8,8 +8,9 @@ continuing table series.
 ## One data root
 
 Use [DataSpace](docs/current-how/data-space.md) for managed source operations,
-analytical jobs and products. Open an empty directory once to create the catalog.
-By default only registered Bank of Russia requests can use the network.
+analytical jobs and products. Opening an empty root creates the catalog and
+local control state. Data folders appear on demand. By default only
+registered Bank of Russia requests can use the network.
 
 ```python
 from stratbox.sdk import DataSpace
@@ -18,8 +19,10 @@ with DataSpace.open("stratbox-data") as space:
     print(space.incoming("fns.sme"))
 ```
 
-Place the delivered SME JSON directly in the printed directory. Run the
-following block with the same root. The JSON determines its issue date.
+The call to `incoming` creates just the requested collection. Use
+`space.incoming("fns.sme", create=False)` to preview its path. Place the SME
+JSON directly in the printed directory. Run the following block with the same
+root. The JSON determines its issue date.
 
 ```python
 with DataSpace.open("stratbox-data", mode="offline") as space:
@@ -29,8 +32,16 @@ with DataSpace.open("stratbox-data", mode="offline") as space:
     print(result.files())
 ```
 
-Source addresses mirror each other in `originals/`, `readables/` and
-`records/`. Reference editions live in `_registry/`, integrated economic
+The same publisher and collection identify a source in `originals/`,
+`readables/` and `records/`. Original files keep their publisher names directly
+in the collection, for example
+`originals/russia/authorities/cbr/household-lending/02_14_Debt_mortgage.xlsx`.
+Only the Rosstat KEP2 workbook supports optional issue naming through
+`DataSpace.open(root, rename_kep=True)`. The visible `ref.relative_path` may
+serve several revisions. The immutable `ref.key` identifies one. Keep
+`.stratbox/` when copying a space to preserve its history.
+
+Reference editions live in `_registry/`, integrated economic
 snapshots in `universe/` and derived releases in `wiki/`. The
 [notebook guide](docs/current-how/notebook-task-routes.md) covers local
 delivery, Colab, network policy and reopening a run.

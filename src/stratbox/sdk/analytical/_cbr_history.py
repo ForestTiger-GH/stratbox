@@ -5,10 +5,9 @@ from dataclasses import asdict, dataclass, replace
 from datetime import date
 from importlib.metadata import PackageNotFoundError, version
 import json
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 from tempfile import NamedTemporaryFile
 from time import monotonic
-from urllib.parse import urlsplit
 
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.datasets.models import SourceDataset
@@ -20,6 +19,7 @@ from stratbox.shared.data.selection import IssueQuery, publication_key
 from stratbox.shared.data.state_evidence import AcceptedUseRef
 from stratbox.shared.errors import StratboxError
 
+from .._space_sources import asset_filename
 from ._file_originals import RETAIN_FILE, retained_material
 from ._measurements import phase
 from ._parallel import parallelism
@@ -255,10 +255,6 @@ def _select_issues(context, target, date_from, date_to, issues, supplied, source
         'explicit_requested_issues' if explicit else 'observed_index_window'), None
 
 
-def _filename(asset):
-    return PurePosixPath(urlsplit(asset.locator).path).name
-
-
 def _receive_request(context, asset, retained):
     destination = context.workspace / 'retained' / 'originals' / fingerprint(
         (asset.source_id, asset.issue_id, asset.asset_id))
@@ -270,10 +266,11 @@ def _receive_request(context, asset, retained):
 
 def _supplied_original(supplied):
     if isinstance(supplied, Material):
-        return {'material': supplied}, supplied.metadata.get('name')
+        return {'material': supplied}, supplied.metadata.get('filename') or supplied.metadata.get('name')
     entrances = dict(supplied)
     material = entrances.get('material')
-    return entrances, getattr(material, 'metadata', {}).get('name')
+    metadata = getattr(material, 'metadata', {})
+    return entrances, metadata.get('filename') or metadata.get('name')
 
 
 @dataclass(frozen=True)
@@ -368,7 +365,7 @@ def acquire_issues(context, selections):
                                     status='missing', diagnostic='original_not_retained')
                             else:
                                 acquired[key] = _IssueEntrance({'material': saved.reference},
-                                    _filename(asset), saved.reference, 'retained_original')
+                                    asset_filename(asset), saved.reference, 'retained_original')
                         else:
                             jobs.append((key, 'operation.material.receive', _receive_request(context, asset, saved)))
                     elif selected.discovery_failure is not None:
@@ -386,10 +383,10 @@ def acquire_issues(context, selections):
                     material = result.output('material')
                     if key in local_assets:
                         material, original = retained_material(result)
-                        filename, entrance = _filename(local_assets[key]), 'supplied_original'
+                        filename, entrance = asset_filename(local_assets[key]), 'supplied_original'
                     else:
                         original = result.output('reference')
-                        filename, entrance = _filename(selected.assets[issue]), 'observed_source_asset'
+                        filename, entrance = asset_filename(selected.assets[issue]), 'observed_source_asset'
                     acquired[key] = _IssueEntrance({'material': material}, filename, original, entrance)
                 except FAILURES as error:
                     record_failure(context, selected.coverage_prefix + issue, error, group=selected.coverage_group)

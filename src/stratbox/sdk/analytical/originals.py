@@ -1,9 +1,7 @@
 """Collect selected rolling CBR workbooks and preserve their admission evidence."""
 from __future__ import annotations
 
-from pathlib import Path, PurePosixPath
-import re
-from urllib.parse import unquote, urlsplit
+from pathlib import Path
 
 from stratbox.actions.model.targets import SeriesTarget
 from stratbox.core.materials.references import same_physical_reference
@@ -11,6 +9,7 @@ from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.processing import SourceStateKey
 from stratbox.shared.data.selection import IssueQuery, SourceQuery
 
+from .._space_sources import publisher_filename
 from ._archive import archive, json_material
 from ._retained import retained_materials
 from ._parallel import parallelism
@@ -54,16 +53,16 @@ def _assign_name(name, source_id, used):
     return name
 
 
-def _planned_sources(box, selection):
+def _planned_sources(box, selection, *, managed=False):
     planned, used = {}, {_REPORT.casefold()}
     for source_id in selection.source_ids:
         publication = box.sources.source(source_id).publication
-        name = PurePosixPath(unquote(urlsplit(publication.locator).path)).name
-        name = re.sub(r'[<>:"/\\|?*\x00-\x1f]', '_', name).rstrip(' .')
+        name = publisher_filename(publication.locator)
         if Path(name).suffix.lower().removeprefix('.') not in _WORKBOOKS:
             fmt = next((value for value in publication.formats if value in _WORKBOOKS), 'xlsx')
             name = f'{source_id}.{fmt}'
-        planned[source_id] = (publication.locator, _assign_name(name, source_id, used))
+        # Only the optional flat ZIP shares one namespace across all collections.
+        planned[source_id] = (publication.locator, name if managed else _assign_name(name, source_id, used))
     return planned
 
 
@@ -191,7 +190,7 @@ def _remote_results(context, planned, candidates, window):
     yield from _inspect_results(context, materials, window)
 
 
-def _assign_members(planned, observed):
+def _assign_members(planned, observed, *, managed=False):
     names = {source_id: name for source_id, (_, name) in planned.items()}
     used = {name.casefold() for name in names.values()} | {_REPORT.casefold()}
     members, rows = {}, []
@@ -201,12 +200,14 @@ def _assign_members(planned, observed):
         row = dict(detail, name=name, member_name=None)
         if reference is not None:
             suffix = '.' + row['format']
-            if Path(name).suffix.lower() != suffix:
+            if managed:
+                name = Path(reference.relative_path).name
+            elif Path(name).suffix.lower() != suffix:
                 used.remove(name.casefold())
                 name = _assign_name(f'{Path(name).stem}{suffix}', source_id, used)
                 names[source_id] = name
             row.update(name=name, member_name=name)
-            members[name] = reference
+            members[source_id if managed else name] = reference
         rows.append(row)
     return members, rows, names
 
@@ -222,7 +223,7 @@ def run(context, *, source_ids=None, allow_partial=True, archive_filename='CBR C
         selection = _selection(context.box, source_ids)
         if not selection.source_ids:
             raise ValueError('Select at least one rolling fixed-URL CBR workbook.')
-        planned = _planned_sources(context.box, selection)
+        planned = _planned_sources(context.box, selection, managed=context.capture is not None)
         context.expect(_GROUP, planned, source=selection.identity)
         if context.capture is None:
             context.require_product('archive', archive_filename, members=(*planned, _REPORT))
@@ -246,12 +247,11 @@ def run(context, *, source_ids=None, allow_partial=True, archive_filename='CBR C
                 row['diagnostics'] = [{'code': value.code, 'diagnostic_id': value.diagnostic_id}
                                       for value in diagnostics]
             if reference is not None and context.capture is not None and not managed_local:
-                filename = Path(name).with_suffix('.' + row['format']).name
-                context.capture.original(source_id, '', reference, filename,
+                reference = context.capture.original(source_id, '', reference, name,
                     metadata={'publication_url': url, 'format': row['format']})
             context.record(source_id, group=_GROUP, status=row['status'], diagnostic=diagnostics, detail=row)
             observed[source_id] = reference, row
-    members, outcomes, expected_names = _assign_members(planned, observed)
+    members, outcomes, expected_names = _assign_members(planned, observed, managed=context.capture is not None)
     report = {'selection_identity': selection.identity, 'selected_sources': list(selection.source_ids),
               'declaration_basis': selection.declaration_basis, 'expected_names': expected_names,
               'expected': len(planned), 'processed': len(members), 'complete': len(planned) == len(members),

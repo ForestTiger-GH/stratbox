@@ -2,8 +2,8 @@
 
 from dataclasses import dataclass, replace
 from datetime import datetime, timezone
-from pathlib import PurePosixPath
-from urllib.parse import urlsplit
+from pathlib import Path, PurePosixPath
+from urllib.parse import unquote, urlsplit
 
 from stratbox.actions.model.targets import FeedTarget
 from stratbox.shared.data.materials.acquisition import FetchEvidence
@@ -43,6 +43,45 @@ def utc_instant(value):
 
 def ref_issue(ref):
     return ref.metadata.get("issue", ref.metadata.get("issue_id", ""))
+
+
+def publisher_filename(locator):
+    """Decode only the URL leaf, exactly once. An endpoint may have no filename."""
+    leaf = urlsplit(locator).path.rsplit("/", 1)[-1]
+    if not leaf:
+        return ""
+    name = relative_path(unquote(leaf, errors="strict"))
+    if "/" in name:
+        raise ValueError("A publisher filename cannot contain a directory.")
+    return name
+
+
+def asset_filename(asset):
+    """A local delivery already has a literal filename, including any percent signs."""
+    if asset.metadata.get("discovery") == "caller_local":
+        return relative_path(Path(asset.locator).name)
+    return publisher_filename(asset.locator)
+
+
+def matches_publisher(catalog, route, filename):
+    """Recognize a fixed publication only when its native name identifies one slot."""
+    from stratbox.actions.catalog.selection import publication_descriptor, source_records
+
+    if route.partition != "rolling":
+        return False
+    series = source_records(catalog.domains, include_feeds=False)
+    matches = set()
+    for candidate in catalog.routes.by_prefix[route.prefix]:
+        if candidate.target not in series or candidate.partition != "rolling":
+            continue
+        _, record = series[candidate.target]
+        locator = getattr(record.publication, "locator", None)
+        if (locator and publication_descriptor(record).delivery_mode == "fixed_url"
+                and publisher_filename(locator).casefold() == filename.casefold()):
+            matches.add(candidate.slot)
+    if route.slot in matches and len(matches) > 1:
+        raise ValueError(f"intake.ambiguous_publication: {filename}")
+    return matches == {route.slot}
 
 
 def original(space, target, ref, asset_id):
@@ -97,7 +136,7 @@ def _download(box, target, issue, route, fmt):
         raise ValueError("Empty acquisition.")
     discovery = {field: entry.metadata[field] for field in
                  ("document_id", "modified_on", "published_on", "index_identity") if entry.metadata.get(field)}
-    return material, selected_issue, PurePosixPath(urlsplit(entry.locator).path).name, discovery
+    return material, selected_issue, asset_filename(entry), discovery
 
 
 def source(box, target, route, issue, supplied, filename, fmt, observed_at):
@@ -123,14 +162,15 @@ def source(box, target, route, issue, supplied, filename, fmt, observed_at):
     fmt = inspected.format
     if fmt not in route.formats and not (target == OFFICES and fmt == "csv"):
         raise ValueError(f"Inadmissible source format for {target}: {fmt}.")
-    name = relative_path(str(filename or semantic.metadata.get("filename") or "source." + fmt))
+    fallback = f"{route.slot}.{fmt}"
+    name = relative_path(str(filename or semantic.metadata.get("filename") or fallback))
     if "/" in name:
         raise ValueError("Expected a single filename.")
     suffix = PurePosixPath(name).suffix[1:].lower()
-    if suffix != fmt:
-        if not remote and suffix and not (fmt == "html" and suffix == "htm"):
+    if suffix != fmt and not (fmt == "html" and suffix == "htm"):
+        if not remote and suffix:
             raise ValueError("The filename conflicts with the inspected carrier.")
-        name = "source." + fmt
+        name = fallback
     if route.slot.startswith("form-0409"):
         from ._space_intake import FORM_FILE
         match = FORM_FILE.fullmatch(name)

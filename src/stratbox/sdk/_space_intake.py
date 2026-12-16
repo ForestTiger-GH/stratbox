@@ -200,6 +200,11 @@ def attachment_rule(catalog, route, name):
     return None
 
 
+def kep_workbook(route, stem):
+    return (route.target == 'rosstat.short_term_indicators' and route.slot == 'main-workbook'
+            and re.fullmatch(r'(?:kep|кэп)[ _-]?2?', stem, re.I) is not None)
+
+
 def identify(route, item, data, requested=None, *, attachment=None):
     name = item.path.name
     suffix = item.path.suffix[1:].lower()
@@ -226,6 +231,9 @@ def identify(route, item, data, requested=None, *, attachment=None):
     if attachment is not None and attachment.source_id != target:
         return None
     day = inferred or item.declared or (attachment.document_id if attachment is not None else '')
+    # For a KEP workbook with a fixed native name the operator declares the month.
+    if not day and requested and kep_workbook(route, item.path.stem):
+        day = requested
     if requested is not None and day != requested and (day or route.partition != 'rolling'):
         if not day:
             raise ValueError(f'intake.issue_required: put {name} under its declared issue folder')

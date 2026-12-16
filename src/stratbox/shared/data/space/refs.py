@@ -35,6 +35,7 @@ class FileRef:
     parent_path: str | None = None
 
     def __post_init__(self):
+        relative_path(self.key)
         relative_path(self.relative_path)
         ByteIdentity(self.sha256, self.size)
         if self.parent_path is not None:
@@ -42,9 +43,20 @@ class FileRef:
         object.__setattr__(self, "metadata", _freeze(json.loads(canonical_manifest_bytes(self.metadata))))
 
     @property
-    def relative_path(self) -> str:
+    def key(self) -> str:
+        """Immutable versioned catalog address, independent of any visible alias."""
         root = SpaceLayout.edition(self.role, self.prefix, self.revision, self.build)
         return f"{root}/{self.member}"
+
+    @property
+    def relative_path(self) -> str:
+        """User-facing path. The most recent delivery owns a shared original name."""
+        if self.role == "originals" and "original_names" in self.metadata:
+            name = self.metadata["original_names"][self.member]
+            if "/" in relative_path(name) or name.startswith("."):
+                raise ValueError("An original must have a single portable filename")
+            return "/".join(("originals", *self.prefix.split("/")[:4], name))
+        return self.key
 
     def to_dict(self) -> dict:
         return {
@@ -55,6 +67,7 @@ class FileRef:
             "build": self.build,
             "member": self.member,
             "relative_path": self.relative_path,
+            **({"key": self.key} if self.key != self.relative_path else {}),
             "sha256": self.sha256,
             "size": self.size,
             "basis": self.basis,

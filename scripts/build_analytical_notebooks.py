@@ -17,7 +17,7 @@ DEFAULT_PARALLELISM = run_path(str(
 TASKS = {
     'frank_rg': (
         'Stratbox_Frank_RG_Colab.ipynb', 'Frank RG report selection', '', False,
-        'Open Workspace, copy reports to the displayed collection folders and run the selection. '
+        'Open Workspace, create the displayed folders you need, copy the reports there and run the selection. '
         'The source files remain in place. ZIP delivery is optional.', '''
         "expected_families": None,  # All 14 families, or a tuple of exact family IDs
         "allow_partial": True,
@@ -26,7 +26,8 @@ TASKS = {
         '''),
     'cbr_originals': (
         'Stratbox_CBR_File_Archiver_Colab.ipynb', 'Bank of Russia original workbooks', 'http', False,
-        'Receive selected original workbooks into their source folders. `source_ids=None` selects the catalog’s '
+        'Save each workbook directly in its source folder under its publisher filename. '
+        'Folders are created on delivery. `source_ids=None` selects the catalog’s '
         'fixed workbook URLs. Coverage is measured against the selected set.', '''
         "source_ids": None,  # For one catalog entry, use ("cbr.funding.dep_corp",)
         "allow_partial": True,
@@ -67,7 +68,7 @@ TASKS = {
     'kep2': (
         'Stratbox_Rosstat_KEP_Indices_Colab.ipynb', 'Rosstat KEP2 monthly indices', 'excel', False,
         'Upload a KEP2 workbook into the folder shown in Workspace. A filename such as `2026-09.xlsx` supplies the issue month. '
-        'Set `issue` explicitly when replaying a retained original.', '''
+        'Set `issue` explicitly for `KEP2.xlsx` or when replaying a retained original.', '''
         "issue": None,  # YYYY-MM, e.g. "2026-09". Specify the month for replay.
         "include_evidence": True,
         "include_metadata": True,
@@ -129,9 +130,9 @@ TASK_GUIDE = {
                      'Set dates per series in `issues` for a fixed comparison',
                      'APK and total debt and issuance books',
                      'Offline and rebuild use local or retained inputs'),
-    'kep2': ('Local KEP2 XLSX. Use an ISO issue month in its name or set issue explicitly',
+    'kep2': ('Local KEP2 XLSX. Use YYYY-MM.xlsx or set `issue` for KEP2.xlsx',
              'Monthly XLSX and optional CSV',
-             'Specify the issue explicitly for retained replay after removing the local file'),
+             'Specify the issue for replay. Set `RENAME_KEP=True` to publish the workbook as YYYY-MM.xlsx'),
     'dbf_csv': ('Publisher index, retained copies or local RAR, ZIP or DBF files. '
                 'Use the displayed source folder',
                 'Readable CSV files with preservation sidecars and a collection report',
@@ -172,7 +173,7 @@ PROGRESS_POLL_SECONDS = 1.0
 OPEN_RUN_ID = None  # Set a saved run ID to reopen it instead of starting a new run.
 LOCAL_WHEEL = None  # Offline install from a .whl and companion wheels in its folder.
 LOCAL_WHEEL_RELEASE_RECORD = None  # Optional release_wheel record or local_release_check report.
-{rar_settings}
+{task_settings}
 OPTIONS = {{
 {options}
 }}
@@ -318,9 +319,10 @@ if globals().get("task_handle") is not None and not task_handle.done():
     raise RuntimeError("The previous run is still closing. Retrieve it with result = task_handle.result().")
 if globals().get("workspace") is not None:
     workspace.close()
-workspace = DataSpace.open(DATA_ROOT, create=OPEN_RUN_ID is None, mode=RUN_MODE, parallelism=MAX_PARALLEL)
+workspace = DataSpace.open(DATA_ROOT, create=OPEN_RUN_ID is None, mode=RUN_MODE, parallelism=MAX_PARALLEL,
+                           rename_kep=RENAME_KEP if TASK == "kep2" else False)
 print("Data root:", DATA_ROOT)
-if OPEN_RUN_ID is None:
+if OPEN_RUN_ID is None and RUN_MODE != "rebuild":
     manual_targets = {
         "kep2": ("rosstat.short_term_indicators",),
         "escrow_history": ("cbr.project_finance.escrow",),
@@ -328,11 +330,15 @@ if OPEN_RUN_ID is None:
         "dbf_csv": ("cbr.reporting_forms.f101",),
         "banking_forms": ("cbr.reporting_forms.f101",),
     }.get(TASK, ())
+    prepare_upload = TASK == "kep2"
     if TASK == "frank_rg":
+        prepare_upload = bool(OPTIONS.get("expected_families"))
         manual_targets = OPTIONS.get("expected_families") or tuple(
             route.target for route in workspace.routes.entries if route.target.startswith("frg."))
-    for directory in sorted({workspace.incoming(target) for target in manual_targets}):
-        print("Manual files:", directory)
+    elif TASK == "cbr_originals":
+        manual_targets = OPTIONS.get("source_ids") or ()
+    for directory in sorted({workspace.incoming(target, create=prepare_upload) for target in manual_targets}):
+        print("Source folder:", directory)
     if TASK == "escrow_history":
         print("Keep the publisher filename DDMMYYYY.xlsx, e.g. 01062026.xlsx.")
     elif TASK == "industry_apk":
@@ -341,7 +347,7 @@ if OPEN_RUN_ID is None:
     elif TASK in ("dbf_csv", "banking_forms"):
         print("Use FORM-YYYYMMDD files, e.g. 101-20260401.dbf, .zip or .rar.")
     elif TASK == "kep2":
-        print("Use YYYY-MM.xlsx, e.g. 2026-09.xlsx.")
+        print("Use YYYY-MM.xlsx, e.g. 2026-09.xlsx, or set issue explicitly for KEP2.xlsx.")
 WORKSPACE_READY = True
 '''
 
@@ -506,18 +512,17 @@ print("Run ID:", run_id, "| Execution:", outcome["execution"], "| Coverage:", ou
 files, downloads = result.presentation()
 main_products, reports = [], []
 if "space_members" in manifest:
-    # The published relative path uniquely identifies a file even if several
-    # source revisions have the same leaf name.
-    verified_files = {path.relative_to(result.store.root).as_posix(): path for path in files}
+    # The verified paths follow the saved selection. Earlier revisions can share a public name.
+    verified_files = {}
     downloadable = set(downloads)
-    for ref in result.selection:
-        if verified_files.get(ref.relative_path) not in downloadable:
+    for ref, path in zip(result.selection, files, strict=True):
+        if path not in downloadable:
+            verified_files[ref.key] = path
             continue
-        path = verified_files.pop(ref.relative_path, None)
         role = manifest["space_roles"].get(ref.relative_path, ref.role)
         group = reports if role == "report" else main_products
         group.append({"name": ref.relative_path, "role": role, "required": True,
-                      "path": path, "delivery": "confirmed" if path else "unavailable"})
+                      "path": path, "delivery": "confirmed"})
     for product in manifest.get("products") or ():
         if product["delivery"] != "confirmed":
             (reports if product["role"] == "report" else main_products).append(product)
@@ -648,13 +653,16 @@ def build(output, *, revision, archive=None):
     paths = []
     for task, (filename, title, extras, rar, description, options) in TASKS.items():
         options = textwrap.indent(textwrap.dedent(options).strip(), '    ')
+        task_settings = ''
+        if rar:
+            task_settings = 'INSTALL_SYSTEM_RAR = None  # Auto in Colab, opt in explicitly elsewhere.'
+        elif task == 'kep2':
+            task_settings = 'RENAME_KEP = False  # True to publish KEP2 as YYYY-MM.xlsx.'
         sources = (
             ('markdown', f'# {title}\n\n{description}'),
             ('markdown', '## 1. Settings'),
             ('code', SETTINGS.format(task=task, revision=revision, options=options,
-                                    parallelism=DEFAULT_PARALLELISM, rar_settings=(
-                                        'INSTALL_SYSTEM_RAR = None  # Auto in Colab, opt in explicitly elsewhere.'
-                                        if rar else ''))),
+                                    parallelism=DEFAULT_PARALLELISM, task_settings=task_settings)),
             ('markdown', '## 2. Install'),
             ('code', INSTALL.format(extras=extras, revision=revision) + (RAR_SETUP if rar else '')),
             ('markdown', '## 3. Workspace'),
@@ -708,7 +716,9 @@ def build(output, *, revision, archive=None):
         'manual download if a browser transfer fails.\n\n'
         '## One data root and optional downloads\n\n'
         'Colab uses `/content/stratbox`. Local Jupyter uses `stratbox-data` under the working directory. '
-        'Open Workspace to see the source folders under `originals/`. Put manual files there before Run. '
+        'Workspace previews source folders under `originals/`. For a manual delivery, create the required '
+        'folder if absent and put the files directly inside it before Run. Online deliveries create their '
+        'own folders and keep the original filenames. Only KEP2 offers optional renaming. '
         'The task routes publisher bytes to `originals/`, technical conversions to `readables/`, '
         'source-specific tables to `records/` and finished products to `wiki/`. The `_registry/` folder '
         'holds registries. The `universe/` folder is for the integrated database. Colab storage is temporary.\n\n'

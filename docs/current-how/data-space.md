@@ -14,13 +14,19 @@ from stratbox.sdk import DataSpace
 root = Path("stratbox-data")
 DataSpace.initialize(root)
 with DataSpace.open(root, create=False) as space:
+    print(space.incoming("cbr.household_lending.mortgage_debt", create=False))
     print(space.incoming("fns.sme"))
-    print(space.incoming("fns.1yur", issue="2026-11-01"))
     print(space.routes.resolve("cbr.reporting_forms.f101"))
 ```
 
-Open a new empty directory or an existing initialized profile. The first
-open with `create=True` initializes it. The generated Colab clients use
+Open a new empty directory or an existing initialized profile. A first
+open with `create=True` initializes the catalog in `_registry/` and local
+state in `.stratbox/`. Opening a profile leaves unused collections and output
+roles absent. In this example `DataSpace.open(..., create=False)` requires an
+existing profile. The separate `create=False` on `incoming` previews a path.
+Only the SME call creates a manual delivery directory.
+
+The generated Colab clients use
 `/content/stratbox`. A notebook server can supply a persistent directory.
 A desktop host passes its resolved business data directory directly. Keep
 the host's installation, process and environment directories separate.
@@ -33,46 +39,62 @@ the host's installation, process and environment directories separate.
 | `records/` | Source-specific observations and evidence | Same source address, build and table |
 | `universe/` | Shared database and economic integration snapshots | Pinned records, model, mappings and dictionaries |
 | `wiki/` | Derived workbooks, views, marts and rendered reports | Product, scope and edition |
-| `.stratbox/` | Local ownership, journal, job state, staging and run manifests | Managed by the runtime |
+| `.stratbox/` | Retained originals, local ownership, journal, job state, staging and run manifests | Managed by the runtime |
 
 The three source trees mirror publisher provenance. They start with
 `<russia|world>/<authorities|corporate-disclosures|surveys>/<publisher>/<collection>`.
-A role materializes only when that representation exists. For example, an
-SME delivery for 10 November 2026 uses these relative addresses on first use.
+An original goes directly into its collection with the publisher's filename
+and casing. A single `cbr.household_lending.mortgage_debt` download writes
+`originals/russia/authorities/cbr/household-lending/02_14_Debt_mortgage.xlsx`.
+The partition, slot and revision are catalog coordinates. They add no folders
+below the collection for an original.
+
+For example, consider an SME delivery for 10 November 2026.
 
 | Purpose | Example |
 | --- | --- |
-| Place the publisher file | `originals/russia/authorities/fns/sme/supplier.json` |
-| Reopen the accepted carrier | `originals/russia/authorities/fns/sme/2026/2026-11-10/statistics/r000001/source.json` |
+| Place the publisher file and find its visible copy after acceptance | `originals/russia/authorities/fns/sme/supplier.json` |
+| Read that exact revision after another delivery | `space.read(result.original_ref)` |
 | Reopen the extracted table | `records/russia/authorities/fns/sme/2026/2026-11-10/statistics/r000001/b000001/counters/part-0001.csv` |
 
-Date partitions carry the publisher's date semantics. Rolling workbooks
+The common collection prefix also anchors technical conversions and records.
+For these roles, date partitions carry the publisher's date semantics. Rolling workbooks
 use a rolling slot, timestamped captures use UTC, and opaque issue identifiers
 have a portable encoded partition. The original issue identifier remains in
 the receipt. Ask the SDK for a path instead of building these strings in a client.
 
 ## Accept a delivery
 
-The method `space.incoming(target)` returns the collection itself.
-Copy files there directly. For a publication with insufficient date evidence,
+The method `space.incoming(target)` creates just the requested collection
+and its parents and returns the collection itself. Copy files there directly.
+For a publication with insufficient date evidence,
 use the optional issue directory returned by `space.incoming(target, issue)`.
-An issue supplied to a query is a filter. It cannot certify an undated file.
+An issue supplied to a query normally filters dated files. For the primary
+KEP2 workbook, the operator can declare the month of an undated native file.
 Copy under a temporary name ending in `.part` and rename once complete.
-The intake process leaves supplied files in place. It skips managed slots,
-revisions, temporary files and hidden files. It checks consistency of dates
+The intake process leaves supplied files in place. It skips already managed
+copies, temporary files and hidden files. It checks consistency of dates
 and rejects conflicting candidates for the same issue.
 
 | Input | How to place or acquire it |
 | --- | --- |
 | FNS SME | Place the publisher JSON in `fns/sme/`. All rows must agree on `stat_date`. |
 | FNS 1-YUR | Place the workbook or publication archive in the dated `fns/1yur/2026/2026-11-01/` directory. The issue is the first day of the month. |
-| Rosstat KEP2 | Place `2026-09.xlsx` in `rosstat/short-term-indicators/`. |
+| Rosstat KEP2 | Place `KEP2.xlsx` in `rosstat/short-term-indicators/` and set `issue="2026-09"`, or supply `2026-09.xlsx`. |
 | Reporting form 101 | Place `101-20260401.zip`, `.rar` or `.dbf` in `cbr/reporting-forms/`, or request the date online. |
 | Bank offices | The online capture goes directly to records. An offline HTML or CSV needs a UTC capture such as `c20261012t231112z.html` or an explicit `observed_at`. |
 | Territorial offices | Place `territorial-offices.xlsx` under the issue returned for `cbr.service_network.territorial_offices`. The workbook date must agree. |
 | Escrow | Preserve the publisher name, for example `01112026.xlsx`, under `cbr/project-finance/`. |
 | Ministry of Finance | Preserve publisher names such as `Prilozhenie_3_dannye_109-111_demo_mes.xlsx` in `minfin/fedbud/`. The domain distinguishes monthly, quarterly and annual attachments. A document identifier can stand in for a missing publication date. |
 | Frank RG | Use the original report names in the folder for the selected family, for example `space.incoming("frg.express.issuance")`. |
+
+To name the primary Rosstat KEP2 workbook by issue, choose
+`DataSpace.open(root, rename_kep=True)` before accepting the workbook.
+For example, the September 2026 workbook can be published as `2026-09.xlsx`.
+The default preserves the supplied name. The switch leaves Bank of Russia
+workbooks and all other sources alone. With the switch enabled, a manual
+upload remains intact next to its dated copy. An unchanged upload cannot
+implicitly become next month's release.
 
 For a shared collection, the declared physical slot or the publisher's name
 disambiguates the file. A publication with multiple assets can require an
@@ -83,7 +105,16 @@ same issue, the last confirmed delivery wins. If a publisher restores its
 first file after a correction, the next read returns that first revision
 again. Existing snapshots still select the exact revision they pinned. Move conflicting
 manual copies out of the scan scope after choosing the correct delivery.
-Keep accepted files and receipts under store control.
+Keep accepted files and receipts under store control. If an unrelated file
+already occupies the destination, publication stops to protect it. Check the
+conflict and move the unrelated file aside before retrying.
+
+`ref.relative_path` is the public name. When the publisher corrects a file
+under the same name, that path shows the current bytes. Earlier revisions
+remain in `.stratbox/`. A reference's immutable `ref.key` identifies the exact
+member in the catalog. Keep the reference or run ID and use `space.read(ref)`
+or `space.open_result(task, run_id)` for reproducible reads. Opening
+`root / ref.relative_path` directly reads the current file at that name.
 
 ## Run and read
 
@@ -189,10 +220,12 @@ with DataSpace.open(root, mode="offline") as space:
         # Transfer the file to the caller while the context is open.
 ```
 
-An explicit tuple of verified file references can replace the folder.
-The export keeps member paths distinct and expires on context exit.
-It includes registered members only. Delivering an archive never adds a
-data role or changes a source revision.
+A folder freezes the registered files visible when selected. For an originals
+collection, a fresh selection includes one current file per publisher name.
+An explicit tuple of verified file references can replace the folder. When
+two selected revisions share the same public path, only their ZIP entries
+gain extra directories to distinguish them. The export expires on context
+exit. Delivering an archive never adds a data role or changes a source revision.
 
 ## Operation and transfer
 

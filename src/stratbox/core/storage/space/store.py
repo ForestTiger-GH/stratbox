@@ -12,13 +12,14 @@ from uuid import uuid4
 
 from stratbox.core.storage.ownership_lock import held_anchor
 from stratbox.shared.data.space.layout import (
-    DATA_ROLES, ROOTS, LAYOUT_VERSION, SpaceLayout, check_members, coordinate, relative_path,
+    DATA_ROLES, LAYOUT_VERSION, SpaceLayout, check_members, coordinate, relative_path,
 )
 from stratbox.shared.data.space.refs import FileRef
 from stratbox.shared.identity import canonical_manifest_bytes
 
 from .deliveries import delivery_order, ensure_delivery_index, record_delivery
-from .files import LocalTree, _open_source
+from .files import _open_source
+from .originals import OriginalTree
 
 
 _SCHEMA = """
@@ -62,7 +63,7 @@ def _version(role, revision, build):
     return f"r{revision:06d}", ("" if role == "originals" else f"b{build:06d}")
 
 
-class SpaceStore(LocalTree):
+class SpaceStore(OriginalTree):
     """SQLite owns acceptance, receipts and snapshots are portable projections.
 
     A writer holds one local lock for its lifetime. Each publication reserves an
@@ -87,8 +88,7 @@ class SpaceStore(LocalTree):
             self._stack.enter_context(held_anchor(self.checked(".stratbox/space.lock")))
             self._open(marker)
             ensure_delivery_index(self._db)
-            for role in ROOTS:
-                self.directory(role)
+            self._open_views()
             self.recover()
         except BaseException:
             self.close()
@@ -152,15 +152,17 @@ class SpaceStore(LocalTree):
     def __exit__(self, *exc):
         self.close()
 
-    def incoming(self, prefix: str, *, issue: str | None = None) -> Path:
+    def incoming(self, prefix: str, *, issue: str | None = None, create=True) -> Path:
         """Return the guarded originals collection or its canonical issue directory."""
-        return self.directory(SpaceLayout.incoming(prefix, issue=issue))
+        self.ensure_open()
+        location = SpaceLayout.incoming(prefix, issue=issue)
+        return self.directory(location) if create else self.checked(location)
 
     def _ref(self, row) -> FileRef:
         revision, build = _version(row["role"], row["revision"], row["build"])
         ref = FileRef(self.space_id, row["role"], row["prefix"], revision, build, row["member"],
                       row["sha256"], row["size"], row["basis"], json.loads(row["metadata"]), row["parent_path"])
-        if ref.relative_path != row["path"]:
+        if ref.key != row["path"]:
             raise ValueError("Member and catalog paths differ")
         return ref
 
@@ -187,16 +189,22 @@ class SpaceStore(LocalTree):
             self.ensure_open()
             row = self._db.execute(_SELECT + " WHERE m.path=? AND e.state!='pending'", (relative_path,)).fetchone()
             if row is None:
+                row = self._db.execute(_SELECT + " JOIN original_views v ON v.active=m.path "
+                                       "WHERE v.location=? AND e.state!='pending'", (relative_path,)).fetchone()
+            if row is None:
                 raise KeyError(relative_path)
             return self._ref(row)
 
     def _require(self, ref: FileRef):
-        if not isinstance(ref, FileRef) or ref.space_id != self.space_id or self.member(ref.relative_path) != ref:
+        if not isinstance(ref, FileRef) or ref.space_id != self.space_id or self.member(ref.key) != ref:
             raise ValueError("Unconfirmed data-space reference")
 
     def path(self, ref: FileRef) -> Path:
-        self._require(ref)
-        return self._verify_member(ref)
+        with self._mutex:
+            self._require(ref)
+            if ref.key == ref.relative_path:
+                return self._verify_member(ref)
+            return self._materialize(ref) if self.is_current(ref) else self._historical_path(ref)
 
     def verify(self, ref: FileRef) -> bool:
         self.path(ref)
@@ -206,7 +214,10 @@ class SpaceStore(LocalTree):
     def open_stream(self, ref: FileRef):
         """Stream a registered stable file. Consumers must hash the data they use."""
         self._require(ref)
-        with _open_source(self.checked(ref.relative_path)) as (stream, size):
+        path = self.checked(ref.relative_path)
+        if ref.key != ref.relative_path and (not self.is_current(ref) or not path.exists()):
+            path = self._object(ref.sha256)
+        with _open_source(path) as (stream, size):
             if size != ref.size:
                 raise ValueError(f"Data-space member changed: {ref.relative_path}")
             yield stream
@@ -222,7 +233,7 @@ class SpaceStore(LocalTree):
         """Repair a missing named copy without replacing any conflicting bytes."""
         with self._mutex:
             self._require(ref)
-            return self._materialize(ref)
+            return self._materialize(ref) if self.is_current(ref) else self._historical_path(ref)
 
     def publish(self, role: str, prefix: str, files: Mapping[str, bytes | Path], *,
                 metadata: Mapping, basis: str, parent: FileRef | None = None) -> tuple[FileRef, ...]:
@@ -284,21 +295,26 @@ class SpaceStore(LocalTree):
                 source = _digest({"source": source, "issue": issue})
             if parent is not None:
                 row = self._db.execute("SELECT source FROM editions e JOIN members m ON m.edition=e.id "
-                                       "WHERE m.path=?", (parent.relative_path,)).fetchone()
-                if source is not None and row["source"] != source:
+                                       "WHERE m.path=?", (parent.key,)).fetchone()
+                if (source is not None and row["source"] != source
+                        and ("original_names" not in parent.metadata or row["source"] != _digest(
+                            {"source": source, "names": parent.metadata["original_names"]}))):
                     raise ValueError("Source identity contradicts parent")
                 source = row["source"]
             existing = {}
             if role == "originals":
+                source = self._named_source(prefix, source, metadata.get("original_names"))
                 existing, previous = self._accepted_originals(prefix, source, members)
                 if len(existing) == len(members):
                     with self._db:
+                        self._plan_views(existing.values())
                         self._observe(previous, prefix, metadata, carrier)
+                    self._sync_views()
                     return tuple(existing[name] for name in sorted(existing))
             added = {name: data for name, data in members.items() if name not in existing}
             key = {"role": role, "prefix": prefix, "members": added, "source": source,
                    "basis": None if role == "originals" else basis,
-                   "parent": parent.relative_path if parent else None}
+                   "parent": parent.key if parent else None}
             intent = _digest(key)
             edition = self._db.execute("SELECT id FROM editions WHERE intent=?", (intent,)).fetchone()
             direct = role in ("readables", "records") and parent is None
@@ -310,6 +326,9 @@ class SpaceStore(LocalTree):
                 return refs
             with self._db:
                 number = self._reserve(key, intent, basis, encoded.decode())
+                if role == "originals":
+                    rows = self._db.execute(_SELECT + " WHERE e.id=?", (number,)).fetchall()
+                    self._plan_views([*existing.values(), *map(self._ref, rows)])
                 if role == "originals" or direct:
                     self._observe(number, prefix, metadata, carrier)
             refs = self._finish(number)
@@ -319,6 +338,18 @@ class SpaceStore(LocalTree):
             # the full selection without modifying any earlier receipt.
             existing.update((ref.member, ref) for ref in refs)
             return tuple(existing[name] for name in sorted(existing))
+
+    def _named_source(self, prefix, source, names):
+        """Do not lose a different publisher filename when its bytes are already retained."""
+        if names:
+            rows = self._db.execute(_SELECT + " WHERE e.role='originals' AND e.prefix=? AND e.source=?",
+                                    (prefix, source))
+            for row in rows:
+                if row["member"] in names:
+                    ref = self._ref(row)
+                    if ref.key == ref.relative_path or Path(ref.relative_path).name != names[ref.member]:
+                        return _digest({"source": source, "names": names})
+        return source
 
     def _accepted_originals(self, prefix, source, requested):
         """Reuse only matching names and identities under this physical publication.
@@ -346,7 +377,8 @@ class SpaceStore(LocalTree):
                 if [row["sha256"], row["size"]] != requested[name]:
                     raise ValueError("Conflicting original member identity")
                 ref = self._ref(row)
-                self._verify_member(ref)
+                if ref.relative_path == ref.key:
+                    self._verify_member(ref)
                 existing[name] = ref
                 last = max(last, row["id"])
         return existing, last
@@ -392,11 +424,11 @@ class SpaceStore(LocalTree):
                 rows = self._db.execute(
                     "SELECT s.id, s.metadata FROM deliveries d JOIN sightings s ON s.id=d.sighting "
                     "JOIN editions e ON e.id=d.edition WHERE d.carrier=? AND e.state!='pending' "
-                    "ORDER BY s.id", (ref.relative_path,))
+                    "ORDER BY s.id", (ref.key,))
             else:
                 rows = self._db.execute(
                     "SELECT s.id, s.metadata FROM sightings s JOIN members m ON m.edition=s.edition "
-                    "WHERE m.path=? ORDER BY s.id", (ref.relative_path,))
+                    "WHERE m.path=? ORDER BY s.id", (ref.key,))
             return tuple({"sequence": row["id"], "metadata": json.loads(row["metadata"])} for row in rows)
 
     def _reserve(self, key, intent, basis, metadata):
@@ -417,7 +449,10 @@ class SpaceStore(LocalTree):
             "SELECT COALESCE(MAX(build)+1,?) FROM editions WHERE role=? AND prefix=? AND revision=?",
             (0 if role == "originals" else 1, role, prefix, revision)).fetchone()[0]
         directory = SpaceLayout.edition(role, prefix, *_version(role, revision, build))
-        if role == "originals" and build > 0:
+        if role == "originals" and "original_names" in json.loads(metadata):
+            # The versioned address lives in SQLite only. Check the visible names as a group.
+            pass
+        elif role == "originals" and build > 0:
             for member in key["members"]:
                 if self.checked(f"{directory}/{member}").exists():
                     raise FileExistsError(f"Refusing an occupied original member: {member}")
@@ -437,13 +472,17 @@ class SpaceStore(LocalTree):
         refs = tuple(map(self._ref, rows))
         state = rows[0]["state"]
         if state == "pending":
+            if rows[0]["role"] == "originals":
+                self._sync_views()
             for ref in refs:
-                self._materialize(ref)
+                if ref.relative_path == ref.key:
+                    self._materialize(ref)
             with self._db:
                 self._db.execute("UPDATE editions SET state='confirmed' WHERE id=?", (number,))
         else:
             for ref in refs:
-                self._verify_member(ref)
+                if ref.key == ref.relative_path:
+                    self._verify_member(ref)
         if state != "projected":
             # SQLite is authoritative. A failed projection is retried at reopen.
             receipt = {"version": LAYOUT_VERSION, "space_id": self.space_id,
@@ -459,6 +498,7 @@ class SpaceStore(LocalTree):
         """Finish interrupted groups. No scan or adoption of unregistered named files."""
         with self._mutex:
             self.ensure_open()
+            self._sync_views()
             rows = self._db.execute("SELECT id FROM editions WHERE state!='projected' ORDER BY id").fetchall()
             for row in rows:
                 self._finish(row["id"])
@@ -470,7 +510,7 @@ class SpaceStore(LocalTree):
             members = {}
             for ref in refs:
                 self.verify(ref)
-                members[ref.relative_path] = ref.to_dict()
+                members[ref.key] = ref.to_dict()
             if not isinstance(metadata, Mapping):
                 raise ValueError("Expected snapshot metadata")
             data = canonical_manifest_bytes({"version": LAYOUT_VERSION, "space_id": self.space_id,
@@ -503,7 +543,7 @@ class SpaceStore(LocalTree):
         with self._mutex:
             refs = []
             for item in self.snapshot_info(snapshot_id)["members"]:
-                ref = self.member(item["relative_path"])
+                ref = self.member(item.get("key", item["relative_path"]))
                 if ref.to_dict() != item:
                     raise ValueError("Snapshot member mismatch")
                 self.verify(ref)

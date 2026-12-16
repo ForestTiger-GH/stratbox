@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from contextlib import contextmanager
 from dataclasses import dataclass
 from itertools import islice
@@ -62,14 +63,14 @@ class Download:
 
 
 def folder(space, path: str) -> Folder:
-    """List confirmed editions under a single folder, without scanning the filesystem."""
+    """Freeze the currently visible files under a folder from the catalog."""
     base = _published(path)
     role = base.parts[0]
     # Restrict the catalog query to a source collection or product before
     # applying the complete revision, build and optional member directory.
     prefix = '/'.join(base.parts[1:(2 if role == 'wiki' else 5)]) or None
     members = tuple(ref for ref in space.store.list(role=role, prefix=prefix)
-                    if base in _published(ref.relative_path).parents)
+                    if base in _published(ref.relative_path).parents and space.store.is_current(ref))
     return Folder(space.store.space_id, path, members)
 
 
@@ -97,18 +98,26 @@ def _selection(space, selection, recursive, limit):
         path = _published(requested.relative_path)
         if base is not None and base not in path.parents:
             raise ValueError('The requested member lies outside the folder.')
-        actual = space.store.member(path.as_posix())
+        actual = space.store.member(requested.key)
         if actual != requested:
             raise ValueError('The saved selection differs from the published member.')
         checked.append((path, actual))
     if base is None:
-        # Keep identical filenames in different revisions distinct.
         base = checked[0][0].parent
         for path, _ in checked:
             while base not in path.parents:
                 base = base.parent
-    return tuple(ArchiveEntry(ref, path.relative_to(base).as_posix(), ByteIdentity(ref.sha256, ref.size))
-                 for path, ref in sorted(checked, key=lambda pair: pair[0]))
+    # An explicit selection can include earlier revisions of a public name.
+    # Only those collisions need issue, slot and revision directories in the ZIP.
+    counts = Counter(path.as_posix().casefold() for path, _ in checked)
+    entries = []
+    for path, ref in checked:
+        name = path.relative_to(base)
+        if counts[path.as_posix().casefold()] > 1:
+            scope = (part for part in PurePosixPath(ref.prefix).parts[4:] if part != 'rolling')
+            name = name.parent.joinpath(*scope, ref.revision, name.name)
+        entries.append(ArchiveEntry(ref, name.as_posix(), ByteIdentity(ref.sha256, ref.size)))
+    return tuple(sorted(entries, key=lambda entry: entry.name))
 
 
 @contextmanager

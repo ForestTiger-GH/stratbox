@@ -7,6 +7,7 @@ from importlib.metadata import distribution
 import json
 from pathlib import Path
 from shutil import copytree
+from types import SimpleNamespace
 from unittest.mock import patch
 from zipfile import ZipFile
 
@@ -71,6 +72,10 @@ def test_build_produces_exactly_seven_portable_clients(tmp_path):
             assert 'DATA_ROOT' in settings and not {'WORK_DIR', 'OUTPUT_DIR'} & settings.keys()
             assert not {'input_dir', 'source', 'index', 'original_inputs', 'originals_dir'} & settings['OPTIONS'].keys()
             assert settings['DOWNLOAD_ZIP'] is False
+            if task == 'kep2':
+                assert settings['RENAME_KEP'] is False
+            else:
+                assert 'RENAME_KEP' not in settings
             assert 'DataSpace.open(DATA_ROOT' in cells[2].source
             assert 'workspace.export_zip' in cells[4].source
             assert 'display_analytical_progress' in cells[2].source
@@ -172,7 +177,7 @@ def _inspect_product(path):
         assert path.stat().st_size
 
 
-def _notebook(tmp_path, task, options, providers):
+def _open_notebook(tmp_path, task, options, providers, installed_dist):
     archive_path = tmp_path / 'notebooks.zip'
     build(tmp_path / 'notebooks', revision=REVISION, archive=archive_path)
     with ZipFile(archive_path) as bundle:
@@ -184,15 +189,21 @@ def _notebook(tmp_path, task, options, providers):
     namespace.update(DATA_ROOT=tmp_path / 'data',
         MAX_PARALLEL=1 if task == 'industry_apk' else 2,
         RUN_MODE='update' if providers else 'offline', IN_COLAB=False, AUTO_DOWNLOAD=False,
-        INSTALL_VERIFIED=True, INSTALLATION={}, installed_dist=distribution('stratbox'), release_record=None,
+        INSTALL_VERIFIED=True, INSTALLATION={}, installed_dist=installed_dist, release_record=None,
         current_provenance=lambda: {})
     # Local fixture locations are only used by this test to simulate manual
     # delivery. Neither runtime entrance receives a path option.
     namespace['OPTIONS'].update({key: value for key, value in options.items()
         if key not in ('input_dir', 'source', 'original_inputs', 'originals_dir', 'index')})
     exec(workspace, namespace)
+    namespace['workspace'].providers.update(providers)
+    return namespace, workspace, execute, results
+
+
+def _notebook(tmp_path, task, options, providers):
+    namespace, workspace, execute, results = _open_notebook(
+        tmp_path, task, options, providers, distribution('stratbox'))
     space = namespace['workspace']
-    space.providers.update(providers)
     if task == 'frank_rg':
         inbox = space.incoming(options['expected_families'][0])
         for item in options['input_dir'].iterdir():
@@ -219,6 +230,111 @@ def _notebook(tmp_path, task, options, providers):
                     data = item.data
                 (space.incoming(target) / name).write_bytes(data)
     return namespace, workspace, execute, results
+
+
+@pytest.fixture
+def checkout_dist():
+    """Run generated clients against the checkout without a network or wheel install."""
+    import stratbox
+
+    root = Path(stratbox.__file__).resolve().parents[1]
+    return SimpleNamespace(version=stratbox.__version__, locate_file=root.joinpath)
+
+
+@pytest.mark.parametrize('task', sorted(TASKS.keys() - {'kep2'}))
+def test_workspace_preview_does_not_create_source_folders(tmp_path, checkout_dist, task):
+    namespace, *_ = _open_notebook(tmp_path, task, {}, {}, checkout_dist)
+    with closing(namespace['workspace']):
+        assert not (namespace['DATA_ROOT'] / 'originals').exists()
+
+
+def _assert_only_branch(root, leaf):
+    ancestors = {path for path in leaf.parents if root in path.parents}
+    assert set(root.rglob('*')) == ancestors | {leaf}
+
+
+def test_workspace_prepares_only_the_selected_frank_collection(tmp_path, checkout_dist):
+    target = 'frg.express.passives'
+    namespace, *_ = _open_notebook(tmp_path, 'frank_rg', {'expected_families': (target,)}, {}, checkout_dist)
+    with closing(namespace['workspace']) as space:
+        folder = space.incoming(target, create=False)
+        assert folder.is_dir()
+        _assert_only_branch(space.root / 'originals', folder)
+
+
+@pytest.mark.parametrize('rename,expected', [(False, 'KEP2.xlsx'), (True, '2025-01.xlsx')])
+def test_kep_workspace_renaming_is_opt_in(tmp_path, checkout_dist, rename, expected):
+    from tests.domains_target.rosstat.fixtures import synthetic_kep2_bytes
+
+    namespace, workspace, *_ = _open_notebook(tmp_path, 'kep2', {'issue': '2025-01'}, {}, checkout_dist)
+    if rename:
+        namespace['RENAME_KEP'] = True
+        exec(workspace, namespace)
+    with closing(namespace['workspace']) as space:
+        target = 'rosstat.short_term_indicators'
+        folder = space.incoming(target, create=False)
+        _assert_only_branch(space.root / 'originals', folder)
+        body = synthetic_kep2_bytes()
+        (folder / 'KEP2.xlsx').write_bytes(body)
+        ref, = space.admit(target, issue=namespace['OPTIONS']['issue'])
+        assert space.store.path(ref) == folder / expected
+        assert (folder / expected).read_bytes() == body
+
+
+def test_archiver_saves_and_exports_one_publisher_file_directly(tmp_path, checkout_dist):
+    from tests.integration.notebook_tasks.http_fixture import ResourceHTTP
+    from tests.integration.notebook_tasks.test_originals import workbook_bytes
+
+    source_id = 'cbr.household_lending.mortgage_full'
+    url = 'https://www.cbr.ru/vfs/statistics/BankSector/Mortgage/02_02_Mortgage.xlsx'
+    body = workbook_bytes('Original publisher workbook')
+    http = ResourceHTTP({url: (body, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')})
+    namespace, workspace, execute, results = _open_notebook(
+        tmp_path, 'cbr_originals', {'source_ids': (source_id,)}, {'http': http}, checkout_dist)
+    root = namespace['DATA_ROOT']
+    originals = root / 'originals'
+    folder = originals / 'russia/authorities/cbr/household-lending'
+    target = folder / '02_02_Mortgage.xlsx'
+    member = target.relative_to(root).as_posix()
+    try:
+        assert not originals.exists()
+        namespace.update(SHOW_PROGRESS=False)
+        exec(execute, namespace)
+        exec(results, namespace)
+        result = namespace['result']
+        assert result.outcome == 'succeeded', result.manifest
+        assert namespace['downloads'] == (target,)
+        assert namespace['main_products'][0]['path'] == target
+        assert target.read_bytes() == body
+        _assert_only_branch(originals, target)
+
+        namespace.update(DOWNLOAD_ZIP=True, ZIP_FOLDER=folder.relative_to(root).as_posix(),
+                         ZIP_MEMBER_IDS=[member])
+        exec(results, namespace)
+        with ZipFile(namespace['download'].path) as bundle:
+            assert bundle.namelist() == [target.name]
+            assert bundle.read(target.name) == body
+
+        namespace.update(OPEN_RUN_ID=result.run_id, DOWNLOAD_ZIP=False)
+        exec(workspace, namespace)
+        exec(execute, namespace)
+        exec(results, namespace)
+        assert namespace['downloads'] == (target,)
+        assert http.requests == [url]
+
+        # A saved run must keep its own bytes even after another delivery under the same name.
+        replacement = workbook_bytes('Updated publisher workbook')
+        namespace['workspace'].capture(source_id, '', replacement, filename=target.name)
+        exec(results, namespace)
+        previous, = namespace['downloads']
+        assert previous.name == target.name and previous.read_bytes() == body
+        assert namespace['main_products'][0]['path'] == previous
+        assert target.read_bytes() == replacement
+        _assert_only_branch(originals, target)
+    finally:
+        if 'download_session' in namespace:
+            namespace['download_session'].close()
+        namespace['workspace'].close()
 
 
 def _group_evidence(result, group):
@@ -312,7 +428,8 @@ def _inspect_route(task, result, paths, originals, options, providers):
         assert _group_evidence(result, 'publications')['coverage']['counts']['satisfied'] == 1
     elif task == 'cbr_originals':
         (body, _), = providers['http'].resources.values()
-        assert 'originals' in path.parts and path.read_bytes() == body
+        assert path == result.store.root / 'originals/russia/authorities/cbr/funding/02_05_Dep_corp.xlsx'
+        assert path.read_bytes() == body
     elif task == 'frank_rg':
         assert 'originals' in path.parts and path.read_bytes() == originals[_FRANK_SELECTED]
         assert result.manifest['metrics']['planned_actions'] == 0

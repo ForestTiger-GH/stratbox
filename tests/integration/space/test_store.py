@@ -32,8 +32,7 @@ def test_empty_root_and_single_writer(tmp_path):
         SpaceStore(tmp_path, create=True)
     root = tmp_path / 'new'
     with SpaceStore(root, create=True) as store:
-        assert {file.name for file in root.iterdir()} == {
-            '.stratbox', '_registry', 'originals', 'readables', 'records', 'universe', 'wiki'}
+        assert {file.name for file in root.iterdir()} == {'.stratbox'}
         folder = store.incoming(COLLECTION)
         assert folder == root / 'originals' / COLLECTION
         assert store.incoming(COLLECTION, issue='2026-11-10') == folder / '2026' / '2026-11-10'
@@ -216,7 +215,7 @@ def test_ambiguous_names(store, names):
 def test_reject_links_and_unregistered_existing_file(store, tmp_path):
     external = tmp_path / 'elsewhere'
     external.mkdir()
-    target = store.root / 'wiki' / 'book'
+    target = store.directory('wiki') / 'book'
     try:
         target.symlink_to(external, target_is_directory=True)
     except OSError:

@@ -62,6 +62,14 @@ def _copy(source, output) -> ByteIdentity:
     return ByteIdentity(digest.hexdigest(), size)
 
 
+class _SpaceFiles(LocalFileStore):
+    """The space has one writer. Keep its update guard in the private control directory."""
+
+    def guard_directory(self, path: str):
+        self.checked_file_path(path)
+        return super().guard_directory(str(_guard(self.checked_file_path(".stratbox"))))
+
+
 class LocalTree:
     """Qualified local roots only. The profile owns all managed destinations."""
 
@@ -74,7 +82,7 @@ class LocalTree:
             root.mkdir(parents=True, exist_ok=True)
         if not root.is_dir():
             raise FileNotFoundError(root)
-        self._files = LocalFileStore(str(_guard(root)))
+        self._files = _SpaceFiles(str(_guard(root)))
 
     def checked(self, relative_path: str) -> Path:
         return _guard(self._files.checked_file_path(_relative(relative_path)))
@@ -125,18 +133,18 @@ class LocalTree:
         finally:
             Path(tmp.name).unlink(missing_ok=True)
 
-    def _verify_member(self, ref: FileRef) -> Path:
-        path = self.checked(ref.relative_path)
+    def _verify_member(self, ref: FileRef, location=None) -> Path:
+        path = self.checked(location or ref.relative_path)
         if self._files.inspect_file(str(path)).identity != ByteIdentity(ref.sha256, ref.size):
             raise ValueError(f"Data-space member changed: {ref.relative_path}")
         return path
 
-    def _materialize(self, ref: FileRef) -> Path:
-        path = self.checked(ref.relative_path)
+    def _materialize(self, ref: FileRef, location=None) -> Path:
+        path = self.checked(location or ref.relative_path)
         if not path.exists():
             with self._files.stage_write(str(path)) as stage:
                 actual = _copy(self._object(ref.sha256), stage.stream)
                 if actual != ByteIdentity(ref.sha256, ref.size):
                     raise ValueError("Retained object identity conflict")
                 stage.commit("immutable", None)
-        return self._verify_member(ref)
+        return self._verify_member(ref, location)

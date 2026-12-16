@@ -43,8 +43,8 @@ def _inputs(space, snapshot_id):
             prev = previous[0]
             if snapshot_id and prev.role == ref.role:
                 raise ValueError(f'Conflicting pinned mart inputs: {key}')
-            rank = (order.get(ref.relative_path, 0), ref.revision, ref.build)
-            if rank < (order.get(prev.relative_path, 0), prev.revision, prev.build):
+            rank = (order.get(ref.key, 0), ref.revision, ref.build)
+            if rank < (order.get(prev.key, 0), prev.revision, prev.build):
                 continue
         selected[key] = (ref, spec, day, fmt, schema)
     if not selected:

@@ -26,9 +26,9 @@ class DataSpace(SpaceAccess, SpaceImports):
 
     @classmethod
     def open(cls, root, *, create=True, mode='update', network='cbr', providers=None,
-             parallelism=None, settings=None, limits=None, snapshot=None):
+             parallelism=None, settings=None, limits=None, snapshot=None, rename_kep=False):
         return cls(root, create=create, mode=mode, network=network, providers=providers,
-                   parallelism=parallelism, settings=settings, limits=limits, snapshot=snapshot)
+                   parallelism=parallelism, settings=settings, limits=limits, snapshot=snapshot, rename_kep=rename_kep)
 
     @classmethod
     def initialize(cls, root, *, template='restricted-statistics', **options):
@@ -38,11 +38,14 @@ class DataSpace(SpaceAccess, SpaceImports):
             return space.root
 
     def __init__(self, root, *, create=True, mode='update', network='cbr', providers=None,
-                 parallelism=None, settings=None, limits=None, snapshot=None):
+                 parallelism=None, settings=None, limits=None, snapshot=None, rename_kep=False):
         from stratbox.actions.catalog import catalog_snapshot
         from stratbox.core.storage.space import SpaceStore
         if mode not in {'offline', 'update', 'rebuild', 'refresh'} or network not in {'offline', 'cbr', 'registered'}:
             raise ValueError('Unsupported space mode or source policy.')
+        if type(rename_kep) is not bool:
+            raise ValueError('rename_kep must be a boolean.')
+        self.rename_kep = rename_kep
         self._catalog = snapshot if snapshot is not None else catalog_snapshot()
         self.routes = self._catalog.routes
         self.mode, self.network = mode, network
@@ -58,8 +61,6 @@ class DataSpace(SpaceAccess, SpaceImports):
             self.space_id = self.store.space_id
             self._generation = uuid4().hex
             self._install_routes()
-            for prefix in self.routes.by_prefix:
-                self.store.incoming(prefix)
         except BaseException:
             self.store.close()
             raise
@@ -134,7 +135,7 @@ class DataSpace(SpaceAccess, SpaceImports):
     @property
     def _binding(self):
         return request_digest([self.space_id, self._generation, self.routes.digest, self._catalog.identity,
-                               self.mode, self.network])
+                               self.mode, self.network, self.rename_kep])
 
     def prepare(self, task, /, **options):
         """Freeze logical intent without listing files, contacting publishers or reserving editions."""

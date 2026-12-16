@@ -6,7 +6,6 @@ from itertools import product
 import json
 from pathlib import PurePosixPath
 import re
-from urllib.parse import unquote, urlsplit
 
 from stratbox.shared.data.archives import ArchiveMemberSelection
 from stratbox.shared.data.codecs.identity import fingerprint
@@ -17,6 +16,7 @@ from stratbox.shared.data.selection import IssueQuery
 from stratbox.shared.errors import StratboxError
 from stratbox.shared.errors.failures import error_code
 
+from .._space_sources import asset_filename
 from ._retained import retained_materials
 from ._parallel import parallelism
 from ._measurements import phase
@@ -69,11 +69,7 @@ def _member_key(form, name):
 
 def _member_name(form, material):
     metadata = getattr(material, 'metadata', {})
-    return str(metadata.get('member') or metadata.get('filename') or _source_filename(form.asset))
-
-
-def _source_filename(asset):
-    return PurePosixPath(unquote(urlsplit(asset.locator).path)).name
+    return str(metadata.get('member') or metadata.get('filename') or asset_filename(form.asset))
 
 
 def _csv_name(name):
@@ -143,7 +139,7 @@ class _FormExport:
                  'sha256': identity.sha256, 'bytes': identity.size,
                  'discovery': self.asset.metadata['discovery']}
         if self.local:
-            value['filename'] = _source_filename(self.asset)
+            value['filename'] = asset_filename(self.asset)
         else:
             value['url'] = self.asset.locator
             if self.evidence is not None:
@@ -362,6 +358,7 @@ def _save_inputs(context, forms, located, *, save_originals, save_dbf):
         asset = form.asset
         retain = save_originals or save_dbf and asset.format == 'dbf'
         members = {f'source.{asset.format}': source} if retain else {}
+        member_filenames = {}
         if save_dbf and asset.format != 'dbf' and not form.manifest['failures']:
             for material in located.get((asset.issue_id, asset.asset_id), ()):
                 name = _member_name(form, material)
@@ -369,10 +366,12 @@ def _save_inputs(context, forms, located, *, save_originals, save_dbf):
                 if path in members:
                     raise ValueError(f'Conflicting DBF original members: {name}')
                 members[path] = material
+                member_filenames[path] = PurePosixPath(name.replace('\\', '/')).name
         if members:
             context.capture.group(_FEED.id, asset.issue_id, members, role='originals',
                 asset_id=asset.asset_id, source=source,
-                metadata={'filename': _source_filename(asset), 'format': asset.format})
+                metadata={'filename': asset_filename(asset), 'format': asset.format,
+                          'member_filenames': member_filenames})
 
 
 def _save_readables(context, form, policy):
@@ -392,13 +391,13 @@ def _save_readables(context, form, policy):
     context.capture.group(_FEED.id, asset.issue_id, members, role='readables',
         basis=fingerprint(('dbf-csv.v1', form.reference.identity.sha256, effective)),
         asset_id=asset.asset_id, source=form.reference,
-        metadata={'filename': _source_filename(asset), 'format': asset.format,
+        metadata={'filename': asset_filename(asset), 'format': asset.format,
                   'encoding': policy.encoding, 'include_deleted': policy.include_deleted,
                   'schema': 'dbf-csv.v1', 'policy': fingerprint(effective)})
 
 
 def _retain_original(form):
-    form.exported['_original/' + _source_filename(form.asset)] = form.reference
+    form.exported['_original/' + asset_filename(form.asset)] = form.reference
 
 
 @dataclass(frozen=True)

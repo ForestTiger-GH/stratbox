@@ -16,7 +16,7 @@ from .analytical._run_state import read_json, request_digest, write_json
 
 def logical(value):
     if isinstance(value, FileRef):
-        return {'source': value.relative_path, 'sha256': value.sha256}
+        return {'source': value.key, 'sha256': value.sha256}
     if isinstance(value, Mapping):
         return {str(k): logical(v) for k, v in value.items()}
     if isinstance(value, (tuple, list)):
@@ -134,14 +134,14 @@ def _manifest(store, task, run_id):
 def receipt(space, task, refs, *, manifest=None, roles=None, dataset=None, assessment=None,
             children=(), run_id=None, outcome='succeeded', request=None):
     """Only exact, verified members appear in the reopenable run receipt."""
-    refs = tuple({r.relative_path: r for r in refs}.values())
+    refs = tuple({r.key: r for r in refs}.values())
     doc = dict(manifest or {})
     info = doc.setdefault('task', {'name': task, 'run_id': run_id or uuid4().hex})
     doc.setdefault('outcome', {'execution': outcome})
     doc['space_id'] = space.store.space_id
     doc['routes_digest'] = space.routes.digest
     doc['space_roles'] = roles or {}
-    doc['space_members'] = [r.relative_path for r in refs]
+    doc['space_members'] = [r.key for r in refs]
     if request is not None:
         doc['space_request'] = logical(request)
     meta = {'task': task, 'routes': space.routes.digest, 'roles': doc['space_roles'],
@@ -163,6 +163,6 @@ def reopen(space, task, run_id):
     metadata = space.store.snapshot_info(snapshot)['metadata']
     if (metadata != {'task': task, 'routes': doc['routes_digest'], 'roles': doc['space_roles'],
                      'outcome': doc['outcome']['execution']}
-            or doc['space_members'] != [r.relative_path for r in refs]):
+            or doc['space_members'] != [r.key for r in refs]):
         raise ValueError('Run differs from its verified inventory.')
     return SpaceResult(space.store, path, doc, refs)

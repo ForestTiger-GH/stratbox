@@ -22,10 +22,13 @@ selected scope.
 
 Use `stratbox.sdk.DataSpace` with a single data root. A generated notebook
 sets `DATA_ROOT` to `/content/stratbox` in Colab and to `stratbox-data` under
-the current directory in local Jupyter. Its Workspace cell opens the space and
-prints the directories for manual input. Drop files there before running the
-next cell. The SDK resolves both reads and writes from the selected domain,
-source, issue and representation.
+the current directory in local Jupyter. Its Workspace cell opens the catalog.
+Data folders appear as the selected task writes files or prepares a manual
+upload. A printed source path can be a preview. To create just one directory
+for an upload, use `workspace.incoming(target)`. To view the same path without
+creating it, use `workspace.incoming(target, create=False)`. Place the files
+there before running the next cell. The SDK resolves both reads and writes
+from the selected domain, source, issue and representation.
 
 Run this example once to see the manual destination. Supply the form
 at that location and repeat the example to convert it offline.
@@ -55,12 +58,17 @@ For a fresh network acquisition the task uses the registered source policy.
 | Task | Selection and input | Published output |
 | --- | --- | --- |
 | `frank_rg` | Put publisher files in their displayed report-family folders. Select all 14 families by default or set `expected_families=("frg.express.issuance",)`. | Selected reports in `originals/`. Manually supplied files remain in place. |
-| `cbr_originals` | `source_ids=None` selects fixed workbook URLs. Use `source_ids=("cbr.funding.dep_corp",)` to narrow the inventory. | Exact publisher workbooks in `originals/`. |
+| `cbr_originals` | `source_ids=None` selects fixed workbook URLs. Use `source_ids=("cbr.household_lending.mortgage_debt",)` to download one workbook. | Exact publisher workbooks directly in their collections, for example `originals/russia/authorities/cbr/household-lending/02_14_Debt_mortgage.xlsx`. |
 | `dbf_csv` | A nonempty `dates_override` supersedes both bounds. Pair `form_codes=("101",)` with `dates_override=("2026-04-01",)`. For local files use names such as `101-20260401.dbf`, `.zip` or `.rar`. For an index, enable `probe_missing_selected_forms` to check the full form/date grid. | Technical CSV and preservation evidence in `readables/`. Enable `save_originals` to retain the publisher delivery or `save_dbf` to retain DBF members. |
-| `kep2` | Put a KEP2 workbook such as `2026-09.xlsx` in the displayed Rosstat folder. Set `issue="2026-09"` to replay a retained issue. | Monthly workbook with eleven indicators and an optional long CSV (`include_csv=True`) in `wiki/`. |
+| `kep2` | Put a KEP2 workbook such as `2026-09.xlsx` in the displayed Rosstat folder. Set `issue="2026-09"` to replay a retained issue. Use `RENAME_KEP = True` to publish the original under its issue name. | Monthly workbook with eleven indicators and an optional long CSV (`include_csv=True`) in `wiki/`. |
 | `industry_apk` | Set a date tuple per family in `issues`. A missing or empty tuple uses discovery for that family. Preserve the publisher names `01_05_A_Debt_corp_YYYYMMDD.xlsx` and `01_04_A_New_loans_corp_YYYYMMDD.xlsx`. | Four regional workbooks in `wiki/` for the default debt and issuance selections. Each series has a published total and calculated APK. |
 | `banking_forms` | Map each selected form to `(namespace, registration_id, display_label)` triples in `subjects_by_form`. Use matching date bounds for one issue. Local form files follow the DBF naming rule above. | Source tables under `records/` and one workbook per supported form in `wiki/`. |
 | `escrow_history` | Select `issues=("2026-06-01",)` and use the publisher name `01062026.xlsx` for local input. `issues=()` requests discovery. | Ten measures across territories in a `wiki/` workbook. |
+
+Publisher names are preserved by default. In Python, the option
+`DataSpace.open(root, rename_kep=True)` applies only to Rosstat's primary
+KEP2 workbook. If an unrelated file occupies the destination, publication
+stops to protect that file. Resolve the conflict before retrying.
 
 For escrow, discovery within inclusive bounds gives an observed index window.
 With `regions_mode="latest"`, the latest requested issue supplies geography
@@ -148,11 +156,14 @@ with DataSpace.open("stratbox-data", mode="offline") as space:
                 print(archive.namelist(), download.sha256)
 ```
 
-A folder captures all published versions visible at selection time. Passing
-the whole folder preserves its relative paths. Passing a run's
+A folder freezes the files visible at selection time. An originals collection
+includes the current revision of each registered publisher name. Passing
+the whole folder preserves paths relative to it. Passing a run's
 `result.selection` includes the precise members pinned by that run, including
-its published inputs. An export verifies ownership and file identities, then
-removes its temporary file on context exit. Source revisions and wiki editions
+its published inputs. Only explicitly selected revisions sharing the same
+public path require extra directories inside the ZIP. An export verifies
+ownership and file identities, then removes its temporary file on context
+exit. Source revisions and wiki editions
 remain unchanged.
 
 ### 3.1. Independent inventory for an explicit technical package
@@ -241,8 +252,11 @@ technical processing failures remain attached to their own units.
 | `products` and `artifacts` | Which products were required, and which paths and byte identities were confirmed by the effect owner? |
 | `physical_work` and `journal` | What did the execution service perform, and where are the underlying facts and diagnostics? |
 
-`space_members` lists the exact published paths relative to the root.
-`space_snapshot` identifies the saved selection. Use `result.downloads()`
+Each `ref.relative_path` gives the public path relative to the root. Several
+revisions may share that path. The immutable `ref.key` identifies one exact
+member. Keep `.stratbox/` to retain older copies when a publisher updates an
+original under the same name. The manifest's `space_snapshot` identifies
+the saved selection. Use `result.downloads()`
 for verified main deliveries and `result.files(role=None)` for the complete
 published selection. Source and product roles such as `readables` and `wiki`
 can also be requested individually. Check execution and coverage before

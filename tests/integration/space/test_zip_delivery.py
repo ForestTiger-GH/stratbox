@@ -10,6 +10,7 @@ import pytest
 
 from stratbox.core.formats.archives.members import ArchiveError
 from stratbox.core.storage.space import SpaceStore
+from stratbox.sdk import DataSpace
 from stratbox.sdk._space_export import export_zip, folder
 
 
@@ -18,8 +19,9 @@ def space(tmp_path):
     store = SpaceStore(tmp_path / 'data', create=True)
     try:
         for i in (1, 2):
-            store.publish('originals', 'russia/authorities/fns/sme/2026/2026-01-10/statistics',
-                          {'source.json': str(i).encode()}, metadata={}, basis=str(i))
+            store.publish('originals', f'russia/authorities/fns/sme/2026/2026-0{i}-10/statistics',
+                          {'source.json': str(i).encode()}, basis=str(i),
+                          metadata={'original_names': {'source.json': f'{i}.json'}})
         store.publish('wiki', 'product/test', {'a.txt': b'a', 'more/b.txt': b'b'}, metadata={}, basis='book')
         yield SimpleNamespace(store=store)
     finally:
@@ -32,9 +34,10 @@ def test_folder_is_frozen_and_explicit_selection_preserves_paths(space):
     manual.write_bytes(b'unregistered manual delivery')
     selected = folder(space, path)
     assert selected.size == 2
+    assert {ref.relative_path for ref in selected.members} == {path + '/1.json', path + '/2.json'}
     assert all(not ref.relative_path.endswith(manual.name) for ref in selected.members)
-    space.store.publish('originals', 'russia/authorities/fns/sme/2026/2026-01-10/statistics',
-                        {'source.json': b'3'}, metadata={}, basis='3')
+    space.store.publish('originals', 'russia/authorities/fns/sme/2026/2026-03-10/statistics',
+                        {'source.json': b'3'}, basis='3', metadata={'original_names': {'source.json': '3.json'}})
     assert folder(space, path).size == 3
     before = space.store.list()
     for chosen in (selected, selected.select(member_ids=[selected.members[1].relative_path])):
@@ -50,6 +53,59 @@ def test_folder_is_frozen_and_explicit_selection_preserves_paths(space):
                 assert {name: archive.read(name) for name in archive.namelist()} == expected
         assert not download.path.exists()
     assert before == space.store.list()
+
+
+def test_original_folder_exports_current_name_and_frozen_selection_pins_old_bytes(tmp_path):
+    path = 'originals/russia/authorities/cbr/funding'
+    target = 'cbr.funding.dep_corp'
+    with DataSpace.open(tmp_path, mode='offline') as profile:
+        old, = profile.capture(target, '', b'old', filename='Foo.XLSX')
+        frozen = profile.folder(path)
+        current, = profile.capture(target, '', b'new', filename='Foo.XLSX')
+        assert old.key != current.key
+        assert old.relative_path == current.relative_path == path + '/Foo.XLSX'
+
+    with DataSpace.open(tmp_path, create=False, mode='offline') as profile:
+        selected = profile.folder(path).select([current.relative_path])
+        for choice, ref, expected in ((path, current, b'new'), (selected, current, b'new'), (frozen, old, b'old')):
+            with profile.export_zip(choice, recursive=False) as download:
+                assert download.members == ('Foo.XLSX',)
+                assert download.sources == (ref,)
+                with ZipFile(download.path) as archive:
+                    assert archive.read('Foo.XLSX') == expected
+
+        with profile.export_zip((current, old)) as download:
+            digest = download.sha256
+            with ZipFile(download.path) as archive:
+                assert {name: archive.read(name) for name in archive.namelist()} == {
+                    f'dep-corp/{old.revision}/Foo.XLSX': b'old',
+                    f'dep-corp/{current.revision}/Foo.XLSX': b'new',
+                }
+        with profile.export_zip((old, current)) as download:
+            assert download.sha256 == digest
+        # A publisher can revert to an earlier file. Revision numbers alone
+        # cannot determine what a new folder selection should contain.
+        reverted, = profile.capture(target, '', b'old', filename='Foo.XLSX')
+        assert reverted == old
+        assert profile.folder(path).members == (old,)
+        with profile.export_zip(selected) as download:
+            with ZipFile(download.path) as archive:
+                assert archive.read('Foo.XLSX') == b'new'
+
+
+def test_distinct_issues_with_the_same_public_name_and_revision_number(tmp_path):
+    with DataSpace.open(tmp_path, mode='offline') as profile:
+        first, = profile.capture('fns.sme', '2026-01-10', b'first', filename='report.json')
+        second, = profile.capture('fns.sme', '2026-02-10', b'second', filename='report.json')
+        other, = profile.capture('fns.sme', '2026-03-10', b'other', filename='March.json')
+        assert first.revision == second.revision
+        with profile.export_zip((first, second, other)) as download:
+            with ZipFile(download.path) as archive:
+                assert {name: archive.read(name) for name in archive.namelist()} == {
+                    f'2026/2026-01-10/statistics/{first.revision}/report.json': b'first',
+                    f'2026/2026-02-10/statistics/{second.revision}/report.json': b'second',
+                    'March.json': b'other',
+                }
 
 
 def test_shallow_and_cross_folder_exports(space):

@@ -8,7 +8,7 @@ import json
 from hashlib import sha256
 from tempfile import TemporaryDirectory
 
-from ._space_intake import FORM_FILE, scan
+from ._space_intake import FORM_FILE
 from ._space_results import logical, receipt
 from .analytical._run_state import request_digest
 from .analytical.workspace import AnalyticalWorkspace
@@ -24,7 +24,7 @@ def _deliveries(space, prefix):
     """Reuse the newest observed carrier even after a return to older bytes."""
     refs = space.store.list('originals', prefix)
     order = space.store.delivery_order(refs)
-    return sorted(refs, key=lambda ref: order.get(ref.relative_path, 0))
+    return sorted(refs, key=lambda ref: order.get(ref.key, 0))
 
 
 def _frank(space, directory, options):
@@ -56,7 +56,7 @@ def _frank(space, directory, options):
 
     for prefix in sorted(prefixes):
         if space.mode != 'rebuild':
-            for item in scan(space.store.incoming(prefix), max_files=options.get('max_files', 1000)):
+            for item in space._scan_collection(prefix, max_files=options.get('max_files', 1000)):
                 stage(item.path.name, item.bytes(limit=member_limit))
         for ref in reversed(_deliveries(space, prefix)):
             name = ref.metadata.get('filename')
@@ -78,12 +78,13 @@ def _forms(space, options):
     def requested(code, issue):
         return (not codes or code in codes) and (issue in days if days else first <= issue <= last)
     files = {}
+    retained = {}
     for ref in _deliveries(space, prefix):
         if ref.member.startswith('source.') and requested(ref.metadata['slot'][-3:], ref.metadata['issue']):
-            files[(ref.metadata['slot'][-3:], ref.metadata['issue'])] = space.store.path(ref)
+            retained[(ref.metadata['slot'][-3:], ref.metadata['issue'])] = ref
     if space.mode != 'rebuild':
         seen = set()
-        for item in scan(space.store.incoming(prefix)):
+        for item in space._scan_collection(prefix):
             match = FORM_FILE.fullmatch(item.path.name)
             if not match:
                 continue
@@ -97,6 +98,10 @@ def _forms(space, options):
                 raise ValueError(f'selection.ambiguous_revision: {code} {issue}')
             seen.add((code, issue))
             files[code, issue] = item.path
+    # Open only the chosen revision, and let a new manual delivery supersede it.
+    for key, ref in retained.items():
+        if key not in files:
+            files[key] = space.store.path(ref)
     if files and (space.mode != 'refresh' or not space.network_allowed('cbr.reporting_forms.publications')):
         options['space_form_files'] = files
 
@@ -214,7 +219,7 @@ def run_analytical(space, task, options, observe, progress):
                 result = workspace.run(task, observe=observe, **options)
             else:
                 result = workspace._execute(progress, observe, (), options)
-            selection = tuple({r.relative_path: r for r in (*inputs, *result.selection)}.values())
+            selection = tuple({r.key: r for r in (*inputs, *result.selection)}.values())
             products, roles = _publish(space, task, result, selection, scope)
             return receipt(space, task, (*selection, *products), manifest=result.manifest,
                            roles=roles, request=request)

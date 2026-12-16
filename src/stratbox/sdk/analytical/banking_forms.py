@@ -12,6 +12,7 @@ from pathlib import Path
 from stratbox.shared.data.selection import IssueQuery, SubjectChoice
 from stratbox.shared.errors import StratboxError
 
+from .._space_sources import asset_filename
 from ._archive import json_material
 from ._cbr_history import cached_dataset, cached_product, history_request, product_basis, remember_dataset, remember_product
 from ._retained import retained_materials
@@ -131,7 +132,7 @@ def _receive_originals(context, expected, listed, ambiguous, retained, unavailab
                     fmt = _retained_format(candidate, selected, formats) if candidate is not None else None
                     if fmt is not None:
                         asset = selected if selected is not None else direct_asset(context, code, issue, fmt)
-                        originals[coordinate] = reopen_original(context, candidate, asset), fmt
+                        originals[coordinate] = reopen_original(context, candidate, asset), fmt, asset
                         report[issue]['original'] = {'kind': 'reopened_retained', 'locator': asset.locator, 'format': fmt}
                     elif key in unavailable:
                         reason = unavailable[key]
@@ -168,7 +169,7 @@ def _receive_originals(context, expected, listed, ambiguous, retained, unavailab
                         raise RuntimeError('The remote original has no confirmed retention receipt.')
                     else:
                         http_status = result.output('evidence').status_code
-                    originals[coordinate] = material, fmt
+                    originals[coordinate] = material, fmt, asset
                     issue_report['original'] = {'kind': asset.metadata.get('discovery'), 'locator': asset.locator,
                         'format': fmt, 'sha256': material.identity.sha256, 'http_status': http_status}
                 except _ActionError as error:
@@ -244,13 +245,13 @@ def _process_forms(context, expected, choices_by_form, originals, reports, *, sa
             original = originals.get((code, issue))
             if original is None:
                 continue
-            material, fmt = original
+            material, fmt, asset = original
             basis = 'forms.financial_model', code, issue, material.identity, fmt, choices
             try:
                 parent = None
                 if context.capture is not None and save_originals:
                     parent = context.capture.original(f'cbr.reporting_forms.f{code}', issue,
-                        material, f'{code}-{issue.replace("-", "")}.{fmt}', asset_id=f'form-0409{code}')
+                        material, asset_filename(asset), asset_id=f'form-0409{code}')
                 cached = cached_dataset(context, basis)
                 if cached is not None and context.capture is not None:
                     source = cached_dataset(context, ('forms.source_rows', *basis[1:]))

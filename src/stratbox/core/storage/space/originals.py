@@ -1,0 +1,119 @@
+"""Flat source filenames with durable, revision-specific catalog ownership."""
+from __future__ import annotations
+
+from hashlib import sha256
+import json
+from pathlib import Path
+
+from stratbox.shared.data.space.refs import FileRef
+from stratbox.shared.identity import ByteIdentity
+
+from .files import LocalTree, _copy, _version
+
+
+class OriginalTree(LocalTree):
+    """Maintain a single current file per publisher name and keep old bytes private."""
+
+    def _open_views(self):
+        self._db.executescript("""
+            CREATE TABLE IF NOT EXISTS original_views (
+                alias TEXT PRIMARY KEY, location TEXT UNIQUE NOT NULL, slot TEXT NOT NULL,
+                active TEXT REFERENCES members(path), pending TEXT REFERENCES members(path),
+                stamp TEXT
+            );
+            CREATE INDEX IF NOT EXISTS pending_views ON original_views(pending) WHERE pending IS NOT NULL;
+        """)
+
+    def is_current(self, ref: FileRef) -> bool:
+        with self._mutex:
+            self.ensure_open()
+            return ref.key == ref.relative_path or self._db.execute(
+                "SELECT 1 FROM original_views WHERE location=? AND active=?",
+                (ref.relative_path, ref.key)).fetchone() is not None
+
+    def is_projection(self, path: Path, stamp) -> bool:
+        """Skip managed copies, but notice a manual replacement at the same name."""
+        location = path.relative_to(self.root).as_posix()
+        with self._mutex:
+            self.ensure_open()
+            row = self._db.execute(
+                "SELECT v.stamp, m.sha256, m.size FROM original_views v "
+                "JOIN members m ON m.path=v.active WHERE v.location=?", (location,)).fetchone()
+            if row is None:
+                return False
+            if row["stamp"] == json.dumps(stamp):
+                return True
+            return self._files.inspect_file(str(self.checked(location))).identity == ByteIdentity(
+                row["sha256"], row["size"])
+
+    def _inspect_view(self, location, expected, previous):
+        path = self.checked(location)
+        if not path.exists():
+            return None
+        actual = self._files.inspect_file(str(path))
+        if actual.identity not in (expected, previous):
+            raise FileExistsError(f"Unregistered or changed original: {location}")
+        return actual
+
+    def _plan_views(self, refs):
+        """Reserve the whole group inside the edition transaction, before visible writes."""
+        seen = set()
+        for ref in refs:
+            location = ref.relative_path
+            if ref.key == location:
+                continue
+            alias = location.casefold()
+            slot = ref.prefix.rsplit("/", 1)[-1]
+            row = self._db.execute(
+                "SELECT v.*, m.sha256, m.size FROM original_views v "
+                "LEFT JOIN members m ON m.path=v.active WHERE v.alias=?", (alias,)).fetchone()
+            if alias in seen or (row and (row["location"] != location or row["slot"] != slot)):
+                raise FileExistsError(f"Conflicting original filename: {location}")
+            if row and row["pending"] and row["pending"] != ref.key:
+                raise ValueError(f"Recover pending original first: {location}")
+            seen.add(alias)
+            previous = ByteIdentity(row["sha256"], row["size"]) if row and row["active"] else None
+            self._inspect_view(location, ByteIdentity(ref.sha256, ref.size), previous)
+            self._db.execute(
+                "INSERT INTO original_views(alias,location,slot,pending) VALUES(?,?,?,?) "
+                "ON CONFLICT(alias) DO UPDATE SET pending=excluded.pending",
+                (alias, location, slot, ref.key))
+
+    def _sync_views(self):
+        """Replay a durable plan. A crash after replacement leaves an adoptable exact copy."""
+        rows = self._db.execute(
+            "SELECT v.location, p.sha256, p.size, a.sha256 AS old_sha, a.size AS old_size "
+            "FROM original_views v JOIN members p ON p.path=v.pending "
+            "LEFT JOIN members a ON a.path=v.active WHERE v.pending IS NOT NULL").fetchall()
+        stamps = []
+        for row in rows:
+            location = row["location"]
+            identity = ByteIdentity(row["sha256"], row["size"])
+            previous = ByteIdentity(row["old_sha"], row["old_size"]) if row["old_sha"] else None
+            actual = self._inspect_view(location, identity, previous)
+            path = self.checked(location)
+            if actual is None or actual.identity != identity:
+                with self._files.stage_write(str(path)) as stage:
+                    if _copy(self._object(row["sha256"]), stage.stream) != identity:
+                        raise ValueError("Retained object identity conflict")
+                    if actual is None:
+                        committed = stage.commit("immutable", None)
+                    else:
+                        committed = stage.commit("replace_expected_revision", actual.revision)
+                if not committed:
+                    raise FileExistsError(f"Original changed during publication: {location}")
+                actual = self._files.inspect_file(str(path))
+            stamp = _version(self.checked(location).lstat())
+            if actual.identity != identity or actual.revision != self._files.current_revision(str(path)):
+                raise ValueError(f"Original changed during publication: {location}")
+            stamps.append((json.dumps(stamp), location))
+        if stamps:
+            with self._db:
+                self._db.executemany("UPDATE original_views SET active=pending, pending=NULL, stamp=? "
+                                     "WHERE location=?", stamps)
+
+    def _historical_path(self, ref):
+        # A pinned historical revision must never overwrite the live publisher file.
+        digest = sha256(ref.key.encode("utf-8")).hexdigest()
+        location = f".stratbox/history/{digest}/{Path(ref.relative_path).name}"
+        return self._materialize(ref, location)

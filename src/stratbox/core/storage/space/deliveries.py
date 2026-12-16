@@ -58,7 +58,7 @@ def delivery_order(db, space_id, refs):
         if not isinstance(ref, FileRef) or ref.space_id != space_id:
             raise ValueError("Expected references from this data space")
         if ref.role != "wiki":
-            paths.add(ref.relative_path)
+            paths.add(ref.key)
     order = {}
     paths = tuple(paths)
     for start in range(0, len(paths), 500):
