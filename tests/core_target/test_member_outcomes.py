@@ -2,12 +2,13 @@
 from stratbox.shared.errors import ErrorRef
 from stratbox.shared.errors import StratboxValueError
 from plan_helpers import authored_plan
+from dataclasses import replace
 from threading import Event
 
 import pytest
 
 from stratbox.actions.catalog import standard_action_catalog
-from stratbox.actions.model import (AccessRequirement, CommandDefinition, OperationDefinition, MethodRef,
+from stratbox.actions.model import (CommandDefinition, OperationDefinition, MethodRef,
     PortContract, ReuseContract, AcceptanceContract, Call, CollectCall, GraphBody, OutputRef)
 from stratbox.actions.plan.models import BoundCommand, CommandTask, MapTask, PreparedPlan, TemplateInput, ValueRef
 from stratbox.actions.preparation import prepare
@@ -64,20 +65,21 @@ def collect_plan(values, *, optional=()):
     return prepare(operation.id, catalog=standard_action_catalog().with_definitions(command, operation))
 
 
-def mapped(values, *, completion='all_selected', retain=False):
+def mapped(values, *, completion='all_selected', retain=False, allow_retention_write=True):
     inputs = {'value': INT, **({'reference': PortContract('artifact', ImmutableMaterialRef)} if retain else {})}
     command = BoundCommand('command.test.member', MethodRef(__name__ + ':unit'), {}, inputs,
         {'value': PortContract('integer', int, outcomes=frozenset({'succeeded', 'partial'}))},
         effects=frozenset({'storage.write'}), reuse=NO_REUSE, acceptance=AcceptanceContract(partial_allowed=True))
     tasks = []
     if retain:
-        commit = BoundCommand('command.artifact.commit', MethodRef('stratbox.core.commands.artifacts:artifact_commit'), {},
-            {'material': PortContract('material', Material), 'destination': PortContract('destination', str)},
-            {'reference': PortContract('artifact', ImmutableMaterialRef), 'receipt': PortContract('receipt')},
-            effects=frozenset({'storage.write'}), required_providers=frozenset({'filestore'}),
-            access_requirements=(AccessRequirement('filestore', 'read'), AccessRequirement('filestore', 'scope')),
-            action_stage='retain', data_stages={'reference': 'retained'})
-        tasks.append(CommandTask('save', commit, {'material': Material(b'original'), 'destination': 'originals'}))
+        payload = {'material': Material(b'original'), 'destination': 'originals'}
+        # Use the authored command, including both provider and evidence requirements.
+        save, = prepare('command.artifact.commit', inputs=payload).tasks
+        commit = save.command
+        if not allow_retention_write:
+            commit = replace(commit, evidence_requirements=tuple(
+                item for item in commit.evidence_requirements if item.operation != 'retention_write'))
+        tasks.append(CommandTask('save', commit, payload))
     tasks.append(CommandTask('work', command, {'value': TemplateInput('item'),
         **({'reference': ValueRef('save', 'reference')} if retain else {})}, deps=('save',) if retain else ()))
     template = authored_plan(PreparedPlan('operation.test.member', tuple(tasks), (), {'value': ValueRef('work', 'value')}, 'template', 'test'))
@@ -124,6 +126,20 @@ def test_map_preserves_retained_earlier_stage_when_a_member_later_fails(tmp_path
             assert [item.outcome for item in outcomes] == ['succeeded', 'failed']
             assert 'retained' in outcomes[1].available_stages
             assert outcomes[1].references and outcomes[1].effect_state == 'confirmed'
+
+
+def test_map_denies_retention_without_write_evidence_authority(tmp_path):
+    plan = mapped((1,), retain=True, allow_retention_write=False)
+    with ExecutionService(providers={'filestore': LocalFileStore(str(tmp_path))}) as service:
+        with service.run(plan, timeout=3) as result:
+            assert result.outcome == 'failed'
+            assert 'effect.retention_basis_invalid' in result.diagnostic_codes
+            member, = result.output('outcomes')
+            assert member.outcome == 'failed'
+            assert 'retained' not in member.available_stages
+            assert not member.references and member.effect_state is None
+            assert not CALLS
+    assert not any(path.is_file() for path in (tmp_path / 'originals').rglob('*'))
 
 
 @pytest.mark.parametrize('scope', [None, 'batch'])
