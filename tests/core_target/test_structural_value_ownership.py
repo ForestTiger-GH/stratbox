@@ -11,7 +11,7 @@ from stratbox.core.execution.service import ExecutionService
 from stratbox.core.execution.contracts import ExecutionSettings
 from stratbox.core.storage.staged_values import StagedValueStore
 from stratbox.shared.data.materials.carriers import StagedMaterialRef
-from stratbox.shared.errors import StratboxValueError
+from stratbox.shared.errors import DiagnosticContract, ErrorRef, StratboxValueError
 
 
 CAPTURED, CALLS = [], []
@@ -31,11 +31,10 @@ def reset_capture():
 def stage_member(inputs, settings, context):
     ordinal = inputs['item']
     CALLS.append(ordinal)
-    # Holding a descriptor in this list gives it no stage-store lease. Previous
-    # command owners have been released before a window=1 map starts this item.
-    for previous, reference in CAPTURED:
-        with context.open_material(reference) as reader:
-            assert reader.read() == ('member:' + str(previous)).encode()
+    if settings.get('read_previous') and ordinal == 1:
+        # A previous map member is outside this invocation's declared inputs.
+        with context.open_material(CAPTURED[0][1]) as reader:
+            reader.read()
     if ordinal == settings.get('gate'):
         ENTERED.set()
         while not RELEASE.wait(.002):
@@ -84,14 +83,26 @@ def plan(tasks, outputs):
         'structural.ownership', 'test'))
 
 
-def mapped(*, failure=None, gate=None):
+def mapped(*, failure=None, gate=None, read_previous=False):
     work = BoundCommand('command.fixture.stage_member', MethodRef(__name__ + ':stage_member'),
-        {'failure': failure, 'gate': gate}, {'item': PortContract('ordinal', int)},
-        {'value': PortContract('staged', StagedMaterialRef)}, reuse=ReuseContract(shareable=False, completed=False))
+        {'failure': failure, 'gate': gate, 'read_previous': read_previous},
+        {'item': PortContract('ordinal', int)}, {'value': PortContract('staged', StagedMaterialRef)},
+        reuse=ReuseContract(shareable=False, completed=False),
+        diagnostic_contract=DiagnosticContract(direct_errors=(ErrorRef('http.forbidden'),),
+            system_errors=(ErrorRef('provider.undeclared'),)))
     template = plan((CommandTask('make', work, {'item': TemplateInput('item')}),), {'value': ValueRef('make')})
     task = MapTask('map', template, tuple(range(5)), item_output='value', window=1,
         completion='eligible_subset' if failure is not None else 'all_selected')
     return plan((task,), {'items': ValueRef('map', 'items'), 'outcomes': ValueRef('map', 'outcomes')})
+
+
+def assert_captured(service, expected):
+    # The test host can inspect the stage store while later work is pending.
+    # A descriptor in CAPTURED does not itself pin its producer or grant a reader.
+    assert tuple(ordinal for ordinal, _ in CAPTURED) == expected
+    for ordinal, reference in CAPTURED:
+        with service.staging.open(reference) as reader:
+            assert reader.read() == ('member:' + str(ordinal)).encode()
 
 
 def assert_released(service):
@@ -103,9 +114,16 @@ def assert_released(service):
 @pytest.mark.parametrize('failure', (None, 2))
 def test_map_captures_each_staged_result_once_and_keeps_earlier_members_readable(failure):
     with ExecutionService(settings=ExecutionSettings(max_workers=1)) as service:
-        with service.run(mapped(failure=failure), timeout=5) as result:
+        expected = tuple(index for index in range(5) if index != failure)
+        handle = service.submit(mapped(failure=failure, gate=4))
+        try:
+            assert ENTERED.wait(3)
+            # With window=1 all previous producers have already released their leases.
+            assert_captured(service, expected[:-1])
+        finally:
+            RELEASE.set()
+        with handle.result(5) as result:
             assert result.outcome == 'succeeded', result.diagnostics
-            expected = tuple(index for index in range(5) if index != failure)
             values = result.output('items')
             assert len(values) == len(expected)
             for index, reference in zip(expected, values):
@@ -117,11 +135,26 @@ def test_map_captures_each_staged_result_once_and_keeps_earlier_members_readable
         assert_released(service)
 
 
+def test_staged_map_member_cannot_open_an_undeclared_sibling_descriptor():
+    with ExecutionService(settings=ExecutionSettings(max_workers=1)) as service:
+        with service.run(mapped(read_previous=True), timeout=5) as result:
+            assert result.outcome == 'failed'
+            refusal, = (item for item in result.diagnostics if item.code == 'provider.undeclared')
+            assert refusal.context['subject'] == 'material.reader'
+            assert 'diagnostic.contract_violation' not in result.diagnostic_codes
+            first, second = result.output('outcomes')[:2]
+            assert (first.outcome, second.outcome) == ('succeeded', 'failed')
+            with service.staging.open(CAPTURED[0][1]) as reader:
+                assert reader.read() == b'member:0'
+        assert_released(service)
+
+
 def test_cancelled_map_retains_completed_stage_members_and_releases_every_owner():
     with ExecutionService(settings=ExecutionSettings(max_workers=1)) as service:
         handle = service.submit(mapped(gate=2))
         try:
             assert ENTERED.wait(3)
+            assert_captured(service, (0, 1))
             assert handle.cancel()
             with handle.result(3) as result:
                 assert result.outcome == 'cancelled'
@@ -210,9 +243,7 @@ def test_sealed_nested_scope_and_pending_input_refs_keep_their_producers_alive()
             # The first producer is retained only by a nested scope output;
             # the second is retained by a nested input of the pending reader.
             assert service.staging.status()['objects'] == 2
-            for ordinal, reference in CAPTURED:
-                with service.staging.open(reference) as reader:
-                    assert reader.read() == ('member:' + str(ordinal)).encode()
+            assert_captured(service, (0, 1))
             RELEASE.set()
             with handle.result(3) as result:
                 assert result.outcome == 'succeeded', result.diagnostics
