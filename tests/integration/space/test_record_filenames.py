@@ -125,3 +125,16 @@ def test_interrupted_record_update_recovers_without_rewriting_pins(tmp_path, mon
         assert space.read(old) == b"earlier"
         assert space.read(ESCROW, role="records") == b"later"
         assert space.folder(YEAR).members == (space.store.member(NAME),)
+
+
+def test_escrow_publisher_filename_can_be_copied_to_a_clean_offline_space(tmp_path):
+    from tests.integration.notebook_tasks.test_escrow import _ten_measure_publication
+
+    with DataSpace.open(tmp_path, mode="offline", original_naming="prefix-day") as space:
+        upload = space.incoming(ESCROW) / "escrow_01072022.xlsx"
+        upload.write_bytes(_ten_measure_publication())
+        result = space.run("escrow_history", issues=(DAY,))
+        assert result.outcome == "succeeded", result.manifest.get("failure")
+        assert result.files(role="records") == (tmp_path / NAME,)
+        assert result.files(role="originals") == (upload.with_name("escrow-2022-07-01.xlsx"),)
+        assert result.table("observations").metadata["source_name"] == upload.name

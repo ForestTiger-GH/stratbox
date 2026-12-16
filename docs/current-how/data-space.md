@@ -108,7 +108,7 @@ and rejects conflicting candidates for the same issue.
 | Reporting form 101 | Place `101-20260401.zip`, `.rar` or `.dbf` in `cbr/reporting-forms/`, or request the date online. |
 | Bank offices | The online capture goes directly to records. An offline HTML or CSV needs a UTC capture such as `c20261012t231112z.html` or an explicit `observed_at`. |
 | Territorial offices | Place `territorial-offices.xlsx` under the issue returned for `cbr.service_network.territorial_offices`. The workbook date must agree. |
-| Escrow | Preserve the publisher name, for example `01112026.xlsx`, under `cbr/project-finance/`. |
+| Escrow | Preserve the publisher name, for example `01112026.xlsx` or `escrow_01112026.xlsx`, under `cbr/project-finance/`. |
 | Ministry of Finance | Preserve publisher names such as `Prilozhenie_3_dannye_109-111_demo_mes.xlsx` in `minfin/fedbud/`. The domain distinguishes monthly, quarterly and annual attachments. A document identifier can stand in for a missing publication date. |
 | Frank RG | Use the original report names in the folder for the selected family, for example `space.incoming("frg.express.issuance")`. |
 
