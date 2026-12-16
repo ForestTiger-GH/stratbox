@@ -1,6 +1,7 @@
 """Portable, provider-independent addresses in a versioned data space."""
 from __future__ import annotations
 
+from datetime import date, datetime, timezone
 import re
 from unicodedata import normalize
 
@@ -53,12 +54,34 @@ class SpaceLayout:
 
     @staticmethod
     def incoming(prefix: str, *, issue: str | None = None) -> str:
-        root = f"originals/{coordinate(prefix)}/incoming"
-        if issue is None:
+        """Manual deliveries start at the collection or a declared issue beside its slots."""
+        root = f"originals/{coordinate(prefix)}"
+        if issue is None or issue == "":
             return root
-        if "/" in coordinate(issue):
-            raise ValueError("Expected a single declared issue")
-        return f"{root}/{issue}"
+        if not isinstance(issue, str):
+            raise ValueError("Expected an issue token")
+        if re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt ].+", issue):
+            instant = datetime.fromisoformat(issue.replace("Z", "+00:00"))
+            if instant.tzinfo is None:
+                raise ValueError("Captures require an explicit UTC offset")
+            utc = instant.astimezone(timezone.utc)
+            fraction = f"-{utc.microsecond:06d}" if utc.microsecond else ""
+            issue = utc.strftime("c%Y%m%dt%H%M%S") + fraction + "z"
+        if re.fullmatch(r"[0-9]{4}-[Qq][0-9]", issue):
+            issue = issue.lower()
+        if "/" in coordinate(issue) or issue in {"incoming", "rolling", "issues", "deliveries"}:
+            raise ValueError("Expected a single declared issue outside managed slots")
+        if re.fullmatch(r"c[0-9]{8}t[0-9]{6}(?:-[0-9]{6})?z", issue):
+            datetime.strptime(issue[:16], "c%Y%m%dt%H%M%S")
+            return f"{root}/{issue[1:5]}/{issue}"
+        if re.fullmatch(r"[0-9]{4}(?:-[0-9]{2}(?:-[0-9]{2})?)?", issue):
+            date.fromisoformat(issue + {4: "-01-01", 7: "-01", 10: ""}[len(issue)])
+        elif re.fullmatch(r"[0-9]{4}-q[0-9]", issue):
+            if issue[-1] not in "1234" or issue[:4] == "0000":
+                raise ValueError("Invalid quarterly issue")
+        else:
+            return f"{root}/{issue}"
+        return f"{root}/{issue[:4]}/{issue}"
 
     @staticmethod
     def edition(role: str, prefix: str, revision: str, build: str) -> str:

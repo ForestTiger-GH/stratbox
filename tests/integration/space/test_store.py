@@ -34,8 +34,10 @@ def test_empty_root_and_single_writer(tmp_path):
     with SpaceStore(root, create=True) as store:
         assert {file.name for file in root.iterdir()} == {
             '.stratbox', '_registry', 'originals', 'readables', 'records', 'universe', 'wiki'}
-        assert store.incoming(COLLECTION, issue='2026-11-10') == (
-            root / 'originals' / COLLECTION / 'incoming' / '2026-11-10')
+        folder = store.incoming(COLLECTION)
+        assert folder == root / 'originals' / COLLECTION
+        assert store.incoming(COLLECTION, issue='2026-11-10') == folder / '2026' / '2026-11-10'
+        assert not (folder / 'incoming').exists()
         with pytest.raises(OSError):
             SpaceStore(root)
     with pytest.raises(ValueError, match='closed'):
@@ -257,3 +259,26 @@ def test_reappearance_is_observable_without_duplicate_members(store):
     sightings = store.occurrences(first)
     assert [s['metadata']['received_at'] for s in sightings] == ['t1', 't4', 't5']
     assert [s['sequence'] for s in sightings] == [1, 3, 4]
+
+
+@pytest.mark.parametrize('issue, expected', [
+    ('2026', '2026/2026'), ('2026-11', '2026/2026-11'),
+    ('2026-Q3', '2026/2026-q3'), ('2026-11-10', '2026/2026-11-10'),
+    ('c20261012t231112z', '2026/c20261012t231112z'),
+    ('2026-01-01T00:31:45+03:00', '2025/c20251231t213145z'),
+    ('c20261012t231112-000007z', '2026/c20261012t231112-000007z'),
+    ('release-42', 'release-42'),
+])
+def test_direct_original_placement(store, issue, expected):
+    folder = store.incoming(COLLECTION, issue=issue)
+    assert folder == store.root / 'originals' / COLLECTION / expected
+    assert folder.is_dir()
+
+
+@pytest.mark.parametrize('issue', [
+    'rolling', 'issues', 'deliveries', 'incoming', '../slot', '2026/2026-11-10',
+    'c20261012t261112z', '2026-13', '2026-02-29', '2026-q5',
+])
+def test_manual_issue_rejects_reserved_unsafe_and_invalid_partitions(store, issue):
+    with pytest.raises(ValueError):
+        store.incoming(COLLECTION, issue=issue)

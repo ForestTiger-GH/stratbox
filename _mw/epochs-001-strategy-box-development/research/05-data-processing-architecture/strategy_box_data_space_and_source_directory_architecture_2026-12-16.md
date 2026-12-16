@@ -53,8 +53,8 @@ Assume a configured, initially empty space. The operator has installed the requi
 
 | Step | Analyst action | Expected system behavior |
 | --- | --- | --- |
-| U01 | Copy the SME register response, with its downloaded name, into `originals/russia/authorities/fns/sme/incoming/`. | Identify the statistical date in the JSON and show the proposed publication. |
-| U02 | Copy an archive for the legal entity statistics into `originals/russia/authorities/fns/1yur/incoming/2026-11-01/`. | Treat the folder date as a declaration to verify. Retain the complete archive and identify the applicable workbook. |
+| U01 | Copy the SME register response, with its downloaded name, into `originals/russia/authorities/fns/sme/`. | Identify the statistical date in the JSON and show the proposed publication. |
+| U02 | Copy an archive for the legal entity statistics into `originals/russia/authorities/fns/1yur/2026/2026-11-01/`. | Treat the folder date as a declaration to verify. Retain the complete archive and identify the applicable workbook. |
 | U03 | Run the standard November analysis with `S`. | Inspect just the selected drops and previously accepted material. Make no FNS web request. Show any unresolved selection before issuing a final result. |
 | U04 | Open the output under `wiki/`. | Show the issue dates, revision references, scope and whether all requested files were delivered. The two dates remain distinct. |
 | U05 | Run again after changing the workbook format. | Reuse qualified source data. Render and deliver only the changed representations. |
@@ -67,7 +67,7 @@ The month in U03 comes from the analysis. It is not a storage setting. A saved t
 | --- | --- | --- |
 | F01 | The six role names, the reserved namespace and one resolved root | Drive letter, mount point, host and notebook runtime |
 | F02 | One registered source prefix and one common revision coordinate across R01–R03 | Localized captions, search terms and economic classifications |
-| F03 | A known intake leaf for every supported manual route | Acquisition by file, scheduled retrieval or a supplied snapshot |
+| F03 | A known source collection for every supported manual route | Acquisition by file, scheduled retrieval or a supplied snapshot |
 | F04 | Exact member identity, source basis and selection semantics | File encodings and method versions admitted for a new build |
 | F05 | Integrated snapshots and product editions | Database engine, deployment scale and delivery channel |
 
@@ -195,11 +195,11 @@ The shared hierarchy also applies to a publisher-specific collection name that h
 
 ### 5.1. Canonical relative paths
 
-In these templates `P` stands for the four source segments. `I` is the registered issue path, `A` a stable asset token, `R` a source revision token and `B` a build token. Angle brackets indicate placeholders. The first two paths show common manual inputs. A controlled batch subdirectory for repeated names is described in section 7.
+In these templates `P` stands for the four source segments. `I` is the registered issue path, `A` a stable asset token, `R` a source revision token and `B` a build token. Angle brackets indicate placeholders. The first two paths show the manual inputs. A file can sit directly in its collection, or in a dated issue directory when the analyst supplies the issue. The remaining paths show managed material.
 
 ```text
-originals/<P>/incoming/<downloaded-name>
-originals/<P>/incoming/<declared-issue>/<downloaded-name>
+originals/<P>/<filename>
+originals/<P>/<YYYY>/<issue>/<filename>
 
 originals/<P>/<I>/<A>/<R>/source.<ext>
 readables/<P>/<I>/<A>/<R>/<B>/publication.md
@@ -266,7 +266,7 @@ A retained table formed by joining several independent releases belongs to an in
 
 Persist relative paths with forward slashes. Register directory tokens using `[a-z0-9]+(?:-[a-z0-9]+)*`, initially at most 48 ASCII characters per named token. Validate generated filenames separately, including their basename and allowed extension. Reject empty, absolute, drive-qualified, parent and reserved device components. Reject case-equivalent duplicates, embedded separators, trailing dots or spaces, and path resolutions escaping the designated root. Windows naming restrictions inform these rules [E01]. Apply equivalent confinement to archive members and to traversal through filesystem links.
 
-The filename in `incoming` may contain spaces or non-Latin characters. Keep its exact spelling in provenance, avoid deriving permanent identifiers from transliteration, and display a localized name independently. Test the final expanded path against the selected host, including staging and office application limits. A short physical root helps. A standardized 48-character token limit alone gives no whole-path guarantee.
+A manually supplied filename may contain spaces or non-Latin characters. Keep its exact spelling in provenance, avoid deriving permanent identifiers from transliteration, and display a localized name independently. Test the final expanded path against the selected host, including staging and office application limits. A short physical root helps. A standardized 48-character token limit alone gives no whole-path guarantee.
 
 ## 6. A proposed register for five publisher domains and future sources
 
@@ -335,7 +335,7 @@ Put reference material beside the source roles. The application locates `_regist
 
 | Code | Proposed path | Content and update authority |
 | --- | --- | --- |
-| RG1 | `_registry/routes/routes-0001.json` | Versioned publication addresses, roles, incoming destinations and reverse lookup, generated from admitted domain bindings |
+| RG1 | `_registry/routes/routes-0001.json` | Versioned publication addresses, roles, manual destinations and reverse lookup, generated from admitted domain bindings |
 | RG2 | `_registry/publishers/p000001/` | Stable publisher codes, display labels, mandates, name changes and continuity decisions |
 | RG3 | `_registry/dictionaries/geography/g000004/` | Territories, historical codes, hierarchy and effective dates |
 | RG4 | `_registry/dictionaries/banks/b000012/` | Bank identities, registration keys, group distinctions, changes and effective periods |
@@ -344,7 +344,7 @@ Put reference material beside the source roles. The application locates `_regist
 | RG7 | `_registry/models/economy/m000003/` | Common measures, units, aggregation rules and applicable schema edition |
 | RG8 | `_registry/catalog/` | Published inventories, selection pointers and portable receipt partitions. Only the designated owner updates these projections. |
 
-Separate three lifecycles inside the same directory. Installed declarations generate addresses. Reviewed reference data and mapping decisions receive immutable editions. The operating owner publishes inventories of actual material. Editing a generated inventory cannot qualify an incoming file or authorize a new source. Mutable locks, queues, temporary transfers, credentials and execution databases remain outside this public register.
+Separate three lifecycles inside the same directory. Installed declarations generate addresses. Reviewed reference data and mapping decisions receive immutable editions. The operating owner publishes inventories of actual material. Editing a generated inventory cannot qualify a supplied file or authorize a new source. Mutable locks, queues, temporary transfers, credentials and execution databases remain outside this public register.
 
 For each dictionary publish a descriptor and its exact members. Record the version, validity interval, observation or approval time, source evidence, schema and digest. Preserve an unknown correspondence as unresolved. Keep the mapping from a source code to its common identity separate from the source code itself. Record which edition was used in every dependent build. If the underlying classification arrives as a publisher workbook, the workbook enters `originals` and its structured publication enters `records`. The reviewed dictionary serving several domains belongs in `_registry`. An integrated database may load the selected edition for joins without becoming a second authoring location.
 
@@ -352,18 +352,18 @@ For each dictionary publish a descriptor and its exact members. Record the versi
 
 ### 7.1. Make the correct destination visible before the file arrives
 
-Provide a single initialization action that creates the six visible directories, a validated space descriptor and the selected `incoming` directories. The default restricted profile can prepare FNS, Rosstat, Minfin and delivered studies immediately. Create historical partitions and optional builds on demand. A read-only directory guide generated from the registered mappings should be available in the notebook and desktop.
+Provide a single initialization action that creates the six visible directories, a validated space descriptor and the selected collection directories under `originals`. A user can copy an original directly into its collection. The SDK method `space.incoming(target)` returns this folder. For a dated delivery, `space.incoming(target, issue=...)` returns the corresponding year and issue folder within the same collection. The default restricted profile can prepare FNS, Rosstat, Minfin and delivered studies immediately. Create historical partitions and optional builds on demand. A read-only directory guide generated from the registered mappings should be available in the notebook and desktop.
 
 | Code | Destination below `originals/russia/` | What the analyst can place there | How much the system can infer |
 | --- | --- | --- | --- |
-| M01 | `authorities/fns/sme/incoming/` | The original register statistics JSON response | A single valid `stat_date` establishes a candidate day. An XLSX export requires its own inspected format. |
-| M02 | `authorities/fns/1yur/incoming/2026-11-01/` | An XLS, XLSX, ZIP or RAR for the declared issue | The declared date supplies context. Recognize Part I, verify contradicting evidence and check the historical layout. |
-| M03 | `authorities/rosstat/short-term-indicators/incoming/` | A workbook such as `2026-11.xlsx` | A reviewed filename can declare the issue month. An arbitrary download name can instead go under `incoming/2026-11/`. |
-| M04 | `authorities/minfin/fedbud/incoming/` | Original budget workbooks | Distinguish the three annex frequencies. Read coverage and accumulation from the workbook under the domain rule. |
-| M05 | `surveys/frank-rg/express/incoming/` | Delivered reports in a supported Excel format | Show the recognized family, period evidence and competing versions. Keep the delivery intact. |
-| M06 | `authorities/cbr/reporting-forms/incoming/` | A manually supplied official archive such as `101-20260401.zip` | Apply the same feed, date and form rules as for an approved retrieval. |
+| M01 | `authorities/fns/sme/` | The original register statistics JSON response | A single valid `stat_date` establishes a candidate day. An XLSX export requires its own inspected format. |
+| M02 | `authorities/fns/1yur/2026/2026-11-01/` | An XLS, XLSX, ZIP or RAR for the declared issue | The declared date supplies context. Recognize Part I, verify contradicting evidence and check the historical layout. |
+| M03 | `authorities/rosstat/short-term-indicators/` | A workbook such as `2026-11.xlsx` | A reviewed filename can declare the issue month. For an explicitly dated delivery, place `main-workbook.xlsx` under `2026/2026-11/`. |
+| M04 | `authorities/minfin/fedbud/` | Original budget workbooks | Distinguish the three annex frequencies. Read coverage and accumulation from the workbook under the domain rule. |
+| M05 | `surveys/frank-rg/express/` | Delivered reports in a supported Excel format | Show the recognized family, period evidence and competing versions. Keep the delivery intact. |
+| M06 | `authorities/cbr/reporting-forms/` | A manually supplied official archive such as `101-20260401.zip` | Apply the same feed, date and form rules as for an approved retrieval. |
 
-Show expected formats, acceptable date hints, most recent accepted issue, unresolved candidates and missing inputs next to each destination. A “copy path” action should return the actual path on that host. An issue hint can be created by the script for a particular request. Downloaded names can remain unchanged. A batch for a single declared issue can contain several files. An optional machine-produced inventory can accelerate a large import.
+Show expected formats, acceptable date hints, most recent accepted issue, unresolved candidates and missing inputs next to each destination. A “copy path” action should return the actual path on that host. An issue hint can be created by the script for a particular request. Keep downloaded names when the domain can identify the material unambiguously. In a collection with several similar attachments, display the recognized filenames for each slot. An optional machine-produced inventory can accelerate a large import.
 
 A file intentionally supplied with the wrong extension, a web page saved as an Excel file, a spreadsheet exported from a portal in place of its JSON or a pre-processed CSV is a different intake problem. Detect the actual carrier and report the required alternative or register a separate importer. Preserve potentially useful material under a bounded pending receipt. Never promote it to a reviewed publication merely because the user chose that directory.
 
@@ -371,7 +371,7 @@ A file intentionally supplied with the wrong extension, a web page saved as an E
 
 | Code | Step | Evidence and permitted next action |
 | --- | --- | --- |
-| M10 | Discover | List only selected incoming leaves and declared issue subfolders, with a bounded cursor. Separate empty, missing, access denied, unavailable and incomplete listing. |
+| M10 | Discover | Consider only regular files directly under the selected collection or its valid year and issue directories. Check that the year agrees with the issue. Skip managed asset and revision trees. Bound the listing. Separate empty, missing, access denied, unavailable and incomplete listing. |
 | M11 | Establish completion | Use explicit submission after copying, a verified batch inventory or a controlled final rename. Exclude temporary Office files, partial downloads and unfinished batches. A quiet size interval alone is weak evidence. |
 | M12 | Seal bytes | Stream into controlled staging, measure size and full SHA-256, check the held source version and expected identity when available. Stop if the source changed. Reuse these exact bytes for parsing. |
 | M13 | Attribute | Combine registered collection, envelope, carrier signature, permitted name patterns, internal evidence and optional declaration. Resolve publication, issue and asset or return a bounded ambiguity. |
@@ -380,9 +380,9 @@ A file intentionally supplied with the wrong extension, a web page saved as an E
 | M16 | Select | Compare admitted revisions under the requested policy, seal the selection and run only the required later stages. |
 | M17 | Report | Return accepted, reused, conflicting, rejected, pending and unobserved counts, with exact affected addresses and actions available. |
 
-For a single-user notebook, running the chosen analysis after copying is explicit submission of its own eligible incoming files. Starting an analysis on a shared root cannot confirm that another person's upload has finished. An unattended watcher on a shared drop needs a completion protocol with the producer. A supplier that can only copy directly to the final name needs a separate acknowledgement before automatic processing. Ordinary manual use requires no sidecar or checksum entry.
+For a single-user notebook, running the chosen analysis after copying is explicit submission of its own eligible supplied files. Starting an analysis on a shared root cannot confirm that another person's upload has finished. An unattended watcher on a shared drop needs a completion protocol with the producer. A supplier that can only copy directly to the final name needs a separate acknowledgement before automatic processing. Ordinary manual use requires no sidecar or checksum entry.
 
-Leave a manually supplied file untouched by default. For recurring names such as `report.xlsx`, offer an issue subfolder and, for another version of the same issue, a unique batch leaf such as `incoming/2026-11-01/batch-0002/`. The guide can create it. Never overwrite an earlier pending file. Bind consumption to a reliable object version or a verified digest. A matching name, size and modification time cannot rule out replacement. A separate cleanup action may remove or relocate a verified unchanged drop after durable retention, under explicit policy. With a cooperative managed uploader, a conditional handoff can avoid a persistent second copy. If the drop is writable only by the supplier, store the receipt outside it. Intake must never rename or delete a collaborator's file as an implicit consequence of generating a report.
+Leave a manually supplied file untouched by default. For recurring names such as `report.xlsx`, offer the corresponding year and issue directory, for example `2026/2026-11-01/`. For a correction to the same issue, distinguish the two files using a supported alternate name or submit a separate file explicitly. Never overwrite an earlier pending file. Bind consumption to a reliable object version or a verified digest. A matching name, size and modification time cannot rule out replacement. A separate cleanup action may remove or relocate a verified unchanged drop after durable retention, under explicit policy. With a cooperative managed uploader, a conditional handoff can avoid a persistent second copy. If the drop is writable only by the supplier, store the receipt outside it. Intake must never rename or delete a collaborator's file as an implicit consequence of generating a report.
 
 ### 7.3. Conflicts need predictable outcomes
 
@@ -512,7 +512,8 @@ DataSpace.initialize(root, template="restricted-statistics")
 
 # An ordinary run, in a notebook or inside a desktop adapter
 with DataSpace.open(root) as space:
-    print(space.incoming("fns.sme"))
+    print(space.incoming("fns.sme"))  # originals/russia/authorities/fns/sme/
+    print(space.incoming("fns.1yur", issue="2026-11-01"))  # originals/russia/authorities/fns/1yur/2026/2026-11-01/
     plan = space.prepare(
         "regional_mart",
         date_from="2026-03-01",
@@ -528,7 +529,7 @@ The root is the only storage argument. A template is selected on initialization,
 | Code | Proposed entrance | Pure read or effect | Result and guard |
 | --- | --- | --- | --- |
 | API1 | `open(root)` | Inspection | Resolve identity, layout, supported features, permissions, binding generation and operating mode. Opening an unknown populated directory must not initialize it. |
-| API2 | `incoming(target, issue=None)` | Pure address calculation | Canonical drop, supported formats and date hints, also when the file is absent |
+| API2 | `space.incoming(target, issue=None)` | Resolve the manual destination | The collection directory itself, or its year and issue directory for a declared date. The file may still be absent. |
 | API3 | `inspect(target, scope)` | Bounded read | Candidate inventory, conflicting claims, inaccessible partitions and required next evidence |
 | API4 | `prepare(goal, …)` | Planning | Sealed task definition, selection predicates, acquisition permissions, resource needs and precise effects. Any future discovery has bounded rules. |
 | API5 | `run(plan)` | Explicit execution | Observe, accept and pin the discovered input set before consumption. Return outcomes by obligation. |
@@ -554,7 +555,7 @@ Separate what a source **can** support, what the installation **permits** and wh
 | Code | Source group in the proposed restricted template | Ordinary update | Local replay or rebuild |
 | --- | --- | --- | --- |
 | H01 | Approved Bank of Russia sources | Reuse qualified material and perform requested checks or retrievals through the approved routes. Retain the source occurrence once. | Use pinned or locally eligible material with no network access. |
-| H02 | FNS, Rosstat, Minfin | Inspect selected incoming directories, supplied inventories and accepted history. Return missing locations when necessary. | Reuse admitted inputs or rebuild using local methods. |
+| H02 | FNS, Rosstat, Minfin | Inspect the selected collection and dated issue directories, supplied inventories and accepted history. Return missing locations when necessary. | Reuse admitted inputs or rebuild using local methods. |
 | H03 | Delivered studies and disclosures | Local intake and explicit selection of authorized material | Same evidence and access restrictions as at intake |
 | H04 | Newly introduced sources | Local processing only where supported. Require explicit permission before network acquisition. | No automatic connectivity |
 | H05 | Dictionaries, methodology and conversion dependencies | Use installed or deliberately supplied versions. Identify a missing dependency before expensive work. | Require the selected edition or qualify that replay is impossible. |
@@ -583,11 +584,11 @@ A minimal deployment needs no continuously running service. A single scheduled o
 
 ### 10.3. Colab gets a clean, exportable root
 
-Use `/content/stratbox` by default so runtime files, uploads unrelated to the task and platform samples stay outside the space. The same script can accept `/content` itself when deliberately initialized for that purpose. Never scan all of `/content` for candidate workbooks. A standard cell should show the selected root, create the requested incoming leaves in a new space and display the destinations of saved results.
+Use `/content/stratbox` by default so runtime files, uploads unrelated to the task and platform samples stay outside the space. The same script can accept `/content` itself when deliberately initialized for that purpose. Never scan all of `/content` for candidate workbooks. A standard cell should show the selected root, prepare the requested collections under `originals` in a new space and display the destinations of saved results.
 
 | Code | Colab task | Placement under `/content/stratbox/` |
 | --- | --- | --- |
-| H20 | Upload a Rosstat workbook | `originals/russia/authorities/rosstat/short-term-indicators/incoming/2026-11/` |
+| H20 | Upload a Rosstat workbook | `originals/russia/authorities/rosstat/short-term-indicators/2026/2026-11/` |
 | H21 | Preserve and interpret it | The corresponding `originals` revision and `records` build |
 | H22 | Deliver monthly workbooks | `wiki/kep2/monthly/e000001/` |
 | H23 | Export a reusable selection | A package of the selected relative paths, the portable space descriptor, relevant route records, snapshot, checksums and required dependencies |
@@ -703,7 +704,7 @@ The proposed path grammar for managed products is `wiki/<product>/<scope-key>/<e
 
 A product folder can contain a table for reuse, an Excel representation, a chart and a short methodological note. Required and optional members are explicit. A data mart materialized for a particular customer or calculation belongs to `wiki`. Reusable tables supporting many marts belong to `universe`. A lexical conversion of a DBF into CSV belongs to `readables`. A governed source observation table belongs to `records`. The file extension alone cannot select a role.
 
-**Optional ZIP delivery.** A user may download an entire published folder, marked members or a previously selected set of CBR or Frank RG files. Freeze the selection, check each member and preserve relative names to distinguish identical basenames. Give the host a bounded temporary ZIP for the duration of delivery. Cancelled or repeated downloads leave accepted revisions, data folders and product editions unchanged. ZIP creation has no permanent directory, no edition of its own and no authority to delete or rename user files. Maintenance of an incoming directory is a separate operation with independent evidence, approval and recovery conditions.
+**Optional ZIP delivery.** A user may download an entire published folder, marked members or a previously selected set of CBR or Frank RG files. Freeze the selection, check each member and preserve relative names to distinguish identical basenames. Give the host a bounded temporary ZIP for the duration of delivery. Cancelled or repeated downloads leave accepted revisions, data folders and product editions unchanged. ZIP creation has no permanent directory, no edition of its own and no authority to delete or rename user files. Cleanup of manually supplied files is a separate operation with independent evidence, approval and recovery conditions.
 
 ### 12.2. Preserve four distinct outcomes
 
@@ -715,7 +716,7 @@ A convenient “current” button should resolve a published slot to one immutab
 
 ### 13.1. FNS files on a machine without access to the publisher
 
-Assume a saved task requests November 2026 counts. The incoming SME response is named `report.json`. A colleague separately supplies a 1-YUR archive. The task supplies its date interval and requested statistics. Everything below is resolved from the space and registry.
+Assume a saved task requests November 2026 counts. The analyst copies `report.json` into `originals/russia/authorities/fns/sme/`. A colleague places a 1-YUR archive in `originals/russia/authorities/fns/1yur/2026/2026-11-01/`. The task supplies its date interval and requested statistics. Everything below is resolved from the space and registry.
 
 | Code | Decision | Evidence and output |
 | --- | --- | --- |
@@ -815,7 +816,7 @@ A local process lock can coordinate cooperating writers on the qualified host. I
 
 ### 14.2. Growth and cost should follow changed material
 
-Most activity in a monthly run should be proportional to selected changes and requested outputs. Do not walk every original, open every old workbook or rehash every retained file merely to generate a progress view. Use bounded source indexes, explicit incoming locations, reliable provider versions and periodic integrity sweeps. Verify exact content on admission and when consuming a pinned dependency according to the provider's integrity guarantees.
+Most activity in a monthly run should be proportional to selected changes and requested outputs. Do not walk every original, open every old workbook or rehash every retained file merely to generate a progress view. Use bounded source indexes, selected collection and issue directories, reliable provider versions and periodic integrity sweeps. Verify exact content on admission and when consuming a pinned dependency according to the provider's integrity guarantees.
 
 | Code | Change | Earliest necessary work, subject to valid retained dependencies |
 | --- | --- | --- |
@@ -827,7 +828,7 @@ Most activity in a monthly run should be proportional to selected changes and re
 | G06 | New economic topic classification | Update topic membership in `_registry` and affected projections |
 | G07 | Added historical file | Evaluate the newly covered interval, including dependent rolling differences and revisions |
 
-Maintain separate budgets for incoming bytes, staged bytes, retained objects, decoded values, concurrent decompression, open workbooks, database writes and delivery copies. Bound archive member count, expanded size and nested extraction. Keep a file-backed stream through large operations whenever decoding permits it. Segment large manifests and indexes by collection and issue range. A logical issue path can point to references in a sealed larger partition when measurements justify compaction, preserving the public lookup contract.
+Maintain separate budgets for supplied bytes, staged bytes, retained objects, decoded values, concurrent decompression, open workbooks, database writes and delivery copies. Bound archive member count, expanded size and nested extraction. Keep a file-backed stream through large operations whenever decoding permits it. Segment large manifests and indexes by collection and issue range. A logical issue path can point to references in a sealed larger partition when measurements justify compaction, preserving the public lookup contract.
 
 For capacity planning, estimate peak space as retained source bytes plus retained builds, database and result editions, in-flight staging, temporary decoder expansion, pending delivery copies and backup reserves. Subtract shared bytes only when the physical implementation proves the sharing. Measure the peak during the largest simultaneous release, including a failed conversion and retry.
 
@@ -908,7 +909,7 @@ A second local exercise used small synthetic JSON arrays with a date and counter
 | AT01 | Initialize twice and open a populated foreign folder | Same identity on reopen, no destructive reinitialization, clear incompatible-root outcome |
 | AT02 | One delivery through three environments | Same registered relative route and logical identity. No duplicate application folder or task prefix. |
 | AT03 | Manual-only FNS run with network instrumentation | Zero FNS network attempts, including discovery, probes, redirects and background requests |
-| AT04 | Mixed CBR and FNS run | Only permitted CBR retrieval occurs. Missing FNS input yields the exact incoming location. |
+| AT04 | Mixed CBR and FNS run | Only permitted CBR retrieval occurs. Missing FNS input yields the exact collection or dated issue directory. |
 | AT05 | Interrupt a transfer, resume it and repeat under a new name | No partial publication. A completed identical file can reuse the retained version. |
 | AT06 | Repeated filename with different bytes, same length and time | The change is detected using a reliable version or digest. Current selection never changes by accident. |
 | AT07 | Incomplete archive, alternate encodings and conflicting members | Separate original preservation, verified member coverage, alternative-group satisfaction and ambiguous selection |
@@ -924,6 +925,7 @@ A second local exercise used small synthetic JSON arrays with a date and counter
 | AT17 | Convert 101 to CSV with and without original retention | Both runs produce the complete readable pair. Only a separate original obligation publishes the DBF or publisher archive. |
 | AT18 | Capture bank offices directly as records | Replay from admitted rows preserves the observation and official dates, without relying on HTML retention. |
 | AT19 | Repeat or cancel a folder or selection ZIP download | The published inventory and member digests remain unchanged. The temporary transport object expires independently. |
+| AT20 | Supply one JSON directly in the SME collection and another in its dated issue directory | Date evidence agrees with each supplied location. Repeating inspection ignores retained copies below asset and revision directories. An inconsistent year or issue blocks attribution. |
 
 Measure the first import, a no-change run, one corrected publication, a mapping-only change, a presentation-only rerun and a recovery run on the intended machines. Record source lists and opens, remote requests by policy, bytes read and written, full decodes, peak memory and disk, elapsed time by stage, reuse counts and unresolved obligations. A warm run can legitimately verify inputs. It should explain every expensive reprocessing decision. Set quantitative thresholds after collecting representative measurements.
 

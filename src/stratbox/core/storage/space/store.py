@@ -151,6 +151,7 @@ class SpaceStore(LocalTree):
         self.close()
 
     def incoming(self, prefix: str, *, issue: str | None = None) -> Path:
+        """Return the guarded originals collection or its canonical issue directory."""
         return self.directory(SpaceLayout.incoming(prefix, issue=issue))
 
     def _ref(self, row) -> FileRef:
