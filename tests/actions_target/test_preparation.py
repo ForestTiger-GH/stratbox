@@ -305,3 +305,13 @@ def test_notification_delivery_can_acknowledge_state_without_requiring_a_subscri
     assert delivery.effects==frozenset({'notification.deliver','notification.state'})
     assert delivery.required_providers==frozenset({'notification'})
     assert delivery.optional_providers==frozenset({'notification_state'})
+
+
+def test_refresh_keeps_both_the_saved_artifact_and_the_ingested_snapshot():
+    plan = prepare('scenario.series.refresh',
+                   inputs={'dataset': retained_dataset('A'), 'destination': 'saved-artifacts',
+                           'dataset_destination': 'snapshot-ns'},
+                   parameters={'retain': True, 'ingest': True}, target='A', domains=demo_domain())
+    assert plan.outputs['retained_reference'].task_id != plan.outputs['dataset_snapshot_ref'].task_id
+    assert '/retain/' in plan.outputs['retained_reference'].task_id
+    assert '/ingest/' in plan.outputs['dataset_snapshot_ref'].task_id

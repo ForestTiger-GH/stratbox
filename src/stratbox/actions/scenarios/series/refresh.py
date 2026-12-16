@@ -6,6 +6,8 @@ from stratbox.shared.errors import ErrorRef
 from dataclasses import replace
 from stratbox.actions.model import Call, GraphBody, InputRef, MethodRef, OutputRef, ScenarioDefinition
 from stratbox.actions.commands._contracts import P, DATASET, READABLE, PHYSICAL
+from stratbox.actions.operations.dataset.ingest import DEFINITION as INGEST
+from stratbox.actions.operations.dataset.retain import DEFINITION as RETAIN
 from stratbox.actions.operations.series.extract_workbook import DEFINITION as OPERATION_SERIES_EXTRACT_WORKBOOK
 
 DEFINITION = ScenarioDefinition(
@@ -29,11 +31,14 @@ DEFINITION = ScenarioDefinition(
             'baseline',
             'destination',
             'product_destination',
+            'dataset_destination',
         )},
     },
     outputs={
         **OPERATION_SERIES_EXTRACT_WORKBOOK.outputs,
         'reference': P('artifact', required=False),
+        'retained_reference': replace(RETAIN.outputs['reference'], required=False),
+        'dataset_snapshot_ref': replace(INGEST.outputs['reference'], required=False),
         'product': P('product', required=False),
         'product_reference': P('artifact', required=False),
     },

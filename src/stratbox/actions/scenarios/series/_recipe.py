@@ -5,7 +5,7 @@ from stratbox.actions.commands._contracts import P, DATASET
 
 
 def refresh(definition, values, parameters, record, catalog=None):
-    definition = replace(definition, inputs={name: P(name, required=False) for name in ('material', 'physical', 'tables', 'dataset', 'index', 'listing', 'location', 'query', 'locator', 'baseline', 'issue', 'destination', 'product_destination')})
+    definition = replace(definition, inputs={name: P(name, required=False) for name in ('material', 'physical', 'tables', 'dataset', 'index', 'listing', 'location', 'query', 'locator', 'baseline', 'issue', 'destination', 'product_destination', 'dataset_destination')})
     steps = []
     if 'dataset' in values:
         steps.append(Call('retained', 'operation.observations.validate', {'dataset': InputRef('dataset')}))
@@ -38,11 +38,16 @@ def refresh(definition, values, parameters, record, catalog=None):
     obligations = []
     if parameters.get('retain', False) or 'destination' in values:
         steps.append(Call('retain', 'operation.dataset.retain', {'dataset': dataset, 'destination': InputRef('destination')}))
-        outputs['reference'] = OutputRef('retain', 'reference')
+        outputs['retained_reference'] = OutputRef('retain', 'reference')
+        outputs['reference'] = outputs['retained_reference']
         obligations.append('retain')
     if parameters.get('ingest', False):
-        steps.append(Call('ingest', 'operation.dataset.ingest', {'dataset': dataset, 'destination': InputRef('destination')}))
-        outputs['reference'] = OutputRef('ingest', 'reference')
+        namespace = 'dataset_destination' if 'dataset_destination' in values else 'destination'
+        steps.append(Call('ingest', 'operation.dataset.ingest', {'dataset': dataset, 'destination': InputRef(namespace)}))
+        outputs['dataset_snapshot_ref'] = OutputRef('ingest', 'reference')
+        if 'reference' not in outputs:
+            outputs['reference'] = outputs['dataset_snapshot_ref']
+            definition = replace(definition, outputs={**definition.outputs, 'reference': definition.outputs['dataset_snapshot_ref']})
         obligations.append('ingest')
     if parameters.get('product', False):
         steps.append(Call('product', 'operation.product.retain', {'dataset': dataset, 'destination': InputRef('product_destination')}))
