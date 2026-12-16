@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from stratbox.actions.model import CommandDefinition, MethodRef, PortContract
+from stratbox.actions.model import AccessRequirement, CommandDefinition, MethodRef, PortContract
 from stratbox.core.effects.contracts import EffectGrant, EffectReceipt
 from stratbox.core.runtime.grants import permits
 from stratbox.sdk import StrategyBox
@@ -50,9 +50,12 @@ def test_public_change_action_commits_real_cbr_evidence_once():
 def submit_other_change(inputs, settings, context):
     intended, submitted = inputs['intended'], inputs['submitted']
     provider = context.provider('lifecycle')
-    receipt = context.effect('lifecycle.change', 'fixture:' + fingerprint(intended),
+    scope = provider.storage_scope()
+    # Bind the ordinary grant to the intended change. Only the submitted operand differs.
+    effect_id = 'lifecycle:' + fingerprint((scope, intended.change_id, intended))
+    receipt = context.effect('lifecycle.change', effect_id,
         lambda: provider.observe_change(submitted), resource=intended.change_id,
-        intent={'change_identity': fingerprint(intended), 'provider_scope': provider.storage_scope()})
+        intent={'change_identity': fingerprint(intended), 'provider_scope': scope})
     return {'receipt': receipt}
 
 
@@ -65,7 +68,9 @@ def test_public_provider_rejects_another_change_under_the_active_grant(monkeypat
         action = CommandDefinition('command.fixture.lifecycle-swap',
             inputs={name: PortContract('change', ChangeObservation) for name in ('intended', 'submitted')},
             outputs={'receipt': PortContract('receipt', EffectReceipt)},
-            method=MethodRef(__name__ + ':submit_other_change'), required_providers=frozenset(('lifecycle',)), effects=frozenset(('lifecycle.change',)))
+            method=MethodRef(__name__ + ':submit_other_change'),
+            required_providers=frozenset(('lifecycle',)), effects=frozenset(('lifecycle.change',)),
+            access_requirements=(AccessRequirement('lifecycle', 'storage_scope'),))
         snapshot = box.overlay(action)
         calls = []
         original = box.session.store._backend.observe_change
@@ -76,6 +81,7 @@ def test_public_provider_rejects_another_change_under_the_active_grant(monkeypat
         result = box.invoke(action.id, inputs={'intended': change, 'submitted': submitted}, snapshot=snapshot)
         assert result.outcome == 'unknown', result.diagnostic_codes
         assert 'effect.identity_conflict' in result.diagnostic_codes
+        assert 'internal.error' not in result.diagnostic_codes
         assert not calls and not _change_facts(box.session.journal)
 
 

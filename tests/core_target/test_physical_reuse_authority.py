@@ -1,4 +1,5 @@
 """A decoded byte cache cannot replace a consumer's material access authority."""
+from contextlib import contextmanager
 from dataclasses import replace
 from pathlib import PurePosixPath
 import sys
@@ -19,6 +20,22 @@ from stratbox.shared.data.materials.carriers import ImmutableMaterialRef, Materi
 
 
 PAYLOAD = b'{"value":1}'
+
+
+def probe_json_reads(monkeypatch, *, before=None, after=None):
+    """Observe the decoder's actual stream without replacing access or verification."""
+    open_material = decoding.open_material
+
+    @contextmanager
+    def observed(value, context):
+        if before is not None:
+            before(value, context)
+        with open_material(value, context) as stream:
+            yield stream
+        if after is not None:
+            after(value, context)
+
+    monkeypatch.setattr(decoding, 'open_material', observed)
 
 
 def wait_for_consumer(handle):
@@ -66,15 +83,13 @@ def test_missing_lazy_read_capability_does_not_join_buffered_work(tmp_path, monk
             reference = committed.output('reference')
 
     entered, release = Event(), Event()
-    read = decoding.bounded_material_bytes
 
-    def controlled_read(value, context, *, max_bytes):
+    def pause_before_read(value, context):
         if concurrent and type(value) is Material:
             entered.set()
             assert release.wait(5)
-        return read(value, context, max_bytes=max_bytes)
 
-    monkeypatch.setattr(decoding, 'bounded_material_bytes', controlled_read)
+    probe_json_reads(monkeypatch, before=pause_before_read)
     with StrategyBox(providers={'filestore': InventoryStore()}) as box:
         first = box.submit('command.json.decode', inputs={'material': original})
         try:
@@ -105,17 +120,14 @@ def test_unconfirmed_retained_claim_cannot_use_buffered_decode_work(tmp_path, mo
         effect_id='unconfirmed', accepted_value_id='unaccepted',
         provider_scope=provider_scope(store, 'never-retained'))
     entered, release = Event(), Event()
-    read = decoding.bounded_material_bytes
 
-    def controlled_read(value, context, *, max_bytes):
-        body = read(value, context, max_bytes=max_bytes)
+    def pause_after_read(value, context):
         if concurrent and isinstance(value, Material):
             entered.set()
             while not release.wait(.002):
                 context.checkpoint()
-        return body
 
-    monkeypatch.setattr(decoding, 'bounded_material_bytes', controlled_read)
+    probe_json_reads(monkeypatch, after=pause_after_read)
     with StrategyBox(providers={'filestore': store}) as box:
         first = box.submit('command.json.decode', inputs={'material': original})
         if concurrent:
@@ -171,14 +183,8 @@ def test_retained_decode_cache_preserves_each_exact_access_requirement(tmp_path,
 
 def test_same_confirmed_carrier_keeps_source_neutral_decode_sharing(tmp_path, monkeypatch):
     store = LocalFileStore(tmp_path)
-    read, calls = decoding.bounded_material_bytes, []
-
-    def counted_read(value, context, *, max_bytes):
-        body = read(value, context, max_bytes=max_bytes)
-        calls.append(value)
-        return body
-
-    monkeypatch.setattr(decoding, 'bounded_material_bytes', counted_read)
+    calls = []
+    probe_json_reads(monkeypatch, after=lambda value, context: calls.append(value))
     with StrategyBox(providers={'filestore': store}) as box:
         with box.invoke('command.artifact.commit', inputs={'material': Material(PAYLOAD),
                 'destination': 'objects'}) as committed:
@@ -194,6 +200,8 @@ def test_same_confirmed_carrier_keeps_source_neutral_decode_sharing(tmp_path, mo
                     assert any(fact.kind == 'work.reused'
                         for fact in box.session.journal.read(run_id=decoded.run_id))
         assert len(calls) == 1
+        assert isinstance(calls[0], ImmutableMaterialRef)
+        assert calls[0].accepted_value_id == reference.accepted_value_id
 
 
 @pytest.mark.parametrize('concurrent', (False, True), ids=('completed', 'inflight'))
@@ -201,16 +209,13 @@ def test_source_conflict_cannot_use_an_equal_buffered_decode(monkeypatch, concur
     source = Material(PAYLOAD, source_id='fixture.right')
     conflicting = IdentifiedMaterial(source, SourceClaim('fixture.wrong'))
     entered, release = Event(), Event()
-    read = decoding.bounded_material_bytes
 
-    def controlled_read(value, context, *, max_bytes):
-        body = read(value, context, max_bytes=max_bytes)
+    def pause_after_read(value, context):
         if concurrent and isinstance(value, Material):
             entered.set()
             assert release.wait(5)
-        return body
 
-    monkeypatch.setattr(decoding, 'bounded_material_bytes', controlled_read)
+    probe_json_reads(monkeypatch, after=pause_after_read)
     with StrategyBox() as box:
         first = box.submit('command.json.decode', inputs={'material': source})
         try:
