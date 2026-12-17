@@ -477,3 +477,29 @@ def test_publisher_totals_are_reported_once_and_skips_stay_distinct():
     summary = '\n'.join(publication_review(manifest))
     assert summary.count('HTTP 403') == 1
     assert '5 denied responses' in summary and '185 requests' in summary
+
+
+def test_failed_cell_raises_only_after_printing_diagnostics(cells, tmp_path, runtime, capsys):
+    namespace, workspace, _, _ = runtime
+    manifest = _manifest(execution='failed', coverage='none', publisher_access={
+        'www.cbr.ru': dict(forbidden=5, skipped=151, suspended=True,
+                           last_media='text/html', last_body_bytes=712)})
+    result = AnalyticalResult(tmp_path, manifest)
+    workspace.run.return_value = result
+    namespace.update(SHOW_PROGRESS=False, RAISE_ON_FAILURE=True, AUTO_DOWNLOAD=False, DOWNLOAD_ZIP=True)
+    exec(cells['run'], namespace)
+    assert namespace['result'] is result
+    assert 'STRATBOX FAILED' in capsys.readouterr().out
+    with pytest.raises(RuntimeError, match=RUN_ID):
+        exec(cells['results'], namespace)
+    output = capsys.readouterr().out
+    assert 'Run manifest:' in output and '5 denied responses' in output and '151 requests' in output
+    workspace.export_zip.assert_not_called()
+
+
+def test_notebook_root_override_does_not_create_files(cells, tmp_path, monkeypatch):
+    root = tmp_path / 'saved data'
+    monkeypatch.setenv('STRATBOX_DATA_ROOT', str(root))
+    namespace = {}
+    exec(cells['settings'], namespace)
+    assert namespace['DATA_ROOT'] == root and not root.exists()

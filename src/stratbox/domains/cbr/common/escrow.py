@@ -55,7 +55,10 @@ def escrow_issue_slot(issue):
 
 
 def escrow_comparable(metric, issue):
-    """Exclude incompatible definitions and absent columns in the 2020–21 HTML surveys."""
+    """Apply the reviewed regional coverage calendar. Values still require source evidence."""
+    if metric in REVEALED_INDICATORS:
+        # The 1 August 2026 issue first labels releases for the preceding month.
+        return issue >= date(2026, 8, 1)
     if issue >= date(2022, 1, 1):
         return True
     if metric in {'active_credit_contracts_count', 'active_credit_contracts_amount_mln_rub'}:

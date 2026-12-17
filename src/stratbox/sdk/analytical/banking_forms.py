@@ -23,7 +23,7 @@ from ._form_pipeline import advance_forms
 from ._measurements import phase
 from ._file_originals import RETAIN_FILE, retained_material
 from ._reporting_forms_originals import (
-    FORMATS, UNAVAILABLE_HTTP, direct_asset, receive_original, reopen_original, source_key,
+    FORMATS, direct_asset, publisher_gap, receive_original, reopen_original, source_key,
 )
 
 
@@ -118,7 +118,8 @@ def _issue_failure(context, code, issue, report, error):
         status = 'failed'
         codes = (getattr(error, 'code', str(error) if str(error) == 'forms.ambiguous_publication' else 'forms.issue_failed'),)
         report[issue].update(status=status, error=str(error), diagnostics=codes)
-    if 'http.origin_suspended' in codes and _publisher_unavailable(report[issue]):
+    if ('http.origin_suspended' in codes and not report[issue].get('acquisition_attempts')
+            and _publisher_unavailable(report[issue])):
         status = 'not_attempted'
         report[issue]['status'] = status
     context.record(issue, group=f'form_{code}_issues', status=status, diagnostic=codes, detail=str(error))
@@ -198,8 +199,9 @@ def _receive(context, plan, key, formats, save_originals):
             try:
                 result = yield from _request(context, key, 'acquisition', action, arguments)
             except _ActionError as error:
-                issue.setdefault('acquisition_attempts', []).append({'locator': selected.locator,
-                    'format': fmt, 'diagnostics': error.codes, 'run_id': error.run_id})
+                if 'http.origin_suspended' not in error.codes:
+                    issue.setdefault('acquisition_attempts', []).append({'locator': selected.locator,
+                        'format': fmt, 'diagnostics': error.codes, 'run_id': error.run_id})
                 if 'http.not_found' not in error.codes or position == len(choices) - 1:
                     raise
                 continue
@@ -328,10 +330,7 @@ def _publisher_unavailable(entry):
     """Keep corrupt inputs, policy violations and internal errors fatal."""
     if entry.get('failed_action') != 'operation.material.receive':
         return False
-    causes = set(entry.get('diagnostics', ())) - {
-        'execution.dependency_failed', 'acceptance.required_obligation_failed',
-    }
-    return bool(causes) and causes <= UNAVAILABLE_HTTP
+    return publisher_gap(entry.get('diagnostics', ()))
 
 
 def _workbook(context, plan, code, subjects, models, workbooks, options):

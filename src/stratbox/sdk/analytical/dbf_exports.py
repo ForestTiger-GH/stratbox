@@ -28,7 +28,7 @@ from ._dbf_plan import RETAIN_MEMBERS
 from ._dbf_replay import export_path, inventory_path, remember_export, remember_members, reopen_export, reopen_members
 from ._file_originals import RETAIN_FILE, retained_material
 from ._reporting_forms_originals import (
-    FEED as _FEED, FORMATS as _FORMATS, UNAVAILABLE_HTTP, direct_asset, receive_original,
+    FEED as _FEED, FORMATS as _FORMATS, direct_asset, publisher_gap, receive_original,
     reopen_original, select_originals, source_key,
 )
 
@@ -199,12 +199,13 @@ def _receive_all(context, forms, retained, window, unavailable=None):
                     form.material = None
                     diagnostic = _diagnostic(error, result, preferred=('http.', 'material.', 'storage.'))
                     attempts = form.manifest['acquisition_attempts']
-                    if diagnostic['code'] == 'http.origin_suspended':
+                    gap = not form.local and publisher_gap(diagnostic.get('diagnostics') or (diagnostic['code'],))
+                    if gap and diagnostic['code'] == 'http.origin_suspended':
                         if not attempts:
                             form.status = 'not_attempted'
                     else:
                         attempts.append({'locator': form.asset.locator, 'format': form.asset.format, **diagnostic})
-                    if any(item.code == 'http.not_found' for item in result.diagnostics):
+                    if gap and any(item.code == 'http.not_found' for item in result.diagnostics):
                         if form.alternatives:
                             next_format, *following_formats = form.alternatives
                             try:
@@ -216,7 +217,7 @@ def _receive_all(context, forms, retained, window, unavailable=None):
                                 form.failure(fallback_error)
                             continue
                         form.status = 'missing'
-                    if not form.local and diagnostic['code'] in UNAVAILABLE_HTTP:
+                    if gap:
                         form.source_failure = diagnostic['code']
                     form.manifest['failures'].append(diagnostic)
         jobs = following

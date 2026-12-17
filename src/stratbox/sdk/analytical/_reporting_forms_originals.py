@@ -21,10 +21,18 @@ FEED = FeedTarget('cbr.reporting_forms.publications')
 FORMATS = ('rar', 'zip', 'dbf')
 # Only failures before admission of publisher bytes can qualify as source gaps.
 # Policy violations, malformed responses, digest mismatches and local failures are separate.
-UNAVAILABLE_HTTP = frozenset({
+_UNAVAILABLE_HTTP = frozenset({
     'http.unauthorized', 'http.forbidden', 'http.origin_suspended', 'http.not_found',
     'http.server_error', 'http.rate_limited', 'http.connection_failed', 'http.timeout',
 })
+
+
+def publisher_gap(codes):
+    """Dependency failures may accompany a denial. Other causes require investigation."""
+    causes = set(codes) - {'execution.dependency_failed', 'acceptance.required_obligation_failed'}
+    return bool(causes) and causes <= _UNAVAILABLE_HTTP
+
+
 _ORIGINAL = re.compile(r'([0-9]{3})-([0-9]{4})([0-9]{2})([0-9]{2})\.(rar|zip|dbf)', re.I)
 
 

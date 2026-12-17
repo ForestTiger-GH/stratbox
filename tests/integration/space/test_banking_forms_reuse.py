@@ -189,6 +189,25 @@ def test_one_good_date_cannot_mask_a_corrupt_local_form(tmp_path):
         assert result.outcome == 'failed' and not result.downloads()
 
 
+def test_suspended_group_preserves_the_other_book_without_inventing_an_attempt(tmp_path):
+    from stratbox.core.network import HttpFailure
+
+    class Suspended(Index):
+        def exchange_into(self, request, sink, **options):
+            if request.url.endswith('802-20260401.dbf'):
+                return HttpFailure('origin_suspended', 'admission')
+            return super().exchange_into(request, sink, **options)
+
+    http = Suspended({NAME: _dbf(), '802-20260401.dbf': b'skipped'})
+    with DataSpace.open(tmp_path, providers={'http': http}) as space:
+        result = space.run('banking_forms', **dict(OPTIONS, form_codes=('135', '802')))
+        assert result.outcome == 'partial'
+        issue = result.manifest['metrics']['forms']['802']['issues'][DAY]
+        assert issue['status'] == 'not_attempted' and not issue.get('acquisition_attempts')
+        assert 'http.origin_suspended' in issue['diagnostics']
+        assert http.requests == [ROOT + NAME]
+
+
 def test_all_forms_denied_cannot_publish_an_empty_partial_result(tmp_path):
     http = DeniedGroup({'802-20260401.dbf': b'forbidden'})
     with DataSpace.open(tmp_path, providers={'http': http}) as space:

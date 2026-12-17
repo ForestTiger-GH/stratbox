@@ -134,6 +134,12 @@ and validated stages qualify. `OPEN_RUN_ID` reopens a finished receipt.
 
 ## Use the notebook controls
 
+Set `STRATBOX_DATA_ROOT` before running Settings or set `DATA_ROOT` in the
+cell. Preserve the [complete closed space](notebook-task-routes.md#51-move-completed-state-between-sessions)
+before discarding a temporary runtime. With `RAISE_ON_FAILURE=True` (the
+Colab default), a failed, cancelled or unresolved run raises an exception
+after printing its diagnostics. A partial result remains available for review.
+
 Set `PREFLIGHT_ONLY = True` to skip processing. In the source notebooks,
 `DISCOVER = True` allows optional index reads. Set `FILE_PREVIEW_LIMIT` to
 control path output. `None` lists all paths. The result retains the full

@@ -173,6 +173,20 @@ accounts and counts of all contracts cannot stand in for open accounts or
 active contracts. Cumulative releases without an established starting date
 cannot supply monthly flows. These gaps stay blank.
 
+### Historical releases and rejected inputs
+
+The district average enters coverage in the April 2020 publication,
+active contracts in November and open accounts in December. The 2020–21
+HTML tables lack debt, funded account counts and weighted rates. Monthly
+releases enter the regional calendar in July 2026, from the August
+publication. Aggregates require all component months. At the November 2026
+close this gives five eligible monthly slots, one quarter and no full
+year for monthly releases. The source must still confirm each period.
+
+The input snapshot retains rejected originals. The source ordinals in
+the observation file refer to admitted inputs. The edition index and
+`coverage.json` both carry the list of rejected issues with their digests.
+
 ## Publish and reopen a confirmed set
 
 The default public directory is `wiki/regional-mart/`. Incomplete results

@@ -167,7 +167,12 @@ REVISION = {revision!r}
 INSTALL_VERIFIED = False
 WORKSPACE_READY = False
 # One space contains all source roles, registered data and published products.
-DATA_ROOT = Path("/content/stratbox") if IN_COLAB else Path.cwd() / "stratbox-data"
+from os import environ
+DATA_ROOT = Path(environ.get("STRATBOX_DATA_ROOT") or (
+    "/content/stratbox" if IN_COLAB else Path.cwd() / "stratbox-data")).expanduser()
+RAISE_ON_FAILURE = IN_COLAB  # Raise after diagnostics on failed, cancelled or unresolved runs.
+if IN_COLAB and DATA_ROOT == Path("/content/stratbox"):
+    print("Temporary Colab storage. Preserve the entire closed DATA_ROOT including hidden files before disconnecting.")
 RUN_MODE = "update"  # update, refresh, offline or rebuild
 NETWORK = "cbr"  # cbr, offline, or registered for additional publishers
 REUSE = "missing"  # Fill gaps. Choose "validate" for publisher checks in update mode.
@@ -449,6 +454,11 @@ elif SHOW_PROGRESS:
         result = task_handle.result()
 else:
     result = workspace.run(plan)
+
+if result is not None:
+    status = (result.manifest.get("outcome") or {}).get("execution")
+    if status in ("failed", "cancelled", "unknown", "partial"):
+        print("STRATBOX", status.upper(), "· Check Results for diagnostics and verified files.")
 '''
 
 RESULTS = '''
@@ -773,6 +783,8 @@ if (AUTO_DOWNLOAD or globals().get("DOWNLOAD_ZIP", False)) and IN_COLAB and down
             except Exception as error:
                 print(f"Browser download failed ({type(error).__name__}). Run ID {run_id}. "
                       f"Open the file manually at {path}")
+if globals().get("RAISE_ON_FAILURE", False) and outcome["execution"] in ("failed", "cancelled", "unknown"):
+    raise RuntimeError(f"Stratbox {outcome['execution']} · {run_id} · {result.manifest_path}")
 '''
 
 
@@ -793,7 +805,12 @@ try:
 except ModuleNotFoundError:
     IN_COLAB = False
 
-DATA_ROOT = Path("/content/stratbox") if IN_COLAB else Path.cwd() / "stratbox-data"
+from os import environ
+DATA_ROOT = Path(environ.get("STRATBOX_DATA_ROOT") or (
+    "/content/stratbox" if IN_COLAB else Path.cwd() / "stratbox-data")).expanduser()
+RAISE_ON_FAILURE = IN_COLAB  # Raise after diagnostics on failed, cancelled or unresolved runs.
+if IN_COLAB and DATA_ROOT == Path("/content/stratbox"):
+    print("Temporary Colab storage. Preserve the entire closed DATA_ROOT including hidden files before disconnecting.")
 NETWORK = "cbr"  # cbr, offline, or registered for additional publishers
 PROFILE = "ru-macro"  # ru-macro or ru-core
 REUSE = "missing"  # Fill gaps or use "validate" for publisher checks.
@@ -814,7 +831,7 @@ REGIONAL_IMPORT = '''
 if not READY:
     raise RuntimeError("Run the environment cell first.")
 with DataSpace.open(DATA_ROOT, mode="offline", network="offline") as space:
-    for target in ("fns.1yur", "fns.sme", "rosstat.population_municipalities",
+    for target in ("cbr.project_finance.escrow", "fns.1yur", "fns.sme", "rosstat.population_municipalities",
                    "rosstat.socioeconomic_regions.industrial_production"):
         print(target, space.incoming(target, create=False))
     if ARCHIVE_FOLDER is not None:
@@ -871,6 +888,9 @@ if IN_COLAB and AUTO_DOWNLOAD and books:
     from google.colab import files
     for book in books:
         files.download(str(book))
+if (result is not None and globals().get("RAISE_ON_FAILURE", False)
+        and result.outcome in ("failed", "cancelled", "unknown")):
+    raise RuntimeError(f"Stratbox {result.outcome} · {result.run_id} · {result.manifest_path}")
 '''
 
 REGIONAL_REPLAY = '''
@@ -1021,6 +1041,10 @@ def build(output, *, revision, archive=None):
         'Open one notebook in Google Colab or local Jupyter, adjust Settings, and run the cells in order. '
         '`MAX_PARALLEL` defaults to 4, or 12 for the original workbook archiver. '
         'Reduce it on a constrained host. A preflight summary precedes execution. '
+        'The notebook reports HTTP 403 responses separately from local skips. '
+        'After repeated denials, check access before retrying or provide local data. '
+        'Colab raises on failed runs after diagnostics. Partial deliveries remain available. '
+        'The optional STRATBOX_DATA_ROOT environment variable sets a shared local root. '
         'Set `PREFLIGHT_ONLY = True` to skip processing and downloads. '
         'For source clients, `DISCOVER = True` allows publisher index requests during preflight. '
         '`REUSE = "missing"` fills gaps. Choose `"validate"` to check current publisher data. '
@@ -1043,7 +1067,9 @@ def build(output, *, revision, archive=None):
         'automatic system installs. The data source policy is separate from package installation. '
         'A compressed RAR requires an external extractor. The banking notebooks test that capability '
         'and allow ZIP and direct DBF inputs when it is unavailable. '
-        'The DBF client returns verified CSV pairs by default. Set `strict=True` to withhold delivery on publication failures. Use ISO dates for date filters. Discovery can leave the coverage denominator unknown.\n\n'
+        'The DBF client keeps verified CSV pairs across access gaps by default. '
+        'Use `allow_partial=False` for closed, complete coverage. Keep `strict=True` to block invalid conversions. '
+        'Use ISO dates for date filters. Discovery can leave the coverage denominator unknown.\n\n'
         'Set `OPEN_RUN_ID = None` for a new run, or enter a saved Run ID in Settings to reopen it. '
         'Opening uses the original task and data root. Results shows execution, coverage and delivery '
         'independently, with measured work and currently verified files. Use the displayed paths for '

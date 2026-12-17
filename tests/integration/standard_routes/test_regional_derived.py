@@ -224,7 +224,7 @@ def test_denominators_follow_each_frequency_geography_and_supported_edition(tmp_
             assert coverage['fns.1yur.all.bankruptcy_proceedings']['required'] < (
                 coverage['fns.1yur.all.not_ceased']['required'])
         # Monthly releases require all component months of each aggregate.
-        assert matrix.coverage['monthly'][RELEASE]['required'] == 96 * 60
-        assert matrix.coverage['quarterly'][RELEASE]['required'] == 96 * 19
-        assert matrix.coverage['annual'][RELEASE]['required'] == 96 * 4
+        assert matrix.coverage['monthly'][RELEASE]['required'] == 96 * 5
+        assert matrix.coverage['quarterly'][RELEASE]['required'] == 96
+        assert matrix.coverage['annual'][RELEASE]['required'] == 0
         assert matrix.coverage['monthly']['industrial_production.mom']['required'] == 96 * 81
