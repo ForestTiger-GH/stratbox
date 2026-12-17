@@ -31,6 +31,15 @@
       "required": true,
       "origin_kind": "curated_policy",
       "source_url": "https://28.rosstat.gov.ru/storage/2026/03-05/jfBe4Jto/2026_new1.pdf"
+    },
+    {
+      "role": "regional",
+      "path": "regional.json",
+      "sha256": "98921d7ffce75241b2538831defd0cd9bfd10bbc5850e18859fb8621520b3d5d",
+      "size": 136730,
+      "media_type": "application/json",
+      "required": true,
+      "origin_kind": "curated_policy"
     }
   ]
 }
