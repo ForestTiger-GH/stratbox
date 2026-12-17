@@ -210,7 +210,8 @@ def reopen(space, task, run_id, *, preview=False):
         raise ValueError('Run does not belong to this space.')
     snapshot = doc['space_snapshot']
     refs = (space.store.inspect_snapshot if preview else space.store.load_snapshot)(snapshot)
-    metadata = space.store.snapshot_info(snapshot)['metadata']
+    original = space.store.snapshot_info(snapshot)
+    metadata = original['metadata']
     expected = {'task': task, 'routes': doc['routes_digest'], 'roles': doc['space_roles'],
                 'outcome': doc['outcome']['execution']}
     if 'reuse_basis' in metadata:
@@ -221,7 +222,7 @@ def reopen(space, task, run_id, *, preview=False):
         raise ValueError('Run differs from its verified inventory.')
     # A migrated snapshot retains immutable keys but may now present shorter paths.
     roles = doc['space_roles']
-    if any(ref.key in roles and ref.key != ref.relative_path for ref in refs):
-        doc['space_roles'] = {ref.relative_path: roles.get(ref.relative_path, roles.get(ref.key))
-                              for ref in refs if ref.relative_path in roles or ref.key in roles}
+    if roles:
+        doc['space_roles'] = {ref.relative_path: roles[item['relative_path']]
+                              for ref, item in zip(refs, original['members']) if item['relative_path'] in roles}
     return SpaceResult(space.store, path, doc, refs)

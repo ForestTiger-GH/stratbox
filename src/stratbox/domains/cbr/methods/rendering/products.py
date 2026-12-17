@@ -58,23 +58,28 @@ def _escrow_workbook(view, checkpoint, progress):
         if ordinal % 1024 == 0:
             checkpoint()
             progress.report(phase='render_rows', unit='rows', completed=ordinal, total=len(view.value))
-        subject, period = str(row["subject"]), str(row.get("reporting_date", row["period"]))
-        metric = row["metric"]
+        if view.settings.get("packed_columns"):
+            subject, period, metric, value, kind, district, basis = row
+        else:
+            subject, period = str(row["subject"]), str(row.get("reporting_date", row["period"]))
+            metric = row["metric"]
+            value = _display_value(row, missing_display)
+            dimensions = dict(row.get("dimensions", ()))
+            kind, district = dimensions.get("row_kind", ""), dimensions.get("federal_district")
+            basis = dimensions.get("source_period_basis")
         cells = cells_by_metric.get(metric)
         if cells is not None:
             coordinate = subject, period
             if coordinate in cells:
                 raise StratboxValueError("cbr.product_pivot_duplicate")
-            cells[coordinate] = _display_value(row, missing_display)
+            cells[coordinate] = value
             if metric in REVEALED_INDICATORS:
-                basis = dict(row.get("dimensions", ())).get("source_period_basis")
                 if period_bases[metric].setdefault(period, basis) != basis:
                     raise StratboxValueError("cbr.product_pivot_duplicate")
         previous = geography.get(subject)
         if ((geographic_issue is None or geographic_issue == period)
                 and (previous is None or period > previous[0])):
-            dimensions = dict(row.get("dimensions", ()))
-            geography[subject] = period, dimensions.get("row_kind", ""), dimensions.get("federal_district")
+            geography[subject] = period, kind, district
     progress.report(phase='render_rows', unit='rows', completed=len(view.value), total=len(view.value))
     pivots = {}
     for sheet in sheets:

@@ -22,11 +22,11 @@ from .finance_industry import INDUSTRY, extract_industry
 
 
 def _bindings():
-    """Only direct measures. Subtractions and accumulations follow revision selection."""
+    """Only active lending and funding series enter the regional input plan."""
     result = {}
     for spec in sheets_for():
         metric = spec.metric_id
-        if not metric.startswith(('credit.', 'mortgage.', 'funding.')) or '_ytd.' in metric:
+        if not metric.startswith(('credit.', 'funding.')):
             continue
         if len(spec.targets) != 1:
             continue
@@ -54,19 +54,9 @@ _MISSING = {
 }
 
 
-def _split_mortgage(target, title):
-    key = re.sub(r'[\s.*]+', '', normalize_text(title).lower())
-    return (any(metric.startswith('mortgage.') for metric in _BINDINGS[target].values())
-            and any(key.endswith(token) for token, scope in _CURRENCY.items() if scope != 'total'))
-
-
-class _NoMortgageTotals(ValueError):
-    pass
-
-
 @lru_cache(maxsize=256)
 def _metric(target, title):
-    """The unsuffixed overdue tab is the published total in Mortgage 02_05/14/18."""
+    """The unsuffixed household overdue tab represents all currencies."""
     key = re.sub(r'[\s.*]+', '', normalize_text(title).lower())
     prefix = _PREFIXES.get(target)
     if prefix:
@@ -76,7 +66,6 @@ def _metric(target, title):
         measure = 'debt'
         for part, candidate in (
             ('втчпросроченная', 'overdue'), ('втчпросроч', 'overdue'), ('втчпроср', 'overdue'),
-            ('поприобрправам', 'claims'), ('сучетомприобрправ', 'debt_with_claims'),
         ):
             if key.startswith(part):
                 measure, key = candidate, key[len(part):]
@@ -85,17 +74,14 @@ def _metric(target, title):
                 break
     else:
         measure = next(iter(bindings))[0]
-    # The catalog has no currency-split mortgage keys. No RUB or FX values can
-    # serve as a substitute for an absent total, even for the secondary measures.
     return bindings.get((measure, _CURRENCY.get(key)))
 
 
 def _flow(metric):
-    return '.issued.' in metric or '.count.' in metric
+    return '.issued.' in metric
 
 
-def _unit(metric):
-    return ('count', 1) if '.count.' in metric else ('RUB', 1_000_000)
+_UNIT = ('RUB', 1_000_000)
 
 
 def _axis(value, flow):
@@ -128,7 +114,7 @@ def _in_range(month, metric, sink):
     return lower <= month <= sink.months[-1]
 
 
-def _value(value, count, status=None):
+def _value(value, status=None):
     if status in _MISSING:
         if value not in (None, ''):
             raise ValueError('CBR missing observation carries a number.')
@@ -145,7 +131,7 @@ def _value(value, count, status=None):
         number = Decimal(clean.replace(',', '.'))
     except InvalidOperation:
         return None, 'parse_error'
-    if not number.is_finite() or (count and (number < 0 or number != number.to_integral_value())):
+    if not number.is_finite():
         return None, 'parse_error'
     return number, 'observed'
 
@@ -179,13 +165,12 @@ def _territory_roles(labels):
 def _publish(sink, metric, rows):
     """The same row semantics apply to worksheet and persisted record coordinates."""
     roles = _territory_roles(rows)
-    count = '.count.' in metric
     for label, cells in rows.items():
         sink.checkpoint()
         for (month, day), coordinate, value, status, raw in cells:
             row_id = sink.row(label, role=roles.get(label, ''), as_of=day)
             if row_id:
-                number, state = _value(value, count, status)
+                number, state = _value(value, status)
                 sink.emit(metric, row_id, month, number, coordinate=coordinate, source_date=day,
                           status=state, raw='' if raw is None else str(raw))
 
@@ -210,7 +195,7 @@ def _read_sheet(sheet, metric, sink):
             if len({month for month, _ in axis.values()}) != len(axis):
                 raise ValueError(f'Duplicate CBR month on {sheet.name}.')
             units = _units(' '.join(headers))
-            if units and units != {_unit(metric)}:
+            if units and units != {_UNIT}:
                 raise ValueError(f'Unexpected CBR unit or scale on {sheet.name}.')
             axis = {col: point for col, point in axis.items() if _in_range(point[0], metric, sink)}
             if not axis:
@@ -232,12 +217,9 @@ def _read_sheet(sheet, metric, sink):
 
 
 def _original(source, sink):
-    # Admit the package, but materialize only the selected total mortgage tabs.
     def selected(names):
         matches = tuple(name for name in names if _metric(source.target, name))
         if not matches:
-            if any(_split_mortgage(source.target, name) for name in names):
-                raise _NoMortgageTotals
             raise ValueError('No matching CBR regional measure.')
         return matches
 
@@ -290,12 +272,10 @@ def _record_period(row, metric):
 
 def _history(source, sink):
     grouped = {}
-    split = False
     for row, dimensions in _records(source):
         name = dimensions.get('source_sheet', '')
         metric = _metric(source.target, name)
         if not metric:
-            split = split or _split_mortgage(source.target, name)
             continue
         rows = grouped.setdefault(metric, {})
         point = _record_period(row, metric)
@@ -303,14 +283,12 @@ def _history(source, sink):
             continue
         label = dimensions.get('source_hierarchy', '').rsplit(' / ', 1)[-1]
         coordinate = row['evidence_ref']
-        unit, scale = _unit(metric)
+        unit, scale = _UNIT
         if (not label or not coordinate or row['unit'] != unit or row['scale'] == ''
                 or Decimal(row['scale']) != scale):
             raise ValueError('Unqualified regional CBR record.')
         rows.setdefault(label, []).append((point, coordinate, row['value'], row['value_status'],
                                            row.get('raw_token', row['value'])))
-    if not grouped and split:
-        raise _NoMortgageTotals
     for metric, rows in grouped.items():
         _publish(sink, metric, rows)
     return set(grouped)
@@ -328,9 +306,6 @@ def extract(source, sink):
         found = _history(source, sink) if source.role == 'records' else _original(source, sink)
     except InvalidOperation:
         raise ValueError('Invalid decimal in CBR regional records.') from None
-    except _NoMortgageTotals:
-        sink.warn(f'{source.target}: no published totals. Currency-specific mortgage series excluded.')
-        return
     if not found:
         raise ValueError('No matching CBR regional measure.')
     missing = sorted(set(_BINDINGS[source.target].values()) - found)

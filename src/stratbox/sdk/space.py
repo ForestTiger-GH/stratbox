@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from contextlib import contextmanager
+from pathlib import Path
 from threading import RLock, Thread
 from types import MappingProxyType
 from uuid import uuid4
@@ -127,11 +128,17 @@ class DataSpace(SpaceAccess, SpaceImports):
                 self.store.close()
                 self._closed = True
 
-    def import_regional_archive(self, folder):
+    def preview_regional_archive(self, folder, *, profile='ru-macro'):
+        """Check candidate regional CSVs without changing the workspace."""
+        from ._regional_archive import import_archive
+        with self._gate:
+            return import_archive(self, folder, profile=profile, preview=True)
+
+    def import_regional_archive(self, folder, *, profile='ru-macro'):
         """Validate dated regional CSVs and retain them as records for offline builds."""
         from ._regional_archive import import_archive
         with self._gate:
-            return import_archive(self, folder)
+            return import_archive(self, folder, profile=profile)
 
     def network_allowed(self, target):
         self._check()
@@ -174,15 +181,22 @@ class DataSpace(SpaceAccess, SpaceImports):
             raise ValueError(f'Managed actions compute these addresses: {sorted(wrong)}')
         if task in _ACQUIRE | _REFRESH:
             self.routes.resolve(options['target'], options.get('asset_id'))
+        if task == 'regional_mart' and options.get('archive_folder') is not None:
+            options['archive_folder'] = str(Path(options['archive_folder']).absolute())
         if task == 'cascade.sources.refresh':
             members = options.get('members')
             if not isinstance(members, (list, tuple)) or not 1 <= len(members) <= 10000:
                 raise ValueError('A bounded nonempty sequence of requests is required.')
+            normalized = []
             for member in members:
                 action, args = self._child(member)
                 if action not in _ACQUIRE | _REFRESH | set(_TASKS):
                     raise ValueError('Expected source operations or analytical tasks.')
-                self.prepare(action, **args)
+                child = self.prepare(action, **args)
+                if action == 'regional_mart' and 'archive_folder' in args:
+                    member = dict(member, archive_folder=child.arguments['archive_folder'])
+                normalized.append(member)
+            options['members'] = tuple(normalized)
         if task == 'universe.integrate':
             for key in ('refs', 'mappings', 'dictionaries'):
                 if key in options:
@@ -267,7 +281,9 @@ class DataSpace(SpaceAccess, SpaceImports):
                 failures.append({'ordinal': i, 'error': child.outcome, 'required': required})
         outcome = ('failed' if any(e['required'] for e in failures) else 'partial') if failures else 'succeeded'
         return receipt(self, 'cascade.sources.refresh', [r for c in children for r in c.selection],
-                       children=children, outcome=outcome, request=args,
+                       children=children, outcome=outcome, request=dict(args, members=[
+                           {k: v for k, v in m.items() if k != 'archive_folder'} if not isinstance(m, str) else m
+                           for m in args['members']]),
                        manifest={'failures': failures, 'children': [c.run_id for c in children]})
 
     def _series(self, task, args):

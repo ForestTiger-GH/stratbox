@@ -2,36 +2,31 @@
 from __future__ import annotations
 
 from collections import Counter, defaultdict
-from contextlib import nullcontext
+from contextlib import ExitStack
 from dataclasses import replace
 from datetime import date, timedelta
 
+from stratbox.actions.products.regional_mart.catalog import ESCROW, sheets_for, targets_for
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.selection import IssueQuery
 from stratbox.shared.errors.failures import ExecutionFailure
 
-from ._regional_inputs import _eligible
+from ._regional_inputs import _current, _eligible, _in_calendar, _REVIEWED
 from ._space_series import _obtain
-from ._space_sources import OFFICES, invoke
+from ._space_sources import invoke
+from .analytical._publication_index import index_locator
 
 _ISSUANCE = 'cbr.corporate_lending.issuance_0104a'
-_ESCROW = 'cbr.project_finance.escrow'
-_INDUSTRY = 'rosstat.socioeconomic_regions.industrial_production'
-_POPULATION = 'rosstat.population_municipalities'
-_DATED = frozenset((_ISSUANCE, 'cbr.corporate_lending.debt_0105a', _ESCROW,
-                    'cbr.service_network.territorial_offices', 'fns.sme', 'fns.1yur',
-                    _INDUSTRY, _POPULATION))
+_DATED = frozenset((_ISSUANCE, 'cbr.corporate_lending.debt_0105a', ESCROW, 'fns.sme', 'fns.1yur', *_REVIEWED))
 _UNAVAILABLE = (ExecutionFailure, ValueError, FileNotFoundError, TimeoutError, ConnectionError)
+_FATAL = {'execution.coordinator_failed', 'execution.service_failed', 'execution.service_closed'}
 
 
-def _issues(target: str, cutoff: date) -> set[str]:
+def _issues(target: str, cutoff: date, available=()) -> set[str]:
     """Supporting issues are distinct from the period displayed in each workbook."""
+    if target in _REVIEWED:
+        return {issue for issue in available if _in_calendar(target, issue, cutoff)}
     boundary = cutoff.replace(day=1)
-    if target == _POPULATION:
-        return {str(year) for year in (2022, 2023, 2024) if date(year, 1, 1) <= boundary}
-    if target == _INDUSTRY:
-        return {issue for issue in ('2026-06', '2026-08') if issue < boundary.isoformat()[:7]}
-    # December's derived annual flow requires all twelve months of 2019.
     first = date(2019, 2, 1) if target == _ISSUANCE else date(2020, 1, 1)
     result = set()
     while first <= boundary:
@@ -46,8 +41,7 @@ def _issues(target: str, cutoff: date) -> set[str]:
 def _listing(box, route, pool):
     """Fetch one index per publisher URL. Re-scan its bytes for each distinct series."""
     target = route.target
-    definition = box.sources.source(target).publication
-    locator = getattr(definition, 'locator', None)
+    locator = index_locator(box.sources.source(target))
     assets = (route.asset_id,) if route.partition in {'month', 'year'} else ()
     inputs = {'query': IssueQuery(mode='observed', asset_ids=assets)}
     if locator and locator in pool:
@@ -62,7 +56,11 @@ def _failure(exc):
     if isinstance(exc, ExecutionFailure):
         if exc.outcome == 'cancelled':
             raise exc
-        return exc.code
+        if exc.code not in _FATAL:
+            return exc.code
+        diagnostic = getattr(exc.diagnostic, 'diagnostic_id', '')
+        refs = ', '.join(filter(None, (diagnostic, *exc.cause_refs[:2])))
+        return f'{exc.code} [{refs[:180]}]' if refs else exc.code
     return str(exc)[:180] or type(exc).__name__
 
 
@@ -70,88 +68,131 @@ def _manual(space, target):
     return space.incoming(target, create=False).relative_to(space.root).as_posix()
 
 
-def _history(space, box, route, required, retained, refresh, pool, checkpoint):
+def _label(days):
+    days = sorted(days)
+    return ', '.join(days) if len(days) <= 5 else f'{days[0]} … {days[-1]}'
+
+
+def _unreviewed(target, issues):
+    return f'{target} unsupported layout, skipped ({len(issues)}) [{_label(issues)}]'
+
+
+def _history(space, box, route, cutoff, retained, refresh, pool, checkpoint, warnings):
     target = route.target
+    required = _issues(target, cutoff, retained)
     wanted = required if refresh else required - retained
-    warnings = []
-    if wanted and space.network_allowed(target):
+    discover = target in _REVIEWED
+    if box is not None and (wanted or discover):
         try:
             listing = _listing(box, route, pool)
         except _UNAVAILABLE as exc:
-            warnings.append(f'{target} index unavailable ({_failure(exc)})')
+            if getattr(exc, 'code', '') in _FATAL:
+                warnings.append(f'{target} index unchecked. No deliveries attempted.')
+                raise
+            warnings.append(f'{target} index unavailable ({_failure(exc)}). No deliveries attempted.')
         else:
             checkpoint()
             formats = defaultdict(set)
             for entry in listing.entries:
                 if entry.asset_id == route.asset_id:
                     formats[entry.issue_id].add(entry.format)
+            if discover:
+                published = _issues(target, cutoff, formats)
+                unsupported = published - _REVIEWED[target]
+                if unsupported:
+                    warnings.append(_unreviewed(target, unsupported))
+                required.update(published - unsupported)
+                wanted = required if refresh else required - retained
+            else:
+                absent = required - retained - formats.keys()
+                if absent:
+                    warnings.append(f'{target} calendar={len(required)}, indexed={len(required.intersection(formats))}. '
+                                    f'Not listed or retained ({len(absent)}) [{_label(absent)}].')
             errors = Counter()
-            for issue in sorted(wanted & formats.keys()):
+            queue = sorted(wanted & formats.keys())
+            confirmed = None
+            for index, issue in enumerate(queue):
                 checkpoint()
-                # Prefer the spreadsheet. Early escrow vintages may only have HTML.
-                fmt = 'xlsx' if target == _ESCROW and 'xlsx' in formats[issue] else None
+                fmt = 'xlsx' if target == ESCROW and 'xlsx' in formats[issue] else None
                 try:
                     _obtain(space, box, route, issue, format=fmt, force=True, listing=listing)
                 except _UNAVAILABLE as exc:
+                    if getattr(exc, 'code', '') in _FATAL:
+                        warnings.append(f'{target} stopped at {issue}. Last accepted: {confirmed or "none"}. '
+                                        f'Not attempted: {len(queue) - index - 1}.')
+                        raise
                     errors[_failure(exc)] += 1
                 else:
                     retained.add(issue)
+                    confirmed = issue
             warnings.extend(f'{target} acquisition failed ({count}): {reason}'
                             for reason, count in errors.most_common(3))
-    missing = sorted(required - retained)
+    missing = required - retained
     if missing:
-        label = ', '.join(missing) if len(missing) <= 5 else f'{missing[0]} … {missing[-1]}'
-        warnings.append(f'{target} unavailable issues ({len(missing)}) [{label}]. '
+        warnings.append(f'{target} unavailable issues ({len(missing)}) [{_label(missing)}]. '
                         f'Manual input: {_manual(space, target)}')
-    return warnings
+    elif not required and discover:
+        warnings.append(f'{target} no reviewed releases found. Manual input: {_manual(space, target)}')
+
+
+def _retained(space, target, cutoff, warnings):
+    refs = space.inventory(target) + space.inventory(target, role='records')
+    if target in _REVIEWED:
+        observed = {ref.metadata['issue'] for ref in refs if ref.role == 'originals'}
+        unsupported = _issues(target, cutoff, observed) - _REVIEWED[target]
+        if unsupported:
+            warnings.append(_unreviewed(target, unsupported))
+    result = set()
+    refs = [ref for ref in refs if _eligible(ref, (target,), cutoff)]
+    if hasattr(space, 'store'):
+        refs = _current(space, refs)
+    for ref in refs:
+        if hasattr(space, 'store'):
+            state = space.store.probe(ref)
+            if state == 'conflict':
+                raise ValueError(f'Data-space member changed: {ref.relative_path}')
+            if state == 'restorable':
+                space.store.restore(ref)
+            elif state == 'missing':
+                continue
+        result.add(ref.metadata['issue'])
+    return result
 
 
 def prepare(space, *, cutoff: date, targets: tuple[str, ...], refresh: bool = False,
-            checkpoint=None, observe=None) -> list[str]:
-    """Run after manual intake. Prior evidence survives a partial publisher outage."""
-    warnings, pool = [], space._index_pool if getattr(space, "_execution_depth", 0) else {}
+            checkpoint=None, observe=None, local=False) -> list[str]:
+    """Keep accepted deliveries. Discard a failed coordinator before the next independent source."""
+    warnings, pool = [], space._index_pool if getattr(space, '_execution_depth', 0) else {}
     refresh = refresh or space.mode == 'refresh'
     check = checkpoint if checkpoint is not None else lambda: None
     check()
-    online = any(space.network_allowed(target) for target in targets)
-    with (space.box(observer=observe) if online else nullcontext()) as box:
+    active = set(targets_for(sheets_for('ru-macro')))
+    with ExitStack() as session:
+        box = None
         for target in dict.fromkeys(targets):
+            if target not in active:
+                continue
             check()
             route = space.routes.resolve(target)
-            refs = space.inventory(target) + space.inventory(target, role='records')
-            if target != OFFICES:
-                refs = tuple(ref for ref in refs if _eligible(ref, (target,), cutoff))
-            if hasattr(space, 'store'):
-                usable = []
-                for ref in refs:
-                    status = space.store.probe(ref)
-                    if status == 'conflict':
-                        raise ValueError(f'Data-space member changed: {ref.relative_path}')
-                    if status == 'restorable':
-                        space.store.restore(ref)
-                    if status != 'missing':
-                        usable.append(ref)
-                refs = tuple(usable)
-            if target in _DATED:
-                warnings.extend(_history(space, box, route, _issues(target, cutoff),
-                                         {ref.metadata['issue'] for ref in refs}, refresh, pool, check))
-                continue
-            # A live office table is a capture at the actual observation instant.
-            # Never loop over past dates or assign the cutoff to the downloaded body.
-            if target == OFFICES:
-                current = any(ref.metadata.get('captured_on') == cutoff.isoformat() for ref in refs)
-            elif route.partition == 'rolling' and target.startswith('cbr.'):
-                current = bool(refs)
-            else:
-                continue
-            validate = route.partition == 'rolling' and getattr(space, 'reuse', 'missing') == 'validate'
-            if (refresh or validate or not current) and space.network_allowed(target):
-                try:
-                    _obtain(space, box, route, None, force=True)
-                except _UNAVAILABLE as exc:
-                    warnings.append(f'{target} acquisition failed ({_failure(exc)})')
-                else:
+            retained = _retained(space, target, cutoff, warnings)
+            online = not local and space.network_allowed(target)
+            try:
+                if online and box is None:
+                    box = session.enter_context(space.box(observer=observe))
+                if target in _DATED:
+                    _history(space, box if online else None, route, cutoff, retained,
+                             refresh, pool, check, warnings)
                     continue
-            if not refs:
+                validate = getattr(space, 'reuse', 'missing') == 'validate'
+                if online and (refresh or validate or not retained):
+                    _obtain(space, box, route, None, force=True)
+                    continue
+            except _UNAVAILABLE as exc:
+                warnings.append(f'{target} acquisition failed ({_failure(exc)})')
+                if getattr(exc, 'code', '') in _FATAL:
+                    session.close()
+                    box = None
+                    pool.clear()
+            if not retained:
                 warnings.append(f'{target} unavailable. Manual input: {_manual(space, target)}')
     return warnings

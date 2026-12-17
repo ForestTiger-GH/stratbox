@@ -227,6 +227,20 @@ def format_analytical_progress(snapshot, *, detail='standard') -> str:
     if snapshot.cancel_requested and snapshot.outcome is None:
         state = 'cancellation requested'
     lines = [f'{snapshot.task} [{snapshot.run_id}] · {state} · {int(snapshot.elapsed_seconds)} s']
+    # A growing graph can be almost settled while most files have yet
+    # to enter it. Keep the primary source obligations visible in compact mode.
+    groups = [entry for name, entry in snapshot.coverage.items()
+              if (name.startswith('form_') and name.endswith('_issues'))
+              or name in ('debt_publications', 'issuance_publications')
+              or (snapshot.task == 'escrow_history' and name == 'publications')]
+    if groups:
+        known = sum(g['known'] for g in groups)
+        done = sum(g['processed'] for g in groups)
+        open_inventory = any(not g['closed'] for g in groups)
+        lines.append(f'Publications processed: {done}/{known} ' +
+                     ('currently known (inventory open)' if open_inventory else 'expected'))
+    if detail == 'compact' and (latest := (snapshot.units or {}).get('latest')):
+        lines.append(f"{latest['group']} · {latest['key']} · {latest['stage']}")
     logical = snapshot.logical
     if logical.get('known', 0) or logical.get('active_plans', 0):
         lines.append(f'Logical commands: {_work_amount(logical)}')

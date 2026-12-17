@@ -58,12 +58,21 @@ class FileRef:
         if self.display_name is not None:
             name = relative_path(self.display_name)
             parts = name.split("/")
+            # A private evidence address is derived from the exact edition.
+            # A caller cannot supply a path outside that edition.
+            if (self.role == "wiki" and name == ".evidence/" + self.member
+                    and "/" not in self.member and not self.member.startswith(".")):
+                return f".stratbox/editions/{self.prefix}/{self.build}/{self.member}"
             if any(part.startswith(".") for part in parts):
                 raise ValueError("A published member must be visible.")
-            if self.role == "readables":
+            if self.role == "originals":
+                if len(parts) != 1:
+                    raise ValueError("An original must have one filename.")
+                return "/".join(("originals", *self.prefix.split("/")[:4], name))
+            if self.role in {"readables", "records"}:
                 if len(parts) > 2 or (len(parts) == 2 and not re.fullmatch(r"[0-9]{4}", parts[0])):
                     raise ValueError("A readable needs a filename and at most one year directory.")
-                return "/".join(("readables", *self.prefix.split("/")[:4], name))
+                return "/".join((self.role, *self.prefix.split("/")[:4], name))
             if self.role == "wiki":
                 return "/".join(("wiki", self.prefix.rsplit("/", 1)[0], name))
             raise ValueError("Unexpected display name on this role.")

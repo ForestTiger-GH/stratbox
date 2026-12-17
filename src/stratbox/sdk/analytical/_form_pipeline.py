@@ -10,6 +10,10 @@ from ._parallel import parallelism
 
 
 def advance_forms(context, chains):
+    return advance_chains(context, chains)
+
+
+def advance_chains(context, chains, *, capacity=None, ready=None):
     """Run one stage per chain at once. Release every result before resubmission."""
     session = context.box.session
     available = session.settings.max_open_runs - session.statistics()['open_runs']
@@ -50,8 +54,8 @@ def advance_forms(context, chains):
     remaining = iter(chains)
     try:
         while True:
-            while len(pending) < window:
-                chain = next(remaining, None)
+            while len(pending) < (min(window, capacity()) if capacity else window):
+                chain = ready.popleft() if ready else next(remaining, None)
                 if chain is None:
                     break
                 admit(chain, advance(chain))

@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
 from itertools import product
 import json
 from pathlib import PurePosixPath
@@ -12,7 +11,7 @@ from stratbox.shared.data.dbf import DBFPreservationPolicy
 from stratbox.shared.errors import StratboxError
 
 from .._space_sources_dbf import dbf_inventory, verified_readables
-from ._form_calendar import form_calendar
+from ._form_calendar import form_calendar, form_now
 from ._reporting_forms_originals import FEED, local_publications, select_originals
 
 
@@ -91,7 +90,7 @@ def dbf_calendar(box, forms, exact, first, last, *, limit):
         if len(codes) * len(exact) > limit:
             raise ValueError('The selected publication count exceeds max_publications.')
         return set(product(codes, (day.isoformat() for day in exact))), True
-    evaluated = datetime.now(timezone.utc)
+    evaluated = form_now()
     expected, closed = set(), last is not None
     for code in sorted(codes):
         try:

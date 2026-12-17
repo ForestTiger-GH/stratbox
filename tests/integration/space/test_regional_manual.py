@@ -51,7 +51,9 @@ def test_local_regional_edition_admits_manual_originals_without_prior_series_run
         assert index['axes']['annual'][-1] == '2025-12-31'
         for role, name in BOOK_NAMES.items():
             with closing(load_workbook(paths[name], read_only=True, data_only=True)) as book:
-                assert len(book.sheetnames) == 145
+                assert len(book.sheetnames) == {'monthly': 93, 'quarterly': 91, 'annual': 92}[role]
+                assert not any('Офисы' in name or 'Ипотека' in name for name in book.sheetnames)
+                assert ('ИПП_годКГоду' in book.sheetnames) == (role == 'annual')
                 assert _cell(book, 'Население', 'sb-ru:adygea@subject', date(2023, 12, 31)) == 501
                 if role != 'monthly':
                     continue
@@ -59,7 +61,6 @@ def test_local_regional_edition_admits_manual_originals_without_prior_series_run
                 assert _cell(book, 'МСП_Микро', 'sb-ru:adygea@subject', date(2026, 11, 30)) == 85
                 assert _cell(book, 'ЮЛ_НеПрекратили', 'sb-ru:ru@source-declared', date(2026, 10, 31)) == 60
                 assert _cell(book, 'ИПП_кГоду', 'sb-ru:belgorod@subject', date(2026, 1, 31)) == 99
-                assert _cell(book, 'ИПП_сНачГода', 'sb-ru:belgorod@subject', date(2026, 1, 31)) == 100
+                assert 'ИПП_сНачГода' not in book.sheetnames
                 assert _cell(book, 'ПФ_ОстатокЭскроу', 'sb-ru:belgorod@subject', date(2026, 7, 31)) == 7.25
                 assert _cell(book, 'ПФ_Договоры', 'sb-ru:belgorod@subject', date(2026, 7, 31)) == 0
-                assert _cell(book, 'Офисы_Сбер', 'sb-ru:belgorod@subject', date(2026, 7, 31)) is None

@@ -27,6 +27,9 @@ class PublicationTree(LocalTree):
             CREATE TABLE IF NOT EXISTS migrated_paths (
                 path TEXT PRIMARY KEY REFERENCES members(path)
             );
+            CREATE TABLE IF NOT EXISTS previous_aliases (
+                path TEXT PRIMARY KEY REFERENCES members(path), display_name TEXT NOT NULL
+            );
             CREATE TABLE IF NOT EXISTS publication_views (
                 alias TEXT PRIMARY KEY, location TEXT UNIQUE NOT NULL, slot TEXT NOT NULL,
                 active TEXT REFERENCES members(path), pending TEXT REFERENCES members(path),
@@ -127,6 +130,8 @@ class PublicationTree(LocalTree):
             (role, prefix))
         for row in rows:
             location = row["location"]
+            if location.startswith(".stratbox/editions/"):
+                continue  # Verification material belongs to this immutable edition.
             if location not in keep and json.loads(row["metadata"]).get("issue") == issue:
                 self._inspect_view(location, ByteIdentity(row["sha256"], row["size"]), None)
                 self._db.execute("INSERT OR IGNORE INTO retiring_views VALUES (?)", (location,))
@@ -142,6 +147,49 @@ class PublicationTree(LocalTree):
             "SELECT v.location, p.sha256, p.size, a.sha256 AS old_sha, a.size AS old_size "
             "FROM publication_views v JOIN members p ON p.path=v.pending "
             "LEFT JOIN members a ON a.path=v.active WHERE v.pending IS NOT NULL").fetchall()
+        # Each product is one replaceable set. A locked workbook must not
+        # leave the other workbooks at a different edition. A hard crash,
+        # in contrast, leaves durable pending rows for replay on reopen.
+        pending = self._db.execute(
+            "SELECT DISTINCT e.id, e.role, e.state FROM publication_views v "
+            "JOIN members m ON m.path=v.pending JOIN editions e ON e.id=m.edition").fetchall() if rows else []
+        undo = []
+        try:
+            self._apply_views(rows, undo)
+        except Exception:
+            if len(pending) == 1 and pending[0]["role"] == "wiki" and pending[0]["state"] == "pending":
+                self._rollback_product(pending[0]["id"], undo)
+            raise
+
+    def _rollback_product(self, edition, undo):
+        # Restore from retained bytes only if we still own the public copy.
+        # If rollback itself fails, leave the durable plan for recovery.
+        for location, written, previous in reversed(undo):
+            if previous is None:
+                self._retire(location, written)
+                continue
+            actual = self._inspect_view(location, written, previous)
+            if actual is not None and actual.identity == previous:
+                continue
+            with self._files.stage_write(str(self.checked(location))) as stage:
+                if _copy(self._object(previous.sha256), stage.stream) != previous:
+                    raise ValueError("Retained object identity conflict")
+                if not stage.commit("replace_expected_revision" if actual else "immutable",
+                                    actual.revision if actual else None):
+                    raise FileExistsError(f"File changed during rollback: {location}")
+            self._inspect_view(location, previous, None)
+        with self._db:
+            self._db.execute("DELETE FROM retiring_views WHERE location IN "
+                             "(SELECT v.location FROM publication_views v JOIN members m ON v.active=m.path "
+                             "JOIN editions e ON e.id=m.edition WHERE e.role='wiki' "
+                             "AND e.prefix=(SELECT prefix FROM editions WHERE id=?))", (edition,))
+            self._db.execute("UPDATE publication_views SET pending=NULL WHERE pending IN "
+                             "(SELECT path FROM members WHERE edition=?)", (edition,))
+            self._db.execute("DELETE FROM publication_views WHERE active IS NULL AND pending IS NULL")
+            self._db.execute("DELETE FROM members WHERE edition=?", (edition,))
+            self._db.execute("DELETE FROM editions WHERE id=? AND state='pending'", (edition,))
+
+    def _apply_views(self, rows, undo):
         stamps = []
         for row in rows:
             location = row["location"]
@@ -159,7 +207,10 @@ class PublicationTree(LocalTree):
                         committed = stage.commit("replace_expected_revision", actual.revision)
                 if not committed:
                     raise FileExistsError(f"File changed during publication: {location}")
+                undo.append((location, identity, previous))
                 actual = self._files.inspect_file(str(path))
+            elif previous is not None and previous != identity:
+                undo.append((location, identity, previous))
             stamp = _version(self.checked(location).lstat())
             if actual.identity != identity or actual.revision != self._files.current_revision(str(path)):
                 raise ValueError(f"File changed during publication: {location}")
@@ -168,7 +219,9 @@ class PublicationTree(LocalTree):
             "SELECT t.location, m.sha256, m.size FROM retiring_views t "
             "JOIN publication_views v ON v.location=t.location JOIN members m ON m.path=v.active").fetchall()
         for row in retired:
-            self._retire(row["location"], ByteIdentity(row["sha256"], row["size"]))
+            old = ByteIdentity(row["sha256"], row["size"])
+            self._retire(row["location"], old)
+            undo.append((row["location"], None, old))
         if stamps or retired:
             # Switch the catalog as one set only after every replacement and
             # withdrawal. Recovery can replay all preceding filesystem steps.

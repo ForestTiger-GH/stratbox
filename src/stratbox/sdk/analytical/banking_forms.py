@@ -5,8 +5,9 @@ from __future__ import annotations
 import csv
 from collections.abc import Mapping
 from dataclasses import asdict, replace
-from datetime import date, datetime, timezone
+from datetime import date
 from importlib.resources import files
+from time import monotonic
 
 from stratbox.shared.data.selection import SubjectChoice
 from stratbox.shared.data.state_evidence import AcceptedUseRef
@@ -16,6 +17,7 @@ from .._space_sources import asset_filename
 from .._space_sources_dbf import readable_physical
 from ._archive import json_material
 from ._cbr_history import cached_dataset, cached_product, history_request, product_basis, remember_dataset, remember_product
+from ._form_calendar import form_now
 from ._form_inputs import _retained_format, plan_forms, rows_basis
 from ._form_pipeline import advance_forms
 from ._measurements import phase
@@ -178,13 +180,15 @@ def _receive(context, plan, key, formats, save_originals):
             _missing(context, plan, key, 'forms.original_not_observed')
             return
         if local:
+            if plan.local_snapshot is None:
+                plan.local_snapshot = context.box.overlay(RETAIN_FILE)
             asset = replace(asset, source_id=target, asset_id='main')
         choices = (asset.format,) if asset else formats
         for position, fmt in enumerate(choices):
             selected = asset or direct_asset(context, code, day, fmt)
             action, arguments = receive_original(context, selected, candidate,
                 context.workspace / 'retained' / 'forms-originals', target=target,
-                snapshot=context.box.overlay(RETAIN_FILE) if local else None)
+                snapshot=plan.local_snapshot if local else None)
             try:
                 result = yield from _request(context, key, 'acquisition', action, arguments)
             except _ActionError as error:
@@ -368,8 +372,11 @@ def _workbook(context, plan, code, subjects, models, workbooks, options):
         context.record(code, group=_WORKBOOKS, status='failed', diagnostic='forms.workbook_failed', detail=str(error))
         context.fail_product(f'workbook_{code}', diagnostic='forms.workbook_failed')
         return
-    context.record(code, group=_WORKBOOKS)
-    report.update(status='partial' if unavailable or not report['calendar']['closed'] else 'complete_requested_scope',
+    elapsed = round(monotonic() - plan.started, 6)
+    if 'first_workbook' not in plan.summary:
+        plan.summary.update(first_workbook=name, first_workbook_seconds=elapsed)
+    context.record(code, group=_WORKBOOKS, detail={'workbook': name, 'ready_after_seconds': elapsed})
+    report.update(ready_after_seconds=elapsed,status='partial' if unavailable or not report['calendar']['closed'] else 'complete_requested_scope',
         workbook=name, analytical_coverage=assessment.status, analytical_findings=assessment.findings, rows=rows)
 
 
@@ -401,6 +408,7 @@ def _process_forms(context, plan, subjects, formats, save_originals, options):
                 yield from _calculate(context, plan, key, subjects, models)
             except _ERRORS as error:
                 _issue_failure(context, code, day, issues, error)
+        plan.items[key].material = None
         remaining[code] -= 1
         if not remaining[code]:
             yield from _workbook(context, plan, code, subjects, models, workbooks, options)
@@ -409,8 +417,11 @@ def _process_forms(context, plan, subjects, formats, save_originals, options):
         for code, count in remaining.items():
             if not count:
                 yield _workbook(context, plan, code, subjects, models, workbooks, options)
-        for key in _coordinates(plan):
-            yield chain(key)
+        # Complete short books first. The shared window can already admit
+        # the next form while the last issues of its predecessor are in flight.
+        for code in sorted(plan.expected, key=lambda key: len(plan.expected[key])):
+            for day in plan.expected[code]:
+                yield chain((code, day))
 
     advance_forms(context, chains())
     return {name: workbooks[name] for name in options[0].values() if name in workbooks}
@@ -446,7 +457,8 @@ def run(context, *, form_codes=FORMS, date_from='2024-01-01', date_to=None,
         raise ValueError('Policy options require boolean values')
     if not managed and originals_dir is not None and index is not None:
         raise ValueError('Choose supplied originals or a publication index.')
-    evaluated_at = datetime.now(timezone.utc)
+    started = getattr(context._progress, 'started', monotonic())
+    evaluated_at = form_now()
     first = date.fromisoformat(str(date_from))
     last = date.fromisoformat(str(date_to)) if date_to is not None else evaluated_at.date()
     if first > last:
@@ -467,6 +479,7 @@ def run(context, *, form_codes=FORMS, date_from='2024-01-01', date_to=None,
         plan = plan_forms(context, subjects, first, last, evaluated_at, open_end=date_to is None,
             formats=formats, originals_dir=originals_dir, managed=managed, index=index,
             probe=probe_missing_selected_forms, save_originals=save_originals)
+    plan.started = started
     if not managed:
         # Standalone local/index runs preserve the acquisition snapshot contract.
         advance_forms(context, (_acquire(context, plan, key, formats, save_originals)

@@ -11,9 +11,11 @@ from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.expectations import ExpectationSet, member_key
 from stratbox.sdk.machine_evidence import fulfillment_page_view
 
+from ._form_pipeline import advance_chains
+from ._measurements import phase
 from ._cbr_history import (
     FAILURES, acquire_issues, issue_summary, iter_acquired_issues, product_reference, record_failure,
-    replay_summary, resolved_history, select_issues,
+    replay_summary, resolved_history, select_issues, stream_issues, column_product,
 )
 
 
@@ -120,7 +122,10 @@ def run(context, *, date_from=None, date_to=None, regions_mode='latest', custom_
             members=(name, *_expected_originals(selection), 'escrow-report.json'))
     context.expect('workbook_indicators', _INDICATORS, source='escrow_indicator_registry', phase='calculation')
     references, originals, source_report, missing_originals, covered_indicators = {}, {}, [], set(requested), set()
-    acquired = acquire_issues(context, (selection,))
+    managed = context.capture is not None and not with_originals
+    columns = {}
+    if not managed:
+        acquired = acquire_issues(context, (selection,))
     if with_originals:
         for issue in requested:
             entrance = acquired.get((SOURCE, issue))
@@ -131,7 +136,14 @@ def run(context, *, date_from=None, date_to=None, regions_mode='latest', custom_
                 originals[_original_member(issue, entrance.filename)] = entrance.original
                 missing_originals.remove(issue)
                 context.record(f'originals/{issue}', group='originals')
-    for item in iter_acquired_issues(context, selection, acquired):
+
+    def consume(selected, issue, item):
+        nonlocal regions
+        if item is None:
+            return
+        if managed:
+            from stratbox.domains.cbr.methods.views.issue_books import escrow_column
+            columns[issue] = escrow_column(item.dataset, item.accepted)
         publication = issue_summary(item)
         observed_indicators, geography, revealed_basis = set(), {}, {}
         for row in item.dataset.rows:
@@ -153,6 +165,11 @@ def run(context, *, date_from=None, date_to=None, regions_mode='latest', custom_
         references[item.issue] = item.accepted
         source_report.append(publication)
 
+    if managed:
+        pipeline = stream_issues(context, (selection,), consume)
+    else:
+        for item in iter_acquired_issues(context, selection, acquired):
+            consume(selection, item.issue, item)
     source_report.sort(key=lambda item: item['issue'])
 
     missing_indicators = tuple(code for code in _INDICATORS if code not in covered_indicators)
@@ -170,8 +187,12 @@ def run(context, *, date_from=None, date_to=None, regions_mode='latest', custom_
         context.record('publications', group=selection.coverage_group, status='missing',
             diagnostic='no_escrow_publications')
         return details
-    details['fulfillment'], complete = _accepted_coverage(
-        context, selection, references, geographic_issue, revision_policy, tuple(custom_regions))
+    if managed:
+        details['pipeline'] = pipeline
+        context.stage('products', 'workbook', 'checking_coverage')
+    with phase(context, 'calculation'):
+        details['fulfillment'], complete = _accepted_coverage(
+            context, selection, references, geographic_issue, revision_policy, tuple(custom_regions))
     if not regions:
         context.record('geography', group='geography', status='missing', diagnostic='latest_geography_unavailable',
             detail=f'The requested geographic basis is publication {geographic_issue}.')
@@ -184,23 +205,47 @@ def run(context, *, date_from=None, date_to=None, regions_mode='latest', custom_
         return details
 
     try:
-        history, ref = resolved_history(context, SOURCE,
-            tuple(references[issue] for issue in sorted(references)), requested, revision_policy)
-        book = product_reference(context, PRODUCT, ref,
-            {'regions': regions, 'geography_issue': geographic_issue, 'require_complete_history': not allow_partial})
+        parameters = {'regions': regions, 'geography_issue': geographic_issue,
+                      'require_complete_history': not allow_partial}
+        if managed:
+            from stratbox.domains.cbr.methods.views.issue_books import escrow_view
+            context.stage('products', 'workbook', 'preparing_history')
+            periods = tuple(sorted(columns))
+            observations = sum(len(column.rows) for column in columns.values())
+            if observations > 1_000_000:
+                raise ValueError('Escrow history exceeds the observation limit.')
+            with phase(context, 'calculation'):
+                view = escrow_view(tuple(columns.pop(issue) for issue in periods), requested, regions, geographic_issue)
+                assessment = view.assessment
+                if not allow_partial and not assessment.complete:
+                    raise ValueError('Escrow history is incomplete.')
+
+            def render():
+                nonlocal book
+                book = yield from column_product(context, 'workbook', PRODUCT, view,
+                                                 {**parameters, 'revision_policy': revision_policy})
+
+            book = None
+            advance_chains(context, (render(),))
+            context.stage('products', 'workbook', 'publishing')
+        else:
+            history, ref = resolved_history(context, SOURCE,
+                tuple(references[issue] for issue in sorted(references)), requested, revision_policy)
+            book = product_reference(context, PRODUCT, ref, parameters)
+            periods = tuple(sorted({str(row.get('reporting_date', row['period'])) for row in history.rows}))
+            observations, assessment = len(history.rows), history.assessment
         context.materialize(book, name, role='workbook' if has_archive else 'result', product_key='workbook')
     except FAILURES as error:
         record_failure(context, 'workbook', error, product_key='workbook')
         details['durable_reuse'] = replay_summary(context)
         return details
-    details.update(periods=tuple(sorted({str(row.get('reporting_date', row['period'])) for row in history.rows})),
-        indicators=_INDICATORS, observations=len(history.rows), history_coverage=history.assessment.status,
-        history_findings=history.assessment.findings, workbook_sha256=book.identity.sha256,
+    details.update(periods=periods, indicators=_INDICATORS, observations=observations,
+        history_coverage=assessment.status, history_findings=assessment.findings, workbook_sha256=book.identity.sha256,
         durable_reuse=replay_summary(context))
     if has_archive:
         report = Material(json.dumps({**details, 'coverage': context.coverage},
             ensure_ascii=False, indent=2, default=str).encode(), 'application/json')
-        incomplete = incomplete or not history.assessment.complete
+        incomplete = incomplete or not assessment.complete
         archive_name = output_basename + ('_PARTIAL.zip' if incomplete else '.zip')
         context.require_product('archive', archive_name)
         try:

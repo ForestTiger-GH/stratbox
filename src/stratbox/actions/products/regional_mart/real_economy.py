@@ -70,7 +70,9 @@ def _check(row, unit, scale=1):
 
 
 def _emit(sink, row, metric, row_id, period, day, *, method='direct'):
-    if not row_id or period not in sink.months:
+    opening_flow = (method in (MONTHLY_BASIS, CUMULATIVE_BASIS)
+                    and period.year == sink.months[0].year and period < sink.months[0])
+    if not row_id or (period not in sink.months and not opening_flow):
         return
     status = _STATUS[row['value_status']]
     try:
@@ -79,7 +81,7 @@ def _emit(sink, row, metric, row_id, period, day, *, method='direct'):
     except ValueError:
         sink.warn(f'Invalid {metric} at {row["evidence_ref"]}.')
         status, value = 'parse_error', None
-    if row.get('calculation'):
+    if row.get('calculation') and value is not None:
         status = 'calculated'
     raw = row.get('raw_token')
     sink.emit(metric, row_id, period, value, coordinate=row['evidence_ref'], source_date=day,

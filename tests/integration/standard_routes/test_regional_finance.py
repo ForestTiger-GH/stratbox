@@ -92,18 +92,9 @@ def test_all_published_finance_series_and_apk(tmp_path):
                 'dep_entrepreneur', 'escrow_accounts'):
         axes = ('в рублях',) if key == 'escrow_accounts' else _AXES
         originals.append(_source(tmp_path, 'cbr.funding.' + key, _history(axes)))
-    for prefix in ('mortgage_', 'mortgage_scpa_'):
-        tabs = ('в рублях', 'Итого', 'в т.ч. просроч.', 'по приобр. правам итого',
-                'с учетом приобр. прав итого', 'в инвалюте', 'в т.ч. просроч. в инвалюте')
-        originals.extend([
-            _source(tmp_path, RETAIL + prefix + 'debt', _history(tabs)),
-            _source(tmp_path, RETAIL + prefix + 'quantity', _history(_AXES, flow=True, count=True)),
-            _source(tmp_path, RETAIL + prefix + 'new_loans', _history(_AXES, flow=True)),
-        ])
     assert {item.target for item in originals} == TARGETS
-    expected = {s.metric_id for s in sheets_for() if s.targets[0] in TARGETS and len(s.targets) == 1
-                and '_ytd.' not in s.metric_id}
-    assert len(expected) == 76
+    expected = {s.metric_id for s in sheets_for() if s.targets[0] in TARGETS}
+    assert len(expected) == 64
     with closing(_matrix(tmp_path)) as matrix:
         matrix.ingest(originals, extract)
         assert not matrix.unresolved
@@ -111,20 +102,16 @@ def test_all_published_finance_series_and_apk(tmp_path):
         assert all(matrix.facts(metric, RF)[OPENING] is not None for metric in expected)
         assert matrix.facts('credit.apk.issued.total', RF) == {OPENING: 174, JAN: 174}
         assert matrix.facts('credit.apk.debt.rub', RF) == {OPENING: 40}
-        assert matrix.facts('mortgage.ddu.debt.total', RF) == {OPENING: 2, JAN: 102}
-        assert matrix.facts('mortgage.all.overdue.total', RF)[JAN] == 103
-        assert matrix.facts('mortgage.all.claims.total', RF)[JAN] == 104
-        assert matrix.facts('mortgage.all.debt_with_claims.total', RF)[JAN] == 105
+        assert matrix.facts('credit.households.debt.total', RF) == {OPENING: 1, JAN: 101}
+        assert matrix.facts('credit.households.overdue.total', RF)[JAN] == 102
         assert matrix.facts('funding.escrow_accounts.rub', RF)[JAN] == 101
         derive(matrix)
-        all_metrics = [s.metric_id for s in sheets_for() if s.targets[0] in TARGETS]
-        assert len(all_metrics) == 100
-        assert all(any(value is not None for value in matrix.facts(key, RF).values()) for key in all_metrics)
-        assert matrix.facts('credit.apk.issued_ytd.total', RF) == {JAN: 174}
-        assert matrix.facts('mortgage.non_ddu.issued_ytd.total', RF) == {JAN: 0}
+        for role in ('quarterly', 'annual'):
+            assert matrix.facts('credit.apk.issued.total', RF, role) == {OPENING: None}
+            assert matrix.facts('credit.apk.debt.rub', RF, role) == {OPENING: 40}
 
 
-def test_apk_blank_operand_only_affects_its_own_group_and_keeps_ytd_input(tmp_path):
+def test_apk_blank_operand_only_affects_its_own_group_and_keeps_opening_inputs(tmp_path):
     source = _source(tmp_path, CORP + 'issuance_0104a', issuance(blank_component=True),
                      '01_04_A_New_loans_corp_20190201.xlsx', date(2019, 2, 1))
     with closing(_matrix(tmp_path)) as matrix:
@@ -166,16 +153,16 @@ def test_reopen_persisted_history_or_selected_native_grid(tmp_path, period):
     assert observations[0] == observations[1]
 
 
-def test_mortgage_never_substitutes_a_currency_for_missing_total(tmp_path):
-    source = _source(tmp_path, RETAIL + 'mortgage_debt', _history(('в рублях', 'в инвалюте')))
-    with closing(_matrix(tmp_path)) as matrix:
+@pytest.mark.parametrize('prefix', ['mortgage_', 'mortgage_scpa_'])
+@pytest.mark.parametrize('kind', ['debt', 'new_loans', 'quantity'])
+def test_mortgages_are_unbound_even_if_present(tmp_path, prefix, kind):
+    source = _source(tmp_path, RETAIL + prefix + kind, _history(('Итого',)))
+    with closing(_matrix(tmp_path)) as matrix, pytest.raises(ValueError, match='Unsupported'):
         matrix.ingest([source], extract)
-        assert any('no published totals' in warning for warning in matrix.warnings)
-        assert not matrix.facts('mortgage.all.debt.total', RF)
 
 
-def test_quantity_refuses_currency_scale(tmp_path):
-    source = _source(tmp_path, RETAIL + 'mortgage_quantity', _history(('Итого',), flow=True))
+def test_lending_amount_refuses_a_count_scale(tmp_path):
+    source = _source(tmp_path, RETAIL + 'new_loans_ind', _history(('Итого',), flow=True, count=True))
     with closing(_matrix(tmp_path)) as matrix, pytest.raises(ValueError, match='unit or scale'):
         matrix.ingest([source], extract)
 

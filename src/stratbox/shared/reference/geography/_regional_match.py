@@ -7,7 +7,7 @@ from datetime import date
 
 from stratbox.shared.reference.geography._regional_data import (
     ALIASES, AMBIGUOUS, BY_GEO, BY_ID, CBR_CODES, CODE_EXAMPLES, CODE_GUARDS,
-    EDITION, RESTRICTED, TOKENS, registry_digest,
+    EDITION, FNS_PERIMETERS, RESTRICTED, TOKENS, registry_digest,
 )
 from stratbox.shared.reference.geography.names import normalize_region_label
 
@@ -133,6 +133,18 @@ def resolve_region(label, *, source: str = '', code: str = '', as_of: date | Non
     if expected_kind and expected_kind != kind and not (
             role == 'region' and (family == 'frank_rg.region-column' and kind == 'other' or not variants)):
         return RegionalMatch(*args, 'out_of_scope', rule_id=rule_id, candidates=(gid,))
+
+    if source in ('fns.sme', 'fns.1yur') and code in ('29', '72') and len(variants) > 1:
+        if not _matches_code(source, code, gid, rid, as_of):
+            return RegionalMatch(*args, 'code_conflict', rule_id=rule_id, candidates=(gid,))
+        confirmed = FNS_PERIMETERS.get((source, as_of, code))
+        if not confirmed:
+            return RegionalMatch(*args, 'perimeter_required', gid, rule_id=rule_id,
+                                 candidates=tuple(r.row_id for r in variants))
+        selected, rule_id = confirmed
+        if rid and rid != selected:
+            return RegionalMatch(*args, 'code_conflict', rule_id=rule_id, candidates=(gid,))
+        rid = selected
 
     if not rid and len(variants) == 1:
         rid = variants[0].row_id

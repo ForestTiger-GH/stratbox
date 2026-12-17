@@ -67,6 +67,12 @@ class Incoming:
     declared: str | None
     size: int
     stamp: tuple
+    year: str | None = None
+
+    def conflicts(self, issue):
+        """Test the exact delivery date and the optional year independently."""
+        return (self.declared is not None and self.declared != issue
+                or self.year is not None and self.year != issue[:4])
 
     def bytes(self, *, limit=256 * 1024**2):
         """Read one bounded, stable copy for both recognition and publication."""
@@ -85,7 +91,7 @@ class Incoming:
 
 
 def scan(incoming, *, max_files=10000, issue=None):
-    """Only direct deliveries and explicitly dated leaves, never a slot or revision."""
+    """Inspect flat files, one year, declared issues and older dated deliveries."""
     # The first four address components belong to the route. Below those, a
     # year and an issue may be traversed. Asset and revision directories are
     # excluded by construction, including pending publications after a crash.
@@ -110,7 +116,7 @@ def scan(incoming, *, max_files=10000, issue=None):
                     if declared is not None:
                         continue
                     if year is None:
-                        if name in {'rolling', 'issues', 'deliveries'}:
+                        if name in {'rolling', 'issues', 'deliveries', 'incoming'} or re.fullmatch('[reb][0-9]{6,}', name):
                             continue
                         if re.fullmatch('[0-9]{4}', name):
                             if issue is None or issue.removeprefix('c').startswith(name):
@@ -124,9 +130,7 @@ def scan(incoming, *, max_files=10000, issue=None):
                     if issue is None or issue == name:
                         todo.append((Path(entry.path), year, name))
                 elif stat.S_ISREG(info.st_mode):
-                    if year is not None and declared is None:
-                        continue
-                    result.append(Incoming(Path(entry.path), declared, info.st_size, _stamp(info)))
+                    result.append(Incoming(Path(entry.path), declared, info.st_size, _stamp(info), year))
                 else:
                     raise ValueError(f'intake.unsafe_member: {name}')
     return tuple(sorted(result, key=lambda x: x.path.as_posix()))
@@ -239,6 +243,10 @@ def identify(route, item, data, requested=None, *, attachment=None):
                    'year': r'[0-9]{4}'}[route.partition]
         if re.fullmatch(pattern, item.path.stem):
             inferred = item.path.stem
+    if item.year and route.partition == "year":
+        if inferred and item.year != inferred:
+            raise ValueError(f'intake.issue_conflict: {name} is outside year {item.year}')
+        inferred = item.year
     if item.declared and inferred and inferred != item.declared:
         raise ValueError(f'intake.issue_conflict: {name}: {item.declared} != {inferred}')
     # A query is not evidence that an unlabelled file covers the requested issue.
@@ -248,6 +256,9 @@ def identify(route, item, data, requested=None, *, attachment=None):
     # For a KEP workbook with a fixed native name the operator declares the month.
     if not day and requested and kep_workbook(route, item.path.stem):
         day = requested
+    if (item.year and day and route.partition in {'year', 'day', 'month', 'quarter'}
+            and day[:4] != item.year):
+        raise ValueError(f'intake.issue_conflict: {name} is outside year {item.year}')
     if requested is not None and day != requested and (day or route.partition != 'rolling'):
         if not day:
             raise ValueError(f'intake.issue_required: put {name} under its declared issue folder')

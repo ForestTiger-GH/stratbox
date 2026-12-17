@@ -69,19 +69,18 @@ class SpaceLayout:
             issue = utc.strftime("c%Y%m%dt%H%M%S") + fraction + "z"
         if re.fullmatch(r"[0-9]{4}-[Qq][0-9]", issue):
             issue = issue.lower()
-        if "/" in coordinate(issue) or issue in {"incoming", "rolling", "issues", "deliveries"}:
+        if ("/" in coordinate(issue) or issue in {"incoming", "rolling", "issues", "deliveries"}
+                or re.fullmatch(r"[reb][0-9]{6,}", issue)):
             raise ValueError("Expected a single declared issue outside managed slots")
         if re.fullmatch(r"c[0-9]{8}t[0-9]{6}(?:-[0-9]{6})?z", issue):
             datetime.strptime(issue[:16], "c%Y%m%dt%H%M%S")
-            return f"{root}/{issue[1:5]}/{issue}"
+            return f"{root}/{issue}"
         if re.fullmatch(r"[0-9]{4}(?:-[0-9]{2}(?:-[0-9]{2})?)?", issue):
             date.fromisoformat(issue + {4: "-01-01", 7: "-01", 10: ""}[len(issue)])
         elif re.fullmatch(r"[0-9]{4}-q[0-9]", issue):
             if issue[-1] not in "1234" or issue[:4] == "0000":
                 raise ValueError("Invalid quarterly issue")
-        else:
-            return f"{root}/{issue}"
-        return f"{root}/{issue[:4]}/{issue}"
+        return f"{root}/{issue}"
 
     @staticmethod
     def edition(role: str, prefix: str, revision: str, build: str) -> str:

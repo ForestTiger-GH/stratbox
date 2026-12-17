@@ -96,7 +96,7 @@ def test_conflicting_manual_editions_and_nested_issue(tmp_path):
         (folder / 'second.json').write_bytes(data)
         ref, = space.admit('fns.sme')
         assert space.read(ref) == data
-        assert folder.relative_to(tmp_path).as_posix() == 'originals/russia/authorities/fns/sme/2026/2026-11-10'
+        assert folder.relative_to(tmp_path).as_posix() == 'originals/russia/authorities/fns/sme/2026-11-10'
         assert not list(tmp_path.rglob('incoming'))
         assert {candidate.path.name for candidate in space.inspect('fns.sme')} == {'first.json', 'second.json'}
         (folder / 'wrong.json').write_bytes(encoded(fixture(date(2026, 10, 10))))

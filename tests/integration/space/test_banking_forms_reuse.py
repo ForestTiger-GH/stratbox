@@ -148,3 +148,111 @@ def test_a_different_selection_cannot_reopen_a_superseded_archive(tmp_path):
         other = space.run('banking_forms', **{**OPTIONS, 'banks': (('3000', 'Other bank'),)})
         assert _issue(other)['status'] == 'missing'
         assert _issue(other)['diagnostics'] == ['forms.original_superseded']
+
+
+def _as_of(monkeypatch, month):
+    from datetime import datetime
+    from stratbox.sdk.analytical import _form_calendar
+
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return cls(2026, month, 20, tzinfo=tz)
+
+    monkeypatch.setattr(_form_calendar, 'datetime', Clock)
+
+
+def test_open_window_does_not_close_at_truncated_calendar_and_reuses_only_verified_scope(tmp_path, monkeypatch):
+    _as_of(monkeypatch, 12)
+    options = dict(OPTIONS, date_from='2026-11-01', date_to=None)
+    with DataSpace.open(tmp_path, mode='offline') as space:
+        raw = space.incoming(TARGET) / '135-20261101.dbf'
+        raw.write_bytes(_dbf())
+        assert not space.preflight('banking_forms', **options).closed
+        first = space.run('banking_forms', **options)
+        calendar = first.manifest['metrics']['forms']['135']['calendar']
+        assert calendar['date_to'] == '2026-11-30' and calendar['requested_date_to'] == '2026-12-20'
+        assert not calendar['closed'] and calendar['calendar_closed'] and not calendar['index_checked']
+        assert first.manifest['outcome'] == {'execution': 'partial', 'coverage': 'unknown'}
+        repeat = space.run('banking_forms', **options)
+        assert repeat.manifest.get('reused_from') == first.run_id
+        assert repeat.manifest['outcome'] == first.manifest['outcome']
+        strict = space.run('banking_forms', **options, allow_partial=False)
+        assert strict.outcome != 'succeeded' and not strict.product_refs
+        raw.write_bytes(_dbf('77'))
+        revised = space.run('banking_forms', **options)
+        assert 'reused_from' not in revised.manifest and revised.records_refs != first.records_refs
+
+
+def test_open_window_requires_a_verified_index_and_rechecks_it_after_reuse(tmp_path, monkeypatch):
+    _as_of(monkeypatch, 4)
+    options = dict(OPTIONS, date_to=None)
+    http = Index({NAME: _dbf()})
+    with DataSpace.open(tmp_path, providers={'http': http}) as space:
+        first = space.run('banking_forms', **options)
+        assert first.manifest['metrics']['forms']['135']['calendar']['index_checked']
+        assert first.outcome == 'succeeded' and http.indexes == 1
+        review = space.preflight('banking_forms', **options, discover=True)
+        assert review.closed and review.counts == {'reuse': 1}
+        repeat = space.run('banking_forms', **options)
+        assert repeat.manifest.get('reused_from') == first.run_id and http.indexes == 2
+        assert http.requests == [ROOT + NAME]
+        http.resources[ROOT + '135-20260410.dbf'] = (_dbf('20'), 'application/octet-stream')
+        revised = space.run('banking_forms', **options)
+        assert 'reused_from' not in revised.manifest and http.indexes == 3
+        assert http.requests == [ROOT + NAME, ROOT + '135-20260410.dbf']
+
+
+def test_unreachable_index_preserves_local_rows_but_cannot_confirm_coverage(tmp_path, monkeypatch):
+    _as_of(monkeypatch, 4)
+
+    class Unavailable(Index):
+        def exchange(self, request, **_):
+            raise OSError('publisher unavailable')
+
+    with DataSpace.open(tmp_path, providers={'http': Unavailable({})}) as space:
+        (space.incoming(TARGET) / NAME).write_bytes(_dbf())
+        result = space.run('banking_forms', **dict(OPTIONS, date_to=None))
+        assert result.manifest['metrics']['index_error']
+        assert not result.manifest['metrics']['forms']['135']['calendar']['closed']
+        assert result.records_refs and result.product_refs and result.outcome != 'succeeded'
+
+
+def test_preview_and_forms_use_verified_csv_even_when_the_selected_download_format_differs(tmp_path):
+    from tests.integration.notebook_tasks.test_dbf_exports import archive_bytes
+    http = Index({})
+    with DataSpace.open(tmp_path, providers={'http': http}) as space:
+        raw = space.incoming(TARGET) / '135-20260401.zip'
+        raw.write_bytes(archive_bytes({'032026_135_3.DBF': _dbf()}))
+        assert space.run('dbf_csv', form_codes=('135',), dates_override=(DAY,)).outcome == 'succeeded'
+        options = dict(OPTIONS, format_preference=('rar',))
+        assert space.preflight('banking_forms', **options).counts == {'compute': 1}
+        result = space.run('banking_forms', **options)
+        assert result.outcome == 'succeeded' and _issue(result)['original']['kind'] == 'readables'
+        assert not http.requests and not http.indexes
+
+
+def test_first_book_uses_short_reviewed_calendar_without_rebuilding_the_local_overlay(tmp_path, monkeypatch):
+    from stratbox.sdk.analytical._context import TaskContext
+    with DataSpace.open(tmp_path, mode='offline', parallelism=1) as space:
+        directory = space.incoming(TARGET)
+        (directory / NAME).write_bytes(_dbf())
+        (directory / '135-20260501.dbf').write_bytes(_dbf())
+        (directory / '802-20260401.dbf').write_bytes(character_dbf(
+            ('REGN_GKO', 'STR', 'VSEGO'), (('2000', '1', '123456789'),)))
+        options = dict(OPTIONS, date_to=NEXT, form_codes=('135', '802'), banking_groups=(('2000', 'Group'),))
+        snapshots = []
+        submit = TaskContext.submit
+
+        def spy(self, action, **kwargs):
+            if action == forms.RETAIN_FILE.id:
+                snapshots.append(kwargs['snapshot'])
+            return submit(self, action, **kwargs)
+
+        monkeypatch.setattr(TaskContext, 'submit', spy)
+        result = space.run('banking_forms', **options)
+        assert result.outcome == 'succeeded' and len(snapshots) == 3
+        assert all(value is snapshots[0] for value in snapshots)
+        metrics = result.manifest['metrics']
+        assert metrics['first_workbook'] == 'CBR_0409802_SELECTED.xlsx'
+        assert 0 < metrics['first_workbook_seconds'] <= metrics['forms']['135']['ready_after_seconds']

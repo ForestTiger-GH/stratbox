@@ -8,19 +8,19 @@ from tempfile import TemporaryDirectory
 from uuid import uuid4
 
 from stratbox.actions.products.regional_mart.assembly import assemble, delivery
-from stratbox.actions.products.regional_mart.catalog import BANK, OPENING, START, sheets_for, targets_for
+from stratbox.actions.products.regional_mart.catalog import OPENING, START, sheets_for, targets_for
 from stratbox.actions.products.regional_mart.evidence import Matrix
 from stratbox.actions.products.regional_mart.profile import BOOK_NAMES, PRODUCT_ID
 from stratbox.shared.reference.geography import registry_bytes, registry_digest
 from stratbox.shared.time.reporting_dates import month_end
 
 from ._regional_archive import auto_import
-from ._regional_inputs import sources
-from ._regional_prepare import prepare
+from ._regional_inputs import _reviewed_inputs, sources
+from ._regional_prepare import _unreviewed, prepare
 from ._space_results import receipt
 from .analytical._progress import TaskProgress, TaskCancelled
 
-_OPTIONS = {'profile', 'as_of', 'date_from', 'date_to', 'allow_partial', 'office_policy',
+_OPTIONS = {'profile', 'as_of', 'date_from', 'date_to', 'allow_partial', 'archive_folder',
             'prepare', 'snapshot_id'}
 _MSK = timezone(timedelta(hours=3))
 
@@ -33,12 +33,13 @@ def _date(value):
     raise ValueError('Specify a calendar date in YYYY-MM-DD format.')
 
 
-def _pinned(space, token):
+def _pinned(space, token, *, preview=False):
     if not token:
         return None, {}
     meta = space.store.snapshot_info(token)['metadata']
     if meta.get('task') == PRODUCT_ID:
-        tokens = {r.metadata.get('input_snapshot') for r in space.store.load_snapshot(token)
+        load = space.store.inspect_snapshot if preview else space.store.load_snapshot
+        tokens = {r.metadata.get('input_snapshot') for r in load(token)
                   if r.role == 'wiki' and r.metadata.get('target') == PRODUCT_ID}
         if len(tokens) != 1 or None in tokens:
             raise ValueError('Expected a published regional result or its input snapshot.')
@@ -55,9 +56,10 @@ def _settings(options, pinned):
     if 'date_from' in options and _date(options['date_from']) not in {OPENING, START}:
         raise ValueError('Standard regional profiles always include the December 2019 comparison.')
     profile = options.get('profile', pinned.get('profile', 'ru-macro'))
-    policy = options.get('office_policy', pinned.get('office_policy', 'direct'))
-    if policy not in {'direct', 'archive'} or options.get('prepare', 'missing') not in {'missing', 'refresh', 'local'}:
-        raise ValueError('Expected direct/archive office policy and missing/refresh/local preparation.')
+    if pinned and options.get('archive_folder') is not None:
+        raise ValueError('A pinned replay cannot import an external archive.')
+    if options.get('prepare', 'missing') not in {'missing', 'refresh', 'local'}:
+        raise ValueError('Expected missing/refresh/local preparation.')
     if type(options.get('allow_partial', True)) is not bool:
         raise ValueError('allow_partial must be boolean.')
     cutoff = _date(options.get('as_of', pinned.get('as_of', datetime.now(_MSK).date())))
@@ -66,28 +68,33 @@ def _settings(options, pinned):
     if end > closed or end < OPENING or end > date(2199, 12, 31) or month_end(end) != end:
         raise ValueError('date_to must be a closed month end on or after December 2019.')
     settings = dict(schema='regional-inputs.v1', registry_sha256=registry_digest(),
-                    profile=profile, office_policy=policy, as_of=cutoff.isoformat(), end=end.isoformat())
+                    profile=profile, as_of=cutoff.isoformat(), end=end.isoformat())
     if pinned and any(pinned[k] != v for k, v in settings.items()):
-        raise ValueError('Cannot change calendar, profile or office policy on a pinned regional replay.')
+        raise ValueError('Cannot change calendar or profile on a pinned regional replay.')
     return settings, cutoff, end
 
 
 def _intake(space, targets, options, cutoff, progress, observe):
+    notices = []
     if space.mode != 'rebuild':
         scans = {}
-        auto_import(space, checkpoint=progress.check)
+        auto_import(space, folder=options.get('archive_folder'), targets=targets,
+                    cutoff=cutoff, checkpoint=progress.check)
         for target in targets:
             progress.check()
-            if target != BANK:
-                prefix = space.routes.resolve(target).prefix
-                if prefix not in scans:
-                    scans[prefix] = space._scan_collection(prefix)
-                space._admit(target, inspected=scans[prefix])
+            route = space.routes.resolve(target)
+            prefix = route.prefix
+            if prefix not in scans:
+                scans[prefix] = space._scan_collection(prefix)
+            items, skipped = _reviewed_inputs(route, scans[prefix], cutoff)
+            if skipped:
+                notices.append(_unreviewed(target, skipped))
+            space._admit(target, inspected=items)
+    elif options.get('archive_folder') is not None:
+        raise ValueError('A rebuild cannot admit new regional observations.')
     policy = options.get('prepare', 'missing')
-    if policy == 'local' or not any(space.network_allowed(t) for t in targets):
-        return []
-    notices = prepare(space, cutoff=cutoff, targets=targets, refresh=policy == 'refresh',
-                      checkpoint=progress.check, observe=observe)
+    notices.extend(prepare(space, cutoff=cutoff, targets=targets, refresh=policy == 'refresh',
+                           checkpoint=progress.check, observe=observe, local=policy == 'local'))
     return [s.replace(str(space.root), '<DATA_ROOT>') for s in notices]
 
 
@@ -98,7 +105,7 @@ def _role(ref):
 
 
 def _publish(space, matrix, refs, matrix_inputs, folder, settings, options, progress):
-    totals = assemble(matrix, matrix_inputs, settings['office_policy'])
+    totals = assemble(matrix, matrix_inputs)
     present = {source.target for source in matrix_inputs}
     missing = [target for target in targets_for(matrix.sheets) if target not in present]
     if not totals['values']:
@@ -110,12 +117,12 @@ def _publish(space, matrix, refs, matrix_inputs, folder, settings, options, prog
     if not totals['values'] or not complete and not options.get('allow_partial', True):
         execution = 'failed'
     outcome = dict(execution=execution, coverage='complete' if complete else 'partial' if totals['values'] else 'empty')
-    scope = matrix.profile + ('-estimated' if settings['office_policy'] == 'archive' else '')
+    scope = matrix.profile
     if not complete:
         scope += '-partial'
     products = ()
     members = {} if execution == 'failed' else delivery(
-        matrix, folder, outcome, totals, settings['office_policy'])
+        matrix, folder, outcome, totals)
     if progress.close_admission():
         raise TaskCancelled('Regional publication cancelled before commit.')
     if members:
@@ -143,13 +150,14 @@ def _publish(space, matrix, refs, matrix_inputs, folder, settings, options, prog
 def run(space, options, observe, progress):
     progress = progress or TaskProgress(PRODUCT_ID, uuid4().hex)
     pinned, previous = _pinned(space, options.get('snapshot_id'))
-    settings, cutoff, end = _settings(options, previous)
+    settings, _, end = _settings(options, previous)
     targets = targets_for(sheets_for(settings['profile']))
     progress.check()
     digest = settings['registry_sha256']
-    space.store.create_document(f'_registry/dictionaries/geography/{digest}/regional.json', registry_bytes())
-    selection_cutoff = cutoff if cutoff.replace(day=1) == end + timedelta(days=1) else end + timedelta(days=7)
+    selection_cutoff = end + timedelta(days=1)
     notices = previous['notices'] if pinned else _intake(space, targets, options, selection_cutoff, progress, observe)
+    space.store.create_document(f'_registry/dictionaries/geography/{digest}/regional.json', registry_bytes())
+    options = {k: v for k, v in options.items() if k != 'archive_folder'}
     refs, selected = sources(space, targets, selection_cutoff, pinned)
     snapshot = pinned or space.store.snapshot(refs, metadata={**settings, 'notices': notices})
     from ._space_reuse import ready

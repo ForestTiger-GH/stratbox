@@ -201,11 +201,16 @@ class SpaceStore(PublicationTree):
                 raise KeyError(relative_path)
             return self._ref(row)
 
+    def _previous_alias(self, ref):
+        row = self._db.execute("SELECT display_name FROM previous_aliases WHERE path=?", (ref.key,)).fetchone()
+        return replace(ref, display_name=row["display_name"]) if row else None
+
     def _require(self, ref: FileRef):
         if not isinstance(ref, FileRef) or ref.space_id != self.space_id:
             raise ValueError("Unconfirmed data-space reference")
         current = self.member(ref.key)
-        if current != ref and (ref.display_name is not None or replace(current, display_name=None) != ref):
+        if (current != ref and replace(current, display_name=None) != ref
+                and self._previous_alias(current) != ref):
             raise ValueError("Unconfirmed data-space reference")
         return current
 
@@ -220,12 +225,13 @@ class SpaceStore(PublicationTree):
         self.path(ref)
         return True
 
-    @staticmethod
-    def _same_member(ref, item):
+    def _same_member(self, ref, item):
         # Migrated aliases are presentation only. A receipt issued before
         # migration still authenticates precisely the same original key.
-        return ref.to_dict() == item or (ref.display_name is not None and "key" not in item
-            and replace(ref, display_name=None).to_dict() == item)
+        if ref.to_dict() == item:
+            return True
+        old = self._previous_alias(ref) if "key" in item else replace(ref, display_name=None)
+        return old is not None and old.to_dict() == item
 
     def check_members(self, refs) -> bool:
         """Check a complete edition against the catalog and its original receipt."""
@@ -252,6 +258,28 @@ class SpaceStore(PublicationTree):
                             for row, item in zip(rows, doc["members"])))
             except (OSError, ValueError, TypeError, KeyError):
                 return False
+
+    def check_receipts(self, refs):
+        """Return keys belonging to incomplete or unverifiable edition receipts."""
+        with self._mutex:
+            self.ensure_open()
+            seen, bad = set(), set()
+            for ref in refs:
+                if ref.key in seen:
+                    continue
+                rows = self._db.execute(_SELECT + " WHERE m.edition=(SELECT edition FROM members WHERE path=?)",
+                                        (ref.key,)).fetchall()
+                group = tuple(self._ref(row) for row in rows)
+                seen.update(item.key for item in group)
+                if not self.check_members(group):
+                    bad.update(item.key for item in group)
+            return bad
+
+    def inspect_identity(self, location: str):
+        """Read a stable, regular local file without adopting it."""
+        with self._mutex:
+            self.ensure_open()
+            return self._files.inspect_file(str(self.checked(location))).identity
 
     def probe(self, ref: FileRef) -> str:
         """Check exact bytes without creating a view or repairing a missing file.
@@ -602,7 +630,7 @@ class SpaceStore(PublicationTree):
         return refs
 
     def migrate_layout(self, names, *, apply=False):
-        """Review or apply aliases for pre-projection readables and products."""
+        """Review or apply aliases for versioned or opaque public paths."""
         if type(apply) is not bool:
             raise ValueError("Expected apply=True or apply=False.")
         return migrate(self, names, apply=apply)

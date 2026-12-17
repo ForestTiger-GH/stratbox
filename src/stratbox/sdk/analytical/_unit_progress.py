@@ -69,7 +69,7 @@ class UnitProgress:
         """Keep measured worker intervals separate from wall time and coverage."""
         current = accounting.total.phases
         event = {'kind': 'action', 'at': datetime.now(timezone.utc).isoformat(),
-                 'key': key, 'action': action, 'phase': phase, 'run_id': accounting.run_id,
+                 'key': _text(key) if key is not None else None, 'action': action, 'phase': phase, 'run_id': accounting.run_id,
                  'elapsed_seconds': round(accounting.elapsed_ns / 1e9, 6),
                  'work_seconds': {name: round(getattr(current, name).sum_ns / 1e9, 6)
                                   for name in current.__slots__}}

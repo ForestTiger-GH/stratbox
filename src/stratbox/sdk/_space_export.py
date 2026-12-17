@@ -70,8 +70,14 @@ def folder(space, path: str) -> Folder:
     # Restrict the catalog query to a source collection or product before
     # applying the complete revision, build and optional member directory.
     prefix = '/'.join(base.parts[1:(2 if role == 'wiki' else 5)]) or None
+    # A regional directory represents one specific release, never a mixture
+    # of the full, partial and separately requested profiles.
+    regional = role == 'wiki' and prefix == 'regional-mart'
     members = tuple(ref for ref in space.store.list(role=role, prefix=prefix)
-                    if base in _published(ref.relative_path).parents and space.store.is_current(ref))
+                    if not ref.relative_path.startswith('.')
+                    and base in _published(ref.relative_path).parents
+                    and (not regional or PurePosixPath(ref.relative_path).parent == base)
+                    and space.store.is_current(ref))
     return Folder(space.store.space_id, path, members)
 
 
@@ -122,8 +128,51 @@ def _selection(space, selection, recursive, limit):
     return tuple(sorted(entries, key=lambda entry: entry.name))
 
 
+def _regional(space, selection, include_coverage):
+    from ._space_results import SpaceResult, reopen
+    from stratbox.actions.products.regional_mart.profile import BOOK_NAMES
+
+    if isinstance(selection, SpaceResult):
+        if selection.store is not space.store:
+            raise ValueError('Reopen the regional run in the current data space before exporting.')
+        run = reopen(space, 'regional_mart', selection.run_id, preview=True)
+        if run.outcome not in {'partial', 'succeeded'}:
+            raise ValueError('The selected run has no confirmed regional edition.')
+        refs = run.product_refs
+    elif isinstance(selection, str):
+        refs = folder(space, selection).members
+    elif isinstance(selection, Folder):
+        if selection.space_id != space.store.space_id:
+            raise ValueError('Selection belongs to a different space.')
+        base = _published(selection.path)
+        refs = selection.members
+        if any(_published(ref.relative_path).parent != base for ref in refs):
+            raise ValueError('The requested member lies outside the folder.')
+    else:
+        refs = selection
+    books = tuple(r for r in refs if r.member in BOOK_NAMES.values())
+    if (len(books) != 3 or {r.member for r in books} != set(BOOK_NAMES.values())
+            or len({(r.prefix, r.build) for r in refs}) != 1):
+        raise ValueError('Select one complete set of three regional workbooks.')
+    first = books[0]
+    edition = tuple(r for r in space.store.list('wiki', first.prefix)
+                    if r.prefix == first.prefix and r.build == first.build)
+    if len(set(refs)) != len(refs) or not set(refs) <= set(edition) or not space.store.check_members(edition):
+        raise ValueError('Unverified regional edition.')
+    if first.prefix.split('/')[-1].removesuffix('-partial') in {'ru-core', 'ru-macro'}:
+        from ._regional_publication import check_edition
+        check_edition(space.store, edition)
+    extra = None
+    if include_coverage:
+        coverage = next((r for r in edition if r.member == 'coverage.json'), None)
+        if coverage is None:
+            raise ValueError('This edition has no coverage report.')
+        extra = ArchiveEntry(coverage, coverage.member, ByteIdentity(coverage.sha256, coverage.size))
+    return books, extra
+
+
 @contextmanager
-def export_zip(space, selection, *, recursive=True, compression='deflated',
+def export_zip(space, selection, *, recursive=True, compression='deflated', include_coverage=False,
                max_members=10_000, max_bytes=16 * 1024**3, max_output_bytes=16 * 1024**3,
                checkpoint=lambda: None, progress=None):
     """Offer a verified download until context exit. No file is added to the catalog."""
@@ -132,7 +181,23 @@ def export_zip(space, selection, *, recursive=True, compression='deflated',
     limits = ArchiveWriteLimits(members=max_members, input_bytes=max_bytes)
     checkpoint()
     from ._space_results import SpaceResult
-    report = None
+    report = extra = None
+    if type(include_coverage) is not bool:
+        raise ValueError('include_coverage must be a boolean.')
+    # A full frozen folder, an exact edition and a run are equivalent.
+    # An explicit subset of visible books still uses the normal selector.
+    regional = ((isinstance(selection, SpaceResult) and selection.manifest['task']['name'] == 'regional_mart')
+                or (isinstance(selection, str) and selection.split('/')[:2] == ['wiki', 'regional-mart'])
+                or (isinstance(selection, Folder) and len(selection.members) >= 3
+                    and selection.path.split('/')[:2] == ['wiki', 'regional-mart'])
+                or (isinstance(selection, (tuple, list)) and len(selection) >= 3
+                    and all(isinstance(r, FileRef) and r.role == 'wiki'
+                            and r.prefix.startswith('regional-mart/') for r in selection)))
+    if regional:
+        selection, extra = _regional(space, selection, include_coverage)
+        recursive = True
+    elif include_coverage:
+        raise ValueError('Select a regional run or its directory for the coverage report.')
     if isinstance(selection, SpaceResult) and selection.manifest['task']['name'] == 'dbf_csv':
         if selection.store is not space.store:
             raise ValueError('Reopen the DBF run in the current data space before exporting.')
@@ -149,6 +214,8 @@ def export_zip(space, selection, *, recursive=True, compression='deflated',
             raise ValueError('The DBF collection report changed during export.')
         selection = run.readable_refs
     entries = _selection(space, selection, recursive, limits.members)
+    if extra is not None:
+        entries = (*entries, extra)
     if report is not None:
         entries = (*entries, ArchiveEntry(None, name, ByteIdentity.of(report)))
 

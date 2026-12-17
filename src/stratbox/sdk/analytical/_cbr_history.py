@@ -93,13 +93,17 @@ def replay_summary(context):
         for action, counts in sorted(getattr(context, '_history_replay', {}).items())}
 
 
+def _saved_reference(context, basis):
+    return AcceptedUseRef(**json.loads(_reference_file(context, basis).read_text(encoding='utf-8')))
+
+
 def _cached_value(context, basis):
     if context.mode not in {'update', 'offline'}:
         _replay(context, basis, 'bypass')
         return None
     started = monotonic()
     try:
-        ref = AcceptedUseRef(**json.loads(_reference_file(context, basis).read_text(encoding='utf-8')))
+        ref = _saved_reference(context, basis)
         value = context.box.evidence.value(ref, max_bytes=_REPLAY_LIMIT)
     except FileNotFoundError:
         _replay(context, basis, 'miss', seconds=monotonic() - started)
@@ -326,13 +330,8 @@ def select_issues(context, target, *, date_from, date_to, issues, original_input
                             accepted, coverage_prefix, coverage_group, discovery_failure)
 
 
-def acquire_issues(context, selections):
-    """Receive the whole selected multi-series inventory before extraction.
-
-    Completed remote originals are represented by retained references and exact
-    attribution envelopes, so waiting for the acquisition phase holds no file
-    bodies or open execution results.
-    """
+def _plan_acquisition(context, selections):
+    """Freeze local references and requests without opening remote bodies."""
     selections = tuple(selections)
     by_key, jobs, acquired, local_assets = {}, [], {}, {}
     local_snapshot = None
@@ -400,27 +399,45 @@ def acquire_issues(context, selections):
                             status='missing', diagnostic='publication_not_observed')
                 except FAILURES as error:
                     record_failure(context, coverage_key, error, group=selected.coverage_group)
+    return by_key, jobs, acquired, local_assets
+
+
+def _received(context, key, selected, result, local_assets):
+    issue = key[1]
+    result.require()
+    material = result.output('material')
+    if key in local_assets:
+        material, original = retained_material(result)
+        filename, entrance = asset_filename(local_assets[key]), 'supplied_original'
+    else:
+        original = result.output('reference')
+        filename, entrance = asset_filename(selected.assets[issue]), 'observed_source_asset'
+    status, parent = None, None
+    if context.capture is not None:
+        if key not in local_assets:
+            status = result.output('evidence').status_code
+            if status == 304:
+                entrance = 'conditional_reuse'
+        parent = context.capture.original(selected.target, issue, original, filename or 'source.xlsx')
+        _stage(context, selected, issue, 'reused' if status == 304 else 'received')
+    return _IssueEntrance({'material': material}, filename, original, entrance, parent, status)
+
+
+
+def acquire_issues(context, selections):
+    """Receive the whole selected multi-series inventory before extraction.
+
+    Completed remote originals are represented by retained references and exact
+    attribution envelopes, so waiting for the acquisition phase holds no file
+    bodies or open execution results.
+    """
+    by_key, jobs, acquired, local_assets = _plan_acquisition(context, selections)
+    with phase(context, 'acquisition'):
         with context.completed(jobs, window=parallelism(context)) as results:
             for key, result in results:
                 selected, issue = by_key[key], key[1]
                 try:
-                    result.require()
-                    material = result.output('material')
-                    if key in local_assets:
-                        material, original = retained_material(result)
-                        filename, entrance = asset_filename(local_assets[key]), 'supplied_original'
-                    else:
-                        original = result.output('reference')
-                        filename, entrance = asset_filename(selected.assets[issue]), 'observed_source_asset'
-                    status, parent = None, None
-                    if context.capture is not None:
-                        if key not in local_assets:
-                            status = result.output('evidence').status_code
-                            if status == 304:
-                                entrance = 'conditional_reuse'
-                        parent = context.capture.original(selected.target, issue, original, filename or 'source.xlsx')
-                        _stage(context, selected, issue, 'reused' if status == 304 else 'received')
-                    acquired[key] = _IssueEntrance({'material': material}, filename, original, entrance, parent, status)
+                    acquired[key] = _received(context, key, selected, result, local_assets)
                 except FAILURES as error:
                     record_failure(context, selected.coverage_prefix + issue, error, group=selected.coverage_group)
     if context.capture is not None:
@@ -434,7 +451,7 @@ def acquire_issues(context, selections):
 def _capture_rows(context, target, result, acquired):
     entrance = acquired.get((target, result.issue))
     if context.capture is not None and entrance is not None and entrance.parent is not None:
-        context.capture.records(target, result.issue, result.dataset, result.accepted,
+        return context.capture.records(target, result.issue, result.dataset, result.accepted,
             source_sha256=entrance.parent.sha256, parent=entrance.parent)
 
 
@@ -464,6 +481,94 @@ def _refresh_request(context, selected, issue, prepared):
         parameters['source_name'] = name
     return {'target': selected.target, 'inputs': {**entrances, 'issue': issue},
             'parameters': parameters}, basis
+
+
+def _extract_issue(context, key, selected, prepared):
+    """Suspend at most one client request. Return no live execution handle."""
+    issue = key[1]
+    if issue in selected.accepted:
+        ref = selected.accepted[issue]
+        data = context.box.evidence.value(ref, max_bytes=_REPLAY_LIMIT)
+        if not isinstance(data, SourceDataset) or data.source_id != selected.target or data.issue_id != issue:
+            raise ValueError('The supplied accepted data belong to another source or issue.')
+        return IssueResult(issue, data, ref, None, None, 'accepted_dataset', cache_hit=True)
+    request = _refresh_request(context, selected, issue, prepared)
+    if isinstance(request, IssueResult):
+        return request
+    _stage(context, selected, issue, 'extracting')
+    kwargs, basis = request
+    result = yield 'extraction', _EXTRACT_WORKBOOK, kwargs, key
+    result.require()
+    data, ref = result.output('dataset'), result.accepted_use('dataset')
+    if data.issue_id != issue or data.source_id != selected.target:
+        raise ValueError('The accepted data belong to another source or issue.')
+    if basis is not None:
+        remember_dataset(context, basis, ref)
+    return IssueResult(issue, data, ref, prepared.original, prepared.filename, prepared.entrance,
+                       http_status=prepared.http_status)
+
+
+def stream_issues(context, selections, consume, *, ready=None, resume=None):
+    """Refill a shared window as each issue passes from receipt to its own transforms.
+
+    The consumer must transfer only a small projection or reference to its
+    continuation. The ready queue can then start a dependent product even
+    while an unrelated publication is waiting for its source.
+    """
+    from collections import deque
+    from ._form_pipeline import advance_chains
+    from ._parallel import _BATCH_BYTES
+
+    by_key, jobs, acquired, local_assets = _plan_acquisition(context, selections)
+    pending = {key: (action, arguments) for key, action, arguments in jobs}
+    remaining = sorted(by_key, key=lambda key: (key[1], key[0]))
+    ready = deque() if ready is None else ready
+    peak = max((getattr(v.parent, 'size', 0) for v in acquired.values()), default=0)
+
+    def capacity():
+        # A workbook, recovered observations, acceptance and a selected view
+        # can overlap. Bound future admissions by the largest measured CSV.
+        return min(4, max(1, _BATCH_BYTES // max(1, peak * 4)))
+
+    def chain(key):
+        nonlocal peak
+        selected, issue = by_key[key], key[1]
+        item = None
+        try:
+            prepared = acquired.pop(key, None)
+            if key in pending:
+                with phase(context, 'acquisition'):
+                    _stage(context, selected, issue, 'receiving')
+                    action, arguments = pending.pop(key)
+                    result = yield 'acquisition', action, arguments, key
+                    prepared = _received(context, key, selected, result, local_assets)
+                    del result
+            if prepared is not None or issue in selected.accepted:
+                if prepared is not None and prepared.original is not None and prepared.parent is None:
+                    parent = context.capture.original(selected.target, issue, prepared.original,
+                                                      prepared.filename or 'source.xlsx')
+                    prepared = replace(prepared, parent=parent)
+                with phase(context, 'extraction'):
+                    if (resume and prepared is not None and prepared.parent is not None
+                            and context.mode in {'offline', 'update'} and issue not in selected.accepted):
+                        resumed = resume(selected, issue, prepared)
+                        if resumed:
+                            peak = max(peak, resumed)
+                            _stage(context, selected, issue, 'records_reused')
+                            return
+                    item = yield from _extract_issue(context, key, selected, prepared)
+                    _stage(context, selected, issue, 'reused' if item.cache_hit else 'extracted')
+                    refs = _capture_rows(context, selected.target, item, {key: prepared})
+                    if refs:
+                        peak = max(peak, sum(ref.size for ref in refs))
+                        _stage(context, selected, issue, 'records_ready')
+        except FAILURES as error:
+            item = None
+            record_failure(context, selected.coverage_prefix + issue, error, group=selected.coverage_group)
+        consume(selected, issue, item)
+
+    advance_chains(context, map(chain, remaining), capacity=capacity, ready=ready)
+    return {'largest_member_bytes': peak, 'window': min(parallelism(context), capacity())}
 
 
 def iter_acquired_selections(context, selections, acquired):
@@ -567,3 +672,22 @@ def issue_summary(result):
         'accepted_use': asdict(result.accepted), 'findings': result.dataset.assessment.findings,
         'sha256': tuple(sorted({use.coordinate.material_identity.sha256 for use in result.dataset.source_uses
             if use.coordinate.material_identity is not None}))}
+
+
+def column_product(context, key, target, view, parameters):
+    """Retain a human view with a small, issue-addressed evidence basis."""
+    basis = product_basis(target, view.lineage, {
+        'projection': 'single_issue_columns', 'assessment': view.assessment, **parameters})
+    cached = cached_product(context, basis)
+    if cached is not None:
+        context.stage('products', key, 'workbook_reused')
+        return cached
+    context.stage('products', key, 'rendering')
+    args = {'target': target, 'inputs': {'view': view,
+        'destination': context.relative(context.workspace / 'retained' / 'workbooks')},
+        'parameters': {'format': 'xlsx'}}
+    with phase(context, 'rendering'):
+        result = yield 'rendering', 'operation.product.retain', args, key
+        reference = result.require().output('reference')
+        remember_product(context, basis, result)
+        return reference

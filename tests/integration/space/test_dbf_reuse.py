@@ -193,3 +193,38 @@ def test_undated_rolling_book_is_local_until_validation_requested(tmp_path):
     with DataSpace.open(tmp_path, reuse='validate', providers={'http': http}) as space:
         assert space.acquire(source.series_id).selection == first.selection
         assert http.requests == [source.locator, source.locator]
+
+
+def test_staged_pairs_are_published_once_and_a_partial_group_is_never_delivered(tmp_path, monkeypatch):
+    from stratbox.core.execution.contracts import ExecutionSettings
+    from stratbox.sdk.analytical._context import TaskContext
+    submit = TaskContext.submit
+    calls = []
+
+    def spy(self, action, **kwargs):
+        calls.append(action)
+        return submit(self, action, **kwargs)
+
+    monkeypatch.setattr(TaskContext, 'submit', spy)
+    settings = ExecutionSettings(max_open_runs=1, max_pending_runs=1)
+    with DataSpace.open(tmp_path, mode='offline', settings=settings) as space:
+        source = space.incoming(FORM) / '101-20260401.zip'
+        source.write_bytes(_body())
+        first = space.run('dbf_csv', **QUERY)
+        assert first.outcome == 'succeeded' and len(first.readable_refs) == 4
+        assert calls.count('command.archive.unpack') == 1 and calls.count('command.dbf.export_csv') == 2
+        assert 'operation.analytical.retain_archive_members' not in calls
+        assert 'operation.dbf.export_csv' not in calls
+        assert not list(tmp_path.rglob('retained/dbf/members'))
+        assert not list(tmp_path.rglob('retained/dbf/csv'))
+        assert space.preflight('dbf_csv', **QUERY).counts == {'reuse': 1}
+        calls.clear()
+        hit = space.run('dbf_csv', **QUERY)
+        assert hit.readable_refs == first.readable_refs
+        assert 'command.archive.unpack' not in calls and 'command.dbf.export_csv' not in calls
+        source.write_bytes(archive_bytes({'good.dbf': dbf_bytes(b'0003.40'), 'bad.dbf': b'broken'}))
+        assert space.preflight('dbf_csv', **QUERY).counts == {'admit': 1}
+        failed = space.run('dbf_csv', **QUERY)
+        assert failed.outcome == 'failed' and not failed.readable_refs
+        assert verified_readables(space, '101', '2026-04-01') == first.readable_refs
+        assert all('_FormExport' not in p.read_text() for p in tmp_path.rglob('stages.jsonl'))

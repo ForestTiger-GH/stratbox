@@ -9,7 +9,8 @@ from stratbox.shared.data.materials.carriers import Material
 def index_locator(definition):
     """Both a feed and a series can describe a shared publication index."""
     publication = getattr(definition, 'publication', getattr(definition, 'settings', definition))
-    return getattr(publication, 'locator', None) or getattr(definition, 'landing_url', None)
+    return (getattr(publication, 'locator', None) or getattr(publication, 'landing_url', None)
+            or getattr(definition, 'landing_url', None))
 
 
 def observed_publications(context, target, query, *, index=None, listing=None, pool=None):
@@ -25,6 +26,8 @@ def observed_publications(context, target, query, *, index=None, listing=None, p
         pool = shared
     definition = box.sources.source(source_id) if live and pool is not None else None
     locator = index_locator(definition)
+    if locator and shared is not None and ('index_error', locator) in shared:
+        raise shared['index_error', locator]
     if locator and locator in pool:
         index = pool[locator]
     elif locator and shared is not None and locator in shared:

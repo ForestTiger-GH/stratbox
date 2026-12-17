@@ -1,95 +1,60 @@
-"""Compute regional differences and complete year-to-date flows after revision selection."""
+"""Build the two lower-frequency series from a single, revision-resolved monthly ledger."""
 
-from calendar import monthrange
+from __future__ import annotations
+
 from datetime import date
 from decimal import Decimal
-from functools import lru_cache
+from itertools import groupby
+import json
+
+from stratbox.shared.time.aggregation import Frequency, PeriodRule, aggregate_period
 
 
-_MORTGAGE_MEASURES = ('debt', 'overdue', 'claims', 'debt_with_claims', 'count', 'issued')
+def _groups(matrix, metric):
+    cursor = matrix.db.execute(
+        'SELECT territory, day, number, status FROM cells WHERE metric=? ORDER BY territory, day',
+        (metric,))
+    for row_id, rows in groupby(cursor, key=lambda row: row[0]):
+        matrix.checkpoint()
+        values, states = {}, {}
+        for _, stamp, value, state in rows:
+            day = date.fromisoformat(stamp)
+            values[day] = Decimal(value) if value is not None else None
+            states[day] = state
+        yield row_id, values, states
 
 
-@lru_cache(maxsize=240)
-def _year(year):
-    return tuple(date(year, month, monthrange(year, month)[1]) for month in range(1, 13))
-
-
-def _plan(sheets):
-    """The selected profile determines whether count YTD and its operands are available."""
-    units = {sheet.metric_id: sheet.unit for sheet in sheets}
-    differences, accumulations = [], []
-    for measure in _MORTGAGE_MEASURES:
-        keys = tuple(f'mortgage.{group}.{measure}.total' for group in ('non_ddu', 'all', 'ddu'))
-        if all(key in units for key in keys):
-            differences.append(keys)
-    for result in units:
-        if result.startswith(('credit.', 'mortgage.')) and (
-                '.issued_ytd.' in result or '.count_ytd.' in result):
-            source = result.replace('_ytd.', '.')
-            if source in units:
-                accumulations.append((result, source))
-    for keys in (*differences, *accumulations):
-        if len({units[key] for key in keys}) != 1:
-            raise ValueError(f'Inconsistent units for regional calculation {keys[0]}.')
-    return differences, accumulations
-
-
-def _subtract(matrix, row, months, result, all_loans, ddu):
-    total = matrix.facts(all_loans, row)
-    if not total:
-        return
-    component = matrix.facts(ddu, row)
-    if not component:
-        return
-    # Hidden months before the December opening point are operands for flow totals.
-    first, last = months[0], months[-1]
-    if '.issued.' in result or '.count.' in result:
-        first = _year(first.year)[0]
-    for day in sorted(total.keys() & component.keys()):
-        if not (first <= day <= last) or day != _year(day.year)[day.month - 1]:
-            continue
-        left, right = total[day], component[day]
-        if left is None or right is None:
-            continue
-        value = left - right
-        if value < 0 or right < 0:
-            matrix.warn(f'Несопоставимые значения ипотеки и ДДУ, {row}, {day}, {result}.')
-            value = None
-        matrix.calculate(result, row, day, value, method='all_minus_ddu',
-                         inputs=((all_loans, day), (ddu, day)))
-
-
-def _accumulate(matrix, row, months, result, source):
-    observations = matrix.facts(source, row)
-    if not observations:
-        return
-    for year in range(months[0].year, months[-1].year + 1):
-        inputs = []
-        total = Decimal(0)
-        for day in _year(year):
-            value = observations.get(day)
-            if day > months[-1] or value is None:
-                # A missing month blocks this year's remaining columns, including December.
-                break
-            inputs.append((source, day))
-            if value < 0:
-                matrix.warn(f'Отрицательные выдачи, {row}, {day}, {source}.')
-                matrix.calculate(result, row, day, None, method='sum_from_january', inputs=tuple(inputs))
-                break
-            total += value
-            if day >= months[0]:
-                matrix.calculate(result, row, day, total, method='sum_from_january', inputs=tuple(inputs))
+def _records(matrix, role, spec):
+    frequency = Frequency(role)
+    metric = spec.metric_id
+    for row, values, states in _groups(matrix, metric):
+        for day in matrix.axes[role]:
+            if spec.rule != PeriodRule.SUM and day not in states:
+                continue
+            result = aggregate_period(values, end=day, frequency=frequency, rule=spec.rule)
+            if spec.rule == PeriodRule.SUM:
+                if not any(d in states for d in result.inputs):
+                    continue
+                if all(states.get(d) == 'not_applicable' for d in result.inputs):
+                    state = 'not_applicable'
+                elif result.missing:
+                    state = 'incomplete'
+                else:
+                    state = 'calculated'
+            else:
+                state = states[day]
+            yield (role, metric, row, result.start.isoformat(), day.isoformat(),
+                   str(result.value) if result.value is not None else None, state, spec.rule.value,
+                   json.dumps([d.isoformat() for d in result.inputs], separators=(',', ':')),
+                   json.dumps([d.isoformat() for d in result.missing], separators=(',', ':')))
 
 
 def derive(matrix):
-    """Enforce identical territory, perimeter, currency, unit and actual month for each operand."""
-    months = matrix.axes['monthly']
-    if not months:
-        return
-    differences, accumulations = _plan(matrix.sheets)
-    for territory in matrix.territories:
-        matrix.checkpoint()
-        for rule in differences:
-            _subtract(matrix, territory.row_id, months, *rule)
-        for rule in accumulations:
-            _accumulate(matrix, territory.row_id, months, *rule)
+    """Only store populated or partially observed periods. The axes retain every gap."""
+    with matrix.db:
+        matrix.db.execute('DELETE FROM periods')
+        for role in ('quarterly', 'annual'):
+            for spec in matrix.plans[role]:
+                matrix.checkpoint()
+                matrix.db.executemany('INSERT INTO periods VALUES (?,?,?,?,?,?,?,?,?,?)',
+                                      _records(matrix, role, spec))

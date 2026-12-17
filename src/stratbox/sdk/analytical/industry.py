@@ -12,7 +12,7 @@ from stratbox.shared.data.selection import ObservationQuery
 from ._cbr_history import (
     FAILURES, acquire_issues, cached_dataset, cached_product, history_request, issue_summary,
     issue_batches, iter_issue_batch, product_basis, product_request, record_failure, remember_dataset,
-    remember_product, replay_summary, select_issues,
+    remember_product, replay_summary, select_issues, column_product, stream_issues,
 )
 from ._measurements import phase
 from ._parallel import parallelism
@@ -172,6 +172,152 @@ def _write_series(context, selections, buckets, codes, *,
     return outputs, members
 
 
+def _managed_series(context, selections, codes, *, variant, revision_policy, max_history_rows,
+                    allow_missing_values, zip_output):
+    """Project published and calculated columns independently on the shared queue."""
+    from collections import deque
+    from dataclasses import asdict
+    from stratbox.domains.cbr.methods.views.issue_books import industry_column, industry_view
+
+    by_source = {selected.target: family for family, selected in selections.items()}
+    publications, members, outputs = {}, {}, defaultdict(dict)
+    remaining = {(family, code): len(selection.requested)
+                 for family, selection in selections.items() for code in codes}
+    rows, buckets, ready = defaultdict(int), defaultdict(dict), deque()
+
+    def workbook(key):
+        family, code = key
+        product = f'{family}/{code}/workbook'
+        publishing = False
+        try:
+            if rows[key] > max_history_rows:
+                raise ValueError(f'The {family}/{code} history exceeds {max_history_rows} rows.')
+            if not buckets[key]:
+                context.unavailable_product(product, diagnostic='no_qualified_metric')
+                return
+            context.stage('products', product, 'preparing_history')
+            selected = buckets.pop(key)
+            issues = tuple(sorted(selected))
+            with phase(context, 'calculation'):
+                view = industry_view(tuple(selected.pop(day) for day in issues),
+                                     selections[family].requested, variant)
+            parameters = {'metrics': (code,), **variant, 'revision_policy': revision_policy}
+            book = yield from column_product(context, product, 'cbr.industries.workbook', view, parameters)
+            name = _workbook_name(family, code)
+            context.stage('products', product, 'publishing')
+            publishing = True
+            context.materialize(book, name, role='workbook' if zip_output else 'result', product_key=product)
+            members[name] = book
+            outputs[family][code] = {'name': name, 'origin': 'derived' if code in _DERIVED else 'published',
+                'included_issues': issues, 'rows': rows[key], 'coverage': view.assessment.status,
+                'findings': view.assessment.findings, 'sha256': book.identity.sha256}
+        except FAILURES as error:
+            if publishing or getattr(error, 'outcome', None) == 'unknown':
+                record_failure(context, product, error, product_key=product)
+            else:
+                record_failure(context, product, error)
+                context.unavailable_product(product, diagnostic=getattr(error, 'code', type(error).__name__))
+
+    def settle(family, code):
+        key = family, code
+        remaining[key] -= 1
+        if not remaining[key]:
+            ready.appendleft(workbook(key))
+
+    def fail(family, issue, code, error):
+        report = publications[family, issue]
+        report.setdefault('unavailable_metrics', []).append(code)
+        report.setdefault('metric_diagnostics', {})[code] = {
+            'code': getattr(error, 'code', type(error).__name__), 'detail': str(error)}
+        record_failure(context, f'{family}/{issue}/{code}', error, group=f'{family}_metrics')
+
+    def project(family, issue, code, column):
+        if column is None:
+            raise ValueError(f'No observations for the selected metric {code}.')
+        missing = sum(row[-1] is None for row in column.rows)
+        report = publications[family, issue]
+        report.setdefault('missing_cells', {})[code] = missing
+        if missing and not allow_missing_values:
+            raise ValueError(f'{missing} missing numeric cells for {code}.')
+        if code in _DERIVED:
+            report.setdefault('formula_uses', {})[code] = asdict(column.reference)
+        key = family, code
+        rows[key] += len(column.rows)
+        if rows[key] <= max_history_rows:
+            buckets[key][issue] = column
+        else:
+            buckets.pop(key, None)  # Stop retaining columns for an over-limit workbook.
+        context.record(f'{family}/{issue}/{code}', group=f'{family}_metrics')
+
+    def derive(family, issue, code, accepted):
+        key = family, issue, code
+        try:
+            context.stage(f'{family}_metrics', '/'.join(key), 'calculating')
+            with phase(context, 'calculation'):
+                _, action, args, basis = _dataset_job(context, key, 'command.calculate.formula',
+                    f'cbr.corporate_lending.{family}_apk', accepted, parameters={'metrics': (code,)})
+                cached = cached_dataset(context, basis)
+                if cached is None:
+                    result = yield 'calculation', action, args, key
+                    result.require()
+                    data, reference = result.output('dataset'), result.accepted_use('dataset')
+                    remember_dataset(context, basis, reference)
+                else:
+                    data, reference = cached
+                if data.source_id != selections[family].target or data.issue_id != issue:
+                    raise ValueError('The calculated dataset belongs to another series or date.')
+                project(family, issue, code, industry_column(data, reference, code))
+        except FAILURES as error:
+            fail(family, issue, code, error)
+        settle(family, code)
+
+    def columns_ready(selection, issue, accepted, report, column_for):
+        family = by_source[selection.target]
+        if report is not None:
+            publications[family, issue] = report
+            context.record(f'{family}/{issue}', group=selection.coverage_group)
+        for code in codes:
+            if accepted is None:
+                context.record(f'{family}/{issue}/{code}', group=f'{family}_metrics',
+                               status='missing', diagnostic='source_issue_unavailable')
+            elif code in _DERIVED:
+                ready.append(derive(family, issue, code, accepted))
+                continue
+            else:
+                try:
+                    with phase(context, 'calculation'):
+                        project(family, issue, code, column_for(code))
+                except FAILURES as error:
+                    fail(family, issue, code, error)
+            settle(family, code)
+
+    def consume(selection, issue, item):
+        if item is None:
+            columns_ready(selection, issue, None, None, None)
+        else:
+            columns_ready(selection, issue, item.accepted, issue_summary(item),
+                          lambda code: industry_column(item.dataset, item.accepted, code))
+
+    def resume(selection, issue, prepared):
+        from ._industry_replay import replay_columns
+        replayed = replay_columns(context, selection, issue, prepared,
+                                  tuple(code for code in codes if code not in _DERIVED))
+        if replayed:
+            accepted, report, columns, size = replayed
+            columns_ready(selection, issue, accepted, report, columns.get)
+            return size
+
+    pipeline = stream_issues(context, selections.values(), consume, ready=ready, resume=resume)
+    return _products_in_order(outputs, selections, codes), members, publications, pipeline
+
+
+def _products_in_order(outputs, selections, codes):
+    ordered = defaultdict(dict)
+    for family in selections:
+        ordered[family] = {code: outputs[family][code] for code in codes if code in outputs[family]}
+    return ordered
+
+
 def run(context, *, date_from='2019-02-01', date_to=None, series=('debt', 'issuance'),
         industry_codes=('apk', 'total'), include_metadata=False, geography_policy='latest',
         geography_date=None, revision_policy='reject', allow_missing_values=True,
@@ -229,10 +375,18 @@ def run(context, *, date_from='2019-02-01', date_to=None, series=('debt', 'issua
             context.expect(f'{family}_publications', (f'{family}/publications',), source='discovery',
                 closed=False, phase='discovery')
             record_failure(context, f'{family}/publications', error, group=f'{family}_publications')
-    acquired = acquire_issues(context, selections.values())
-    buckets, publications = _collect_series(context, selections, acquired, codes, allow_missing_values)
-    products, archives = _write_series(context, selections, buckets, codes,
-        variant=variant, revision_policy=revision_policy, max_history_rows=max_history_rows, zip_output=zip_output)
+    if context.capture is not None:
+        for family in set(families) - selections.keys():
+            for code in codes:
+                context.unavailable_product(f'{family}/{code}/workbook', diagnostic='no_industry_publications')
+        products, archives, publications, pipeline = _managed_series(context, selections, codes,
+            variant=variant, revision_policy=revision_policy, max_history_rows=max_history_rows,
+            allow_missing_values=allow_missing_values, zip_output=zip_output)
+    else:
+        acquired = acquire_issues(context, selections.values())
+        buckets, publications = _collect_series(context, selections, acquired, codes, allow_missing_values)
+        products, archives = _write_series(context, selections, buckets, codes,
+            variant=variant, revision_policy=revision_policy, max_history_rows=max_history_rows, zip_output=zip_output)
     for family in families:
         selected = selections.get(family)
         reports[family] = {'source': SOURCES[family], 'requested_issues': selected.requested if selected else (),
@@ -240,6 +394,8 @@ def run(context, *, date_from='2019-02-01', date_to=None, series=('debt', 'issua
             'sources': [report for (owner, _), report in sorted(publications.items()) if owner == family],
             'products': products[family]}
     details = {'geography': variant, 'series': reports, 'durable_reuse': replay_summary(context)}
+    if context.capture is not None:
+        details['pipeline'] = pipeline
     if zip_output and archives:
         archives['industry-report.json'] = Material(
             json.dumps({**details, 'coverage': context.coverage},

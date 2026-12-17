@@ -5,7 +5,7 @@ import json
 
 import pytest
 
-from stratbox.domains.cbr.common.publications import ESCROW_INDEX, OFFICES_PAGE, SORS_INDEX, TERRITORIAL_INDEX
+from stratbox.domains.cbr.common.publications import ESCROW_INDEX, SORS_INDEX, TERRITORIAL_INDEX
 from stratbox.domains.fns.common.access import LEGAL_INDEX, SME_DATA, SME_INDEX
 from stratbox.sdk import DataSpace
 from stratbox.sdk._regional_prepare import _issues, prepare
@@ -13,7 +13,7 @@ from tests.domains_target.fns.fixtures import encoded, fixture
 from tests.integration.notebook_tasks.http_fixture import ResourceHTTP
 from tests.integration.notebook_tasks.test_dbf_exports import archive_bytes
 from tests.integration.notebook_tasks.test_originals import workbook_bytes
-from tests.unit.cbr_offices.helpers import BANK, HTML
+from tests.unit.cbr_offices.helpers import BANK
 
 
 CUTOFF = date(2026, 12, 17)
@@ -40,9 +40,10 @@ def test_regional_dates_support_previous_calendar_year_without_projecting_an_ext
     assert max(_issues(DEBT, CUTOFF)) == '2026-12-01'
     assert min(_issues('fns.sme', CUTOFF)) == '2019-12-10'
     assert max(_issues('fns.sme', CUTOFF)) == '2026-11-10'
-    assert len(_issues(TERRITORY, CUTOFF)) == len(_issues('fns.1yur', CUTOFF)) == 84
-    assert _issues(INDUSTRY, date(2026, 8, 30)) == {'2026-06'}
-    assert _issues(POPULATION, date(2023, 1, 1)) == {'2022', '2023'}
+    assert len(_issues('fns.1yur', CUTOFF)) == 84
+    assert not _issues(INDUSTRY, CUTOFF)
+    assert _issues(INDUSTRY, date(2026, 8, 30), ('2026-06', '2026-07', '2026-08')) == {'2026-06', '2026-07'}
+    assert _issues(POPULATION, date(2023, 1, 1), ('2022', '2023', '2024')) == {'2022', '2023'}
 
 
 @pytest.mark.parametrize('mode,network', [('offline', 'registered'), ('rebuild', 'registered'),
@@ -52,7 +53,8 @@ def test_local_policy_does_not_create_source_directories_or_attempt_network(tmp_
     with DataSpace.open(tmp_path, mode=mode, network=network, providers={'http': http}) as space:
         targets = DEBT, MORTGAGE, 'fns.sme', INDUSTRY, BANK
         warnings = prepare(space, cutoff=CUTOFF, targets=targets, refresh=True)
-        assert all(any(target in item for item in warnings) for target in targets)
+        assert all(any(target in item for item in warnings) for target in (DEBT, 'fns.sme', INDUSTRY))
+        assert not any(target in item for target in (BANK, MORTGAGE) for item in warnings)
         assert not http.requests
         assert not (tmp_path / 'originals').exists()
         assert not (tmp_path / 'records').exists()
@@ -82,7 +84,7 @@ def test_shared_index_exact_issues_and_explicit_refresh(tmp_path):
         assert http.requests == [SORS_INDEX, debt, issuance]
 
 
-def test_territorial_archive_and_escrow_use_dated_publisher_links(tmp_path):
+def test_escrow_uses_dated_publisher_links_and_excludes_all_offices(tmp_path):
     url = 'https://www.cbr.ru/vfs/statistics/bank_system/DivisionsPerRegion_011226.xlsx'
     older = url.replace('011226', '011126')
     unrelated = url.replace('DivisionsPerRegion', 'Other')
@@ -94,24 +96,18 @@ def test_territorial_archive_and_escrow_use_dated_publisher_links(tmp_path):
         earlier, = space.admit(TERRITORY)
         assert earlier.metadata['issue'] == '2026-11-01'
         warnings = prepare(space, cutoff=CUTOFF, targets=(TERRITORY, ESCROW))
-        assert http.requests == [TERRITORIAL_INDEX, url, ESCROW_INDEX, escrow], warnings
-        assert space.resolve(TERRITORY).metadata['issue'] == '2026-12-01'
+        assert http.requests == [ESCROW_INDEX, escrow], warnings
+        assert any('calendar=84, indexed=1' in notice for notice in warnings)
+        assert space.resolve(TERRITORY) == earlier
         assert space.resolve(ESCROW).metadata['issue'] == '2026-12-01'
 
 
-def test_rolling_workbook_and_current_office_capture_are_not_queried_per_period(tmp_path):
-    url = 'https://www.cbr.ru/vfs/statistics/BankSector/Mortgage/02_10_Quantity_mortgage.xlsx'
-    http = ResourceHTTP({url: _body(), OFFICES_PAGE: (HTML.read_bytes(), 'text/html')})
+def test_retired_inputs_are_filtered_before_any_source_access(tmp_path):
+    http = ResourceHTTP({})
     with DataSpace.open(tmp_path, providers={'http': http}) as space:
-        warnings = prepare(space, cutoff=CUTOFF, targets=(MORTGAGE, BANK))
-        assert not warnings
-        assert http.requests == [url, OFFICES_PAGE]
-        assert space.store.path(space.resolve(MORTGAGE)).name == url.split('/')[-1]
-        assert not space.inventory(BANK)
-        ref, = space.inventory(BANK, role='records')
-        assert ref.metadata['captured_on']
-        prepare(space, cutoff=date.fromisoformat(ref.metadata['captured_on']), targets=(MORTGAGE, BANK))
-        assert http.requests == [url, OFFICES_PAGE]
+        warnings = prepare(space, cutoff=CUTOFF, targets=(MORTGAGE, BANK, TERRITORY), refresh=True)
+        assert not warnings and not http.requests
+        assert not (tmp_path / 'originals').exists() and not (tmp_path / 'records').exists()
 
 
 def test_registered_profile_uses_only_reviewed_fns_and_rosstat_sources(tmp_path):
@@ -135,6 +131,8 @@ def test_registered_profile_uses_only_reviewed_fns_and_rosstat_sources(tmp_path)
         warnings = prepare(space, cutoff=CUTOFF, targets=targets)
         assert http.requests == [SME_INDEX, SME_DATA, LEGAL_INDEX, legal,
                                  population_index, population, industry_index, industry], warnings
+        assert any('unsupported layout' in item and '2025' in item for item in warnings)
+        assert any('unsupported layout' in item and '2026-07' in item for item in warnings)
         for target, issue in zip(targets, ('2026-11-10', '2026-11-01', '2024', '2026-06')):
             assert space.inventory(target), (target, warnings)
             ref, = space.inventory(target)
@@ -190,5 +188,56 @@ def test_offline_preparation_counts_feed_aliases_and_excludes_unknown_records(tm
                       asset_id='regional_archive', filename='info-stat-06-2026.zip')
         space.capture('fns.1yur', '2020-01-01', b'invalid', role='records', filename='file.csv')
         warnings = prepare(space, cutoff=CUTOFF, targets=(INDUSTRY, 'fns.1yur'))
-        assert any(INDUSTRY in message and '(1) [2026-08]' in message for message in warnings)
+        assert not any(INDUSTRY in message for message in warnings)
         assert any('fns.1yur unavailable issues (84)' in message for message in warnings)
+
+
+def test_coordinator_failure_stops_only_its_history_and_preserves_accepted_issues(tmp_path, monkeypatch):
+    from stratbox.sdk import _regional_prepare
+    from stratbox.shared.errors.failures import ExecutionFailure
+
+    base = 'https://www.cbr.ru/vfs/statistics/bank_sector/sors/'
+    urls = [base + '01_05_A_Debt_corp_2026' + stamp + '.xlsx' for stamp in ('0101', '0201', '0301')]
+    issuance = base + '01_04_A_New_loans_corp_20190201.xlsx'
+    http = ResourceHTTP({SORS_INDEX: _index(*urls, issuance), urls[0]: _body(), issuance: _body()})
+    obtain, calls = _regional_prepare._obtain, []
+
+    def interrupted(space, box, route, issue, **options):
+        calls.append((box, issue))
+        if issue == '2026-02-01':
+            raise ExecutionFailure('execution.coordinator_failed', cause_refs=('cause-1',))
+        return obtain(space, box, route, issue, **options)
+
+    monkeypatch.setattr(_regional_prepare, '_obtain', interrupted)
+    with DataSpace.open(tmp_path, providers={'http': http}) as space:
+        notices = prepare(space, cutoff=CUTOFF, targets=(DEBT, ISSUANCE))
+        assert [issue for _, issue in calls] == ['2026-01-01', '2026-02-01', '2019-02-01']
+        assert calls[0][0] is calls[1][0] and calls[1][0] is not calls[2][0]
+        assert space.resolve(DEBT).metadata['issue'] == '2026-01-01'
+        assert space.resolve(ISSUANCE).metadata['issue'] == '2019-02-01'
+        assert len([message for message in notices if 'execution.coordinator_failed [cause-1]' in message]) == 1
+        assert any('stopped at 2026-02-01. Last accepted: 2026-01-01. Not attempted: 1.' in message for message in notices)
+
+
+def test_regional_preview_separates_unchecked_issues_and_recovers_for_the_next_target(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from stratbox.sdk import _space_preflight
+    from stratbox.shared.errors.failures import ExecutionFailure
+
+    calls = []
+
+    def interrupted(box, action, inputs, target):
+        calls.append((box, target))
+        if target == DEBT:
+            raise ExecutionFailure('execution.coordinator_failed', cause_refs=('preview-id',))
+        return {'listing': SimpleNamespace(entries=())}
+
+    monkeypatch.setattr(_space_preflight, 'invoke', interrupted)
+    with DataSpace.open(tmp_path) as space:
+        report = space.preflight('regional_mart', discover=True, as_of=CUTOFF)
+        assert [target for _, target in calls] == [DEBT, ISSUANCE, ESCROW]
+        assert calls[0][0] is not calls[1][0] and calls[1][0] is calls[2][0]
+        assert sum(d.action == 'unchecked' and d.target == DEBT for d in report.items) == 84
+        assert sum(d.action == 'missing' and d.target == ISSUANCE for d in report.items) == 95
+        failure, = (d for d in report.items if d.action == 'need_index')
+        assert failure.target == DEBT and 'execution.coordinator_failed [preview-id]' in failure.reason

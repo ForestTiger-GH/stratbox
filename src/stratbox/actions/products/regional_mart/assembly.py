@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import csv
-from datetime import timedelta
 from decimal import Decimal, InvalidOperation
 from hashlib import sha256
 from io import StringIO
@@ -11,27 +10,22 @@ import json
 from stratbox.shared.reference.geography import ROWS, registry_digest
 from stratbox.shared.time.reporting_dates import reporting_date
 
-from . import finance, offices, real_economy
-from .catalog import BANK, SECTOR
+from . import finance, real_economy
 from .derived import derive
 from .matrix import _ABSENT, _FIELDS, _PRESENT
 from .profile import BOOK_NAMES, INDEX_NAME, PREPARED_SCHEMA, SHEETS
 from .workbooks import render
 
 _PREPARED = dict(escrow_balance='project_finance.escrow_balance_mln_rub',
-                 sme_entities='fns.sme.cnt_total', territorial_offices='offices.stationary')
+                 sme_entities='fns.sme.cnt_total')
 
 
 def _prepared(source, sink):
     """Only explicit geographic perimeters and qualified closing dates can enter the panel."""
     spec = next((s for s in SHEETS if s.series_id == source.target), None)
-    if not spec or not source.day:
+    if not spec or spec.metric_id not in _PREPARED or not source.day:
         raise ValueError('Unbound prepared regional series.')
-    if source.target == SECTOR and source.day.day != 1:
-        sink.warn('A territorial observation lacks a first-of-month reference date.')
-        return
-    period = (source.day - timedelta(days=1) if source.target == SECTOR
-              else reporting_date(source.day, spec.date_basis))
+    period = reporting_date(source.day, spec.date_basis)
     rows = csv.DictReader(StringIO(source.data().decode('utf-8-sig')), strict=True)
     if not rows.fieldnames or len(rows.fieldnames) != len(_FIELDS) or set(rows.fieldnames) != _FIELDS:
         raise ValueError('Invalid prepared regional columns.')
@@ -62,26 +56,27 @@ def _prepared(source, sink):
 def _extract(source, sink):
     if source.schema == PREPARED_SCHEMA:
         _prepared(source, sink)
-    elif source.target in (BANK, SECTOR):
-        offices.extract(source, sink)
     elif source.target in finance.TARGETS:
         finance.extract(source, sink)
     else:
         real_economy.extract(source, sink)
 
 
-def assemble(matrix, sources, policy):
+def _book(counts):
+    return dict(values=sum(c['observed'] + c['calculated'] for c in counts),
+                required=sum(c['required'] for c in counts),
+                satisfied=sum(c['satisfied'] for c in counts),
+                sheets_with_data=sum(bool(c['observed'] + c['calculated']) for c in counts))
+
+
+def assemble(matrix, sources):
     matrix.ingest(sources, _extract)
     derive(matrix)
-    if policy == 'archive':
-        matrix.estimate_offices()
     matrix.measure()
-    counts = tuple(matrix.coverage.values())
-    populated = sum(c['observed'] + c['calculated'] + c['estimated'] for c in counts)
-    return dict(values=populated, required=sum(c['required'] for c in counts),
-                satisfied=sum(c['satisfied'] for c in counts),
-                sheets_with_data=sum(bool(c['observed'] + c['calculated'] + c['estimated']) for c in counts),
-                sheets_per_book=len(counts)+1)
+    books = {role: _book(data.values()) for role, data in matrix.coverage.items()}
+    totals = {k: sum(book[k] for book in books.values()) for k in books['monthly']}
+    return dict(**totals, books=books,
+                sheets_per_book={role: len(plan) + 1 for role, plan in matrix.plans.items()})
 
 
 def _json(obj):
@@ -98,7 +93,7 @@ def _digest(data):
     return digest.hexdigest()
 
 
-def delivery(matrix, folder, outcome, totals, policy):
+def delivery(matrix, folder, outcome, totals):
     members = {}
     for role, name in BOOK_NAMES.items():
         matrix.checkpoint()
@@ -108,13 +103,14 @@ def delivery(matrix, folder, outcome, totals, policy):
     members[evidence.name] = evidence
     members['coverage.json'] = _json(dict(
         coverage=matrix.coverage, totals=totals, warnings=dict(matrix.messages),
-        unresolved=[dict(target=k[0], label=k[1], code=k[2], role=k[3], occurrences=n)
+        unresolved=[dict(target=k[0], label=k[1], code=k[2], role=k[3],
+                         as_of=k[4], reason=k[5], occurrences=n)
                     for k, n in sorted(matrix.unresolved.items())]))
-    manifest = dict(schema='regional-edition.v1', input_snapshot=matrix.snapshot_id,
-                    registry_sha256=registry_digest(), profile=matrix.profile, office_policy=policy,
+    manifest = dict(schema='regional-period-edition', input_snapshot=matrix.snapshot_id,
+                    registry_sha256=registry_digest(), profile=matrix.profile,
                     outcome=outcome, workbooks=BOOK_NAMES,
                     axes={k: [d.isoformat() for d in axis] for k, axis in matrix.axes.items()},
-                    measures=[vars(spec) for spec in matrix.sheets],
+                    measures={role: [vars(s) for s in plan] for role, plan in matrix.plans.items()},
                     sources=[dict(key=s.key, target=s.target, issue=s.issue, basis=s.basis,
                                   name=s.name, schema=s.schema, sha256=s.sha256) for s in matrix.sources],
                     sha256={k: _digest(v) for k, v in members.items()})

@@ -23,19 +23,24 @@ def _matrix():
     axes = calendar(date(2020, 12, 31))
     first, last = sheets_for()[0], sheets_for()[-1]
     coverage = {'required': len(ROWS) * 13, 'satisfied': 0, 'observed': 0,
-                'estimated': 0, 'calculated': 0, 'latest': ''}
+                'missing': len(ROWS) * 13, 'source_date': '', 'calculated': 0, 'latest': ''}
     values = dict(zip((axes['monthly'][i] for i in (0, 2, 3, 12)),
                       (Decimal(0), Decimal('12.375'), Decimal('0.000001'), Decimal('189432.08'))))
 
-    def cells(metric, row, dates):
+    def cells(metric, row, dates, role):
         if (metric, row) == (first.metric_id, ROWS[0].row_id):
             return tuple(values.get(day) for day in dates)
         return (None,) * len(dates)
 
+    def facts(metric, row):
+        return values if (metric, row) == (first.metric_id, ROWS[0].row_id) else {}
+
     return SimpleNamespace(axes=axes, territories=ROWS, sheets=(first, last), profile='ru-core',
+        plans={role: (first, last) for role in axes}, facts=facts,
         snapshot_id='fixture-2020', warnings=('=2+3',), values=cells,
-        coverage={first.metric_id: dict(coverage, satisfied=4, observed=3, calculated=1, latest='2020-12-31'),
-                  last.metric_id: coverage})
+        coverage={role: {first.metric_id: dict(coverage, satisfied=4, observed=3, calculated=1,
+                                               missing=3, latest='2020-12-31'),
+                         last.metric_id: coverage} for role in axes})
 
 
 def test_regional_books_share_calendar_projections_navigation_and_sparse_values():
@@ -49,8 +54,11 @@ def test_regional_books_share_calendar_projections_navigation_and_sparse_values(
             home = book[TOC]
             assert home['A9'].hyperlink.location == f"'{first.name}'!A1"
             assert home['D9'].value == datetime(2020, 12, 31)
-            assert [home[key].value for key in ('E9', 'F9', 'G9')] == [3, 1, 0]
-            assert home['B13'].value == '=2+3' and home['B13'].data_type == 's'
+            assert [home[key].value for key in ('E9', 'F9', 'G9')] == [3, 1, 3]
+            assert home['B14'].value == '=2+3' and home['B14'].data_type == 's'
+            assert home['A4'].hyperlink.location == f"'{TOC}'!A10"
+            assert home['A10'].value == 'Малое и среднее предпринимательство'
+            assert book[last.name].sheet_properties.tabColor.rgb.endswith('75499E')
             for spec in matrix.sheets:
                 sheet = book[spec.name]
                 assert sheet['A1'].hyperlink.location == f"'{TOC}'!A1"
@@ -96,8 +104,9 @@ def test_regional_verifier_rejects_changed_payloads(path, before, after):
 
 def test_regional_workbook_budget_follows_profile_and_bounds_both_sizes(monkeypatch):
     matrix = _matrix()
-    matrix.sheets = sheets_for()[:17]
-    matrix.coverage = {spec.metric_id: next(iter(matrix.coverage.values())) for spec in matrix.sheets}
+    matrix.plans['annual'] = sheets_for(role='annual')[:17]
+    item = next(iter(matrix.coverage['annual'].values()))
+    matrix.coverage['annual'] = {spec.metric_id: item for spec in matrix.plans['annual']}
     original = workbooks.render(matrix, 'annual', checkpoint=_checkpoint)
     with ZipFile(BytesIO(original)) as book:
         assert len(book.infolist()) > 24
@@ -117,20 +126,23 @@ def test_regional_workbook_budget_follows_profile_and_bounds_both_sizes(monkeypa
 @pytest.mark.parametrize('invalid', [True, '1', Decimal('NaN'), Decimal('Infinity'), Decimal('1e-500')])
 def test_regional_projection_never_substitutes_text_or_zero_for_bad_numeric_input(invalid):
     matrix = _matrix()
-    matrix.values = lambda metric, row, dates: (invalid,) * len(dates)
+    matrix.values = lambda metric, row, dates, role: (invalid,) * len(dates)
     with pytest.raises(ValueError, match='numeric projection|Excel number'):
         workbooks.render(matrix, 'annual', checkpoint=_checkpoint)
 
 
-def test_regional_empty_axis_and_bounded_warnings():
+def test_regional_invalid_axis_and_bounded_warnings():
     matrix = _matrix()
     matrix.axes['annual'] = ()
+    with pytest.raises(ValueError, match='calendar'):
+        workbooks.render(matrix, 'annual', checkpoint=_checkpoint)
+    matrix = _matrix()
     matrix.warnings = tuple(f'Issue #{i}' for i in range(60))
     data = workbooks.render(matrix, 'annual', checkpoint=_checkpoint)
     book = load_workbook(BytesIO(data))
     try:
-        assert book[matrix.sheets[0].name].max_column == 2
-        assert book[TOC]['B62'].value == 'Issue #49'
-        assert book[TOC].max_row == 62
+        assert book[matrix.sheets[0].name].max_column == 4
+        assert book[TOC]['B63'].value == 'Issue #49'
+        assert book[TOC].max_row == 63
     finally:
         book.close()

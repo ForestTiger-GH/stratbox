@@ -11,6 +11,7 @@ import re
 from xml.etree import ElementTree as ET
 from zipfile import BadZipFile, ZipFile
 
+from stratbox.actions.products.regional_mart.controls import check_plan, expected
 from stratbox.actions.products.regional_mart.profile import TOC
 from stratbox.core.storage.bytes import OutputBuffer
 
@@ -20,15 +21,18 @@ _DATE_FORMAT = 'dd.mm.yyyy'
 _ROLES = {'monthly': 'По месяцам', 'quarterly': 'По кварталам', 'annual': 'По годам'}
 _PERIODS = {
     'monthly': 'Включены все закрытые месяцы.',
-    'quarterly': 'Выбраны концы марта, июня, сентября и декабря.',
-    'annual': 'Выбраны концы декабря.',
+    'quarterly': 'Потоки за квартал, остатки на конец квартала.',
+    'annual': 'Потоки за год, остатки на конец года.',
 }
 _TOPICS = {
-    'credit': 'Кредиты', 'mortgage': 'Ипотека', 'funding': 'Привлечённые средства',
-    'fns.1yur': 'Юридические лица', 'fns.sme': 'Субъекты МСП',
-    'offices': 'Банковские офисы', 'population': 'Население',
-    'project_finance': 'Проектное финансирование', 'industrial_production': 'Промышленность',
+    'credit.corp': 'Кредитование ЮЛ и ИП', 'credit.households': 'Кредитование физических лиц',
+    'credit.apk': 'Кредитование АПК', 'funding': 'Привлечённые средства',
+    'project_finance': 'Проектное финансирование', 'fns.1yur': 'Юридические лица',
+    'population': 'Демография', 'industrial_production': 'Промышленность',
+    'credit.sme': 'МСП · кредитование', 'credit.sme_ip': 'МСП · в том числе ИП',
+    'fns.sme': 'МСП · реестр ФНС',
 }
+_SME = 'Малое и среднее предпринимательство'
 
 
 @dataclass(frozen=True, slots=True)
@@ -41,12 +45,11 @@ class _Row:
     number: str | None = None
     link: str | None = None
     merge_to: int = 0
-    estimates: tuple = ()
 
 
 def _topic(metric):
     parts = metric.split('.')
-    key = '.'.join(parts[:2]) if parts[0] == 'fns' else parts[0]
+    key = '.'.join(parts[:2]) if parts[0] in ('fns', 'credit') else parts[0]
     return _TOPICS.get(key, 'Другие показатели')
 
 
@@ -70,16 +73,21 @@ def _home(matrix, role, axis):
                34, link=_target(TOC), merge_to=7)
     yield _Row(('Период', _period(axis) + '. ' + _PERIODS[role]), ('tag', 'text'), 25, merge_to=7)
     yield _Row(('Выпуск', f'{matrix.profile}   ·   {matrix.snapshot_id}'), ('tag', 'text'), 25, merge_to=7)
-    yield _Row(('Как читать', 'Поток за месяц сохраняет свой смысл во всех книгах. '
-                'Пустая ячейка означает отсутствие значения, ноль показан числом.'),
-               ('tag', 'text'), 29, merge_to=7)
-    entries = [matrix.coverage[s.metric_id] for s in matrix.sheets]
-    total = {k: sum(c[k] for c in entries) for k in ('required', 'satisfied')}
-    yield _Row(('Месячная сетка', f'{_coverage(total)}   ·   Заполнено / ожидается. '
-                'Дата и счётчики в указателе относятся ко всей месячной сетке.'),
+    plan = matrix.plans[role]
+    entries = [matrix.coverage[role][s.metric_id] for s in plan]
+    sections = tuple(_sections(plan, entries))
+    jump = next((i for i, row in enumerate(sections, 8) if row.values[0] == _SME), None)
+    yield _Row(('К разделу МСП' if jump else 'Как читать',
+                'Для суммы нужны все месяцы периода. Пропуск оставлен пустым, ноль показан числом.'),
+               ('back' if jump else 'tag', 'text'), 29, link=f"'{TOC}'!A{jump}" if jump else None, merge_to=7)
+    total = {k: sum(c[k] for c in entries) for k in ('required', 'satisfied', 'calculated')}
+    latest = max((c['latest'] for c in entries), default='')
+    seen = date.fromisoformat(latest).strftime('%d.%m.%Y') if latest else '—'
+    yield _Row(('Охват книги', f"{_coverage(total)}   ·   Расчёты {total['calculated']}   ·   "
+                f"Последнее значение {seen}"),
                ('tag', 'text'), 26, merge_to=7)
     warnings = matrix.warnings
-    missing = {spec.source for spec, counts in zip(matrix.sheets, entries, strict=True)
+    missing = {spec.source for spec, counts in zip(plan, entries, strict=True)
                if counts['required'] and not counts['satisfied'] and spec.source.startswith(('ФНС', 'Росстат'))}
     notice = f'Замечаний к сборке {len(warnings)}. ' if warnings else ''
     if missing:
@@ -89,19 +97,8 @@ def _home(matrix, role, axis):
     yield _Row(('Проверка входов', notice or 'Проверьте охват нужных показателей в указателе.'),
                ('tag', 'notice' if warnings or missing else 'text'), 34, merge_to=7)
     yield _Row(('Лист', 'Показатель', 'Единица', 'Последняя дата', 'Наблюдения',
-                'Расчёты', 'Оценки', 'Заполнено / план'), ('head',) * 8, 32)
-    previous = None
-    for spec, counts in zip(matrix.sheets, entries, strict=True):
-        topic = _topic(spec.metric_id)
-        if topic != previous:
-            yield _Row((topic,), ('group',), 24, merge_to=7)
-            previous = topic
-        last = counts['latest']
-        status = 'ok' if counts['required'] and counts['satisfied'] == counts['required'] else 'gap'
-        yield _Row((spec.name, spec.title, spec.unit, date.fromisoformat(last) if last else '—',
-                    counts['observed'], counts['calculated'], counts['estimated'], _coverage(counts)),
-                   ('link', 'text', 'text', 'date' if last else 'text', 'count', 'count', 'count', status),
-                   39, link=_target(spec.name))
+                'Расчёты', 'Пропуски', 'Заполнено / план'), ('head',) * 8, 32)
+    yield from sections
     if warnings:
         yield _Row(('Замечания к исходным данным и сборке',), ('group',), 24, merge_to=7)
         for i, message in enumerate(warnings[:50], 1):
@@ -111,40 +108,57 @@ def _home(matrix, role, axis):
                            ('tag', 'notice'), 48, merge_to=7)
 
 
-def _detail(matrix, role, axis, spec):
-    counts = matrix.coverage[spec.metric_id]
+def _sections(plan, entries):
+    in_sme = False
+    previous = None
+    for spec, counts in zip(plan, entries, strict=True):
+        if spec.sme and not in_sme:
+            yield _Row((_SME,), ('sme',), 30, merge_to=7)
+            in_sme = True
+        topic = _topic(spec.metric_id)
+        if topic != previous:
+            yield _Row((topic,), ('group',), 24, merge_to=7)
+            previous = topic
+        last = counts['latest']
+        status = 'ok' if counts['required'] and counts['satisfied'] == counts['required'] else 'gap'
+        yield _Row((spec.name, spec.title, spec.unit, date.fromisoformat(last) if last else '—',
+                    counts['observed'], counts['calculated'], counts['missing'], _coverage(counts)),
+                   ('link', 'text', 'text', 'date' if last else 'text', 'count', 'count', 'count', status),
+                   39, link=_target(spec.name))
+
+
+def _detail(matrix, role, axis, spec, audit):
+    counts = matrix.coverage[role][spec.metric_id]
     span = min(7, len(axis) + 1)
     yield _Row((TOC, _topic(spec.metric_id) + '   /   ' + _ROLES[role]),
                ('back', 'title'), 31, link=_target(TOC), merge_to=span)
     yield _Row(('Показатель', spec.title), ('tag', 'subtitle'), 40, merge_to=span)
     yield _Row(('Единица измерения', spec.unit), ('tag', 'text'), merge_to=span)
-    estimated = counts['estimated'] and spec.metric_id.startswith('offices.bank.')
-    legend = ' · Золотистые ячейки — перенос, розовые — из будущего снимка' if estimated else ''
-    yield _Row(('Источник', spec.source + legend), ('tag', 'text'), 27, merge_to=span)
+    yield _Row(('Источник', spec.source), ('tag', 'text'), 27, merge_to=span)
     yield _Row(('Период книги', _period(axis)), ('tag', 'text'), merge_to=span)
-    yield _Row(('Заполнено / план за все месяцы', _coverage(counts)), ('tag', 'text'), merge_to=span)
-    yield _Row(('Снимок', matrix.snapshot_id), ('tag', 'text'), 28, merge_to=span)
+    yield _Row(('Заполнено / план в этой книге', _coverage(counts)), ('tag', 'text'), merge_to=span)
+    source_day = counts['source_date']
+    last = date.fromisoformat(source_day).strftime('%d.%m.%Y') if source_day else '—'
+    yield _Row(('Последняя дата в исходном ряду', last + '   ·   ' + matrix.snapshot_id),
+               ('tag', 'text'), 28, merge_to=span)
     yield _Row(('Код территории', 'Территория', *axis), ('head', 'head') + ('day',) * len(axis), 27)
     for region in matrix.territories:
-        values = matrix.values(spec.metric_id, region.row_id, axis)
+        values = (expected(matrix, spec.metric_id, region.row_id, role, axis) if audit else
+                  matrix.values(spec.metric_id, region.row_id, axis, role))
         if len(values) != len(axis) or any(v is not None and type(v) not in (Decimal, float, int) for v in values):
             raise ValueError(f'Invalid numeric projection for {spec.metric_id} / {region.row_id}.')
         style = {'country': 'country', 'federal_district': 'district', 'other': 'special',
                  'statistical_aggregate': 'special'}.get(region.kind, 'odd' if region.display_order % 2 else 'even')
         number = style + ('_integer' if spec.unit in ('ед.', 'чел.') else '_decimal')
-        marks = ()
-        if estimated:
-            estimates = matrix.estimates(spec.metric_id, region.row_id)
-            marks = tuple(('prior' if estimates[d] < d else 'future') if d in estimates else '' for d in axis)
         yield _Row((region.row_id, region.display_ru, *values), (style + '_id', style + '_label'),
-                   23 if style in ('country', 'district') else 19, number=number, estimates=marks)
+                   23 if style in ('country', 'district') else 19, number=number)
 
 
-def _sheets(matrix, role):
+def _sheets(matrix, role, *, audit=False):
     axis = matrix.axes[role]
     yield TOC, _home(matrix, role, axis)
-    for spec in matrix.sheets:
-        yield spec.name, _detail(matrix, role, axis, spec)
+    for spec in matrix.plans[role]:
+        yield spec.name, _detail(matrix, role, axis, spec, audit)
 
 
 def _styles(book):
@@ -167,8 +181,7 @@ def _styles(book):
         'day': fmt(navy, white, bold=True, num_format=_DATE_FORMAT, align='center'),
         'date': fmt(num_format=_DATE_FORMAT, align='center'),
         'count': fmt(num_format='#,##0', align='right', indent=1),
-        'prior': fmt('#FFF0C9', '#734514', num_format='#,##0'),
-        'future': fmt('#FBE3EC', '#7F2744', num_format='#,##0'),
+        'sme': fmt('#75499E', white, bold=True, indent=1),
         'ok': fmt('#DFF3EC', '#005844', align='center'),
         'gap': fmt('#FFF3DA', '#7D4707', align='center'),
     }
@@ -226,8 +239,6 @@ def _write(sheet, rows, formats, axis, home, checkpoint):
                     raise ValueError('Regional value cannot be represented as an Excel number.')
                 if row.number and 0 < abs(number) < 1e-8:
                     style = formats[row.number.rsplit('_', 1)[0] + '_tiny']
-                if row.estimates and col >= 2 and row.estimates[col - 2]:
-                    style = formats[row.estimates[col - 2]]
                 status = sheet.write_number(index, col, number, style)
             if status:
                 raise ValueError(f'XLSX cell rejected at row {index + 1}, column {col + 1}.')
@@ -243,8 +254,12 @@ def render(matrix, role: str, *, checkpoint) -> bytes:
                                        'strings_to_urls': False}) as book:
         book.set_properties({'title': 'Региональная витрина', 'created': datetime(2000, 1, 1)})
         formats = _styles(book)
+        sme = {s.name for s in matrix.plans[role] if s.sme}
         for name, rows in _sheets(matrix, role):
-            _write(book.add_worksheet(name), rows, formats, axis, name == TOC, checkpoint)
+            sheet = book.add_worksheet(name)
+            _write(sheet, rows, formats, axis, name == TOC, checkpoint)
+            if name in sme:
+                sheet.set_tab_color('#75499E')
     body = target.getvalue()
     verify(matrix, role, body, checkpoint=checkpoint)
     return body
@@ -352,13 +367,14 @@ def verify(matrix, role: str, data: bytes, *, checkpoint) -> None:
 
     if len(data) > _MAX_BOOK:
         raise ValueError('Regional workbook exceeds the compressed package budget.')
-    names = [TOC, *(s.name for s in matrix.sheets)]
+    check_plan(matrix, role)
+    names = [TOC, *(s.name for s in matrix.plans[role])]
     columns = tuple(xl_col_to_name(i) for i in range(max(8, len(matrix.axes[role]) + 2)))
     checkpoint()
     try:
         with ZipFile(BytesIO(data)) as archive:
             date_styles = _inspect(archive, names)
-            for i, (name, rows) in enumerate(_sheets(matrix, role), 1):
+            for i, (name, rows) in enumerate(_sheets(matrix, role, audit=True), 1):
                 with archive.open(f'xl/worksheets/sheet{i}.xml') as part:
                     _verify_sheet(part, name, rows, columns, date_styles, checkpoint)
     except (BadZipFile, ET.ParseError) as exc:

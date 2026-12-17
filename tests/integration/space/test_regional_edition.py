@@ -2,19 +2,16 @@
 from contextlib import closing
 from datetime import date
 from decimal import Decimal
-from io import BytesIO
 import gzip
 from hashlib import sha256
 import json
 
-from openpyxl import load_workbook
 import pytest
 
 from stratbox.actions.products.regional_mart.assembly import _prepared
-from stratbox.actions.products.regional_mart.catalog import BANK, CORP, OPENING, sheets_for
+from stratbox.actions.products.regional_mart.catalog import CORP, OPENING, sheets_for
 from stratbox.actions.products.regional_mart.evidence import Matrix, Source
 from stratbox.actions.products.regional_mart.profile import BOOK_NAMES, INDEX_NAME, PREPARED_SCHEMA
-from stratbox.actions.products.regional_mart.workbooks import render
 from stratbox.sdk import DataSpace
 from stratbox.sdk._regional_inputs import sources
 from stratbox.shared.reference.geography import ROWS, registry_digest
@@ -25,14 +22,13 @@ from tests.integration.standard_routes.test_regional_finance import _debt_tabs, 
 _AS_OF = date(2026, 12, 17)
 _RUSSIA = ROWS[0].row_id
 _SME = 'fns.sme.cnt_total'
-_BANK = 'offices.bank.1481.stationary'
 
 
 def test_empty_root_and_strict_runs_publish_nothing_even_after_partial_admission(tmp_path):
     with DataSpace.open(tmp_path, mode='offline') as space:
         result = space.run('regional_mart', as_of=_AS_OF)
         assert result.outcome == 'failed' and not result.downloads()
-        assert len(result.manifest['missing']) == 30
+        assert len(result.manifest['missing']) == 22
         assert not (tmp_path / 'originals').exists() and not (tmp_path / 'wiki').exists()
         _write(tmp_path / 'regional-archive/2026-12-01_1-YUR.csv', _LEGAL)
         result = space.run('regional_mart', as_of=_AS_OF, allow_partial=False)
@@ -55,7 +51,7 @@ def test_partial_archive_replay_keeps_date_axes_and_exact_books_after_later_inta
         assert [p.name for p in result.downloads()] == list(BOOK_NAMES.values())
         assert len(result.files(role='workbook')) == 3
         assert result.manifest['metrics']['values'] == 3
-        assert result.manifest['metrics']['sheets_per_book'] == 132
+        assert result.manifest['metrics']['sheets_per_book'] == dict(monthly=81, quarterly=81, annual=81)
         repeat = space.run('regional_mart', as_of=_AS_OF, profile='ru-core')
         assert repeat.manifest.get('reused_from') == result.run_id
         assert repeat.snapshot_id == result.snapshot_id and repeat.files() == result.files()
@@ -64,22 +60,25 @@ def test_partial_archive_replay_keeps_date_axes_and_exact_books_after_later_inta
         assert strict.outcome == 'failed' and not strict.product_refs
         expected_paths = result.downloads()
         root = expected_paths[0].parent
-        assert root == tmp_path / 'wiki/regional-mart/ru-core-partial/e000001'
-        descriptor = json.loads((root / INDEX_NAME).read_bytes())
+        assert root == tmp_path / 'wiki/regional-mart/partial/ru-core'
+        assert {file.name for file in root.iterdir()} == set(BOOK_NAMES.values())
+        evidence = next(p for p in result.files(role='metadata') if p.name == INDEX_NAME).parent
+        assert evidence.is_relative_to(tmp_path / '.stratbox/editions')
+        descriptor = json.loads((evidence / INDEX_NAME).read_bytes())
         assert descriptor['registry_sha256'] == registry_digest()
         registry = tmp_path / '_registry/dictionaries/geography' / registry_digest() / 'regional.json'
         assert sha256(registry.read_bytes()).hexdigest() == registry_digest()
         for name, digest in descriptor['sha256'].items():
-            assert sha256((root / name).read_bytes()).hexdigest() == digest
-        with gzip.open(root / 'observations.jsonl.gz', 'rt', encoding='utf-8') as stream:
+            location = root if name in BOOK_NAMES.values() else evidence
+            assert sha256((location / name).read_bytes()).hexdigest() == digest
+        with gzip.open(evidence / 'observations.jsonl.gz', 'rt', encoding='utf-8') as stream:
             observations = [json.loads(row) for row in stream]
-        assert len(observations) == 4
-        bank, = (r for r in observations if r['metric_id'] == _BANK)
-        assert bank['period'] == '2026-11-16'
+        assert len(observations) == 3
+        assert all(r['metric_id'].startswith('fns.1yur.') for r in observations)
         for role, size in zip(BOOK_NAMES, (84, 28, 7)):
             assert descriptor['axes'][role][0] == OPENING.isoformat()
             assert len(descriptor['axes'][role]) == size
-        _write(tmp_path / 'regional-archive/2026-11-30_OFFICES.csv', _PEER)
+        _write(tmp_path / 'regional-archive/2026-11-01_1-YUR.csv', _LEGAL)
         space.import_regional_archive(tmp_path / 'regional-archive')
         with pytest.raises(ValueError, match='pinned'):
             space.run('regional_mart', profile='ru-macro', snapshot_id=result.snapshot_id)
@@ -130,26 +129,3 @@ def test_newer_disclosure_can_withdraw_value_and_duplicates_are_not_silent(tmp_p
             matrix.put(metric, _RUSSIA, day, 123, 'observed', 0, 'A2', day, 'direct', '123')
         matrix.put(metric, _RUSSIA, day, None, 'suppressed', 1, 'A2', day, 'direct', '—')
         assert matrix.facts(metric, _RUSSIA)[day] is None
-
-
-def test_archive_policy_only_uses_original_observations_and_honours_gaps(tmp_path):
-    days = date(2026, 5, 26), date(2026, 7, 15), date(2026, 8, 3)
-    samples = [Source(BANK, '', 'records', 'bank.csv', d.isoformat(), tmp_path, d) for d in days]
-    with closing(Matrix(tmp_path, 'ru-full', _AS_OF, 'test', lambda: None)) as matrix:
-        matrix.sources.extend(samples)
-        area = ROWS[2].row_id
-        for n in (0, 2):
-            matrix.put(_BANK, area, days[n], n, 'observed', n, 'A2', days[n], 'direct', str(n))
-        matrix.estimate_offices()
-        assert len(matrix.sheets) == 147
-        values = matrix.values(_BANK, area, matrix.axes['monthly'])
-        assert values[-8:] == (None, 0, 0, 2, 2, 2, 2, 2)
-        matrix.measure()
-        matrix.sheets = tuple(s for s in matrix.sheets if s.metric_id == _BANK)
-        body = render(matrix, 'monthly', checkpoint=lambda: None)
-        with closing(load_workbook(BytesIO(body))) as wb:
-            sheet = wb[matrix.sheets[0].name]
-            assert 'перенос' in sheet['B4'].value
-            cells = sheet[11]
-            assert cells[-7].style_id != cells[-5].style_id
-        assert matrix.db.execute("SELECT COUNT(*) FROM cells WHERE status='estimated' AND asof='2026-05-26'").fetchone()[0] == 2

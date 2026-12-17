@@ -10,7 +10,7 @@ import re
 from stratbox.shared.data.space.layout import SOURCE_ROLES, coordinate, relative_path
 from stratbox.shared.data.space.refs import FileRef
 from ._space_intake import attachment_rule, identify, issue_key, kep_workbook, native_issue, partition, scan
-from ._space_naming import product_names, readable_names, record_names
+from ._space_naming import ProductAliases, readable_names, record_names
 from .analytical._run_state import request_digest
 
 
@@ -18,12 +18,17 @@ class SpaceAccess:
     def incoming(self, target, issue=None, *, asset_id=None, create=True):
         """Prepare just this drop location, or preview it without creating directories."""
         self._check()
+        issue = issue_key(issue)
+        if (issue and target.startswith('cbr.reporting_forms.')
+                and re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', issue)):
+            # Form carriers already encode the full reporting date.
+            issue = datetime.fromisoformat(issue).strftime('%Y')
         if asset_id is None:
             prefixes = {r.prefix for r in self.routes.entries if r.target == target}
             if len(prefixes) == 1:
-                return self.store.incoming(prefixes.pop(), issue=issue_key(issue), create=create)
+                return self.store.incoming(prefixes.pop(), issue=issue, create=create)
         route = self.routes.resolve(target, asset_id)
-        return self.store.incoming(route.prefix, issue=issue_key(issue), create=create)
+        return self.store.incoming(route.prefix, issue=issue, create=create)
 
     def inspect(self, target, *, issue=None, asset_id=None, max_files=10000):
         """Candidates only. Inspection cannot change a publication decision."""
@@ -42,7 +47,7 @@ class SpaceAccess:
         """Identify exact, stable copies. Conflicting revisions require explicit selection."""
         return self._candidates(target, issue=issue, asset_id=asset_id)
 
-    def _candidates(self, target, *, issue=None, asset_id=None, inspected=None):
+    def _candidates(self, target, *, issue=None, asset_id=None, inspected=None, with_path=False):
         from ._space_sources import matches_publisher
         route = self.routes.resolve(target, asset_id)
         day = issue_key(issue)
@@ -108,7 +113,7 @@ class SpaceAccess:
             data = item.bytes()
             if sha256(data).hexdigest() != digest:
                 raise ValueError('intake.pending')
-            yield key, item.path.name, data
+            yield key, (item.path.relative_to(self.root).as_posix() if with_path else item.path.name), data
 
     def admit(self, target, *, issue=None, asset_id=None):
         """Accept manual originals. The source issue is not inferred from a search query."""
@@ -272,43 +277,42 @@ class SpaceAccess:
             return self.store.read(ref_or_target)
         return self.store.read(self.resolve(ref_or_target, **selection))
 
-    def migrate_layout(self, *, apply=False):
-        """Preview moves from version directories. Apply only after a clean inventory."""
+    def audit_layout(self):
+        """Read-only inventory of managed and unregistered files in the four public layers."""
+        from ._space_layout import audit
         with self._gate:
             self._check()
-            changes = []
-            for role in ("readables", "wiki"):
-                groups = defaultdict(list)
-                for ref in self.store.list(role):
-                    if ref.display_name is None and ref.metadata.get("target"):
-                        groups[ref.prefix, ref.revision, ref.build].append(ref)
-                for (prefix, _, _), refs in groups.items():
-                    members = [r.member for r in refs]
-                    meta = refs[0].metadata
-                    if role == "readables":
-                        route = self.routes.resolve(meta["target"], meta["asset_id"])
-                        names = readable_names(route, meta["issue"], members)
-                    else:
-                        slug, scope = prefix.rsplit("/", 1)
-                        names = product_names(slug, scope, members)
-                    if names is not None:
-                        changes.extend((ref, names[ref.member]) for ref in refs)
-            return self.store.migrate_layout(changes, apply=apply)
+            return audit(self)
+
+    def migrate_layout(self, *, apply=False):
+        """Review registered legacy paths. Only apply a fully verified plan on explicit request."""
+        from ._space_layout import migration
+        with self._gate:
+            self._check()
+            return migration(self, apply=apply)
 
     def publish_product(self, target, scope, members, *, parents=(), metadata=None):
         self._check()
         slug = self.routes.products[target]
-        if '/' in coordinate(scope):
-            raise ValueError('Expected one product scope token.')
+        label = coordinate(scope).removesuffix('-partial')
+        if ('/' in label or label in {'incoming', 'rolling', 'partial', 'issues', 'deliveries'}
+                or re.fullmatch(r'[reb][0-9]{6,}', label)):
+            raise ValueError('Expected one non-reserved product scope token.')
         info = dict(metadata or {})
         limited = info.get('status') == 'partial' or info.get('coverage') in ('partial', 'unknown')
         if limited and not scope.endswith('-partial'):
             scope += '-partial'
         info.update(target=target, scope=scope)
+        if slug == 'regional-mart' and scope.removesuffix('-partial') in {'ru-core', 'ru-macro'}:
+            from ._regional_publication import identities
+            info['member_sha256'] = identities(members, scope, info)
         if parents:
             info['inputs'] = self.store.snapshot(tuple(parents), metadata={'target': target, 'scope': scope})
-        return self.store.publish('wiki', slug + '/' + scope, members, metadata=info,
-                                  basis=request_digest(info), display=product_names(slug, scope, members))
+        with self._gate:
+            aliases = ProductAliases(self.store.list('wiki', slug))
+            display = aliases.names(slug, scope, members, issue=info.get('issue'))
+            return self.store.publish('wiki', slug + '/' + scope, members, metadata=info,
+                                      basis=request_digest(info), display=display)
 
     def open_edition(self, target, scope, edition=None):
         self._check()

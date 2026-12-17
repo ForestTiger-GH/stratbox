@@ -8,7 +8,7 @@ from stratbox.shared.errors import StratboxError
 
 from .._space_sources_dbf import dbf_inventory, verified_readables
 from ._cbr_history import history_dependencies, reference_key
-from ._form_calendar import form_calendar
+from ._form_calendar import form_calendar, window_complete
 from ._reporting_forms_originals import FEED, local_publications, select_originals, source_key
 from ._retained import retained_materials
 
@@ -34,6 +34,8 @@ class FormPlan:
     unavailable: dict
     probe: bool
     summary: dict
+    local_snapshot: object = None
+    started: float = 0
 
 
 def rows_basis(code, issue, digest, choices):
@@ -60,13 +62,13 @@ def _record_heads(space, sources):
     return latest, heads
 
 
-def preview_records(space, box, options, codes):
+def preview_records(space, box, options, codes, *, snapshot=None):
     """Match the current selection without opening or repairing any stored member."""
     from .banking_forms import _choices_for_forms
     subjects = _choices_for_forms(codes, options.get('banks'), options.get('banking_groups'),
                                   options.get('subjects_by_form'))
     versions = history_dependencies()
-    records, heads = _record_heads(space, dbf_inventory(space))
+    records, heads = snapshot or _record_heads(space, dbf_inventory(space))
     return {(code, day): ref for (code, day), ref in records.items()
             if code in subjects and _digest(heads[code, day]) == _digest(ref)
             and ref.metadata['forms_signature'] == reference_key(box.build_identity, versions,
@@ -104,7 +106,7 @@ class FormInventory:
         head = self.heads.get(coordinate)
         digest = _digest(head) if head is not None else None
         registered = next((ref for ref in reversed(self.sources.get(coordinate, ()))
-                           if ref.role == 'originals'), None)
+                           if ref.role == 'originals' and ref.member.startswith('source.')), None)
         if asset is not None:
             local = self.context.store.inspect_file(asset.locator).identity.sha256
             if registered is None or local != registered.sha256:
@@ -213,9 +215,19 @@ def plan_forms(context, subjects, first, last, evaluated_at, *, open_end, format
             days, basis, end = form_calendar(context.box, code, first, last, evaluated_at,
                                              open_end=True, observed_days=observed)
         expected[code] = tuple(sorted(set(days) | observed))
+        # A reviewed segment can be complete while its unbounded continuation
+        # is unknown. A publisher listing witnesses issues, never their absence.
+        checked = index_source == 'caller_index' or index_source == 'publisher_index' and allowed
+        witnessed = checked and index_report is not None and any(form == code for form, _ in listed)
+        complete = window_complete(days, basis, end, last, open_end=open_end,
+                                   witnessed=witnessed, observed=observed)
+        freshness = ('unavailable' if listing_error else 'local' if not checked
+                     else 'verified' if witnessed else 'unconfirmed')
         context.expect(f'form_{code}_issues', expected[code], source='form_calendar_and_observed_index',
-                       closed=basis.closed, phase='interpreted', basis_identity=basis.identity)
-        report = reports[code] = {'calendar': {'basis_identity': basis.identity, 'closed': basis.closed,
+                       closed=complete, phase='interpreted', basis_identity=basis.identity)
+        report = reports[code] = {'calendar': {'basis_identity': basis.identity, 'closed': complete,
+            'open_end': open_end, 'calendar_closed': basis.closed, 'index_checked': witnessed,
+            'freshness': freshness, 'observed_through': max(observed, default=None),
             'limits': basis.limitations, 'date_to': end.isoformat(), 'requested_date_to': last.isoformat(),
             'observed_outside_calendar': tuple(sorted(observed - set(days)))}, 'expected': expected[code],
             'subjects': tuple((choice.namespace, choice.subject_id, choice.label) for choice in subjects[code]),

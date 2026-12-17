@@ -199,3 +199,29 @@ def test_industrial_production_declared_nesting_and_footnotes_are_source_scoped(
         ROWS[position - 1].row_id for position in positions)
     assert all(resolve_row(label, source='fns.sme') is None for label in labels)
     assert resolve_row('Дальневосточный федеральный округ3', source=source) is None
+
+
+def test_fns_perimeter_evidence_is_mandatory_and_scoped_to_one_exact_release(monkeypatch):
+    from stratbox.shared.reference.geography import _regional_match
+
+    doc = json.loads(registry_bytes())
+    label, day = 'Архангельская область', date(2026, 12, 1)
+    args = dict(source='fns.1yur', code='29', as_of=day)
+    for role in ('', 'inclusive', 'exclusive'):
+        assert resolve_region(label, role=role, **args).status == 'perimeter_required'
+    rule = dict(source_family='fns.1yur', as_of=day.isoformat(), source_code='29',
+                row_id=ROWS[23].row_id, rule_id='test.fns.29', basis='test-only scope')
+    doc['fns_perimeters'] = [rule]
+    with pytest.raises(ReferenceError):
+        _decode(json.dumps(doc).encode())
+    rule['evidence'] = 'fixture, table 1, note 4'
+    decisions = _decode(json.dumps(doc).encode())[-1]
+    monkeypatch.setattr(_regional_match, 'FNS_PERIMETERS', decisions)
+    assert resolve_row(label, **args) == ROWS[23].row_id
+    assert resolve_row(label, role='exclusive', **args) is None
+    assert resolve_row(label, source='fns.1yur', code='29', as_of=date(2026, 11, 1)) is None
+    assert resolve_row(label, source='fns.sme', code='29', as_of=date(2026, 12, 10)) is None
+    assert resolve_row('Тюменская область', source='fns.1yur', code='72', as_of=day) is None
+    rule['source_code'] = '72'
+    with pytest.raises(ReferenceError):
+        _decode(json.dumps(doc).encode())

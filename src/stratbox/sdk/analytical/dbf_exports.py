@@ -7,7 +7,6 @@ import json
 from pathlib import PurePosixPath
 import re
 
-from stratbox.shared.data.archives import ArchiveMemberSelection
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.dbf import DBFEncodingOverride, DBFPreservationPolicy
 from stratbox.shared.data.materials.carriers import Material
@@ -20,7 +19,10 @@ from .._space_sources import asset_filename
 from ._retained import retained_materials
 from ._parallel import parallelism
 from ._measurements import phase
-from ._managed_dbf import issue_policy, select_managed
+from ._managed_dbf import select_managed
+from ._dbf_delivery import (
+    _DBF_MEMBERS, _MEMBERS, _member_key, _member_name, conversion_jobs, deliver_selected,
+)
 from ._dbf_plan import RETAIN_MEMBERS
 from ._dbf_replay import export_path, inventory_path, remember_export, remember_members, reopen_export, reopen_members
 from ._file_originals import RETAIN_FILE, retained_material
@@ -30,11 +32,9 @@ from ._reporting_forms_originals import (
 )
 
 
-_DBF_MEMBERS = ArchiveMemberSelection(suffixes=('.dbf',), allow_empty=False)
 _PUBLICATIONS = 'publications'
 _DATES = 'requested_dates'
 _FORMS = 'requested_forms'
-_MEMBERS = 'dbf_members'
 
 
 def _asset_id(value):
@@ -62,22 +62,6 @@ def _source_key(asset):
 
 def _coordinate(code, day):
     return f'{day}/form-0409{code}'
-
-
-def _member_key(form, name):
-    return f'{form.asset.issue_id}/{form.asset.asset_id}/{name}'
-
-
-def _member_name(form, material):
-    metadata = getattr(material, 'metadata', {})
-    return str(metadata.get('member') or metadata.get('filename') or asset_filename(form.asset))
-
-
-def _csv_name(name):
-    path = PurePosixPath(name.replace('\\', '/'))
-    if path.is_absolute() or '..' in path.parts or path.suffix.casefold() != '.dbf':
-        raise ValueError(f'Invalid DBF archive member path {name!r}.')
-    return PurePosixPath(*(part.lower() for part in path.parts)).with_suffix('.csv').as_posix()
 
 
 def _manifest(value):
@@ -110,6 +94,9 @@ class _FormExport:
     alternatives: tuple = ()
     manifest: dict = field(default_factory=dict)
     exported: dict = field(default_factory=dict)
+
+    def __repr__(self):
+        return _coordinate(self.asset.asset_id[-3:], self.asset.issue_id)
 
     def __post_init__(self):
         self.manifest.update(report_date=self.asset.issue_id, form_code=self.asset.asset_id.removeprefix('form-'),
@@ -311,32 +298,22 @@ def _unpack_all(context, forms, window, max_bytes, max_members):
     return located, member_count
 
 
+@dataclass(frozen=True)
+class _ExportJob:
+    form: _FormExport
+    name: str
+    csv_name: str
+    replay_path: object
+
+    def __str__(self):
+        return _member_key(self.form, self.name)
+
+
 def _export_jobs(context, forms, located, policy):
     for form in forms:
         coordinate = form.asset.issue_id, form.asset.asset_id
         dbfs = located.get(coordinate, ())
-        names, outputs = set(), []
-        if not dbfs:
-            continue
-        try:
-            for dbf in dbfs:
-                name = _member_name(form, dbf)
-                csv_name = _csv_name(name)
-                if csv_name.casefold() in names:
-                    raise ValueError(f'Output path collision after path normalization for {name!r}.')
-                names.add(csv_name.casefold())
-                outputs.append((dbf, name, csv_name))
-        except ValueError as error:
-            form.failure(error)
-            for dbf in dbfs:
-                context.record(_member_key(form, _member_name(form, dbf)), group=_MEMBERS, status='failed',
-                    diagnostic='dbf.export_member_path_invalid', detail=str(error))
-            continue
-        for dbf, name, csv_name in outputs:
-            # A change in one member's override must not invalidate other exports.
-            member_policy = DBFPreservationPolicy(encoding=policy.encoding, encoding_basis=policy.encoding_basis,
-                overrides=tuple(item for item in policy.overrides if (item.asset_id, item.issue_id, item.member)
-                                == (form.asset.asset_id, form.asset.issue_id, name)))
+        for dbf, name, csv_name, member_policy in conversion_jobs(context, form, dbfs, policy):
             source = _source_key(form.asset)
             # Preservation evidence binds even byte-identical members to their enclosing revision.
             source_sha256 = form.reference.identity.sha256
@@ -349,54 +326,8 @@ def _export_jobs(context, forms, located, policy):
                 continue
             destination = context.workspace / 'retained' / 'dbf' / 'csv' / fingerprint(
                 (source, name, dbf.identity, member_policy, source_sha256))
-            yield ((form, name, csv_name, replay_path), 'operation.dbf.export_csv', {'inputs': {'material': dbf,
+            yield (_ExportJob(form, name, csv_name, replay_path), 'operation.dbf.export_csv', {'inputs': {'material': dbf,
                 'policy': member_policy, 'destination': context.relative(destination)}, 'parameters': {'placement': 'staged'}})
-
-
-def _save_inputs(context, forms, located, *, save_originals, save_dbf):
-    for form in forms:
-        if form.reference is None or form.material is None:
-            continue
-        source = form.reference
-        asset = form.asset
-        retain = save_originals or save_dbf and asset.format == 'dbf'
-        members = {f'source.{asset.format}': source} if retain else {}
-        member_filenames = {}
-        if save_dbf and asset.format != 'dbf' and not form.manifest['failures']:
-            for material in located.get((asset.issue_id, asset.asset_id), ()):
-                name = _member_name(form, material)
-                path = 'members/' + PurePosixPath(_csv_name(name)).with_suffix('.dbf').as_posix()
-                if path in members:
-                    raise ValueError(f'Conflicting DBF original members: {name}')
-                members[path] = material
-                member_filenames[path] = PurePosixPath(name.replace('\\', '/')).name
-        if members:
-            context.capture.group(_FEED.id, asset.issue_id, members, role='originals',
-                asset_id=asset.asset_id, source=source,
-                metadata={'filename': asset_filename(asset), 'format': asset.format,
-                          'member_filenames': member_filenames})
-
-
-def _save_readables(context, form, policy):
-    # Both files are mandatory. Never commit a partial conversion as a complete issue.
-    members = {}
-    for entry in form.manifest['files']:
-        name = entry['csv_file']
-        path = 'tables/' + name.removeprefix('tables/')
-        if path in members:
-            raise ValueError(f'Conflicting CSV member names: {name}')
-        members[path] = form.exported[name]
-        members[path + '.preservation.json'] = form.exported[entry['preservation_evidence']]
-    asset = form.asset
-    effective = issue_policy(policy, asset.asset_id, asset.issue_id)
-    form.manifest['dbf_inventory'] = fingerprint({name: value.identity.sha256 for name, value in members.items()})
-    context.capture.group(_FEED.id, asset.issue_id, members, role='readables',
-        basis=fingerprint(('dbf-csv.v1', form.reference.identity.sha256, effective)),
-        asset_id=asset.asset_id, source=form.reference,
-        metadata={'filename': asset_filename(asset), 'format': asset.format,
-                  'encoding': policy.encoding, 'include_deleted': policy.include_deleted,
-                  'dbf_inventory': form.manifest['dbf_inventory'],
-                  'schema': 'dbf-csv.v1', 'policy': fingerprint(effective)})
 
 
 def _retain_original(form):
@@ -607,25 +538,29 @@ def run(context, *, date_from='2023-01-01', date_to='2028-01-01', dates_override
         context.expect(_MEMBERS, (), source='verified_dbf_member_inventory', closed=True,
                        required=False, phase='rendering')
     located, dbf_members = {}, reused_dbfs
-    if selected_exports:
-        with phase(context, 'extraction'):
-            located, count = _unpack_all(context, selected_exports, max_parallel,
-                                         max_archive_bytes - reused_bytes, max_dbf_members - reused_dbfs)
-            dbf_members += count
-    if managed and (save_originals or save_dbf):
-        _save_inputs(context, selected_exports, located, save_originals=save_originals, save_dbf=save_dbf)
-    with phase(context, 'rendering'):
-        jobs = _export_jobs(context, selected_exports, located, policy)
-        with context.completed(jobs, window=max_parallel, max_jobs=max_dbf_members) as results:
-            for (form, name, csv_name, replay_path), result in results:
-                try:
-                    form.retain_export(result, name, csv_name)
-                    remember_export(replay_path, result)
-                    context.record(_member_key(form, name), group=_MEMBERS)
-                except (RuntimeError, ValueError, OSError, StratboxError) as error:
-                    form.failure(error, result=result, member=name)
-                    context.record(_member_key(form, name), group=_MEMBERS, status='failed',
-                        diagnostic=form.manifest['failures'][-1]['code'])
+    if managed and selected_exports:
+        dbf_members += deliver_selected(context, selected_exports, policy, max_parallel,
+            max_archive_bytes - reused_bytes, max_dbf_members - reused_dbfs,
+            save_originals=save_originals, save_dbf=save_dbf)
+    elif not managed:
+        if selected_exports:
+            with phase(context, 'extraction'):
+                located, count = _unpack_all(context, selected_exports, max_parallel,
+                                             max_archive_bytes - reused_bytes, max_dbf_members - reused_dbfs)
+                dbf_members += count
+        with phase(context, 'rendering'):
+            jobs = _export_jobs(context, selected_exports, located, policy)
+            with context.completed(jobs, window=max_parallel, max_jobs=max_dbf_members) as results:
+                for job, result in results:
+                    form, name = job.form, job.name
+                    try:
+                        form.retain_export(result, name, job.csv_name)
+                        remember_export(job.replay_path, result)
+                        context.record(_member_key(form, name), group=_MEMBERS)
+                    except (RuntimeError, ValueError, OSError, StratboxError) as error:
+                        form.failure(error, result=result, member=name)
+                        context.record(_member_key(form, name), group=_MEMBERS, status='failed',
+                            diagnostic=form.manifest['failures'][-1]['code'])
     for form in selected_exports:
         day, asset_id = form.asset.issue_id, form.asset.asset_id
         date_root = root / day[:4] / day if include_year_dir else root / day
@@ -639,12 +574,7 @@ def run(context, *, date_from='2023-01-01', date_to='2028-01-01', dates_override
         if form.manifest['files']:
             exported_dates.add(day)
         if not form.manifest['failures'] and form.manifest['files']:
-            try:
-                if managed:
-                    _save_readables(context, form, policy)
-                form.status = 'processed'
-            except (RuntimeError, ValueError, OSError, StratboxError) as error:
-                form.failure(error)
+            form.status = 'processed'
         status = form.status
         form.manifest['status'] = 'partial' if status == 'failed' and form.manifest['files'] else status
         date_manifests[date_root].append(form.manifest)

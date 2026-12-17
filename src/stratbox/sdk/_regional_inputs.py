@@ -1,14 +1,21 @@
 """Bind reviewed source formats to exact, versioned data-space deliveries."""
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import date
 from pathlib import Path
+import re
 
-from stratbox.actions.products.regional_mart.catalog import BANK, INDUSTRY, POPULATION
+from stratbox.actions.products.regional_mart.catalog import INDUSTRY, POPULATION
 from stratbox.actions.products.regional_mart.evidence import Source
 from stratbox.actions.products.regional_mart.profile import PREPARED_SCHEMA
+from stratbox.domains.rosstat.methods.interpretation.population import POPULATION_EDITIONS
+from stratbox.domains.rosstat.methods.interpretation.regional_industry import INDUSTRY_EDITIONS
 
-_SCHEMAS = {'source-observations.v1', 'cbr.bank-offices.wide.v1', 'regional-archive.v1', PREPARED_SCHEMA}
+from ._space_intake import native_issue
+
+_REVIEWED = {INDUSTRY: INDUSTRY_EDITIONS, POPULATION: frozenset(map(str, POPULATION_EDITIONS))}
+
+_SCHEMAS = {'source-observations.v1', 'regional-archive.v1', PREPARED_SCHEMA}
 
 
 def _target(ref):
@@ -27,23 +34,45 @@ def _description(ref):
     name = meta.get('source_name') or meta.get('filename') or Path(ref.member).name
     if ref.role == 'originals':
         name = meta.get('member_filenames', {}).get(ref.member, name)
-    elif target == BANK and schema == 'cbr.bank-offices.wide.v1':
-        name = 'offices.csv'
-    basis, day = '', None
-    if target == BANK:
-        for field, role in (('official_as_of', 'as_of'), ('source_date', 'archive'), ('captured_on', 'capture')):
-            if meta.get(field):
-                basis, day = role, date.fromisoformat(meta[field])
-                break
-        if not day:
-            from datetime import datetime, timezone
-            stamp = datetime.fromisoformat(issue.replace('Z', '+00:00'))
-            if not stamp.tzinfo:
-                raise ValueError('Bank office snapshots require an explicit date or capture clock.')
-            basis, day = 'capture', stamp.astimezone(timezone(timedelta(hours=3))).date()
-    elif '/rolling/' not in ref.prefix and target not in {POPULATION, INDUSTRY}:
+    day = None
+    if '/rolling/' not in ref.prefix and target not in {POPULATION, INDUSTRY}:
         day = date.fromisoformat(meta.get('source_date') or issue)
-    return target, schema, ref.role, name, issue, day, basis
+    return target, schema, ref.role, name, issue, day, ''
+
+
+def _in_calendar(target, issue, cutoff):
+    """Apply the same issue bounds before opening archives, scheduling or pinning inputs."""
+    if target == INDUSTRY:
+        return '2019-12' <= issue < cutoff.isoformat()[:7]
+    if target == POPULATION:
+        return 2020 <= int(issue) <= cutoff.year
+    day = date.fromisoformat(issue)
+    if target == 'fns.sme':
+        return date(2019, 12, 1) <= day < cutoff.replace(day=1)
+    first = date(2019, 2, 1) if target.endswith('issuance_0104a') else date(2020, 1, 1)
+    return first <= day <= cutoff.replace(day=1)
+
+
+def _reviewed_inputs(route, items, cutoff):
+    """Diagnose unsupported Rosstat releases before opening their workbook or archive."""
+    target = route.target
+    patterns = {'year': r'[0-9]{4}', 'month': r'[0-9]{4}-[0-9]{2}', 'day': r'[0-9]{4}-[0-9]{2}-[0-9]{2}'}
+    if route.partition not in patterns:
+        return items, ()
+    admitted, unsupported = [], set()
+    for item in items:
+        issue = native_issue(route, item.path.name)
+        if not issue and re.fullmatch(patterns[route.partition], item.path.stem):
+            issue = item.path.stem
+        issue = issue or item.declared or (item.year if route.partition == 'year' else None)
+        if issue and re.fullmatch(patterns[route.partition], issue):
+            if not _in_calendar(target, issue, cutoff):
+                continue
+            if target in _REVIEWED and issue not in _REVIEWED[target]:
+                unsupported.add(issue)
+                continue
+        admitted.append(item)
+    return admitted, tuple(sorted(unsupported))
 
 
 def _eligible(ref, targets, cutoff):
@@ -57,18 +86,9 @@ def _eligible(ref, targets, cutoff):
     elif not ref.member.startswith('source.'):
         return False
     target, _, _, _, issue, day, _ = _description(ref)
-    if target == INDUSTRY:
-        return '2019-12' <= issue < cutoff.isoformat()[:7]
-    if target == POPULATION:
-        return 2020 <= int(issue) <= cutoff.year
-    if day is None:
-        return True
-    if target == BANK:
-        return date(2019, 1, 1) <= day <= cutoff
-    if target == 'fns.sme':
-        return date(2019, 12, 1) <= day < cutoff.replace(day=1)
-    first = date(2019, 2, 1) if target.endswith('issuance_0104a') else date(2020, 1, 1)
-    return first <= day <= cutoff.replace(day=1)
+    if target in _REVIEWED:
+        return _in_calendar(target, issue, cutoff) and (ref.role != 'originals' or issue in _REVIEWED[target])
+    return day is None or _in_calendar(target, day.isoformat(), cutoff)
 
 
 def _select(space, targets, cutoff, pinned):
@@ -77,19 +97,24 @@ def _select(space, targets, cutoff, pinned):
         if any(not _eligible(r, targets, cutoff) for r in refs):
             raise ValueError('Pinned input no longer matches the specified regional scope.')
         return refs
-    refs = [r for role in ('originals', 'records') for r in space.store.list(role)
-            if _eligible(r, targets, cutoff)]
+    refs = [ref for target in targets for role in ('originals', 'records')
+            for ref in space.inventory(target, role=role) if _eligible(ref, targets, cutoff)]
+    return _current(space, refs)
+
+
+def _current(space, refs):
+    """Choose one complete delivery per issue, identically in preview, preparation and selection."""
     rank = space.store.delivery_order(refs)
     # A re-delivered original supersedes its old children. Complete builds stay together.
     full_sources = {(r.metadata['target'], r.metadata.get('source_sha256') or r.sha256)
                     for r in refs if not r.metadata.get('period_selection')}
     groups = {}
     for ref in refs:
-        target, schema, role, _, issue, day, basis = _description(ref)
+        target, schema, role, _, issue, day, _ = _description(ref)
         key = (target, 'rolling' if '/rolling/' in ref.prefix else day.isoformat() if day else issue)
         if ref.metadata.get('period_selection') and (target, ref.metadata.get('source_sha256')) in full_sources:
             continue
-        priority = (int(basis == 'as_of'), int(schema != 'regional-archive.v1'),
+        priority = (int(schema != 'regional-archive.v1'),
                     rank.get(ref.key, 0), ref.revision, ref.build, role)
         bundle = ref.role, ref.prefix, ref.revision, ref.build
         if key in groups and groups[key][1] == bundle:

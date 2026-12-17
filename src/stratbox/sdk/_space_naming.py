@@ -167,16 +167,60 @@ def readable_names(route, issue, members, *, extracted=None):
     return result
 
 
-def product_names(slug, scope, members):
-    """Keep marker-bound regional editions intact. Other products have current views."""
-    if slug == "regional-mart":
-        return None
-    partial = scope.endswith("-partial")
-    profile = scope.removesuffix("-partial")
-    # Earlier analytical runs lack a declared profile. Preserve their separation.
-    if re.fullmatch(r"selection-[0-9a-f]{20}", profile):
-        profile = "profile-" + profile[10:22]
-    directory = "partial/" if partial else ""
-    if profile != "default":
-        directory += profile + "/"
-    return {name: relative_path(directory + name) for name in members}
+_HASHED = re.compile(r"(?:(.+)-[0-9a-f]{12}|selection-[0-9a-f]{20}|issue-[0-9a-f]{16})")
+
+
+class ProductAliases:
+    """Reserve each stable, short directory in the same catalog as its immutable scope."""
+
+    def __init__(self, refs):
+        self.profiles = {}
+        self.used = {"partial"}
+        for ref in refs:
+            if not ref.display_name or ref.display_name.startswith("."):
+                continue
+            scope = ref.prefix.rsplit("/", 1)[-1].removesuffix("-partial")
+            directory = ref.display_name.removeprefix("partial/").rpartition("/")[0]
+            if directory and not _HASHED.fullmatch(directory):
+                self.used.add(directory.casefold())
+                self.profiles[scope] = directory
+
+    def _label(self, scope, issue):
+        if scope in self.profiles:
+            return self.profiles[scope]
+        digest = _HASHED.fullmatch(scope)
+        if not digest:
+            if scope in self.used:
+                raise ValueError(f"Product directory already reserved: {scope}")
+            label = scope
+        else:
+            label = digest[1]
+            if scope.startswith("issue-") and re.fullmatch(r"[0-9]{4}(-[0-9]{2}){0,2}", issue or ""):
+                label = issue
+            if label in {None, "custom"}:
+                label = "selection"
+            label = re.sub(r"([0-9]{4}-[0-9]{2}-[0-9]{2})-\1$", r"\1", label)
+            base = label if label == "selection" else label + "-selection"
+            n = 1
+            while label.casefold() in self.used:
+                n += 1
+                label = f"{base}-{n}"
+        self.profiles[scope] = label
+        self.used.add(label.casefold())
+        return label
+
+    def names(self, slug, scope, members, *, issue=None):
+        """One default set, its partial counterpart, and one level for named selections."""
+        regional = slug == "regional-mart"
+        profile = scope.removesuffix("-partial")
+        default = "ru-macro" if regional else "default"
+        folder = "partial/" if scope.endswith("-partial") else ""
+        if profile != default:
+            folder += self._label(profile, issue) + "/"
+        names = {}
+        for member in members:
+            if "/" in relative_path(member) or member.startswith("."):
+                raise ValueError("A product output must be a single filename.")
+            private = regional and not member.lower().endswith(".xlsx")
+            names[member] = relative_path((".evidence/" if private else folder) + member)
+        return names

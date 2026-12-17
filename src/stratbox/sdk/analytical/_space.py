@@ -96,6 +96,10 @@ class AnalyticalCapture:
         self._selection[prior.key] = prior
         return prior
 
+    def verified_records(self, target, issue, accepted, parent):
+        """Reopen the exact admitted grid before reading any projected cells."""
+        return self._records_hit(target, issue, None, parent.sha256, accepted.value_identity, parent, None)
+
     def records(self, target, issue, dataset, accepted, *, source_sha256, parent=None,
                 asset_id=None, metadata=None):
         """Serialize one source's rows, prior to history, alignment and calculation."""

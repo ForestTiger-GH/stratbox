@@ -35,7 +35,7 @@ def test_empty_root_and_single_writer(tmp_path):
         assert {file.name for file in root.iterdir()} == {'.stratbox'}
         folder = store.incoming(COLLECTION)
         assert folder == root / 'originals' / COLLECTION
-        assert store.incoming(COLLECTION, issue='2026-11-10') == folder / '2026' / '2026-11-10'
+        assert store.incoming(COLLECTION, issue='2026-11-10') == folder / '2026-11-10'
         assert not (folder / 'incoming').exists()
         with pytest.raises(OSError):
             SpaceStore(root)
@@ -261,11 +261,11 @@ def test_reappearance_is_observable_without_duplicate_members(store):
 
 
 @pytest.mark.parametrize('issue, expected', [
-    ('2026', '2026/2026'), ('2026-11', '2026/2026-11'),
-    ('2026-Q3', '2026/2026-q3'), ('2026-11-10', '2026/2026-11-10'),
-    ('c20261012t231112z', '2026/c20261012t231112z'),
-    ('2026-01-01T00:31:45+03:00', '2025/c20251231t213145z'),
-    ('c20261012t231112-000007z', '2026/c20261012t231112-000007z'),
+    ('2026', '2026'), ('2026-11', '2026-11'),
+    ('2026-Q3', '2026-q3'), ('2026-11-10', '2026-11-10'),
+    ('c20261012t231112z', 'c20261012t231112z'),
+    ('2026-01-01T00:31:45+03:00', 'c20251231t213145z'),
+    ('c20261012t231112-000007z', 'c20261012t231112-000007z'),
     ('release-42', 'release-42'),
 ])
 def test_direct_original_placement(store, issue, expected):

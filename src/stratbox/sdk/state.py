@@ -18,8 +18,15 @@ class EvidenceAPI:
         from stratbox.actions.plan.models import CanonicalValueRef
         return CanonicalValueRef(reference)
 
-    def accepted(self, reference, *, max_bytes=4 * 1024**2):
-        return self._evidence.accepted_record(reference, max_bytes=max_bytes)
+    def accepted(self, reference, *, max_bytes=4 * 1024**2, proof_fields=None):
+        """Read an occurrence, optionally expanding only named proofs under the same byte cap.
+
+        The evidence owner validates the tuple against its proof registry.
+        An omitted proof field conveys no claim about its presence or authority.
+        """
+        if proof_fields is None:
+            return self._evidence.accepted_record(reference, max_bytes=max_bytes)
+        return self._evidence.accepted_record(reference, max_bytes=max_bytes, proof_fields=proof_fields)
 
     def summary(self, reference, *, max_bytes=1024**2):
         return EvidenceSummary.from_record(self._evidence.accepted_summary(reference, max_bytes=max_bytes))

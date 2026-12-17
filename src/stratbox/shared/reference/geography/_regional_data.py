@@ -125,13 +125,28 @@ def _decode(raw: bytes):
             _require(rule and (rule.geo_id, rule.row_id) == (gid, item['row_id']))
             _require(key not in examples, 'rule_duplicate')
             examples[key] = rule
-    return edition, rows, by_id, tokens, codes, aliases, ambiguous, examples, dict(guards)
+    # A name/code match is insufficient to qualify overlapping FNS statistical areas.
+    # An evidenced assignment is valid only for the specified source and publication day.
+    perimeters = {}
+    for item in doc.get('fns_perimeters', ()):
+        family, code, day = item['source_family'], item['source_code'], date.fromisoformat(item['as_of'])
+        key = family, day, code
+        row = by_id.get(item['row_id'])
+        _require(family in ('fns.1yur', 'fns.sme') and code in ('29', '72')
+                 and day.day == (1 if family == 'fns.1yur' else 10)
+                 and row and row.geo_id in guards[family, code]
+                 and row.perimeter_id.startswith(('with-', 'without-'))
+                 and all(isinstance(item.get(k), str) and item[k].strip() for k in ('evidence', 'basis', 'rule_id')))
+        _require(key not in perimeters and item['rule_id'] not in rule_ids, 'rule_duplicate')
+        perimeters[key] = row.row_id, item['rule_id']
+        rule_ids.add(item['rule_id'])
+    return edition, rows, by_id, tokens, codes, aliases, ambiguous, examples, dict(guards), perimeters
 
 
 _PAYLOAD = load_reference(__package__).read('regional')
 _DIGEST = sha256(_PAYLOAD).hexdigest()
 (EDITION, ROWS, BY_ID, TOKENS, CBR_CODES, ALIASES, AMBIGUOUS,
- CODE_EXAMPLES, CODE_GUARDS) = _decode(_PAYLOAD)
+ CODE_EXAMPLES, CODE_GUARDS, FNS_PERIMETERS) = _decode(_PAYLOAD)
 BY_GEO = {r.geo_id: tuple(s for s in ROWS if s.geo_id == r.geo_id) for r in ROWS}
 RESTRICTED = {key for family, key in ALIASES if family}
 

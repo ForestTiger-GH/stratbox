@@ -13,6 +13,8 @@ from stratbox.domains.rosstat.common.cells import _lineage
 from stratbox.domains.rosstat.common.cells import _text
 
 
+INDUSTRY_EDITIONS = frozenset(("2026-06", "2026-08"))
+
 _MONTHS = ("январь", "февраль", "март", "апрель", "май", "июнь", "июль", "август", "сентябрь", "октябрь", "ноябрь", "декабрь")
 
 
@@ -27,7 +29,7 @@ def extract_regional_industrial_indices(workbook, *, selected_rows=(), selected_
     """Interpret the reviewed three-sheet regional industrial index workbook."""
     if workbook.series_id not in {"rosstat.socioeconomic_regions", "rosstat.socioeconomic_regions.industrial_production"}:
         raise StratboxValueError("rosstat.regional_series_mismatch")
-    if not re.fullmatch(r"2026-(06|08)", workbook.issue_id):
+    if workbook.issue_id not in INDUSTRY_EDITIONS:
         raise StratboxValueError("rosstat.regional_index_edition_unsupported")
     if tuple(sheet.name for sheet in workbook.sheets) != tuple(item[0] for item in _INDEX_SHEETS):
         raise StratboxValueError("rosstat.regional_index_sheets_unreviewed")

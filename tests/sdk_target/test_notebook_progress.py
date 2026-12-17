@@ -213,3 +213,17 @@ def test_invalid_progress_timing_is_rejected_before_read(kwargs):
     with pytest.raises(ValueError):
         notebook.display_progress(handle, **kwargs)
     assert handle.queries == []
+
+
+def test_compact_analytical_progress_separates_inventory_from_scheduled_work():
+    from stratbox.sdk.analytical._progress import AnalyticalProgressSnapshot
+    from stratbox.sdk.formatting import format_analytical_progress
+    group = dict(processed=40, known=94, closed=False, failed=0, missing=0)
+    snapshot = AnalyticalProgressSnapshot('sample', 'industry_apk', 4, 'running', False, 3.0,
+        {'debt_publications': group, 'issuance_publications': group,
+         'debt_metrics': dict(group, known=188, processed=80)},
+        {'known': 1258, 'settled': 1254, 'total_status': 'open'}, {}, {})
+    for detail in ('compact', 'standard'):
+        text = format_analytical_progress(snapshot, detail=detail)
+        assert '80/188 currently known (inventory open)' in text
+        assert '1254 settled' in text
