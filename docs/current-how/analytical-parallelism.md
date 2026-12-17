@@ -85,10 +85,10 @@ references carry originals and scientific evidence between phases.
 | Task | Acquisition boundary and subsequent work |
 | --- | --- |
 | `cbr_originals` | Publish selected workbooks under `originals/` and retain coverage against the requested inventory |
-| `escrow_history` | Receive all selected issues, extract independent issues, then resolve one history and render the ten-measure workbook |
-| `industry_apk` | Receive debt and issuance in one shared acquisition phase, preserving separate issue inventories and scientific targets |
+| `escrow_history` | Admit selected issues, validate each dated extract and render the ten-measure workbook from verified columns |
+| `industry_apk` | Share a bounded pipeline for debt and issuance, preserving independent inventories and targets |
 | `dbf_csv` | Receive selected forms and dates, unpack the publisher files and publish CSV with preservation evidence under `readables/` |
-| `banking_forms` | Resolve compatible records, technical tables or original files per issue, calculate independently and release each workbook when its own issues settle |
+| `banking_forms` | Resolve compatible records, technical tables or original files per issue, calculate independently and prepare each workbook when its own issues settle and publish the verified set together |
 | `frank_rg` | Select and retain report versions concurrently while preserving manually supplied files |
 | `kep2` | Retain the single original, reuse or extract accepted observations, then independently encode requested representations |
 
@@ -103,9 +103,10 @@ acquisition. The operation decodes, interprets and validates the exact selected
 workbook. Durable references for source issues, histories and workbooks key reuse
 to the input identity, application build, relevant library versions and parameters.
 
-In the history tasks acquisition precedes extraction. History resolution
-requires its selected accepted issues. A single scientific workbook is
-produced by its ordinary rendering Action. A user can request a temporary
+The managed history tasks can process an admitted issue while another
+is being received. Projected columns retain their accepted source identities
+and workbook construction checks issue and coordinate uniqueness. A
+matching verified edition avoids restoring intermediate histories. A user can request a temporary
 ZIP of a published selection after the run.
 
 Managed banking forms advance up to eight independent issue chains.
@@ -237,9 +238,9 @@ The builder and the installed core may come from different revisions. Generated
 notebooks have five code cells with empty outputs. The archive is deterministic
 for an identical core pin and builder.
 
-`Stratbox_Regional_Mart.ipynb` uses the current environment in Jupyter and
-offers a local wheel installation. Online Colab installs the pinned version
-by default. It calls `space.run("regional_mart", ...)` synchronously and
+All eight clients use the current environment in Jupyter and offer a local
+wheel installation. Online Colab installs the pinned revision by default.
+The regional client calls `space.run("regional_mart", ...)` synchronously and
 shows the run ID, warnings and verified workbook paths. A separate optional
 cell replays the snapshot offline. See the
 [regional task example](notebook-task-routes.md#11-regional-workbooks).

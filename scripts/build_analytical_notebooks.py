@@ -186,6 +186,7 @@ SHOW_PROGRESS = True
 PROGRESS_DETAIL = "standard"  # compact, standard, detailed
 PROGRESS_POLL_SECONDS = 1.0
 OPEN_RUN_ID = None  # Set a saved run ID to reopen it instead of starting a new run.
+INSTALL_FROM_GIT = IN_COLAB and RUN_MODE not in ("offline", "rebuild") and NETWORK != "offline"
 LOCAL_WHEEL = None  # Offline install from a .whl and companion wheels in its folder.
 LOCAL_WHEEL_RELEASE_RECORD = None  # Optional release_wheel record or local_release_check report.
 {task_settings}
@@ -194,7 +195,7 @@ OPTIONS = {{
 }}
 '''
 
-INSTALL = '''
+INSTALL_CONTEXT = '''
 from hashlib import sha256
 from importlib import invalidate_caches
 from importlib.metadata import PackageNotFoundError, distribution
@@ -220,8 +221,11 @@ def current_provenance():
 
 wheel_digest = None
 release_record = None
+'''
+
+INSTALL_PACKAGE = '''
 if LOCAL_WHEEL is None:
-    target = f"git+{{REPOSITORY}}@{{REVISION}}"
+    target = f"git+{REPOSITORY}@{REVISION}"
 else:
     wheel = Path(LOCAL_WHEEL).expanduser().resolve(strict=True)
     if wheel.suffix != ".whl":
@@ -231,7 +235,7 @@ else:
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
             checksum.update(chunk)
     wheel_digest = checksum.hexdigest()
-    target = f"{{wheel.as_uri()}}#sha256={{wheel_digest}}"
+    target = f"{wheel.as_uri()}#sha256={wheel_digest}"
     if LOCAL_WHEEL_RELEASE_RECORD is not None:
         record = json.loads(Path(LOCAL_WHEEL_RELEASE_RECORD).expanduser().read_text("utf-8"))
         release_record = record.get("release_wheel", record)
@@ -243,16 +247,16 @@ else:
 
 def requested_installation(provenance):
     if wheel_digest is None:
-        vcs = provenance.get("vcs_info", {{}})
+        vcs = provenance.get("vcs_info", {})
         return (provenance.get("url") == REPOSITORY and vcs.get("vcs") == "git"
                 and vcs.get("commit_id") == REVISION)
-    archive = provenance.get("archive_info", {{}})
-    return (archive.get("hashes", {{}}).get("sha256") == wheel_digest
-            or archive.get("hash") == f"sha256={{wheel_digest}}")
+    archive = provenance.get("archive_info", {})
+    return (archive.get("hashes", {}).get("sha256") == wheel_digest
+            or archive.get("hash") == f"sha256={wheel_digest}")
 
 
-package = "stratbox" + (f"[{{EXTRAS}}]" if EXTRAS else "")
-requirement = f"{{package}} @ {{target}}"
+package = "stratbox" + (f"[{EXTRAS}]" if EXTRAS else "")
+requirement = f"{package} @ {target}"
 loaded = any(name == "stratbox" or name.startswith("stratbox.") for name in sys.modules)
 loaded_provenance = globals().get("LOADED_STRATBOX_PROVENANCE", current_provenance())
 if loaded and (not requested_installation(loaded_provenance)
@@ -272,12 +276,12 @@ if not requested_installation(current_provenance()):
     raise RuntimeError("Installed Stratbox provenance does not match the requested source or wheel hash.")
 
 installed_dist = distribution("stratbox")
-INSTALLATION = {{
+INSTALLATION = {
     "package_version": installed_dist.version,
     "python_version": python_version(),
     "source_revision": REVISION if wheel_digest is None or release_record else None,
     "wheel_sha256": wheel_digest,
-}}
+}
 INSTALL_VERIFIED = True
 '''
 
@@ -296,7 +300,7 @@ def check_compressed_rar():
 
 
 rar_ready = check_compressed_rar()
-install_extractor = (IN_COLAB and LOCAL_WHEEL is None) if INSTALL_SYSTEM_RAR is None else INSTALL_SYSTEM_RAR
+install_extractor = (IN_COLAB and INSTALL_FROM_GIT and LOCAL_WHEEL is None) if INSTALL_SYSTEM_RAR is None else INSTALL_SYSTEM_RAR
 if not rar_ready and install_extractor:
     try:
         subprocess.run(["apt-get", "-qq", "update"], check=True, timeout=180)
@@ -321,6 +325,8 @@ from stratbox.shared.build import implementation_identity
 from stratbox.sdk import DataSpace
 from stratbox.sdk.notebook import display_analytical_progress
 
+if not hasattr(DataSpace, "audit_layout"):
+    raise RuntimeError("Install the Stratbox data space update and restart the kernel.")
 expected_package = Path(installed_dist.locate_file("stratbox/__init__.py")).resolve()
 if Path(stratbox.__file__).resolve() != expected_package or stratbox.__version__ != installed_dist.version:
     raise RuntimeError("Restart the Python session and remove any source checkout shadowing the installed package.")
@@ -654,6 +660,22 @@ if journal.get("diagnostic_counts"):
     print("Diagnostics:", journal["diagnostic_counts"])
 
 metrics = manifest.get("metrics", {})
+if metrics.get("forms") and not manifest.get("reused_from"):
+    if metrics.get("first_workbook"):
+        print("First workbook prepared:", metrics["first_workbook"],
+              measured(metrics["first_workbook_seconds"], " s"))
+    for code, report in metrics["forms"].items():
+        calendar = report.get("calendar") or {}
+        sources = Counter()
+        for issue in report.get("issues", {}).values():
+            original = issue.get("original") or {}
+            sources["http" if original.get("http_status") else original.get("kind") or "unavailable"] += 1
+        print("Form", code, "|", report.get("status", "pending"), "| Inputs:", dict(sources),
+              "| Prepared after:", measured(report.get("ready_after_seconds"), " s"))
+        print("  Calendar:", fields(calendar, ("requested_date_to", "date_to", "observed_through",
+                                              "freshness", "closed")))
+    if metrics.get("index_error"):
+        print("Publication index error:", metrics["index_error"].get("code"))
 if metrics.get("phase") == "awaiting_confirmation" and metrics.get("confirmation"):
     print("Confirmation code for the published preview:", metrics["confirmation"])
 
@@ -757,11 +779,12 @@ except ModuleNotFoundError:
 
 DATA_ROOT = Path("/content/stratbox") if IN_COLAB else Path.cwd() / "stratbox-data"
 NETWORK = "cbr"  # cbr, offline, or registered for additional publishers
-PROFILE = "ru-macro"  # ru-core, ru-macro or ru-full
+PROFILE = "ru-macro"  # ru-macro or ru-core
 REUSE = "missing"  # Fill gaps or use "validate" for publisher checks.
 PREFLIGHT_ONLY = False  # Skip imports and execution. Inspect the local plan only.
 MAX_PARALLEL = {parallelism}
-ARCHIVE_FOLDER = None  # Optional folder with dated CSVs or a local Tabularium checkout.
+ARCHIVE_FOLDER = None  # Optional dated CSV directory, Tabularium root or its data directory.
+ALLOW_PARTIAL = True  # Preserve earlier complete books if inputs are missing.
 AUTO_DOWNLOAD = False  # Colab only
 REPLAY = False
 REVISION = {revision!r}
@@ -778,9 +801,8 @@ with DataSpace.open(DATA_ROOT, mode="offline", network="offline") as space:
     for target in ("fns.1yur", "fns.sme", "rosstat.population_municipalities",
                    "rosstat.socioeconomic_regions.industrial_production"):
         print(target, space.incoming(target, create=False))
-    if ARCHIVE_FOLDER is not None and not PREFLIGHT_ONLY:
-        imported = space.import_regional_archive(ARCHIVE_FOLDER)
-        print("Regional CSVs accepted", len(imported))
+    if ARCHIVE_FOLDER is not None:
+        print("Historical records to review with the plan:", ARCHIVE_FOLDER)
 '''
 
 REGIONAL_RUN = '''
@@ -791,9 +813,18 @@ books = ()
 mode = "offline" if NETWORK == "offline" else "update"
 print("Regional data root:", DATA_ROOT, "| Publisher policy:", NETWORK, "| Reuse:", REUSE, flush=True)
 with DataSpace.open(DATA_ROOT, mode=mode, network=NETWORK, reuse=REUSE, parallelism=MAX_PARALLEL) as space:
-    plan = space.prepare("regional_mart", profile=PROFILE, prepare="missing", allow_partial=True)
+    inputs = {} if ARCHIVE_FOLDER is None else {"archive_folder": ARCHIVE_FOLDER}
+    plan = space.prepare("regional_mart", profile=PROFILE, prepare="missing",
+                         allow_partial=ALLOW_PARTIAL, **inputs)
     preflight = space.preflight(plan)
     print("Preflight:", preflight.summary(), flush=True)
+    if ARCHIVE_FOLDER is not None:
+        from collections import Counter
+        archive = [item for item in preflight.items
+                   if item.role == "records" and item.target in {"fns.1yur", "fns.sme"}]
+        print("FNS records:", dict(Counter(item.action for item in archive)))
+        for reason in dict.fromkeys(item.reason for item in archive if item.reason):
+            print(reason)
     if PREFLIGHT_ONLY:
         for item in getattr(preflight, "gaps", ())[:12]:
             print(item.target, item.issue, item.action, item.path)
@@ -806,7 +837,10 @@ if result is not None:
     for warning in result.manifest.get("warnings", ())[:20]:
         print(warning)
     if books:
-        print("Snapshot", result.snapshot_id)
+        print("Result snapshot", result.snapshot_id)
+        print("Input snapshot", result.manifest.get("input_snapshot"))
+        for role, counts in result.manifest.get("metrics", {}).get("books", {}).items():
+            print(role, "covered", counts.get("satisfied"), "of", counts.get("required"))
         for book in books:
             print(book)
     else:
@@ -825,27 +859,50 @@ if REPLAY and not PREFLIGHT_ONLY:
         raise RuntimeError("Build an edition before replaying its snapshot.")
     with DataSpace.open(DATA_ROOT, create=False, mode="offline", network="offline") as space:
         replay = space.run("regional_mart", profile=PROFILE, snapshot_id=result.snapshot_id,
-                           allow_partial=True)
+                           allow_partial=ALLOW_PARTIAL)
         print(replay.outcome, *replay.downloads(), sep="\\n")
 '''
 
 
+def _source_setup(extras, revision, rar):
+    prelude = INSTALL_CONTEXT.format(extras=extras, revision=revision)
+    return (prelude + 'if LOCAL_WHEEL is not None or INSTALL_FROM_GIT:\n'
+            + textwrap.indent(INSTALL_PACKAGE.strip(), '    ') + '''
+else:
+    try:
+        installed_dist = distribution("stratbox")
+    except PackageNotFoundError as exc:
+        raise RuntimeError("Install Stratbox locally or set LOCAL_WHEEL and restart this kernel.") from exc
+    provenance = current_provenance()
+    vcs = provenance.get("vcs_info", {})
+    INSTALLATION = {
+        "package_version": installed_dist.version,
+        "python_version": python_version(),
+        "source_revision": vcs.get("commit_id") if provenance.get("url") == REPOSITORY else None,
+        "wheel_sha256": provenance.get("archive_info", {}).get("hashes", {}).get("sha256"),
+    }
+    INSTALL_VERIFIED = True
+''' + (RAR_SETUP if rar else ''))
+
+
 def _regional_sources(revision):
-    setup = INSTALL.format(extras='http,dataframe,excel,excel-legacy,rar', revision=revision) + CHECK_INSTALL
+    setup = (INSTALL_CONTEXT.format(extras='http,dataframe,excel,excel-legacy,rar', revision=revision)
+             + INSTALL_PACKAGE + CHECK_INSTALL)
     environment = ('READY = False\nif LOCAL_WHEEL is not None or INSTALL_FROM_GIT:\n'
                    + textwrap.indent(setup.strip(), '    ') + '''
 else:
     import stratbox
     from stratbox.sdk import DataSpace
     print("Using the current environment", stratbox.__version__)
-if not hasattr(DataSpace, "import_regional_archive"):
+if not hasattr(DataSpace, "preview_regional_archive") or not hasattr(DataSpace, "audit_layout"):
     raise RuntimeError("Install the regional edition of Stratbox and restart the kernel.")
 READY = True
 ''')
     return (
         ('markdown', '# Regional mart\n\nOne root, 103 territory rows and three Excel books under '
-         '`wiki/regional-mart`. All calendars start at 31 December 2019. Quarter and year ends select '
-         'the same monthly measurements. A missing historical bank snapshot leaves a blank.'),
+         '`wiki/regional-mart`. All calendars start at 31 December 2019. Flows cover the entire month, quarter or year. '
+         'Stocks use closing dates. Missing components leave a blank. The last 30 sheets cover SMEs. '
+         'The standard profiles exclude mortgage breakdowns and bank offices.'),
         ('markdown', '## 1. Choose a data root\n\nUse persistent storage in Jupyter. Colab defaults to '
          '`/content/stratbox`, which is temporary. Choose `cbr` for Bank of Russia access only or '
          '`offline` for local data. Use `registered` only where other registered publishers are accessible. '
@@ -855,13 +912,15 @@ READY = True
          'For offline installation set `LOCAL_WHEEL` and place the required wheels beside it. '
          'Colab can install the pinned public revision. This requires Git and package index access.'),
         ('code', environment),
-        ('markdown', '## 3. Preview manual destinations and optionally import history\n\nPlace original '
+        ('markdown', '## 3. Review manual destinations and choose history\n\nPlace original '
          'documents directly in their displayed folders. To import existing regional CSVs, set '
-         '`ARCHIVE_FOLDER` to a local directory or to the Tabularium root above `flakes`. '
-         'Skip import by leaving it at `None`.'),
+         '`ARCHIVE_FOLDER` to dated files or a local Tabularium root containing `data/records`. '
+         'Preflight reviews these inputs without importing them. The run admits the selected records. '
+         'Skip external import by leaving the setting at `None`.'),
         ('code', REGIONAL_IMPORT),
         ('markdown', '## 4. Build and list the three workbooks\n\nThe default macro profile includes '
-         'project finance and industrial production. A partial edition displays usable values and '
+         'project finance and comparable industrial indices in monthly and annual books. '
+         'A partial edition has its own folder, displays usable values and '
          'reports missing inputs. Read the index in each workbook before using the data.'),
         ('code', REGIONAL_RUN),
         ('markdown', '## 5. Optional offline replay\n\nSet `REPLAY = True` and run this cell after a '
@@ -914,7 +973,7 @@ def build(output, *, revision, archive=None):
             ('code', SETTINGS.format(task=task, revision=revision, options=options,
                                     parallelism=_parallelism(task), task_settings=task_settings)),
             ('markdown', '## 2. Install'),
-            ('code', INSTALL.format(extras=extras, revision=revision) + (RAR_SETUP if rar else '')),
+            ('code', _source_setup(extras, revision, rar)),
             ('markdown', '## 3. Workspace'),
             ('code', ENVIRONMENT),
             ('markdown', '## 4. Run or reopen'),
@@ -927,13 +986,15 @@ def build(output, *, revision, archive=None):
     readme = output / 'README.md'
     readme.write_text(
         '# Stratbox analytical notebooks\n\n'
-        f'Installed core revision: `{revision}`.\n\n'
+        f'Target core revision: `{revision}`.\n\n'
         f'## [Regional mart]({REGIONAL_FILENAME})\n\n'
-        'Choose one data root. The regional notebook uses the installed package by default in Jupyter. '
-        'Colab installs the pinned core. Local wheels can supply offline installations. '
+        'Choose one data root. All notebooks use the installed package by default in Jupyter. '
+        'Online Colab installs the pinned core. Local wheels can supply offline installations. '
         'Use `NETWORK="cbr"` for Bank of Russia access, `"offline"` for local data only '
         'or `"registered"` for all supported publishers. '
-        'Import historical CSVs separately if available. The three workbook projections share a snapshot. '
+        'Set `ARCHIVE_FOLDER` to an optional Tabularium checkout or a folder of historical CSVs. '
+        'Use `PREFLIGHT_ONLY` to review the plan without importing those files. Monthly, quarterly and annual '
+        'books share a snapshot. Flows require complete periods. The final sheets cover SMEs. '
         'The last cell can rebuild the snapshot offline.\n\n'
         '## Source and calculation notebooks\n\n'
         'Open one notebook in Google Colab or local Jupyter, adjust Settings, and run the cells in order. '
@@ -946,7 +1007,7 @@ def build(output, *, revision, archive=None):
         '`EXTRACTED_NAMING = "dated"` distinguishes repeated extracted DBF filenames across dates. '
         '`SHOW_PROGRESS` enables live progress. `PROGRESS_DETAIL` accepts `compact`, `standard` or '
         '`detailed`. `PROGRESS_POLL_SECONDS` controls the display refresh interval.\n\n'
-        'Install verifies the exact Git revision. For a qualified local wheel, set `LOCAL_WHEEL` and '
+        'Use `INSTALL_FROM_GIT = True` for a verified Git install. For a qualified local wheel, set `LOCAL_WHEEL` and '
         '`LOCAL_WHEEL_RELEASE_RECORD` to the matching wheel and release record. The record binds the revision, '
         'wheel SHA-256 and build identity. After changing the installed revision or wheel, start a fresh '
         'Python session and rerun Settings and Install.\n\n'

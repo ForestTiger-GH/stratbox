@@ -135,13 +135,16 @@ def test_regional_client_import_build_and_replay(tmp_path, monkeypatch):
     assert not events and 'imported' not in env and env['result'] is None
     env['PREFLIGHT_ONLY'] = False
     exec(ingest, env)
-    imported, = env['imported']
-    assert imported.role == 'records' and imported.metadata['target'] == 'fns.sme'
+    assert 'imported' not in env
+    assert any(item.target == 'fns.sme' and item.issue == '2024-03-10'
+               and item.action == 'admit' for item in env['preflight'].items)
+    assert not (root / 'records').exists()
     exec(run, env)
     exec(replay, env)
     assert env['books'] == ('M.xlsx', 'Q.xlsx', 'Y.xlsx')
     assert events == [('regional_mart', 'update', 'cbr',
-                       {'profile': 'ru-macro', 'prepare': 'missing', 'allow_partial': True})]
+                       {'profile': 'ru-macro', 'prepare': 'missing', 'allow_partial': True,
+                        'archive_folder': str(env['ARCHIVE_FOLDER'])})]
     env['REPLAY'] = True
     exec(replay, env)
     assert events[-1] == ('regional_mart', 'offline', 'offline',

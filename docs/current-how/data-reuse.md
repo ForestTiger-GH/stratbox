@@ -45,6 +45,7 @@ does not run scientific validation or promise successful processing.
 | `need_index` | Publication discovery remains open, unavailable or unconfirmed |
 | `fetch` | A requested issue is absent locally and the policy permits retrieval |
 | `revalidate` | The request asks the publisher to check an existing item |
+| `unsupported` | A release exists but its interpretation has not been qualified |
 | `missing` | Supply an input at the indicated location |
 | `conflict`, `invalid`, `incomplete` | Inspect the candidate, provenance or missing components before using them |
 
@@ -86,15 +87,22 @@ remains the actual capture time. A live table cannot fill older missing months.
 | `escrow_history`, `industry_apk` | Explicit dates per series or observed discovery. A single manual workbook alone cannot establish complete history |
 | `kep2` | An accepted workbook and observations. Adding CSV can reuse an existing XLSX |
 | `frank_rg` | Selected report families and their admitted versions. Inventory limits and conflicting deliveries are reported |
-| `regional_mart` | A fixed input snapshot including calendar, geography registry, office policy and preparation notices. A partial selection stays partial. Strict runs require complete coverage |
+| `regional_mart` | A fixed input snapshot including calendar, geography registry, profile and preparation notices. A partial selection stays partial. Strict runs require complete coverage |
 
 Whole-edition reuse applies to matching successful closed selections and to
 matching regional snapshots under the permitted coverage policy. Selection,
 application build, source heads and required member identities are checked
 again. A new run receipt links back through `manifest["reused_from"]`.
 New manual inputs and later revisions can invalidate the shortcut.
-Open-ended forms and rolling history discovery can still reuse individual
-stages. After an interruption submit the same intent again. Only completed
+Open history requests check the observed inventory and current source
+heads before using the saved workbooks. A changed index, incomplete member
+or different source selection triggers normal resolution. A matching observed
+history retains its original coverage status. For Forms the calendar report
+distinguishes the requested end, the reviewed window and evidence from
+the index. An unconfirmed open horizon cannot be called complete. A closed
+selection can use qualified local inputs without contacting the publisher.
+The output records the time to the first prepared workbook separately from
+publication of the complete set. After an interruption submit the same intent again. Only completed
 and validated stages qualify. `OPEN_RUN_ID` reopens a finished receipt.
 
 ## Use the notebook controls

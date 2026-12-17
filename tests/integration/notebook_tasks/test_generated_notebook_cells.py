@@ -416,3 +416,29 @@ def test_preflight_only_never_executes_or_offers_stale_results(cells, runtime, c
     workspace.run.assert_not_called()
     workspace.export_zip.assert_not_called()
     assert "'missing': 1" in capsys.readouterr().out
+
+
+def test_jupyter_uses_its_installed_package_without_network(tmp_path, monkeypatch):
+    from importlib import metadata
+    import subprocess
+
+    client = next(path for path in build(tmp_path / 'clients', revision='a' * 40)
+                  if 'DBF_to_CSV' in path.name)
+    settings, install, *_ = (''.join(cell['source']) for cell in json.loads(client.read_text('utf-8'))['cells']
+                             if cell['cell_type'] == 'code')
+    namespace = {}
+    exec(settings, namespace)
+    assert namespace['INSTALL_FROM_GIT'] is False
+    dist = SimpleNamespace(version='1.0', read_text=lambda name: None)
+    monkeypatch.setattr(metadata, 'distribution', lambda package: dist)
+    commands = []
+
+    def capture(command, **options):
+        commands.append(command)
+        return SimpleNamespace(returncode=1)
+
+    monkeypatch.setattr(subprocess, 'run', capture)
+    exec(install, namespace)
+    assert len(commands) == 1 and '-c' in commands[0]  # Local RAR capability probe only.
+    assert namespace['INSTALL_VERIFIED']
+    assert namespace['INSTALLATION']['source_revision'] is None

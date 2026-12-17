@@ -48,7 +48,7 @@ with DataSpace.open(root, mode="offline") as space:
     for target in (
         "fns.1yur", "fns.sme", "rosstat.population_municipalities",
         "rosstat.socioeconomic_regions.industrial_production",
-        "cbr.service_network.territorial_offices", "cbr.project_finance.escrow",
+        "cbr.project_finance.escrow",
     ):
         print(target, space.incoming(target, create=False))
 ```
@@ -59,142 +59,114 @@ with DataSpace.open(root, mode="offline") as space:
 2. For population use a reviewed January edition (2022, 2023 or 2024).
    Industrial production has reviewed June and August 2026 releases with
    historical columns. Additional layouts require qualification.
-3. For territorial CBR offices a date such as `DivisionsPerRegion_011226.xlsx`
-   identifies 1 December 2026. A current bank-office collection records the
-   actual observation instant. The acquisition route never requests an
-   artificial series of earlier bank-office snapshots.
-4. To import a local CSV archive, pass the directory once. The operation reads
-   a flat directory, year folders, or the corresponding collections below a
-   local archive's `flakes/` directory. Keep the archive separate from a new
-   data root. A pre-staged `regional-archive/` under the data root is also
-   recognized automatically. The same four named CSVs are discovered in the
-   corresponding `originals` and `records` collections. Imports are retained
-   as dated `records`. CSVs
-   are checked before admission. Repeating an unchanged import is safe.
+3. For historical FNS records use a local folder, a Tabularium checkout
+   containing `data/records`, its `data` folder, or the FNS collection root.
+   Dated files in year folders are accepted. A staged `regional-archive/`
+   directory under the data root is discovered automatically. The importer
+   checks the active profile before parsing, so an unrelated office delivery
+   cannot stop a valid FNS import. Keep manual originals and retained inputs
+   with the data root for future runs.
 
 ```python
 with DataSpace.open(root, mode="offline") as space:
-    space.import_regional_archive(Path("regional-history"))
-    result = space.run("regional_mart", profile="ru-macro", prepare="local")
+    folder = Path("tabularium")
+    for item in space.preview_regional_archive(folder):
+        print(item.target, item.issue, item.action, item.row_count, item.warnings)
+    plan = space.prepare("regional_mart", archive_folder=folder, prepare="local")
+    review = space.preflight(plan)
+    print(review.summary())
+    result = space.run(plan)
     paths = result.downloads()
 ```
 
-| Reviewed filename | Meaning of the date |
-| --- | --- |
-| `2026-12-01_1-YUR.csv` | 30 November close |
-| `2026-12-10_SME-REG.csv` | 31 December close, visible once December has closed |
-| `2026-12-01_OFFICES-REG.csv` | 30 November close |
-| `2026-11-30_OFFICES.csv` | 30 November observation by bank registration number |
-
-Use the archive's published columns. Renaming an arbitrary table to one
-of these names does not supply the required schema. Ambiguous source revisions,
-conflicting coordinates and incompatible units stop publication. A filtered
-corporate records build cannot hide its complete parent workbook. A newer
-issue can revise a prior value, including replacing it with a suppressed cell.
+Preview only inspects the archive. The run admits the selected records.
+Use `space.import_regional_archive(folder)` to retain them independently.
+The filename `2026-01-01_1-YUR.csv` identifies the 31 December 2025
+closing observation. `2025-12-10_SME-REG.csv` is the December register
+as of the tenth day. Both use the published header and geography.
+An unresolved perimeter, including codes 29 and 72 when the inclusion
+of autonomous districts is ambiguous, leaves a gap. Never replicate one
+observation into the composite and the narrower territory.
 
 ## Choose a profile
 
-| Profile | Sheets per workbook including the index | Scope |
-| --- | ---: | --- |
-| `ru-core` | 132 | 60 credit, 21 mortgage, 19 funding, 3 legal-entity, 12 SME, 15 office, 1 population measure |
-| `ru-macro` (default) | 145 | Core plus 10 project-finance measures and 3 industrial production comparisons |
-| `ru-full` | 148 | Macro plus three cumulative mortgage counts |
+| Profile | Monthly | Quarterly | Annual |
+| --- | ---: | ---: | ---: |
+| `ru-macro` (default) | 93 | 91 | 92 |
+| `ru-core` | 81 | 81 | 81 |
 
-The scope is stable when files are absent. A blank office history remains
-blank. Only the source's aggregate mortgage measures enter the mart. The
-currency-specific tabs cannot replace a missing aggregate. The non-DDU series
-subtracts DDU from all mortgages only for the same date, unit and perimeter.
-Negative differences are flagged. The 1-YUR views select the all-entities
-values for entities still operating, entities under bankruptcy proceedings
-and cumulative liquidations due to bankruptcy as defined by the form.
+The counts include the first navigation sheet. Both profiles exclude
+mortgage breakdowns and all office series from acquisition, admission,
+calculation, expected coverage and publication. Total household lending
+retains the publisher's scope. The source identifier for household balances
+still contains `mortgage_debt_ind`. The catalog selects exact identifiers.
 
-## Calendar and geography
+The first sections cover lending to organizations and entrepreneurs,
+households, agribusiness and client funds. Macro adds project finance,
+including escrow. Three 1-YUR measures and population follow. Industrial
+production comparisons are available in the monthly and annual macro books.
+The final block groups 30 SME sheets in all books: nine credit measures,
+nine for individual entrepreneurs within SMEs and twelve register measures.
+The subgroup is already included in the wider total.
 
-The first column of data always represents 31 December 2019. The next
-columns start in 2020. The ordinary horizon ends at the previous month end
-in Moscow. Pin an evaluation date with `as_of="2026-12-17"` to obtain 84,
-28 and 7 dates respectively. Optional `date_to` must be a closed month end.
-The evaluation date controls the period selection. Exact historical replay
-requires a saved snapshot, since rolling workbooks can be revised later.
+## Read the period and coverage
 
-Quarterly and annual workbooks select the March, June, September and December
-closes or just December. A monthly flow remains a one-month flow in all three
-books. Year-to-date values require every monthly operand from January. The
-2019 comparison can use supporting months without displaying them. Population
-is a January 1 stock at the previous December close. No forward fill is applied.
-An escrow disclosure with an unspecified cumulative start cannot supply a
-monthly flow.
+All books begin with 31 December 2019. The regular calendar begins in
+January 2020 and includes closed periods through the selected horizon.
+The optional `as_of` controls the reference day, by default in Moscow time.
+An explicit `date_to` must be a closed month end. A partial current year
+does not appear in the annual workbook.
 
-The same 103 rows appear on every worksheet. Each row has an explicit
-perimeter. An inclusive oblast and the corresponding oblast without its
-autonomous districts are distinct. Summing all display rows double-counts
-nested populations. The historical district, overseas and other rows remain
-separate. Use the same reviewed dictionary for charts and other products.
+The [typed period operations](period-conversion.md) combine only observations
+from the same series, geography and unit after revision selection.
 
-```python
-from stratbox.shared.reference.geography import (
-    replace_regions, resolve_regions, review_region_aliases,
-)
+| Series | Meaning in a quarter or year |
+| --- | --- |
+| New loans by segment and currency | One flow over the complete quarter or year |
+| Escrow releases and transferred amounts | Sum of verified monthly observations. A historical accumulation without a confirmed start is ineligible |
+| Balances, arrears, funding, active contracts, account counts and closing rates | Exact closing observation. Federal-district rates remain district-only |
+| Legal entities | Form observation as of closing. The liquidation figure has no confirmed accumulation basis |
+| Population | January 1 observation at the preceding December close |
+| SME register | Day 10 of the closing month, retaining its actual date |
+| Industrial production | Monthly comparisons with the preceding month and the same month of the prior year. Annual comparison uses January through December. No quarterly proxy |
 
-labels = ["г. Москва", "Московская область"]
-long_names = replace_regions(labels)
-map_labels = replace_regions(labels, "short")
-unknown = review_region_aliases(resolve_regions(labels))
-```
+Quarterly flows require three months and annual flows require twelve.
+The opening column uses October through December or January through
+December 2019 as appropriate. Hidden months may contribute operands.
+A missing February invalidates Q1 and that year, leaving Q2 eligible.
+Reported zeros are numbers. Each workbook measures expected and observed
+coverage on its own dates and applicable territory set. Its final displayed
+date and per-sheet statistics refer to that frequency.
 
-Use `source`, `code`, `role` and `as_of` when known. A bare ambiguous name
-does not determine the perimeter. The dictionary is verified and copied to
-`_registry/dictionaries/geography/<sha256>/regional.json`. New reviewed
-aliases belong in the versioned reference. See the [geography rules](geography-name-resolution.md).
+## Publish and reopen a confirmed set
 
-The default `office_policy="direct"` accepts exact bank closing observations.
-An optional `office_policy="archive"` publishes a separate estimated edition.
-It uses the preceding comparable observation or a retrospective observation
-within seven days when the preceding observation is unavailable. It never
-projects before the archive begins or chains two estimates. Gold and pink
-cells distinguish a past and a future observation. The evidence records the
-observation date, signed age and method.
+The default public directory is `wiki/regional-mart/`. Incomplete results
+go under `partial/`. The core profile adds `ru-core/` under the corresponding
+directory. Each public set contains just the three workbooks. A failed
+strict request (`allow_partial=False`) or an empty selection supplies no new
+books. Keep the last complete edition until a complete replacement is ready.
 
-## What counts as a usable edition
-
-Inspection starts at the linked first sheet. Counts refer to the monthly
-projection. The coverage denominator is a common comparison panel, separate
-from the full 103-row display. The first 96 positions cover the common
-historical layout. Supplementary rows remain visible. Sector offices exclude
-district headings. Bank and SME coverage uses subjects. Single-perimeter
-series use one comparison slot for either qualified version of each nested
-oblast, while the actual values stay on separate rows. District rates use
-districts. Population, industrial production, bank history and bankruptcy
-procedures have narrower time windows. Explicitly inapplicable observations
-are excluded. Estimated values are counted separately from satisfied cells.
-
-A partial edition goes into a separate scope such as
-`wiki/regional-mart/ru-macro-partial/e000001/`. Missing series leave blank
-cells. A reported zero remains numeric. Set `allow_partial=False` to require
-complete coverage. An empty usable selection or a failed strict check returns
-a failed receipt with no workbooks. A failed parse or integrity check raises
-an error before publication. Use `result.manifest["missing"]` for the
-relative paths of absent sources and `result.manifest["warnings"]` for notices.
-
-The three workbook paths are returned in monthly, quarterly, annual order.
-The same edition includes a checksum index, `coverage.json`, compressed
-`observations.jsonl.gz` and a completion marker. Each observation carries a
-source index into the edition manifest or explicit calculation operands.
-Hidden support dates and actual intra-month office observations stay available
-for audit. Only confirmed editions are returned by the managed reader.
+Use `result.manifest["missing"]` for absent sources and
+`result.manifest["warnings"]` for notices. `result.snapshot_id` identifies
+the result. The workbook index refers to the input snapshot. The private
+edition retains its completion marker, checksum index, coverage and
+compressed observations including calculation evidence. Read through the
+SDK to select a confirmed edition during concurrent publication.
 
 ```python
 with DataSpace.open(root, mode="rebuild") as space:
     same_inputs = space.run("regional_mart", snapshot_id=snapshot)
-    print(same_inputs.downloads())
-    reopened = space.open_result("regional_mart", same_inputs.run_id)
-    latest = space.open_edition("regional_mart", reopened.manifest["scope"])
+    if same_inputs.downloads():
+        reopened = space.open_result("regional_mart", same_inputs.run_id)
+        with space.export_zip(reopened) as bundle:
+            print(bundle.path)  # copy or download before leaving this context
 ```
 
-The snapshot pins sources, registry digest, calendar, office policy and
-profile. For byte reproducibility keep the same software and dependencies.
-Retain the complete data space, including its private working state, for
-offline replay. A downloaded workbook alone cannot reconstruct past inputs.
+The archive contains just the three books of that run. Use
+`include_coverage=True` to include the coverage report. Replay pins the
+input composition, calendar, registry and profile. Keep the whole closed
+root, including its hidden state. A standalone XLSX cannot reconstruct
+source revisions.
 
 ## Small prepared-input diagnostic
 

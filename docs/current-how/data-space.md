@@ -105,7 +105,9 @@ A standard complete banking workbook appears at
 `north` adds `north/` under the product. Partial books go under
 `partial/`, followed by the scope where applicable. Publishing a smaller
 set withdraws superseded files from the same current set. The regional mart
-keeps its self-contained edition directory with its index and commit marker.
+exposes only the three current workbooks. Verification metadata and historical
+editions are private. Standard scopes use the product folder. Custom selections
+use a stable readable scope so a different selection cannot overwrite them.
 
 The store checks the whole proposed membership before switching its catalog.
 External file browsers can see individual replacements during a write. Use
@@ -120,6 +122,8 @@ in one existing root, run the following in a notebook with the current SDK.
 
 ```python
 with DataSpace.open(root, create=False, mode="offline") as space:
+    for item in space.audit_layout():
+        print(item.state, item.path, item.relative_path, item.reason)
     moves = space.migrate_layout()
     for change in moves:
         print(change.state, change.key, change.relative_path, change.reason)
@@ -138,8 +142,8 @@ with DataSpace.open(root, create=False, mode="offline") as space:
 The operation verifies the source objects and destination names again. It
 creates only the current views, keeps old run manifests and snapshots intact,
 and withdraws verified old names after the catalog switch. Reopening the
-space completes an interrupted move. Already projected members and regional
-editions stay in place. Copy the entire data root, including `.stratbox/`
+space completes an interrupted move. The audit lists unregistered files separately.
+Only verified receipt-backed moves are eligible. Resolve other files explicitly. Copy the entire data root, including `.stratbox/`
 and `_registry/`, when transferring managed history to another computer.
 
 ## Accept a delivery
@@ -158,10 +162,10 @@ and rejects conflicting candidates for the same issue.
 | Input | How to place or acquire it |
 | --- | --- |
 | FNS SME | Place the publisher JSON in `fns/sme/`. All rows must agree on `stat_date`. |
-| FNS 1-YUR | Place the workbook or publication archive in the dated `fns/1yur/2026/2026-11-01/` directory. The issue is the first day of the month. |
+| FNS 1-YUR | Place the workbook or publication archive in `fns/1yur/` with a dated name, or in `fns/1yur/2026-11-01/` to declare the issue. The issue is the first day of the month. |
 | Rosstat KEP2 | Place `KEP2.xlsx` in `rosstat/short-term-indicators/` and set `issue="2026-09"`, or supply `2026-09.xlsx`. |
 | Rosstat socioeconomic reports | Put `osn-08-2026.pdf` in `rosstat/socioeconomic-russia/` or `info-stat-06-2026.zip` in `rosstat/socioeconomic-regions/`. Use the corresponding `report` or `regional_archive` asset. |
-| Reporting form 101 | Place `101-20260401.zip`, `.rar` or `.dbf` in `cbr/reporting-forms/`, or request the date online. |
+| Reporting form 101 | Place `101-20260401.zip`, `.rar` or `.dbf` in `cbr/reporting-forms/` or `cbr/reporting-forms/2026/`, or request the date online. |
 | Bank offices | The online capture goes directly to records. An offline HTML or CSV needs a UTC capture such as `c20261012t231112z.html` or an explicit `observed_at`. |
 | Territorial offices | Place `territorial-offices.xlsx` under the issue returned for `cbr.service_network.territorial_offices`. The workbook date must agree. |
 | Escrow | Preserve the publisher name, for example `01112026.xlsx` or `escrow_01112026.xlsx`, under `cbr/project-finance/`. |
