@@ -13,7 +13,7 @@ import json
 
 
 def exact_fingerprint(value, *, max_nodes=10000000, max_depth=128, _note_enum=None):
-    from stratbox.shared.data.codecs.canonical import _node, canonical_tree
+    from stratbox.shared.data.codecs.canonical import _node, _sort_token, canonical_tree
     from stratbox.shared.data.codecs.schema import VALUE_SCHEMA, semantic_type_id, semantic_schema
     if type(max_nodes) is not int or max_nodes < 1 or type(max_depth) is not int or max_depth < 1:
         raise StratboxValueError("identity.structure_limit")
@@ -23,7 +23,7 @@ def exact_fingerprint(value, *, max_nodes=10000000, max_depth=128, _note_enum=No
         return canonical_tree(value, max_nodes=max_nodes, max_depth=max_depth)["value"]
     active = set()
     nodes = 0
-    dumps = lambda value: json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(',', ':'))
+    dumps = json.JSONEncoder(sort_keys=True, ensure_ascii=False, separators=(',', ':')).encode
 
     def sequence(values, depth):
         yield '['
@@ -40,8 +40,14 @@ def exact_fingerprint(value, *, max_nodes=10000000, max_depth=128, _note_enum=No
         nodes += 1
         if nodes > max_nodes or depth > max_depth:
             raise StratboxValueError('identity.structure_limit')
-        if item is None or type(item) in {str, int, bool}:
-            yield dumps(item)
+        if type(item) is str:
+            yield json.encoder.encode_basestring(item)
+            return
+        if type(item) is int:
+            yield str(item)
+            return
+        if item is None or type(item) is bool:
+            yield 'null' if item is None else 'true' if item else 'false'
             return
         if isinstance(item, bytes):
             yield '{"bytes":"'
@@ -56,7 +62,7 @@ def exact_fingerprint(value, *, max_nodes=10000000, max_depth=128, _note_enum=No
         try:
             if isinstance(item, Mapping):
                 # Keys are metadata, not a second retained copy of the values.
-                keys = [(json.dumps(canonical_node(name), sort_keys=True), name) for name in item]
+                keys = [(_sort_token(canonical_node(name)), name) for name in item]
                 keys.sort(key=lambda pair: pair[0])
                 yield '{"mapping":['
                 for index, (_, name) in enumerate(keys):
@@ -73,7 +79,7 @@ def exact_fingerprint(value, *, max_nodes=10000000, max_depth=128, _note_enum=No
                 yield from sequence(item, depth)
                 yield '}'
             elif isinstance(item, (set, frozenset)):
-                ordered = sorted(item, key=lambda part: json.dumps(canonical_node(part), sort_keys=True))
+                ordered = sorted(item, key=lambda part: _sort_token(canonical_node(part)))
                 yield '{"set":'
                 yield from sequence(ordered, depth)
                 yield '}'

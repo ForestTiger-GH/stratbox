@@ -1,8 +1,9 @@
 """Owned payload measurement, scientific cell counts and private reader copies."""
 from stratbox.shared.errors import StratboxValueError
-from dataclasses import dataclass, fields, is_dataclass, replace
-from typing import Mapping
-import copy
+from dataclasses import fields, is_dataclass
+from array import array
+from collections import deque
+from collections.abc import Mapping
 import sys
 import re
 from types import MemberDescriptorType, MappingProxyType
@@ -10,9 +11,17 @@ from datetime import date,datetime,time,timedelta
 from decimal import Decimal
 from enum import Enum
 
-from stratbox.shared.data.codecs.identity import fingerprint
 
 _COPY_BUDGET = object()
+# Only exact, attribute-free types can avoid the generic slot/attribute walk.
+# Subclasses can carry additional data and must still pass through it.
+_SCALARS = (str, int, float, bool, type(None), Decimal, date, datetime, time)
+_LEAVES = (*_SCALARS, bytes, complex, timedelta, range, object, re.Pattern)
+
+
+def _leaf(value):
+    cls = type(value)
+    return type(cls) is type and cls in _LEAVES
 
 
 class _CopyBudget:
@@ -50,6 +59,9 @@ def measure_size(value, seen=None):
     if id(value) in seen:
         return 0
     seen.add(id(value))
+    cls = type(value)
+    if type(cls) is type and cls in _SCALARS:
+        return sys.getsizeof(value)
     if isinstance(value, (bytes, bytearray)):
         return len(value)
     if isinstance(value, memoryview):
@@ -100,29 +112,41 @@ def cell_count(value, *, _owned=None):
     from stratbox.shared.data.datasets.models import SourceDataset
     from stratbox.shared.data.physical import TableEvidenceSet, WorkbookEvidence
     from stratbox.shared.data.workbook_cells import SelectedWorkbookCells, WorkbookCells, WorkbookCell
-    if _owned is not None and (cells := _owned(value)) is not None:
-        return cells
-    if isinstance(value, WorkbookCell): return 1
-    if isinstance(value, SourceDataset): return sum(len(row) for row in value.rows)
-    if isinstance(value, WorkbookEvidence): return cell_count(value.workbook, _owned=_owned)
-    if isinstance(value, (WorkbookCells, SelectedWorkbookCells)): return sum(len(sheet.cells) for sheet in value.sheets)
-    if isinstance(value, TableEvidenceSet): return sum(cell_count(item, _owned=_owned) for item in value.tables)
-    if isinstance(value, Mapping): return sum(cell_count(item, _owned=_owned) for item in value.values())
-    if isinstance(value, (tuple, list)):
-        return sum(cell_count(item, _owned=_owned) if isinstance(item, (Mapping, tuple, list)) or is_dataclass(item) or hasattr(item,"shape") else 1 for item in value)
-    if hasattr(value, "shape") and len(value.shape) == 2: return int(value.shape[0] * value.shape[1])
-    if is_dataclass(value) and not isinstance(value,type): return sum(cell_count(getattr(value, field.name), _owned=_owned) for field in fields(value))
-    return 0
+    def count(item):
+        if _owned is not None and (cells := _owned(item)) is not None:
+            return cells
+        if _leaf(item):
+            return 0
+        if isinstance(item, WorkbookCell):
+            return 1
+        if isinstance(item, SourceDataset):
+            return sum(len(row) for row in item.rows)
+        if isinstance(item, WorkbookEvidence):
+            return count(item.workbook)
+        if isinstance(item, (WorkbookCells, SelectedWorkbookCells)):
+            return sum(len(sheet.cells) for sheet in item.sheets)
+        if isinstance(item, TableEvidenceSet):
+            return sum(count(table) for table in item.tables)
+        if isinstance(item, Mapping):
+            return sum(count(part) for part in item.values())
+        if isinstance(item, (tuple, list)):
+            return sum(count(part) if not _leaf(part) and (
+                isinstance(part, (Mapping, tuple, list)) or is_dataclass(part) or hasattr(part, "shape")
+            ) else 1 for part in item)
+        if hasattr(item, "shape") and len(item.shape) == 2:
+            return int(item.shape[0] * item.shape[1])
+        if is_dataclass(item) and not isinstance(item, type):
+            return sum(count(getattr(item, field.name)) for field in fields(item))
+        return 0
 
+    return count(value)
 
 
 def isolate(value, memo=None, *, max_bytes=None):
     """Give mutable tabular payloads a private owner without copying immutable bytes."""
     memo = (copy_memo(max_bytes) if max_bytes is not None else {}) if memo is None else memo
     if id(value) in memo: return memo[id(value)]
-    if value is None or type(value) in {str, bytes, bool, int, float, complex, type, range, object}:
-        return value
-    if type(value) in {date, datetime, time, timedelta, Decimal, re.Pattern}:
+    if type(value) is type or _leaf(value):
         return value
     if isinstance(value, Enum):
         if type(value.value) not in {str, bytes, bool, int, float, type(None)}:
@@ -140,8 +164,6 @@ def isolate(value, memo=None, *, max_bytes=None):
     # scalar cells do not spend the copy budget or its compound-object limit.
     if _COPY_BUDGET in memo:
         memo[_COPY_BUDGET].reserve(value)
-    from array import array
-    from collections import deque
     if isinstance(value, (array, deque)):
         # Unsupported native container semantics must not bypass recursive
         # ownership, staged-reference discovery or the portable value boundary.
@@ -166,10 +188,15 @@ def isolate(value, memo=None, *, max_bytes=None):
         if hasattr(result,"columns"):
             for position,dtype in enumerate(result.dtypes):
                 if dtype.kind == "O":
-                    for index in range(len(result.index)):
-                        result.iat[index,position] = isolate(result.iat[index,position],memo)
+                    for index, cell in enumerate(value.iloc[:, position].array):
+                        private = isolate(cell, memo)
+                        if private is not cell:
+                            result.iat[index, position] = private
         elif getattr(result.dtype,"kind",None) == "O":
-            for index in range(len(result)): result.iat[index] = isolate(result.iat[index],memo)
+            for index, cell in enumerate(value.array):
+                private = isolate(cell, memo)
+                if private is not cell:
+                    result.iat[index] = private
         return result
     if type(value).__module__.startswith("numpy") and type(value).__name__ == "ndarray":
         result = value.copy(order="K"); memo[id(value)] = result

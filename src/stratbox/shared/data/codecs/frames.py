@@ -77,11 +77,19 @@ def _temporal_from(value, *, kind="datetime"):
 
 
 def _atom(value):
-    import numpy as np
-    import pandas as pd
-
     if value is None:
         return ["none"]
+    if type(value) is str:
+        return ["text", value]
+    if type(value) is bool:
+        return ["bool", value]
+    if type(value) is int:
+        return ["int", str(value)]
+    if type(value) is float:
+        return ["float_bits", struct.pack(">d", value).hex()]
+
+    import numpy as np
+    import pandas as pd
     if value is pd.NA:
         return ["na"]
     if value is pd.NaT:
@@ -90,12 +98,6 @@ def _atom(value):
         if value.dtype.hasobject or value.dtype.kind not in "biufcmM":
             raise StratboxTypeError("dataframe.scalar_unsupported")
         return ["numpy_scalar", {"dtype": value.dtype.str, "bytes": value.tobytes().hex()}]
-    if type(value) is bool:
-        return ["bool", value]
-    if type(value) is int:
-        return ["int", str(value)]
-    if type(value) is float:
-        return ["float_bits", struct.pack(">d", value).hex()]
     if isinstance(value, Decimal):
         if value.is_infinite():
             return ["decimal_infinity", str(value)]
@@ -113,8 +115,6 @@ def _atom(value):
         return ["timedelta_ns", str(value.value)]
     if isinstance(value, timedelta):
         return ["timedelta_us", str((value.days * 86400 + value.seconds) * 1_000_000 + value.microseconds)]
-    if type(value) is str:
-        return ["text", value]
     if isinstance(value, tuple):
         return ["tuple", [_atom(item) for item in value]]
     raise StratboxTypeError("dataframe.scalar_unsupported")

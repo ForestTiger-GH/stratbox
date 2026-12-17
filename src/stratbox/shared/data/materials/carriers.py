@@ -106,6 +106,8 @@ def staged_references(value, *, _owned=None):
         found[key] = item
 
     def visit(item):
+        if _owned is None and (item is None or type(item) in (str, int, bool, bytes, float)):
+            return
         if id(item) in seen:
             return
         seen.add(id(item))

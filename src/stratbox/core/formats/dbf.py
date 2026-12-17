@@ -20,7 +20,6 @@ from __future__ import annotations
 from stratbox.core.materials.access import open_material
 from stratbox.core.materials.attribution import evidence_original
 from stratbox.shared.data.configuration import parameter
-from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.dbf import DbfEvidence
 from stratbox.shared.errors import StratboxValueError
 
@@ -158,7 +157,5 @@ def dbf_decode(inputs, settings, parameters, context):
             max_records=parameter(parameters, settings, "max_records", 5_000_000),
             max_cells=parameter(parameters, settings, "max_cells", 50_000_000),
             budget=getattr(context, "budget", None), checkpoint=context.checkpoint)
-    header = value.header
-    return {"physical": DbfEvidence(material, value.fields, value.records,
-        decoded_identity=fingerprint((material.identity, value.fields, value.records, value.encoding, header)),
-        encoding=value.encoding, header=header)}
+    return {"physical": DbfEvidence.from_decoded(material, value.fields, value.records,
+        encoding=value.encoding, header=value.header)}

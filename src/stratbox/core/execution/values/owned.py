@@ -83,6 +83,8 @@ def input_materials(value, *, _owned=None):
 
     while pending:
         item = pending.pop()
+        if _owned is None and (item is None or type(item) in (str, int, bool, bytes, float)):
+            continue
         if id(item) in visited:
             continue
         visited.add(id(item))

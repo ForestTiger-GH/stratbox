@@ -195,3 +195,13 @@ def test_empty_deflate_blocks_are_charged_even_when_they_produce_no_decoded_byte
         'dependencies':objects.manifest('value.dependencies', ())})
     with pytest.raises(ValueError, match='evidence.object_limit'):
         read_payload(descriptor, objects, max_bytes=1)
+
+
+def test_fragment_batches_bound_long_strings_and_preserve_every_canonical_byte():
+    from stratbox.core.storage.evidence.payloads import _BLOCK, _fragments
+    value = (tuple(("№", i, False, None) for i in range(5000)), "я" * _BLOCK)
+    expected = canonical(value)
+    blocks = tuple(_fragments(canonical_tree(value)))
+    assert b"".join(blocks) == expected
+    assert all(0 < len(block) <= _BLOCK for block in blocks)
+    assert len(blocks) <= len(expected) // _BLOCK + 4

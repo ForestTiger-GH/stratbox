@@ -24,6 +24,10 @@ def _scalar(value, pandas, numpy, allow_infinite, scalar_check=None):
         scalar_check(value)
     if value is None:
         return ["none"]
+    if type(value) is str:
+        return ["text", value]
+    if type(value) is int:
+        return ["int", str(value)]
     if value is pandas.NA:
         return ["na"]
     if value is pandas.NaT:
@@ -79,6 +83,7 @@ def table_identity(
 
     digest = sha256()
     size = 0
+    encoder = json.JSONEncoder(ensure_ascii=False, allow_nan=False, separators=(",", ":"))
 
     def scalar(value):
         return _scalar(value, pandas, numpy, allow_infinite, scalar_check)
@@ -92,12 +97,16 @@ def table_identity(
             size += len(encoded)
 
         def emit(item):
-            if isinstance(item, str):
+            if type(item) is str and len(item) <= 4096:
+                if item and checkpoint is not None:
+                    checkpoint()
+                token(json.encoder.encode_basestring(item))
+            elif isinstance(item, str):
                 token('"')
                 for start in range(0, len(item), 4096):
                     if checkpoint is not None:
                         checkpoint()
-                    token(json.dumps(item[start:start + 4096], ensure_ascii=False)[1:-1])
+                    token(encoder.encode(item[start:start + 4096])[1:-1])
                 token('"')
             elif isinstance(item, (tuple, list)):
                 token("[")
@@ -107,7 +116,7 @@ def table_identity(
                     emit(member)
                 token("]")
             else:
-                token(json.dumps(item, ensure_ascii=False, allow_nan=False, separators=(",", ":")))
+                token(encoder.encode(item))
 
         emit(value)
         digest.update(b"\n")
@@ -133,5 +142,16 @@ def table_identity(
         for number, (label, *values) in enumerate(frame.itertuples(index=True, name=None)):
             if checkpoint is not None and number % 1024 == 0:
                 checkpoint()
-            feed([scalar(label), *[scalar(value) for value in values]])
+            row = [scalar(label), *[scalar(value) for value in values]]
+            # Encode ordinary, bounded rows in a single pass. Preserve the
+            # incremental path for checkpoints, tuples and long/wide rows.
+            if (checkpoint is None and len(row) <= 256 and all(
+                    len(atom) == 1 or type(atom[1]) is bool
+                    or type(atom[1]) is str and len(atom[1]) <= 256 for atom in row)):
+                encoded = encoder.encode(row).encode("utf-8")
+                digest.update(encoded)
+                digest.update(b"\n")
+                size += len(encoded) + 1
+            else:
+                feed(row)
     return ByteIdentity(digest.hexdigest(), size)

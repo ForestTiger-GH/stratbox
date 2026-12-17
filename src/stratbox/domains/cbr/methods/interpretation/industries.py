@@ -15,6 +15,7 @@ def interpret(inputs, settings, context):
     if not isinstance(tables, TableEvidenceSet) or tables.source_id != settings.series_id or tables.material is None:
         raise StratboxValueError("cbr.industry_table_evidence_required")
     workbook = tables.tables[0]
+    source_identity = tables.material.identity
     parameters = issue_parameters(inputs, context, tables.issue_id)
     source_name = str(parameters.get("source_name") or tables.material.metadata.get("filename")
         or tables.material.metadata.get("name") or "")
@@ -22,11 +23,11 @@ def interpret(inputs, settings, context):
         raise StratboxValueError("cbr.industry_source_name_required")
     if settings.kind == "industry_debt":
         from stratbox.domains.cbr.methods.tables.corporate_lending.debt.parser import parse_cbr_0105a_debt_corp_excel_bytes
-        parsed = parse_cbr_0105a_debt_corp_excel_bytes(tables.material.identity, source_name=source_name,
+        parsed = parse_cbr_0105a_debt_corp_excel_bytes(source_identity, source_name=source_name,
             decoded=workbook, checkpoint=context.checkpoint)
     else:
         from stratbox.domains.cbr.methods.tables.corporate_lending.issuance.parser import parse_workbook
-        parsed = parse_workbook(tables.material.identity, source_name=source_name,
+        parsed = parse_workbook(source_identity, source_name=source_name,
             decoded=workbook, checkpoint=context.checkpoint)
     if parameters.get("issue_id") not in {None, "", parsed.report_date}:
         raise StratboxValueError("cbr.industry_issue_date_mismatch")
@@ -35,13 +36,16 @@ def interpret(inputs, settings, context):
     from stratbox.shared.data.tables import table_identity
     from stratbox.shared.evidence import UsedInputReceipt
     seal = SourceContentEvidence(table_identity((("stream", frame),)), (
-        UsedInputReceipt("source_workbook", tables.material.identity, tables.material.media_type,
+        UsedInputReceipt("source_workbook", source_identity, tables.material.media_type,
             "inline" if hasattr(tables.material, "data") else "reference_only", settings.series_id),))
     parsed = replace(parsed, evidence=seal)
     from stratbox.domains.cbr.methods.tables.corporate_lending.observations import cell_number
     cells = {sheet.name: {cell.coordinate: cell for cell in sheet.cells} for sheet in workbook.sheets}
     rows = []
-    for source in frame.to_dict("records"):
+    # Bound temporary dictionaries while preserving pandas scalar conversion.
+    sources = (source for start in range(0, len(frame), 1024)
+               for source in frame.iloc[start:start + 1024].to_dict("records"))
+    for source in sources:
         context.checkpoint()
         coordinate = str(source["source_column"]) + str(source["source_row"])
         cell = cells[str(source["source_sheet_name"])].get(coordinate)
@@ -71,10 +75,10 @@ def interpret(inputs, settings, context):
             "value_status": "reported" if value is not None else "blank" if status == "blank" else "dash" if status == "marker" else "missing",
             "raw_token": token,
             "dimensions": (("measure", str(source.get("measure"))), ("currency_scope", str(source.get("currency_scope")))),
-            "evidence_ref": f"sha256:{tables.material.identity.sha256}#{source['source_sheet_name']}!{coordinate}"})
+            "evidence_ref": f"sha256:{source_identity.sha256}#{source['source_sheet_name']}!{coordinate}"})
     diagnostics = getattr(parsed, "validation_issues", ())
     findings = tuple(sorted({str(getattr(item, "code", item)) for item in diagnostics}))
     assessment = Assessment("partial" if findings else "complete", findings)
     dataset = SourceDataset(settings.series_id, tuple(rows), {"source": settings.kind}, str(parameters.get("issue_id", parsed.report_date)),
-        (tables.material.identity,), assessment, native=parsed, source_uses=(source_use(settings.series_id, parsed.report_date, tables.material.identity),))
+        (source_identity,), assessment, native=parsed, source_uses=(source_use(settings.series_id, parsed.report_date, source_identity),))
     return {"dataset": dataset, "assessment": assessment}

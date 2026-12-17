@@ -13,6 +13,7 @@ def interpret(inputs, settings, context):
     tables = inputs["tables"]
     if not isinstance(tables, TableEvidenceSet) or tables.source_id != settings.series_id or tables.material is None:
         raise StratboxValueError("cbr.office_table_evidence_required")
+    source_identity = tables.material.identity
     parameters = issue_parameters(inputs, context, tables.issue_id)
     if settings.kind == "bank_offices":
         from stratbox.domains.cbr.methods.tables.service_network.bank_offices.observations import _observations
@@ -35,7 +36,7 @@ def interpret(inputs, settings, context):
     for value in observations:
         row = observation_row(value)
         row["measure_kind"] = "count"
-        row["evidence_ref"] = "sha256:" + tables.material.identity.sha256 + "#" + row["evidence_ref"]
+        row["evidence_ref"] = "sha256:" + source_identity.sha256 + "#" + row["evidence_ref"]
         rows.append(row)
     qualifications = set(tables.assessment.qualifications)
     if settings.kind == "bank_offices" and official is None:
@@ -53,5 +54,5 @@ def interpret(inputs, settings, context):
         semantics.update(official_as_of=date.fromisoformat(str(observed)).isoformat(),
             period_basis="official_as_of")
     dataset = SourceDataset(settings.series_id, tuple(rows), semantics, str(parameters.get("issue_id", tables.issue_id)),
-        (tables.material.identity,), assessment, source_uses=(source_use(settings.series_id, tables.issue_id or semantics.get("official_as_of") or semantics.get("captured_on"), tables.material.identity),))
+        (source_identity,), assessment, source_uses=(source_use(settings.series_id, tables.issue_id or semantics.get("official_as_of") or semantics.get("captured_on"), source_identity),))
     return {"dataset": dataset, "assessment": assessment}

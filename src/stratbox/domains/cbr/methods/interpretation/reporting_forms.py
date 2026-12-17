@@ -73,18 +73,24 @@ def interpret(inputs, settings, context):
             'required_value_fields': tuple(name for _, names in FIELDS[settings.code][2] for name in names)})
         subject_field, code_fields, channels, extras, dataset = shape
         namespace = "cbr.banking_group.registration" if subject_field == "REGN_GKO" else "cbr.bank.registration"
-        names = [field.name for field in physical.fields]
-        lineage.append(physical.material.identity)
+        # Bind columns and immutable carrier identity once for this DBF member.
+        offsets = {field.name: index for index, field in enumerate(physical.fields)}
+        subject_index = offsets[subject_field]
+        code_indices = tuple(offsets[name] for name in code_fields)
+        channels = tuple((channel, name, offsets[name]) for channel, name in channels)
+        dimensions = tuple((key, offsets[key]) for key in extras if key in offsets)
+        source_identity = physical.material.identity
+        lineage.append(source_identity)
         for record in physical.records:
             context.checkpoint()
             if record.deleted:
                 continue
-            values = dict(zip(names, record.values))
-            subject = str(values[subject_field]).strip().lstrip("0") or "0"
+            values = record.values
+            subject = str(values[subject_index]).strip().lstrip("0") or "0"
             if not subject.isdecimal() or subject == "0":
                 findings.add("cbr.form_subject_unparsed")
                 continue
-            codes = tuple(str(values[name]).strip() for name in code_fields)
+            codes = tuple(str(values[index]).strip() for index in code_indices)
             if not all(codes):
                 continue
             usable = True
@@ -97,8 +103,8 @@ def interpret(inputs, settings, context):
                 code = code.upper().replace("Н", "H").replace(" ", "")
                 if code in {"H20.2", "H20.4"}:
                     code = code.replace(".", "_")
-            for channel, field in channels:
-                value, status = _number(values[field])
+            for channel, field, index in channels:
+                value, status = _number(values[index])
                 if status == "unparsed":
                     findings.add("cbr.form_numeric_token_unparsed")
                 quantity = "ratio" if settings.code in {"135", "805"} else "flow" if settings.code in {"102", "803"} else "stock"
@@ -108,11 +114,11 @@ def interpret(inputs, settings, context):
                     "scale": Decimal(1) if quantity == "ratio" else scale,
                     "measure_kind": quantity, "period": period, "period_kind": period_kind,
                     "perimeter": "consolidated_group" if subject_field == "REGN_GKO" else "credit_institution",
-                    "value": value, "value_status": status, "raw_token": values[field],
+                    "value": value, "value_status": status, "raw_token": values[index],
                     "form": settings.code, "source_dataset": dataset, "source_code": code,
                     "measure": channel, "reporting_date": issue,
-                    "evidence_ref": f"sha256:{physical.material.identity.sha256}#record={record.ordinal}&field={field}",
-                    "dimensions": tuple((key, str(values[key])) for key in extras if key in values)}
+                    "evidence_ref": f"sha256:{source_identity.sha256}#record={record.ordinal}&field={field}",
+                    "dimensions": tuple((key, str(values[pos])) for key, pos in dimensions)}
                 if selected is not None:
                     ordinal, choice = selected[subject_key]
                     row.update(subject_order=ordinal, subject_label=choice.label or subject)
@@ -129,9 +135,9 @@ def interpret(inputs, settings, context):
     assessment = Assessment("partial" if findings else "complete", tuple(sorted(findings)),
         qualifications=frozenset({"published_fields_only"}) if settings.code in {"134", "803"} else frozenset())
     uses = (*tuple(tables.metadata.get("source_uses", ())),
-        *(source_use(settings.series_id, issue, item.material.identity,
+        *(source_use(settings.series_id, issue, identity,
             role="source_dbf_csv" if item.material.metadata.get("representation") == "dbf_csv" else "source_dbf")
-          for item in tables.tables))
+          for item, identity in zip(tables.tables, lineage, strict=True)))
     dataset = SourceDataset(settings.series_id, tuple(rows), semantics, issue,
         tuple(lineage), assessment, source_uses=tuple(dict.fromkeys(uses)))
     return {"dataset": dataset, "assessment": assessment}

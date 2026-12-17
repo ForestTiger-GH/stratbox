@@ -11,6 +11,7 @@ from stratbox.shared.errors import StratboxValueError
 
 import codecs
 from dataclasses import dataclass
+from functools import lru_cache
 from hashlib import sha256
 from io import BytesIO
 from struct import unpack_from
@@ -215,21 +216,30 @@ class DBFReader:
         if self._started:
             raise DBFDecodeError("dbf.records_already_consumed")
         self._started = True
+        encoding = self.header.encoding
+        layout = tuple((slice(field.offset, field.offset + field.length), field.field_type == "C")
+                       for field in self.fields)
+
+        def decode(raw, character):
+            token = raw.decode(encoding if character else "ascii", errors="strict")
+            return token.rstrip(" \x00") if character else token.strip(" \x00")
+
+        # Keep common registration numbers, codes and amounts local to this
+        # reader. Only deterministic built-in encodings share exact raw tokens.
+        # Record validation, cell charges and byte hashing still cover every row.
+        if encoding in {"cp866", "cp1251", "ascii", "utf-8"}:
+            decode = lru_cache(maxsize=2048)(decode)
         for index in range(self.header.record_count):
             row = self._read_exact(self.header.record_length, "dbf.records_truncated")
             if row[0] not in (0x20, 0x2A):
                 raise DBFDecodeError("dbf.deletion_flag_invalid")
-            values = []
-            for field in self.fields:
-                raw = row[field.offset:field.offset + field.length]
-                try:
-                    token = raw.decode(self.header.encoding if field.field_type == "C" else "ascii", errors="strict")
-                except UnicodeError:
-                    raise DBFDecodeError("dbf.value_encoding_invalid") from None
-                values.append(token.rstrip(" \x00") if field.field_type == "C" else token.strip(" \x00"))
+            try:
+                values = tuple(decode(row[span], character) for span, character in layout)
+            except UnicodeError:
+                raise DBFDecodeError("dbf.value_encoding_invalid") from None
             if self.budget is not None:
                 self.budget.charge("cells", len(self.fields))
-            yield DBFRecord(index + 1, row[0] == 0x2A, tuple(values))
+            yield DBFRecord(index + 1, row[0] == 0x2A, values)
         if self.header.eof_marker and self._read_exact(1, "dbf.records_truncated") != b"\x1a":
             raise DBFDecodeError("dbf.trailing_data")
         if self.stream.read(1):

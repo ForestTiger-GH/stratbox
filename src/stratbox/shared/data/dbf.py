@@ -123,19 +123,27 @@ class DbfEvidence:
         object.__setattr__(self, "records", tuple(self.records))
         self.validate_integrity()
 
-    def validate_integrity(self):
+    @classmethod
+    def from_decoded(cls, material, fields, records, *, encoding, header=None):
+        """Seal freshly decoded rows once, after normalizing and checking geometry."""
+        value = cls(material, fields, records, encoding=encoding, header=header)
+        object.__setattr__(value, "decoded_identity", fingerprint(value._decoded_basis()))
+        return value
+
+    def _decoded_basis(self):
         basis = (self.material.identity, self.fields, self.records, self.encoding)
+        return basis if self.header is None else (*basis, self.header)
+
+    def validate_integrity(self):
+        basis = self._decoded_basis()
         if self.header is not None:
-            from stratbox.shared.data.dbf import DBFHeaderEvidence
-            import codecs
             if (not isinstance(self.header, DBFHeaderEvidence)
-                    or self.header.source_identity != self.material.identity
+                    or self.header.source_identity != basis[0]
                     or self.header.record_count != len(self.records)
                     or self.header.header_length != 33 + 32 * len(self.fields)
                     or self.header.record_length != 1 + sum(field.length for field in self.fields)
                     or codecs.lookup(self.header.encoding).name != codecs.lookup(self.encoding).name):
                 raise StratboxValueError("dbf.header_evidence_mismatch")
-            basis = (*basis, self.header)
         if self.decoded_identity is not None and self.decoded_identity != fingerprint(basis):
             raise StratboxValueError("dbf.decoded_content_mismatch")
 

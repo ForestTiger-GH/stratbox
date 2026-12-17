@@ -54,6 +54,8 @@ def _scan(value, maximum, *, portable_only=True):
         nodes += 1
         if nodes > 10_000_000 or depth > 128:
             raise CodecError('codec.structure_limit')
+        if item is None or type(item) in (str, int, bool, float, bytes):
+            return True
         if isinstance(item, _FORBIDDEN):
             return False
         structured = isinstance(item, (Mapping, tuple, list, set, frozenset)) or (
@@ -92,11 +94,24 @@ def _scan(value, maximum, *, portable_only=True):
 
 def _fragments(tree):
     encoder = json.JSONEncoder(sort_keys=True, separators=(',', ':'), ensure_ascii=True, allow_nan=False)
+    # Combine the many punctuation and scalar tokens before compression.
+    # ASCII characters occupy one byte each. Slice oversized tokens before
+    # encoding to keep both the temporary buffer and each output bounded.
+    buffer, size = [], 0
     for fragment in encoder.iterencode(tree):
-        # A scalar string may be one enormous encoder fragment. Slice before
-        # converting to bytes or giving any input to the compressor.
-        for offset in range(0, len(fragment), _BLOCK):
-            yield fragment[offset:offset + _BLOCK].encode('ascii')
+        length = len(fragment)
+        if size + length > _BLOCK:
+            if buffer:
+                yield ''.join(buffer).encode('ascii')
+                buffer, size = [], 0
+            if length > _BLOCK:
+                for offset in range(0, length, _BLOCK):
+                    yield fragment[offset:offset + _BLOCK].encode('ascii')
+                continue
+        buffer.append(fragment)
+        size += length
+    if buffer:
+        yield ''.join(buffer).encode('ascii')
 
 
 def prepare_payload(value, objects, *, max_value_bytes, shared_ref=None):

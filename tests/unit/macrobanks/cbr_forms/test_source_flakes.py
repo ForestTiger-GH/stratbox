@@ -137,3 +137,62 @@ def test_unknown_or_truncated_value_envelope_is_rejected(tmp_path):
     forged=canonical_tree(evidence);forged["value"]["type"]="caller.supplied.arbitrary"
     with pytest.raises(ValueError,match="type_not_admitted"):
         technical_serialization.value_decode({"representation":json.dumps(forged).encode()},None,context())
+
+
+def test_form_interpretation_hashes_each_member_once_for_all_rows(monkeypatch):
+    from .support import character_dbf
+    original = character_dbf(("REGN", "NUM_SC", "IITG"),
+        (("2000", str(10000 + index), str(index)) for index in range(20)))
+    source = tables("101", original)
+    carrier = source.tables[0].material
+    expected = carrier.identity
+    identity = Material.identity.fget
+    calls = []
+
+    def counted(item):
+        if item is carrier:
+            calls.append(item)
+        return identity(item)
+
+    monkeypatch.setattr(Material, "identity", property(counted))
+    dataset = command("101", "table.interpret", {"tables": source}, issue_id=DAY)["dataset"]
+    assert len(calls) == 1
+    assert [row["evidence_ref"] for row in dataset.rows] == [
+        f"sha256:{expected.sha256}#record={ordinal}&field=IITG" for ordinal in range(1, 21)]
+
+
+def test_fresh_dbf_seal_is_computed_once_and_verified_again_on_reconstruction(monkeypatch):
+    from stratbox.shared.data import dbf as evidence
+    original = dbf((("CODE", "C", 4, 0),), ((b" ", (b"0012",)),))
+    fingerprint = evidence.fingerprint
+    calls = []
+
+    def counted(value):
+        calls.append(value)
+        return fingerprint(value)
+
+    monkeypatch.setattr(evidence, "fingerprint", counted)
+    material = Material(original, source_id=series("101").id)
+    value = technical_decoding.dbf_decode({"material": material}, None, context())["physical"]
+    assert len(calls) == 1
+    assert value.decoded_identity == fingerprint((material.identity, value.fields, value.records,
+                                                  value.encoding, value.header))
+    with pytest.raises(ValueError, match="decoded_content_mismatch"):
+        replace(value, records=(replace(value.records[0], values=("0013",)),))
+    with pytest.raises(ValueError, match="header_evidence_mismatch"):
+        replace(value, records=())
+
+
+def test_repeated_dbf_tokens_keep_padding_policy_and_strict_validation_for_every_row():
+    fields = (("LABEL", "C", 4, 0), ("CODE", "N", 4, 0))
+    pair = (b" 12 ", b" 12 ")
+    original = dbf(fields, ((b" ", pair), (b"*", pair)))
+    records = decode_dbf(original).records
+    assert [(row.ordinal, row.deleted, row.values) for row in records] == [
+        (1, False, (" 12", "12")), (2, True, (" 12", "12"))]
+    for flag, values, diagnostic in (
+        (b"?", pair, "deletion_flag_invalid"),
+        (b"*", (b" 12 ", b"\xff"), "value_encoding_invalid"),
+    ):
+        with pytest.raises(DBFDecodeError, match=diagnostic):
+            decode_dbf(dbf(fields, ((b" ", pair), (flag, values))))

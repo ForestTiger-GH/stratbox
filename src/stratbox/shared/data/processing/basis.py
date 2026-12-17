@@ -61,6 +61,8 @@ def processing_input_identity(value, *, max_nodes=5000000, max_depth=64):
         visited += 1
         if visited > max_nodes or depth > max_depth:
             raise StratboxValueError('processing.identity_limit')
+        if item is None or type(item) in (str, int, bool, float, bytes):
+            return item
         def child(part):
             return normalized(part, depth + 1)
         if isinstance(item, SourceUse):

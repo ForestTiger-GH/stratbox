@@ -36,6 +36,7 @@ def interpret(inputs, settings, context):
     tables = inputs["tables"]
     if not isinstance(tables, TableEvidenceSet) or tables.source_id != settings.series_id or tables.material is None:
         raise StratboxValueError("cbr.escrow_table_evidence_required")
+    source_identity = tables.material.identity
     parameters = issue_parameters(inputs, context, tables.issue_id)
     observed = str(parameters.get("as_of") or parameters.get("issue_id") or tables.issue_id)
     try:
@@ -68,10 +69,10 @@ def interpret(inputs, settings, context):
                     "dimensions": (("row_kind", region.row_kind),
                         ("federal_district", region.federal_district_name or ""),
                         ("source_period_basis", period_basis)),
-                    "evidence_ref": f"sha256:{tables.material.identity.sha256}#{table.name}!row={table.header_row + region.source_row_index + 2}&column={column.source_index + 1}"})
+                    "evidence_ref": f"sha256:{source_identity.sha256}#{table.name}!row={table.header_row + region.source_row_index + 2}&column={column.source_index + 1}"})
     if not output:
         raise StratboxValueError("cbr.escrow_no_observations")
     assessment = Assessment("partial" if findings else "complete", tuple(sorted(findings)))
     dataset = SourceDataset(settings.series_id, tuple(output), {"source": "escrow", "unmapped_headers": tuple(sorted(unmapped))}, observed,
-        (tables.material.identity,), assessment, source_uses=(source_use(settings.series_id, observed, tables.material.identity),))
+        (source_identity,), assessment, source_uses=(source_use(settings.series_id, observed, source_identity),))
     return {"dataset": dataset, "assessment": assessment}

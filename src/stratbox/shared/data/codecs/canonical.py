@@ -10,6 +10,11 @@ import json
 from stratbox.shared.data.codecs.schema import VALUE_SCHEMA, CodecError, semantic_type_id, semantic_schema
 
 
+def _sort_token(node):
+    # The canonical order uses ASCII escapes even for UTF-8 output.
+    return json.encoder.encode_basestring_ascii(node) if type(node) is str else json.dumps(node, sort_keys=True)
+
+
 def canonical_tree(value, *, max_nodes=10_000_000, max_depth=128):
     """Encode a bounded semantic tree in the current explicit value epoch."""
     if type(max_nodes) is not int or max_nodes < 1 or type(max_depth) is not int or max_depth < 1:
@@ -20,6 +25,8 @@ def canonical_tree(value, *, max_nodes=10_000_000, max_depth=128):
         count += 1
         if count > max_nodes or depth > max_depth:
             raise CodecError("codec.structure_limit")
+        if item is None or type(item) in {str, int, bool}:
+            return item
         key = id(item)
         if key in active:
             raise CodecError("codec.cyclic_value")
@@ -83,11 +90,11 @@ def _node(value, encode):
             return {"timestamp": value.isoformat()}
     if isinstance(value, Mapping):
         pairs = [(encode(key), encode(item)) for key, item in value.items()]
-        return {"mapping": sorted(pairs, key=lambda pair: json.dumps(pair[0], sort_keys=True))}
+        return {"mapping": sorted(pairs, key=lambda pair: _sort_token(pair[0]))}
     if isinstance(value, (tuple, list)):
         return {"tuple": [encode(item) for item in value]}
     if isinstance(value, (set, frozenset)):
-        return {"set": sorted((encode(item) for item in value), key=lambda item: json.dumps(item, sort_keys=True))}
+        return {"set": sorted((encode(item) for item in value), key=_sort_token)}
     if is_dataclass(value) and not isinstance(value, type):
         return {"type": semantic_type_id(type(value)), "schema": semantic_schema(type(value)),
                 "fields": {item.name: encode(getattr(value, item.name)) for item in fields(value)}}
