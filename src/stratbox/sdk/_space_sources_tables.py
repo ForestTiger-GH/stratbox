@@ -240,6 +240,7 @@ def dbf_readables(box, space, route, source, policy):
         members[destination + ".preservation.json"] = result["evidence"].data
     metadata = {**source.evidence, "schema": "dbf-csv.v1", "policy": fingerprint(policy),
                 "filename": source.filename, "encoding": policy.encoding, "include_deleted": policy.include_deleted,
+                "dbf_inventory": fingerprint({name: sha256(value).hexdigest() for name, value in members.items()}),
                 "source_sha256": source.material.identity.sha256}
     basis = fingerprint((metadata["schema"], metadata["source_sha256"], policy))
     return space.capture(route.target, source.issue, None, role="readables", asset_id=route.asset_id,

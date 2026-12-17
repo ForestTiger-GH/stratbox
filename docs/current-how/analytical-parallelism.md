@@ -1,8 +1,8 @@
 # Analytical execution with a shared parallelism profile
 
 The standard execution profile uses `DEFAULT_PARALLELISM = 100`.
-The installed analytical SDK and the generated Colab clients use that
-profile throughout a finite task. The scheduler fills available slots as work
+The standalone executor retains that profile. Managed notebook tasks use
+four workers by default, or twelve for the workbook archiver. The scheduler fills available slots as work
 completes, subject to resource capacity and the task's dependencies.
 
 ## Contents
@@ -25,7 +25,7 @@ with DataSpace.open("stratbox-data", create=True) as workspace:
     handle = workspace.submit("escrow_history", issues=("2026-06-01",))
     display_analytical_progress(handle, detail="standard")
     result = handle.result()
-    print(result.manifest["parallelism"])
+    print(result.manifest.get("parallelism", result.manifest.get("reuse")))
     print(result.manifest_path, result.downloads())
 ```
 
@@ -88,7 +88,7 @@ references carry originals and scientific evidence between phases.
 | `escrow_history` | Receive all selected issues, extract independent issues, then resolve one history and render the ten-measure workbook |
 | `industry_apk` | Receive debt and issuance in one shared acquisition phase, preserving separate issue inventories and scientific targets |
 | `dbf_csv` | Receive selected forms and dates, unpack the publisher files and publish CSV with preservation evidence under `readables/` |
-| `banking_forms` | Receive originals for all requested forms in one phase, then extract issues and calculate models with bounded independent work |
+| `banking_forms` | Resolve compatible records, technical tables or original files per issue, calculate independently and release each workbook when its own issues settle |
 | `frank_rg` | Select and retain report versions concurrently while preserving manually supplied files |
 | `kep2` | Retain the single original, reuse or extract accepted observations, then independently encode requested representations |
 
@@ -103,16 +103,21 @@ acquisition. The operation decodes, interprets and validates the exact selected
 workbook. Durable references for source issues, histories and workbooks key reuse
 to the input identity, application build, relevant library versions and parameters.
 
-All original requests finish before heavy processing. History resolution
+In the history tasks acquisition precedes extraction. History resolution
 requires its selected accepted issues. A single scientific workbook is
 produced by its ordinary rendering Action. A user can request a temporary
 ZIP of a published selection after the run.
 
-Banking archive-format alternatives form finite conditional recovery rounds.
-A subsequent format is tried after the preceding format returns HTTP 404;
-work within each round refills continuously. The next recovery round starts
-after the previous round settles. These publisher formats are independent
-of a user's choice of download format.
+Managed banking forms advance up to eight independent issue chains.
+Direct archive probes try another format after an HTTP 404 for that issue.
+The other forms continue to advance. The managed HTTP boundary allows up
+to twelve concurrent exchanges. The managed batch adapter limits other
+work to eight concurrent runs and 128 MiB of known material inputs.
+A larger job may enter on its own under the normal executor limits.
+These admission limits are separate from physical memory usage.
+
+See [data reuse](data-reuse.md) for the read-only preview, retry and
+freshness policies.
 
 ## 3. Preserve bounded scientific payloads
 
@@ -224,8 +229,8 @@ python scripts/build_analytical_notebooks.py \
   --archive /tmp/Stratbox_Colab.zip
 ```
 
-The seven source and calculation notebooks pass `MAX_PARALLEL = 100` to
-`DataSpace.open`. The regional client uses the SDK defaults. All eight carry
+The eight clients pass `MAX_PARALLEL = 4` to `DataSpace.open` by default,
+except the workbook archiver, which passes 12. All eight carry
 the exact public core commit supplied to `--revision` in notebook metadata,
 settings, the optional Git installation and the generated README.
 The builder and the installed core may come from different revisions. Generated

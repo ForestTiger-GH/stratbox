@@ -48,9 +48,8 @@ def _readable_build(space, ref, policy):
         return ()
     members = tuple(entry for entry in space.store.list("readables", ref.prefix)
                     if entry.revision == ref.revision and entry.build == ref.build and entry.prefix == ref.prefix)
-    for member in members:
-        space.store.verify(member)
-    return members
+    from ._space_sources_dbf import verify_edition
+    return verify_edition(space, members, policy)
 
 
 def _obtain(space, box, route, issue, *, material=None, filename=None, format=None,
@@ -65,9 +64,9 @@ def _obtain(space, box, route, issue, *, material=None, filename=None, format=No
     if policy is not None and (role != "readables" or not isinstance(policy, DBFPreservationPolicy)):
         raise ValueError("A DBF preservation policy requires a DBF conversion.")
     network = material is None and space.network_allowed(target)
-    force = force or space.mode == "refresh"
+    force = force or space.mode == "refresh" or (network and space.reuse == "validate")
     cached = None
-    if material is None and (not network or (issue is not None and not force)):
+    if material is None and (not network or (not force and (issue is not None or route.partition == "rolling"))):
         cached = _find(space, target, "originals", issue, route)
         if role == "records" and target == OFFICES and (not retain_original or cached):
             ref = _find(space, target, role, issue, route, table="offices")

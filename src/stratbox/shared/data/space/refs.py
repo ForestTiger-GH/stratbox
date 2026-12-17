@@ -34,6 +34,9 @@ class FileRef:
     basis: str
     metadata: Mapping[str, object] = field(hash=False)
     parent_path: str | None = None
+    # A per-member alias avoids repeating an entire large group's name map
+    # on every reference, receipt and snapshot.
+    display_name: str | None = None
 
     def __post_init__(self):
         relative_path(self.key)
@@ -52,6 +55,18 @@ class FileRef:
     @property
     def relative_path(self) -> str:
         """User-facing path. History and references are pinned by key, independently of this path."""
+        if self.display_name is not None:
+            name = relative_path(self.display_name)
+            parts = name.split("/")
+            if any(part.startswith(".") for part in parts):
+                raise ValueError("A published member must be visible.")
+            if self.role == "readables":
+                if len(parts) > 2 or (len(parts) == 2 and not re.fullmatch(r"[0-9]{4}", parts[0])):
+                    raise ValueError("A readable needs a filename and at most one year directory.")
+                return "/".join(("readables", *self.prefix.split("/")[:4], name))
+            if self.role == "wiki":
+                return "/".join(("wiki", self.prefix.rsplit("/", 1)[0], name))
+            raise ValueError("Unexpected display name on this role.")
         if self.role == "originals" and "original_names" in self.metadata:
             name = self.metadata["original_names"][self.member]
             if "/" in relative_path(name) or name.startswith("."):

@@ -36,6 +36,8 @@ class AnalyticalProgressSnapshot:
     activity_truncated: bool = False
     confirmed: dict | None = None
     related_obligations: tuple[dict, ...] = ()
+    units: dict | None = None
+    active_work: dict | None = None
 
     def as_dict(self):
         return deepcopy({name: getattr(self, name) for name in self.__slots__})
@@ -91,7 +93,12 @@ def _physical_view(counters):
 def _meaning(snapshot):
     phases = {name: (row.get('active'), row.get('products')) for name, row in snapshot.phases.items()}
     return (snapshot.status, snapshot.cancel_requested, snapshot.coverage, snapshot.logical,
-        snapshot.physical, phases, snapshot.confirmed)
+        snapshot.physical, phases, snapshot.confirmed, snapshot.units)
+
+
+def _units(context):
+    units = getattr(context, 'units', None)
+    return units.summary() if units is not None else {}
 
 
 
@@ -140,6 +147,12 @@ class TaskProgress:
             handle.cancel()
         return handle
 
+    def admitted(self, handle, key):
+        """Associate the batch key with its run until the run settles."""
+        with self._lock:
+            handle._analytical_unit = ' '.join(str(key).split())[:160]
+            self._version += 1
+
     def settle(self, handle, result=None):
         try:
             progress = handle.progress(group_by=None)
@@ -181,6 +194,10 @@ class TaskProgress:
             for name in accounting.total.phases.__slots__:
                 phase = getattr(accounting.total.phases, name)
                 summary[name + '_ns'] += phase.sum_ns
+            units = getattr(self._context, 'units', None)
+        key = getattr(handle, '_analytical_unit', None)
+        if units is not None and key is not None:
+            units.action(key, action_id, action[1], accounting)
 
     def cancel(self):
         with self._lock:
@@ -218,9 +235,10 @@ class TaskProgress:
         """Capture compact work metadata for a manifest before publication."""
         with self._lock:
             return {'logical': self._logical_summary(incomplete=self._logical_incomplete),
-                    'physical': _physical_view(self._physical), 'cancel_requested': self._cancel}
+                    'physical': _physical_view(self._physical), 'cancel_requested': self._cancel,
+                    'units': _units(self._context)}
 
-    def finish(self, outcome, *, groups=None, phases=None, confirmed=None):
+    def finish(self, outcome, *, groups=None, phases=None, confirmed=None, units=None):
         with self._lock:
             if self._final is not None:
                 return
@@ -231,7 +249,8 @@ class TaskProgress:
                 round(monotonic() - self.started, 6), groups or {},
                 self._logical_summary(incomplete=self._logical_incomplete),
                 _physical_view(self._physical), phases or {}, dict(outcome), confirmed=confirmed,
-                related_obligations=self.related_obligations())
+                related_obligations=self.related_obligations(),
+                units=_units(self._context) if units is None else units)
             self._context = None
             self._version += 1
 
@@ -294,9 +313,18 @@ class TaskProgress:
                 incomplete, closed = self._logical_incomplete, self._closed
                 related = list(self._related_obligations.values())
             rows, activities, activity_truncated, members = [], {}, False, []
+            active_phases, oldest = Counter(), None
             for index, (handle, (action, phase)) in enumerate(active):
                 summary = handle.progress(group_by=None)
                 accounting = handle.work_accounting(group_by=None)
+                current = {name: count for name in accounting.total.phases.__slots__
+                           if (count := getattr(accounting.total.phases, name).active)}
+                active_phases.update(current)
+                unit = getattr(handle, '_analytical_unit', None)
+                elapsed = round(accounting.elapsed_ns / 1e9, 3)
+                if oldest is None or elapsed > oldest['elapsed_seconds']:
+                    oldest = {'run_id': handle.run_id, 'action': action, 'unit': unit,
+                              'elapsed_seconds': elapsed, 'phases': current}
                 members.append((handle.run_id, summary.revision, accounting.revision))
                 logical.update(_logical(summary))
                 physical.update(_physical(accounting))
@@ -315,6 +343,7 @@ class TaskProgress:
                         activity_truncated = True
                 activity_truncated |= report.next_offset is not None
                 rows.append({**self._settled_run(summary, accounting.total.counts, (action, phase)),
+                    'unit': unit, 'elapsed_seconds': elapsed, 'active_phases': current,
                     'stage_revision': detail.revision, 'activity_revision': report.activity_revision,
                     'stages': [{'stage': row.key, 'known': row.counts.workload.known_commands,
                                 'settled': row.counts.workload.settled} for row in detail.rows]})
@@ -339,7 +368,8 @@ class TaskProgress:
                         _physical_view(physical), phases, active_runs=tuple(rows),
                         active_runs_offset=offset, active_runs_remaining=remaining,
                         activity=tuple(activities.values()), activity_truncated=activity_truncated or bool(remaining),
-                        confirmed=confirmed, related_obligations=tuple(related))
+                        confirmed=confirmed, related_obligations=tuple(related),
+                        units=_units(context), active_work={'phases': dict(active_phases), 'oldest': oldest})
                     semantic = version, tuple(members), _meaning(snapshot)
                     if semantic != self._last_meaning:
                         self._revision += 1

@@ -126,6 +126,12 @@ def _preview(space, target, folder, asset_id, issues):
 
 
 class SpaceImports:
+    def import_dbf_readables(self, folder):
+        """Check technical pairs against a collection report before adopting complete issues."""
+        from ._space_import_dbf import import_readables
+        with self._gate:
+            return import_readables(self, folder)
+
     def plan_import(self, target, directory, *, asset_id=None, issues=None):
         """Inspect a separate single-target legacy tree without publishing or touching its files."""
         with self._gate:

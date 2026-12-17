@@ -52,8 +52,10 @@ def test_build_produces_seven_task_clients_and_regional_client(tmp_path):
             value = nbformat.reads(bundle.read(name).decode(), as_version=4)
             nbformat.validate(value)
             assert (value.nbformat, value.nbformat_minor) == (4, 5)
+            expected_parallelism = 12 if task == 'cbr_originals' else 4
+            assert DEFAULT_PARALLELISM == 4
             assert value.metadata.stratbox == {
-                'task': task, 'revision': REVISION, 'default_parallelism': DEFAULT_PARALLELISM,
+                'task': task, 'revision': REVISION, 'default_parallelism': expected_parallelism,
             }
             cells = [cell for cell in value.cells if cell.cell_type == 'code']
             assert [cell.id for cell in cells] == [f'{task}-{index:02}' for index in (3, 5, 7, 9, 11)]
@@ -65,7 +67,10 @@ def test_build_produces_seven_task_clients_and_regional_client(tmp_path):
             settings = {}
             exec(cells[0].source, settings)
             assert (settings['TASK'], settings['REVISION'], settings['MAX_PARALLEL']) == (
-                task, REVISION, DEFAULT_PARALLELISM)
+                task, REVISION, expected_parallelism)
+            assert settings['PREFLIGHT_ONLY'] is settings['DISCOVER'] is False
+            assert settings['REUSE'] == 'missing' and settings['NETWORK'] == 'cbr'
+            assert 0 < settings['FILE_PREVIEW_LIMIT'] < 20
             assert ('verify_compressed_support' in cells[1].source) == rar
             assert REVISION in cells[1].source
             assert not {'zip_output', 'max_archive_gib'} & settings['OPTIONS'].keys()
@@ -109,6 +114,9 @@ def test_regional_client_import_build_and_replay(tmp_path, monkeypatch):
     events = []
 
     def capture(space, task, **options):
+        if not isinstance(task, str):
+            assert not options
+            task, options = task.task, task.arguments
         events.append((task, space.mode, space.network, options))
         return SimpleNamespace(outcome='partial', run_id='fixture', manifest={'warnings': ['partial']},
                                snapshot_id='snapshot', downloads=lambda: ('M.xlsx', 'Q.xlsx', 'Y.xlsx'))
@@ -120,6 +128,12 @@ def test_regional_client_import_build_and_replay(tmp_path, monkeypatch):
     env['ARCHIVE_FOLDER'].mkdir()
     (env['ARCHIVE_FOLDER'] / '2024-03-10_SME-REG.csv').write_text(
         'region_code,region_name,total\n77,Moscow,250\n', encoding='utf-8')
+    env['PREFLIGHT_ONLY'] = True
+    exec(ingest, env)
+    exec(run, env)
+    exec(replay, env)
+    assert not events and 'imported' not in env and env['result'] is None
+    env['PREFLIGHT_ONLY'] = False
     exec(ingest, env)
     imported, = env['imported']
     assert imported.role == 'records' and imported.metadata['target'] == 'fns.sme'

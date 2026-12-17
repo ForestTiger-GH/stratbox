@@ -10,7 +10,7 @@ import re
 from stratbox.shared.data.space.layout import SOURCE_ROLES, coordinate, relative_path
 from stratbox.shared.data.space.refs import FileRef
 from ._space_intake import attachment_rule, identify, issue_key, kep_workbook, native_issue, partition, scan
-from ._space_naming import record_names
+from ._space_naming import product_names, readable_names, record_names
 from .analytical._run_state import request_digest
 
 
@@ -40,6 +40,9 @@ class SpaceAccess:
 
     def candidates(self, target, *, issue=None, asset_id=None):
         """Identify exact, stable copies. Conflicting revisions require explicit selection."""
+        return self._candidates(target, issue=issue, asset_id=asset_id)
+
+    def _candidates(self, target, *, issue=None, asset_id=None, inspected=None):
         from ._space_sources import matches_publisher
         route = self.routes.resolve(target, asset_id)
         day = issue_key(issue)
@@ -47,7 +50,14 @@ class SpaceAccess:
         slots = {r.slot for r in self.routes.by_prefix[route.prefix]}
         inspected_bytes = 0
         kept_inputs = None
-        for item in self.inspect(target, issue=day, asset_id=asset_id):
+        if inspected is None:
+            inspected = self.inspect(target, issue=day, asset_id=asset_id)
+        root = self.store.incoming(route.prefix, create=False)
+        for item in inspected:
+            if not item.path.is_relative_to(root):
+                raise ValueError("An inspected file belongs to another collection.")
+            if day is not None and item.declared is not None and item.declared != day:
+                continue
             suffix = item.path.suffix[1:].lower()
             if route.formats and suffix not in route.formats:
                 continue
@@ -102,8 +112,13 @@ class SpaceAccess:
 
     def admit(self, target, *, issue=None, asset_id=None):
         """Accept manual originals. The source issue is not inferred from a search query."""
+        return self._admit(target, issue=issue, asset_id=asset_id)
+
+    def _admit(self, target, *, issue=None, asset_id=None, inspected=None):
+        """Share a scan within one collection. Each selected file is still reopened and verified."""
+        self._check()
         refs = []
-        for day, filename, data in self.candidates(target, issue=issue, asset_id=asset_id):
+        for day, filename, data in self._candidates(target, issue=issue, asset_id=asset_id, inspected=inspected):
             refs.extend(self.capture(target, day, data, asset_id=asset_id, filename=filename,
                                      metadata={'channel': 'incoming'}))
         return tuple(refs)
@@ -123,7 +138,7 @@ class SpaceAccess:
             from dataclasses import replace
             route = replace(route, partition='day')
         key = '/'.join((route.prefix, partition(route, day), route.slot))
-        for field in ('original_names', 'record_names', 'naming_method'):
+        for field in ('original_names', 'record_names', 'readable_names', 'naming_method'):
             info.pop(field, None)
         if role != 'originals':
             info.pop('member_filenames', None)
@@ -161,6 +176,7 @@ class SpaceAccess:
                 info.setdefault('source_sha256', sha256(payload).hexdigest())
         if filename:
             info['filename'] = filename
+        display = None
         if role == 'originals':
             # Store a leaf name separately from the immutable revision key.
             names = {}
@@ -177,7 +193,12 @@ class SpaceAccess:
                 if '/' in relative_path(leaf) or leaf.startswith('.'):
                     raise ValueError('Expected a portable publisher filename.')
                 names[member] = leaf
+            if self.extracted_naming == 'dated':
+                extracted = [key for key in members if key.startswith('members/') and key.lower().endswith('.dbf')]
+                names.update(readable_names(route, day, extracted, extracted=info.get('member_filenames', {})))
             info['original_names'] = names
+        elif role == 'readables':
+            display = readable_names(route, day, members)
         elif role == 'records':
             info['record_names'] = record_names(self.routes, route, day, members, primary_table)
         info.update(target=target, publication_id=route.publication_id, asset_id=route.asset_id,
@@ -186,7 +207,7 @@ class SpaceAccess:
         stable = {k: v for k, v in info.items() if k not in {
             'received_at', 'filename', 'channel', 'run_id', 'source_path', 'member_sha256'}}
         identity = request_digest([key, role, day, basis, parent.key if parent else None, stable])
-        return self.store.publish(role, key, members, metadata=info, basis=identity, parent=parent)
+        return self.store.publish(role, key, members, metadata=info, basis=identity, parent=parent, display=display)
 
     def inventory(self, target, *, role='originals', issue=None, asset_id=None):
         """Chronological members of a registered physical source, including prior builds."""
@@ -195,7 +216,15 @@ class SpaceAccess:
         if role not in SOURCE_ROLES:
             raise ValueError('Expected a source role.')
         day = issue_key(issue)
-        return tuple(r for r in self.store.list(role, route.prefix)
+        # Narrow the SQLite range before constructing references. Office
+        # archives may use calendar days as well as native capture instants.
+        prefix = route.prefix
+        if route.partition == "rolling" or (day and route.partition != "capture"):
+            try:
+                prefix = "/".join((route.prefix, partition(route, day), route.slot))
+            except ValueError:
+                return ()
+        return tuple(r for r in self.store.list(role, prefix)
                      if r.prefix.endswith('/' + route.slot)
                      and (day is None or r.metadata['issue'] == day))
 
@@ -243,17 +272,43 @@ class SpaceAccess:
             return self.store.read(ref_or_target)
         return self.store.read(self.resolve(ref_or_target, **selection))
 
+    def migrate_layout(self, *, apply=False):
+        """Preview moves from version directories. Apply only after a clean inventory."""
+        with self._gate:
+            self._check()
+            changes = []
+            for role in ("readables", "wiki"):
+                groups = defaultdict(list)
+                for ref in self.store.list(role):
+                    if ref.display_name is None and ref.metadata.get("target"):
+                        groups[ref.prefix, ref.revision, ref.build].append(ref)
+                for (prefix, _, _), refs in groups.items():
+                    members = [r.member for r in refs]
+                    meta = refs[0].metadata
+                    if role == "readables":
+                        route = self.routes.resolve(meta["target"], meta["asset_id"])
+                        names = readable_names(route, meta["issue"], members)
+                    else:
+                        slug, scope = prefix.rsplit("/", 1)
+                        names = product_names(slug, scope, members)
+                    if names is not None:
+                        changes.extend((ref, names[ref.member]) for ref in refs)
+            return self.store.migrate_layout(changes, apply=apply)
+
     def publish_product(self, target, scope, members, *, parents=(), metadata=None):
         self._check()
         slug = self.routes.products[target]
         if '/' in coordinate(scope):
             raise ValueError('Expected one product scope token.')
         info = dict(metadata or {})
+        limited = info.get('status') == 'partial' or info.get('coverage') in ('partial', 'unknown')
+        if limited and not scope.endswith('-partial'):
+            scope += '-partial'
         info.update(target=target, scope=scope)
         if parents:
             info['inputs'] = self.store.snapshot(tuple(parents), metadata={'target': target, 'scope': scope})
         return self.store.publish('wiki', slug + '/' + scope, members, metadata=info,
-                                  basis=request_digest(info))
+                                  basis=request_digest(info), display=product_names(slug, scope, members))
 
     def open_edition(self, target, scope, edition=None):
         self._check()

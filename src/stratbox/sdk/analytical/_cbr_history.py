@@ -17,7 +17,9 @@ from stratbox.shared.data.processing.state import SourceStateKey
 from stratbox.shared.data.publications import PublicationAsset
 from stratbox.shared.data.selection import IssueQuery, publication_key
 from stratbox.shared.data.state_evidence import AcceptedUseRef
+from stratbox.shared.data.space.refs import FileRef
 from stratbox.shared.errors import StratboxError
+from stratbox.shared.identity import ByteIdentity
 
 from .._space_sources import asset_filename
 from ._file_originals import RETAIN_FILE, retained_material
@@ -42,6 +44,7 @@ class IssueResult:
     filename: str | None
     entrance: str
     cache_hit: bool = False
+    http_status: int | None = None
 
 
 def record_failure(context, key, error, *, group='units', product_key=None):
@@ -54,17 +57,25 @@ def record_failure(context, key, error, *, group='units', product_key=None):
             else 'failed', diagnostic=code)
 
 
+def history_dependencies():
+    versions = {}
+    for name in ('numpy', 'openpyxl', 'pandas'):
+        try:
+            versions[name] = version(name)
+        except PackageNotFoundError:
+            versions[name] = None
+    return versions
+
+
+def reference_key(build_identity, versions, basis):
+    return fingerprint((build_identity, versions, basis))
+
+
 def _reference_file(context, basis):
     versions = getattr(context, '_history_dependencies', None)
     if versions is None:
-        versions = {}
-        for name in ('numpy', 'openpyxl', 'pandas'):
-            try:
-                versions[name] = version(name)
-            except PackageNotFoundError:
-                versions[name] = None
-        context._history_dependencies = versions
-    key = fingerprint((context.box.build_identity, versions, basis))
+        context._history_dependencies = versions = history_dependencies()
+    key = reference_key(context.box.build_identity, versions, basis)
     return context.workspace / 'history_refs' / (key + '.json')
 
 
@@ -172,8 +183,8 @@ def cached_product(context, basis):
     return None
 
 
-def remember_product(context, basis, result):
-    refs = result.accepted_uses.get('reference', ())
+def remember_product(context, basis, result, *, output='reference'):
+    refs = result.accepted_uses.get(output, ())
     if len(refs) == 1:
         try:
             remember_dataset(context, basis, refs[0])
@@ -234,12 +245,12 @@ def _select_issues(context, target, date_from, date_to, issues, supplied, source
     # declared issue with no admitted bytes is missing, not a discovery error.
     managed_local = (context.capture is not None and not source_inputs and
                      (context.mode in {'offline', 'rebuild'} or not context.capture.space.network_allowed(target)))
-    supplied_window = (selected_supplied and not source_inputs and
-                       (context.mode in {'offline', 'rebuild'} or context.capture is not None))
+    supplied_window = (context.capture is None and selected_supplied and not source_inputs
+                       and context.mode in {'offline', 'rebuild'})
     if (explicit and (not outstanding or managed_local)) or (not explicit and supplied_window):
         return tuple(sorted(explicit or selected_supplied)), {}, set(), 'explicit_requested_issues', None
     if managed_local:
-        return (), {}, set(), 'observed_space_window', None
+        return tuple(sorted(selected_supplied)), {}, set(), 'observed_space_window', None
     query = IssueQuery(
         mode='exact' if explicit else ('range' if first or last else 'observed'),
         issues=outstanding, date_from=first, date_to=last, formats=('xlsx',),
@@ -249,7 +260,9 @@ def _select_issues(context, target, date_from, date_to, issues, supplied, source
         assets, ambiguous = _publication_selection(context, target, query, source_inputs, pool)
     except FAILURES as error:
         if not explicit:
-            raise
+            if context.capture is None or not selected_supplied or getattr(error, 'outcome', None) == 'cancelled':
+                raise
+            return tuple(sorted(selected_supplied)), {}, set(), 'observed_space_window', error
         return tuple(sorted(explicit)), {}, set(), 'explicit_requested_issues', error
     return tuple(sorted(explicit or selected_supplied | assets.keys() | ambiguous)), assets, ambiguous, (
         'explicit_requested_issues' if explicit else 'observed_index_window'), None
@@ -294,6 +307,7 @@ class _IssueEntrance:
     original: object | None
     entrance: str
     parent: object | None = None
+    http_status: int | None = None
 
 
 def select_issues(context, target, *, date_from, date_to, issues, original_inputs, accepted_issues,
@@ -306,6 +320,8 @@ def select_issues(context, target, *, date_from, date_to, issues, original_input
             context, target, date_from, date_to, issues, originals.keys() | accepted.keys(), source_inputs, pool)
     context.expect(coverage_group, (coverage_prefix + issue for issue in requested),
         source=coverage_scope, closed=coverage_scope == 'explicit_requested_issues', phase='extraction')
+    if coverage_scope == 'observed_space_window' and discovery_failure is not None:
+        record_failure(context, target, discovery_failure, group='publication_indexes')
     return HistorySelection(target, requested, coverage_scope, assets, ambiguous, originals,
                             accepted, coverage_prefix, coverage_group, discovery_failure)
 
@@ -323,7 +339,8 @@ def acquire_issues(context, selections):
     def asset_key(asset):
         return SourceStateKey(asset.source_id, asset.issue_id, asset.asset_id)
     keys = tuple(dict.fromkeys(asset_key(asset) for selected in selections
-                              for asset in selected.assets.values()))
+                              for day, asset in selected.assets.items()
+                              if day not in selected.originals and day not in selected.accepted))
     with phase(context, 'acquisition'):
         retained = retained_materials(context.box, keys) if keys and context.mode != 'refresh' else {}
         for selected in selections:
@@ -337,7 +354,15 @@ def acquire_issues(context, selections):
                         continue
                     if issue in selected.originals:
                         supplied = selected.originals[issue]
-                        if isinstance(supplied, (str, Path)):
+                        if context.capture is not None and isinstance(supplied, FileRef):
+                            from ._managed_inputs import history_name
+                            if (supplied.role != 'originals' or supplied.metadata['target'] != selected.target
+                                    or supplied.metadata['issue'] != issue or supplied.member != 'source.xlsx'):
+                                raise ValueError('The retained original belongs to another source or issue.')
+                            context.capture.select(supplied)
+                            acquired[key] = _IssueEntrance({}, history_name(supplied), None,
+                                                           'managed_original', supplied)
+                        elif isinstance(supplied, (str, Path)):
                             path = Path(supplied).expanduser()
                             asset = PublicationAsset(selected.target, issue, 'main',
                                 context.relative(path), 'xlsx', {'discovery': 'caller_local'})
@@ -387,12 +412,20 @@ def acquire_issues(context, selections):
                     else:
                         original = result.output('reference')
                         filename, entrance = asset_filename(selected.assets[issue]), 'observed_source_asset'
-                    acquired[key] = _IssueEntrance({'material': material}, filename, original, entrance)
+                    status, parent = None, None
+                    if context.capture is not None:
+                        if key not in local_assets:
+                            status = result.output('evidence').status_code
+                            if status == 304:
+                                entrance = 'conditional_reuse'
+                        parent = context.capture.original(selected.target, issue, original, filename or 'source.xlsx')
+                        _stage(context, selected, issue, 'reused' if status == 304 else 'received')
+                    acquired[key] = _IssueEntrance({'material': material}, filename, original, entrance, parent, status)
                 except FAILURES as error:
                     record_failure(context, selected.coverage_prefix + issue, error, group=selected.coverage_group)
     if context.capture is not None:
         for (target, issue), entrance in acquired.items():
-            if entrance.original is not None:
+            if entrance.original is not None and entrance.parent is None:
                 parent = context.capture.original(target, issue, entrance.original, entrance.filename or 'source.xlsx')
                 acquired[target, issue] = replace(entrance, parent=parent)
     return acquired
@@ -400,34 +433,65 @@ def acquire_issues(context, selections):
 
 def _capture_rows(context, target, result, acquired):
     entrance = acquired.get((target, result.issue))
-    if context.capture is not None and entrance is not None and entrance.original is not None:
+    if context.capture is not None and entrance is not None and entrance.parent is not None:
         context.capture.records(target, result.issue, result.dataset, result.accepted,
-            source_sha256=entrance.original.identity.sha256, parent=entrance.parent)
+            source_sha256=entrance.parent.sha256, parent=entrance.parent)
 
 
 def _refresh_request(context, selected, issue, prepared):
     material = prepared.entrances.get('material')
     name = prepared.filename or getattr(material, 'metadata', {}).get('name')
-    if material is not None:
-        basis = _EXTRACT_WORKBOOK, selected.target, issue, material.identity, name
+    managed = prepared.entrance == 'managed_original'
+    if managed or material is not None:
+        identity = ByteIdentity(prepared.parent.sha256, prepared.parent.size) if managed else material.identity
+        basis = _EXTRACT_WORKBOOK, selected.target, issue, identity, name
         cached = cached_dataset(context, basis)
         if cached is not None:
             data, ref = cached
+            if data.source_id != selected.target or data.issue_id != issue:
+                raise ValueError('The cached data belong to another source or issue.')
             return IssueResult(issue, data, ref, prepared.original, prepared.filename,
-                               prepared.entrance, cache_hit=True)
+                               prepared.entrance, cache_hit=True, http_status=prepared.http_status)
     else:
         basis = None
+    entrances = prepared.entrances
+    if managed:
+        raw = context.capture.space.read(prepared.parent)
+        entrances = {'material': Material(raw, source_id=selected.target, metadata={
+            'issue_id': issue, 'name': name, 'asset_id': prepared.parent.metadata['asset_id']})}
     parameters = {'format': 'xlsx'}
     if name and selected.target.startswith('cbr.corporate_lending.'):
         parameters['source_name'] = name
-    return {'target': selected.target, 'inputs': {**prepared.entrances, 'issue': issue},
+    return {'target': selected.target, 'inputs': {**entrances, 'issue': issue},
             'parameters': parameters}, basis
 
 
 def iter_acquired_selections(context, selections, acquired):
     """Refill extraction slots across independent source inventories."""
+    for batch in issue_batches(context, selections):
+        yield from iter_issue_batch(context, batch, acquired)
+
+
+def issue_batches(context, selections):
+    # Bound simultaneous workbook bodies and feed each date to its transforms
+    # before starting the next batch. Standalone workspaces retain their pool.
+    entries = {(selected.target, issue): selected for selected in selections for issue in selected.requested}
+    if context.capture is None:
+        yield entries
+        return
+    window = min(4, parallelism(context))
+    keys = sorted(entries, key=lambda key: (key[1], key[0]))
+    for start in range(0, len(keys), window):
+        yield {key: entries[key] for key in keys[start:start + window]}
+
+
+def _stage(context, selected, issue, stage):
+    if context.capture is not None and hasattr(context, 'stage'):
+        context.stage(selected.coverage_group, selected.coverage_prefix + issue, stage)
+
+
+def iter_issue_batch(context, selection_by_key, acquired):
     jobs, metadata = [], {}
-    selection_by_key = {(selected.target, issue): selected for selected in selections for issue in selected.requested}
     for key, selected in selection_by_key.items():
         issue = key[1]
         value = None
@@ -445,12 +509,14 @@ def iter_acquired_selections(context, selections, acquired):
                     if isinstance(request, IssueResult):
                         value = request
                     else:
+                        _stage(context, selected, issue, 'extracting')
                         kwargs, basis = request
                         jobs.append((key, _EXTRACT_WORKBOOK, kwargs))
                         metadata[key] = basis, prepared
             except FAILURES as error:
                 record_failure(context, selected.coverage_prefix + issue, error, group=selected.coverage_group)
         if value is not None:
+            _stage(context, selected, issue, 'reused')
             _capture_rows(context, selected.target, value, acquired)
             yield selected.target, value
     with context.completed(jobs, window=parallelism(context)) as results:
@@ -470,7 +536,9 @@ def iter_acquired_selections(context, selections, acquired):
                         raise ValueError('The accepted data belong to another source or issue.')
                     if basis is not None:
                         remember_dataset(context, basis, ref)
-                    value = IssueResult(issue, data, ref, prepared.original, prepared.filename, prepared.entrance)
+                    value = IssueResult(issue, data, ref, prepared.original, prepared.filename, prepared.entrance,
+                                        http_status=prepared.http_status)
+                    _stage(context, selected, issue, 'extracted')
                 except FAILURES as error:
                     record_failure(context, selected.coverage_prefix + issue, error, group=selected.coverage_group)
             if value is not None:
@@ -495,6 +563,7 @@ def collect_issues(context, target, *, date_from, date_to, issues, original_inpu
 
 def issue_summary(result):
     return {'issue': result.issue, 'entrance': result.entrance, 'reused': result.cache_hit,
+        **({'http_status': result.http_status} if result.http_status is not None else {}),
         'accepted_use': asdict(result.accepted), 'findings': result.dataset.assessment.findings,
         'sha256': tuple(sorted({use.coordinate.material_identity.sha256 for use in result.dataset.source_uses
             if use.coordinate.material_identity is not None}))}

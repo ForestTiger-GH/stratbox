@@ -124,28 +124,54 @@ def _retained_results(context, planned, candidates, failures, window):
     yield from _inspect_results(context, materials, window)
 
 
-def _managed_results(context, planned):
-    """Check the registered source, never an old HTTP cache in place of it."""
+def _managed_results(context, planned, window):
+    """Reuse verified heads and send only missing or explicitly revalidated requests."""
+    from ._managed_inputs import intake
     space = context.capture.space
+    pending, scans = {}, {}
+    local = not space.network_allowed(next(iter(planned)))
+    validate = not local and (context.mode == 'refresh' or space.reuse == 'validate')
     for source_id in planned:
         try:
-            if context.mode != 'rebuild':
-                space.admit(source_id)
+            admitted = intake(space, source_id, scans)
+            if validate:
+                pending[source_id] = planned[source_id]
+                continue
             ref = space.resolve(source_id)
+            restore = not space.store.checked(ref.relative_path).is_file()
+            material = Material(space.store.read(ref, fallback=True), source_id=source_id)
         except FileNotFoundError:
+            if not local:
+                pending[source_id] = planned[source_id]
+                continue
             yield source_id, None, {'status': 'missing', 'stage': 'retention',
                                     'reason': 'original_not_registered'}, ()
             continue
-        except ValueError as error:
+        except (ValueError, OSError) as error:
             yield source_id, None, {'status': 'failed', 'stage': 'selection',
                                     'reason': str(error)}, ()
             continue
-        material = Material(space.read(ref), source_id=source_id)
+        acquisition = {'entrance': 'managed_original', 'received_at': ref.metadata.get('received_at'),
+                       'freshness': 'not_checked',
+                       'action': 'admit' if ref in admitted else 'restore' if restore else 'reuse'}
         with context.invoke('command.material.inspect', inputs={'material': material}) as result:
-            verified, row = _capture(result, material, {'entrance': 'managed_original'})
+            verified, row = _capture(result, material, acquisition)
             if verified is not None:
                 context.capture.select(ref)
             yield source_id, ref if verified is not None else None, row, result.diagnostics
+    if pending:
+        keys = tuple(SourceStateKey(target, '', 'main') for target in pending)
+        candidates = {} if context.mode == 'refresh' else retained_materials(context.box, keys)
+        for target, reference, row, diagnostics in _remote_results(context, pending, candidates, window):
+            if reference is not None:
+                url, name = pending[target]
+                reference = context.capture.original(target, '', reference, name,
+                    metadata={'publication_url': url, 'format': row['format']})
+                row.update(action='revalidate' if row['http_status'] == 304 else 'fetch',
+                           received_at=reference.metadata.get('received_at'), freshness='checked')
+            else:
+                row.update(action='revalidate' if validate else 'fetch', freshness='unconfirmed')
+            yield target, reference, row, diagnostics
 
 
 def _remote_results(context, planned, candidates, window):
@@ -231,13 +257,11 @@ def run(context, *, source_ids=None, allow_partial=True, archive_filename='CBR C
         keys = tuple(SourceStateKey(source_id, '', 'main') for source_id in planned)
         failures = {}
         local = context.mode in {'offline', 'rebuild'}
-        managed_local = context.capture is not None and (
-            local or not context.capture.space.network_allowed(selection.source_ids[0]))
-        candidates = {} if managed_local or context.mode == 'refresh' else retained_materials(
+        candidates = {} if context.capture is not None or context.mode == 'refresh' else retained_materials(
             context.box, keys, failures=failures)
     observed = {}
     with phase(context, 'acquisition'):
-        received = (_managed_results(context, planned) if managed_local else
+        received = (_managed_results(context, planned, window) if context.capture is not None else
                     _retained_results(context, planned, candidates, failures, window) if local else
                     _remote_results(context, planned, candidates, window))
         for source_id, reference, row, diagnostics in received:
@@ -246,9 +270,8 @@ def run(context, *, source_ids=None, allow_partial=True, archive_filename='CBR C
             if diagnostics:
                 row['diagnostics'] = [{'code': value.code, 'diagnostic_id': value.diagnostic_id}
                                       for value in diagnostics]
-            if reference is not None and context.capture is not None and not managed_local:
-                reference = context.capture.original(source_id, '', reference, name,
-                    metadata={'publication_url': url, 'format': row['format']})
+            if reference is not None and context.capture is not None and hasattr(context, 'stage'):
+                context.stage(_GROUP, source_id, 'received' if row.get('action') in {'fetch', 'admit'} else 'reused')
             context.record(source_id, group=_GROUP, status=row['status'], diagnostic=diagnostics, detail=row)
             observed[source_id] = reference, row
     members, outcomes, expected_names = _assign_members(planned, observed, managed=context.capture is not None)
@@ -265,6 +288,10 @@ def run(context, *, source_ids=None, allow_partial=True, archive_filename='CBR C
         raise RuntimeError('The selected CBR originals are incomplete. See the collection report.')
     if context.capture is not None:
         return {'selected': len(planned), 'collected': len(members),
+                'actions': {action: sum(row.get('action') == action and row['status'] == 'processed'
+                                       for row in outcomes)
+                            for action in ('admit', 'restore', 'reuse', 'fetch', 'revalidate')},
+                'freshness_unchecked': sum(row.get('freshness') == 'not_checked' for row in outcomes),
                 'coverage': 'complete' if report['complete'] else 'partial'}
     members[_REPORT] = report_material
     reference, _, assessment = archive(context, members, scope='cbr.rolling_workbooks',

@@ -11,7 +11,7 @@ from stratbox.shared.data.selection import ObservationQuery
 
 from ._cbr_history import (
     FAILURES, acquire_issues, cached_dataset, cached_product, history_request, issue_summary,
-    iter_acquired_selections, product_basis, product_request, record_failure, remember_dataset,
+    issue_batches, iter_issue_batch, product_basis, product_request, record_failure, remember_dataset,
     remember_product, replay_summary, select_issues,
 )
 from ._measurements import phase
@@ -65,17 +65,7 @@ def _dataset_jobs(context, specifications, consume, failed):
 def _collect_series(context, selections, acquired, codes, allow_missing_values):
     """Extract both source inventories, then refill independent calculation work."""
     by_source = {selected.target: family for family, selected in selections.items()}
-    references, publications = {}, {}
-    try:
-        for source, item in iter_acquired_selections(context, selections.values(), acquired):
-            key = by_source[source], item.issue
-            references[key] = item.accepted
-            publications[key] = issue_summary(item)
-            context.record(f'{key[0]}/{item.issue}', group=selections[key[0]].coverage_group)
-    except FAILURES as error:
-        for family in selections:
-            record_failure(context, f'{family}/publications', error)
-
+    publications = {}
     derived_codes = tuple(code for code in codes if code in _DERIVED)
     published_codes = tuple(code for code in codes if code not in _DERIVED)
     buckets = defaultdict(list)
@@ -88,16 +78,6 @@ def _collect_series(context, selections, acquired, codes, allow_missing_values):
         }
         record_failure(context, f'{family}/{issue}/{code}', error, group=f'{family}_metrics')
 
-    jobs = []
-    for key, reference in sorted(references.items()):
-        family, issue = key
-        for code in published_codes:
-            jobs.append(_dataset_job(context, (family, issue, code), 'command.observations.select',
-                selections[family].target, reference, query=ObservationQuery(metrics=(code,))))
-        for code in derived_codes:
-            jobs.append(_dataset_job(context, (family, issue, code), 'command.calculate.formula',
-                f'cbr.corporate_lending.{family}_apk', reference, parameters={'metrics': (code,)}))
-
     def selected(key, value, reference):
         family, issue, code = key
         if not value.rows:
@@ -109,7 +89,26 @@ def _collect_series(context, selections, acquired, codes, allow_missing_values):
         buckets[family, code].append((issue, reference))
         context.record(f'{family}/{issue}/{code}', group=f'{family}_metrics')
 
-    _dataset_jobs(context, jobs, selected, lambda key, error: fail(*key, error))
+    for batch in issue_batches(context, selections.values()):
+        jobs = []
+        try:
+            for source, item in iter_issue_batch(context, batch, acquired):
+                family, issue = by_source[source], item.issue
+                publications[family, issue] = issue_summary(item)
+                context.record(f'{family}/{issue}', group=selections[family].coverage_group)
+                for code in published_codes:
+                    jobs.append(_dataset_job(context, (family, issue, code), 'command.observations.select',
+                        selections[family].target, item.accepted, query=ObservationQuery(metrics=(code,))))
+                for code in derived_codes:
+                    jobs.append(_dataset_job(context, (family, issue, code), 'command.calculate.formula',
+                        f'cbr.corporate_lending.{family}_apk', item.accepted, parameters={'metrics': (code,)}))
+        except FAILURES as error:
+            for source, issue in batch:
+                family = by_source[source]
+                if (family, issue) not in publications:
+                    record_failure(context, f'{family}/{issue}', error, group=selections[family].coverage_group)
+        _dataset_jobs(context, sorted(jobs, key=lambda job: job[0]), selected,
+                      lambda key, error: fail(*key, error))
     return {key: tuple(sorted(values)) for key, values in buckets.items()}, publications
 
 

@@ -56,6 +56,12 @@ def test_partial_archive_replay_keeps_date_axes_and_exact_books_after_later_inta
         assert len(result.files(role='workbook')) == 3
         assert result.manifest['metrics']['values'] == 3
         assert result.manifest['metrics']['sheets_per_book'] == 132
+        repeat = space.run('regional_mart', as_of=_AS_OF, profile='ru-core')
+        assert repeat.manifest.get('reused_from') == result.run_id
+        assert repeat.snapshot_id == result.snapshot_id and repeat.files() == result.files()
+        assert repeat.outcome == 'partial'
+        strict = space.run('regional_mart', as_of=_AS_OF, profile='ru-core', allow_partial=False)
+        assert strict.outcome == 'failed' and not strict.product_refs
         expected_paths = result.downloads()
         root = expected_paths[0].parent
         assert root == tmp_path / 'wiki/regional-mart/ru-core-partial/e000001'

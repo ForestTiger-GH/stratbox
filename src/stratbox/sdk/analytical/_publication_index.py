@@ -6,6 +6,12 @@ from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.materials.carriers import Material
 
 
+def index_locator(definition):
+    """Both a feed and a series can describe a shared publication index."""
+    publication = getattr(definition, 'publication', getattr(definition, 'settings', definition))
+    return getattr(publication, 'locator', None) or getattr(definition, 'landing_url', None)
+
+
 def observed_publications(context, target, query, *, index=None, listing=None, pool=None):
     """Use the publisher's ordinary Actions with an exact local index snapshot."""
     if index is not None and listing is not None:
@@ -14,9 +20,15 @@ def observed_publications(context, target, query, *, index=None, listing=None, p
     source_id = target if isinstance(target, str) else target.id
     snapshot = context.workspace / 'retained' / 'indexes' / f'{fingerprint(source_id)}.html'
     live = index is None and listing is None and context.mode in {'update', 'refresh'}
-    locator = box.sources.source(source_id).publication.locator if live and pool is not None else None
+    shared = getattr(getattr(getattr(context, 'capture', None), 'space', None), '_index_pool', None)
+    if pool is None:
+        pool = shared
+    definition = box.sources.source(source_id) if live and pool is not None else None
+    locator = index_locator(definition)
     if locator and locator in pool:
         index = pool[locator]
+    elif locator and shared is not None and locator in shared:
+        index = shared[locator]
     if not live and index is None and listing is None:
         if not snapshot.is_file():
             raise FileNotFoundError(f'No retained publication index for {source_id}. Run update first or supply an index.')
@@ -36,6 +48,8 @@ def observed_publications(context, target, query, *, index=None, listing=None, p
         evidence = checked.output('evidence')
     if locator and isinstance(evidence, Material):
         pool[locator] = replace(evidence, source_id=None)
+        if shared is not None:
+            shared[locator] = pool[locator]
     if live and isinstance(evidence, Material) and listing.entries:
         destination = context.relative(snapshot)
         named = {'material': evidence, 'destination': destination}

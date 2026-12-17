@@ -20,8 +20,25 @@ def parallelism(context, override=None):
     return value
 
 
+_BATCH_BYTES = 128 * 1024**2
+
+
+def _weight(arguments):
+    """Approximate known staged input sizes without opening a file or expanding a container."""
+    from stratbox.shared.data.materials.carriers import Material, ImmutableMaterialRef
+    size = 0
+    for value in arguments.get('inputs', {}).values():
+        if isinstance(value, bytes):
+            size += len(value)
+        elif isinstance(value, Material):
+            size += len(value.data)
+        elif isinstance(value, ImmutableMaterialRef):
+            size += value.identity.size
+    return size
+
+
 @contextmanager
-def completed(box, jobs, *, window, reserve=0, max_jobs=10000, submit=None, settle=None):
+def completed(box, jobs, *, window, reserve=0, max_jobs=10000, submit=None, settle=None, admitted=None):
     """Yield ``(key, result)`` pairs as a frozen selection finishes.
 
     Jobs are ``(key, action, invocation_arguments)`` triples. Each result stays
@@ -49,16 +66,31 @@ def completed(box, jobs, *, window, reserve=0, max_jobs=10000, submit=None, sett
     window = min(window, max(1, available), settings.max_pending_runs)
     submit = box.submit if submit is None else submit
     pending = {}
+    managed = getattr(getattr(submit, '__self__', None), 'capture', None) is not None
+    if managed:
+        window = min(window, 12 if all(job[1] == 'operation.material.receive' for job in selected) else 8)
+    weights = {}
     remaining = iter(selected)
+    queued = None
 
     def fill():
+        nonlocal queued
         while len(pending) < window:
-            job = next(remaining, None)
-            if job is None:
+            if queued is None:
+                queued = next(remaining, None)
+            if queued is None:
                 return
-            key, action, arguments = job
+            key, action, arguments = queued
+            weight = _weight(arguments) if managed else 0
+            # One oversize item can run alone. The executor still enforces the hard budgets.
+            if pending and weight and sum(weights.values()) + weight > _BATCH_BYTES:
+                return
             handle = submit(action, **arguments)
             pending[handle] = key
+            weights[handle] = weight
+            queued = None
+            if admitted is not None:
+                admitted(handle, key)
 
     def iterate():
         fill()
@@ -71,6 +103,7 @@ def completed(box, jobs, *, window, reserve=0, max_jobs=10000, submit=None, sett
                 yield key, result
             finally:
                 pending.pop(handle)
+                weights.pop(handle)
                 try:
                     if settle is not None:
                         settle(handle, result)

@@ -20,6 +20,7 @@ from ._obligations import Obligations, record_key, unit_key
 from ._parallel import completed
 from ._space import AnalyticalCapture
 from ._run_state import output_path, proof_matches, request_digest
+from ._unit_progress import UnitProgress
 
 
 class TaskContext:
@@ -41,6 +42,7 @@ class TaskContext:
         self.allow_partial = False
         self._progress = progress
         self._run_state = run_state
+        self.units = UnitProgress(run_state, getattr(progress, "started", None))
         self.run_id = run_state.entry['task']['run_id'] if run_state is not None else str(output_dir)
         self.capture = AnalyticalCapture(self, space) if space is not None else None
 
@@ -51,11 +53,11 @@ class TaskContext:
         with self.timings.measure(name):
             yield
 
-    def submit(self, action, **arguments):
+    def submit(self, action, *, _phase=None, **arguments):
         if self._progress is None:
             return self.box.submit(action, **arguments)
         self._progress.check()
-        return self._progress.register(self.box.submit(action, **arguments), action, self.timings.active_phase())
+        return self._progress.register(self.box.submit(action, **arguments), action, _phase or self.timings.active_phase())
 
     def invoke(self, action, **arguments):
         if self._progress is None:
@@ -73,8 +75,13 @@ class TaskContext:
                     result.close()
                 raise
 
+    def stage(self, group, key, stage, *, diagnostic=None, detail=None):
+        """Show and journal an operational milestone without changing coverage."""
+        self.units.record(group, key, stage, diagnostic=diagnostic, detail=detail)
+
     def completed(self, jobs, **options):
         return completed(self.box, jobs, submit=self.submit,
+                         admitted=self._progress.admitted if self._progress is not None else None,
                          settle=self._progress.settle if self._progress is not None else None, **options)
 
     def expect(self, group, keys, *, source, closed=True, required=True, phase=None, basis_identity=None):
@@ -118,6 +125,7 @@ class TaskContext:
         if detail is not None:
             record['detail'] = detail
         self.obligations.record(group, key, record)
+        self.stage(group, key, status, diagnostic=diagnostic, detail=detail)
         key = unit_key(key)
         if self.coverage.get(key, {}).get('status') != 'processed' or status == 'processed':
             self.coverage[key] = record

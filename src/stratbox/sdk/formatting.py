@@ -242,11 +242,36 @@ def format_analytical_progress(snapshot, *, detail='standard') -> str:
                          f"{physical.get('invocations_active', 0)} active handler calls, "
                          f"{physical.get('cache_hits', 0)} cache hits, "
                          f"{physical.get('joined_with_invocation', 0)} shared calls")
+        active = snapshot.active_work or {}
+        if active.get('phases'):
+            lines.append('In progress: ' + ', '.join(f'{key}={value}' for key, value in active['phases'].items()))
+        if oldest := active.get('oldest'):
+            label = str(oldest.get('unit') or oldest['run_id'])
+            stage = ', '.join(oldest['phases']) or 'awaiting settlement'
+            lines.append(f"Longest active: {oldest['action']} · {label} · {int(oldest['elapsed_seconds'])} s · {stage}")
+        units = snapshot.units or {}
+        if units.get('stages'):
+            lines.append('Unit milestones: ' + ', '.join(f'{key}={n}' for key, n in units['stages'].items()))
+        if latest := units.get('latest'):
+            age = max(0, int(snapshot.elapsed_seconds - latest['elapsed_seconds']))
+            lines.append(f"Last change: {latest['group']} · {latest['key']} · {latest['stage']} · {age} s ago")
+        for issue in units.get('recent_issues', ()):
+            lines.append(f"  {issue['group']} · {issue['key']} · {issue['stage']} "
+                         f"{issue.get('diagnostic') or issue.get('detail') or ''}".rstrip())
+        if units.get('journal_error'):
+            lines.append(f"Stage journal unavailable: {units['journal_error']}")
         for name, phase in snapshot.phases.items():
             if phase['active']:
                 lines.append(f"{name}: active, {int(phase['elapsed_seconds'])} s")
-                for action in phase.get('active_actions', ()):
-                    lines.append(f"  {action['action_id']} [{action['run_id']}]")
+                actions = phase.get('active_actions', ())
+                visible = actions[:3] if detail == 'standard' else actions
+                for action in visible:
+                    label = f" · {action['unit']}" if action.get('unit') else ''
+                    lines.append(f"  {action['action_id']} [{action['run_id']}]{label}")
+                if len(actions) > len(visible):
+                    lines.append(f'  +{len(actions) - len(visible)} more on this page')
+        if snapshot.active_runs_remaining:
+            lines.append(f'{snapshot.active_runs_remaining} more active runs beyond this page')
         from stratbox.sdk.analytical.machine import fulfillment_summary
         primary = fulfillment_summary(snapshot.confirmed)
         records = (*(primary or {}).get('records', ()), *snapshot.related_obligations)

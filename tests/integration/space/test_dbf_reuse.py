@@ -1,0 +1,195 @@
+"""Per-publication coverage, verified pairs and bounded network work in one data root."""
+from datetime import date
+import json
+import shutil
+
+import pytest
+
+from stratbox.sdk import DataSpace
+from stratbox.sdk._space_sources_dbf import dbf_inventory, verified_readables
+from stratbox.sdk.analytical._managed_dbf import dbf_calendar
+from tests.integration.notebook_tasks.test_dbf_exports import HTTP, INDEX, archive_bytes
+from tests.integration.standard_routes.test_selective_form_exports_example import dbf_bytes
+
+
+FORM = 'cbr.reporting_forms.f101'
+QUERY = {'form_codes': ('101',), 'dates_override': ('2026-04-01',)}
+APRIL = 'https://www.cbr.ru/vfs/credit/forms/101-20260401.zip'
+MAY = APRIL.replace('0401', '0501')
+
+
+def _body(value=b'0001.20'):
+    return archive_bytes({'Tables/NAMES.DBF': dbf_bytes(value), 'main.DBF': dbf_bytes(b'0003.40')})
+
+
+def test_managed_reuse_restores_pairs_and_requires_each_original_obligation(tmp_path):
+    http = HTTP({APRIL: _body()})
+    with DataSpace.open(tmp_path, providers={'http': http}) as space:
+        first = space.run('dbf_csv', **QUERY)
+        assert first.outcome == 'succeeded' and len(first.readable_refs) == 4
+        assert http.requests == [INDEX, APRIL]
+        http.requests.clear()
+        evidence = next(r for r in first.readable_refs if r.member.endswith('.json'))
+        path = space.store.path(evidence)
+        path.unlink()
+        inventory = dbf_inventory(space)
+        assert verified_readables(space, '101', '2026-04-01', inventory=inventory, dry_run=True)
+        assert not path.exists()
+        again = space.run('dbf_csv', **QUERY)
+        assert again.selection == first.selection and path.is_file()
+        assert again.manifest['metrics']['reused_publications'] == 1
+        assert again.manifest['metrics']['reused_dbf_members'] == 2
+        assert not http.requests
+        assert space.acquire(FORM, issue='2026-04-01', representation='readables').selection == first.selection
+        preserved = space.run('dbf_csv', save_originals=True, save_dbf=True, **QUERY)
+        assert preserved.outcome == 'succeeded'
+        assert http.requests == [INDEX, APRIL]
+        assert len(preserved.original_refs) == 3
+        http.requests.clear()
+    with DataSpace.open(tmp_path, mode='offline', providers={'http': http}) as space:
+        replay = space.run('dbf_csv', save_originals=True, save_dbf=True, **QUERY)
+        assert replay.selection == preserved.selection
+        assert replay.manifest['metrics']['reused_publications'] == 1
+        assert not http.requests
+
+
+def test_known_range_merges_registered_readables_manual_input_and_only_missing_http(tmp_path):
+    june = APRIL.replace('0401', '0601')
+    http = HTTP({APRIL: _body(), MAY: _body(b'0002.40'), june: _body(b'0003.60')})
+    scope = {'form_codes': ('101',), 'date_from': '2026-04-01', 'date_to': '2026-06-01'}
+    with DataSpace.open(tmp_path, providers={'http': http}) as space:
+        first = space.run('dbf_csv', **QUERY)
+        http.requests.clear()
+        path = space.incoming(FORM) / '101-20260501.zip'
+        path.write_bytes(http.resources[MAY])
+        combined = space.run('dbf_csv', **scope)
+        assert http.requests == [INDEX, june]
+        assert combined.outcome == 'succeeded'
+        assert combined.manifest['metrics']['selected_publications'] == 3
+        assert combined.manifest['metrics']['reused_publications'] == 1
+        assert set(first.readable_refs).issubset(combined.readable_refs)
+        http.requests.clear()
+        path.write_bytes(_body(b'0007.00'))
+        changed = space.run('dbf_csv', **scope)
+        assert changed.outcome == 'succeeded'
+        assert changed.manifest['metrics']['reused_publications'] == 2
+        assert any(b'0007.00' in space.read(ref) for ref in changed.readable_refs if ref.member.endswith('.csv'))
+        path.unlink()
+        assert not http.requests
+    with DataSpace.open(tmp_path, mode='offline', providers={'http': http}) as space:
+        replay = space.run('dbf_csv', **scope)
+        assert replay.outcome == 'succeeded' and replay.selection == changed.selection
+        assert replay.manifest['metrics']['reused_publications'] == 3
+        assert not http.requests
+
+
+def test_diagonal_is_two_out_of_four_even_when_every_form_and_date_is_present(tmp_path):
+    http = HTTP({})
+    with DataSpace.open(tmp_path, network='offline', providers={'http': http}) as space:
+        for name in ('101-20260401.zip', '123-20260501.zip'):
+            (space.incoming(FORM) / name).write_bytes(_body())
+        result = space.run('dbf_csv', form_codes=('101', '123'), dates_override=('2026-04-01', '2026-05-01'),
+                           probe_missing_selected_forms=True)
+        assert not http.requests
+        assert result.outcome == 'partial'
+        group = result.manifest['coverage']['groups']['publications']
+        assert (group['expected'], group['processed'], group['missing']) == (4, 2, 2)
+        assert result.manifest['metrics']['missing_pairs'] == ['2026-04-01/form-0409123', '2026-05-01/form-0409101']
+        assert not result.manifest['metrics']['complete']
+        assert len(result.readable_refs) == 8
+
+
+def test_open_and_quarterly_windows_do_not_infer_monthly_completeness(tmp_path):
+    with DataSpace.open(tmp_path, mode='offline') as space, space.box() as box:
+        pairs, closed = dbf_calendar(box, ('102', '802'), (), date(2024, 1, 1), date(2024, 6, 1), limit=50)
+        assert closed and pairs == {(code, day) for code in ('102', '802') for day in ('2024-01-01', '2024-04-01')}
+        pairs, closed = dbf_calendar(box, ('803',), (), date(2024, 1, 1), date(2024, 6, 1), limit=50)
+        assert not closed and not pairs
+        (space.incoming(FORM) / '101-20260401.zip').write_bytes(_body())
+        result = space.run('dbf_csv', date_from='2026-04-01', date_to='2026-05-01')
+        assert result.outcome == 'partial' and not result.manifest['metrics']['inventory_closed']
+        assert not result.manifest['metrics']['complete']
+
+
+def test_invalid_or_partial_edition_is_never_an_available_dbf(tmp_path):
+    with DataSpace.open(tmp_path, mode='offline') as space:
+        source = space.incoming(FORM) / '101-20260401.zip'
+        source.write_bytes(_body())
+        first = space.run('dbf_csv', **QUERY)
+        ref, companion = first.readable_refs[:2]
+        bad = {ref.member: space.read(ref), companion.member: space.read(companion)}
+        space.capture(FORM, '2026-04-01', role='readables', basis='one-of-two', metadata=dict(ref.metadata),
+                      members=bad)
+        with pytest.raises(ValueError, match='incomplete inventory'):
+            verified_readables(space, '101', '2026-04-01')
+        source.unlink()
+        blocked = space.run('dbf_csv', **QUERY)
+        assert blocked.outcome == 'failed' and not blocked.readable_refs
+        reports = blocked.files(role='report')
+        assert reports and '2026-04-01/form-0409101' in json.loads(reports[0].read_bytes())['invalid_pairs']
+
+
+def test_validate_rechecks_and_does_not_accept_a_changed_csv_as_a_hit(tmp_path):
+    http = HTTP({APRIL: _body()})
+    with DataSpace.open(tmp_path, providers={'http': http}) as space:
+        first = space.run('dbf_csv', **QUERY)
+        assert first.outcome == 'succeeded'
+    http.requests.clear()
+    with DataSpace.open(tmp_path, reuse='validate', providers={'http': http}) as space:
+        assert space.run('dbf_csv', **QUERY).outcome == 'succeeded'
+        assert http.requests == [INDEX, APRIL]
+        path = space.store.path(first.readable_refs[0])
+        path.write_bytes(b'changed manually')
+    http.requests.clear()
+    with DataSpace.open(tmp_path, providers={'http': http}) as space:
+        result = space.run('dbf_csv', **QUERY)
+        assert result.outcome == 'failed' and not result.readable_refs
+        assert path.read_bytes() == b'changed manually' and not http.requests
+
+
+def test_import_requires_report_and_exact_pairs_then_works_offline(tmp_path):
+    external = tmp_path / 'exchange'
+    external.mkdir()
+    with DataSpace.open(tmp_path / 'first', mode='offline') as space:
+        (space.incoming(FORM) / '101-20260401.zip').write_bytes(_body())
+        result = space.run('dbf_csv', **QUERY)
+        report, = result.files(role='report')
+        for ref in result.readable_refs:
+            shutil.copyfile(space.store.path(ref), external / space.store.path(ref).name)
+        backup = report.read_bytes()
+    with DataSpace.open(tmp_path / 'second', mode='offline') as space:
+        with pytest.raises(ValueError, match='dbf_collection_report.json'):
+            space.import_dbf_readables(external)
+        (external / report.name).write_bytes(backup)
+        companion = next(external.glob('*.preservation.json'))
+        data = companion.read_bytes()
+        companion.unlink()
+        rejected = space.import_dbf_readables(external)
+        assert rejected.outcome == 'failed' and rejected.manifest['findings']
+        assert not space.inventory(FORM, role='readables')
+        companion.write_bytes(data)
+        imported = space.import_dbf_readables(external)
+        assert imported.outcome == 'succeeded', imported.manifest['findings']
+        assert len(imported.readable_refs) == 4 and not space.inventory(FORM)
+        assert space.run('dbf_csv', **QUERY).readable_refs == imported.readable_refs
+        assert space.import_dbf_readables(external).readable_refs == imported.readable_refs
+        orphan = external / 'orphan.csv'
+        orphan.write_bytes(b'code,value\n')
+        check = space.import_dbf_readables(external)
+        assert check.outcome == 'partial'
+        assert check.manifest['findings'] == [{'file': 'orphan.csv', 'reason': 'dbf.import_unclaimed'}]
+        assert len(space.inventory(FORM, role='readables')) == 4
+
+
+def test_undated_rolling_book_is_local_until_validation_requested(tmp_path):
+    from stratbox.domains.cbr.series.funding.funds_all import FUNDS_ALL_PUBLICATION as source
+    from tests.integration.notebook_tasks.http_fixture import ResourceHTTP
+    from tests.integration.notebook_tasks.test_frank_directory import book
+    http = ResourceHTTP({source.locator: (book('original'), 'application/octet-stream')})
+    with DataSpace.open(tmp_path, providers={'http': http}) as space:
+        first = space.acquire(source.series_id)
+        assert space.acquire(source.series_id).selection == first.selection
+        assert http.requests == [source.locator]
+    with DataSpace.open(tmp_path, reuse='validate', providers={'http': http}) as space:
+        assert space.acquire(source.series_id).selection == first.selection
+        assert http.requests == [source.locator, source.locator]

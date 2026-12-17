@@ -37,10 +37,10 @@ the host's installation, process and environment directories separate.
 | --- | --- | --- |
 | `_registry/` | Compiled routes, dictionaries, mappings and model editions | Manifest identity or edition token |
 | `originals/` | Direct manual deliveries and confirmed publisher bytes | Collection, issue, physical slot, revision |
-| `readables/` | Technical conversions preserving source semantics | Same source address, then build |
+| `readables/` | Technical conversions preserving source semantics | Collection, year and table filename for dated conversions |
 | `records/` | Source-specific observations and evidence | Collection, year and issue filename for dated series |
 | `universe/` | Shared database and economic integration snapshots | Pinned records, model, mappings and dictionaries |
-| `wiki/` | Derived workbooks, views, marts and rendered reports | Product, scope and edition |
+| `wiki/` | Derived workbooks, views, marts and rendered reports | Current product or named profile, separate partial results and marker-bound regional editions |
 | `.stratbox/` | Retained originals, local ownership, journal, job state, staging and run manifests | Managed by the runtime |
 
 The three source trees mirror publisher provenance. They start with
@@ -80,13 +80,67 @@ Additional tables and parts carry their own suffix. The primary table's
 first part has no technical suffix. For a non-calendar release identifier,
 the file uses its slot and a portable token. Captures preserve subsecond
 precision where supplied. The full issue, table and exact build remain in the
-catalog. Technical conversions in `readables/` keep their versioned layout.
+catalog.
 
 The same current record is returned by `space.resolve`, folder selection and a
 year ZIP for a corrected release. Reopening a frozen run returns the recorded
 bytes. In the integrated database, evidence includes the public `path` and
 the exact version `key`. Existing spaces retain previously written files and
 pins. A new calculation publishes its dated CSV without moving old files.
+
+### Technical tables and workbooks
+
+A reporting form places its CSV and preservation evidence in the same year
+directory. For the 1 June 2023 issue of form 101 the two paths under
+`readables/russia/authorities/cbr/reporting-forms/` are
+`2023/2023-06-01__101__052023b1.csv` and
+`2023/2023-06-01__101__052023b1.csv.preservation.json`.
+The date comes from the issue. If archive subdirectories contain identically
+named tables, a stable suffix derived from the member path distinguishes them.
+Keep the CSV and its companion together. A single CSV alone cannot establish
+the physical contents of the DBF.
+
+A standard complete banking workbook appears at
+`wiki/banking-forms/CBR_0409135_LEGACY.xlsx`. A named scope such as
+`north` adds `north/` under the product. Partial books go under
+`partial/`, followed by the scope where applicable. Publishing a smaller
+set withdraws superseded files from the same current set. The regional mart
+keeps its self-contained edition directory with its index and commit marker.
+
+The store checks the whole proposed membership before switching its catalog.
+External file browsers can see individual replacements during a write. Use
+the returned references or a confirmed snapshot for a consistent selection.
+Opening a past result can materialize private historical copies and leaves
+the current public edition in place.
+
+### Move previous publications to the shorter paths
+
+Existing receipts remain readable in their original layout. To preview changes
+in one existing root, run the following in a notebook with the current SDK.
+
+```python
+with DataSpace.open(root, create=False, mode="offline") as space:
+    moves = space.migrate_layout()
+    for change in moves:
+        print(change.state, change.key, change.relative_path, change.reason)
+```
+
+`project` identifies the current edition. `archive` identifies a historical
+member retained under its immutable key. Resolve any `conflict` first by
+preserving and checking the local file. After review, apply the change with
+the following call.
+
+```python
+with DataSpace.open(root, create=False, mode="offline") as space:
+    moves = space.migrate_layout(apply=True)
+```
+
+The operation verifies the source objects and destination names again. It
+creates only the current views, keeps old run manifests and snapshots intact,
+and withdraws verified old names after the catalog switch. Reopening the
+space completes an interrupted move. Already projected members and regional
+editions stay in place. Copy the entire data root, including `.stratbox/`
+and `_registry/`, when transferring managed history to another computer.
 
 ## Accept a delivery
 
@@ -162,7 +216,11 @@ one month's name will cause a conflict. Corrections of the same issue
 remain versioned. Changing the setting affects new publications. Existing
 files stay in place. A renamed manual upload remains alongside its published
 copy. The original source name is retained in `ref.metadata["filename"]`.
-Extracted archive members keep their own names.
+Extracted DBFs retain their names by default. When several issues contain
+`NAMES.DBF`, open the space with `extracted_naming="dated"` and run
+`dbf_csv` with `save_dbf=True` to obtain names such as
+`2023-06-01__101__NAMES.DBF`. This setting leaves the name of the
+downloaded archive unchanged.
 
 For a shared collection, the declared physical slot or the publisher's name
 disambiguates the file. A publication with multiple assets can require an
@@ -234,8 +292,9 @@ to CSV plus preservation metadata and then records. Explicit
 `retain_original=True` adds the original. The batch `dbf_csv` task accepts
 `save_originals=True` and `save_dbf=True` independently. Already retained
 originals keep their paths and receipts when the other members are added.
-A convertible retained pair can be replayed by the series route. The batch
-conversion task itself requires the source when it performs a new conversion.
+A complete verified conversion can serve subsequent batch and series requests.
+Converting a missing or incompatible table still requires a source. See
+[data reuse](data-reuse.md) for the selection and preflight rules.
 The direct route is memory bounded. Use batch conversion for large deliveries.
 
 For composite work, `space.run("cascade.sources.refresh", members=[...])`

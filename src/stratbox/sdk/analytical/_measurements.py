@@ -109,6 +109,18 @@ def execution_measurements(service, settings):
         # Optional observations from a supplied provider cannot erase the
         # analytical outcome or prevent its manifest from being written.
         http_status = 'error'
+    traffic = None
+    try:
+        observe = getattr(transport, 'traffic', None)
+        if callable(observe):
+            values = observe()
+            keys = ('capacity', 'peak_active', 'calls', 'responses', 'not_modified', 'response_bytes', 'wire_bytes')
+            if isinstance(values, Mapping) and all(
+                    (key == 'wire_bytes' and values.get(key) is None)
+                    or (type(values.get(key)) is int and values[key] >= 0) for key in keys):
+                traffic = {key: values.get(key) for key in keys}
+    except Exception:
+        pass
     configured_http = http.get('configured_per_origin') if http is not None else None
     if type(configured_http) is not int or configured_http < 1:
         configured_http = None
@@ -125,6 +137,7 @@ def execution_measurements(service, settings):
         'peak_streaming_downloads': http.get('peak_active_streams') if http is not None else None,
         'peak_download_sink_writes': http.get('peak_active_writes') if http is not None else None,
         'http_measurement': http_status,
+        'http_traffic': traffic,
         'http_measurement_scope': 'transport_lifetime' if http is not None else None,
     }
     worker = {

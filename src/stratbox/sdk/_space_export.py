@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections import Counter
 from contextlib import contextmanager
 from dataclasses import dataclass
+from io import BytesIO
 from itertools import islice
 from pathlib import Path, PurePosixPath
 from tempfile import TemporaryDirectory
@@ -130,12 +131,35 @@ def export_zip(space, selection, *, recursive=True, compression='deflated',
         raise ValueError('recursive must be a boolean.')
     limits = ArchiveWriteLimits(members=max_members, input_bytes=max_bytes)
     checkpoint()
+    from ._space_results import SpaceResult
+    report = None
+    if isinstance(selection, SpaceResult) and selection.manifest['task']['name'] == 'dbf_csv':
+        if selection.store is not space.store:
+            raise ValueError('Reopen the DBF run in the current data space before exporting.')
+        run = space.open_result('dbf_csv', selection.run_id)
+        if run.outcome not in {'partial', 'succeeded'} or not run.readable_refs:
+            raise ValueError('The selected DBF run has no confirmed export.')
+        name = 'dbf_collection_report.json'
+        paths = [p for p in run.reports() if p.name == name]
+        if len(paths) != 1 or paths[0].stat().st_size > 64 * 1024**2:
+            raise ValueError('The verified DBF collection report is unavailable.')
+        record, = (r for r in run.manifest['artifacts'] if r['role'] == 'report' and r['name'] == name)
+        report = paths[0].read_bytes()
+        if ByteIdentity.of(report) != ByteIdentity(record['sha256'], record['size']):
+            raise ValueError('The DBF collection report changed during export.')
+        selection = run.readable_refs
     entries = _selection(space, selection, recursive, limits.members)
+    if report is not None:
+        entries = (*entries, ArchiveEntry(None, name, ByteIdentity.of(report)))
+
+    def open_member(ref):
+        return BytesIO(report) if ref is None else space.store.open_stream(ref)
+
     with TemporaryDirectory(prefix='stratbox-download-') as scratch:
         path = Path(scratch) / 'selection.zip'
         with path.open('x+b') as sink:
             evidence = encode_zip(entries, sink,
-                open_member=space.store.open_stream, compression=compression,
+                open_member=open_member, compression=compression,
                 limits=limits, max_output_bytes=max_output_bytes, checkpoint=checkpoint, progress=progress)
         yield Download(path, evidence.identity.sha256, evidence.identity.size,
-                       tuple(entry.name for entry in entries), tuple(entry.source for entry in entries))
+                       tuple(entry.name for entry in entries), tuple(entry.source for entry in entries if entry.source is not None))

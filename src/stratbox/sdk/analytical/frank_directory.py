@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from csv import DictWriter
+from dataclasses import dataclass
 from io import StringIO
 from pathlib import Path
 
@@ -11,7 +12,9 @@ from stratbox.core.limits import BudgetMeter, ExecutionBudget
 from stratbox.domains.frank_rg.common.recognition import RULES
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.materials.carriers import Material
+from stratbox.shared.data.publications import PublicationAsset
 from stratbox.shared.errors import StratboxError, StratboxValueError
+from stratbox.shared.identity import ByteIdentity
 
 from ._archive import archive, json_material
 from ._file_originals import RETAIN_BYTES
@@ -27,14 +30,32 @@ _GROUP = 'report_families'
 _MODES = {'archive_only', 'copy_latest', 'rename_remove_old'}
 
 
-def _catalog(context, location, max_files):
+@dataclass(frozen=True)
+class _RegisteredVersion:
+    identity: ByteIdentity
+    revision: str
+
+
+def _catalog(context, location, max_files, registered=None):
     with context.invoke('command.material.list', inputs={'location': location},
                         parameters={'max_items': max_files}) as listed:
         inventory = listed.require().output('inventory')
-    with context.invoke('command.publication.scan', target=_FEED, inputs={'index': inventory},
+    known, older = [], []
+    for path, ref in (registered or {}).items():
+        meta = ref.metadata
+        if not meta.get('issue_order') or not meta.get('canonical_filename') or context.mode in {'refresh', 'rebuild'}:
+            older.append({'path': path, 'filename': meta['filename'], 'size': ref.size})
+            continue
+        known.append(PublicationAsset(meta['target'], meta['issue'], 'main', path, meta['format'],
+            {'filename': meta['filename'], 'size': ref.size, 'issue_order': meta['issue_order'],
+             'canonical_filename': meta['canonical_filename']}))
+    rows = (*inventory, *older) if registered else inventory
+    if not rows and known:
+        return rows, tuple(known), ()
+    with context.invoke('command.publication.scan', target=_FEED, inputs={'index': rows},
                         parameters={'max_items': max_files}) as scanned:
         listing = scanned.require().output('listing')
-    return inventory, listing
+    return rows, (*listing.entries, *known), listing.assessment.findings
 
 
 def _families(expected_families):
@@ -53,8 +74,8 @@ def _versions(versions):
 
 
 def _recheck_maintenance(context, location, max_files, families, assets, versions, actions):
-    _, current = _catalog(context, location, max_files)
-    observed = tuple(asset.locator for asset in current.entries if asset.source_id in families)
+    _, current, _ = _catalog(context, location, max_files)
+    observed = tuple(asset.locator for asset in current if asset.source_id in families)
     if observed != tuple(asset.locator for asset in assets):
         return 'frank_rg.maintenance_inventory_changed'
     for path, version in versions.items():
@@ -227,7 +248,7 @@ def _maintain(context, *, location, max_files, inventory, families, scoped, acti
     return outcome, outcomes, diagnostics, backups
 
 
-def _accept_deliveries(context, scoped, selected, observe, max_member_bytes):
+def _accept_deliveries(context, scoped, selected, observe, max_member_bytes, registered):
     """Retain all unambiguous issues and expose just the selected latest editions."""
     groups = defaultdict(list)
     for asset in scoped:
@@ -238,19 +259,27 @@ def _accept_deliveries(context, scoped, selected, observe, max_member_bytes):
         if len({observe(asset).identity for asset in group}) == 1:
             winner = selected.get(source_id)
             unambiguous.append(winner if winner in group else group[0])
-    references = _retain_files(context, unambiguous, observe, max_member_bytes)
+    new = tuple(asset for asset in unambiguous if asset.locator not in registered)
+    references = _retain_files(context, new, observe, max_member_bytes) if new else {}
     for asset in unambiguous:
+        if asset.locator in registered:
+            if asset == selected.get(asset.source_id):
+                context.capture.select(registered[asset.locator])
+            continue
         context.capture.original(asset.source_id, asset.issue_id, references[observe(asset).identity],
             asset.metadata['filename'], metadata={'format': asset.format, 'attribution': 'delivery_name',
-            'canonical_filename': asset.metadata['canonical_filename']},
+            'canonical_filename': asset.metadata['canonical_filename'], 'issue_order': asset.metadata['issue_order']},
             selected=asset == selected.get(asset.source_id))
 
 
 def run(context, *, input_dir='/content', cleanup_mode='archive_only', confirmation=None,
         zip_compression='stored', include_report_in_zip=True, show_catalog=True,
         max_files=1000, max_archive_gib=16, expected_families=None, allow_partial=True,
-        max_member_bytes=None, max_unpacked_bytes=None):
+        max_member_bytes=None, max_unpacked_bytes=None, registered_reports=(), inventory_problem=None):
     """Qualify the requested report families and archive their exact latest bytes."""
+    if context.capture is None and (registered_reports or inventory_problem):
+        raise ValueError('Managed reports require a data space.')
+    registered = {ref.key: ref for ref in registered_reports}
     if context.capture is not None and cleanup_mode != 'archive_only':
         raise ValueError('A managed selection cannot modify source deliveries.')
     if cleanup_mode not in _MODES or zip_compression not in {'stored', 'deflated'}:
@@ -272,13 +301,20 @@ def run(context, *, input_dir='/content', cleanup_mode='archive_only', confirmat
     if context.capture is None:
         context.require_product('archive', _ARCHIVE)
     context.allow_partial = allow_partial
+    if inventory_problem:
+        for family in families:
+            context.record(family, group=_GROUP, status='not_attempted', diagnostic=inventory_problem)
+        details = {'phase': 'blocked', 'coverage': 'unknown', 'inventory_complete': False,
+                   'reason': inventory_problem['code'], 'diagnostic': inventory_problem,
+                   'max_files': max_files, 'expected_families': families}
+        context.materialize(json_material(details, _REPORT), _REPORT, role='report', product_key='selection_report')
+        return details
     folder = Path(input_dir).expanduser().resolve(strict=True)
     if not folder.is_dir():
         raise NotADirectoryError(folder)
     location = context.relative(folder)
     with phase(context, 'discovery'):
-        inventory, listing = _catalog(context, location, max_files)
-    recognized = listing.entries
+        inventory, recognized, findings = _catalog(context, location, max_files, registered)
     recognized_by_path = {asset.locator for asset in recognized}
     scoped = tuple(asset for asset in recognized if asset.source_id in families)
     versions = {}
@@ -289,9 +325,15 @@ def run(context, *, input_dir='/content', cleanup_mode='archive_only', confirmat
             size = asset.metadata['size']
             if size is not None and size > max_member_bytes:
                 raise StratboxValueError('archive.member_size_limit')
-            with phase(context, 'discovery'):
-                versions[path] = context.store.inspect_file_budgeted(path,
-                    budget=BudgetMeter(ExecutionBudget(input_bytes=max_member_bytes)))
+            if path in registered:
+                ref = registered[path]
+                if asset.source_id != ref.metadata['target'] or asset.issue_id != ref.metadata['issue']:
+                    raise ValueError('The retained report belongs to another family or issue.')
+                versions[path] = _RegisteredVersion(ByteIdentity(ref.sha256, ref.size), ref.key)
+            else:
+                with phase(context, 'discovery'):
+                    versions[path] = context.store.inspect_file_budgeted(path,
+                        budget=BudgetMeter(ExecutionBudget(input_bytes=max_member_bytes)))
         return versions[path]
 
     selected, family_conflicts, duplicates = _latest_candidates(scoped, observe)
@@ -332,7 +374,7 @@ def run(context, *, input_dir='/content', cleanup_mode='archive_only', confirmat
     report = {'confirmation': digest, 'input_directory': location, 'cleanup_mode': cleanup_mode,
               'zip_compression': zip_compression, 'selected': selection, 'duplicate_resolutions': duplicates,
               'unknown_files': [row['path'] for row in inventory if row['path'] not in recognized_by_path],
-              'recognition_findings': listing.assessment.findings,
+              'recognition_findings': findings,
               'expected_families': families, 'missing_families': missing, 'family_conflicts': family_conflicts,
               'maintenance_conflicts': maintenance_conflicts, 'archive_members': member_names if selection else (),
               'coverage': 'complete' if complete else 'partial' if selection else 'none',
@@ -341,9 +383,11 @@ def run(context, *, input_dir='/content', cleanup_mode='archive_only', confirmat
     if context.capture is None:
         context.require_product('archive', _ARCHIVE, members=member_names if selection else ())
     else:
+        report.update(inventory_complete=True, inventory_count=len(recognized) + len(report['unknown_files']),
+                      registered_count=len(registered))
         report.pop('archive_members')
         report.pop('zip_compression')
-        _accept_deliveries(context, scoped, selected, observe, max_member_bytes)
+        _accept_deliveries(context, scoped, selected, observe, max_member_bytes, registered)
     report_material = json_material(report, _REPORT)
     context.materialize(report_material, _REPORT, role='report', product_key='selection_report')
     if show_catalog:
@@ -353,6 +397,8 @@ def run(context, *, input_dir='/content', cleanup_mode='archive_only', confirmat
                'maintenance_status': cleanup_status, 'confirmation': digest,
                'families': len(selected), 'expected_families': len(families), 'planned_actions': len(actions)}
     if context.capture is not None:
+        metrics.update(inventory_complete=True,
+                       reused_families=sum(asset.locator in registered for asset in selected.values()))
         metrics['phase'] = 'selected' if selected and (complete or allow_partial) else 'blocked'
         return metrics
     if not selected or (not complete and not allow_partial):

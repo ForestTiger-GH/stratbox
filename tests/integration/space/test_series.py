@@ -157,7 +157,8 @@ def test_form_refresh_from_readable_archive_and_verified_offline_replay(tmp_path
         assert len(result.readable_refs) == 2
         ref = result.table("form-observations")
         assert ref.metadata["source_sha256"] == sha256(data).hexdigest()
-        assert ref.parent_path == result.readable_refs[0].relative_path
+        assert ref.parent_path == result.readable_refs[0].key
+        assert space.store.member(ref.parent_path) == result.readable_refs[0]
         row, = result.dataset.rows
         assert row["source_code"] == "30102" and row["raw_token"] == "10"
         assert row["evidence_ref"].startswith("sha256:" + result.readable_refs[0].sha256)

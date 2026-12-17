@@ -179,23 +179,36 @@ def _deliver(context, reference, outputs, include_evidence, include_metadata):
                    "include_evidence": include_evidence, "include_metadata": include_metadata,
                    "include_empty_periods": True}}
     destination = context.relative(context.workspace / 'retained' / 'products' / 'kep2')
-    expectation = ExpectationSet(PRODUCT, reference.value_identity,
-        required=tuple(representation_key(extension) for extension in outputs), closed=True)
-    retained = {}
-    with phase(context, 'rendering'), context.invoke('scenario.kep2.render', inputs={
-            'dataset': box.evidence.bind(reference), 'destination': destination,
-            'expectation': expectation}, target=PRODUCT, parameters=options) as result:
-        if result.outcome == 'cancelled':
-            result.require()
+    retained, bases = {}, {}
+    if context.capture is not None:
+        from ._cbr_history import cached_product, remember_product
         for extension in outputs:
-            if extension in result.outputs:
-                retained[extension] = result.output(extension)
-            else:
-                try:
-                    result.require()
-                    raise StratboxValueError('product.requirements_invalid')
-                except StratboxError as error:
-                    _delivery_failure(context, extension, error)
+            basis = ('scenario.kep2.render', PRODUCT, extension, reference.value_identity, options)
+            bases[extension] = basis
+            prior = cached_product(context, basis)
+            if prior is not None:
+                retained[extension] = prior
+    reused = tuple(retained)
+    pending = tuple(ext for ext in outputs if ext not in retained)
+    if pending:
+        expectation = ExpectationSet(PRODUCT, reference.value_identity,
+            required=tuple(representation_key(extension) for extension in pending), closed=True)
+        with phase(context, 'rendering'), context.invoke('scenario.kep2.render', inputs={
+                'dataset': box.evidence.bind(reference), 'destination': destination,
+                'expectation': expectation}, target=PRODUCT, parameters=options) as result:
+            if result.outcome == 'cancelled':
+                result.require()
+            for extension in pending:
+                if extension in result.outputs:
+                    retained[extension] = result.output(extension)
+                    if extension in bases:
+                        remember_product(context, bases[extension], result, output=extension)
+                else:
+                    try:
+                        result.require()
+                        raise StratboxValueError('product.requirements_invalid')
+                    except StratboxError as error:
+                        _delivery_failure(context, extension, error)
     for extension, name in outputs.items():
         if extension not in retained:
             continue
@@ -203,6 +216,7 @@ def _deliver(context, reference, outputs, include_evidence, include_metadata):
             context.materialize(retained[extension], name, product_key=extension)
         except (StratboxError, OSError, RuntimeError, ValueError) as error:
             _delivery_failure(context, extension, error)
+    return reused
 
 
 def run(context, *, source, issue=None, output_filename="rosstat_output.xlsx",
@@ -257,7 +271,7 @@ def run(context, *, source, issue=None, output_filename="rosstat_output.xlsx",
         context.capture.records(SOURCE, issue, dataset, reference, source_sha256=saved.identity.sha256,
                                 parent=parent, asset_id='main_workbook')
     counts = _record_coverage(context, dataset)
-    _deliver(context, reference, outputs, include_evidence, include_metadata)
+    reused_formats = _deliver(context, reference, outputs, include_evidence, include_metadata)
 
     return {"issue": issue, "original_sha256": saved.identity.sha256, "original_effect_id": saved.effect_id,
         "observation_sha256": representation.identity.sha256, "observation_effect_id": representation.effect_id,
@@ -265,4 +279,4 @@ def run(context, *, source, issue=None, output_filename="rosstat_output.xlsx",
         "frequencies": dict(Counter(row["frequency"] for row in dataset.rows)), "indicator_frequencies": counts,
         "value_statuses": dict(Counter(row["value_status"] for row in dataset.rows)),
         "qualification": dataset.assessment.status, "findings": dataset.assessment.findings,
-        "reused_observations": reused, "observation_cache": cache}
+        "reused_formats": reused_formats, "reused_observations": reused, "observation_cache": cache}

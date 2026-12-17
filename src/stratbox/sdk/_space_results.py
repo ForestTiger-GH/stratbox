@@ -9,7 +9,8 @@ from collections.abc import Mapping
 from typing import Any
 from uuid import uuid4
 
-from stratbox.shared.data.space.layout import coordinate
+from stratbox.shared.data.space.layout import coordinate, relative_path
+from stratbox.shared.errors import StratboxError
 from stratbox.shared.data.space.refs import FileRef
 from .analytical._run_state import read_json, request_digest, write_json
 
@@ -95,24 +96,56 @@ class SpaceResult:
     def product_refs(self):
         return self._members('wiki')
 
-    def files(self, *, role='result'):
+    def member_role(self, ref):
+        """Classify a verified member without changing its storage layer."""
+        if ref.role == 'readables' and ref.member.endswith('.preservation.json'):
+            return 'metadata'
+        return self.manifest['space_roles'].get(ref.relative_path, ref.role)
+
+    def _file_refs(self, role):
         primary = self.product_refs or self.readable_refs or self.records_refs or self.original_refs
         if role is None:
             refs = self.selection
         elif role == 'result':
             if self.outcome not in {'succeeded', 'partial'}:
                 return ()
-            refs = tuple(r for r in primary if self.manifest['space_roles'].get(r.relative_path) not in {'metadata', 'marker'})
+            refs = tuple(r for r in primary if self.member_role(r) not in {'metadata', 'marker'})
         else:
-            refs = tuple(r for r in self.selection if r.role == role
-                         or self.manifest['space_roles'].get(r.relative_path) == role)
-        return tuple(self.store.path(r) for r in refs)
+            refs = tuple(r for r in self.selection if r.role == role or self.member_role(r) == role)
+        return refs
+
+    def files(self, *, role='result'):
+        if role == 'report':
+            return self.reports()
+        return tuple(self.store.path(r) for r in self._file_refs(role))
+
+    def reports(self):
+        """Return confirmed, still intact diagnostics even for failed attempts."""
+        from .analytical.workspace import _path_matches
+
+        task = self.manifest['task']['name']
+        run_id = self.manifest.get('reused_from') or self.run_id
+        _validate_keys(task, run_id)
+        verified = []
+        for item in _reports(self.manifest):
+            try:
+                name = relative_path(item['name'])
+                if '/' in name:
+                    continue
+                path = self.store.checked(f'.stratbox/deliveries/{task}/{run_id}/{name}')
+                if path.is_file() and not path.is_symlink() and _path_matches(path, item):
+                    verified.append(path)
+            except (OSError, KeyError, TypeError, ValueError, StratboxError):
+                continue
+        return tuple(verified)
 
     def downloads(self):
         return self.files()
 
     def presentation(self):
-        return self.files(role=None), self.files()
+        """Verify each member once, keeping companions separate from primary files."""
+        paths = {ref.key: self.store.path(ref) for ref in self.selection}
+        return tuple(paths.values()), tuple(paths[ref.key] for ref in self._file_refs('result'))
 
     def __iter__(self):
         return iter(self.selection)
@@ -124,10 +157,23 @@ class SpaceResult:
         return self.selection[index]
 
 
-def _manifest(store, task, run_id):
+def _reports(doc):
+    return tuple(row for row in doc.get('artifacts', ())
+                 if row.get('role') == 'report' and row.get('delivery') == 'confirmed')
+
+
+def _report_digest(doc):
+    return request_digest([doc.get('reused_from') or doc['task']['run_id'], _reports(doc)])
+
+
+def _validate_keys(task, run_id):
     for key in (task, run_id):
         if not isinstance(key, str) or '/' in key or not coordinate(key.lower()):
             raise ValueError('Invalid managed run key.')
+
+
+def _manifest(store, task, run_id):
+    _validate_keys(task, run_id)
     return store.checked(f'.stratbox/runs/{task}/{run_id}/manifest.json')
 
 
@@ -146,23 +192,36 @@ def receipt(space, task, refs, *, manifest=None, roles=None, dataset=None, asses
         doc['space_request'] = logical(request)
     meta = {'task': task, 'routes': space.routes.digest, 'roles': doc['space_roles'],
             'outcome': doc['outcome']['execution']}
+    if 'reuse_basis' in doc:
+        meta['reuse_basis'] = request_digest(doc['reuse_basis'])
+    if _reports(doc):
+        meta['reports'] = _report_digest(doc)
     doc['space_snapshot'] = space.store.snapshot(refs, metadata=meta)
     path = _manifest(space.store, task, info['run_id'])
     write_json(path, doc)
     return SpaceResult(space.store, path, doc, refs, dataset, assessment, tuple(children))
 
 
-def reopen(space, task, run_id):
+def reopen(space, task, run_id, *, preview=False):
     path = _manifest(space.store, task, run_id)
     doc = read_json(path)
     if (doc['task']['name'] != task or doc['task']['run_id'] != run_id
             or doc['space_id'] != space.store.space_id):
         raise ValueError('Run does not belong to this space.')
     snapshot = doc['space_snapshot']
-    refs = space.store.load_snapshot(snapshot)
+    refs = (space.store.inspect_snapshot if preview else space.store.load_snapshot)(snapshot)
     metadata = space.store.snapshot_info(snapshot)['metadata']
-    if (metadata != {'task': task, 'routes': doc['routes_digest'], 'roles': doc['space_roles'],
-                     'outcome': doc['outcome']['execution']}
-            or doc['space_members'] != [r.key for r in refs]):
+    expected = {'task': task, 'routes': doc['routes_digest'], 'roles': doc['space_roles'],
+                'outcome': doc['outcome']['execution']}
+    if 'reuse_basis' in metadata:
+        expected['reuse_basis'] = request_digest(doc['reuse_basis'])
+    if 'reports' in metadata:
+        expected['reports'] = _report_digest(doc)
+    if metadata != expected or doc['space_members'] != [r.key for r in refs]:
         raise ValueError('Run differs from its verified inventory.')
+    # A migrated snapshot retains immutable keys but may now present shorter paths.
+    roles = doc['space_roles']
+    if any(ref.key in roles and ref.key != ref.relative_path for ref in refs):
+        doc['space_roles'] = {ref.relative_path: roles.get(ref.relative_path, roles.get(ref.key))
+                              for ref in refs if ref.relative_path in roles or ref.key in roles}
     return SpaceResult(space.store, path, doc, refs)

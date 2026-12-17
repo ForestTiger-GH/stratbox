@@ -50,6 +50,9 @@ handle for progress, cancellation and result retrieval. See
 [Analytical parallelism](analytical-parallelism.md) for the shared execution
 profile and notebook builder.
 
+The [availability and reuse guide](data-reuse.md) covers local previews,
+publisher checks, new editions and [DBF transfers](dbf-readables.md).
+
 In Settings, choose `RUN_MODE` and edit the domain arguments in `OPTIONS`.
 The source folders below come from the registry. A manual file becomes
 eligible for data-space reads and downloads after validation and publication.
@@ -59,7 +62,7 @@ For a fresh network acquisition the task uses the registered source policy.
 | --- | --- | --- |
 | `frank_rg` | Put publisher files in their displayed report-family folders. Select all 14 families by default or set `expected_families=("frg.express.issuance",)`. | Selected reports in `originals/`. Manually supplied files remain in place. |
 | `cbr_originals` | `source_ids=None` selects fixed workbook URLs. Use `source_ids=("cbr.household_lending.mortgage_debt",)` to download one workbook. | Exact publisher workbooks directly in their collections, for example `originals/russia/authorities/cbr/household-lending/02_14_Debt_mortgage.xlsx`. |
-| `dbf_csv` | A nonempty `dates_override` supersedes both bounds. Pair `form_codes=("101",)` with `dates_override=("2026-04-01",)`. For local files use names such as `101-20260401.dbf`, `.zip` or `.rar`. For an index, enable `probe_missing_selected_forms` to check the full form/date grid. | Technical CSV and preservation evidence in `readables/`. Enable `save_originals` to retain the publisher delivery or `save_dbf` to retain DBF members. |
+| `dbf_csv` | A nonempty `dates_override` supersedes both bounds. Pair `form_codes=("101",)` with `dates_override=("2026-04-01",)`. For local files use names such as `101-20260401.dbf`, `.zip` or `.rar`. Exact pairs and reviewed calendars define the expected grid. Enable `probe_missing_selected_forms` to try unlisted expected issues. | Technical CSV and preservation evidence in `readables/`. Enable `save_originals` to retain the publisher delivery or `save_dbf` to retain DBF members. |
 | `kep2` | Put a KEP2 workbook such as `2026-09.xlsx` in the displayed Rosstat folder. Set `issue="2026-09"` to replay a retained issue. Use `ORIGINAL_NAMING = "month"` for an issue-based name. | Monthly workbook with eleven indicators and an optional long CSV (`include_csv=True`) in `wiki/`. |
 | `industry_apk` | Set a date tuple per family in `issues`. A missing or empty tuple uses discovery for that family. Preserve the publisher names `01_05_A_Debt_corp_YYYYMMDD.xlsx` and `01_04_A_New_loans_corp_YYYYMMDD.xlsx`. | Four regional workbooks in `wiki/` for the default debt and issuance selections. Each series has a published total and calculated APK. |
 | `banking_forms` | Map each selected form to `(namespace, registration_id, display_label)` triples in `subjects_by_form`. Use matching date bounds for one issue. Local form files follow the DBF naming rule above. | Source tables under `records/` and one workbook per supported form in `wiki/`. |

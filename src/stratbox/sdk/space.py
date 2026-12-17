@@ -27,10 +27,10 @@ class DataSpace(SpaceAccess, SpaceImports):
     @classmethod
     def open(cls, root, *, create=True, mode='update', network='cbr', providers=None,
              parallelism=None, settings=None, limits=None, snapshot=None,
-             original_naming='original', original_prefix=None):
+             original_naming='original', original_prefix=None, extracted_naming='original', reuse='missing'):
         return cls(root, create=create, mode=mode, network=network, providers=providers,
                    parallelism=parallelism, settings=settings, limits=limits, snapshot=snapshot,
-                   original_naming=original_naming, original_prefix=original_prefix)
+                   original_naming=original_naming, original_prefix=original_prefix, extracted_naming=extracted_naming, reuse=reuse)
 
     @classmethod
     def initialize(cls, root, *, template='restricted-statistics', **options):
@@ -41,7 +41,7 @@ class DataSpace(SpaceAccess, SpaceImports):
 
     def __init__(self, root, *, create=True, mode='update', network='cbr', providers=None,
                  parallelism=None, settings=None, limits=None, snapshot=None,
-                 original_naming='original', original_prefix=None):
+                 original_naming='original', original_prefix=None, extracted_naming='original', reuse='missing'):
         from stratbox.actions.catalog import catalog_snapshot
         from stratbox.core.storage.space import SpaceStore
         if mode not in {'offline', 'update', 'rebuild', 'refresh'} or network not in {'offline', 'cbr', 'registered'}:
@@ -50,7 +50,15 @@ class DataSpace(SpaceAccess, SpaceImports):
         self._catalog = snapshot if snapshot is not None else catalog_snapshot()
         self.routes = self._catalog.routes
         self._naming = OriginalNaming.configure(self.routes, original_naming, original_prefix)
+        if reuse not in ('missing', 'validate'):
+            raise ValueError('Choose reuse="missing" or reuse="validate".')
+        if extracted_naming not in ('original', 'dated'):
+            raise ValueError('Choose extracted_naming="original" or extracted_naming="dated".')
         self.mode, self.network = mode, network
+        self.reuse, self.extracted_naming = reuse, extracted_naming
+        self._index_pool = {}
+        self._index_until = 0.0
+        self._execution_depth = 0
         self.providers = dict(providers or {})
         self._settings, self._limits, self.parallelism = settings, limits, parallelism
         self._lock = RLock()
@@ -153,7 +161,7 @@ class DataSpace(SpaceAccess, SpaceImports):
     @property
     def _binding(self):
         return request_digest([self.space_id, self._generation, self.routes.digest, self._catalog.identity,
-                               self.mode, self.network, self._naming.descriptor()])
+                               self.mode, self.network, self.reuse, self.extracted_naming, self._naming.descriptor()])
 
     def prepare(self, task, /, **options):
         """Freeze logical intent without listing files, contacting publishers or reserving editions."""
@@ -189,13 +197,28 @@ class DataSpace(SpaceAccess, SpaceImports):
         args.pop('required', None)
         return args.pop('action_id', 'scenario.series.refresh'), args
 
-    def run(self, task, /, *, observe=None, **options):
+    def _plan(self, task, options):
         if isinstance(task, SpacePlan):
             if options:
                 raise ValueError('A prepared request cannot be amended.')
             plan = task
         else:
             plan = self.prepare(task, **options)
+        self._check()
+        if plan.binding != self._binding or plan.digest != request_digest(logical([plan.task, plan.arguments])):
+            raise ValueError('space.binding_changed')
+        return plan
+
+    def preflight(self, task, /, *, discover=False, **options):
+        """Inspect obligations without admitting, restoring or downloading publication bodies."""
+        from ._space_preflight import review
+        if type(discover) is not bool:
+            raise ValueError('discover must be a boolean.')
+        with self._gate:
+            return review(self, self._plan(task, options), discover=discover)
+
+    def run(self, task, /, *, observe=None, **options):
+        plan = self._plan(task, options)
         with self._gate:
             return self._execute(plan, observe=observe)
 
@@ -206,6 +229,19 @@ class DataSpace(SpaceAccess, SpaceImports):
         self._check()
         if plan.binding != self._binding or plan.digest != request_digest(logical([plan.task, plan.arguments])):
             raise ValueError('space.binding_changed')
+        from time import monotonic
+        if not self._execution_depth and monotonic() >= self._index_until:
+            self._index_pool.clear()
+        self._execution_depth += 1
+        try:
+            return self._dispatch(plan, observe, progress)
+        finally:
+            self._execution_depth -= 1
+            if not self._execution_depth:
+                self._index_pool.clear()
+                self._index_until = 0.0
+
+    def _dispatch(self, plan, observe, progress):
         task, args = plan.task, dict(plan.arguments)
         if task == 'universe.integrate':
             return self.universe.integrate(**args)
@@ -266,9 +302,10 @@ class DataSpace(SpaceAccess, SpaceImports):
         """Use the analytical progress protocol while serializing top-level profile writers."""
         from .analytical._progress import AnalyticalTaskHandle, TaskProgress
         from .analytical.workspace import _TASKS
+        plan = self._plan(task, options)
+        task = plan.task
         if task not in _TASKS:
             raise ValueError('Asynchronous submissions require an analytical task.')
-        plan = self.prepare(task, **options)
         progress = TaskProgress(task, uuid4().hex)
         handle = AnalyticalTaskHandle(progress)
 

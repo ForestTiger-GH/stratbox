@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from contextlib import ExitStack, contextmanager
+from dataclasses import replace
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -19,6 +20,7 @@ from stratbox.shared.identity import canonical_manifest_bytes
 
 from .deliveries import delivery_order, ensure_delivery_index, record_delivery
 from .files import _open_source
+from .migration import finish_migration, migrate
 from .projections import PublicationTree
 
 
@@ -37,7 +39,7 @@ CREATE INDEX prefix_revisions ON editions(prefix, revision);
 CREATE INDEX pending ON editions(state, id) WHERE state != 'projected';
 CREATE TABLE members (
   path TEXT PRIMARY KEY, edition INTEGER NOT NULL REFERENCES editions(id),
-  member TEXT NOT NULL, sha256 TEXT NOT NULL, size INTEGER NOT NULL
+  member TEXT NOT NULL, sha256 TEXT NOT NULL, size INTEGER NOT NULL, display_name TEXT
 );
 CREATE INDEX edition_members ON members(edition);
 CREATE TABLE sightings (
@@ -49,7 +51,7 @@ CREATE INDEX source_sightings ON sightings(edition, id);
 CREATE TABLE snapshots (id TEXT PRIMARY KEY, manifest BLOB NOT NULL);
 """
 
-_SELECT = """SELECT e.*, m.member, m.sha256, m.size, m.path
+_SELECT = """SELECT e.*, m.member, m.sha256, m.size, m.path, m.display_name
              FROM editions e JOIN members m ON m.edition = e.id"""
 
 
@@ -165,7 +167,7 @@ class SpaceStore(PublicationTree):
     def _ref(self, row) -> FileRef:
         revision, build = _version(row["role"], row["revision"], row["build"])
         ref = FileRef(self.space_id, row["role"], row["prefix"], revision, build, row["member"],
-                      row["sha256"], row["size"], row["basis"], json.loads(row["metadata"]), row["parent_path"])
+                      row["sha256"], row["size"], row["basis"], json.loads(row["metadata"]), row["parent_path"], row["display_name"])
         if ref.key != row["path"]:
             raise ValueError("Member and catalog paths differ")
         return ref
@@ -200,12 +202,16 @@ class SpaceStore(PublicationTree):
             return self._ref(row)
 
     def _require(self, ref: FileRef):
-        if not isinstance(ref, FileRef) or ref.space_id != self.space_id or self.member(ref.key) != ref:
+        if not isinstance(ref, FileRef) or ref.space_id != self.space_id:
             raise ValueError("Unconfirmed data-space reference")
+        current = self.member(ref.key)
+        if current != ref and (ref.display_name is not None or replace(current, display_name=None) != ref):
+            raise ValueError("Unconfirmed data-space reference")
+        return current
 
     def path(self, ref: FileRef) -> Path:
         with self._mutex:
-            self._require(ref)
+            ref = self._require(ref)
             if ref.key == ref.relative_path:
                 return self._verify_member(ref)
             return self._materialize(ref) if self.is_current(ref) else self._historical_path(ref)
@@ -214,20 +220,79 @@ class SpaceStore(PublicationTree):
         self.path(ref)
         return True
 
+    @staticmethod
+    def _same_member(ref, item):
+        # Migrated aliases are presentation only. A receipt issued before
+        # migration still authenticates precisely the same original key.
+        return ref.to_dict() == item or (ref.display_name is not None and "key" not in item
+            and replace(ref, display_name=None).to_dict() == item)
+
+    def check_members(self, refs) -> bool:
+        """Check a complete edition against the catalog and its original receipt."""
+        with self._mutex:
+            self.ensure_open()
+            refs = tuple(refs)
+            if not refs:
+                return False
+            rows = self._db.execute(_SELECT + " WHERE e.id=(SELECT edition FROM members WHERE path=?) "
+                                    "AND e.state='projected' ORDER BY m.path", (refs[0].key,)).fetchall()
+            if len(rows) != len(refs):
+                return False
+            expected = {ref.key: ref for ref in refs}
+            if len(expected) != len(rows) or any(expected.get(row["path"]) != self._ref(row) for row in rows):
+                return False
+            number = rows[0]["id"]
+            try:
+                doc = json.loads(self._read_document(
+                    f"_registry/catalog/receipts/{number // 1000:06d}/{number:09d}.json", 64 * 1024**2))
+                return (doc["space_id"] == self.space_id and doc["sequence"] == number
+                        and doc["intent"] == rows[0]["intent"] and doc["version"] == LAYOUT_VERSION
+                        and len(doc["members"]) == len(rows) and all(
+                            self._same_member(expected[row["path"]], item)
+                            for row, item in zip(rows, doc["members"])))
+            except (OSError, ValueError, TypeError, KeyError):
+                return False
+
+    def probe(self, ref: FileRef) -> str:
+        """Check exact bytes without creating a view or repairing a missing file.
+
+        A historical reference is ready if its retained object is intact. A
+        changed public file is a conflict, even with an intact retained copy.
+        """
+        with self._mutex:
+            ref = self._require(ref)
+            visible = self.is_current(ref)
+            if visible:
+                try:
+                    self._verify_member(ref)
+                except FileNotFoundError:
+                    pass
+                except (OSError, ValueError):
+                    return "conflict"
+                else:
+                    return "ready"
+            try:
+                self._verify_member(ref, f".stratbox/objects/{ref.sha256[:2]}/{ref.sha256}")
+            except FileNotFoundError:
+                return "missing"
+            except (OSError, ValueError):
+                return "conflict"
+            return "restorable" if visible else "ready"
+
     @contextmanager
-    def open_stream(self, ref: FileRef):
+    def open_stream(self, ref: FileRef, *, fallback=False):
         """Stream a registered stable file. Consumers must hash the data they use."""
-        self._require(ref)
+        ref = self._require(ref)
         path = self.checked(ref.relative_path)
-        if ref.key != ref.relative_path and (not self.is_current(ref) or not path.exists()):
+        if not self.is_current(ref) or ((fallback or ref.key != ref.relative_path) and not path.exists()):
             path = self._object(ref.sha256)
         with _open_source(path) as (stream, size):
             if size != ref.size:
                 raise ValueError(f"Data-space member changed: {ref.relative_path}")
             yield stream
 
-    def read(self, ref: FileRef) -> bytes:
-        with self.open_stream(ref) as stream:
+    def read(self, ref: FileRef, *, fallback=False) -> bytes:
+        with self.open_stream(ref, fallback=fallback) as stream:
             data = stream.read(ref.size + 1)
         if len(data) != ref.size or sha256(data).hexdigest() != ref.sha256:
             raise ValueError(f"Data-space member changed: {ref.relative_path}")
@@ -236,17 +301,23 @@ class SpaceStore(PublicationTree):
     def restore(self, ref: FileRef) -> Path:
         """Repair a missing named copy without replacing any conflicting bytes."""
         with self._mutex:
-            self._require(ref)
+            ref = self._require(ref)
             return self._materialize(ref) if self.is_current(ref) else self._historical_path(ref)
 
     def publish(self, role: str, prefix: str, files: Mapping[str, bytes | Path], *,
-                metadata: Mapping, basis: str, parent: FileRef | None = None) -> tuple[FileRef, ...]:
+                metadata: Mapping, basis: str, parent: FileRef | None = None,
+                display: Mapping[str, str] | None = None) -> tuple[FileRef, ...]:
         """Place one complete group. No caller-supplied path can address an older version."""
         if role not in DATA_ROLES or not isinstance(basis, str) or not basis:
             raise ValueError("A publication requires a role and an immutable basis")
         coordinate(prefix)
         files = dict(files)
         check_members(files)
+        if display is not None:
+            display = dict(display)
+            if set(display) != set(files) or role not in {"readables", "wiki"}:
+                raise ValueError("Expected one public name per member.")
+            check_members(display.values())
         if not isinstance(metadata, Mapping):
             raise ValueError("Expected publication metadata")
         encoded = canonical_manifest_bytes(metadata)
@@ -301,6 +372,7 @@ class SpaceStore(PublicationTree):
                 row = self._db.execute("SELECT source FROM editions e JOIN members m ON m.edition=e.id "
                                        "WHERE m.path=?", (parent.key,)).fetchone()
                 if (source is not None and row["source"] != source
+                        and not (parent.role == "readables" and parent.metadata.get("source_sha256") == source)
                         and ("original_names" not in parent.metadata or row["source"] != _digest(
                             {"source": source, "names": parent.metadata["original_names"]}))):
                     raise ValueError("Source identity contradicts parent")
@@ -314,7 +386,7 @@ class SpaceStore(PublicationTree):
                         self._plan_views(existing.values())
                         self._observe(previous, prefix, metadata, carrier)
                         if carrier is not None:
-                            self._plan_records(prefix, source)
+                            self._plan_sources(prefix)
                     self._sync_views()
                     return tuple(existing[name] for name in sorted(existing))
             added = {name: data for name, data in members.items() if name not in existing}
@@ -326,22 +398,27 @@ class SpaceStore(PublicationTree):
             direct = role in ("readables", "records") and parent is None
             if edition is not None:
                 refs = self._finish(edition["id"])
-                if direct or role == "records":
+                if role != "originals":
                     with self._db:
                         if direct:
                             self._observe(edition["id"], prefix, metadata, None)
-                        self._plan_records(prefix, source)
+                        if role == "wiki":
+                            self._plan_current(role, prefix)
+                        else:
+                            self._plan_sources(prefix)
                     self._sync_views()
                 return refs
             with self._db:
-                number = self._reserve(key, intent, basis, encoded.decode())
+                number = self._reserve(key, intent, basis, encoded.decode(), display)
                 if role == "originals":
                     rows = self._db.execute(_SELECT + " WHERE e.id=?", (number,)).fetchall()
                     self._plan_views([*existing.values(), *map(self._ref, rows)])
                 if role == "originals" or direct:
                     self._observe(number, prefix, metadata, carrier)
-                if role == "records" or carrier is not None or direct:
-                    self._plan_records(prefix, source)
+                if role == "wiki":
+                    self._plan_current(role, prefix)
+                elif role != "originals" or carrier is not None:
+                    self._plan_sources(prefix)
             refs = self._finish(number)
             if not existing:
                 return refs
@@ -350,13 +427,24 @@ class SpaceStore(PublicationTree):
             existing.update((ref.member, ref) for ref in refs)
             return tuple(existing[name] for name in sorted(existing))
 
-    def _plan_records(self, prefix, source):
-        """Project the newest build of this exact source, including on redelivery."""
-        rows = self._db.execute(_SELECT + " WHERE e.id=("
-                                "SELECT id FROM editions WHERE prefix=? AND source=? AND role='records' "
-                                "ORDER BY build DESC LIMIT 1)", (prefix, source)).fetchall()
-        if rows:
-            self._plan_views(map(self._ref, rows))
+    def _plan_sources(self, prefix):
+        for role in ("readables", "records"):
+            self._plan_current(role, prefix)
+
+    def _current_group(self, role, prefix):
+        """One confirmed or newly reserved edition, ordered by true delivery."""
+        return tuple(self._ref(row) for row in self._db.execute(_SELECT + """
+            WHERE e.id=(SELECT id FROM editions b WHERE role=? AND prefix=?
+                ORDER BY COALESCE((SELECT MAX(d.id) FROM deliveries d
+                    WHERE d.prefix=b.prefix AND d.source=b.source),0) DESC,
+                    revision DESC, build DESC LIMIT 1)""", (role, prefix)))
+
+    def _plan_current(self, role, prefix):
+        refs = self._current_group(role, prefix)
+        if refs and refs[0].relative_path != refs[0].key:
+            self._plan_views(refs)
+            self._plan_retirements(role, prefix, refs[0].metadata.get("issue"),
+                                   {ref.relative_path for ref in refs})
 
     def _named_source(self, prefix, source, names):
         """Do not lose a different publisher filename when its bytes are already retained."""
@@ -438,7 +526,7 @@ class SpaceStore(PublicationTree):
     def occurrences(self, ref: FileRef) -> tuple[dict, ...]:
         """Chronological delivery evidence, including reappearances."""
         with self._mutex:
-            self._require(ref)
+            ref = self._require(ref)
             if ref.role == "originals" and ref.member.startswith("source.") and "/" not in ref.member:
                 rows = self._db.execute(
                     "SELECT s.id, s.metadata FROM deliveries d JOIN sightings s ON s.id=d.sighting "
@@ -450,7 +538,7 @@ class SpaceStore(PublicationTree):
                     "WHERE m.path=? ORDER BY s.id", (ref.key,))
             return tuple({"sequence": row["id"], "metadata": json.loads(row["metadata"])} for row in rows)
 
-    def _reserve(self, key, intent, basis, metadata):
+    def _reserve(self, key, intent, basis, metadata, display):
         role, prefix, source = key["role"], key["prefix"], key["source"]
         revision = 0
         if role != "wiki":
@@ -470,7 +558,7 @@ class SpaceStore(PublicationTree):
         directory = SpaceLayout.edition(role, prefix, *_version(role, revision, build))
         # A projected address lives in SQLite only. Validate its visible group in _plan_views.
         field = {"originals": "original_names", "records": "record_names"}.get(role)
-        projected = field and field in json.loads(metadata)
+        projected = display is not None or (field and field in json.loads(metadata))
         if not projected and role == "originals" and build > 0:
             for member in key["members"]:
                 if self.checked(f"{directory}/{member}").exists():
@@ -483,7 +571,8 @@ class SpaceStore(PublicationTree):
             (intent, role, prefix, source, revision, build, basis, metadata, key["parent"])).lastrowid
         for member, (digest, size) in key["members"].items():
             path = relative_path(f"{directory}/{member}")
-            self._db.execute("INSERT INTO members VALUES (?,?,?,?,?)", (path, number, member, digest, size))
+            self._db.execute("INSERT INTO members(path,edition,member,sha256,size,display_name) VALUES (?,?,?,?,?,?)",
+                             (path, number, member, digest, size, display[member] if display else None))
         return number
 
     def _finish(self, number) -> tuple[FileRef, ...]:
@@ -512,6 +601,12 @@ class SpaceStore(PublicationTree):
                 self._db.execute("UPDATE editions SET state='projected' WHERE id=?", (number,))
         return refs
 
+    def migrate_layout(self, names, *, apply=False):
+        """Review or apply aliases for pre-projection readables and products."""
+        if type(apply) is not bool:
+            raise ValueError("Expected apply=True or apply=False.")
+        return migrate(self, names, apply=apply)
+
     def recover(self):
         """Finish interrupted groups. No scan or adoption of unregistered named files."""
         with self._mutex:
@@ -520,6 +615,7 @@ class SpaceStore(PublicationTree):
             rows = self._db.execute("SELECT id FROM editions WHERE state!='projected' ORDER BY id").fetchall()
             for row in rows:
                 self._finish(row["id"])
+            finish_migration(self)
 
     def snapshot(self, refs, *, metadata: Mapping) -> str:
         """Freeze an ordered set of confirmed inputs together with its selection evidence."""
@@ -557,13 +653,20 @@ class SpaceStore(PublicationTree):
                 raise ValueError("Foreign or incompatible snapshot")
             return result
 
-    def load_snapshot(self, snapshot_id: str) -> tuple[FileRef, ...]:
+    def inspect_snapshot(self, snapshot_id: str) -> tuple[FileRef, ...]:
+        """Resolve the authenticated inventory without reading or repairing member files."""
         with self._mutex:
             refs = []
             for item in self.snapshot_info(snapshot_id)["members"]:
                 ref = self.member(item.get("key", item["relative_path"]))
-                if ref.to_dict() != item:
+                if not self._same_member(ref, item):
                     raise ValueError("Snapshot member mismatch")
-                self.verify(ref)
                 refs.append(ref)
             return tuple(refs)
+
+    def load_snapshot(self, snapshot_id: str) -> tuple[FileRef, ...]:
+        with self._mutex:
+            refs = self.inspect_snapshot(snapshot_id)
+            for ref in refs:
+                self.verify(ref)
+            return refs

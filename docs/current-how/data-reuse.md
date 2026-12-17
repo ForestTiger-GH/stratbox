@@ -1,0 +1,119 @@
+# Check what is available and fill gaps
+
+Use one data root across runs. Keep its hidden `.stratbox/` directory and
+`_registry/` when moving the whole space. In Colab, copy the closed root to
+durable storage before discarding the runtime. In Jupyter, choose a persistent
+directory with write access. Open one writer per root.
+
+## Preview and run the same request
+
+```python
+from stratbox.sdk import DataSpace
+
+with DataSpace.open("stratbox-data", mode="update", network="cbr", reuse="missing") as space:
+    plan = space.prepare("banking_forms", form_codes=("101", "135"),
+                         date_from="2026-04-01", date_to="2026-05-01")
+    review = space.preflight(plan)
+    print(review.summary())
+    for item in review.gaps:
+        print(item.target, item.issue, item.action, item.path, item.reason)
+    handle = space.submit(plan)
+    result = handle.result()
+    print(result.run_id, result.outcome, result.files(), result.reports())
+```
+
+`space.run(plan)` is the synchronous equivalent. Direct calls such as
+`space.run("banking_forms", **options)` use the same execution rules without
+requiring a separate preview. The plan belongs to one open instance. Altering
+the options after preparation or moving the plan to another instance fails
+the binding check. Build a new plan on reopening a root.
+
+Opening a space initializes its registry and takes the writer lease. Use
+`create=False` for an existing root. Within that open space, the default
+preview inspects only local files and metadata. No file is adopted or
+repaired until execution. The review describes the next useful action per
+obligation. A matching complete product may satisfy several source obligations
+at once. A source may be present while rendering is still needed. The review
+does not run scientific validation or promise successful processing.
+
+| Action | Meaning |
+| --- | --- |
+| `reuse` | Verified members can satisfy this request |
+| `restore` | A visible copy is missing and a verified retained object exists |
+| `admit` | A manual candidate needs normal intake and format checks |
+| `compute` | A local input is available for further processing |
+| `need_index` | Publication discovery remains open, unavailable or unconfirmed |
+| `fetch` | A requested issue is absent locally and the policy permits retrieval |
+| `revalidate` | The request asks the publisher to check an existing item |
+| `missing` | Supply an input at the indicated location |
+| `conflict`, `invalid`, `incomplete` | Inspect the candidate, provenance or missing components before using them |
+
+`review.items` holds the detailed records. `review.closed` describes whether
+the requested inventory is bounded. An observed index can show many releases
+while the complete historical extent remains unknown. Review the run coverage
+and individual reports to identify gaps in the selected publications.
+
+`space.preflight(plan, discover=True)` permits index reads for supported sources
+under the current network policy. It never requests publication bodies.
+An index is shared by publisher locator for up to 60 seconds before the next
+execution and across its child tasks. Execution rechecks the local selection,
+then discards the index pool when the outermost run ends.
+
+## Choose a network and freshness policy
+
+| Setting | Effect |
+| --- | --- |
+| `network="cbr"` | Allow Bank of Russia sources. Supply other publishers locally |
+| `network="offline"` or `mode="offline"` | Allow local intake and reuse only |
+| `mode="rebuild"` | Reprocess retained inputs offline, bypass the published result shortcut |
+| `mode="update", reuse="missing"` | Default. Use valid local data and fill gaps. Open selections may require an index |
+| `mode="update", reuse="validate"` | Request publisher checks where supported. Conditional requests require a matching retained validator |
+| `mode="refresh"` | Request fresh inputs from permitted sources, bypassing normal reuse |
+
+A local copy alone says nothing about a newer release on the publisher's
+server. A 304 validates the matched response. A refusal, timeout or invalid
+file leaves the previous accepted edition available and cannot establish
+freshness. When selecting current bank office data, the observation time
+remains the actual capture time. A live table cannot fill older missing months.
+
+## What the tasks can reuse
+
+| Task | Unit and limitations |
+| --- | --- |
+| `dbf_csv` | One form and issue. Check every declared CSV and preservation companion, technical policy and source revision. Original archive and extracted DBFs are independent optional obligations |
+| `banking_forms` | A matching edition, approved model, source observations for the selected registrations, verified technical tables or a publisher file. A label change keeps the registration identity. Each workbook waits for its own issues |
+| `cbr_originals` | One workbook per selected catalog source. The current catalog and each previous run carry their own denominators |
+| `escrow_history`, `industry_apk` | Explicit dates per series or observed discovery. A single manual workbook alone cannot establish complete history |
+| `kep2` | An accepted workbook and observations. Adding CSV can reuse an existing XLSX |
+| `frank_rg` | Selected report families and their admitted versions. Inventory limits and conflicting deliveries are reported |
+| `regional_mart` | A fixed input snapshot including calendar, geography registry, office policy and preparation notices. A partial selection stays partial. Strict runs require complete coverage |
+
+Whole-edition reuse applies to matching successful closed selections and to
+matching regional snapshots under the permitted coverage policy. Selection,
+application build, source heads and required member identities are checked
+again. A new run receipt links back through `manifest["reused_from"]`.
+New manual inputs and later revisions can invalidate the shortcut.
+Open-ended forms and rolling history discovery can still reuse individual
+stages. After an interruption submit the same intent again. Only completed
+and validated stages qualify. `OPEN_RUN_ID` reopens a finished receipt.
+
+## Use the notebook controls
+
+Set `PREFLIGHT_ONLY = True` to skip processing. In the source notebooks,
+`DISCOVER = True` allows optional index reads. Set `FILE_PREVIEW_LIMIT` to
+control path output. `None` lists all paths. The result retains the full
+selection regardless of preview length. View primary files with
+`result.files()`, both CSV and JSON with `result.files(role="readables")`,
+and verified diagnostic reports with `result.reports()`, including available
+reports from a failed run.
+
+To move a DBF export to a separate space, enable `DOWNLOAD_ZIP` with
+`ZIP_FOLDER = None` or call `space.export_zip(result)` on its managed run.
+This includes the collection report, the primary CSVs and their companions.
+Extract the temporary archive into a separate exchange directory and use
+[the DBF import procedure](dbf-readables.md). A custom folder selection
+contains only its explicitly selected files.
+
+Use [the layout preview](data-space.md#move-previous-publications-to-the-shorter-paths)
+before moving older versioned paths. A new operation creates only the
+directories needed for its own work.

@@ -52,7 +52,9 @@ def test_progress_options_reach_sdk_before_result(cells, runtime, detail, capsys
     exec(cells['run'], namespace)
     progress.assert_called_once_with(handle, detail=detail, poll_interval=0.125)
     assert RUN_ID in before_display[0]
-    workspace.submit.assert_called_once_with(namespace['TASK'], **namespace['OPTIONS'])
+    workspace.prepare.assert_called_once_with(namespace['TASK'], **namespace['OPTIONS'])
+    workspace.preflight.assert_called_once_with(workspace.prepare.return_value)
+    workspace.submit.assert_called_once_with(workspace.prepare.return_value)
     workspace.run.assert_not_called()
     assert namespace['result'] is expected
 
@@ -77,7 +79,9 @@ def test_disabled_progress_returns_the_synchronous_sdk_result(cells, runtime):
     namespace, workspace, _, expected = runtime
     namespace.update(SHOW_PROGRESS=False, PROGRESS_DETAIL='ignored', PROGRESS_POLL_SECONDS=0)
     exec(cells['run'], namespace)
-    workspace.run.assert_called_once_with(namespace['TASK'], **namespace['OPTIONS'])
+    workspace.prepare.assert_called_once_with(namespace['TASK'], **namespace['OPTIONS'])
+    workspace.preflight.assert_called_once_with(workspace.prepare.return_value)
+    workspace.run.assert_called_once_with(workspace.prepare.return_value)
     workspace.submit.assert_not_called()
     namespace['display_analytical_progress'].assert_not_called()
     assert namespace['result'] is expected
@@ -396,3 +400,19 @@ def test_local_wheel_uses_offline_dependencies_and_skips_system_install(tmp_path
     assert pip[-1].endswith(wheel.as_uri() + '#sha256=' + digest)
     assert '-c' in probe and not namespace['INSTALLATION']['compressed_rar_verified']
     assert namespace['INSTALL_VERIFIED']
+
+
+@pytest.mark.parametrize('discover', [False, True])
+def test_preflight_only_never_executes_or_offers_stale_results(cells, runtime, capsys, discover):
+    namespace, workspace, _, previous = runtime
+    namespace.update(PREFLIGHT_ONLY=True, DISCOVER=discover, result=previous, DOWNLOAD_ZIP=True)
+    workspace.preflight.return_value.summary.return_value = {'reuse': 3, 'missing': 1}
+    exec(cells['run'], namespace)
+    exec(cells['results'], namespace)
+    assert namespace['result'] is None
+    workspace.preflight.assert_called_once_with(workspace.prepare.return_value,
+                                                **({'discover': True} if discover else {}))
+    workspace.submit.assert_not_called()
+    workspace.run.assert_not_called()
+    workspace.export_zip.assert_not_called()
+    assert "'missing': 1" in capsys.readouterr().out

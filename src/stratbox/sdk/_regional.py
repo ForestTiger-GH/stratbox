@@ -74,11 +74,15 @@ def _settings(options, pinned):
 
 def _intake(space, targets, options, cutoff, progress, observe):
     if space.mode != 'rebuild':
+        scans = {}
         auto_import(space, checkpoint=progress.check)
         for target in targets:
             progress.check()
             if target != BANK:
-                space.admit(target)
+                prefix = space.routes.resolve(target).prefix
+                if prefix not in scans:
+                    scans[prefix] = space._scan_collection(prefix)
+                space._admit(target, inspected=scans[prefix])
     policy = options.get('prepare', 'missing')
     if policy == 'local' or not any(space.network_allowed(t) for t in targets):
         return []
@@ -125,8 +129,13 @@ def _publish(space, matrix, refs, matrix_inputs, folder, settings, options, prog
                     warnings=list(matrix.warnings), input_snapshot=matrix.snapshot_id,
                     missing={t: space.incoming(t, create=False).relative_to(space.root).as_posix() for t in missing},
                     dates={role: [d.isoformat() for d in axis] for role, axis in matrix.axes.items()})
+    from ._space_reuse import _build, save_hint
+    if products:
+        manifest['reuse_basis'] = {'key': matrix.snapshot_id, 'build': _build(space)}
     result = receipt(space, PRODUCT_ID, (*refs, *products), manifest=manifest,
                      roles={r.relative_path: _role(r) for r in products}, run_id=progress.run_id, request=options)
+    if products:
+        save_hint(space, matrix.snapshot_id, result)
     progress.finish(outcome, phases={'selection': len(refs), 'publication': len(products)})
     return result
 
@@ -143,6 +152,10 @@ def run(space, options, observe, progress):
     notices = previous['notices'] if pinned else _intake(space, targets, options, selection_cutoff, progress, observe)
     refs, selected = sources(space, targets, selection_cutoff, pinned)
     snapshot = pinned or space.store.snapshot(refs, metadata={**settings, 'notices': notices})
+    from ._space_reuse import ready
+    reused = ready(space, PRODUCT_ID, options, progress, regional=snapshot)
+    if reused is not None:
+        return reused
     with TemporaryDirectory(dir=space.store.directory('.stratbox/staging')) as path:
         with closing(Matrix(path, settings['profile'], end, snapshot, progress.check)) as matrix:
             for msg in notices:

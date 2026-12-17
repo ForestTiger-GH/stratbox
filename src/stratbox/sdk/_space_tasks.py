@@ -10,7 +10,6 @@ from tempfile import TemporaryDirectory
 
 from ._space_intake import FORM_FILE
 from ._space_results import logical, receipt
-from .analytical._run_state import request_digest
 from .analytical.workspace import AnalyticalWorkspace
 
 _PRODUCTS = {
@@ -20,51 +19,9 @@ _PRODUCTS = {
 }
 
 
-def _deliveries(space, prefix):
-    """Reuse the newest observed carrier even after a return to older bytes."""
-    refs = space.store.list('originals', prefix)
-    order = space.store.delivery_order(refs)
-    return sorted(refs, key=lambda ref: order.get(ref.key, 0))
-
-
 def _frank(space, directory, options):
-    selected = options.get('expected_families')
-    targets = set(selected) if selected else {r.target for r in space.routes.entries if r.target.startswith('frg.')}
-    prefixes = {space.routes.resolve(k).prefix for k in targets}
-    directory.mkdir()
-    names = {}
-    total = 0
-    limit = int(options.get('max_archive_gib', 16) * 1024**3)
-    member_limit = options.get('max_member_bytes') or limit
-    unpacked_limit = options.get('max_unpacked_bytes') or limit
-
-    def stage(filename, source):
-        nonlocal total
-        if Path(filename).name != filename or '/' in filename or '\\' in filename:
-            raise ValueError('Invalid delivered report name.')
-        digest = sha256(source).digest()
-        previous = names.get(filename.casefold())
-        if previous:
-            if digest == previous:
-                return
-            raise ValueError(f'Conflicting reports under the same name: {filename}')
-        total += len(source)
-        if total > unpacked_limit or len(names) >= options.get('max_files', 1000):
-            raise ValueError('Frank RG delivery exceeds the requested limits.')
-        names[filename.casefold()] = digest
-        (directory / filename).write_bytes(source)
-
-    for prefix in sorted(prefixes):
-        if space.mode != 'rebuild':
-            for item in space._scan_collection(prefix, max_files=options.get('max_files', 1000)):
-                stage(item.path.name, item.bytes(limit=member_limit))
-        for ref in reversed(_deliveries(space, prefix)):
-            name = ref.metadata.get('filename')
-            if name and name.casefold() not in names and ref.metadata['target'] in targets:
-                if ref.size > member_limit:
-                    raise ValueError('Frank RG member exceeds the requested limit.')
-                stage(name, space.read(ref))
-    options['input_dir'] = directory
+    from .analytical._managed_inputs import frank
+    return frank(space, directory, options)
 
 
 def _native_file(space, ref, tmp):
@@ -91,10 +48,17 @@ def _forms(space, options, tmp):
     def requested(code, issue):
         return (not codes or code in codes) and (issue in days if days else first <= issue <= last)
     files = {}
+    from ._space_sources_dbf import dbf_inventory
     retained = {}
-    for ref in _deliveries(space, prefix):
-        if ref.member.startswith('source.') and requested(ref.metadata['slot'][-3:], ref.metadata['issue']):
-            retained[(ref.metadata['slot'][-3:], ref.metadata['issue'])] = ref
+    for key, group in dbf_inventory(space).items():
+        if not requested(*key):
+            continue
+        head = group[-1]
+        digest = head.metadata.get('source_sha256', head.sha256)
+        carrier = next((r for r in reversed(group) if r.role == 'originals'
+                        and r.member.startswith('source.') and r.sha256 == digest), None)
+        if carrier:
+            retained[key] = carrier
     if space.mode != 'rebuild':
         seen = set()
         for item in space._scan_collection(prefix):
@@ -114,52 +78,19 @@ def _forms(space, options, tmp):
     # Open only the chosen revision, and let a new manual delivery supersede it.
     for key, ref in retained.items():
         if key not in files:
+            state = space.store.probe(ref)
+            if state == 'missing':
+                continue
+            if state == 'restorable':
+                space.store.restore(ref)
             files[key] = _native_file(space, ref, tmp)
     if files and (space.mode != 'refresh' or not space.network_allowed('cbr.reporting_forms.publications')):
         options['space_form_files'] = files
 
 
 def _history(space, tmp, task, options):
-    from .analytical.escrow import SOURCE
-    from .analytical.industry import SOURCES
-    sources = ({'escrow': SOURCE} if task == 'escrow_history' else
-               {k: SOURCES[k] for k in options.get('series', SOURCES)})
-    maps = {}
-    used = []
-    for family, target in sources.items():
-        if space.mode != 'rebuild':
-            space.admit(target)
-        chosen = {}
-        for ref in _deliveries(space, space.routes.resolve(target).prefix):
-            if ref.metadata['target'] != target:
-                continue
-            if ref.member.endswith('.xlsx'):
-                chosen[ref.metadata['issue']] = ref
-        wanted = options.get('issues') or ()
-        if isinstance(wanted, dict):
-            wanted = wanted.get(family, ())
-        for day, ref in chosen.items():
-            if not str(options.get('date_from') or '') <= day <= str(options.get('date_to') or '9999-12-31'):
-                continue
-            if wanted and day not in set(map(str, wanted)):
-                continue
-            name = ref.metadata.get('filename') or day + '.xlsx'
-            if name in {ref.member, ref.metadata['slot'] + '.xlsx'}:
-                if task == 'industry_apk':
-                    from .analytical.industry import _PREFIXES
-                    name = f"{_PREFIXES[family]}_{day.replace('-', '')}.xlsx"
-                else:
-                    name = date.fromisoformat(day).strftime('%d%m%Y.xlsx')
-            if Path(name).name != name or '\\' in name:
-                raise ValueError('Invalid history input filename.')
-            folder = tmp / family / date.fromisoformat(day).isoformat()
-            folder.mkdir(parents=True)
-            shutil.copyfile(space.store.path(ref), folder / name)
-            maps.setdefault(family, {})[day] = folder / name
-            used.append(ref)
-    if maps and space.mode != 'refresh':
-        options['original_inputs'] = maps['escrow'] if task == 'escrow_history' else maps
-    return tuple(used) if 'original_inputs' in options else ()
+    from .analytical._managed_inputs import history
+    return history(space, tmp, task, options)
 
 
 def _inputs(space, task, tmp, options):
@@ -225,13 +156,18 @@ def run_analytical(space, task, options, observe, progress):
             from ._regional import run
             return run(space, options, observe, progress)
         options.pop('profile')
-    scope = options.pop('scope', None) or 'selection-' + request_digest(request)[:20]
+    from ._space_reuse import product_scope, ready, remember, stamp
+    reused = ready(space, task, request, progress)
+    if reused is not None:
+        return reused
+    scope = options.pop('scope', None) or product_scope(task, options)
     providers = space._providers()
     try:
         workspace = AnalyticalWorkspace(space.store.directory('.stratbox/jobs'),
             output_root=space.store.directory('.stratbox/deliveries'), mode=space.mode,
             settings=space._settings, limits=space._limits, providers=providers,
-            parallelism=space.parallelism, space=space)
+            parallelism=(space.parallelism if space.parallelism is not None or space._settings is not None
+                         else 12 if task == 'cbr_originals' else 4), space=space)
         with TemporaryDirectory(dir=space.store.directory('.stratbox/staging')) as folder:
             inputs = _inputs(space, task, Path(folder), options)
             if progress is None:
@@ -240,7 +176,10 @@ def run_analytical(space, task, options, observe, progress):
                 result = workspace._execute(progress, observe, (), options)
             selection = tuple({r.key: r for r in (*inputs, *result.selection)}.values())
             products, roles = _publish(space, task, result, selection, scope)
-            return receipt(space, task, (*selection, *products), manifest=result.manifest,
-                           roles=roles, request=request)
+            manifest = stamp(space, task, request, dict(result.manifest))
+            managed = receipt(space, task, (*selection, *products), manifest=manifest,
+                              roles=roles, request=request)
+            remember(space, task, request, managed)
+            return managed
     finally:
         providers['http'].close()

@@ -19,6 +19,7 @@ class AnalyticalCapture:
         self.context = context
         self.space = space
         self._selection = {}
+        self._record_heads = {}
 
     @property
     def selection(self):
@@ -62,6 +63,39 @@ class AnalyticalCapture:
             metadata={**(metadata or {}), 'source_sha256': source.identity.sha256,
                       'member_sha256': expected})
 
+    def _records_hit(self, target, issue, asset_id, digest, identity, parent, metadata):
+        """Keep exact, verified source observations without serializing every row again."""
+        from .._space_results import logical
+        if self.space.mode in {'rebuild', 'refresh'}:
+            return
+        route = self.space.routes.resolve(target, asset_id)
+        if route.prefix not in self._record_heads:
+            refs = self.space.store.list('records', route.prefix)
+            rank = self.space.store.delivery_order(refs)
+            heads = {}
+            for ref in sorted(refs, key=lambda r: (rank.get(r.key, 0), r.revision, r.build)):
+                heads[ref.metadata['slot'], ref.metadata['issue']] = ref
+            self._record_heads[route.prefix] = heads
+        prior = self._record_heads[route.prefix].get((route.slot, issue))
+        if prior is None or prior.parent_path != getattr(parent, 'key', None):
+            return
+        meta = prior.metadata
+        if (meta.get('schema') != 'source-observations.v1' or meta['target'] != target
+                or meta.get('identity') != identity or meta.get('source_sha256') != digest
+                or any(logical(meta.get(k)) != logical(v) for k, v in (metadata or {}).items())):
+            return
+        if not self.space.store.check_members((prior,)) or not self.space.store.is_current(prior):
+            return
+        state = self.space.store.probe(prior)
+        if state == 'conflict':
+            raise ValueError(f'Data-space member changed: {prior.relative_path}')
+        if state == 'missing':
+            return
+        if state == 'restorable':
+            self.space.store.restore(prior)
+        self._selection[prior.key] = prior
+        return prior
+
     def records(self, target, issue, dataset, accepted, *, source_sha256, parent=None,
                 asset_id=None, metadata=None):
         """Serialize one source's rows, prior to history, alignment and calculation."""
@@ -69,6 +103,9 @@ class AnalyticalCapture:
 
         if dataset.source_id != target or dataset.issue_id != issue:
             raise ValueError('Source records must identify the selected series and issue.')
+        previous = self._records_hit(target, issue, asset_id, source_sha256, accepted.value_identity, parent, metadata)
+        if previous is not None:
+            return (previous,)
         rows = record_rows(dataset)
         if not rows:
             return ()

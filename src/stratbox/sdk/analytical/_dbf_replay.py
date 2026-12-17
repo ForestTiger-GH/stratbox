@@ -89,12 +89,12 @@ def remember_members(path, result, count):
 _EXPORT_PORTS = ('csv_reference', 'evidence_reference', 'summary')
 
 
-def export_path(context, source_key, member, identity, policy):
-    basis = fingerprint((context.box.build_identity, source_key, member, identity, policy))
+def export_path(context, source_key, member, identity, policy, source_sha256):
+    basis = fingerprint((context.box.build_identity, source_key, member, identity, policy, source_sha256))
     return context.workspace / 'retained' / 'dbf' / 'export_pairs' / (basis + '.json')
 
 
-def reopen_export(context, path, source_key, member, identity, policy):
+def reopen_export(context, path, source_key, member, identity, policy, source_sha256):
     if context.mode not in {'offline', 'update'}:
         return None
     try:
@@ -118,7 +118,8 @@ def reopen_export(context, path, source_key, member, identity, policy):
         policy_id = fingerprint(policy)
         for value in (csv, evidence):
             metadata = value.metadata
-            if (metadata.get('source_dbf') != identity or metadata.get('preservation_policy') != policy_id
+            if ((metadata.get('parent') or identity.sha256) != source_sha256
+                    or metadata.get('source_dbf') != identity or metadata.get('preservation_policy') != policy_id
                     or metadata.get('source_id') != source_key.source_id
                     or metadata.get('issue_id') != source_key.issue_id
                     or metadata.get('container_asset_id', metadata.get('asset_id')) != source_key.asset_id

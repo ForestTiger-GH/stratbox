@@ -20,6 +20,7 @@ from .._space_sources import asset_filename
 from ._retained import retained_materials
 from ._parallel import parallelism
 from ._measurements import phase
+from ._managed_dbf import issue_policy, select_managed
 from ._dbf_plan import RETAIN_MEMBERS
 from ._dbf_replay import export_path, inventory_path, remember_export, remember_members, reopen_export, reopen_members
 from ._file_originals import RETAIN_FILE, retained_material
@@ -337,15 +338,17 @@ def _export_jobs(context, forms, located, policy):
                 overrides=tuple(item for item in policy.overrides if (item.asset_id, item.issue_id, item.member)
                                 == (form.asset.asset_id, form.asset.issue_id, name)))
             source = _source_key(form.asset)
-            replay_path = export_path(context, source, name, dbf.identity, member_policy)
-            reused = reopen_export(context, replay_path, source, name, dbf.identity, member_policy)
+            # Preservation evidence binds even byte-identical members to their enclosing revision.
+            source_sha256 = form.reference.identity.sha256
+            replay_path = export_path(context, source, name, dbf.identity, member_policy, source_sha256)
+            reused = reopen_export(context, replay_path, source, name, dbf.identity, member_policy, source_sha256)
             if reused is not None:
                 form.add_export(name, csv_name, *reused)
                 form.reused_members += 1
                 context.record(_member_key(form, name), group=_MEMBERS)
                 continue
             destination = context.workspace / 'retained' / 'dbf' / 'csv' / fingerprint(
-                (source, name, dbf.identity, member_policy))
+                (source, name, dbf.identity, member_policy, source_sha256))
             yield ((form, name, csv_name, replay_path), 'operation.dbf.export_csv', {'inputs': {'material': dbf,
                 'policy': member_policy, 'destination': context.relative(destination)}, 'parameters': {'placement': 'staged'}})
 
@@ -385,14 +388,14 @@ def _save_readables(context, form, policy):
         members[path] = form.exported[name]
         members[path + '.preservation.json'] = form.exported[entry['preservation_evidence']]
     asset = form.asset
-    effective = DBFPreservationPolicy(encoding=policy.encoding, encoding_basis=policy.encoding_basis,
-        include_deleted=policy.include_deleted, overrides=tuple(item for item in policy.overrides
-        if (item.asset_id, item.issue_id) == (asset.asset_id, asset.issue_id)))
+    effective = issue_policy(policy, asset.asset_id, asset.issue_id)
+    form.manifest['dbf_inventory'] = fingerprint({name: value.identity.sha256 for name, value in members.items()})
     context.capture.group(_FEED.id, asset.issue_id, members, role='readables',
         basis=fingerprint(('dbf-csv.v1', form.reference.identity.sha256, effective)),
         asset_id=asset.asset_id, source=form.reference,
         metadata={'filename': asset_filename(asset), 'format': asset.format,
                   'encoding': policy.encoding, 'include_deleted': policy.include_deleted,
+                  'dbf_inventory': form.manifest['dbf_inventory'],
                   'schema': 'dbf-csv.v1', 'policy': fingerprint(effective)})
 
 
@@ -411,37 +414,57 @@ class _PublicationPlan:
     discovery_identity: str | None
     missing_dates: list
     unobserved_forms: list
+    reused: dict
+    invalid: dict
+    absent: set
 
 
 def _plan(context, query, forms, exact, first, last, formats, *, originals_dir, index,
-        probe, max_publications):
-    observed, ambiguous, report = (), set(), None
-    discovery_error = None
-    if originals_dir is not None and index is not None:
-        raise ValueError('Choose supplied originals or a publication index.')
-    probe = probe and originals_dir is None
-    try:
-        observed, ambiguous, report = select_originals(context, query, originals_dir=originals_dir, index=index)
-    except (RuntimeError, ValueError, OSError, StratboxError) as error:
-        discovery_error = _diagnostic(error)
+        probe, max_publications, policy, save_originals, save_dbf):
     eligible = {day.isoformat() for day in exact}
-    listed = {(asset.asset_id[-3:], asset.issue_id): asset for asset in observed
-              if not eligible or asset.issue_id in eligible}
-    ambiguous = {key for key in ambiguous if not eligible or key[1] in eligible}
-    dates = (sorted(eligible) if eligible else _months(first, min(last or date.today(), date.today()))) if probe else ()
-    if probe and len(forms) * len(dates) > max_publications:
-        raise ValueError('The requested direct probe grid exceeds max_publications.')
-    grid = set(product((form[-3:] for form in forms), dates)) if probe else set()
-    coordinates = listed.keys() | ambiguous | grid
-    if len(coordinates) > max_publications:
-        raise ValueError('The selected publication count exceeds max_publications.')
-    closed = probe or originals_dir is not None and discovery_error is None
-    scope = ('caller_local' if originals_dir is not None else 'requested_probe_grid' if probe
-             else 'observed_index_only')
+    reused, invalid, absent = {}, {}, set()
+    if context.capture is not None:
+        selected = select_managed(context, query, forms, exact, first, last, formats,
+            files=originals_dir, index=index, probe=probe, max_publications=max_publications,
+            policy=policy, save_originals=save_originals, save_dbf=save_dbf)
+        coordinates, listed, ambiguous = selected.coordinates, selected.listed, selected.ambiguous
+        if len(coordinates) > max_publications:
+            raise ValueError('The selected publication count exceeds max_publications.')
+        reused, invalid = selected.reused, selected.invalid
+        if not selected.probe:
+            absent = coordinates - listed.keys() - ambiguous - reused.keys() - invalid.keys()
+        report, closed = selected.report, selected.closed
+        discovery_error = _diagnostic(selected.error) if selected.error else None
+        scope = ('requested_pairs' if exact and forms else 'calendar_and_observations' if forms
+                 else 'observed_publications')
+    else:
+        observed, ambiguous, report = (), set(), None
+        discovery_error = None
+        if originals_dir is not None and index is not None:
+            raise ValueError('Choose supplied originals or a publication index.')
+        probe = probe and originals_dir is None
+        try:
+            observed, ambiguous, report = select_originals(context, query, originals_dir=originals_dir, index=index)
+        except (RuntimeError, ValueError, OSError, StratboxError) as error:
+            discovery_error = _diagnostic(error)
+        listed = {(asset.asset_id[-3:], asset.issue_id): asset for asset in observed
+                  if not eligible or asset.issue_id in eligible}
+        ambiguous = {key for key in ambiguous if not eligible or key[1] in eligible}
+        dates = (sorted(eligible) if eligible else _months(first, min(last or date.today(), date.today()))) if probe else ()
+        if probe and len(forms) * len(dates) > max_publications:
+            raise ValueError('The requested direct probe grid exceeds max_publications.')
+        grid = set(product((form[-3:] for form in forms), dates)) if probe else set()
+        coordinates = listed.keys() | ambiguous | grid
+        if len(coordinates) > max_publications:
+            raise ValueError('The selected publication count exceeds max_publications.')
+        closed = probe or originals_dir is not None and discovery_error is None
+        scope = ('caller_local' if originals_dir is not None else 'requested_probe_grid' if probe
+                 else 'observed_index_only')
     expected = {_coordinate(code, issue) for code, issue in coordinates}
     context.expect(_PUBLICATIONS, sorted(expected), source=scope, closed=closed, phase='rendering')
-    unobserved_dates = sorted(eligible - {day for _, day in coordinates})
-    unobserved_forms = sorted(set(forms) - {'form-0409' + code for code, _ in coordinates})
+    observed_keys = coordinates - absent
+    unobserved_dates = sorted(eligible - {day for _, day in observed_keys})
+    unobserved_forms = sorted(set(forms) - {'form-0409' + code for code, _ in observed_keys})
     context.expect(_DATES, sorted(eligible), source='requested_reporting_dates')
     context.expect(_FORMS, forms, source='requested_form_codes')
     for day in sorted(eligible):
@@ -454,8 +477,15 @@ def _plan(context, query, forms, exact, first, last, formats, *, originals_dir, 
     for code, day in sorted(ambiguous):
         context.record(_coordinate(code, day), group=_PUBLICATIONS, status='failed',
             diagnostic='dbf.ambiguous_publication')
+    for (code, day), error in sorted(invalid.items()):
+        context.record(_coordinate(code, day), group=_PUBLICATIONS, status='failed',
+            diagnostic='dbf.invalid_readable', detail=_diagnostic(error))
+    for code, day in sorted(absent):
+        context.record(_coordinate(code, day), group=_PUBLICATIONS, status='missing',
+            diagnostic='dbf.publication_missing', detail={'filename': f"{code}-{day.replace('-', '')}.zip",
+                'formats': formats, 'index_error': discovery_error})
     return _PublicationPlan(listed, ambiguous, coordinates, closed, scope, discovery_error,
-        report.basis_identity if report else None, unobserved_dates, unobserved_forms)
+        report.basis_identity if report else None, unobserved_dates, unobserved_forms, reused, invalid, absent)
 
 
 def run(context, *, date_from='2023-01-01', date_to='2028-01-01', dates_override=None,
@@ -519,14 +549,18 @@ def run(context, *, date_from='2023-01-01', date_to='2028-01-01', dates_override
     context.require_product('dbf_report', report_name, role='report')
     with phase(context, 'discovery'):
         plan = _plan(context, query, forms, exact, first, last, formats, originals_dir=originals_dir, index=index,
-                     probe=probe_missing_selected_forms, max_publications=max_publications)
-        keys = tuple(source_key(code, day) for code, day in sorted(plan.coordinates))
+                     probe=probe_missing_selected_forms, max_publications=max_publications,
+                     policy=policy, save_originals=save_originals, save_dbf=save_dbf)
+        pending = plan.coordinates - plan.ambiguous - plan.reused.keys() - plan.invalid.keys() - plan.absent
+        keys = tuple(source_key(code, day) for code, day in sorted(pending)
+                     if (code, day) not in plan.observed or
+                     plan.observed[code, day].metadata['discovery'] != 'caller_local')
         unavailable = {}
         retained = (retained_materials(context.box, keys, failures=unavailable)
-                    if context.mode != 'refresh' and originals_dir is None else {})
+                    if keys and context.mode != 'refresh' and (managed or originals_dir is None) else {})
     selected_exports = []
     with phase(context, 'acquisition'):
-        for code, day in sorted(plan.coordinates - plan.ambiguous, key=lambda value: (value[1], value[0])):
+        for code, day in sorted(pending, key=lambda value: (value[1], value[0])):
             asset = plan.observed.get((code, day))
             alternatives = ()
             if asset is None:
@@ -543,16 +577,41 @@ def run(context, *, date_from='2023-01-01', date_to='2028-01-01', dates_override
                         diagnostic='dbf.probe_preparation_failed', detail=_diagnostic(error))
             if asset is not None:
                 selected_exports.append(_FormExport(asset, alternatives=alternatives))
-        _receive_all(context, selected_exports, retained, max_parallel, unavailable)
+        if selected_exports:
+            _receive_all(context, selected_exports, retained, max_parallel, unavailable)
     root = PurePosixPath(series_dir_name)
     members = {}
     date_manifests = defaultdict(list)
     exported_dates = set()
-    successful = missing = dbf_members = reused_dbfs = 0
-    failed = len(plan.coordinates) - len(plan.ambiguous) - len(selected_exports)
-    with phase(context, 'extraction'):
-        located, dbf_members = _unpack_all(context, selected_exports, max_parallel,
-                                         max_archive_bytes, max_dbf_members)
+    successful, missing = len(plan.reused), len(plan.absent)
+    failed = len(plan.invalid) + len(pending) - len(selected_exports)
+    missing_pairs = set(plan.absent)
+    reused_dbfs = sum(len(details['files']) for refs, details in plan.reused.values())
+    reused_bytes = sum(item['source_bytes'] for refs, details in plan.reused.values() for item in details['files'])
+    if reused_dbfs > max_dbf_members or reused_bytes > max_archive_bytes:
+        raise ValueError('The selected DBF members exceed the requested limits.')
+    if plan.reused:
+        context.expect(_MEMBERS, (), source='verified_dbf_member_inventory', closed=False,
+                       required=False, phase='rendering')
+        for (code, day), (refs, details) in sorted(plan.reused.items()):
+            for ref in refs:
+                context.capture.select(ref)
+            key = _coordinate(code, day)
+            for entry in details['files']:
+                context.record(key + '/' + entry['source_dbf'], group=_MEMBERS, detail={'reused': True})
+            context.stage(_PUBLICATIONS, key, 'reused')
+            context.record(key, group=_PUBLICATIONS, detail=details)
+            date_root = root / day[:4] / day if include_year_dir else root / day
+            date_manifests[date_root].append(details)
+            exported_dates.add(day)
+        context.expect(_MEMBERS, (), source='verified_dbf_member_inventory', closed=True,
+                       required=False, phase='rendering')
+    located, dbf_members = {}, reused_dbfs
+    if selected_exports:
+        with phase(context, 'extraction'):
+            located, count = _unpack_all(context, selected_exports, max_parallel,
+                                         max_archive_bytes - reused_bytes, max_dbf_members - reused_dbfs)
+            dbf_members += count
     if managed and (save_originals or save_dbf):
         _save_inputs(context, selected_exports, located, save_originals=save_originals, save_dbf=save_dbf)
     with phase(context, 'rendering'):
@@ -580,9 +639,12 @@ def run(context, *, date_from='2023-01-01', date_to='2028-01-01', dates_override
         if form.manifest['files']:
             exported_dates.add(day)
         if not form.manifest['failures'] and form.manifest['files']:
-            if managed:
-                _save_readables(context, form, policy)
-            form.status = 'processed'
+            try:
+                if managed:
+                    _save_readables(context, form, policy)
+                form.status = 'processed'
+            except (RuntimeError, ValueError, OSError, StratboxError) as error:
+                form.failure(error)
         status = form.status
         form.manifest['status'] = 'partial' if status == 'failed' and form.manifest['files'] else status
         date_manifests[date_root].append(form.manifest)
@@ -593,6 +655,8 @@ def run(context, *, date_from='2023-01-01', date_to='2028-01-01', dates_override
         successful += status == 'processed'
         failed += status == 'failed'
         missing += status == 'missing'
+        if status == 'missing':
+            missing_pairs.add((asset_id[-3:], day))
         reused_dbfs += form.reused_members
     incomplete = bool(failed or missing or plan.missing_dates or plan.unobserved_forms or plan.ambiguous or not exported_dates)
     summary = {'query_identity': query.identity, 'discovery_basis': plan.discovery_identity,
@@ -609,7 +673,10 @@ def run(context, *, date_from='2023-01-01', date_to='2028-01-01', dates_override
         'encoding': policy.encoding, 'include_deleted': policy.include_deleted,
         'keep_source_archives': keep_source_archives}
     if managed:
-        summary.update(save_originals=save_originals, save_dbf=save_dbf)
+        summary.update(save_originals=save_originals, save_dbf=save_dbf,
+            reused_publications=len(plan.reused), complete=not incomplete and plan.closed,
+            missing_pairs=sorted(_coordinate(*key) for key in missing_pairs),
+            invalid_pairs={_coordinate(*key): _diagnostic(error) for key, error in plan.invalid.items()})
     context.materialize(_manifest({**summary, 'forms': {day.name: entries
         for day, entries in sorted(date_manifests.items())}}), report_name, role='report', product_key='dbf_report')
     if managed:

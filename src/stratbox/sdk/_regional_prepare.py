@@ -109,7 +109,7 @@ def _history(space, box, route, required, retained, refresh, pool, checkpoint):
 def prepare(space, *, cutoff: date, targets: tuple[str, ...], refresh: bool = False,
             checkpoint=None, observe=None) -> list[str]:
     """Run after manual intake. Prior evidence survives a partial publisher outage."""
-    warnings, pool = [], {}
+    warnings, pool = [], space._index_pool if getattr(space, "_execution_depth", 0) else {}
     refresh = refresh or space.mode == 'refresh'
     check = checkpoint if checkpoint is not None else lambda: None
     check()
@@ -121,6 +121,17 @@ def prepare(space, *, cutoff: date, targets: tuple[str, ...], refresh: bool = Fa
             refs = space.inventory(target) + space.inventory(target, role='records')
             if target != OFFICES:
                 refs = tuple(ref for ref in refs if _eligible(ref, (target,), cutoff))
+            if hasattr(space, 'store'):
+                usable = []
+                for ref in refs:
+                    status = space.store.probe(ref)
+                    if status == 'conflict':
+                        raise ValueError(f'Data-space member changed: {ref.relative_path}')
+                    if status == 'restorable':
+                        space.store.restore(ref)
+                    if status != 'missing':
+                        usable.append(ref)
+                refs = tuple(usable)
             if target in _DATED:
                 warnings.extend(_history(space, box, route, _issues(target, cutoff),
                                          {ref.metadata['issue'] for ref in refs}, refresh, pool, check))
@@ -133,7 +144,8 @@ def prepare(space, *, cutoff: date, targets: tuple[str, ...], refresh: bool = Fa
                 current = bool(refs)
             else:
                 continue
-            if (refresh or not current) and space.network_allowed(target):
+            validate = route.partition == 'rolling' and getattr(space, 'reuse', 'missing') == 'validate'
+            if (refresh or validate or not current) and space.network_allowed(target):
                 try:
                     _obtain(space, box, route, None, force=True)
                 except _UNAVAILABLE as exc:

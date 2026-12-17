@@ -5,14 +5,16 @@ import argparse
 import json
 from pathlib import Path
 import re
-from runpy import run_path
 import textwrap
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 
-DEFAULT_PARALLELISM = run_path(str(
-    Path(__file__).resolve().parents[1] / 'src/stratbox/shared/execution.py'
-))['DEFAULT_PARALLELISM']
+DEFAULT_PARALLELISM = 4
+
+
+def _parallelism(task):
+    return 12 if task == 'cbr_originals' else DEFAULT_PARALLELISM
+
 
 TASKS = {
     'frank_rg': (
@@ -124,7 +126,7 @@ TASK_GUIDE = {
     'cbr_originals': ('Fixed catalog workbook URLs or retained copies. '
                       'For one source, set `source_ids=("cbr.funding.dep_corp",)`',
                       'Original workbooks and collection report',
-                      'Update and refresh check the publisher. Offline and rebuild use retained originals'),
+                      'Use validate to recheck available files. Offline and rebuild use local inputs'),
     'escrow_history': ('Publisher, retained copies or local workbooks by issue. '
                        'For example, select `issues=("2026-06-01",)`',
                        'Ten-sheet XLSX',
@@ -166,6 +168,12 @@ WORKSPACE_READY = False
 # One space contains all source roles, registered data and published products.
 DATA_ROOT = Path("/content/stratbox") if IN_COLAB else Path.cwd() / "stratbox-data"
 RUN_MODE = "update"  # update, refresh, offline or rebuild
+NETWORK = "cbr"  # cbr, offline, or registered for additional publishers
+REUSE = "missing"  # Fill gaps. Choose "validate" for publisher checks in update mode.
+PREFLIGHT_ONLY = False  # True to inspect the plan without starting a run.
+DISCOVER = False  # Allow index requests during preflight if network policy permits.
+FILE_PREVIEW_LIMIT = 12  # Per section. Set None for a full list.
+EXTRACTED_NAMING = "original"  # Use "dated" to distinguish repeated DBF names with save_dbf=True.
 # Dated names require a publication date. Keep "original" for undated sources.
 ORIGINAL_NAMING = "original"  # original, year, month, day, prefix-year, prefix-month or prefix-day
 ORIGINAL_PREFIX = None  # With a prefix preset, use the source slot or enter a label, e.g. "escrow".
@@ -329,8 +337,10 @@ if globals().get("task_handle") is not None and not task_handle.done():
 if globals().get("workspace") is not None:
     workspace.close()
 workspace = DataSpace.open(DATA_ROOT, create=OPEN_RUN_ID is None, mode=RUN_MODE, parallelism=MAX_PARALLEL,
+                           network=NETWORK, reuse=REUSE, extracted_naming=EXTRACTED_NAMING,
                            original_naming=ORIGINAL_NAMING, original_prefix=ORIGINAL_PREFIX)
 print("Data root:", DATA_ROOT)
+print("Mode:", RUN_MODE, "| Publisher policy:", NETWORK, "| Reuse:", REUSE)
 if OPEN_RUN_ID is None and RUN_MODE != "rebuild":
     manual_targets = {
         "kep2": ("rosstat.short_term_indicators",),
@@ -346,7 +356,7 @@ if OPEN_RUN_ID is None and RUN_MODE != "rebuild":
             route.target for route in workspace.routes.entries if route.target.startswith("frg."))
     elif TASK == "cbr_originals":
         manual_targets = OPTIONS.get("source_ids") or ()
-    for directory in sorted({workspace.incoming(target, create=prepare_upload) for target in manual_targets}):
+    for directory in sorted({workspace.incoming(target, create=prepare_upload and not PREFLIGHT_ONLY) for target in manual_targets}):
         print("Source folder:", directory)
     if TASK == "escrow_history":
         print("For manual input use the publisher filename DDMMYYYY.xlsx, e.g. 01062026.xlsx.")
@@ -370,6 +380,24 @@ if globals().get("task_handle") is not None and not task_handle.done():
 
 result = None
 task_handle = None
+preflight = None
+if OPEN_RUN_ID is None:
+    if TASK == "banking_forms":
+        from collections import Counter
+        from stratbox.sdk.analytical.banking_forms import selected_subjects
+        subjects = selected_subjects(**OPTIONS)
+        print("Selected registrations per form and namespace:",
+              {code: dict(Counter(row[0] for row in rows)) for code, rows in subjects.items()})
+    plan = workspace.prepare(TASK, **OPTIONS)
+    preflight = workspace.preflight(plan, discover=True) if DISCOVER else workspace.preflight(plan)
+    print("Preflight:", preflight.summary(), flush=True)
+    if PREFLIGHT_ONLY:
+        preview_items = getattr(preflight, "items", ())
+        if isinstance(preview_items, (tuple, list)):
+            for item in preview_items[:FILE_PREVIEW_LIMIT]:
+                print(item.target, item.issue, item.action, item.path, item.reason)
+            print("Full review: preflight.items | Gaps: preflight.gaps")
+
 if OPEN_RUN_ID is not None:
     try:
         result = workspace.open_result(TASK, OPEN_RUN_ID)
@@ -377,6 +405,8 @@ if OPEN_RUN_ID is not None:
         print(f"Could not reopen {TASK} run {OPEN_RUN_ID!r}: {error}")
         raise
     print(f"Reopened run {result.manifest['task']['run_id']}. Manifest: {result.manifest_path}")
+elif PREFLIGHT_ONLY:
+    print("Preflight only. Set PREFLIGHT_ONLY = False and rerun to execute.")
 elif SHOW_PROGRESS:
     if not isinstance(PROGRESS_DETAIL, str) or PROGRESS_DETAIL not in ("compact", "standard", "detailed"):
         raise ValueError("PROGRESS_DETAIL must be compact, standard or detailed.")
@@ -394,7 +424,7 @@ elif SHOW_PROGRESS:
         except Exception as error:
             print(f"Progress display stopped ({type(error).__name__}). Waiting for the task result.")
 
-    task_handle = workspace.submit(TASK, **OPTIONS)
+    task_handle = workspace.submit(plan)
     try:
         print(f"Run ID: {task_handle.run_id}")
         show_run_progress(task_handle)
@@ -406,7 +436,7 @@ elif SHOW_PROGRESS:
         show_run_progress(task_handle)
         result = task_handle.result()
 else:
-    result = workspace.run(TASK, **OPTIONS)
+    result = workspace.run(plan)
 '''
 
 RESULTS = '''
@@ -414,6 +444,18 @@ if globals().get("result") is None:
     raise RuntimeError("Run or reopen the task, or retrieve its result with result = task_handle.result().")
 
 from collections import Counter
+from itertools import islice
+
+
+preview_limit = globals().get("FILE_PREVIEW_LIMIT", 12)
+if preview_limit is not None and (type(preview_limit) is not int or preview_limit < 0):
+    raise ValueError("FILE_PREVIEW_LIMIT must be a nonnegative integer or None.")
+
+
+def preview(items):
+    yield from islice(items, preview_limit)
+    if preview_limit is not None and len(items) > preview_limit:
+        print(f"  +{len(items) - preview_limit} more. See the run manifest or set FILE_PREVIEW_LIMIT = None.")
 
 
 def measured(value, unit=""):
@@ -429,6 +471,9 @@ def fields(values, keys, unit=""):
 
 
 def show_execution_measurements(manifest):
+    if manifest.get("reused_from"):
+        print("Reused verified edition from run", manifest["reused_from"], manifest.get("reuse"))
+        return
     timing = manifest.get("timing") or {}
     elapsed = timing.get("total_seconds")
     if elapsed is None:
@@ -458,7 +503,22 @@ def show_execution_measurements(manifest):
     if any(parallelism.get(key) is not None for key in http):
         print("HTTP peaks:", fields(parallelism, (*http, "http_measurement_scope")))
 
+    traffic = parallelism.get("http_traffic")
+    if traffic:
+        print("HTTP exchanges:", fields(traffic, ("calls", "responses", "not_modified", "peak_active", "capacity")))
+        print("Completed HTTP bodies (excludes headers and interrupted reads):",
+              fields(traffic, ("wire_bytes", "response_bytes"), " B"))
+
     work = manifest.get("progress_work") or {}
+    units = work.get("units") or {}
+    if units.get("stages"):
+        print("Distinct units reaching each stage (may overlap):", fields(units["stages"], units["stages"]))
+    if units.get("longest_action"):
+        print("Longest completed batch action:", fields(units["longest_action"], ("key", "phase", "elapsed_seconds")))
+    if units.get("journal_error"):
+        print("Stage journal unavailable:", units["journal_error"])
+    if manifest.get("reused_from"):
+        print("Verified output reused from run", manifest["reused_from"])
     print("Logical commands:", fields(work.get("logical") or {}, (
         "total_status", "known", "settled", "succeeded", "failed", "partial",
         "cancelled", "unknown", "blocked", "skipped")))
@@ -497,6 +557,10 @@ def show_coverage(coverage):
                  else f"{fields(group, ('known',))} (open inventory, total unknown)")
         print(f"{name} | {fields(group, ('source', 'required'))} | {scope} | "
               f"{fields(group, ('processed', 'missing', 'failed', 'not_attempted'))}")
+        if group.get("closed"):
+            print(f"  Processed {group.get('processed')} of {group.get('expected')} requested units.")
+        else:
+            print("  The observed inventory does not establish full period coverage.")
         if name in links:
             record = records.get(tuple(links[name]))
             if record is None:
@@ -506,6 +570,16 @@ def show_coverage(coverage):
                     key for key in ("counts", "admission", "reason_code") if record[key] is not None)
                 print("  Fulfillment:", fields(record, details))
 
+    gaps = [(name, key, unit) for name, inventory in (coverage.get("units_by_group") or {}).items()
+            for key, unit in inventory.items() if unit.get("status") != "processed"]
+    if gaps:
+        print("Coverage gaps:", len(gaps))
+        for name, key, unit in preview(gaps):
+            details = [str(d.get("code") or d.get("message") or d) if isinstance(d, dict) else str(d)
+                       for d in unit.get("diagnostics", ())]
+            if unit.get("detail"):
+                details.append(str(unit["detail"]))
+            print(f"  {name} | {key} | {unit.get('status')} | {', '.join(details)[:320]}")
     related = coverage.get("related_obligations") or ()
     if related:
         print("Related obligations (up to 5 shown, see run manifest):")
@@ -523,18 +597,36 @@ main_products, reports = [], []
 if "space_members" in manifest:
     # The verified paths follow the saved selection. Earlier revisions can share a public name.
     verified_files = {}
+    verified_reports = {path.name: path for path in result.reports()}
     downloadable = set(downloads)
+    layers = Counter()
+    companions = 0
     for ref, path in zip(result.selection, files, strict=True):
+        layers[ref.role] += 1
         if path not in downloadable:
+            if result.member_role(ref) == "metadata":
+                companions += 1
             verified_files[ref.key] = path
             continue
-        role = manifest["space_roles"].get(ref.relative_path, ref.role)
+        role = result.member_role(ref)
         group = reports if role == "report" else main_products
         group.append({"name": ref.relative_path, "role": role, "required": True,
                       "path": path, "delivery": "confirmed"})
     for product in manifest.get("products") or ():
-        if product["delivery"] != "confirmed":
-            (reports if product["role"] == "report" else main_products).append(product)
+        if product["role"] == "report":
+            path = verified_reports.pop(product.get("name"), None)
+            delivery = product["delivery"]
+            if delivery == "confirmed" and path is None:
+                delivery = "unavailable"
+            reports.append({**product, "path": path, "delivery": delivery})
+        elif product["delivery"] != "confirmed":
+            main_products.append(product)
+    for name, path in verified_reports.items():
+        reports.append({"name": name, "role": "report", "delivery": "confirmed",
+                        "required": False, "path": path})
+    print("Verified space members by layer:", dict(layers))
+    print("Primary files:", len(downloads), "| Companion metadata:", companions,
+          "| Verified reports:", sum(item["delivery"] == "confirmed" for item in reports))
 else:
     verified_files = {path.relative_to(result.output_dir).as_posix(): path for path in files}
     for product in manifest.get("products") or ():
@@ -552,8 +644,8 @@ if manifest.get("failure"):
     failure = manifest["failure"]
     print(failure.get("code", failure.get("type", "Failure")), failure.get("message", ""))
 
-show_execution_measurements(manifest)
 show_coverage(manifest.get("coverage") or {})
+show_execution_measurements(manifest)
 
 journal = manifest.get("journal", {})
 if journal.get("source_state_failure"):
@@ -579,14 +671,14 @@ def show_file(path):
 
 def show_products(title, products):
     available = sum(product["delivery"] == "confirmed" for product in products)
-    required = sum(product["required"] for product in products)
-    print(f"{title}: {available} available and confirmed | {required} required")
-    for product in products:
+    print(f"{title}: {available} available and confirmed")
+    for product in preview(products):
         name = product.get("name") or product["product_key"]
         delivery = product["delivery"]
-        print(f"{name} | {product['role']} | {delivery}")
         if delivery == "confirmed":
             show_file(product["path"])
+        else:
+            print(f"{name} | {product['role']} | {delivery}")
 
 
 if outcome["coverage"] in {"unknown", "partial", "none", "conflicted"} or (
@@ -597,7 +689,7 @@ show_products("Main products", main_products)
 show_products("Reports", reports)
 if verified_files:
     print("Other verified files:")
-    for path in verified_files.values():
+    for path in preview(verified_files.values()):
         show_file(path)
 print("Run manifest:")
 show_file(result.manifest_path)
@@ -617,6 +709,9 @@ if globals().get("DOWNLOAD_ZIP", False):
         selection = selection.select(member_ids=ZIP_MEMBER_IDS)
     selected_members = selection.members if ZIP_FOLDER is not None else selection
     print("Selected for ZIP:", len(selected_members), "files |", sum(ref.size for ref in selected_members), "bytes")
+    if ZIP_FOLDER is None and manifest.get("task", {}).get("name") == "dbf_csv":
+        selection = result
+        print("Including the verified collection report for offline import.")
     if globals().get("download_session") is not None:
         download_session.close()
     # Colab reads asynchronously. Retain the temporary file until the host is done.
@@ -643,6 +738,13 @@ if (AUTO_DOWNLOAD or globals().get("DOWNLOAD_ZIP", False)) and IN_COLAB and down
 '''
 
 
+RESULTS = (
+    'if globals().get("PREFLIGHT_ONLY") and globals().get("result") is None:\n'
+    '    print("Preflight only. No run output was requested.")\n'
+    'else:\n' + textwrap.indent(RESULTS.strip(), '    ')
+)
+
+
 REGIONAL_FILENAME = 'Stratbox_Regional_Mart.ipynb'
 REGIONAL_SETTINGS = '''
 from importlib.util import find_spec
@@ -656,6 +758,9 @@ except ModuleNotFoundError:
 DATA_ROOT = Path("/content/stratbox") if IN_COLAB else Path.cwd() / "stratbox-data"
 NETWORK = "cbr"  # cbr, offline, or registered for additional publishers
 PROFILE = "ru-macro"  # ru-core, ru-macro or ru-full
+REUSE = "missing"  # Fill gaps or use "validate" for publisher checks.
+PREFLIGHT_ONLY = False  # Skip imports and execution. Inspect the local plan only.
+MAX_PARALLEL = {parallelism}
 ARCHIVE_FOLDER = None  # Optional folder with dated CSVs or a local Tabularium checkout.
 AUTO_DOWNLOAD = False  # Colab only
 REPLAY = False
@@ -673,7 +778,7 @@ with DataSpace.open(DATA_ROOT, mode="offline", network="offline") as space:
     for target in ("fns.1yur", "fns.sme", "rosstat.population_municipalities",
                    "rosstat.socioeconomic_regions.industrial_production"):
         print(target, space.incoming(target, create=False))
-    if ARCHIVE_FOLDER is not None:
+    if ARCHIVE_FOLDER is not None and not PREFLIGHT_ONLY:
         imported = space.import_regional_archive(ARCHIVE_FOLDER)
         print("Regional CSVs accepted", len(imported))
 '''
@@ -684,19 +789,30 @@ if not READY or NETWORK not in {"cbr", "offline", "registered"}:
 result = None
 books = ()
 mode = "offline" if NETWORK == "offline" else "update"
-print("Building the regional edition in", DATA_ROOT, flush=True)
-with DataSpace.open(DATA_ROOT, mode=mode, network=NETWORK) as space:
-    result = space.run("regional_mart", profile=PROFILE, prepare="missing", allow_partial=True)
-    books = result.downloads()
-print("Outcome", result.outcome, "· Run", result.run_id)
-for warning in result.manifest.get("warnings", ())[:20]:
-    print(warning)
-if books:
-    print("Snapshot", result.snapshot_id)
-    for book in books:
-        print(book)
+print("Regional data root:", DATA_ROOT, "| Publisher policy:", NETWORK, "| Reuse:", REUSE, flush=True)
+with DataSpace.open(DATA_ROOT, mode=mode, network=NETWORK, reuse=REUSE, parallelism=MAX_PARALLEL) as space:
+    plan = space.prepare("regional_mart", profile=PROFILE, prepare="missing", allow_partial=True)
+    preflight = space.preflight(plan)
+    print("Preflight:", preflight.summary(), flush=True)
+    if PREFLIGHT_ONLY:
+        for item in getattr(preflight, "gaps", ())[:12]:
+            print(item.target, item.issue, item.action, item.path)
+        print("Full review: preflight.items | Gaps: preflight.gaps")
+    if not PREFLIGHT_ONLY:
+        result = space.run(plan)
+        books = result.downloads()
+if result is not None:
+    print("Outcome", result.outcome, "· Run", result.run_id)
+    for warning in result.manifest.get("warnings", ())[:20]:
+        print(warning)
+    if books:
+        print("Snapshot", result.snapshot_id)
+        for book in books:
+            print(book)
+    else:
+        print("No books delivered. Inspect the inputs and the run manifest.", result.manifest_path)
 else:
-    print("No books delivered. Inspect the inputs and the run manifest.", result.manifest_path)
+    print("Preflight only. No archive import or edition requested.")
 if IN_COLAB and AUTO_DOWNLOAD and books:
     from google.colab import files
     for book in books:
@@ -704,7 +820,7 @@ if IN_COLAB and AUTO_DOWNLOAD and books:
 '''
 
 REGIONAL_REPLAY = '''
-if REPLAY:
+if REPLAY and not PREFLIGHT_ONLY:
     if result is None or not books:
         raise RuntimeError("Build an edition before replaying its snapshot.")
     with DataSpace.open(DATA_ROOT, create=False, mode="offline", network="offline") as space:
@@ -734,7 +850,7 @@ READY = True
          '`/content/stratbox`, which is temporary. Choose `cbr` for Bank of Russia access only or '
          '`offline` for local data. Use `registered` only where other registered publishers are accessible. '
          'The first online run can download many dated publications.'),
-        ('code', REGIONAL_SETTINGS.format(revision=revision)),
+        ('code', REGIONAL_SETTINGS.format(revision=revision, parallelism=_parallelism('regional_mart'))),
         ('markdown', '## 2. Check the environment\n\nJupyter uses its installed package by default. '
          'For offline installation set `LOCAL_WHEEL` and place the required wheels beside it. '
          'Colab can install the pinned public revision. This requires Git and package index access.'),
@@ -771,7 +887,7 @@ def _write_notebook(path, task, revision, sources):
         'metadata': {
             'kernelspec': {'name': 'python3', 'display_name': 'Python 3', 'language': 'python'},
             'language_info': {'name': 'python'}, 'colab': {'provenance': []},
-            'stratbox': {'task': task, 'revision': revision, 'default_parallelism': DEFAULT_PARALLELISM},
+            'stratbox': {'task': task, 'revision': revision, 'default_parallelism': _parallelism(task)},
         },
         'cells': [_cell(kind, source, f'{task}-{index:02}')
                   for index, (kind, source) in enumerate(sources, start=1)],
@@ -796,7 +912,7 @@ def build(output, *, revision, archive=None):
             ('markdown', f'# {title}\n\n{description}'),
             ('markdown', '## 1. Settings'),
             ('code', SETTINGS.format(task=task, revision=revision, options=options,
-                                    parallelism=DEFAULT_PARALLELISM, task_settings=task_settings)),
+                                    parallelism=_parallelism(task), task_settings=task_settings)),
             ('markdown', '## 2. Install'),
             ('code', INSTALL.format(extras=extras, revision=revision) + (RAR_SETUP if rar else '')),
             ('markdown', '## 3. Workspace'),
@@ -821,8 +937,13 @@ def build(output, *, revision, archive=None):
         'The last cell can rebuild the snapshot offline.\n\n'
         '## Source and calculation notebooks\n\n'
         'Open one notebook in Google Colab or local Jupyter, adjust Settings, and run the cells in order. '
-        f'`MAX_PARALLEL = {DEFAULT_PARALLELISM}` controls the shared executor, standard resource capacities, '
-        'the default HTTP transport and analytical admission. A smaller value is useful on a constrained host. '
+        '`MAX_PARALLEL` defaults to 4, or 12 for the original workbook archiver. '
+        'Reduce it on a constrained host. A preflight summary precedes execution. '
+        'Set `PREFLIGHT_ONLY = True` to skip processing and downloads. '
+        'For source clients, `DISCOVER = True` allows publisher index requests during preflight. '
+        '`REUSE = "missing"` fills gaps. Choose `"validate"` to check current publisher data. '
+        '`FILE_PREVIEW_LIMIT` limits displayed paths without changing delivery or download selection. '
+        '`EXTRACTED_NAMING = "dated"` distinguishes repeated extracted DBF filenames across dates. '
         '`SHOW_PROGRESS` enables live progress. `PROGRESS_DETAIL` accepts `compact`, `standard` or '
         '`detailed`. `PROGRESS_POLL_SECONDS` controls the display refresh interval.\n\n'
         'Install verifies the exact Git revision. For a qualified local wheel, set `LOCAL_WHEEL` and '
@@ -833,7 +954,7 @@ def build(output, *, revision, archive=None):
         '| --- | --- | --- | --- | --- |\n' +
         ''.join(f'| `{task}` | [{values[0]}]({values[0]}) | ' + ' | '.join(TASK_GUIDE[task]) + ' |\n'
                 for task, values in TASKS.items()) +
-        '\n`update` checks publishers with retained state. `refresh` requests originals again. '
+        '\n`update` follows the selected reuse policy. `refresh` requests originals again. '
         '`offline` and `rebuild` use explicit or retained originals without network access. '
         'For offline installation, point `LOCAL_WHEEL` to the trusted Stratbox wheel and put '
         'wheels for any missing dependencies beside it. This disables the public package index and '

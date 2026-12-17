@@ -113,3 +113,70 @@ def record_names(routes, route, issue, members, primary_table):
         leaf = "-".join((*stem, *details)) + name.suffix
         result[member] = relative_path(f"{period[:4]}/{leaf}" if period else leaf)
     return result
+
+
+def _short_leaf(path, filename, *, disambiguate=False):
+    """Keep enough space for the date, form code and preservation suffix."""
+    from unicodedata import normalize
+
+    leaf = normalize("NFC", filename)
+    if disambiguate or len(leaf.encode("utf-8")) > 130:
+        digest = sha256(normalize("NFC", path).encode("utf-8")).hexdigest()[:12]
+        stem, suffix = PurePosixPath(leaf).stem, PurePosixPath(leaf).suffix
+        if len(suffix.encode("utf-8")) > 20:
+            raise ValueError("An exported extension is too long.")
+        stem = stem.encode("utf-8")[:94].decode("utf-8", "ignore").rstrip(". ")
+        leaf = f"{stem}__{digest}{suffix}"
+    return leaf
+
+
+def readable_names(route, issue, members, *, extracted=None):
+    """Assign one portable leaf to each table and the same leaf to its companion."""
+    suffix = ".preservation.json"
+    period = _period(issue, route.partition)
+    form = re.fullmatch(r"form-0409([0-9]{3})", route.slot)
+    label = form[1] if form else route.slot
+    if not period and issue:
+        label += "__" + sha256(issue.encode()).hexdigest()[:12]
+    prefix = f"{period}__{label}__" if period else f"{label}__"
+    folder = f"{period[:4]}/" if period and extracted is None else ""
+    files = {}
+    groups = {}
+    for member in members:
+        base = member.removesuffix(suffix) if extracted is None else member
+        if base in files:
+            continue
+        leaf = PurePosixPath(relative_path(base)).name
+        if extracted is not None:
+            leaf = extracted.get(base, leaf)
+            if "/" in relative_path(leaf):
+                raise ValueError("Expected an extracted filename.")
+        files[base] = leaf
+        groups.setdefault(_short_leaf(base, leaf).casefold(), []).append(base)
+    names = {}
+    for group in groups.values():
+        for base in group:
+            name = _short_leaf(base, files[base], disambiguate=len(group) > 1)
+            names[base] = relative_path(folder + prefix + name)
+    result = {}
+    for member in members:
+        base = member.removesuffix(suffix) if extracted is None else member
+        result[member] = relative_path(names[base] + member[len(base):])
+    if len({path.casefold() for path in result.values()}) != len(result):
+        raise ValueError("Conflicting readable names in one publication.")
+    return result
+
+
+def product_names(slug, scope, members):
+    """Keep marker-bound regional editions intact. Other products have current views."""
+    if slug == "regional-mart":
+        return None
+    partial = scope.endswith("-partial")
+    profile = scope.removesuffix("-partial")
+    # Earlier analytical runs lack a declared profile. Preserve their separation.
+    if re.fullmatch(r"selection-[0-9a-f]{20}", profile):
+        profile = "profile-" + profile[10:22]
+    directory = "partial/" if partial else ""
+    if profile != "default":
+        directory += profile + "/"
+    return {name: relative_path(directory + name) for name in members}

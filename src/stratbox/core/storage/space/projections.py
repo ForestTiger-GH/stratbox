@@ -18,12 +18,21 @@ class PublicationTree(LocalTree):
         # Extend the same index to records without rewriting earlier original receipts.
         if self._db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='original_views'").fetchone():
             self._db.execute("ALTER TABLE original_views RENAME TO publication_views")
+        if "display_name" not in {row["name"] for row in self._db.execute("PRAGMA table_info(members)")}:
+            self._db.execute("ALTER TABLE members ADD COLUMN display_name TEXT")
         self._db.executescript("""
+            CREATE TABLE IF NOT EXISTS retiring_views (
+                location TEXT PRIMARY KEY REFERENCES publication_views(location)
+            );
+            CREATE TABLE IF NOT EXISTS migrated_paths (
+                path TEXT PRIMARY KEY REFERENCES members(path)
+            );
             CREATE TABLE IF NOT EXISTS publication_views (
                 alias TEXT PRIMARY KEY, location TEXT UNIQUE NOT NULL, slot TEXT NOT NULL,
                 active TEXT REFERENCES members(path), pending TEXT REFERENCES members(path),
                 stamp TEXT
             );
+            CREATE INDEX IF NOT EXISTS active_views ON publication_views(active);
             CREATE INDEX IF NOT EXISTS pending_views ON publication_views(pending) WHERE pending IS NOT NULL;
         """)
 
@@ -86,7 +95,10 @@ class PublicationTree(LocalTree):
             seen.add(alias)
             if row and row["active"]:
                 old = json.loads(row["metadata"])
-                if ref.role == "records":
+                if ref.role in {"readables", "wiki"}:
+                    if ref.prefix != row["prefix"] or old.get("issue") != ref.metadata.get("issue"):
+                        raise FileExistsError(f"Different editions share a filename: {location}")
+                elif ref.role == "records":
                     if (ref.prefix != row["prefix"] or ref.member != row["member"]
                             or old.get("issue") != ref.metadata.get("issue")):
                         raise FileExistsError(f"Different records share a filename: {location}")
@@ -106,6 +118,23 @@ class PublicationTree(LocalTree):
                 "INSERT INTO publication_views(alias,location,slot,pending) VALUES(?,?,?,?) "
                 "ON CONFLICT(alias) DO UPDATE SET pending=excluded.pending",
                 (alias, location, slot, ref.key))
+
+    def _plan_retirements(self, role, prefix, issue, keep):
+        """A reduced edition withdraws only its own previous, unmodified members."""
+        rows = self._db.execute(
+            "SELECT v.location, m.sha256, m.size, e.metadata FROM editions e JOIN members m ON m.edition=e.id "
+            "JOIN publication_views v ON v.active=m.path WHERE e.role=? AND e.prefix=?",
+            (role, prefix))
+        for row in rows:
+            location = row["location"]
+            if location not in keep and json.loads(row["metadata"]).get("issue") == issue:
+                self._inspect_view(location, ByteIdentity(row["sha256"], row["size"]), None)
+                self._db.execute("INSERT OR IGNORE INTO retiring_views VALUES (?)", (location,))
+
+    def _retire(self, location, identity):
+        actual = self._inspect_view(location, identity, None)
+        if actual and not self._files.remove_expected(actual):
+            raise FileExistsError(f"File changed before retirement: {location}")
 
     def _sync_views(self):
         """Replay a durable plan. A crash after replacement leaves an adoptable exact copy."""
@@ -135,8 +164,18 @@ class PublicationTree(LocalTree):
             if actual.identity != identity or actual.revision != self._files.current_revision(str(path)):
                 raise ValueError(f"File changed during publication: {location}")
             stamps.append((json.dumps(stamp), location))
-        if stamps:
+        retired = self._db.execute(
+            "SELECT t.location, m.sha256, m.size FROM retiring_views t "
+            "JOIN publication_views v ON v.location=t.location JOIN members m ON m.path=v.active").fetchall()
+        for row in retired:
+            self._retire(row["location"], ByteIdentity(row["sha256"], row["size"]))
+        if stamps or retired:
+            # Switch the catalog as one set only after every replacement and
+            # withdrawal. Recovery can replay all preceding filesystem steps.
             with self._db:
+                self._db.execute("DELETE FROM retiring_views")
+                self._db.executemany("DELETE FROM publication_views WHERE location=?",
+                                     ((row["location"],) for row in retired))
                 self._db.executemany("UPDATE publication_views SET active=pending, pending=NULL, stamp=? "
                                      "WHERE location=?", stamps)
 

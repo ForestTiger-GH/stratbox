@@ -98,6 +98,7 @@ def analytical_progress_view(snapshot: AnalyticalProgressSnapshot, *, limit: int
             source_revisions={row['run_id']: row['activity_revision'] for row in active}),
         delivery=snapshot.phases.get('delivery', {}).get('products', {}),
         elapsed_seconds=snapshot.elapsed_seconds, coverage=snapshot.coverage,
+        units=snapshot.units, active_work=snapshot.active_work,
         fulfillment=confirmed, phases={name: row.get('status') or ('active' if row.get('active') else 'idle')
             for name, row in snapshot.phases.items()},
         coverage_status=snapshot.outcome['coverage'] if snapshot.outcome else None,
@@ -114,7 +115,7 @@ def _terminal_progress(manifest, limit):
         work.get('logical', {'total_status': 'incomplete', 'admission_closed': True}),
         work.get('physical', {}), {'delivery': {'products': dict(Counter(
             row['delivery'] for row in manifest['products']))}},
-        outcome, confirmed=manifest['coverage'].get('fulfillment'),
+        outcome, confirmed=manifest['coverage'].get('fulfillment'), units=work.get('units'),
         related_obligations=tuple(manifest['coverage'].get('related_obligations', ()))), limit=limit)
 
 def analytical_result_view(result: AnalyticalResult, *, offset: int = 0, limit: int = 50,
