@@ -42,8 +42,8 @@ def scan(source, html, **parameters):
         {"index": Material(html, "text/html", source + ".index")}, **parameters)["listing"]
 
 
-def test_catalog_has_57_distinct_publications_with_shared_methods_and_explicit_source_constraints():
-    assert len(DOMAIN.series) == 57
+def test_catalog_has_65_distinct_publications_with_shared_methods_and_explicit_source_constraints():
+    assert len(DOMAIN.series) == 65
     assert len({item.publication.family_id for item in DOMAIN.series.values()}) == 12
     for source, declaration in DOMAIN.series.items():
         assert declaration.id == declaration.publication.series_id == source

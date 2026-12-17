@@ -13,7 +13,8 @@ from ._common import FAMILY_ID
 
 TERRITORIAL_OFFICES_PUBLICATION = Publication(
     'cbr.service_network.territorial_offices', FAMILY_ID, 'Credit institution offices by territory',
-    'dated', ('xlsx',), 'territorial_index', TERRITORIAL_INDEX, None,
+    'dated', ('xlsx',), 'territorial_index', TERRITORIAL_INDEX,
+    r'(?:^|/)DivisionsPerRegion_(?P<date>[0-9]{6})\.xlsx$',
 )
 
 TERRITORIAL_OFFICES_TABLE = FamilySettings(TERRITORIAL_OFFICES_PUBLICATION.series_id, 'territorial_offices')

@@ -1,5 +1,6 @@
 """Decode regional source materials using the same domain rules as series refresh."""
 
+from datetime import date
 from pathlib import PurePosixPath
 from types import SimpleNamespace
 import re
@@ -16,6 +17,7 @@ from stratbox.domains.fns.methods.interpretation.legal_entities import interpret
 from stratbox.domains.fns.methods.interpretation.sme import interpret_counters
 from stratbox.domains.fns.methods.tables.legal_entities import select_archive_members, select_tables
 from stratbox.domains.fns.methods.tables.sme import select_records
+from stratbox.domains.rosstat.methods.interpretation.population import POPULATION_EDITIONS
 from stratbox.domains.rosstat.methods.interpretation.tables import interpret as rosstat_values
 from stratbox.domains.rosstat.methods.tables.extraction import extract as rosstat_tables
 from stratbox.domains.rosstat.series.population import RULES as POPULATION_RULES
@@ -23,6 +25,7 @@ from stratbox.domains.rosstat.series.regional_industry import RULES as INDUSTRY_
 from stratbox.shared.data.archives import ArchiveMemberSelection
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.physical import DocumentBlock, DocumentEvidence, DocumentStructure
+from stratbox.shared.reference.geography.regional import resolve_region
 
 
 SME = SME_RULES.source_id
@@ -77,6 +80,32 @@ def _escrow_html(material):
     return DocumentEvidence(material, DocumentStructure('html', tuple(blocks), material.identity))
 
 
+def population_candidate(label, day):
+    # TERSON-MO identifiers may recur and must never be treated as subject codes.
+    return bool(resolve_region(label, source=POPULATION, as_of=day).geo_id)
+
+
+def _population_selection(physical, context):
+    # Select plausible published territories before creating three records per municipality.
+    year = int(context.parameters['issue_id'])
+    if year not in POPULATION_EDITIONS:
+        raise ValueError('Unsupported population edition.')
+    name, first_row, column, _, _ = POPULATION_EDITIONS[year]
+    day = date(year, 1, 1)
+    selected = []
+    for sheet in physical.workbook.sheets:
+        if sheet.name == name:
+            for index, cell in enumerate(sheet.cells):
+                if index % 2048 == 0:
+                    context.checkpoint()
+                if (cell.column == column and cell.row >= first_row and isinstance(cell.value, str)
+                        and population_candidate(cell.value, day)):
+                    selected.append(cell.row)
+    if not selected:
+        raise ValueError('Population bulletin has no recognized regional rows.')
+    return tuple(selected)
+
+
 def original_rows(source, sink):
     """Retain the container coordinate alongside the domain's cell-level evidence."""
     rules, select, interpret, formats = _ROUTES[source.target]
@@ -99,6 +128,8 @@ def original_rows(source, sink):
     else:
         decode = json_decode if fmt == 'json' else workbook_decode
         inputs['physical'] = decode({'material': material}, {}, {}, context)['physical']
+    if source.target == POPULATION:
+        context.parameters['selected_rows'] = _population_selection(inputs['physical'], context)
     tables = select(inputs, rules, context)['tables']
     dataset = interpret({'tables': tables}, rules, context)['dataset']
     if dataset.source_id != source.target:

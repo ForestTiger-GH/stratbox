@@ -15,7 +15,7 @@ def test_standard_series_feeds_and_product_placements_are_complete():
     assert len(routes.by_prefix) == 26
     series = {s for d in snapshot.domains.domains.values() for s in d.series}
     feeds = {f for d in snapshot.domains.domains.values() for f in d.common.get('publications', {})}
-    assert len(series) == 89
+    assert len(series) == 97
     assert len(feeds) == 6
     assert {route.target for route in routes.entries} == series | feeds
     assert {routes.resolve(target).target for target in series} == series

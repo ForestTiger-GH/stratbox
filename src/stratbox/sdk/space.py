@@ -74,10 +74,20 @@ class DataSpace(SpaceAccess, SpaceImports):
         if prior:
             from .analytical._run_state import read_json
             latest = read_json(self.store.checked('_registry/routes/' + prior[-1].name))
-            if latest != manifest:
+            if latest == manifest:
+                return
+            # Reconstruct the prior catalog from *current* routes. Equality
+            # includes the prior digest, layout, ordering and complete bindings.
+            # Only adding series can pass, never changing a saved coordinate.
+            from dataclasses import replace
+            known = latest.get('entries') if isinstance(latest, dict) else None
+            if (not isinstance(known, list) or not known
+                    or replace(self.routes, entries=tuple(
+                        route for route in self.routes.entries if route.descriptor() in known
+                    )).manifest() != latest):
                 raise ValueError('space.routes_changed: migrate the declared routes before opening this space.')
-        else:
-            self.store.create_document('_registry/routes/routes-0001.json', canonical_manifest_bytes(manifest))
+        version = int(prior[-1].stem.split('-')[1]) + 1 if prior else 1
+        self.store.create_document(f'_registry/routes/routes-{version:04d}.json', canonical_manifest_bytes(manifest))
 
     @property
     def universe(self):
@@ -109,6 +119,12 @@ class DataSpace(SpaceAccess, SpaceImports):
                 self.store.close()
                 self._closed = True
 
+    def import_regional_archive(self, folder):
+        """Validate dated regional CSVs and retain them as records for offline builds."""
+        from ._regional_archive import import_archive
+        with self._gate:
+            return import_archive(self, folder)
+
     def network_allowed(self, target):
         self._check()
         return (self.mode not in {'offline', 'rebuild'} and self.network != 'offline'
@@ -123,13 +139,13 @@ class DataSpace(SpaceAccess, SpaceImports):
         return result
 
     @contextmanager
-    def box(self):
+    def box(self, *, observer=None):
         from .client import StrategyBox
         self._check()
         providers = self._providers()
         try:
             with StrategyBox(snapshot=self._catalog, providers=providers, settings=self._settings,
-                             provider_discovery=False) as box:
+                             provider_discovery=False, observer=observer) as box:
                 yield box
         finally:
             providers['http'].close()

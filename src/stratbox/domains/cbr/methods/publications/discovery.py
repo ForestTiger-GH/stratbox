@@ -9,7 +9,7 @@ from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.data.publications import PublicationAsset, PublicationListing
 from stratbox.shared.data.materials.attribution import IdentifiedMaterial
 from stratbox.shared.data.materials.carriers import Material
-from stratbox.domains.cbr.methods.publications._shared import _allowed, _date, _escrow_issue, _parameters
+from stratbox.domains.cbr.methods.publications._shared import _allowed, _escrow_issue, _filename_issue, _parameters
 
 
 class _Links(HTMLParser):
@@ -73,10 +73,7 @@ def scan(inputs, settings, context):
                 if match is None:
                     continue
                 token = match.groupdict().get("date")
-                issue = _date(token)
-                # Dated statistical workbooks use DDMMYYYY in the file name.
-                if issue is None and token and len(token) == 8:
-                    issue = _date(token[4:] + token[2:4] + token[:2])
+                issue = _filename_issue(token, settings.kind)
             elif settings.kind == "escrow_index":
                 issue = _escrow_issue(path, fmt)
                 if issue is None:

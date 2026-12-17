@@ -13,7 +13,7 @@ from stratbox.shared.data.materials.acquisition import (
     RequestSpec, FetchEvidence, RetainedRepresentation, representation_identity, request_identity,
 )
 from stratbox.domains.cbr.common.access import CBR_ACCESS
-from stratbox.domains.cbr.methods.publications._shared import _allowed, _asset_matches, _date, _escrow_issue, _parameters
+from stratbox.domains.cbr.methods.publications._shared import _allowed, _asset_matches, _date, _escrow_issue, _filename_issue, _parameters
 
 
 def _inline_format(value):
@@ -138,9 +138,7 @@ def identify(inputs, settings, context):
             if match is None:
                 raise StratboxValueError("cbr.material_request_mismatch")
             token = match.groupdict().get("date")
-            located_issue = _date(token)
-            if located_issue is None and token and len(token) == 8:
-                located_issue = _date(token[4:] + token[2:4] + token[:2])
+            located_issue = _filename_issue(token, settings.publication_kind)
             if token and located_issue != issue:
                 raise StratboxValueError("cbr.material_issue_mismatch")
         if settings.publication_kind == "escrow_index":

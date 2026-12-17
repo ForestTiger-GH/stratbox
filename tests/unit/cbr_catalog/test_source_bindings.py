@@ -11,8 +11,8 @@ from stratbox.shared.data.physical import WorkbookEvidence
 from stratbox.shared.data.workbook_cells import WorkbookCells
 
 
-def test_all_57_publications_bind_direct_standard_contracts():
-    assert len(DOMAIN.series) == 57
+def test_all_65_publications_bind_direct_standard_contracts():
+    assert len(DOMAIN.series) == 65
     assert len({record.publication.family_id for record in DOMAIN.series.values()}) == 12
     for identifier, record in DOMAIN.series.items():
         assert record.id == record.publication.series_id == identifier
@@ -82,7 +82,7 @@ def test_metadata_description_does_not_resolve_handlers(monkeypatch):
     monkeypatch.setattr(MethodRef, "resolve", forbidden)
     with StrategyBox(domains=DomainCatalog({"cbr": DOMAIN})) as box:
         values = box.sources.list(domain_id="cbr")
-        assert len(values) == 57
+        assert len(values) == 65
         assert box.sources.describe("cbr.reporting_forms.f101")["id"] == "cbr.reporting_forms.f101"
 
 
@@ -104,3 +104,36 @@ def test_standard_extraction_graph_keeps_decode_selection_interpretation_and_val
         commands = [task.command.id for task in prepared.tasks if getattr(task, "command", None)]
         assert commands == ["command.workbook.decode", "command.table.extract",
             "command.table.interpret", "command.observations.validate"]
+
+
+def test_regional_issuance_publications_are_distinct_fixed_workbooks():
+    from stratbox.domains.cbr.methods.tables.statistics.extraction import sheet_variant
+
+    families = {
+        ('corporate_lending', 'Loans_to_corporations'): {
+            'corp_new_loans_subj': '01_04_D_New_loans_subj',
+            'sme_new_loans_subj_f': '01_12_F_New_loans_sme_subj',
+            'sme_new_loans_subj_i': '01_12_I_New_loans_sme_subj',
+        },
+        ('household_lending', 'Mortgage'): {
+            'new_loans_ind': '02_04_New_loans_ind',
+            'mortgage_quantity': '02_10_Quantity_mortgage',
+            'mortgage_new_loans': '02_11_New_loans_mortgage',
+            'mortgage_scpa_quantity': '02_15_Quantity_scpa_mortgage',
+            'mortgage_scpa_new_loans': '02_16_New_loans_scpa_mortgage',
+        },
+    }
+    for (family, folder), files in families.items():
+        for key, stem in files.items():
+            source_id = f'cbr.{family}.{key}'
+            source = DOMAIN.series[source_id]
+            assert source.publication.kind == 'fixed'
+            assert source.publication.issue_model == 'rolling'
+            assert source.publication.locator == f'https://www.cbr.ru/vfs/statistics/BankSector/{folder}/{stem}.xlsx'
+            settings = source.commands['command.table.interpret'].settings
+            assert settings.series_id == source_id
+            prefix = {'sme_new_loans_subj_f': 'МСП ', 'sme_new_loans_subj_i': 'ИП '}.get(key, '')
+            for alias, variant in zip(('ИТОГО', 'в рублях', 'в инвалюте'), settings.variants, strict=True):
+                assert sheet_variant(settings, prefix + alias) == variant
+                assert variant.quantity_kind == 'flow'
+            assert sheet_variant(settings, prefix + 'в т.ч. просроч.') is None

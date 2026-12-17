@@ -95,11 +95,15 @@ def original(space, target, ref, asset_id):
     return Source(material, issue, name, fmt, dict(info), ref)
 
 
-def _download(box, target, issue, route, fmt):
+def _download(box, target, issue, route, fmt, *, listing=None):
     """Collect exactly one selected asset. A fixed endpoint already returned its body."""
     spec = box.sources.descriptor(target)
     is_feed = spec.target_kind == "feed"
     key = FeedTarget(target) if is_feed else target
+    # Acquire the publisher archive through its feed. The dependent series
+    # identifies the selected workbook after the archive has been opened.
+    if route.partition in {"year", "month"} and route.publication_id != target:
+        key = FeedTarget(route.publication_id)
     if spec.delivery_mode == "fixed_url":
         if issue:
             raise FileNotFoundError("A live endpoint cannot supply a missing historical capture.")
@@ -115,7 +119,12 @@ def _download(box, target, issue, route, fmt):
         query = IssueQuery(mode=mode, issues=(issue,) if issue else (), asset_ids=assets,
                            date_axis="issue_order" if mode == "latest" and period_issue else "issue_id",
                            formats=(fmt,) if fmt else ())
-    checked = invoke(box, "operation.source.check", {"query": query}, key)
+    if listing is None:
+        checked = invoke(box, "operation.source.check", {"query": query}, key)
+    else:
+        if not issue or query.mode != "exact":
+            raise ValueError("A retained publication listing requires an exact issue.")
+        checked = invoke(box, "command.issue.select", {"query": query, "listing": listing}, key)
     selection = checked["selection"]
     if query.mode == "observed" and len(selection.entries) > 1:
         # A dated history on the same page can be ranked without a second HTTP call.
@@ -140,14 +149,16 @@ def _download(box, target, issue, route, fmt):
         raise ValueError("Empty acquisition.")
     discovery = {field: entry.metadata[field] for field in
                  ("document_id", "modified_on", "published_on", "index_identity") if entry.metadata.get(field)}
-    return material, selected_issue, asset_filename(entry), discovery
+    # A POST endpoint has no per-issue filename. Preserve each JSON response.
+    filename = selected_issue + ".json" if target == "fns.sme" else asset_filename(entry)
+    return material, selected_issue, filename, discovery
 
 
-def source(box, target, route, issue, supplied, filename, fmt, observed_at):
+def source(box, target, route, issue, supplied, filename, fmt, observed_at, *, listing=None):
     """Separate exact publisher identity from storage coordinates and transport metadata."""
     remote = supplied is None
     if remote:
-        supplied, issue, filename, discovery = _download(box, target, issue, route, fmt)
+        supplied, issue, filename, discovery = _download(box, target, issue, route, fmt, listing=listing)
     semantic = resolve_material_semantics(supplied)
     carrier = semantic.carrier
     if not isinstance(carrier, Material):

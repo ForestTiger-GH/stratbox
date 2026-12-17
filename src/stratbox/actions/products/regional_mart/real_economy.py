@@ -12,7 +12,7 @@ from stratbox.domains.cbr.common.escrow import CUMULATIVE_BASIS, INDICATORS, MON
 from stratbox.domains.fns.common.mappings import MEASURE_ORDER, PREFIXES, epoch, mapping
 from stratbox.domains.fns.common.semantics import COUNTER_ALIASES, COUNTERS
 from stratbox.domains.rosstat.methods.interpretation.population import POPULATION_EDITIONS
-from .economy_materials import ESCROW, INDUSTRY, LEGAL, POPULATION, SME, original_rows
+from .economy_materials import ESCROW, INDUSTRY, LEGAL, POPULATION, SME, original_rows, population_candidate
 
 
 _STATUS = {
@@ -37,12 +37,15 @@ def _end(day):
     return day.replace(day=monthrange(day.year, day.month)[1])
 
 
-def _csv(source):
+def _csv(source, sink):
+    checkpoint = getattr(sink, 'checkpoint', lambda: None)
     reader = csv.reader(StringIO(source.data().decode('utf-8-sig'), newline=''), strict=True)
     names = next(reader, [])
     if not names or len(set(names)) != len(names) or not all(names):
         raise ValueError('Regional CSV requires distinct nonempty field names.')
     for values in reader:
+        if reader.line_num % 1024 == 0:
+            checkpoint()
         if len(values) != len(names):
             raise ValueError(f'Wrong regional CSV width at line {reader.line_num}.')
         yield reader.line_num, dict(zip(names, values))
@@ -83,9 +86,9 @@ def _emit(sink, row, metric, row_id, period, day, *, method='direct'):
               status=status, method=method, raw='' if raw is None else str(raw))
 
 
-def _tabularium(source):
+def _tabularium(source, sink):
     """The two documented wide CSVs have different coverage and date semantics."""
-    for line, record in _csv(source):
+    for line, record in _csv(source, sink):
         label, code = record['region_name'], record['region_code']
         if not label.strip() or code and not (code.isascii() and code.isdigit() and len(code) in {2, 3}):
             raise ValueError('Invalid FNS territory.')
@@ -216,8 +219,6 @@ def _escrow(source, sink, rows):
 
 
 def _population(source, sink, rows):
-    from stratbox.shared.reference.geography.regional import resolve_row
-
     year = int(source.issue)
     if year not in POPULATION_EDITIONS:
         raise ValueError('Unsupported population edition.')
@@ -233,7 +234,7 @@ def _population(source, sink, rows):
         label = dims['source_geography_label']
         # The bulletin also contains tens of thousands of nested municipal rows.
         # Avoid resolving places merely named after a region via their municipal codes.
-        if resolve_row(label, source=source.target, as_of=day) is None:
+        if not population_candidate(label, day):
             continue
         row_id = sink.row(label, as_of=day)
         _emit(sink, row, 'population.permanent', row_id, period, day)
@@ -257,14 +258,25 @@ def _industrial(source, sink, rows):
               method=dims['comparison_basis'])
 
 
+def _records(source, sink):
+    seen = False
+    for _, row in _csv(source, sink):
+        if row.get('source_id', source.target) != source.target or row.get('issue_id', source.issue) != source.issue:
+            raise ValueError('Regional record source or release mismatch.')
+        seen = True
+        yield row
+    if not seen:
+        raise ValueError('No regional source records.')
+
+
 def extract(source, sink):
     """Accept an original, an ordinary source-observations.v1 record or a Tabularium FNS CSV."""
     try:
         wide = False
         if source.schema == 'source-observations.v1':
-            rows = (row for _, row in _csv(source))
+            rows = _records(source, sink)
         elif source.target in (SME, LEGAL) and source.name.casefold().endswith('.csv'):
-            rows, wide = _tabularium(source), True
+            rows, wide = _tabularium(source, sink), True
         else:
             rows = original_rows(source, sink)
         if source.target in (SME, LEGAL):

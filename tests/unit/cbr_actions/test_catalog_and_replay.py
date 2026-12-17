@@ -42,7 +42,7 @@ def checked(result,port):
 
 
 def test_complete_source_inventory_has_static_standard_routes():
-    assert len(DOMAIN.series)==57
+    assert len(DOMAIN.series)==65
     assert len(DOMAIN.calculations)==12
     for source in DOMAIN.series.values():
         assert source.id==source.publication.series_id

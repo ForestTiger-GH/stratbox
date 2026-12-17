@@ -17,6 +17,7 @@ _SCOPE_AXES = ('selection', 'geography', 'perimeter', 'metrics', 'start', 'varia
 
 _INDUSTRY_TARGETS = tuple('cbr.corporate_lending.' + name for name in (
     'corp_debt_a', 'corp_debt_c', 'corp_debt_subj', 'corp_new_loans_a', 'corp_new_loans_c',
+    'corp_new_loans_subj', 'sme_new_loans_subj_f', 'sme_new_loans_subj_i',
     'debt_0105a', 'fd_okved2', 'issuance_0104a', 'sme_borrowers_info', 'sme_by_activity',
     'sme_debt', 'sme_debt_activity', 'sme_debt_subj_f', 'sme_debt_subj_i',
     'sme_fd_okved2', 'sme_ie_debt_activity', 'structure_by_benchmark_interest_rate_type'))
@@ -27,8 +28,9 @@ _STATISTICAL_TARGETS = (
     *("cbr.funding." + name for name in ('budget_all', 'dep_corp', 'dep_entrepreneur', 'dep_ind',
       'dep_ind_no_escrow', 'escrow_accounts', 'funds_all', 'funds_clients', 'funds_org')),
     *("cbr.household_finance." + name for name in ('households_bm', 'households_om')),
-    *("cbr.household_lending." + name for name in ('mortgage_debt', 'mortgage_debt_ind', 'mortgage_full',
-      'mortgage_ihc', 'mortgage_scpa_debt', 'mortgage_scpa_full')),
+    *("cbr.household_lending." + name for name in ('mortgage_debt', 'mortgage_debt_ind',
+      'mortgage_full', 'mortgage_ihc', 'mortgage_new_loans', 'mortgage_quantity', 'mortgage_scpa_debt',
+      'mortgage_scpa_full', 'mortgage_scpa_new_loans', 'mortgage_scpa_quantity', 'new_loans_ind')),
     *("cbr.monetary_statistics." + name for name in ('annex_survey_dc', 'balance_odc', 'monetary_agg',
       'survey_cb', 'survey_dc_new', 'survey_odc')),
     'cbr.project_finance.escrow', 'cbr.securities.debt_securities',

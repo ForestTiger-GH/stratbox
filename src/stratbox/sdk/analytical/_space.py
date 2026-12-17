@@ -65,25 +65,27 @@ class AnalyticalCapture:
     def records(self, target, issue, dataset, accepted, *, source_sha256, parent=None,
                 asset_id=None, metadata=None):
         """Serialize one source's rows, prior to history, alignment and calculation."""
-        from .._space_sources_tables import _field, record_schema, record_table
+        from .._space_sources_tables import _field, record_rows, record_schema, record_table
 
         if dataset.source_id != target or dataset.issue_id != issue:
             raise ValueError('Source records must identify the selected series and issue.')
-        if not dataset.rows:
+        rows = record_rows(dataset)
+        if not rows:
             return ()
         table = record_table(target)
-        columns = sorted({key for row in dataset.rows for key in row})
+        columns = sorted({key for row in rows for key in row})
         source_name = getattr(parent, 'metadata', {}).get('filename')
         # Both freshly accepted and hydrated datasets already carry the canonical
         # fingerprint. Re-encoding a large history here would scan every cell again.
-        meta = record_schema(dataset, source_name, source_sha256, columns, identity=accepted.value_identity)
+        meta = record_schema(dataset, source_name, source_sha256, columns, identity=accepted.value_identity,
+                             row_count=len(rows))
         meta.update(metadata or {})
         with TemporaryDirectory(dir=self.context.workspace, prefix='records-') as directory:
             part = Path(directory) / 'part-0001.csv'
             with part.open('w', encoding='utf-8', newline='') as stream:
                 writer = csv.writer(stream, lineterminator='\n')
                 writer.writerow(columns)
-                for index, row in enumerate(dataset.rows):
+                for index, row in enumerate(rows):
                     if not index % 4096 and self.context._progress is not None:
                         self.context._progress.check()
                     writer.writerow(_field(row.get(key)) for key in columns)

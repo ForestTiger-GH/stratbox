@@ -55,7 +55,7 @@ def _readable_build(space, ref, policy):
 
 def _obtain(space, box, route, issue, *, material=None, filename=None, format=None,
             observed_at=None, captured_on=None, official_as_of=None, policy=None, force=False,
-            retain_original=False):
+            retain_original=False, listing=None):
     """Reuse a confirmed input or receive exactly one body and publish its declared outputs."""
     target, role = route.target, route.entry_role
     if role == "readables" and "dbf-to-csv" not in dict(route.purposes):
@@ -91,7 +91,7 @@ def _obtain(space, box, route, issue, *, material=None, filename=None, format=No
     else:
         if material is None and not network:
             raise FileNotFoundError(f"{target} {as_text(issue)}: supply a file in {space.incoming(target, create=False)}")
-        item = source(box, target, route, as_text(issue), material, filename, format, observed_at)
+        item = source(box, target, route, as_text(issue), material, filename, format, observed_at, listing=listing)
     if material is not None and not force and not retain_original:
         if role == "readables":
             # A manual drop may stay in place across runs. Reuse its exact conversion.

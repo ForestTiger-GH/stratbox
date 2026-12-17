@@ -56,7 +56,7 @@ def test_caller_selects_rolling_workbooks_using_intrinsic_facets():
     catalog = DomainCatalog({"cbr": DOMAIN})
     selection = resolve_sources(catalog, SourceQuery(mode="predicate", facets={
         "publisher_id": ("cbr",), "issue_model": ("rolling",), "artifact_category": ("workbook",)}))
-    assert len(selection.source_ids) == 42
+    assert len(selection.source_ids) == 50
     assert FEED not in selection.source_ids
     chosen = selection.source_ids[-1], selection.source_ids[0]
     assert resolve_sources(catalog, SourceQuery(includes=chosen)).source_ids == chosen

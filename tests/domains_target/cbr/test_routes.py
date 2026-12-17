@@ -51,7 +51,7 @@ def interpreted(series, sheets, configure=None, **parameters):
 
 
 def test_static_catalog_covers_every_source_and_resolves_narrow_actions():
-    assert len(DOMAIN.series) == 57
+    assert len(DOMAIN.series) == 65
     assert {record.publication.family_id for record in DOMAIN.series.values()} == {
         "cbr.banking_sector_structure", "cbr.corporate_lending", "cbr.exchange_rates", "cbr.external_debt",
         "cbr.funding", "cbr.household_finance", "cbr.household_lending", "cbr.monetary_statistics",

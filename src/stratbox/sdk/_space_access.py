@@ -116,8 +116,13 @@ class SpaceAccess:
         if role not in SOURCE_ROLES or (members is None) == (payload is None):
             raise ValueError('Specify one source representation or one complete member mapping.')
         day = issue_key(issue) or ''
-        key = '/'.join((route.prefix, partition(route, day), route.slot))
         info = dict(metadata or {})
+        if (role == 'records' and target == 'cbr.service_network.bank_offices'
+                and info.get('schema') == 'regional-archive.v1' and info.get('date_basis') == 'archive'):
+            # A supplied archive date is not a UTC capture instant.
+            from dataclasses import replace
+            route = replace(route, partition='day')
+        key = '/'.join((route.prefix, partition(route, day), route.slot))
         for field in ('original_names', 'record_names', 'naming_method'):
             info.pop(field, None)
         if role != 'originals':

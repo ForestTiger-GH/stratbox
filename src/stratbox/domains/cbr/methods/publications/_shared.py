@@ -30,6 +30,16 @@ def _date(value):
         return None
 
 
+def _filename_issue(token, publication_kind):
+    """Use the date convention of the actual publication, including DDMMYY."""
+    if publication_kind == "territorial_index":
+        return _date("20" + token[4:] + token[2:4] + token[:2])
+    issue = _date(token)
+    if issue is None and token and len(token) == 8:
+        issue = _date(token[4:] + token[2:4] + token[:2])
+    return issue
+
+
 def _escrow_issue(path, fmt):
     if fmt == "xlsx":
         match = re.search(r"(?<!\d)(\d{2})(\d{2})(\d{4})(?!\d)", path)

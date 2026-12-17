@@ -53,6 +53,8 @@ def office_incoming(space, args):
         return
     captures = {}
     for item in space.inspect(OFFICES):
+        if item.path.name.upper().endswith(("_OFFICES.CSV", "_OFFICES-REG.CSV")):
+            continue  # Dated archive deliveries have their own date basis.
         if item.path.suffix.lower() not in {".htm", ".html", ".csv"}:
             continue
         moment = _capture_time(item.declared) if item.declared else None
@@ -140,13 +142,55 @@ def record_table(target):
             "rosstat.short_term_indicators": "indicators"}.get(target, "observations")
 
 
-def record_schema(dataset, source_name, source_sha256, columns, *, identity=None):
-    return {"source_sha256": source_sha256,
-            "source_name": source_name, "schema": "source-observations.v1",
-            "identity": identity or dataset.identity, "row_count": len(dataset.rows),
-            "columns": columns, "coverage": dataset.assessment.status,
-            "findings": tuple(str(x) for x in dataset.assessment.findings),
-            "lineage": [item.sha256 for item in dataset.lineage if hasattr(item, "sha256")]}
+def record_rows(dataset):
+    """Expose the selected corporate model grid when it is the only accepted row set."""
+    if dataset.rows or dataset.semantics.get("interpretation") != "corporate_model_input":
+        return dataset.rows
+    from stratbox.domains.cbr.methods.tables.corporate_lending.observations import validate_source_dataset
+    from stratbox.shared.time.reporting_dates import month_end
+    grid = validate_source_dataset(dataset.native)
+    if grid.series_id != dataset.source_id or grid.issue_id != dataset.issue_id:
+        raise ValueError("Corporate observations do not match the selected source.")
+    rows = []
+    statuses = {"numeric": "reported", "formula_cached": "reported", "numeric_text": "reported",
+                "marker": "dash", "unparsed": "unparsed", "blank": "blank", "formula_unresolved": "missing"}
+    for cell in grid.observations.itertuples(index=False):
+        if cell.unit != "million_rubles":
+            raise ValueError("Unknown corporate observation unit.")
+        interval = cell.period_basis == "reference_month"
+        if interval:
+            first = date.fromisoformat(cell.period + "-01")
+            period = (first.isoformat(), month_end(first).isoformat())
+        else:
+            period = date.fromisoformat(cell.period).isoformat()
+        dimensions = (("source_series", grid.series_id), ("source_sheet", cell.sheet),
+                      ("source_hierarchy", cell.row_label), ("currency", cell.currency),
+                      ("source_measure", cell.measure), ("source_activity", cell.activity_raw),
+                      ("source_geography", cell.geography_raw), ("source_row_dimension", cell.row_dimension))
+        rows.append({"subject_namespace": "cbr.source_row", "subject": cell.row_label,
+                     "metric": grid.series_id + "." + cell.measure, "unit": "RUB", "scale": 1_000_000,
+                     "measure_kind": cell.quantity_kind, "period": period,
+                     "period_kind": "interval" if interval else "as_of",
+                     "period_start": period[0] if interval else None, "period_end": period[1] if interval else None,
+                     "perimeter": cell.portfolio_scope, "value": cell.value, "value_status": statuses[cell.status],
+                     "raw_token": cell.raw_token, "dimensions": dimensions,
+                     "evidence_ref": f"{grid.source_identity.sha256}:{cell.sheet}!{cell.coordinate}"})
+    return tuple(rows)
+
+
+def record_schema(dataset, source_name, source_sha256, columns, *, identity=None, row_count=None):
+    metadata = {
+        "source_sha256": source_sha256, "source_name": source_name, "schema": "source-observations.v1",
+        "identity": identity or dataset.identity, "row_count": len(dataset.rows) if row_count is None else row_count,
+        "columns": columns, "coverage": dataset.assessment.status,
+        "findings": tuple(str(x) for x in dataset.assessment.findings),
+        "lineage": [item.sha256 for item in dataset.lineage if hasattr(item, "sha256")],
+    }
+    if dataset.semantics.get("interpretation") == "corporate_model_input":
+        grid = dataset.native
+        if grid.selected_periods != grid.available_periods:
+            metadata["period_selection"] = list(grid.selected_periods)
+    return metadata
 
 
 def records(space, target, route, source, dataset):
@@ -154,15 +198,16 @@ def records(space, target, route, source, dataset):
     if dataset.source_id != target:
         raise ValueError("Dataset does not belong to this source.")
     table = record_table(target)
-    columns = sorted({key for row in dataset.rows for key in row})
+    rows = record_rows(dataset)
+    columns = sorted({key for row in rows for key in row})
     if not columns:
         raise ValueError("An empty dataset lacks a publishable source schema.")
     data = StringIO(newline="")
     writer = csv.writer(data, lineterminator="\n")
     writer.writerow(columns)
-    writer.writerows([_field(row.get(column)) for column in columns] for row in dataset.rows)
+    writer.writerows([_field(row.get(column)) for column in columns] for row in rows)
     digest = source.evidence.get("source_sha256") or source.material.identity.sha256
-    meta = record_schema(dataset, source.filename, digest, columns)
+    meta = record_schema(dataset, source.filename, digest, columns, row_count=len(rows))
     return space.capture(target, source.issue, None, asset_id=route.asset_id, role="records",
                          members={f"{table}/part-0001.csv": data.getvalue().encode("utf-8")},
                          parent=source.parent, metadata=meta, basis=fingerprint((meta["schema"], meta["identity"])))

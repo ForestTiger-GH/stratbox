@@ -175,6 +175,7 @@ def native_issue(route, name):
     rule = {
         'cbr.corporate_lending.debt_0105a': (r'01_05_A_Debt_corp_([0-9]{8})[.]xlsx', '%Y%m%d'),
         'cbr.corporate_lending.issuance_0104a': (r'01_04_A_New_loans_corp_([0-9]{8})[.]xlsx', '%Y%m%d'),
+        'cbr.service_network.territorial_offices': (r'DivisionsPerRegion_([0-9]{6})[.]xlsx', '%d%m%y'),
         'cbr.project_finance.escrow': (r'(?:escrow[_-])?([0-9]{8})[.]xlsx', '%d%m%Y'),
     }.get(route.target)
     if rule and (match := re.fullmatch(rule[0], name, re.I)):
