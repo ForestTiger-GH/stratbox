@@ -1,6 +1,6 @@
 # Analytical notebooks
 
-All eight clients pin [the same Stratbox revision](https://github.com/ForestTiger-GH/stratbox/commit/df06e0cc5d623afd6876bfab9f0491761b49da11). The notebooks contain no outputs. Open a fresh runtime, review Settings and execute the cells in order. Jupyter uses the installed package by default. Colab can install the pinned revision online. For offline installation, supply a matching wheel and its dependencies.
+All eight clients pin [the same Stratbox revision](https://github.com/ForestTiger-GH/stratbox/commit/f34551c2e73af490e87064817b7bc48951f689e2). The notebooks contain no outputs. Open a fresh runtime, review Settings and execute the cells in order. Jupyter uses the installed package by default. Colab can install the pinned revision online. For offline installation, supply a matching wheel and its dependencies.
 
 | Task | Colab | Jupyter |
 | --- | --- | --- |
@@ -13,10 +13,16 @@ All eight clients pin [the same Stratbox revision](https://github.com/ForestTige
 | Rosstat KEP2 | [Open in Colab](https://colab.research.google.com/github/ForestTiger-GH/stratbox/blob/main/examples/notebooks/Stratbox_Rosstat_KEP_Indices_Colab.ipynb) | [Stratbox_Rosstat_KEP_Indices_Colab.ipynb](Stratbox_Rosstat_KEP_Indices_Colab.ipynb) |
 | Frank RG reports | [Open in Colab](https://colab.research.google.com/github/ForestTiger-GH/stratbox/blob/main/examples/notebooks/Stratbox_Frank_RG_Colab.ipynb) | [Stratbox_Frank_RG_Colab.ipynb](Stratbox_Frank_RG_Colab.ipynb) |
 
+## Share a data root
+
+The local wheel installer reads a sibling `release.json` when present. Check the printed version and origin in every session.
+A preview closes the root. Rerun Workspace before running a task. After processing and downloading, call `close_workspace()` before opening the same directory in another kernel. The regional notebook manages its own context.
+
 ## Check the result
 
 - Use `PREFLIGHT_ONLY = True` to inspect the plan. A preview cannot confirm publisher access or a successful build.
 - A 403 indicates an access refusal. A locally suspended request contributes to the separate skip count. Check access from the runtime before retrying. Keep the same data root to reuse verified inputs. Choose `NETWORK = "offline"` for local work.
+- For a regional retry set `NETWORK_TARGETS` to the required source identifiers. Local inputs remain available. `COVERAGE_ZIP = True` exports the verified books and coverage report together.
 - Check the coverage and verified files of every partial delivery. For the regional workbooks, inspect `result.manifest["rejected"]` for excluded originals.
 - The DBF client uses `strict=True` to protect conversion quality and `allow_partial=True` to keep verified pairs across gaps. Set `allow_partial=False` for a closed and complete selection.
 - Colab reports failed, cancelled and unresolved runs as errors after displaying diagnostics. The variable `result` remains available for inspection when a run receipt was created.
