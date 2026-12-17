@@ -60,6 +60,7 @@ DEFINITION = C(
         ErrorRef('http.forbidden'),
         ErrorRef('http.invalid_response'),
         ErrorRef('http.not_found'),
+        ErrorRef('http.origin_suspended'),
         ErrorRef('http.provider_protocol'),
         ErrorRef('http.rate_limited'),
         ErrorRef('http.read_only_request_required'),

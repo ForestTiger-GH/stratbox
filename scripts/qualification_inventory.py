@@ -404,7 +404,7 @@ def dynamic_disposition(site, known):
             'policy':'The shared integer guard receives one explicit authored reason from legal_numbers.code or legal_rows controls/counts. code() catches code_invalid and returns no parsed code; count failures propagate as typed errors.'}
     if name == 'HttpFailure':
         return {'kind':'transport_failure_value', 'status':'finite_transport_adapter',
-            'candidate_codes':['http.destination_forbidden','http.connection_failed','http.timeout',
+            'candidate_codes':['http.destination_forbidden','http.origin_suspended','http.connection_failed','http.timeout',
                 'http.redirect_forbidden','http.response_limit','http.truncated','http.invalid_response',
                 'http.cancelled','http.capability_missing','http.staging_failed'],
             'policy':'This immutable transport result contains a reason and stage, not an exception message. acquisition_http._transport_failure maps that finite reason into the command diagnostic.',

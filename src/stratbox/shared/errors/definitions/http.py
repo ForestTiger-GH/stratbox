@@ -20,6 +20,13 @@ DEFINITIONS = (
     ErrorDefinition('http.forbidden', ErrorCategory.ACCESS, 'Forbidden', 'The server returned HTTP 403 for the requested representation. Verify access policy before retrying.', 'stratbox.core.materials.acquisition', default_retry=RetryAdvice.AFTER_ACCESS_CHECK, context_schema={**_REPLY, 'status_code': ContextField('int', required=True, minimum=403, maximum=403)}),
     ErrorDefinition('http.invalid_response', ErrorCategory.NETWORK, 'Invalid response', 'The provider response violates the declared HTTP response protocol or contains invalid transport metadata.', 'stratbox.core.materials.acquisition', default_retry=RetryAdvice.INSPECT_DEFECT, context_schema={**_TRANSPORT, 'response_kind': ContextField('reference')}),
     ErrorDefinition('http.not_found', ErrorCategory.NETWORK, 'Not found', 'The server returned HTTP 404. This does not establish that the statistical publication is empty or legitimately absent.', 'stratbox.core.materials.acquisition', default_retry=RetryAdvice.DOMAIN_INTERPRETATION_REQUIRED, context_schema={**_REPLY, 'status_code': ContextField('int', required=True, minimum=404, maximum=404)}),
+    ErrorDefinition('http.origin_suspended', ErrorCategory.ACCESS, 'Requests to this origin suspended',
+        'The client skipped this request after repeated HTTP 403 responses from the same origin in this run. '
+        'Verify source access before starting a new run.',
+        'stratbox.core.materials.acquisition', default_retry=RetryAdvice.AFTER_ACCESS_CHECK,
+        context_schema={**_REQUEST,
+            'stage': ContextField('enum', required=True, allowed_values=('admission',)),
+            'reason': ContextField('enum', required=True, allowed_values=('origin_suspended',))}),
     ErrorDefinition('http.provider_protocol', ErrorCategory.NETWORK, 'Provider protocol', 'The selected provider exposes no supported fetch, exchange, request or send operation.', 'stratbox.core.materials.acquisition', context_schema={}),
     ErrorDefinition('http.rate_limited', ErrorCategory.NETWORK, 'Rate limited', 'The server returned HTTP 429. Retry after the admitted delay and applicable request budget permit another attempt.', 'stratbox.core.materials.acquisition', default_retry=RetryAdvice.AFTER_DELAY, context_schema={**_REPLY, 'status_code': ContextField('int', required=True, minimum=429, maximum=429)}),
     ErrorDefinition('http.read_only_request_required', ErrorCategory.NETWORK, 'Read only request required', 'Acquisition accepts GET or an explicitly read-only POST. Other requests require a separately declared effect contract.', 'stratbox.core.materials.acquisition', context_schema={}),

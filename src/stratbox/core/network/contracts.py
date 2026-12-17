@@ -243,6 +243,7 @@ class HttpStreamResponse:
 
 FailureReason = Literal[
     "destination_forbidden",
+    "origin_suspended",
     "connection_error",
     "timeout",
     "redirect_forbidden",

@@ -117,6 +117,7 @@ def _account(context, response, size, before):
 
 _TRANSPORT_FAILURES = {
     'destination_forbidden':'http.destination_forbidden',
+    'origin_suspended':'http.origin_suspended',
     'connection_error':'http.connection_failed', 'timeout':'http.timeout',
     'redirect_forbidden':'http.redirect_forbidden', 'response_too_large':'http.response_limit',
     'truncated':'http.truncated', 'invalid_http':'http.invalid_response',

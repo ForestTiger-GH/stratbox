@@ -182,6 +182,10 @@ def receipt(space, task, refs, *, manifest=None, roles=None, dataset=None, asses
     """Only exact, verified members appear in the reopenable run receipt."""
     refs = tuple({r.key: r for r in refs}.values())
     doc = dict(manifest or {})
+    access = getattr(space, '_publisher_access', None)
+    if access is not None and (summary := access.summary()):
+        # Cumulative within a top-level plan, including nested source tasks.
+        doc['publisher_access'] = summary
     info = doc.setdefault('task', {'name': task, 'run_id': run_id or uuid4().hex})
     doc.setdefault('outcome', {'execution': outcome})
     doc['space_id'] = space.store.space_id

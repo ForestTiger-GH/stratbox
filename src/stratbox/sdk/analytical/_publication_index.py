@@ -1,9 +1,25 @@
 """Select issues from live, supplied or previously observed publisher indexes."""
+from contextlib import contextmanager
 from dataclasses import replace
 from pathlib import Path
 
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.materials.carriers import Material
+from stratbox.shared.errors import StratboxError
+
+
+@contextmanager
+def shared_index_access(pool, locator):
+    """Reuse a denied index within this plan, never a parse error from another series."""
+    key = ('index_error', locator)
+    if locator and pool is not None and key in pool:
+        raise pool[key]
+    try:
+        yield
+    except StratboxError as error:
+        if locator and pool is not None and error.code in {'http.forbidden', 'http.origin_suspended'}:
+            pool[key] = error
+        raise
 
 
 def index_locator(definition):
@@ -26,8 +42,6 @@ def observed_publications(context, target, query, *, index=None, listing=None, p
         pool = shared
     definition = box.sources.source(source_id) if live and pool is not None else None
     locator = index_locator(definition)
-    if locator and shared is not None and ('index_error', locator) in shared:
-        raise shared['index_error', locator]
     if locator and locator in pool:
         index = pool[locator]
     elif locator and shared is not None and locator in shared:
@@ -44,11 +58,12 @@ def observed_publications(context, target, query, *, index=None, listing=None, p
         inputs['index'] = index
     if listing is not None:
         inputs['listing'] = listing
-    with context.invoke('operation.source.check', target=target, inputs=inputs) as checked:
-        checked.require()
-        selection, report = checked.output('selection'), checked.output('report')
-        listing = checked.output('listing')
-        evidence = checked.output('evidence')
+    with shared_index_access(shared if shared is not None else pool, locator if index is None else None):
+        with context.invoke('operation.source.check', target=target, inputs=inputs) as checked:
+            checked.require()
+            selection, report = checked.output('selection'), checked.output('report')
+            listing = checked.output('listing')
+            evidence = checked.output('evidence')
     if locator and isinstance(evidence, Material):
         pool[locator] = replace(evidence, source_id=None)
         if shared is not None:

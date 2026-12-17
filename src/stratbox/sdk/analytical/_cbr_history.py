@@ -49,7 +49,8 @@ class IssueResult:
 
 def record_failure(context, key, error, *, group='units', product_key=None):
     code = getattr(error, 'code', type(error).__name__)
-    context.record(key, group=group, status='failed',
+    status = 'not_attempted' if code == 'http.origin_suspended' else 'failed'
+    context.record(key, group=group, status=status,
         diagnostic=getattr(error, 'diagnostic', None) or code,
         detail=str(error))
     if product_key is not None:

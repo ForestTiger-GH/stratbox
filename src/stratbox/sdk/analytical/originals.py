@@ -71,7 +71,8 @@ def _failure(result, stage):
            'reason': next(iter(result.diagnostic_codes), 'workbook_action_failed')}
     http_failure = next((item for item in result.diagnostics if item.code.startswith('http.')), None)
     if http_failure is not None:
-        row.update(status='missing' if http_failure.code == 'http.not_found' else 'failed',
+        status = {'http.not_found': 'missing', 'http.origin_suspended': 'not_attempted'}
+        row.update(status=status.get(http_failure.code, 'failed'),
                    reason=http_failure.code, http_status=http_failure.context.get('status_code'),
                    http_stage=http_failure.context.get('stage'))
     elif result.unresolved_effect_ids:
@@ -279,6 +280,7 @@ def run(context, *, source_ids=None, allow_partial=True, archive_filename='CBR C
               'declaration_basis': selection.declaration_basis, 'expected_names': expected_names,
               'expected': len(planned), 'processed': len(members), 'complete': len(planned) == len(members),
               'missing': sum(row['status'] == 'missing' for row in outcomes),
+              'not_attempted': sum(row['status'] == 'not_attempted' for row in outcomes),
               'failed': sum(row['status'] == 'failed' for row in outcomes), 'sources': outcomes}
     report_material = json_material(report, _REPORT)
     context.materialize(report_material, _REPORT, role='report', product_key='report')

@@ -60,6 +60,7 @@ class DataSpace(SpaceAccess, SpaceImports):
         self._index_pool = {}
         self._index_until = 0.0
         self._execution_depth = 0
+        self._publisher_access = None
         self.providers = dict(providers or {})
         self._settings, self._limits, self.parallelism = settings, limits, parallelism
         self._lock = RLock()
@@ -149,7 +150,7 @@ class DataSpace(SpaceAccess, SpaceImports):
         from ._space_network import SourceNetwork
         from stratbox.core.formats.archives.members import RarArchiveReader
         result = dict(self.providers)
-        result['http'] = SourceNetwork(result.get('http'), self.mode, self.network)
+        result['http'] = SourceNetwork(result.get('http'), self.mode, self.network, access=self._publisher_access)
         result.setdefault('archive_reader', RarArchiveReader())
         return result
 
@@ -244,14 +245,18 @@ class DataSpace(SpaceAccess, SpaceImports):
         if plan.binding != self._binding or plan.digest != request_digest(logical([plan.task, plan.arguments])):
             raise ValueError('space.binding_changed')
         from time import monotonic
-        if not self._execution_depth and monotonic() >= self._index_until:
-            self._index_pool.clear()
+        if not self._execution_depth:
+            from ._space_network import PublisherAccess
+            self._publisher_access = PublisherAccess()
+            if monotonic() >= self._index_until:
+                self._index_pool.clear()
         self._execution_depth += 1
         try:
             return self._dispatch(plan, observe, progress)
         finally:
             self._execution_depth -= 1
             if not self._execution_depth:
+                self._publisher_access = None
                 self._index_pool.clear()
                 self._index_until = 0.0
 

@@ -14,7 +14,7 @@ from stratbox.shared.errors.failures import ExecutionFailure
 from ._regional_inputs import _current, _eligible, _in_calendar, _REVIEWED
 from ._space_series import _obtain
 from ._space_sources import invoke
-from .analytical._publication_index import index_locator
+from .analytical._publication_index import index_locator, shared_index_access
 
 _ISSUANCE = 'cbr.corporate_lending.issuance_0104a'
 _DATED = frozenset((_ISSUANCE, 'cbr.corporate_lending.debt_0105a', ESCROW, 'fns.sme', 'fns.1yur', *_REVIEWED))
@@ -46,7 +46,8 @@ def _listing(box, route, pool):
     inputs = {'query': IssueQuery(mode='observed', asset_ids=assets)}
     if locator and locator in pool:
         inputs['index'] = pool[locator]
-    checked = invoke(box, 'operation.source.check', inputs, target)
+    with shared_index_access(pool, locator):
+        checked = invoke(box, 'operation.source.check', inputs, target)
     if locator and isinstance(checked.get('evidence'), Material):
         pool[locator] = replace(checked['evidence'], source_id=None)
     return checked['listing']

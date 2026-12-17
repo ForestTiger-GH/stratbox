@@ -1,6 +1,7 @@
 """Host policy applies at the provider boundary, including discovery and redirects."""
 from __future__ import annotations
 
+from collections import deque
 from dataclasses import replace
 from threading import BoundedSemaphore, Lock
 from time import monotonic
@@ -9,12 +10,56 @@ from urllib.parse import urlsplit
 from stratbox.core.network import HttpFailure, HttpResponse, HttpStreamResponse, RequestsTransport
 
 
+class PublisherAccess:
+    """One bounded window per HTTPS origin, shared only by a running data-space plan.
+
+    Five 403s in up to six completed responses close admission. A single
+    successful request does not mask a general denial. In-flight reads finish
+    normally. Status, byte counts and a media category suffice for diagnostics.
+    """
+
+    def __init__(self):
+        self._lock = Lock()
+        self._windows = {}
+        self._denials = {}
+
+    def admit(self, host):
+        with self._lock:
+            record = self._denials.get(host)
+            if record and record['suspended']:
+                record['skipped'] += 1
+                return False
+            return True
+
+    def observe(self, host, response, size):
+        status = response.status_code
+        with self._lock:
+            recent = self._windows.setdefault(host, deque(maxlen=6))
+            recent.append(status)
+            if status != 403:
+                return
+            record = self._denials.setdefault(host, {'forbidden': 0, 'skipped': 0, 'suspended': False})
+            record['forbidden'] += 1
+            if recent.count(403) >= 5:
+                record['suspended'] = True
+            media = response.headers.get('content-type', '').partition(';')[0].strip().lower()
+            record['last_body_bytes'] = size
+            record['last_media'] = media if media in {
+                'text/html', 'text/plain', 'application/json', 'application/octet-stream',
+            } else 'other'
+
+    def summary(self):
+        with self._lock:
+            return {host: dict(values) for host, values in sorted(self._denials.items())}
+
+
 class SourceNetwork:
     """Restrict publisher access and count exchanges for one provider lease."""
 
-    def __init__(self, provider, mode, policy, *, capacity=12):
+    def __init__(self, provider, mode, policy, *, capacity=12, access=None):
         if type(capacity) is not int or capacity < 1:
             raise ValueError('HTTP capacity must be a positive integer.')
+        self._access = access if access is not None else PublisherAccess()
         self._owned = provider is None
         self._provider = provider if provider is not None else RequestsTransport(per_origin=capacity)
         self._mode, self._policy = mode, policy
@@ -48,11 +93,12 @@ class SourceNetwork:
         return (urlsplit(request.url).hostname in hosts and
                 all(endpoint.host in hosts for endpoint in request.endpoints))
 
-    def _measure(self, result):
+    def _measure(self, host, result):
         response = result.response if isinstance(result, HttpStreamResponse) else result
         if not isinstance(response, HttpResponse) or response.shared_reused:
             return
         size = result.identity.size if isinstance(result, HttpStreamResponse) else len(response.body)
+        self._access.observe(host, response, size)
         with self._lock:
             self._responses += 1
             self._validated += int(response.status_code == 304)
@@ -83,13 +129,17 @@ class SourceNetwork:
             remaining = deadline - monotonic()
             if remaining <= 0:
                 return HttpFailure('timeout', 'admission')
+            # Recheck after the semaphore, including requests queued before a denial.
+            host = urlsplit(request.url).hostname
+            if not self._access.admit(host):
+                return HttpFailure('origin_suspended', 'admission')
             with self._lock:
                 self._calls += 1
                 self._active += 1
                 self._peak = max(self._peak, self._active)
             try:
                 result = method(replace(request, deadline_seconds=remaining), *args, **kwargs)
-                self._measure(result)
+                self._measure(host, result)
                 return result
             finally:
                 with self._lock:
