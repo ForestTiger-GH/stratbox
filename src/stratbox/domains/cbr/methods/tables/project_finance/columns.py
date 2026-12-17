@@ -103,6 +103,17 @@ def probe_indicator_columns(
         if not normalized:
             continue
 
+        # Through November 2020, concluded contracts (including expired
+        # ones) accompanied accounts that could already have been closed.
+        # Their headings must go through the dated survey rules. Treating
+        # them as optional unknowns lets five other columns pass the modern
+        # threshold and silently misclassifies transferred amounts as stock.
+        if re.fullmatch(r"(?:кол во|количество|сумма) (?:заключенных )?кредитных договоров(?: шт| млн руб)?",
+                        normalized):
+            raise StratboxValueError('cbr.escrow_source_invalid', context={
+                'condition': 'header_unresolved', 'column': source_index + 1,
+                **reference_context(header_ref=source_name)})
+
         try:
             spec = resolve_indicator_spec_by_header(source_name)
         except ValueError:

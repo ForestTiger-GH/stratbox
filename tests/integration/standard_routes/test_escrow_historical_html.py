@@ -28,16 +28,18 @@ _JANUARY = (
 )
 
 
-def _survey(issue, headings, *, values=None, merged=False, total='Итого', copies=1):
+def _survey(issue, headings, *, values=None, merged=False, total='Итого', copies=1, shifted=False):
     width = 3 if merged else 2
     ordinal = '<th colspan="2">№ п/п</th>' if merged else '<th>№ п/п</th>'
     headers = ''.join(f'<th>{v}</th>' for v in headings)
     numbers = tuple(range(1, len(headings) + 1)) if values is None else values
     cells = ''.join(f'<td>{v}</td>' for v in numbers)
+    region = (f'<td>г. Москва</td>{cells}<td></td>' if shifted else
+              f'<td colspan="{width - 1}">г. Москва</td>{cells}')
     table = (
         f'<table><tr>{ordinal}<th>Субъект Российской Федерации/федеральный округ</th>{headers}</tr>'
         f'<tr><td colspan="{width}">Центральный ФО</td>{cells}</tr>'
-        f'<tr><td>1</td><td colspan="{width - 1}">г. Москва</td>{cells}</tr>'
+        f'<tr><td>1</td>{region}</tr>'
         f'<tr><td colspan="{width}">{total}</td>{cells}</tr></table>'
     )
     material = Material((table * copies).encode(), 'text/html', ESCROW_TABLE.series_id,
@@ -100,10 +102,23 @@ def test_merged_may_territory_keeps_physical_column_and_row():
     ('2020-01-01', (*_JANUARY[:-1], _JANUARY[0])),
     ('2020-11-01', (*_ACTIVE, *_ACCOUNTS, _AVERAGE, *_RELEASES)),
     ('2026-01-01', _JANUARY),
+    # These pre-December surveys also have five or more modern-looking
+    # columns. Their balances include transfers and cannot become stock.
+    ('2026-01-01', (*_CONTRACTS, *_ACCOUNTS, _AVERAGE, *_RELEASES)),
+    ('2026-01-01', ('Кол-во заключенных кредитных договоров<sup>2</sup>',
+                    'Сумма заключенных кредитных договоров, млн руб.<sup>3</sup>',
+                    *_ACTIVE, *_ACCOUNTS, _AVERAGE, *_RELEASES)),
 ])
 def test_rejects_truncated_duplicate_or_misdated_headings(day, headings):
     with pytest.raises(StratboxValueError, match='cbr.escrow_table_unresolved'):
         _survey(day, headings)
+
+
+def test_merged_may_region_must_not_shift_the_figures_within_a_full_width_row():
+    with pytest.raises(StratboxValueError, match='cbr.escrow_source_invalid') as error:
+        _survey('2021-05-01', (*_ACTIVE, *_ACCOUNTS, _AVERAGE, *_RELEASES), merged=True, shifted=True,
+                values=(384, '1 545 520,5', '89 535', '834 615,8', '', '2 923', '15 689,3'))
+    assert error.value.context == {'condition': 'unexpected_row', 'row': 2}
 
 
 def test_two_matching_tables_remain_ambiguous():

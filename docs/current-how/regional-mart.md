@@ -138,6 +138,41 @@ Reported zeros are numbers. Each workbook measures expected and observed
 coverage on its own dates and applicable territory set. Its final displayed
 date and per-sheet statistics refer to that frequency.
 
+## Diagnose a partial or empty run
+
+Inspect `result.manifest["metrics"]["acquisition"]` before retrying.
+
+| Field | How to read it |
+| --- | --- |
+| `selected` | Counts of accepted inputs by role, `originals` and `records`. |
+| `failed_targets` | Counts by target and error code. Several targets can share one failed index request. |
+| `denied_targets` | Sources affected by a publisher's HTTP 403 response. |
+| `paused_targets` | Sources affected by a local pause. Those requests never reached the publisher. |
+| `fallback_targets` | Sources with both an acquisition failure and usable inputs. Check the warnings for missing issues. |
+| `folders` | Relative paths for supplying originals for missing or affected targets. |
+
+When an index is unavailable, the run continues with verified local files
+and other accessible sources. A failed refresh keeps usable deliveries.
+If a retained file and its private copy are both missing, an unpinned run
+can use the other representation of the same source bytes. An incomplete
+delivery without a matching alternative leaves a gap. A pinned replay
+requires its exact files and preserves the original acquisition diagnostics.
+To include new files or retry requests, run again without `snapshot_id`.
+
+If an original has an unsupported layout during extraction, the assembler
+rolls back every value from that publication. The warning identifies the
+file. `result.manifest["rejected"]` lists its target,
+issue, name, key and error code. Affected runs can publish a partial edition
+when usable values remain. Integrity conflicts still stop the run.
+
+For escrow only a snapshot dated the first day of a month can supply the
+previous month end. The snapshots on 3 February and 2 March 2020 retain
+their actual dates in history. Their cumulative totals do not
+supply monthly flows or any end-of-month balances. Earlier account totals that include released
+accounts and counts of all contracts cannot stand in for open accounts or
+active contracts. Cumulative releases without an established starting date
+cannot supply monthly flows. These gaps stay blank.
+
 ## Publish and reopen a confirmed set
 
 The default public directory is `wiki/regional-mart/`. Incomplete results

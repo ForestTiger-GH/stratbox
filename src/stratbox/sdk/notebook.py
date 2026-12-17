@@ -140,3 +140,57 @@ def display_group_progress(group, *, poll_interval=0.5, timeout=None,
         lambda view: format_progress_view(view, detail=detail),
         lambda view: view['outcome']['phase'] == 'finished', group._wait,
         poll_interval=poll_interval, timeout=timeout)
+
+
+def publication_review(manifest):
+    """Explain publisher refusals separately from local exclusions and missing data."""
+    metrics = manifest.get('metrics') or {}
+    acquisition = metrics.get('acquisition') or {}
+    diagnostics = (manifest.get('journal') or {}).get('diagnostic_counts') or {}
+    traffic = (manifest.get('parallelism') or {}).get('http_traffic') or {}
+    denied = acquisition.get('denied_targets') or ()
+    paused = acquisition.get('paused_targets') or ()
+    rejected = manifest.get('rejected') or ()
+    lines = []
+    if metrics.get('index_error'):
+        error = metrics['index_error']
+        lines.append('Publisher index unavailable: ' + str(error.get('code') if hasattr(error, 'get') else error))
+    access = manifest.get('publisher_access') or {}
+    if access:
+        for host, info in access.items():
+            lines.append(f"{host} | HTTP 403: {info['forbidden']} denied responses. "
+                         f"Not sent after repeated denials: {info['skipped']} requests.")
+    elif traffic.get('forbidden'):
+        lines.append(f"HTTP 403: {traffic['forbidden']} denied responses out of {traffic['responses']} responses.")
+    elif denied:
+        lines.append(f"HTTP 403 affected {len(denied)} regional sources. Multiple sources can share one index.")
+    elif diagnostics.get('http.forbidden'):
+        lines.append('HTTP 403: publisher access was denied.')
+    if not access and traffic.get('origin_suspended'):
+        lines.append(f"Not sent after repeated denials: {traffic['origin_suspended']} requests.")
+    elif not access and (paused or diagnostics.get('http.origin_suspended')):
+        lines.append('Requests in affected collections were paused locally after repeated denials.')
+    if lines:
+        if manifest.get('reused_from'):
+            lines.insert(0, 'Access details for the saved run:')
+        lines.append('Keep the same data root. Check publisher access before retrying. '
+                     'For local processing supply the original files and choose NETWORK = "offline".')
+    if acquisition.get('selected'):
+        lines.append(f"Accepted inputs: {dict(acquisition['selected'])}")
+    if rejected:
+        lines.append(f'Excluded publications: {len(rejected)}. See rejected in the run manifest for the full list.')
+        for item in rejected[:8]:
+            lines.append(f"  {item['target']} | {item['issue']} | {item['name']} | {item['code']}")
+    if acquisition.get('folders'):
+        lines.append('Manual source folders relative to the data root:')
+        lines.extend(f'  {folder}' for folder in acquisition['folders'])
+    if metrics.get('publication_status') and 'exported_dbf_members' in metrics:
+        lines.append(f"DBF selection: {metrics['publication_status']} | "
+                     f"verified CSV pairs: {metrics['exported_dbf_members']} | "
+                     f"processed issues: {metrics['processed_publications']} | "
+                     f"failed issues: {metrics['failed_publications']} | not attempted: "
+                     f"{metrics.get('not_attempted_publications', 0)} | reused: {metrics['reused_publications']}")
+        if metrics['publication_status'] == 'blocked':
+            reason = metrics.get('publication_diagnostic') or 'dbf.selection_blocked'
+            lines.append(f'Delivery withheld ({reason}). Verified pairs are retained for the next run.')
+    return tuple(lines)

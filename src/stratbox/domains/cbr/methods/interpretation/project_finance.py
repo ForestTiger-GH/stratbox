@@ -70,9 +70,14 @@ def interpret(inputs, settings, context):
         readings = tuple((column, *_column_period(column, reporting_date)) for column in columns)
         for region in parse_escrow_rows(data):
             context.checkpoint()
-            if historical and len(rows[region.source_row_index]) != len(table.headers):
-                raise StratboxValueError('cbr.escrow_source_invalid', context={
-                    'condition': 'unexpected_row', 'row': region.source_row_index + 1})
+            if historical:
+                cells = rows[region.source_row_index]
+                # In the merged May 2021 grid the subject spans B:C. A
+                # populated C means the following figures would be shifted.
+                if (len(cells) != len(table.headers)
+                        or (columns[0].source_index == 3 and cells[2] is not None and str(cells[2]).strip())):
+                    raise StratboxValueError('cbr.escrow_source_invalid', context={
+                        'condition': 'unexpected_row', 'row': region.source_row_index + 1})
             for column, period, period_kind, period_basis, measure_kind in readings:
                 token, kind, status, number = decode_cell(data.iat[region.source_row_index, column.source_index])
                 if status == "unparsed" or status == "formula_unresolved":

@@ -77,6 +77,9 @@ def test_build_produces_seven_task_clients_and_regional_client(tmp_path):
             assert 'DATA_ROOT' in settings and not {'WORK_DIR', 'OUTPUT_DIR'} & settings.keys()
             assert not {'input_dir', 'source', 'index', 'original_inputs', 'originals_dir'} & settings['OPTIONS'].keys()
             assert settings['DOWNLOAD_ZIP'] is False
+            if task == 'dbf_csv':
+                assert settings['OPTIONS']['strict'] is True
+                assert settings['OPTIONS']['allow_partial'] is True
             assert settings['ORIGINAL_NAMING'] == 'original'
             assert settings['ORIGINAL_PREFIX'] is None
             assert 'original_naming=ORIGINAL_NAMING' in cells[2].source
@@ -118,7 +121,8 @@ def test_regional_client_import_build_and_replay(tmp_path, monkeypatch):
             assert not options
             task, options = task.task, task.arguments
         events.append((task, space.mode, space.network, options))
-        return SimpleNamespace(outcome='partial', run_id='fixture', manifest={'warnings': ['partial']},
+        return SimpleNamespace(outcome='partial', run_id='fixture', manifest_path=root / 'manifest.json',
+                               manifest={'warnings': ['partial']},
                                snapshot_id='snapshot', downloads=lambda: ('M.xlsx', 'Q.xlsx', 'Y.xlsx'))
 
     monkeypatch.setattr(DataSpace, 'run', capture)

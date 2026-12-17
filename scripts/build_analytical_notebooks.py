@@ -93,7 +93,8 @@ TASKS = {
         "format_preference": ("rar", "zip", "dbf"),
         "default_text_encoding": "cp866",
         "encoding_overrides": {},  # Keys: (form, YYYY-MM-DD, DBF member name)
-        "strict": True,  # Require complete conversion of the selected tables.
+        "strict": True,  # Block delivery for corrupt inputs or an invalid conversion.
+        "allow_partial": True,  # Keep verified exports if the publisher refuses other issues.
         "save_originals": False,  # Also keep the incoming publisher files.
         "save_dbf": False,  # Also keep the original DBF members.
         '''),
@@ -324,6 +325,9 @@ import stratbox
 from stratbox.shared.build import implementation_identity
 from stratbox.sdk import DataSpace
 from stratbox.sdk.notebook import display_analytical_progress
+from stratbox.sdk import notebook as notebook_api
+if not hasattr(notebook_api, "publication_review"):
+    raise RuntimeError("Update Stratbox using the supplied wheel or pinned revision and restart the kernel.")
 
 if not hasattr(DataSpace, "audit_layout"):
     raise RuntimeError("Install the Stratbox data space update and restart the kernel.")
@@ -362,6 +366,8 @@ if OPEN_RUN_ID is None and RUN_MODE != "rebuild":
             route.target for route in workspace.routes.entries if route.target.startswith("frg."))
     elif TASK == "cbr_originals":
         manual_targets = OPTIONS.get("source_ids") or ()
+        if not manual_targets:
+            print("Manual input folders are listed by source in preflight.items. Set PREFLIGHT_ONLY = True to preview.")
     for directory in sorted({workspace.incoming(target, create=prepare_upload and not PREFLIGHT_ONLY) for target in manual_targets}):
         print("Source folder:", directory)
     if TASK == "escrow_history":
@@ -583,8 +589,15 @@ def show_coverage(coverage):
         for name, key, unit in preview(gaps):
             details = [str(d.get("code") or d.get("message") or d) if isinstance(d, dict) else str(d)
                        for d in unit.get("diagnostics", ())]
-            if unit.get("detail"):
-                details.append(str(unit["detail"]))
+            detail = unit.get("detail")
+            if detail and hasattr(detail, "get"):
+                details.extend(item["code"] for item in detail.get("failures", ())
+                               if hasattr(item, "get") and item.get("code"))
+                if not details:
+                    details.append(str(detail))
+            elif detail:
+                details.append(str(detail))
+            details = list(dict.fromkeys(details))
             print(f"  {name} | {key} | {unit.get('status')} | {', '.join(details)[:320]}")
     related = coverage.get("related_obligations") or ()
     if related:
@@ -646,6 +659,9 @@ else:
 delivery_counts = Counter(product["delivery"] for product in main_products)
 delivery_summary = ", ".join(f"{count} {status}" for status, count in sorted(delivery_counts.items()))
 print("Delivery (main products):", delivery_summary or "no main products")
+from stratbox.sdk.notebook import publication_review
+for line in publication_review(manifest):
+    print(line)
 if manifest.get("failure"):
     failure = manifest["failure"]
     print(failure.get("code", failure.get("type", "Failure")), failure.get("message", ""))
@@ -716,15 +732,15 @@ if verified_files:
 print("Run manifest:")
 show_file(result.manifest_path)
 
-if globals().get("DOWNLOAD_ZIP", False):
+if globals().get("DOWNLOAD_ZIP", False) and ZIP_FOLDER is None and not downloads:
+    print("ZIP skipped. This run has no downloadable results. Choose a published folder to export separately.")
+elif globals().get("DOWNLOAD_ZIP", False):
     from contextlib import ExitStack
 
     if ZIP_MEMBER_IDS is not None and ZIP_FOLDER is None:
         raise ValueError("Select ZIP_FOLDER before choosing individual ZIP_MEMBER_IDS.")
     if ZIP_FOLDER is not None:
         selection = workspace.folder(ZIP_FOLDER)
-    elif not downloads:
-        raise ValueError("This run has no downloadable results. Choose a published folder.")
     else:
         selection = result.product_refs or result.readable_refs or result.records_refs or result.original_refs
     if ZIP_MEMBER_IDS is not None:
@@ -834,6 +850,10 @@ with DataSpace.open(DATA_ROOT, mode=mode, network=NETWORK, reuse=REUSE, parallel
         books = result.downloads()
 if result is not None:
     print("Outcome", result.outcome, "· Run", result.run_id)
+    print("Run manifest:", result.manifest_path)
+    from stratbox.sdk.notebook import publication_review
+    for line in publication_review(result.manifest):
+        print(line)
     for warning in result.manifest.get("warnings", ())[:20]:
         print(warning)
     if books:
@@ -844,7 +864,7 @@ if result is not None:
         for book in books:
             print(book)
     else:
-        print("No books delivered. Inspect the inputs and the run manifest.", result.manifest_path)
+        print("No books delivered. Inspect the inputs and the run manifest.")
 else:
     print("Preflight only. No archive import or edition requested.")
 if IN_COLAB and AUTO_DOWNLOAD and books:
@@ -894,7 +914,8 @@ else:
     import stratbox
     from stratbox.sdk import DataSpace
     print("Using the current environment", stratbox.__version__)
-if not hasattr(DataSpace, "preview_regional_archive") or not hasattr(DataSpace, "audit_layout"):
+from stratbox.sdk import notebook as notebook_api
+if not hasattr(DataSpace, "preview_regional_archive") or not hasattr(notebook_api, "publication_review"):
     raise RuntimeError("Install the regional edition of Stratbox and restart the kernel.")
 READY = True
 ''')
@@ -906,7 +927,7 @@ READY = True
         ('markdown', '## 1. Choose a data root\n\nUse persistent storage in Jupyter. Colab defaults to '
          '`/content/stratbox`, which is temporary. Choose `cbr` for Bank of Russia access only or '
          '`offline` for local data. Use `registered` only where other registered publishers are accessible. '
-         'The first online run can download many dated publications.'),
+         'The first online run can download many dated publications. Excluded files are identified by name and issue.'),
         ('code', REGIONAL_SETTINGS.format(revision=revision, parallelism=_parallelism('regional_mart'))),
         ('markdown', '## 2. Check the environment\n\nJupyter uses its installed package by default. '
          'For offline installation set `LOCAL_WHEEL` and place the required wheels beside it. '
@@ -1022,7 +1043,7 @@ def build(output, *, revision, archive=None):
         'automatic system installs. The data source policy is separate from package installation. '
         'A compressed RAR requires an external extractor. The banking notebooks test that capability '
         'and allow ZIP and direct DBF inputs when it is unavailable. '
-        'Use ISO dates for date filters. Discovery can leave the coverage denominator unknown.\n\n'
+        'The DBF client returns verified CSV pairs by default. Set `strict=True` to withhold delivery on publication failures. Use ISO dates for date filters. Discovery can leave the coverage denominator unknown.\n\n'
         'Set `OPEN_RUN_ID = None` for a new run, or enter a saved Run ID in Settings to reopen it. '
         'Opening uses the original task and data root. Results shows execution, coverage and delivery '
         'independently, with measured work and currently verified files. Use the displayed paths for '

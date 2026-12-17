@@ -296,6 +296,13 @@ to CSV plus preservation metadata and then records. Explicit
 `retain_original=True` adds the original. The batch `dbf_csv` task accepts
 `save_originals=True` and `save_dbf=True` independently. Already retained
 originals keep their paths and receipts when the other members are added.
+A managed batch defaults to strict conversion (`strict=True`) with partial
+coverage allowed (`allow_partial=True`). If a publication is unavailable, the
+batch can still return verified pairs from other issues. A conversion failure
+blocks the selection unless `strict=False`. A damaged member always
+disqualifies its entire issue. Use `allow_partial=False` to require complete
+coverage over a closed inventory. The report distinguishes `blocked`,
+`no_exports` and `eligible`. Verified issues remain reusable after rejection.
 A complete verified conversion can serve subsequent batch and series requests.
 Converting a missing or incompatible table still requires a source. See
 [data reuse](data-reuse.md) for the selection and preflight rules.

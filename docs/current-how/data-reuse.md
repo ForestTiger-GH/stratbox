@@ -77,6 +77,33 @@ file leaves the previous accepted edition available and cannot establish
 freshness. When selecting current bank office data, the observation time
 remains the actual capture time. A live table cannot fill older missing months.
 
+## When the publisher refuses a request
+
+With the default `network="cbr"` policy, the built-in transport admits up to
+two simultaneous exchanges per session and spaces starts at least 0.6 seconds
+apart. Consecutive HTTP 403 responses introduce delays of one, two and then
+three seconds. A supplied transport controls its own pacing.
+
+Five HTTP 403 responses among up to six recent responses suspend further
+requests to that host for the remainder of the plan. The two CBR host names
+share one window under `www.cbr.ru`. This also applies to
+supplied transports and child tasks. Already admitted exchanges may finish.
+Other hosts remain eligible. A new run can try the publisher again.
+The run manifest summarises refusals and requests skipped by host in
+`publisher_access`.
+
+The run reports actual refused responses in `parallelism.http_traffic.forbidden`
+and local pauses in `parallelism.http_traffic.origin_suspended` when present.
+An unsent request has the separate diagnostic `http.origin_suspended`. A refusal
+does not establish that the issue is absent. Keep the data root, check
+access, and retry with `reuse="missing"` or supply verified files locally.
+
+Industries shares an unsuccessful index read across its series within a run.
+When an index cannot be read, Industries and Escrow can still build partial
+results from verified local inputs in update mode. A partial set keeps the
+last complete set intact. A new run rechecks the index. Explicit refresh
+still requires fresh evidence.
+
 ## What the tasks can reuse
 
 | Task | Unit and limitations |

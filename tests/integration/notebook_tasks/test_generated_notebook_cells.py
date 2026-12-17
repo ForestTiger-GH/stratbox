@@ -442,3 +442,38 @@ def test_jupyter_uses_its_installed_package_without_network(tmp_path, monkeypatc
     assert len(commands) == 1 and '-c' in commands[0]  # Local RAR capability probe only.
     assert namespace['INSTALL_VERIFIED']
     assert namespace['INSTALLATION']['source_revision'] is None
+
+
+def test_denied_collection_and_local_pause_are_reported_separately(cells, tmp_path, capsys):
+    traffic = dict(forbidden=4, responses=5, origin_suspended=193)
+    metrics = dict(publication_status='eligible', processed_publications=1,
+                   failed_publications=196, reused_publications=0, exported_dbf_members=3)
+    manifest = _manifest(parallelism={'http_traffic': traffic}, metrics=metrics)
+    result = AnalyticalResult(tmp_path, manifest)
+    _show_results(cells, result)
+    output = capsys.readouterr().out
+    assert 'HTTP 403: 4 denied responses out of 5 responses' in output
+    assert 'Not sent after repeated denials: 193' in output
+    assert 'verified CSV pairs: 3' in output
+
+
+def test_regional_exclusion_shows_even_after_many_warnings():
+    from stratbox.sdk.notebook import publication_review
+    rejection = {'target': 'cbr.project_finance.escrow', 'issue': '2020-01-01',
+                 'name': '01012020.xlsx', 'code': 'cbr.escrow_table_unresolved'}
+    manifest = dict(warnings=['another warning'] * 25, rejected=[rejection], metrics={
+        'acquisition': {'denied_targets': ['a', 'b'], 'folders': ['originals/source']}})
+    summary = '\n'.join(publication_review(manifest))
+    assert 'HTTP 403 affected 2 regional sources' in summary
+    assert '2020-01-01 | 01012020.xlsx | cbr.escrow_table_unresolved' in summary
+    assert 'originals/source' in summary
+
+
+def test_publisher_totals_are_reported_once_and_skips_stay_distinct():
+    from stratbox.sdk.notebook import publication_review
+    manifest = {'publisher_access': {'www.cbr.ru': {'forbidden': 5, 'skipped': 185}},
+                'parallelism': {'http_traffic': {'forbidden': 5, 'responses': 13, 'origin_suspended': 185}},
+                'metrics': {'acquisition': {'denied_targets': ['one'], 'paused_targets': ['two']}}}
+    summary = '\n'.join(publication_review(manifest))
+    assert summary.count('HTTP 403') == 1
+    assert '5 denied responses' in summary and '185 requests' in summary

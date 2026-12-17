@@ -33,8 +33,14 @@ A reused table must belong to a complete registered build with matching
 source revision, encoding policy, member inventory, hashes, issue and row
 counts. Missing views with intact stored content can be restored. An edited
 CSV is a conflict. The report lists missing and invalid pairs separately.
-Strict mode rejects failed conversions, while gaps in source availability
-can leave a partial result. `save_originals=True` independently requests
+Managed batches default to `strict=True` and `allow_partial=True`.
+Verified issues are available when another publication could not be obtained.
+Conversion failures block the batch unless `strict=False`. For complete
+coverage of a closed inventory, set `allow_partial=False`.
+The report counts DBFs inspected in `selected_dbf_members` and
+committed pairs in `exported_dbf_members`. An issue with one corrupt DBF
+contributes no pairs, even if its other members convert successfully.
+`save_originals=True` independently requests
 the publisher carrier. `save_dbf=True` requests all the extracted DBFs.
 
 Use `mode="offline"` for local work, or `reuse="validate"` to check the
