@@ -107,8 +107,10 @@ def is_federal_district_row(first_value: object, second_value: object) -> bool:
     if not first_text or second_text:
         return False
 
-    lowered = first_text.lower()
-    return "фо" in lowered and lowered != "итого по рф"
+    label = normalize_row_text_for_match(first_text)
+    return label.endswith((" фо", " федеральный округ")) or label in {
+        "цфо", "сзфо", "юфо", "скфо", "пфо", "уфо", "сфо", "дфо", "кфо",
+    }
 
 
 def is_region_row(first_value: object, second_value: object) -> bool:

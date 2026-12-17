@@ -108,9 +108,11 @@ def resolve_region(label, *, source: str = '', code: str = '', as_of: date | Non
             # Only expand a district suffix into an admitted full district name.
             full = key[:-3] + ' федеральный округ'
             rule = ALIASES.get((family, full)) or ALIASES.get(('', full))
-        if not rule and source.startswith('cbr.') and role in (
-                'exclusive', 'exclusive_parent_area', 'included_autonomous_area'):
-            rule = ALIASES.get((_CBR, key))
+        if not rule and source.startswith('cbr.'):
+            if role == 'rf_total':
+                rule = ALIASES.get(('cbr.project_finance.escrow', key))
+            elif role in ('exclusive', 'exclusive_parent_area', 'included_autonomous_area'):
+                rule = ALIASES.get((_CBR, key)) or ALIASES.get(('cbr.service_network.territorial_offices', key))
         if not rule and source in ('fns.sme', 'fns.1yur'):
             rule = CODE_EXAMPLES.get((source, as_of, token))
         if not rule:
@@ -129,7 +131,7 @@ def resolve_region(label, *, source: str = '', code: str = '', as_of: date | Non
     rule_id = rule.rule_id if rule else None
     expected_kind = _ROLES.get(role)
     if expected_kind and expected_kind != kind and not (
-            role == 'region' and (family == 'frank_rg.region-column' or not variants)):
+            role == 'region' and (family == 'frank_rg.region-column' and kind == 'other' or not variants)):
         return RegionalMatch(*args, 'out_of_scope', rule_id=rule_id, candidates=(gid,))
 
     if not rid and len(variants) == 1:
