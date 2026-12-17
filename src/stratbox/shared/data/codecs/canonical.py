@@ -99,3 +99,79 @@ def _node(value, encode):
         return {"type": semantic_type_id(type(value)), "schema": semantic_schema(type(value)),
                 "fields": {item.name: encode(getattr(value, item.name)) for item in fields(value)}}
     raise StratboxValueError("identity.opaque_value")
+
+
+def canonical_chunks(tree, *, ensure_ascii, block_size=65536):
+    """Emit the verified JSON tree without a generator hop per lexical token.
+
+    Only completed blocks bubble through the recursive walk. Dictionary keys in
+    the typed tree are schema tags and field names, all text. User mapping keys
+    are nodes inside the ordered pair array. The wire encoding retains the
+    distinction between ASCII escapes for storage and UTF-8 for history limits.
+    """
+    if type(block_size) is not int or block_size < 1:
+        raise CodecError("codec.invalid_limits")
+    encoder = json.JSONEncoder(sort_keys=True, separators=(',', ':'), ensure_ascii=ensure_ascii,
+                               allow_nan=False)
+    quote = json.encoder.encode_basestring_ascii if ensure_ascii else json.encoder.encode_basestring
+    parts, size, tail = [], 0, b""
+    width = max(1, block_size // 16)
+
+    def append(text):
+        nonlocal size
+        parts.append(text)
+        size += len(text)
+
+    def flush():
+        nonlocal size, tail
+        data = tail + ''.join(parts).encode('utf-8')
+        size = 0
+        parts.clear()
+        stop = len(data) - len(data) % block_size
+        tail = data[stop:]
+        for start in range(0, stop, block_size):
+            yield data[start:start + block_size]
+
+    def visit(value):
+        if type(value) is str:
+            if len(value) <= width:
+                append(quote(value))
+            else:
+                append('"')
+                for start in range(0, len(value), width):
+                    append(quote(value[start:start + width])[1:-1])
+                    if size >= block_size:
+                        yield from flush()
+                append('"')
+        elif isinstance(value, (tuple, list)):
+            append('[')
+            for i, part in enumerate(value):
+                if i:
+                    append(',')
+                yield from visit(part)
+            append(']')
+        elif isinstance(value, dict):
+            append('{')
+            for i, key in enumerate(sorted(value)):
+                if i:
+                    append(',')
+                append(quote(key))
+                append(':')
+                yield from visit(value[key])
+            append('}')
+        elif value is None:
+            append('null')
+        elif type(value) is bool:
+            append('true' if value else 'false')
+        elif type(value) is int:
+            append(str(value))
+        else:
+            append(encoder.encode(value))
+        if size >= block_size:
+            yield from flush()
+
+    yield from visit(tree)
+    if parts:
+        yield from flush()
+    if tail:
+        yield tail

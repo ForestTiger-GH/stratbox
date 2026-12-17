@@ -16,7 +16,12 @@ def project_history(dataset, rows, *, query_identity=None, expected_coordinates=
     """Freeze a selected view's coordinates and retain only their candidates."""
     original = history_for(dataset)
     rows = tuple(rows)
-    current = {fingerprint(row) for row in dataset.rows}
+    # history_for validates a pre-existing view against its representatives,
+    # or computes the exact rows for an original. Never admit a non-selected
+    # historical alternative just because it is present in the ledger.
+    visible = {decision.representative for decision in original.revisions
+               if decision.representative is not None}
+    current = {item.row_identity for item in original.candidates if item.identity in visible}
     if any(fingerprint(row) not in current for row in rows):
         raise StratboxValueError("history.projection_not_subset")
     active = tuple(dict.fromkeys((*expected_coordinates,

@@ -299,7 +299,7 @@ class OwnedValues:
         """
         from uuid import uuid4
         from stratbox.shared.data.materials.carriers import staged_references
-        from stratbox.shared.data.processing import processing_input_identity
+        from stratbox.shared.data.processing.basis import _processing_identity
         if detach:
             value = _isolate(value, max_bytes=self.max_bytes)
         candidates, active = {}, set()
@@ -344,7 +344,7 @@ class OwnedValues:
             except (ValueError, TypeError):
                 exact = None
             try:
-                processing = None if bundle else processing_input_identity(item)
+                processing = None if bundle else _processing_identity(item, sealed_identity=exact)
             except (ValueError, TypeError):
                 processing = exact
             from stratbox.shared.data.materials.attribution import IdentifiedMaterial

@@ -100,17 +100,14 @@ def _limit(max_bytes):
 
 def standard_encode(value, *, max_bytes):
     """Encode a bounded canonical tree using only the reviewed CBR schemas."""
-    import json
-    from stratbox.shared.data.codecs.canonical import canonical_tree
+    from stratbox.shared.data.codecs.canonical import canonical_chunks, canonical_tree
     from stratbox.shared.data.codecs.portable import validate_portable_tree
     from stratbox.shared.errors import StratboxValueError
     from stratbox.domains.cbr.codecs import ADMITTED_TYPES, _validate
     _limit(max_bytes)
     tree = validate_portable_tree(canonical_tree(_validate(value)), admitted_types=ADMITTED_TYPES)
     data = bytearray()
-    for chunk in json.JSONEncoder(ensure_ascii=False, sort_keys=True, separators=(',', ':'),
-                                 allow_nan=False).iterencode(tree):
-        raw = chunk.encode('utf-8')
+    for raw in canonical_chunks(tree, ensure_ascii=False):
         if len(data) + len(raw) > max_bytes:
             raise StratboxValueError('codec.output_limit')
         data.extend(raw)

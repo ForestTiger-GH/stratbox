@@ -5,6 +5,7 @@ from stratbox.shared.errors import StratboxValueError
 from collections.abc import Mapping
 from dataclasses import dataclass, field, fields, is_dataclass, replace
 import re
+from decimal import Decimal
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.datasets.models import SourceDataset
 from stratbox.shared.data.dbf import DbfEvidence
@@ -38,6 +39,11 @@ def processing_input_identity(value, *, max_nodes=5000000, max_depth=64):
     Unknown objects retain their complete canonical identity. This is a work
     comparison key, never a substitute for accepted provenance or availability.
     """
+    return _processing_identity(value, max_nodes=max_nodes, max_depth=max_depth)
+
+
+def _processing_identity(value, *, max_nodes=5000000, max_depth=64, sealed_identity=None):
+    """Reuse a private sealed root's exact digest only for an unchanged basis."""
     from dataclasses import fields, replace
     from stratbox.shared.data.source_context import SourceUse
     from stratbox.shared.data.history import ValidationCertificate
@@ -61,7 +67,7 @@ def processing_input_identity(value, *, max_nodes=5000000, max_depth=64):
         visited += 1
         if visited > max_nodes or depth > max_depth:
             raise StratboxValueError('processing.identity_limit')
-        if item is None or type(item) in (str, int, bool, float, bytes):
+        if item is None or type(item) in (str, int, bool, float, bytes, Decimal):
             return item
         def child(part):
             return normalized(part, depth + 1)
@@ -137,7 +143,10 @@ def processing_input_identity(value, *, max_nodes=5000000, max_depth=64):
         # Canonical fingerprinting includes all fields of other typed values,
         # including explicit clocks for a pure time-dependent assessment.
         return item
-    return fingerprint(normalized(value))
+    basis = normalized(value)
+    if sealed_identity is not None and basis is value:
+        return sealed_identity
+    return fingerprint(basis)
 
 
 def processing_basis(inputs, *, action_id, method, settings, parameters, build_identity,

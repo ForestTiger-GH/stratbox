@@ -146,16 +146,21 @@ def history_for(dataset, *, grain=None, limits=None):
         return membership if limits is None or membership.limits == limits else replace(membership, limits=limits)
     limits = limits or HistoryLimits()
     member = member_for(dataset)
+    member_identity = member.identity
+    # The member already holds the ordered distinct coordinates. At the
+    # default grain, any shorter set proves an input duplicate.
+    if not grain and len(member.coordinates) != len(dataset.rows):
+        raise StratboxValueError("observations.duplicate_grain")
     rows, candidates, decisions = {}, [], []
     active, seen = [], set()
     for ordinal, value in enumerate(dataset.rows):
         row = HistoryRow(value)
-        coordinate = observation_key(value, grain or None)
+        coordinate = observation_key(value, grain) if grain else member.coordinates[ordinal]
         if coordinate in seen:
             raise StratboxValueError("observations.duplicate_grain")
         seen.add(coordinate)
         rows.setdefault(row.identity, row)
-        candidate = HistoryCandidate(member.identity, coordinate, row.identity, ordinal)
+        candidate = HistoryCandidate(member_identity, coordinate, row.identity, ordinal)
         candidates.append(candidate)
         active.append(coordinate)
         decisions.append(RevisionDecision(coordinate, (candidate.identity,), representative=candidate.identity))
@@ -178,7 +183,8 @@ def bind_publication_revision(dataset, revision):
         raise StratboxValueError("history.original_revision_binding_required")
     original = history_for(dataset)
     member = member_for(dataset, revision)
-    candidates = tuple(HistoryCandidate(member.identity, item.coordinate, item.row_identity, item.ordinal)
+    member_identity = member.identity
+    candidates = tuple(HistoryCandidate(member_identity, item.coordinate, item.row_identity, item.ordinal)
                        for item in original.candidates)
     decisions = tuple(RevisionDecision(item.coordinate, (item.identity,), representative=item.identity) for item in candidates)
     membership = replace(original, members=(member,), candidates=candidates, revisions=decisions,

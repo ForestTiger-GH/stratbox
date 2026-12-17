@@ -77,7 +77,8 @@ class HistoryMembership:
             member, row = members.get(candidate.member_id), rows.get(candidate.row_identity)
             if (member is None or row is None or candidate.coordinate not in active
                     or candidate.coordinate != observation_key(row.value, self.grain or None)
-                    or observation_key(row.value) not in member_coordinates[candidate.member_id]):
+                    or (observation_key(row.value) if self.grain else candidate.coordinate)
+                        not in member_coordinates[candidate.member_id]):
                 raise StratboxValueError("history.candidate_binding_invalid")
             ordinal = candidate.member_id, candidate.ordinal
             if ordinal in ordinals:

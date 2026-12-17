@@ -87,3 +87,19 @@ def test_native_scientific_view_keeps_exact_payload_across_owner_reopen(tmp_path
         pd.testing.assert_frame_equal(restored_native.tables[0][1],table)
         with pytest.raises(ValueError,match='object_limit'):
             journal.evidence.proof(reference,max_bytes=1)
+
+
+def test_cbr_payload_preserves_canonical_utf8_and_exact_byte_limit():
+    import json
+    from stratbox.domains.cbr.methods.tables.corporate_lending.industry.contracts import IndustrySpec
+    from stratbox.domains.cbr.payloads import standard_decode, standard_encode
+    from stratbox.shared.data.codecs.canonical import canonical_tree
+
+    value = IndustrySpec('fixture', '\u0410\u041f\u041a\n"test"\U0001f33e' * 4800, None, 1, 0)
+    expected = json.dumps(canonical_tree(value), ensure_ascii=False, sort_keys=True,
+                          separators=(',', ':'), allow_nan=False).encode('utf-8')
+    assert len(expected) > 65536
+    assert standard_encode(value, max_bytes=len(expected)) == expected
+    assert standard_decode(expected, max_bytes=len(expected)) == value
+    with pytest.raises(ValueError, match='codec.output_limit'):
+        standard_encode(value, max_bytes=len(expected) - 1)

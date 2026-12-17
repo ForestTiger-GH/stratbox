@@ -10,6 +10,7 @@ from stratbox.shared.errors import Diagnostic, ErrorRef
 from stratbox.shared.errors.failures import ExecutionFailure
 from stratbox.shared.data.codecs.isolation import isolate as _isolate
 from stratbox.core.execution.contracts import CommandCompletion, InvocationCompletion
+from stratbox.core.execution.inputs.canonical import ActiveDatasets, restore_canonical_inputs
 from stratbox.core.execution.runner.accounting import account_inputs, account_outputs
 from stratbox.core.execution.runner.backend import ExecutionBackend
 from stratbox.core.execution.runner.methods import MethodBinding, MethodBindingFailure, bind_method
@@ -35,6 +36,7 @@ class Runner:
         self.context, self.diagnostic = context, diagnostic
         self.evidence, self.pin, self.condition = evidence, pin, condition
         self.input_reliance_admission = input_reliance_admission
+        self._active_datasets = ActiveDatasets()
         self.measure_invocation, self.clock_ns = measure_invocation, clock_ns
 
     @contextmanager
@@ -65,12 +67,12 @@ class Runner:
         self.worker_local.active = True
         try:
             with self._measure_phase(run, task, 'input_preparation', 'logical'):
-                from stratbox.core.execution.inputs.canonical import restore_canonical_inputs
                 from stratbox.core.execution.context import _LockedMeter
                 owner = 'input:' + run.run_id + ':' + task.spec.task_id
                 expanded, records, restored, pins = restore_canonical_inputs(self.evidence, task,
                     inputs, run, pin=self.pin, max_bytes=self.settings.max_retained_bytes,
-                    meter=_LockedMeter(run.meter, self.condition), condition=self.condition)
+                    meter=_LockedMeter(run.meter, self.condition), condition=self.condition,
+                    active=self._active_datasets)
                 try:
                     return (self.values.seal(expanded, owner, as_bundle=True),
                         self.values.seal(parameters, owner, as_bundle=True), records, restored, pins)

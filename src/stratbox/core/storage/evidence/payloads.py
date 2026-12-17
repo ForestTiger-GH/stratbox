@@ -8,7 +8,7 @@ import json
 import re
 import zlib
 
-from stratbox.shared.data.codecs.canonical import canonical_tree
+from stratbox.shared.data.codecs.canonical import canonical_chunks, canonical_tree
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.codecs.portable import restore_tree, validate_portable_tree
 from stratbox.shared.data.codecs.registry import standard_type_registry
@@ -93,25 +93,7 @@ def _scan(value, maximum, *, portable_only=True):
 
 
 def _fragments(tree):
-    encoder = json.JSONEncoder(sort_keys=True, separators=(',', ':'), ensure_ascii=True, allow_nan=False)
-    # Combine the many punctuation and scalar tokens before compression.
-    # ASCII characters occupy one byte each. Slice oversized tokens before
-    # encoding to keep both the temporary buffer and each output bounded.
-    buffer, size = [], 0
-    for fragment in encoder.iterencode(tree):
-        length = len(fragment)
-        if size + length > _BLOCK:
-            if buffer:
-                yield ''.join(buffer).encode('ascii')
-                buffer, size = [], 0
-            if length > _BLOCK:
-                for offset in range(0, length, _BLOCK):
-                    yield fragment[offset:offset + _BLOCK].encode('ascii')
-                continue
-        buffer.append(fragment)
-        size += length
-    if buffer:
-        yield ''.join(buffer).encode('ascii')
+    return canonical_chunks(tree, ensure_ascii=True, block_size=_BLOCK)
 
 
 def prepare_payload(value, objects, *, max_value_bytes, shared_ref=None):

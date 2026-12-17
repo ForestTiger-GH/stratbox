@@ -3,11 +3,13 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from contextlib import ExitStack
+from threading import Lock
 from types import MappingProxyType
 
 from stratbox.actions.model.contracts import canonical_input_refs
 from stratbox.core.execution.coordinator.synchronization import outside
 from stratbox.shared.data.codecs.identity import fingerprint
+from stratbox.shared.data.datasets.models import SourceDataset
 from stratbox.shared.data.state_evidence import AcceptedUseRef, AuthorityQuery
 from stratbox.shared.errors import StratboxValueError
 
@@ -122,7 +124,47 @@ def _runtime_record(evidence, reference, record, *, claims):
         'components': MappingProxyType(components), 'qualification_claims': tuple(claims)})
 
 
-def restore_canonical_inputs(evidence, task, inputs, run, *, pin, max_bytes, meter, condition=None):
+class ActiveDatasets:
+    """Share a decoded input only while another reader still owns its lease.
+
+    The runner isolates worker inputs from these private bodies. Every reader
+    still acquires its own canonical root pin, checks its occurrence and
+    qualifications, and pays its entire decode budget. There are no idle
+    entries and no payload loading or worker waits under the table lock.
+    """
+
+    def __init__(self):
+        self._lock = Lock()
+        self._live = {}
+
+    def read(self, evidence, reference, record, size, allowance, pins):
+        key = (reference, record['record_ref'], record['value_payload_ref'], size)
+        with self._lock:
+            if key in self._live:
+                body, count = self._live[key]
+                self._live[key] = (body, count + 1)
+                pins.callback(self._release, key)
+                return body
+        body = evidence.value(reference, max_bytes=allowance)
+        if isinstance(body, SourceDataset):
+            # Two loaders may race. Both independently verified the same
+            # occurrence, and only the first private body needs an owner.
+            with self._lock:
+                body, count = self._live.get(key, (body, 0))
+                self._live[key] = (body, count + 1)
+                pins.callback(self._release, key)
+        return body
+
+    def _release(self, key):
+        with self._lock:
+            body, count = self._live[key]
+            if count == 1:
+                del self._live[key]
+            else:
+                self._live[key] = (body, count - 1)
+
+
+def restore_canonical_inputs(evidence, task, inputs, run, *, pin, max_bytes, meter, condition=None, active=None):
     """Read exact bodies and proof under a task-local canonical root lease."""
     refs = canonical_references(task, inputs, run)
     if not refs:
@@ -132,7 +174,7 @@ def restore_canonical_inputs(evidence, task, inputs, run, *, pin, max_bytes, met
         with condition:
             inherited = run.ancestor_control_bodies(task.descriptor.task_id, refs)
     records, restored, pins = restore_exact_inputs(evidence, refs, pin=pin,
-        max_bytes=max_bytes, meter=meter, inherited=inherited)
+        max_bytes=max_bytes, meter=meter, inherited=inherited, active=active)
     try:
         expanded = {name: restore_binding(value, task.spec.command.inputs[name], restored)
             if name in task.spec.command.inputs else value for name, value in inputs.items()}
@@ -143,7 +185,7 @@ def restore_canonical_inputs(evidence, task, inputs, run, *, pin, max_bytes, met
 
 
 def restore_exact_inputs(evidence, refs, *, pin, max_bytes, meter, command_evidence=True,
-                         inherited=None):
+                         inherited=None, active=None):
     """Read accepted bodies under one canonical root lease."""
     from stratbox.core.storage.evidence.objects import encode
 
@@ -179,7 +221,8 @@ def restore_exact_inputs(evidence, refs, *, pin, max_bytes, meter, command_evide
                 if size > allowance:
                     raise StratboxValueError('evidence.object_limit')
                 meter.charge('decoded_bytes', size)
-                value = evidence.value(reference, max_bytes=allowance)
+                value = (evidence.value(reference, max_bytes=allowance) if active is None else
+                         active.read(evidence, reference, record, size, allowance, pins))
             remaining -= size
             restored[reference] = value
             if command_evidence:

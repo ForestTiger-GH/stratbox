@@ -6,11 +6,10 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field, fields, is_dataclass, replace
 from datetime import date, datetime, timezone
 from stratbox.shared.data.assessment import Assessment
-from stratbox.shared.data.codecs.canonical import canonical_tree
+from stratbox.shared.data.codecs.canonical import canonical_chunks, canonical_tree
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.codecs.immutable import immutable
 from stratbox.shared.data.datasets.models import SourceDataset
-import json
 
 
 
@@ -25,9 +24,8 @@ def _tokens(values, message, *, limit=1000000, empty=False):
 
 def _bounded_size(value, limit, message):
     size = 0
-    for chunk in json.JSONEncoder(ensure_ascii=False, sort_keys=True,
-            separators=(",", ":")).iterencode(canonical_tree(value)):
-        size += len(chunk.encode("utf-8"))
+    for chunk in canonical_chunks(canonical_tree(value), ensure_ascii=False):
+        size += len(chunk)
         if size > limit:
             raise StratboxValueError(message)
     return size
