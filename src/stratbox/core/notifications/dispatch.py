@@ -101,7 +101,12 @@ def reconcile_notification(supplied, *, provider, binding, lookup, reconcile):
     effect_id=getattr(supplied,'effect_id',None)
     if not isinstance(effect_id,str) or not effect_id:
         raise ExecutionFailure('notification.effect_identity_required')
-    receipt=lookup(effect_id)
+    try:
+        receipt = lookup(effect_id)
+    except ExecutionFailure as error:
+        if error.code != 'effect.identity_conflict':
+            raise
+        raise ExecutionFailure('notification.delivery_evidence_conflict') from None
     if receipt is None or receipt.kind!='notification.deliver' or not isinstance(receipt.intent,Mapping):
         raise ExecutionFailure('notification.delivery_evidence_required')
     if receipt.intent.get('id')!=effect_id:

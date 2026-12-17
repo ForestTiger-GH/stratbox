@@ -35,6 +35,7 @@ DEFINITION = C(
         ErrorRef('identity.structure_limit'),
         ErrorRef('notification.channel_scope_conflict'),
         ErrorRef('notification.channel_scope_required'),
+        ErrorRef('notification.delivery_evidence_conflict'),
         ErrorRef('notification.delivery_evidence_required'),
         ErrorRef('notification.effect_identity_required'),
         ErrorRef('notification.intent_content_conflict'),

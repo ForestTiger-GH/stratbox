@@ -42,7 +42,7 @@ FORBIDDEN = ('stratbox.capabilities', 'stratbox.operations', 'stratbox.compositi
 FACTORIES = {'Diagnostic', 'ErrorRef', 'SemanticPredicate',
     'diagnostic_for', '_diagnostic', '_record_failure', 'contract_violation',
     'normalize_exception', 'error_code', 'source_failure', '_establish_diagnostic', 'establish',
-    'require', 'check', '_require', '_raise', '_raise_error'}
+    'require', 'check', '_require', '_raise', '_raise_error', '_acyclic'}
 FINDING_NAMES = {'findings', 'qualifications', 'diagnostics', 'limitations', 'reasons'}
 BUILTIN_ERRORS = {'ValueError', 'TypeError', 'KeyError', 'RuntimeError', 'OSError',
     'FileNotFoundError', 'FileExistsError', 'PermissionError', 'AttributeError',
@@ -179,11 +179,24 @@ def _expression(node):
     return ast.unparse(node) if node is not None else None
 
 
-def _literal_codes(node, known):
-    if node is None:
-        return []
-    return sorted({item.value for item in ast.walk(node) if isinstance(item, ast.Constant)
-        and isinstance(item.value, str) and (item.value in known or CODE.fullmatch(item.value))})
+def _literal_codes(node, known, *, finding=False):
+    """Inspect candidate values, leaving nested calls to their own inventory sites."""
+    pending = [node] if node is not None else []
+    values = set()
+    while pending:
+        item = pending.pop()
+        if isinstance(item, ast.Constant):
+            if isinstance(item.value, str) and (item.value in known or CODE.fullmatch(item.value)):
+                values.add(item.value)
+        elif not finding and isinstance(item, ast.Call):
+            if ast.unparse(item.func).rsplit('.', 1)[-1] == 'ErrorRef':
+                pending.extend(item.args[:1])
+                pending.extend(v.value for v in item.keywords if v.arg == 'code')
+        elif not finding and isinstance(item, ast.IfExp):
+            pending.extend((item.body, item.orelse))
+        else:
+            pending.extend(ast.iter_child_nodes(item))
+    return sorted(values)
 
 
 def _context(call, constructor=None):
@@ -334,7 +347,7 @@ def scan(repository, known):
                 continue
             if name == 'ProcessingFinding' or name in local_collectors:
                 findings.append({**location, 'role': 'processing_finding' if name == 'ProcessingFinding' else 'failure_reference_collection',
-                    'expression': ast.unparse(node), 'codes': _literal_codes(node, known),
+                    'expression': ast.unparse(node), 'codes': _literal_codes(node, known, finding=True),
                     'classification': 'deferred_assessment',
                     'policy': 'This call records an assessment or failure reference. Its consumer establishes a diagnostic with the actual scope context.'})
                 continue
@@ -368,7 +381,7 @@ def scan(repository, known):
             if name in {'_fact', 'fact', 'emit'} and len(node.args) >= 2:
                 findings.append({**location, 'role': 'journal_fact',
                     'expression': ast.unparse(node.args[1]),
-                    'codes': _literal_codes(node.args[1], known),
+                    'codes': _literal_codes(node.args[1], known, finding=True),
                     'classification': 'event', 'policy': 'An event kind records a fact; its spelling does not declare a failure.'})
             keywords = {v.arg: v.value for v in node.keywords if v.arg in FINDING_NAMES}
             if isinstance(node.func, ast.Attribute) and node.func.attr in {'append', 'add', 'extend', 'update'}:
@@ -377,7 +390,7 @@ def scan(repository, known):
                     keywords[target] = node.args[0]
             for role, expression in keywords.items():
                 findings.append({**location, 'role': role, 'expression': ast.unparse(expression),
-                    'codes': _literal_codes(expression, known),
+                    'codes': _literal_codes(expression, known, finding=True),
                     'classification': 'assessment_or_collection_value',
                     'policy': 'The carrier outcome/assessment decides failure; an item label alone is not an exception.'})
     return {'files_scanned': len(files), 'error_sites': sites, 'error_references': references,

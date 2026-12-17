@@ -486,6 +486,21 @@ When implementing a new failure condition:
 6. Exercise a real preparation/execution path and check the original code, ID,
    task location, safe causes, disclosure and bounded result behavior.
 
+Run the catalog and locator check against a stable source tree with the report
+outside the checkout.
+
+```bash
+python scripts/qualification_inventory.py --output ../inventory.json --check --qualify-locators
+```
+
+The check follows literal alternatives in code arguments. Nested calls have
+their own sites, so a stage identifier inside an adapter stays part of that
+call. The inventory includes task, scope and scope-parent cycle checks.
+Admission reports these as `plan.cycle`, `plan.scope_cycle` and
+`plan.scope_parent_cycle`, respectively. For
+`processing.canonical_state_mismatch`, an optional `subject` identifies the
+mismatched evidence field using a bounded list of names.
+
 Focused verification owners are the shared error-catalog tests and the core
 suites for typed diagnostics, HTTP failure diagnostics, journal diagnostic
 failure, source-state quota diagnostics and optional observer dispatch. They

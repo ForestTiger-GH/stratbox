@@ -330,7 +330,9 @@ def make_context(coordinator, run, task, inputs):
                 return receipt
             subject = 'resource' if receipt.resource != resource else 'intent'
             raise ExecutionFailure('effect.identity_conflict', context={'subject': subject})
-        if receipt.kind != declared_kind or not subjects.matches_receipt(receipt):
+        if not subjects.matches_receipt(receipt):
+            raise ExecutionFailure('effect.identity_conflict', context={'subject': 'receipt'})
+        if receipt.kind != declared_kind:
             return None
         subjects.admit_receipt(receipt)
         return receipt

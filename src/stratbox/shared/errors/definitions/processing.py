@@ -3,7 +3,10 @@ from stratbox.shared.errors.contracts import ContextField, ErrorCategory, ErrorD
 
 DEFINITIONS = (
     ErrorDefinition('processing.route_limit', ErrorCategory.SEMANTIC, 'Processing route limit', 'The selected finite action route projection exceeds its declared definition or edge scan budget.', 'stratbox.actions.route.processing'),
-    ErrorDefinition('processing.canonical_state_mismatch', ErrorCategory.SEMANTIC, 'Canonical state mismatch', 'The supplied source-state summary differs from its exact canonical accepted record.', 'stratbox.core.processing.evidence'),
+    ErrorDefinition('processing.canonical_state_mismatch', ErrorCategory.SEMANTIC, 'Canonical state mismatch', 'The supplied source-state summary differs from its exact canonical accepted record.', 'stratbox.core.processing.evidence',
+        context_schema={'subject': ContextField('enum', allowed_values=(
+            'accepted_value_id', 'value_identity', 'stage', 'basis_identity', 'payload_status',
+            'value_payload_ref', 'payload_durability', 'output_name', 'retained_reference', 'source_link'))}),
     ErrorDefinition('processing.action_invalid', ErrorCategory.SEMANTIC, 'Action invalid', "The action invalid condition is established by ProcessingDecision.__post_init__ when self.action not in {'reuse', 'observe', 'index_catch_up', 'verify', 'acquire', 'inspect', 'identify', 'extract', 'interpret', 'calculate', 'prepare', 'render', 'pack', 'retain', 'materialize', 'reconcile'}.", 'stratbox.shared.data.processing.contracts'),
     ErrorDefinition('processing.availability_invalid', ErrorCategory.SEMANTIC, 'Availability invalid', "The availability invalid condition is established by ReferenceAvailability.__post_init__ when not self.reference_identity or self.status not in {'available', 'missing', 'unknown'}.", 'stratbox.shared.data.processing.contracts'),
     ErrorDefinition('processing.availability_required', ErrorCategory.SEMANTIC, 'Availability required', 'The availability required condition is established by ProcessingPolicy.__post_init__ when any((not isinstance(v, ReferenceAvailability) for v in self.availability)) or len(self.availability) > 10000.', 'stratbox.shared.data.processing.contracts'),

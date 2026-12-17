@@ -151,30 +151,68 @@ def test_preparation_accepts_only_the_configured_journals_committed_events(tampe
             assert state.checkpoint() is None and not state.pending()
 
 
-def test_reconciliation_uses_authoritative_intent_and_rejects_foreign_channel_before_lookup(tmp_path):
+class UncertainChannel:
+    def __init__(self, scope):
+        self.scope_id = scope
+        self.deliveries = 0
+        self.lookups = 0
+
+    def deliver(self, intent):
+        self.deliveries += 1
+        raise OSError('acknowledgement lost')
+
+    def lookup(self, identity):
+        self.lookups += 1
+        return {'status': 'confirmed', 'effect_id': identity}
+
+
+@pytest.fixture
+def uncertain_delivery(tmp_path):
     from stratbox.core.effects.state import FileEffectState
-    class Uncertain:
-        def __init__(self,scope): self.scope_id=scope;self.lookups=0
-        def deliver(self,intent): raise OSError('acknowledgement lost')
-        def lookup(self,identity):
-            self.lookups+=1
-            return {'status':'confirmed','effect_id':identity}
-    first=Uncertain('account-a');foreign=Uncertain('account-b')
-    intent={'id':'reconcile-scoped','route':'channel','payload':{'value':'one'}}
+    channel = UncertainChannel('account-a')
+    intent = {'id': 'reconcile-scoped', 'route': 'channel', 'payload': {'value': 'one'}}
     ledger = FileEffectState(tmp_path)
-    with StrategyBox(providers={'notification':first, 'effect_state':ledger}) as box:
-        delivered=box.invoke('command.notification.deliver',inputs={'intent':intent})
-        assert delivered.outcome=='unknown'
-        receipt=delivered.effects[intent['id']]
-    with StrategyBox(providers={'notification':foreign, 'effect_state':ledger}) as box:
-        rejected=box.invoke('command.notification.reconcile',inputs={'receipt':receipt})
-        assert rejected.outcome=='failed' and foreign.lookups==0
-        assert box.session.lookup_effect(intent['id']).status=='unknown'
-    with StrategyBox(providers={'notification':first, 'effect_state':ledger}) as box:
-        forged=replace(receipt,kind='storage.write',resource='wrong',intent={'id':intent['id'],'route':'wrong'})
-        recovered=box.invoke('command.notification.reconcile',inputs={'receipt':forged})
-        assert recovered.outcome=='succeeded',recovered.diagnostics
-        assert recovered.output('assessment').status=='confirmed' and first.lookups==1
+    with StrategyBox(providers={'notification': channel, 'effect_state': ledger}) as box:
+        delivered = box.invoke('command.notification.deliver', inputs={'intent': intent})
+        assert delivered.outcome == 'unknown'
+        receipt = delivered.effects[intent['id']]
+        assert receipt.status == 'unknown'
+    return channel, ledger, receipt
+
+
+def test_reconciliation_confirms_original_receipt_without_resending(uncertain_delivery):
+    channel, ledger, receipt = uncertain_delivery
+    with StrategyBox(providers={'notification': channel, 'effect_state': ledger}) as box:
+        recovered = box.invoke('command.notification.reconcile', inputs={'receipt': receipt})
+        assert recovered.outcome == 'succeeded', recovered.diagnostics
+        assert recovered.output('assessment').status == 'confirmed'
+        assert box.session.lookup_effect(receipt.effect_id).status == 'confirmed'
+        assert channel.lookups == channel.deliveries == 1
+
+
+@pytest.mark.parametrize('change', ('kind', 'resource', 'intent', 'all', 'missing', 'channel'))
+def test_reconciliation_rejects_unverified_receipts_before_provider_lookup(uncertain_delivery, change):
+    original, ledger, receipt = uncertain_delivery
+    channel = original
+    expected = 'notification.delivery_evidence_conflict'
+    if change == 'channel':
+        channel = UncertainChannel('account-b')
+        expected = 'notification.channel_scope_conflict'
+        supplied = receipt
+    elif change == 'missing':
+        supplied = replace(receipt, effect_id='absent', intent={**receipt.intent, 'id': 'absent'})
+        expected = 'notification.delivery_evidence_required'
+    else:
+        changes = {'kind': 'storage.write', 'resource': 'wrong',
+                   'intent': {**receipt.intent, 'payload': {'value': 'tampered'}}}
+        supplied = replace(receipt, **(changes if change == 'all' else {change: changes[change]}))
+    with StrategyBox(providers={'notification': channel, 'effect_state': ledger}) as box:
+        rejected = box.invoke('command.notification.reconcile', inputs={'receipt': supplied})
+        assert rejected.outcome == 'failed' and expected in rejected.diagnostic_codes
+        assert box.session.lookup_effect(receipt.effect_id).status == 'unknown'
+        assert original.deliveries == 1 and channel.lookups == original.lookups == 0
+        if channel is not original:
+            assert channel.deliveries == 0
 
 
 def test_reconciliation_cannot_confirm_a_non_notification_effect(tmp_path):

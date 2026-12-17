@@ -161,3 +161,30 @@ def operation():
     assert sites['refused']['local_typed_factory']
     assert not sites['refused']['typed_exception_class']
     assert not sites['maybe_refused']['codes']
+
+
+def test_nested_stage_and_condition_are_not_error_codes(tmp_path):
+    inventory = scanned(tmp_path, """
+def operation(error):
+    if error:
+        raise ExecutionFailure(self.failure(error, stage='admission.instance'))
+    raise ExecutionFailure('fixture.failure' if error == 'control.guard' else ErrorRef('fixture.other'))
+""")
+    nested, conditional = sorted((site for site in inventory['error_sites'] if site['site_kind'] == 'raise'),
+                                 key=lambda site: site['line'])
+    assert nested['candidate_codes'] == [] and nested['classification'] == 'dynamic_adapter'
+    assert 'admission.instance' in nested['code_expression']
+    assert conditional['candidate_codes'] == ['fixture.failure', 'fixture.other']
+    assert conditional['codes'] == ['fixture.failure']
+
+
+def test_cycle_helper_is_checked_at_the_code_argument(tmp_path):
+    inventory = scanned(tmp_path, """
+def _acyclic(edges, code):
+    if edges:
+        raise StratboxValueError(code)
+
+_acyclic({'node.id': set()}, 'fixture.failure')
+""")
+    site = next(site for site in inventory['error_sites'] if site['factory'] == '_acyclic')
+    assert site['candidate_codes'] == site['codes'] == ['fixture.failure']

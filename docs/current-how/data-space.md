@@ -130,7 +130,8 @@ with DataSpace.open(root, create=False, mode="offline") as space:
 ```
 
 `project` identifies the current edition. `archive` identifies a historical
-member retained under its immutable key. Resolve any `conflict` first by
+member retained under its immutable key. The plan exposes the old path in
+`source_path` and the proposed destination in `relative_path`. Resolve any `conflict` first by
 preserving and checking the local file. After review, apply the change with
 the following call.
 
@@ -139,12 +140,22 @@ with DataSpace.open(root, create=False, mode="offline") as space:
     moves = space.migrate_layout(apply=True)
 ```
 
-The operation verifies the source objects and destination names again. It
-creates only the current views, keeps old run manifests and snapshots intact,
-and withdraws verified old names after the catalog switch. Reopening the
-space completes an interrupted move. The audit lists unregistered files separately.
-Only verified receipt-backed moves are eligible. Resolve other files explicitly. Copy the entire data root, including `.stratbox/`
-and `_registry/`, when transferring managed history to another computer.
+The operation checks receipts, retained bytes and destination names again.
+A case-only collision in any path component blocks the move, including on a
+case-sensitive filesystem. A conflicting destination takes precedence over a
+missing public source copy. A successful move creates only current views and
+keeps old run manifests and snapshots intact.
+
+After an interruption, `pending` identifies an unfinished move already recorded
+in the catalog. Audit and preview leave it untouched. Run
+`space.migrate_layout(apply=True)` in the same session to resume, or reopen
+the root for automatic recovery. The operation withdraws verified old copies
+after publishing their replacements. A local edit at a superseded name after
+the catalog switch stays on disk for review. Check it before manual cleanup.
+
+The audit covers the public layout. Historical objects require separate
+verification. Copy the entire data root, including `.stratbox/` and `_registry/`,
+when transferring managed history to another computer.
 
 ## Accept a delivery
 

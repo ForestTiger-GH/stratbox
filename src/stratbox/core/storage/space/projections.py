@@ -9,6 +9,7 @@ from stratbox.shared.data.space.refs import FileRef
 from stratbox.shared.identity import ByteIdentity
 
 from .files import LocalTree, _copy, _version
+from .migration import verify_migration
 
 
 class PublicationTree(LocalTree):
@@ -141,8 +142,20 @@ class PublicationTree(LocalTree):
         if actual and not self._files.remove_expected(actual):
             raise FileExistsError(f"File changed before retirement: {location}")
 
+    def _retire_migrated(self, location, identity):
+        # The new copy and retained object are verified. Preserve edits to
+        # the superseded name for manual review, even across a crash.
+        try:
+            self._retire(location, identity)
+        except FileExistsError:
+            if self.inspect_identity(location) == identity:
+                raise
+            return False
+        return True
+
     def _sync_views(self):
         """Replay a durable plan. A crash after replacement leaves an adoptable exact copy."""
+        verify_migration(self)
         rows = self._db.execute(
             "SELECT v.location, p.sha256, p.size, a.sha256 AS old_sha, a.size AS old_size "
             "FROM publication_views v JOIN members p ON p.path=v.pending "
@@ -216,11 +229,16 @@ class PublicationTree(LocalTree):
                 raise ValueError(f"File changed during publication: {location}")
             stamps.append((json.dumps(stamp), location))
         retired = self._db.execute(
-            "SELECT t.location, m.sha256, m.size FROM retiring_views t "
-            "JOIN publication_views v ON v.location=t.location JOIN members m ON m.path=v.active").fetchall()
+            "SELECT t.location, m.sha256, m.size, p.path AS migrating FROM retiring_views t "
+            "JOIN publication_views v ON v.location=t.location JOIN members m ON m.path=v.active "
+            "LEFT JOIN migrated_paths p ON p.path=v.active").fetchall()
         for row in retired:
             old = ByteIdentity(row["sha256"], row["size"])
-            self._retire(row["location"], old)
+            if row["migrating"]:
+                if not self._retire_migrated(row["location"], old):
+                    continue
+            else:
+                self._retire(row["location"], old)
             undo.append((row["location"], None, old))
         if stamps or retired:
             # Switch the catalog as one set only after every replacement and

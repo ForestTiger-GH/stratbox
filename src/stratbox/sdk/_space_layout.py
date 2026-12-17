@@ -7,7 +7,7 @@ from pathlib import PurePosixPath
 import re
 import stat
 
-from stratbox.core.storage.space.migration import LayoutChange
+from stratbox.core.storage.space.migration import LayoutChange, resume_migration
 from stratbox.shared.data.space.layout import DATA_ROLES, SpaceLayout, relative_path
 
 from ._space_intake import FORM_FILE
@@ -65,6 +65,8 @@ def _names(space, aliases, refs):
 def migration(space, *, apply, inventory=None):
     if type(apply) is not bool:
         raise ValueError("Expected apply=True or apply=False.")
+    if pending := resume_migration(space.store, apply=apply):
+        return pending
     inventory = space.store.list() if inventory is None else inventory
     groups, products = defaultdict(list), defaultdict(list)
     for ref in inventory:
@@ -149,6 +151,11 @@ def audit(space):
     bad = store.check_receipts(refs)
     findings = []
     expected = {r.relative_path: r for r in refs if not r.relative_path.startswith(".") and store.is_current(r)}
+    for ref in refs:
+        plan = plans.get(ref.key)
+        if plan and plan.source_path and expected.get(ref.relative_path) != ref and (
+                plan.state == "pending" or (plan.state == "conflict" and ref.key != ref.relative_path)):
+            expected.setdefault(plan.source_path, ref)
     for location, reason in _walk(store):
         ref = expected.pop(location, None)
         digest = None
@@ -170,8 +177,12 @@ def audit(space):
                                       reason or (plan.reason if plan else ""), ref.metadata.get("target"),
                                       ref.metadata.get("issue"), digest, ref.key))
     for location, ref in expected.items():
-        state = store.probe(ref)
-        findings.append(LayoutFinding(location, plans[ref.key].relative_path if ref.key in plans else location,
-                                      state, "Missing public copy.", ref.metadata.get("target"),
+        plan = plans.get(ref.key)
+        if plan and plan.state in {"conflict", "pending"}:
+            state, reason = plan.state, plan.reason
+        else:
+            state, reason = store.probe(ref), "Missing public copy."
+        findings.append(LayoutFinding(location, plan.relative_path if plan else location,
+                                      state, reason, ref.metadata.get("target"),
                                       ref.metadata.get("issue"), ref.sha256, ref.key))
     return tuple(sorted(findings, key=lambda finding: finding.path))

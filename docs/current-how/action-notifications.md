@@ -148,7 +148,15 @@ Preparation rejects gaps, reordered or duplicated facts, changed streams and con
 
 Configure a stable channel scope through `ProviderBinding.scope_id`, the adapter's `scope_id`, or its `storage_scope(route)` method. The scope identifies the configured account and recipient boundary and participates in the physical effect resource. Missing scope is rejected before handoff; another channel scope cannot reuse an existing confirmation.
 
-Reconciliation resolves the authoritative effect by identity and validates its notification kind, sealed intent and channel scope before lookup. Caller-supplied receipt fields cannot establish those facts or authorize confirmation through another channel.
+Pass the original uncertain receipt to `command.notification.reconcile`. The coordinator resolves the recorded effect by ID and compares its kind, resource and sealed intent with the submitted evidence. It checks the configured channel against the recorded resource before contacting the provider.
+
+| Diagnostic | Cause |
+| --- | --- |
+| `notification.delivery_evidence_required` | No recorded notification delivery supports this request. |
+| `notification.delivery_evidence_conflict` | The submitted kind, resource or intent differs from the recorded effect. |
+| `notification.channel_scope_conflict` | The configured channel differs from the original delivery channel. |
+
+These failures leave an uncertain delivery unresolved and skip the provider lookup. A valid lookup can confirm the original handoff without sending it again.
 
 A confirmed matching handoff retires its pending intent through a separate `notification.state` effect. The source cursor remains unchanged. Unknown handoffs stay pending, and `command.notification.reconcile` obtains channel evidence before another delivery attempt. Repeating delivery after confirmation reuses its effect receipt and can finish pending acknowledgement without sending again.
 
