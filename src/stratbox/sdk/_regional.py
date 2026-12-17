@@ -74,7 +74,7 @@ def _settings(options, pinned):
     return settings, cutoff, end
 
 
-def _intake(space, targets, options, cutoff, progress, observe):
+def _intake(space, targets, options, cutoff, progress, observe, failures):
     notices = []
     if space.mode != 'rebuild':
         scans = {}
@@ -94,7 +94,8 @@ def _intake(space, targets, options, cutoff, progress, observe):
         raise ValueError('A rebuild cannot admit new regional observations.')
     policy = options.get('prepare', 'missing')
     notices.extend(prepare(space, cutoff=cutoff, targets=targets, refresh=policy == 'refresh',
-                           checkpoint=progress.check, observe=observe, local=policy == 'local'))
+                           checkpoint=progress.check, observe=observe, local=policy == 'local',
+                           failures=failures))
     return [s.replace(str(space.root), '<DATA_ROOT>') for s in notices]
 
 
@@ -104,15 +105,38 @@ def _role(ref):
     return 'marker' if ref.member == 'COMMITTED.json' else 'metadata'
 
 
-def _publish(space, matrix, refs, matrix_inputs, folder, settings, options, progress):
+def _acquisition(space, sources, missing, failures):
+    """Describe the selected input snapshot, including earlier denied reads on replay."""
+    selected = {role: sum(s.role == role for s in sources) for role in ('originals', 'records')}
+    available = {s.target for s in sources}
+    affected = set(failures).union(missing)
+    folders = {space.incoming(t, create=False).relative_to(space.root).as_posix() for t in affected}
+    return dict(selected=selected, failed_targets=failures,
+                denied_targets=sorted(t for t, codes in failures.items() if 'http.forbidden' in codes),
+                paused_targets=sorted(t for t, codes in failures.items() if 'http.origin_suspended' in codes),
+                fallback_targets=sorted(available.intersection(failures)),
+                folders=sorted(folders))
+
+
+def _publish(space, matrix, refs, matrix_inputs, folder, settings, options, progress, failures):
     totals = assemble(matrix, matrix_inputs)
     present = {source.target for source in matrix.sources}
     missing = [target for target in targets_for(matrix.sheets) if target not in present]
+    access = totals['acquisition'] = _acquisition(space, matrix.sources, missing, failures)
+    if access['denied_targets']:
+        matrix.warn(f"HTTP 403 on {len(access['denied_targets'])} regional source(s). "
+                    "Inspect acquisition details and supply verified local inputs if needed.")
+    if access['paused_targets']:
+        matrix.warn(f"Requests paused locally for {len(access['paused_targets'])} regional source(s). "
+                    "These requests did not reach the publisher.")
+    if access['fallback_targets']:
+        matrix.warn(f"Using available evidence for {len(access['fallback_targets'])} source(s) "
+                    "with unconfirmed deliveries. Check issue coverage before use.")
     if not totals['values']:
         matrix.warn('Нет пригодных наблюдений за закрытые периоды. Проверьте перечень входных файлов.')
     elif missing:
         matrix.warn(f'Отсутствуют источники ({len(missing)}). Соответствующие ячейки пусты.')
-    complete = totals['satisfied'] == totals['required'] and not missing and not matrix.rejected
+    complete = totals['satisfied'] == totals['required'] and not missing and not failures and not matrix.rejected
     execution = 'succeeded' if complete else 'partial'
     if not totals['values'] or not complete and not options.get('allow_partial', True):
         execution = 'failed'
@@ -155,11 +179,16 @@ def run(space, options, observe, progress):
     progress.check()
     digest = settings['registry_sha256']
     selection_cutoff = end + timedelta(days=1)
-    notices = previous['notices'] if pinned else _intake(space, targets, options, selection_cutoff, progress, observe)
+    failures = previous.get('failed_targets', {})
+    notices = previous['notices'] if pinned else _intake(
+        space, targets, options, selection_cutoff, progress, observe, failures)
     space.store.create_document(f'_registry/dictionaries/geography/{digest}/regional.json', registry_bytes())
     options = {k: v for k, v in options.items() if k != 'archive_folder'}
     refs, selected = sources(space, targets, selection_cutoff, pinned)
-    snapshot = pinned or space.store.snapshot(refs, metadata={**settings, 'notices': notices})
+    metadata = {**settings, 'notices': notices}
+    if failures:
+        metadata['failed_targets'] = failures
+    snapshot = pinned or space.store.snapshot(refs, metadata=metadata)
     from ._space_reuse import ready
     reused = ready(space, PRODUCT_ID, options, progress, regional=snapshot)
     if reused is not None:
@@ -168,4 +197,4 @@ def run(space, options, observe, progress):
         with closing(Matrix(path, settings['profile'], end, snapshot, progress.check)) as matrix:
             for msg in notices:
                 matrix.warn(msg)
-            return _publish(space, matrix, refs, selected, Path(path), settings, options, progress)
+            return _publish(space, matrix, refs, selected, Path(path), settings, options, progress, failures)

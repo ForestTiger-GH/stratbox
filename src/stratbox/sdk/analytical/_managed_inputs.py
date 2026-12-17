@@ -47,7 +47,7 @@ def history(space, tmp, task, options):
     families, scans = {}, {}
     for family, target in sources.items():
         intake(space, target, scans)
-        if space.network_allowed(target) and (space.mode == 'refresh' or space.reuse == 'validate'):
+        if space.network_allowed(target) and space.mode == 'refresh':
             continue
         families[family] = target
     groups = _heads(space, (space.routes.resolve(target).prefix for target in families.values()))

@@ -64,3 +64,34 @@ def test_local_regional_edition_admits_manual_originals_without_prior_series_run
                 assert 'ИПП_сНачГода' not in book.sheetnames
                 assert _cell(book, 'ПФ_ОстатокЭскроу', 'sb-ru:belgorod@subject', date(2026, 7, 31)) == 7.25
                 assert _cell(book, 'ПФ_Договоры', 'sb-ru:belgorod@subject', date(2026, 7, 31)) == 0
+
+
+def test_mixed_escrow_layouts_isolate_rejected_file_and_replay_only_the_verified_values(tmp_path):
+    from io import BytesIO
+    from openpyxl import Workbook
+
+    output = BytesIO()
+    book = Workbook()
+    book.active.append(['Not an escrow table'])
+    book.save(output)
+    book.close()
+    with DataSpace.open(tmp_path, mode='offline') as space:
+        directory = space.incoming(ESCROW)
+        (directory / '01072026.xlsx').write_bytes(output.getvalue())
+        (directory / '01082026.xlsx').write_bytes(project_finance_workbook())
+        settings = dict(prepare='local', as_of='2026-12-17')
+        run = space.run('regional_mart', **settings)
+        assert run.outcome == 'partial'
+        assert len(run.downloads()) == 3 and len(run.original_refs) == 2
+        rejected, = run.manifest['rejected']
+        assert rejected['target'] == ESCROW and rejected['issue'] == '2026-07-01'
+        assert rejected['code'] == 'cbr.escrow_table_unresolved'
+        assert any('01072026.xlsx' in warning for warning in run.manifest['warnings'])
+        index = json.loads(space.read(next(r for r in run.product_refs if r.member == INDEX_NAME)))
+        assert [s['issue'] for s in index['sources']] == ['2026-08-01']
+        assert run.manifest['metrics']['values'] > 0
+        strict = space.run('regional_mart', **settings, allow_partial=False)
+        assert strict.outcome == 'failed' and not strict.downloads()
+        again = space.run('regional_mart', snapshot_id=run.snapshot_id)
+        assert again.outcome == 'partial' and again.downloads() == run.downloads()
+        assert again.manifest['rejected'] == [rejected]

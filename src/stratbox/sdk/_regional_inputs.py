@@ -105,33 +105,71 @@ def _select(space, targets, cutoff, pinned):
     return _current(space, refs)
 
 
-def _current(space, refs):
+def _bundle(ref):
+    return ref.role, ref.prefix, ref.revision, ref.build
+
+
+def _carrier(ref):
+    return ref.sha256 if ref.role == 'originals' else ref.metadata.get('source_sha256')
+
+
+def _current(space, refs, *, warnings=None):
     """Choose one complete delivery per issue, identically in preview, preparation and selection."""
     rank = space.store.delivery_order(refs)
     # A re-delivered original supersedes its old children. Complete builds stay together.
-    full_sources = {(r.metadata['target'], r.metadata.get('source_sha256') or r.sha256)
+    full_sources = {(_target(r), _carrier(r) or r.sha256)
                     for r in refs if not r.metadata.get('period_selection')}
     groups = {}
     for ref in refs:
         target, schema, role, _, issue, day, _ = _description(ref)
         key = (target, 'rolling' if '/rolling/' in ref.prefix else day.isoformat() if day else issue)
-        if ref.metadata.get('period_selection') and (target, ref.metadata.get('source_sha256')) in full_sources:
+        if ref.metadata.get('period_selection') and (target, _carrier(ref)) in full_sources:
             continue
         priority = (int(schema != 'regional-archive.v1'),
                     rank.get(ref.key, 0), ref.revision, ref.build, role)
-        bundle = ref.role, ref.prefix, ref.revision, ref.build
-        if key in groups and groups[key][1] == bundle:
-            groups[key][2].append(ref)
-        elif key not in groups or priority > groups[key][0]:
-            groups[key] = (priority, bundle, [ref])
-    return tuple(ref for key in sorted(groups) for ref in sorted(groups[key][2], key=lambda v: v.member))
+        groups.setdefault(key, {}).setdefault(_bundle(ref), (priority, []))[1].append(ref)
+
+    selected = []
+    for key in sorted(groups):
+        options = sorted(groups[key].values(), key=lambda item: item[0], reverse=True)
+        members = options[0][1]
+        # If both the published view and its retained object were lost, an
+        # exact other representation can still serve the same source bytes.
+        # Never roll back to a different revision or hide a changed file.
+        digest = _carrier(members[0])
+        alternatives = [other for _, other in options[1:]
+                        if digest and other[0].role != members[0].role
+                        and all(_carrier(r) == digest for r in other)]
+        if alternatives:
+            states = {space.store.probe(r) for r in members}
+            if 'missing' in states and 'conflict' not in states:
+                for other in alternatives:
+                    if all(space.store.probe(r) in {'ready', 'restorable'} for r in other):
+                        if warnings is not None:
+                            warnings.append(f'{key[0]} {key[1]} missing {members[0].role}. '
+                                            f'Using verified {other[0].role} for the same source.')
+                        members = other
+                        break
+        selected.extend(sorted(members, key=lambda v: v.member))
+    return tuple(selected)
 
 
 def sources(space, targets, cutoff, pinned):
     refs = _select(space, targets, cutoff, pinned)
-    result = []
+    # Missing inputs can remain in the catalog after an unsuccessful
+    # acquisition. Do not mix the surviving parts of an incomplete delivery
+    # with a different build, and never relax a pinned selection.
+    bound, unavailable = [], set()
     for ref in refs:
         target, schema, role, name, issue, day, basis = _description(ref)
-        result.append(Source(target, schema, role, name, issue, space.store.path(ref),
-                             day, basis, ref.key, ref.sha256))
-    return refs, result
+        try:
+            path = space.store.path(ref)
+        except FileNotFoundError:
+            if pinned:
+                raise
+            unavailable.add(_bundle(ref))
+            continue
+        bound.append((ref, Source(target, schema, role, name, issue, path,
+                                  day, basis, ref.key, ref.sha256)))
+    complete = [(ref, item) for ref, item in bound if _bundle(ref) not in unavailable]
+    return tuple(ref for ref, _ in complete), [item for _, item in complete]

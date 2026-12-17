@@ -47,7 +47,7 @@ def _listing(box, route, pool):
     inputs = {'query': IssueQuery(mode='observed', asset_ids=assets)}
     if locator and locator in pool:
         inputs['index'] = pool[locator]
-    with shared_index_access(pool, locator):
+    with shared_index_access(pool, None if 'index' in inputs else locator):
         checked = invoke(box, 'operation.source.check', inputs, target)
     if locator and isinstance(checked.get('evidence'), Material):
         pool[locator] = replace(checked['evidence'], source_id=None)
@@ -79,7 +79,15 @@ def _unreviewed(target, issues):
     return f'{target} unsupported layout, skipped ({len(issues)}) [{_label(issues)}]'
 
 
-def _history(space, box, route, cutoff, retained, refresh, pool, checkpoint, warnings):
+def _note_failure(failures, target, exc):
+    # Count failed operations per source. A shared index can serve multiple
+    # targets, so these counts never imply the number of HTTP requests.
+    code = exc.code if isinstance(exc, ExecutionFailure) else type(exc).__name__
+    group = failures.setdefault(target, {})
+    group[code] = group.get(code, 0) + 1
+
+
+def _history(space, box, route, cutoff, retained, refresh, pool, checkpoint, warnings, failures):
     target = route.target
     required = _issues(target, cutoff, retained)
     wanted = required if refresh else required - retained
@@ -91,6 +99,7 @@ def _history(space, box, route, cutoff, retained, refresh, pool, checkpoint, war
             if getattr(exc, 'code', '') in _FATAL:
                 warnings.append(f'{target} index unchecked. No deliveries attempted.')
                 raise
+            _note_failure(failures, target, exc)
             warnings.append(f'{target} index unavailable ({_failure(exc)}). No deliveries attempted.')
         else:
             checkpoint()
@@ -123,6 +132,7 @@ def _history(space, box, route, cutoff, retained, refresh, pool, checkpoint, war
                         warnings.append(f'{target} stopped at {issue}. Last accepted: {confirmed or "none"}. '
                                         f'Not attempted: {len(queue) - index - 1}.')
                         raise
+                    _note_failure(failures, target, exc)
                     if getattr(exc, 'code', '') == 'http.origin_suspended':
                         skipped += 1
                     else:
@@ -133,7 +143,7 @@ def _history(space, box, route, cutoff, retained, refresh, pool, checkpoint, war
             if skipped:
                 warnings.append(f'{target} not attempted ({skipped}) due to http.origin_suspended.')
             warnings.extend(f'{target} acquisition failed ({count}): {reason}'
-                            for reason, count in errors.most_common(3))
+                            for reason, count in errors.most_common())
     missing = required - retained
     if missing:
         warnings.append(f'{target} unavailable issues ({len(missing)}) [{_label(missing)}]. '
@@ -149,10 +159,10 @@ def _retained(space, target, cutoff, warnings):
         unsupported = _issues(target, cutoff, observed) - _REVIEWED[target]
         if unsupported:
             warnings.append(_unreviewed(target, unsupported))
-    result = set()
+    result, unavailable = set(), set()
     refs = [ref for ref in refs if _eligible(ref, (target,), cutoff)]
     if hasattr(space, 'store'):
-        refs = _current(space, refs)
+        refs = _current(space, refs, warnings=warnings)
     for ref in refs:
         if hasattr(space, 'store'):
             state = space.store.probe(ref)
@@ -161,15 +171,19 @@ def _retained(space, target, cutoff, warnings):
             if state == 'restorable':
                 space.store.restore(ref)
             elif state == 'missing':
+                unavailable.add(ref.metadata['issue'])
                 continue
         result.add(ref.metadata['issue'])
-    return result
+    if unavailable:
+        warnings.append(f'{target} incomplete local deliveries ({len(unavailable)}) [{_label(unavailable)}].')
+    return result - unavailable
 
 
 def prepare(space, *, cutoff: date, targets: tuple[str, ...], refresh: bool = False,
-            checkpoint=None, observe=None, local=False) -> list[str]:
+            checkpoint=None, observe=None, local=False, failures=None) -> list[str]:
     """Keep accepted deliveries. Discard a failed coordinator before the next independent source."""
     warnings, pool = [], space._index_pool if getattr(space, '_execution_depth', 0) else {}
+    failures = {} if failures is None else failures
     refresh = refresh or space.mode == 'refresh'
     check = checkpoint if checkpoint is not None else lambda: None
     check()
@@ -188,13 +202,14 @@ def prepare(space, *, cutoff: date, targets: tuple[str, ...], refresh: bool = Fa
                     box = session.enter_context(space.box(observer=observe))
                 if target in _DATED:
                     _history(space, box if online else None, route, cutoff, retained,
-                             refresh, pool, check, warnings)
+                             refresh, pool, check, warnings, failures)
                     continue
                 validate = getattr(space, 'reuse', 'missing') == 'validate'
                 if online and (refresh or validate or not retained):
                     _obtain(space, box, route, None, force=True)
                     continue
             except _UNAVAILABLE as exc:
+                _note_failure(failures, target, exc)
                 state = 'not attempted' if getattr(exc, 'code', '') == 'http.origin_suspended' else 'acquisition failed'
                 warnings.append(f'{target} {state} ({_failure(exc)})')
                 if getattr(exc, 'code', '') in _FATAL:

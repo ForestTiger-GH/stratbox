@@ -12,12 +12,13 @@ from stratbox.shared.errors import StratboxError
 def shared_index_access(pool, locator):
     """Reuse a denied index within this plan, never a parse error from another series."""
     key = ('index_error', locator)
-    if locator and pool is not None and key in pool:
+    if locator and pool is not None and locator not in pool and key in pool:
         raise pool[key]
     try:
         yield
     except StratboxError as error:
-        if locator and pool is not None and error.code in {'http.forbidden', 'http.origin_suspended'}:
+        if (locator and pool is not None and locator not in pool and error.outcome != 'cancelled'
+                and error.code in {'http.forbidden', 'http.origin_suspended'}):
             pool[key] = error
         raise
 

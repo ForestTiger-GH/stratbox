@@ -52,6 +52,9 @@ def index_snapshot(space, targets, *, discover=False):
             if not locator:
                 return None, reads
             if locator not in space._index_pool and discover:
+                if (('index_error', locator) in space._index_pool
+                        or ('index_error', locator, key) in space._index_pool):
+                    return None, reads
                 try:
                     with shared_index_access(space._index_pool, locator):
                         checked = invoke(box, 'operation.source.check',

@@ -73,7 +73,6 @@ class _Review:
         self.space, self.session, self.discover = space, session, discover
         self.box = session.enter_context(space.box())
         self.scans, self.inventories = {}, {}
-        self.denied_indexes = {}
         self.closed = True
         self.items = []
 
@@ -106,7 +105,7 @@ class _Review:
                 inputs = {'query': IssueQuery(mode='observed', ambiguity='report')}
                 if locator in pool:
                     inputs['index'] = pool[locator]
-                with shared_index_access(self.denied_indexes, locator):
+                with shared_index_access(pool, locator):
                     checked = invoke(self.box, 'operation.source.check', inputs, target)
                 if locator and isinstance(checked.get('evidence'), Material):
                     pool[locator] = replace(checked['evidence'], source_id=None)

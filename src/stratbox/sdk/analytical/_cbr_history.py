@@ -1,7 +1,7 @@
 """Finite CBR histories assembled from registered source and product actions."""
 
 from collections import Counter, defaultdict
-from dataclasses import asdict, dataclass, replace
+from dataclasses import asdict, dataclass, field, replace
 from datetime import date
 from importlib.metadata import PackageNotFoundError, version
 import json
@@ -19,6 +19,7 @@ from stratbox.shared.data.selection import IssueQuery, publication_key
 from stratbox.shared.data.state_evidence import AcceptedUseRef
 from stratbox.shared.data.space.refs import FileRef
 from stratbox.shared.errors import StratboxError
+from stratbox.shared.errors.failures import ExecutionFailure
 from stratbox.shared.identity import ByteIdentity
 
 from .._space_sources import asset_filename
@@ -231,7 +232,15 @@ def _publication_selection(context, target, query, source_inputs, pool):
     return {issue: assets[0] for issue, assets in groups.items() if issue not in ambiguous}, ambiguous
 
 
-def _select_issues(context, target, date_from, date_to, issues, supplied, source_inputs, pool):
+def _validation_blocked(error):
+    # A missing/withdrawn file and invalid content are not transport outages.
+    return (getattr(error, 'outcome', None) != 'cancelled' and getattr(error, 'code', '') in {
+        'http.origin_suspended', 'http.forbidden', 'http.rate_limited', 'http.server_error',
+        'http.connection_failed', 'http.timeout'})
+
+
+def _select_issues(context, target, date_from, date_to, issues, supplied, source_inputs, pool,
+                   *, standby=()):
     first = date.fromisoformat(str(date_from)) if date_from is not None else None
     last = date.fromisoformat(str(date_to)) if date_to is not None else None
     if first is not None and last is not None and first > last:
@@ -264,8 +273,12 @@ def _select_issues(context, target, date_from, date_to, issues, supplied, source
     try:
         assets, ambiguous = _publication_selection(context, target, query, source_inputs, pool)
     except FAILURES as error:
+        if getattr(error, 'outcome', None) == 'cancelled':
+            raise
+        if _validation_blocked(error):
+            selected_supplied.update(day for day in standby if in_window(day))
         if not explicit:
-            if context.capture is None or not selected_supplied or getattr(error, 'outcome', None) == 'cancelled':
+            if context.capture is None or not selected_supplied:
                 raise
             return tuple(sorted(selected_supplied)), {}, set(), 'observed_space_window', error
         return tuple(sorted(explicit)), {}, set(), 'explicit_requested_issues', error
@@ -303,6 +316,7 @@ class HistorySelection:
     coverage_prefix: str = ''
     coverage_group: str = 'publications'
     discovery_failure: Exception | None = None
+    standby: dict = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -320,15 +334,35 @@ def select_issues(context, target, *, date_from, date_to, issues, original_input
     """Freeze a series' independent obligations before any original is received."""
     originals = _normalize_inputs(original_inputs)
     accepted = _normalize_inputs(accepted_issues)
+    # A validation request must try the publisher before any retained
+    # workbook. A refused index still permits a separate, partial edition.
+    standby = {}
+    if (context.capture is not None and context.capture.space.reuse == 'validate'
+            and context.capture.space.network_allowed(target) and not source_inputs):
+        standby, originals = originals, {}
     with phase(context, 'discovery'):
         requested, assets, ambiguous, coverage_scope, discovery_failure = _select_issues(
-            context, target, date_from, date_to, issues, originals.keys() | accepted.keys(), source_inputs, pool)
+            context, target, date_from, date_to, issues, originals.keys() | accepted.keys(), source_inputs, pool,
+            standby=standby)
+    fallback = bool(standby) and _validation_blocked(discovery_failure)
+    if fallback:
+        originals = standby
     context.expect(coverage_group, (coverage_prefix + issue for issue in requested),
         source=coverage_scope, closed=coverage_scope == 'explicit_requested_issues', phase='extraction')
-    if coverage_scope == 'observed_space_window' and discovery_failure is not None:
+    if discovery_failure is not None and (coverage_scope == 'observed_space_window' or fallback):
+        context.expect('publication_indexes', (target,), source='publisher_index', closed=False, phase='discovery')
         record_failure(context, target, discovery_failure, group='publication_indexes')
     return HistorySelection(target, requested, coverage_scope, assets, ambiguous, originals,
-                            accepted, coverage_prefix, coverage_group, discovery_failure)
+                            accepted, coverage_prefix, coverage_group, discovery_failure, standby)
+
+
+def _local_workbook(context, selected, issue, ref):
+    from ._managed_inputs import history_name
+    if (ref.role != 'originals' or ref.metadata['target'] != selected.target
+            or ref.metadata['issue'] != issue or ref.member != 'source.xlsx'):
+        raise ValueError('The retained original belongs to another source or issue.')
+    context.capture.select(ref)
+    return _IssueEntrance({}, history_name(ref), None, 'managed_original', ref)
 
 
 def _plan_acquisition(context, selections):
@@ -355,13 +389,7 @@ def _plan_acquisition(context, selections):
                     if issue in selected.originals:
                         supplied = selected.originals[issue]
                         if context.capture is not None and isinstance(supplied, FileRef):
-                            from ._managed_inputs import history_name
-                            if (supplied.role != 'originals' or supplied.metadata['target'] != selected.target
-                                    or supplied.metadata['issue'] != issue or supplied.member != 'source.xlsx'):
-                                raise ValueError('The retained original belongs to another source or issue.')
-                            context.capture.select(supplied)
-                            acquired[key] = _IssueEntrance({}, history_name(supplied), None,
-                                                           'managed_original', supplied)
+                            acquired[key] = _local_workbook(context, selected, issue, supplied)
                         elif isinstance(supplied, (str, Path)):
                             path = Path(supplied).expanduser()
                             asset = PublicationAsset(selected.target, issue, 'main',
@@ -405,6 +433,11 @@ def _plan_acquisition(context, selections):
 
 def _received(context, key, selected, result, local_assets):
     issue = key[1]
+    # A failed receive can surface its acceptance obligation before the HTTP cause.
+    if result.outcome == 'failed':
+        failure = next((item for item in result.diagnostics if _validation_blocked(item)), None)
+        if failure is not None:
+            raise ExecutionFailure(failure)
     result.require()
     material = result.output('material')
     if key in local_assets:
@@ -541,9 +574,18 @@ def stream_issues(context, selections, consume, *, ready=None, resume=None):
                 with phase(context, 'acquisition'):
                     _stage(context, selected, issue, 'receiving')
                     action, arguments = pending.pop(key)
-                    result = yield 'acquisition', action, arguments, key
-                    prepared = _received(context, key, selected, result, local_assets)
-                    del result
+                    try:
+                        result = yield 'acquisition', action, arguments, key
+                        prepared = _received(context, key, selected, result, local_assets)
+                        del result
+                    except FAILURES as error:
+                        if issue not in selected.standby or not _validation_blocked(error):
+                            raise
+                        label = 'validation/' + selected.coverage_prefix + issue
+                        context.expect('validation_requests', (label,), source='publisher_validation',
+                                       closed=False, phase='acquisition')
+                        record_failure(context, label, error, group='validation_requests')
+                        prepared = _local_workbook(context, selected, issue, selected.standby[issue])
             if prepared is not None or issue in selected.accepted:
                 if prepared is not None and prepared.original is not None and prepared.parent is None:
                     parent = context.capture.original(selected.target, issue, prepared.original,
