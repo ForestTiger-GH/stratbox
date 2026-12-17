@@ -155,6 +155,9 @@ def publication_review(manifest):
     if metrics.get('index_error'):
         error = metrics['index_error']
         lines.append('Publisher index unavailable: ' + str(error.get('code') if hasattr(error, 'get') else error))
+    for stage, counts in (manifest.get('publisher_index_failures') or {}).items():
+        for code, count in counts.items():
+            lines.append(f'Publisher indexes unavailable during {stage}: {count} ({code}).')
     access = manifest.get('publisher_access') or {}
     if access:
         for host, info in access.items():
@@ -175,6 +178,7 @@ def publication_review(manifest):
             lines.insert(0, 'Access details for the saved run:')
         lines.append('Keep the same data root. Check publisher access before retrying. '
                      'For local processing supply the original files and choose NETWORK = "offline".')
+    lines.extend(_regional_review(metrics))
     if acquisition.get('selected'):
         lines.append(f"Accepted inputs: {dict(acquisition['selected'])}")
     if rejected:
@@ -194,3 +198,34 @@ def publication_review(manifest):
             reason = metrics.get('publication_diagnostic') or 'dbf.selection_blocked'
             lines.append(f'Delivery withheld ({reason}). Verified pairs are retained for the next run.')
     return tuple(lines)
+
+
+def _regional_review(metrics):
+    """Count targets separately from HTTP requests, files, sheets and planned slots."""
+    access = metrics.get('acquisition') or {}
+    policy = access.get('policy') or {}
+    present = set(access.get('available_targets') or ())
+    if not policy:
+        return
+    yield f"Regional sources with accepted inputs: {len(present.intersection(policy))} / {len(policy)}."
+    for publisher in sorted({target.partition('.')[0] for target in policy}):
+        targets = {t for t in policy if t.startswith(publisher + '.')}
+        states = {policy[t] for t in targets}
+        counts = ', '.join(f'{state} {sum(policy[t] == state for t in targets)}' for state in sorted(states))
+        yield f"{publisher.upper()} | accepted {len(present & targets)} / {len(targets)} | network: {counts}."
+    for label, key in (('Accepted', 'available_targets'), ('Missing', 'missing_targets'),
+                       ('Affected by HTTP 403', 'denied_targets'), ('Paused locally', 'paused_targets'),
+                       ('Retained despite delivery failures', 'fallback_targets'), ('Outside plan', 'out_of_scope')):
+        if values := access.get(key):
+            yield f"{label} ({len(values)}): " + ', '.join(values)
+    failures = access.get('failed_targets') or {}
+    for code in sorted({code for codes in failures.values() for code in codes}):
+        affected = [t for t in failures if code in failures[t]]
+        yield f"{code} | affected targets {len(affected)}: " + ', '.join(affected)
+    for role, book in (metrics.get('books') or {}).items():
+        populated = book['sheets_with_data']
+        yield (f"{role} | sheets with values {populated} / {populated + book['empty_sheets']} | "
+               f"empty {book['empty_sheets']} | sheets contributing to plan {book['sheets_in_scope']} | "
+               f"covered {book['satisfied']} of {book['required']} | supplementary {book['supplementary']}")
+    if metrics.get('values') and not metrics.get('satisfied'):
+        yield 'Supplementary values only. No planned observations were supplied.'

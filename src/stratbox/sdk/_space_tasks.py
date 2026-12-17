@@ -8,7 +8,6 @@ import json
 from hashlib import sha256
 from tempfile import TemporaryDirectory
 
-from ._space_intake import FORM_FILE
 from ._space_results import logical, receipt
 from .analytical.workspace import AnalyticalWorkspace
 
@@ -40,7 +39,7 @@ def _native_file(space, ref, tmp):
 def _forms(space, task, options, tmp):
     from .analytical._form_calendar import form_now
     from .analytical.banking_forms import FORMS
-    from .analytical._reporting_forms_originals import FEED, FORMATS
+    from .analytical._reporting_forms_originals import FEED, FORMATS, manual_forms
     if space.network_allowed(FEED.id) and (space.mode == 'refresh' or space.reuse == 'validate'):
         return
     conversion = task == 'dbf_csv'
@@ -55,7 +54,7 @@ def _forms(space, task, options, tmp):
 
     def requested(code, issue):
         return (not codes or code in codes) and (issue in days if days else first <= issue <= last)
-    files = {}
+    files, conflicts = {}, {}
     from ._space_sources_dbf import dbf_inventory
     retained = {}
     for key, group in dbf_inventory(space).items():
@@ -68,25 +67,17 @@ def _forms(space, task, options, tmp):
         if carrier:
             retained[key] = carrier
     if space.mode != 'rebuild':
-        seen = set()
-        for item in space._scan_collection(prefix):
-            match = FORM_FILE.fullmatch(item.path.name)
-            if not match:
-                continue
-            code, y, m, d, fmt = match.groups()
-            issue = date(int(y), int(m), int(d)).isoformat()
-            if fmt.lower() not in formats or not requested(code, issue):
-                continue
-            if item.conflicts(issue):
-                raise ValueError(f'intake.issue_conflict: {item.path.name}')
-            if (code, issue) in seen:
-                raise ValueError(f'selection.ambiguous_revision: {code} {issue}')
-            seen.add((code, issue))
-            files[code, issue] = item.path
+        manual, conflicts = manual_forms(space._scan_collection(prefix), formats, requested)
+        if conflicts and not conversion:
+            raise ValueError(next(iter(conflicts.values())))
+        files.update((key, item.path) for key, item in manual.items() if key not in conflicts)
     # Open only the chosen revision, and let a new manual delivery supersede it.
     for key, ref in retained.items():
-        if key not in files:
+        if key not in files and key not in conflicts:
             state = space.store.probe(ref)
+            if conversion and state == 'conflict':
+                conflicts[key] = f'Data-space member changed: {ref.relative_path}'
+                continue
             if state == 'missing':
                 continue
             if state == 'restorable':
@@ -94,6 +85,8 @@ def _forms(space, task, options, tmp):
             files[key] = _native_file(space, ref, tmp)
     if files:
         options['space_form_files'] = files
+    if conflicts:
+        options['space_form_conflicts'] = tuple((code, day, reason) for (code, day), reason in sorted(conflicts.items()))
 
 
 def _history(space, tmp, task, options):

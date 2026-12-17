@@ -51,6 +51,23 @@ def _day(value):
     return date.fromisoformat(str(value))
 
 
+def _policy(default_text_encoding, encoding_overrides):
+    """Normalize caller scopes identically for preflight, conversion and reuse."""
+    return DBFPreservationPolicy(encoding=default_text_encoding, encoding_basis='caller', include_deleted=True,
+        overrides=tuple(DBFEncodingOverride(_FEED.id, _day(issue).isoformat(), member, encoding, 'caller', _asset_id(code))
+            for (code, issue, member), encoding in (encoding_overrides or {}).items()))
+
+
+def normalize_encoding(options):
+    """Freeze the effective settings before a managed plan receives its digest."""
+    policy = _policy(options.pop('default_text_encoding', 'cp866'), options.pop('encoding_overrides', None))
+    if policy.encoding != 'cp866':
+        options['default_text_encoding'] = policy.encoding
+    if policy.overrides:
+        options['encoding_overrides'] = {(item.asset_id[-3:], item.issue_id, item.member): item.encoding
+                                         for item in policy.overrides}
+
+
 def _months(start, end):
     first = start.year * 12 + start.month - 1 + (start.day != 1)
     last = end.year * 12 + end.month - 1
@@ -360,13 +377,13 @@ class _PublicationPlan:
 
 
 def _plan(context, query, forms, exact, first, last, formats, *, originals_dir, index,
-        probe, max_publications, policy, save_originals, save_dbf):
+        probe, max_publications, policy, save_originals, save_dbf, conflicts=()):
     eligible = {day.isoformat() for day in exact}
     reused, invalid, absent = {}, {}, set()
     if context.capture is not None:
         selected = select_managed(context, query, forms, exact, first, last, formats,
             files=originals_dir, index=index, probe=probe, max_publications=max_publications,
-            policy=policy, save_originals=save_originals, save_dbf=save_dbf)
+            policy=policy, save_originals=save_originals, save_dbf=save_dbf, conflicts=conflicts)
         coordinates, listed, ambiguous = selected.coordinates, selected.listed, selected.ambiguous
         if len(coordinates) > max_publications:
             raise ValueError('The selected publication count exceeds max_publications.')
@@ -445,7 +462,7 @@ def run(context, *, date_from='2023-01-01', date_to='2028-01-01', dates_override
         encoding_overrides=None, strict=True, allow_partial=True, keep_source_archives=False,
         zip_compression='deflated', originals_dir=None, index=None, max_parallel=None,
         max_publications=5000, max_dbf_members=20000, space_form_files=None, save_originals=False, save_dbf=False,
-        max_archive_bytes=16 * 1024**3):
+        max_archive_bytes=16 * 1024**3, space_form_conflicts=()):
     """Export selected forms by issue date and preserve physical DBF order and values.
 
     An observed index can bound a selection without certifying the publisher's
@@ -454,7 +471,7 @@ def run(context, *, date_from='2023-01-01', date_to='2028-01-01', dates_override
     Disable it to require closed, complete coverage. Both policies retain the report.
     """
     managed = context.capture is not None
-    if space_form_files is not None:
+    if space_form_files is not None or space_form_conflicts:
         if originals_dir is not None or not managed:
             raise ValueError('Managed form files require one data space input.')
         originals_dir = space_form_files
@@ -490,9 +507,7 @@ def run(context, *, date_from='2023-01-01', date_to='2028-01-01', dates_override
     last = exact[-1] if exact else _day(date_to) if date_to is not None else None
     query = IssueQuery('range', asset_ids=forms, date_from=first, date_to=last,
                        formats=formats, ambiguity='report')
-    policy = DBFPreservationPolicy(encoding=default_text_encoding, encoding_basis='caller', include_deleted=True,
-        overrides=tuple(DBFEncodingOverride(_FEED.id, _day(issue).isoformat(), member, encoding, 'caller', _asset_id(code))
-            for (code, issue, member), encoding in (encoding_overrides or {}).items()))
+    policy = _policy(default_text_encoding, encoding_overrides)
     context.allow_partial = allow_partial
     requested_period = first.isoformat() if last is None or first == last else f'{first.isoformat()}_to_{last.isoformat()}'
     report_name = 'dbf_collection_report.json'
@@ -502,7 +517,7 @@ def run(context, *, date_from='2023-01-01', date_to='2028-01-01', dates_override
     with phase(context, 'discovery'):
         plan = _plan(context, query, forms, exact, first, last, formats, originals_dir=originals_dir, index=index,
                      probe=probe_missing_selected_forms, max_publications=max_publications,
-                     policy=policy, save_originals=save_originals, save_dbf=save_dbf)
+                     policy=policy, save_originals=save_originals, save_dbf=save_dbf, conflicts=space_form_conflicts)
         pending = plan.coordinates - plan.ambiguous - plan.reused.keys() - plan.invalid.keys() - plan.absent
         keys = tuple(source_key(code, day) for code, day in sorted(pending)
                      if (code, day) not in plan.observed or
@@ -510,7 +525,7 @@ def run(context, *, date_from='2023-01-01', date_to='2028-01-01', dates_override
         unavailable = {}
         retained = (retained_materials(context.box, keys, failures=unavailable)
                     if keys and context.mode != 'refresh' and (managed or originals_dir is None) else {})
-    selected_exports = []
+    selected_exports, preparation_errors = [], {}
     with phase(context, 'acquisition'):
         for code, day in sorted(pending, key=lambda value: (value[1], value[0])):
             asset = plan.observed.get((code, day))
@@ -525,6 +540,7 @@ def run(context, *, date_from='2023-01-01', date_to='2028-01-01', dates_override
                     asset = direct_asset(context, code, day, preferred[0])
                     alternatives = tuple(preferred[1:])
                 except (RuntimeError, ValueError, OSError, StratboxError) as error:
+                    preparation_errors[code, day] = error
                     context.record(_coordinate(code, day), group=_PUBLICATIONS, status='failed',
                         diagnostic='dbf.probe_preparation_failed', detail=_diagnostic(error))
             if asset is not None:
@@ -637,11 +653,17 @@ def run(context, *, date_from='2023-01-01', date_to='2028-01-01', dates_override
         'encoding': policy.encoding, 'include_deleted': policy.include_deleted,
         'keep_source_archives': keep_source_archives}
     if managed:
+        overrides = defaultdict(dict)
+        for item in policy.overrides:
+            if (item.asset_id[-3:], item.issue_id) in plan.coordinates:
+                overrides[f'{item.issue_id}/{item.asset_id}'][item.member] = item.encoding
         summary.update(save_originals=save_originals, save_dbf=save_dbf,
+            encoding_overrides=dict(overrides),
             exported_dbf_members=sum(len(form['files']) for group in date_manifests.values() for form in group),
             reused_publications=len(plan.reused), complete=not incomplete and plan.closed,
             missing_pairs=sorted(_coordinate(*key) for key in missing_pairs),
-            invalid_pairs={_coordinate(*key): _diagnostic(error) for key, error in plan.invalid.items()})
+            invalid_pairs={_coordinate(*key): _diagnostic(error)
+                           for key, error in (plan.invalid | preparation_errors).items()})
     context.materialize(_manifest({**summary, 'forms': {day.name: entries
         for day, entries in sorted(date_manifests.items())}}), report_name, role='report', product_key='dbf_report')
     if managed:

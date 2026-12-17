@@ -12,6 +12,7 @@ import re
 import stat
 
 from stratbox.actions.products.regional_mart.catalog import sheets_for, targets_for
+from stratbox.actions.products.regional_mart.sme import reconcile
 from stratbox.domains.fns.common.mappings import KINDS, MEASURE_ORDER
 from stratbox.domains.fns.common.semantics import COUNTER_ALIASES
 from stratbox.shared.data.space.refs import FileRef
@@ -49,6 +50,9 @@ def _fns(target, day, data):
                 or row[0] and not re.fullmatch('[0-9]{2,3}', row[0])
                 or any(token and not re.fullmatch('[0-9]{1,18}', token) for token in row[2:])):
             raise ValueError(f'Invalid FNS regional archive row {source.line_num}.')
+        if sme:
+            data_row = dict(zip(names, row))
+            reconcile({key: int(data_row[alias]) for key, alias in COUNTER_ALIASES if data_row.get(alias)})
         # A historical code may be shared by a composite and one of its members.
         key = row[0], row[1]
         if key in seen:

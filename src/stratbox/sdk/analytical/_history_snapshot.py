@@ -1,5 +1,6 @@
 """Reopen a complete observed inventory without promoting it to closed coverage."""
 
+from copy import copy
 from dataclasses import replace
 
 from stratbox.shared.data.materials.carriers import Material
@@ -60,9 +61,12 @@ def index_snapshot(space, targets, *, discover=False):
                         checked = invoke(box, 'operation.source.check',
                                          {'query': IssueQuery(mode='observed', ambiguity='report')}, target)
                 except (StratboxError, OSError, RuntimeError, ValueError) as error:
-                    # Reuse this probe only for its own series. Shared access denials
-                    # are additionally remembered at URL scope by shared_index_access.
-                    space._index_pool['index_error', locator, key] = error
+                    if getattr(error, 'outcome', None) == 'cancelled':
+                        raise
+                    # Preserve a failed scan only for its own series. Transport
+                    # failures are already remembered at URL scope.
+                    if ('index_error', locator) not in space._index_pool:
+                        space._index_pool['index_error', locator, key] = copy(error)
                     return None, reads
                 index = checked.get('evidence')
                 if isinstance(index, Material):

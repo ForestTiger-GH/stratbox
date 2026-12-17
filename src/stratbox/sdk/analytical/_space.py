@@ -101,7 +101,7 @@ class AnalyticalCapture:
         return self._records_hit(target, issue, None, parent.sha256, accepted.value_identity, parent, None)
 
     def records(self, target, issue, dataset, accepted, *, source_sha256, parent=None,
-                asset_id=None, metadata=None):
+                asset_id=None, metadata=None, empty_columns=()):
         """Serialize one source's rows, prior to history, alignment and calculation."""
         from .._space_sources_tables import _field, record_rows, record_schema, record_table
 
@@ -111,10 +111,10 @@ class AnalyticalCapture:
         if previous is not None:
             return (previous,)
         rows = record_rows(dataset)
-        if not rows:
+        if not rows and not empty_columns:
             return ()
         table = record_table(target)
-        columns = sorted({key for row in rows for key in row})
+        columns = sorted({key for row in rows for key in row} if rows else empty_columns)
         source_name = getattr(parent, 'metadata', {}).get('filename')
         # Both freshly accepted and hydrated datasets already carry the canonical
         # fingerprint. Re-encoding a large history here would scan every cell again.

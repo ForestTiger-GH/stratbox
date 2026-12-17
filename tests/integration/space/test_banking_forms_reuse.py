@@ -360,3 +360,61 @@ def test_first_book_uses_short_reviewed_calendar_without_rebuilding_the_local_ov
         metrics = result.manifest['metrics']
         assert metrics['first_workbook'] == 'CBR_0409802_SELECTED.xlsx'
         assert 0 < metrics['first_workbook_seconds'] <= metrics['forms']['135']['ready_after_seconds']
+
+
+def _book_values(result):
+    from openpyxl import load_workbook
+    book = load_workbook(result.downloads()[0], read_only=True, data_only=True)
+    try:
+        return [value for sheet in book for row in sheet.values for value in row if value is not None]
+    finally:
+        book.close()
+
+
+def test_empty_selection_survives_label_and_order_changes_with_or_without_originals(tmp_path):
+    for save in (False, True):
+        for size in (1, 2):
+            banks = (('2000', 'Selected bank'), ('3000', 'Other bank'))[:size]
+            options = dict(OPTIONS, banks=banks, date_to=NEXT, save_originals=save, allow_partial=False)
+            with DataSpace.open(tmp_path / f'{save}-{size}', mode='offline') as space:
+                folder = space.incoming(TARGET)
+                (folder / NAME).write_bytes(_dbf())
+                may = folder / '135-20260501.dbf'
+                may.write_bytes(_dbf('77'))
+                first = space.run('banking_forms', **options)
+                assert 77 in _book_values(first)
+                replacement = character_dbf(('REGN', 'C1_3', 'C2_3'), (('1000', 'H1.0', '20'),))
+                may.write_bytes(replacement)
+                revised = space.run('banking_forms', **options)
+                assert revised.outcome == 'succeeded' and 77 not in _book_values(revised)
+                report = revised.manifest['metrics']['forms']['135']
+                assert report['publication_coverage'] == 'complete' and report['numerical_coverage'] == 'partial'
+                assert report['included_issues'] == [DAY] and NEXT in report['absent_subject_issues']
+                marker, = [ref for ref in revised.records_refs if ref.metadata['issue'] == NEXT]
+                assert marker.metadata['selection_status'] == 'no_selected_subjects'
+                assert marker.metadata['source_sha256'] == sha256(replacement).hexdigest()
+                assert marker.metadata['row_count'] == 0
+                assert len(space.store.path(marker).read_text().splitlines()) == 1
+                may.unlink()
+                repeat = space.run('banking_forms', **options)
+                assert repeat.manifest.get('reused_from') == revised.run_id
+                renamed = tuple((number, f'Renamed {number}') for number, _ in reversed(banks))
+                changed = space.run('banking_forms', **dict(options, banks=renamed))
+                assert _issue(changed, NEXT)['records_reused']
+                assert _issue(changed, NEXT)['numerical_model'] == 'no_selected_subjects'
+                values = _book_values(changed)
+                assert 10 in values and 77 not in values
+                assert 77 in _book_values(space.open_result('banking_forms', first.run_id))
+
+
+def test_empty_selection_does_not_evict_other_subjects_from_the_same_revision(tmp_path):
+    with DataSpace.open(tmp_path, mode='offline') as space:
+        raw = space.incoming(TARGET) / NAME
+        raw.write_bytes(_dbf())
+        accepted = space.run('banking_forms', **OPTIONS)
+        absent = space.run('banking_forms', **dict(OPTIONS, banks=(('3000', 'Absent bank'),)))
+        assert _issue(absent)['numerical_model'] == 'no_selected_subjects'
+        raw.unlink()
+        repeated = space.run('banking_forms', **dict(OPTIONS, banks=(('2000', 'New label'),)))
+        assert _issue(repeated)['records_reused'] and repeated.records_refs == accepted.records_refs
+        assert 10 in _book_values(repeated)

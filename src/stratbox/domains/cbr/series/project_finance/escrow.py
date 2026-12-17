@@ -1,5 +1,5 @@
 """cbr.project_finance.escrow source definition and explicit competence scope."""
-from stratbox.domains.cbr.errors.bindings.project_finance import METHODS_TABLES_PROJECT_FINANCE_EXTRACTION_EXTRACT, METHODS_INTERPRETATION_PROJECT_FINANCE_INTERPRET
+from stratbox.domains.cbr.errors.bindings.project_finance import METHODS_ESCROW_DOCUMENT_DECODE, METHODS_TABLES_PROJECT_FINANCE_EXTRACTION_EXTRACT, METHODS_INTERPRETATION_PROJECT_FINANCE_INTERPRET
 from stratbox.domains.cbr.errors.bindings.statistics import METHODS_ALIGNMENT_OBSERVATIONS_ALIGN, METHODS_VALIDATION_OBSERVATIONS_VALIDATE, CODECS_DECODE, CODECS_ENCODE
 from stratbox.domains.cbr.errors.bindings.publications import METHODS_PUBLICATIONS_ASSESSMENT_ASSESS, METHODS_MATERIALS_IDENTIFICATION_IDENTIFY, METHODS_PUBLICATIONS_REQUESTS_PREPARE_REQUEST, METHODS_PUBLICATIONS_DISCOVERY_SCAN, METHODS_PUBLICATIONS_SELECTION_SELECT
 from stratbox.actions.model.parameter_profiles import parameter_contracts
@@ -25,6 +25,10 @@ ESCROW = author_source(SeriesSpec(
     commands=MappingProxyType({
         "command.value.encode": CommandSpec(MethodRef("stratbox.domains.cbr.codecs:encode"), direct_errors=CODECS_ENCODE),
         "command.value.decode": CommandSpec(MethodRef("stratbox.domains.cbr.codecs:decode"), direct_errors=CODECS_DECODE),
+        "command.document.decode": CommandSpec(
+            MethodRef("stratbox.domains.cbr.methods.materials.project_finance:decode_document"),
+            ESCROW_TABLE, Applicability(source_ids=frozenset({ESCROW_PUBLICATION.series_id})),
+            parameters=parameter_contracts(('max_materialized_bytes',)), direct_errors=METHODS_ESCROW_DOCUMENT_DECODE),
         "command.request.prepare": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.publications.requests:prepare_request"),
             ESCROW_PUBLICATION, Applicability(source_ids=frozenset({ESCROW_PUBLICATION.series_id})),

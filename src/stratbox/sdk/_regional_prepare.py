@@ -12,7 +12,7 @@ from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.selection import IssueQuery
 from stratbox.shared.errors.failures import ExecutionFailure
 
-from ._regional_inputs import _current, _eligible, _in_calendar, _REVIEWED
+from ._regional_inputs import issue_limit, _current, _eligible, _in_calendar, _REVIEWED
 from ._space_series import _obtain
 from ._space_sources import invoke
 from .analytical._publication_index import index_locator, shared_index_access
@@ -180,7 +180,7 @@ def _retained(space, target, cutoff, warnings):
 
 
 def prepare(space, *, cutoff: date, targets: tuple[str, ...], refresh: bool = False,
-            checkpoint=None, observe=None, local=False, failures=None) -> list[str]:
+            checkpoint=None, observe=None, local=False, failures=None, as_of=None, network_targets=None) -> list[str]:
     """Keep accepted deliveries. Discard a failed coordinator before the next independent source."""
     warnings, pool = [], space._index_pool if getattr(space, '_execution_depth', 0) else {}
     failures = {} if failures is None else failures
@@ -188,20 +188,26 @@ def prepare(space, *, cutoff: date, targets: tuple[str, ...], refresh: bool = Fa
     check = checkpoint if checkpoint is not None else lambda: None
     check()
     active = set(targets_for(sheets_for('ru-macro')))
+    # Resolve every local delivery before admitting network work. The retry
+    # selection narrows publisher access only, never the evidence used in books.
+    planned = []
+    for target in dict.fromkeys(targets):
+        if target in active:
+            check()
+            limit = issue_limit(target, cutoff, as_of)
+            planned.append((target, limit, _retained(space, target, limit, warnings)))
     with ExitStack() as session:
         box = None
-        for target in dict.fromkeys(targets):
-            if target not in active:
-                continue
+        for target, limit, retained in planned:
             check()
             route = space.routes.resolve(target)
-            retained = _retained(space, target, cutoff, warnings)
-            online = not local and space.network_allowed(target)
+            online = (not local and (network_targets is None or target in network_targets)
+                      and space.network_allowed(target))
             try:
                 if online and box is None:
                     box = session.enter_context(space.box(observer=observe))
                 if target in _DATED:
-                    _history(space, box if online else None, route, cutoff, retained,
+                    _history(space, box if online else None, route, limit, retained,
                              refresh, pool, check, warnings, failures)
                     continue
                 validate = getattr(space, 'reuse', 'missing') == 'validate'

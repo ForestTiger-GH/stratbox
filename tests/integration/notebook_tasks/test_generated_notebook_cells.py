@@ -383,6 +383,8 @@ def test_local_wheel_uses_offline_dependencies_and_skips_system_install(tmp_path
     wheel.write_bytes(b'local wheel fixture')
     digest = sha256(wheel.read_bytes()).hexdigest()
     namespace.update(LOCAL_WHEEL=wheel, IN_COLAB=True)
+    record = dict(source_revision='a' * 40, sha256=digest, build_identity='test')
+    (tmp_path / 'release.json').write_text(json.dumps(record))
     metadata_json = json.dumps({'archive_info': {'hashes': {'sha256': digest}}})
     dist = SimpleNamespace(version='1.0', read_text=lambda name: metadata_json)
     monkeypatch.setattr(metadata, 'distribution', lambda package: dist)
@@ -399,7 +401,12 @@ def test_local_wheel_uses_offline_dependencies_and_skips_system_install(tmp_path
     assert pip[pip.index('--find-links') + 1] == str(wheel.parent)
     assert pip[-1].endswith(wheel.as_uri() + '#sha256=' + digest)
     assert '-c' in probe and not namespace['INSTALLATION']['compressed_rar_verified']
-    assert namespace['INSTALL_VERIFIED']
+    assert namespace['INSTALL_VERIFIED'] and namespace['INSTALLATION']['revision_verified']
+    assert namespace['release_record'] == record
+    (tmp_path / 'release.json').write_text(json.dumps(dict(record, sha256='0' * 64)))
+    with pytest.raises(RuntimeError, match='wheel release record'):
+        exec(install, namespace)
+    assert commands == [pip, probe]
 
 
 @pytest.mark.parametrize('discover', [False, True])

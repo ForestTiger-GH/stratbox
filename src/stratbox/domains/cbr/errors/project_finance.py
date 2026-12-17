@@ -18,7 +18,7 @@ DEFINITIONS = (
                 'header_unresolved', 'sheet_unresolved', 'date_required', 'date_invalid',
                 'indicator_unknown', 'indicator_ambiguous', 'columns_short', 'indicator_duplicate',
                 'headers_unknown', 'indicators_insufficient', 'region_before_district',
-                'unexpected_row', 'rows_missing', 'total_missing')),
+                'unexpected_row', 'rows_missing', 'total_missing', 'unit_conflict', 'territory_duplicate')),
             **_refs('source_ref', 'header_ref', 'indicator', 'first_ref', 'second_ref', 'value_ref'),
             **_counts('actual_count', 'minimum_count', 'unknown_count', 'candidate_count'),
             'row': ContextField('int', minimum=1), 'column': ContextField('int', minimum=1),

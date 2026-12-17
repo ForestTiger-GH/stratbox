@@ -9,12 +9,14 @@ from io import StringIO
 import json
 
 from stratbox.domains.cbr.common.escrow import (
-    CUMULATIVE_BASIS, INDICATORS, MONTHLY_BASIS, REVEALED_INDICATORS, escrow_issue_slot,
+    CUMULATIVE_BASIS, INDICATORS, MONTHLY_BASIS, REVEALED_INDICATORS, escrow_issue_slot, escrow_comparable,
 )
 from stratbox.domains.cbr.methods.tables.project_finance.historical import HISTORICAL_INDICATORS
 from stratbox.domains.fns.common.mappings import MEASURE_ORDER, PREFIXES, epoch, mapping
 from stratbox.domains.fns.common.semantics import COUNTER_ALIASES, COUNTERS
 from stratbox.domains.rosstat.methods.interpretation.population import POPULATION_EDITIONS
+from stratbox.shared.reference.geography import resolve_region
+from .sme import reconcile
 from .economy_materials import ESCROW, INDUSTRY, LEGAL, POPULATION, SME, original_rows, population_candidate
 
 
@@ -26,12 +28,6 @@ _INDEXES = {
     ('industrial_production.previous_period_index', 'monthly', 'previous_month'): 'mom',
     ('industrial_production.year_on_year_index', 'monthly', 'same_month_previous_year'): 'yoy',
     ('industrial_production.year_on_year_index', 'ytd', 'same_year_to_date_previous_year'): 'ytd',
-}
-_SIZES = ('micro', 'mini', 'normal')
-_SUMS = {
-    **{f'cnt_{kind}_total': tuple(f'cnt_{kind}_{size}' for size in _SIZES) for kind in ('ul', 'ip')},
-    **{f'all_{size}': (f'cnt_ul_{size}', f'cnt_ip_{size}') for size in _SIZES},
-    'cnt_total': ('cnt_ul_total', 'cnt_ip_total'),
 }
 _LEGAL_FIELDS = {'le_' + key + '__all': key for key in MEASURE_ORDER}
 
@@ -156,10 +152,25 @@ def _fns(source, sink, rows, wide):
         raise ValueError('No recognized FNS regional observations.')
     for (label, code, role), group in groups.items():
         row_id = sink.row(label, code=code, as_of=day, role=role)
-        if not row_id:
-            continue
+        qualify = getattr(sink, 'qualify', None)
         if sme:
-            _sme_totals(group)
+            if not row_id and code in ('29', '72'):
+                # Keep the published evidence even if arithmetic later fills optional columns.
+                published = group.copy()
+            checks = _sme_totals(group)
+            if qualify and 'unverified' in checks.values():
+                qualify(kind='sme_consistency', label=label, code=code, checks=checks)
+        if not row_id:
+            if qualify and code in ('29', '72'):
+                match = resolve_region(label, source=source.target, code=code, as_of=day, role=role)
+                # Retain exactly the published fields, without assigning a perimeter.
+                if match.status == 'perimeter_required':
+                    qualify(kind='fns_perimeter_pending', label=label, code=code, as_of=day.isoformat(),
+                            reason=match.status, candidates=match.candidates,
+                            observations={k: dict(value=str(v['value']) if v['value_status'] == 'reported' else None,
+                                                  status=v['value_status'], coordinate=v['evidence_ref'])
+                                          for k, v in (published if sme else group).items()})
+            continue
         for key, row in group.items():
             metric = ('fns.sme.' if sme else 'fns.1yur.all.') + key
             method = ('published_unspecified_accumulation' if key == 'ceased_bankruptcy_liquidation'
@@ -168,18 +179,25 @@ def _fns(source, sink, rows, wide):
 
 
 def _sme_totals(group):
-    """Derive a total only from a complete, single-date set of operands for one territory."""
-    for key, members in _SUMS.items():
-        if not all(name in group and group[name]['value_status'] == 'reported' for name in members):
-            continue
-        value = sum(_number(group[name]['value'], count=True) for name in members)
-        if key in group:
-            if group[key]['value_status'] == 'reported' and _number(group[key]['value']) != value:
-                raise ValueError('Inconsistent SME register counters.')
+    """Use complete arithmetic evidence for validation even if a published subtotal is blank."""
+    values = {}
+    for key, row in group.items():
+        if row['value_status'] == 'reported':
+            number = _number(row['value'], count=True)
+            if number and number.adjusted() > 99:
+                raise ValueError('SME count exceeds the regional numeric range.')
+            values[key] = int(number)
+    derived, checks = reconcile(values)
+    for key, (value, members) in derived.items():
+        # A disclosure marker is not a request to reconstruct the hidden value.
+        if (key in group and group[key]['value_status'] not in ('blank', 'missing')
+                or any(group[name]['value_status'] != 'reported' for name in members)):
+            checks[key] = 'withheld'
             continue
         group[key] = {'value': value, 'value_status': 'reported', 'unit': 'count',
                       'evidence_ref': ' + '.join(group[name]['evidence_ref'] for name in members),
                       'calculation': 'sum:' + '+'.join(members)}
+    return checks
 
 
 def _dimensions(row):
@@ -192,6 +210,10 @@ def _escrow(source, sink, rows):
     if not day or escrow_issue_slot(day).day != 1:
         raise ValueError('Expected project finance at the start of the following month.')
     period = escrow_issue_slot(day) - timedelta(days=1)
+    for finding in getattr(source, 'findings', ()):
+        sink.warn(f'{source.target} {source.issue} {finding}')
+    qualify = getattr(sink, 'qualify', None)
+    warned = set()
     for row in rows:
         indicator = row['metric']
         if indicator in HISTORICAL_INDICATORS:
@@ -221,10 +243,24 @@ def _escrow(source, sink, rows):
         if spec.unit == 'percent' and kind != 'federal_district':
             continue
         row_id = sink.row(row['subject'], as_of=day, role=kind)
-        if basis == CUMULATIVE_BASIS:
-            # Earlier issues publish a cumulative total with no verified starting date.
-            # Keep its source token as evidence, never present it as a monthly amount.
-            row = {**row, 'value_status': 'not_applicable', 'value': None}
+        comparable = escrow_comparable(indicator, day)
+        if not row_id and qualify:
+            match = resolve_region(row['subject'], source=source.target, as_of=day, role=kind)
+            if match.status == 'perimeter_required':
+                qualify(kind='escrow_perimeter_pending', label=row['subject'], as_of=day.isoformat(),
+                        reason=match.status, candidates=match.candidates, metric=indicator,
+                        value=str(row['value']) if row['value_status'] == 'reported' else None,
+                        basis=basis, coordinate=row['evidence_ref'])
+        if row['value_status'] == 'missing' and row.get('raw_token'):
+            row = {**row, 'value_status': 'unparsed'}
+            sink.warn(f'cbr.escrow.unparsed_cell {source.issue} {row["evidence_ref"]}')
+        if not comparable or basis == CUMULATIVE_BASIS:
+            # Keep the original token without placing it in a different
+            # economic series. In-period mismatches remain gaps in the plan.
+            if (basis != CUMULATIVE_BASIS or comparable) and indicator not in warned:
+                sink.warn(f'cbr.escrow.incompatible_basis {source.issue} {indicator} {basis}')
+                warned.add(indicator)
+            row = {**row, 'value_status': 'missing' if comparable else 'not_applicable', 'value': None}
         _emit(sink, row, 'project_finance.' + indicator, row_id, period, day,
               method=basis if indicator in REVEALED_INDICATORS else 'direct')
 

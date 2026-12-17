@@ -13,6 +13,7 @@ from stratbox.shared.data.processing import SourceStateKey
 from stratbox.shared.data.publications import PublicationAsset, PublicationListing
 from stratbox.shared.data.selection import publication_key
 
+from .._space_intake import FORM_FILE as _ORIGINAL
 from ._file_originals import RETAIN_FILE
 from ._publication_index import observed_publications
 
@@ -33,7 +34,24 @@ def publisher_gap(codes):
     return bool(causes) and causes <= _UNAVAILABLE_HTTP
 
 
-_ORIGINAL = re.compile(r'([0-9]{3})-([0-9]{4})([0-9]{2})([0-9]{2})\.(rar|zip|dbf)', re.I)
+def manual_forms(inspected, formats, requested):
+    """Keep ambiguous coordinates in the plan while withholding their carriers."""
+    manual, conflicts = {}, {}
+    for item in inspected:
+        match = _ORIGINAL.fullmatch(item.path.name)
+        if not match:
+            continue
+        code, y, m, d, fmt = match.groups()
+        issue = date(int(y), int(m), int(d)).isoformat()
+        if fmt.lower() not in formats or not requested(code, issue):
+            continue
+        key = code, issue
+        if key in manual:
+            conflicts[key] = f'selection.ambiguous_revision: {code} {issue}'
+        elif item.conflicts(issue):
+            conflicts[key] = f'intake.issue_conflict: {item.path.name}'
+        manual[key] = item
+    return manual, conflicts
 
 
 @contextmanager

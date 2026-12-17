@@ -8,12 +8,15 @@ from stratbox.core.materials.references import same_physical_reference
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.processing import SourceStateKey
 from stratbox.shared.data.selection import IssueQuery, SourceQuery
+from stratbox.shared.errors import StratboxError
 
+from .._space_export import archive_entries
 from .._space_sources import publisher_filename
 from ._archive import archive, json_material
 from ._retained import retained_materials
 from ._parallel import parallelism
 from ._measurements import phase
+from .workspace import TaskSelectionError
 
 
 _REPORT = 'collection_report.json'
@@ -129,13 +132,16 @@ def _managed_results(context, planned, window):
     """Reuse verified heads and send only missing or explicitly revalidated requests."""
     from ._managed_inputs import intake
     space = context.capture.space
-    pending, scans = {}, {}
+    pending, scans, manual = {}, {}, {}
     local = not space.network_allowed(next(iter(planned)))
     validate = not local and (context.mode == 'refresh' or space.reuse == 'validate')
     for source_id in planned:
         try:
             admitted = intake(space, source_id, scans)
             if validate:
+                if admitted:
+                    manual[source_id] = {'status': 'admitted', 'sha256': admitted[-1].sha256,
+                                         'path': admitted[-1].relative_path}
                 pending[source_id] = planned[source_id]
                 continue
             ref = space.resolve(source_id)
@@ -148,7 +154,13 @@ def _managed_results(context, planned, window):
             yield source_id, None, {'status': 'missing', 'stage': 'retention',
                                     'reason': 'original_not_registered'}, ()
             continue
-        except (ValueError, OSError) as error:
+        except (ValueError, OSError, StratboxError) as error:
+            if validate:
+                # The publisher can still be checked. The store will refuse to
+                # replace a conflicting, unregistered file at publication time.
+                manual[source_id] = {'status': 'rejected', 'reason': str(error)[:512]}
+                pending[source_id] = planned[source_id]
+                continue
             yield source_id, None, {'status': 'failed', 'stage': 'selection',
                                     'reason': str(error)}, ()
             continue
@@ -164,14 +176,26 @@ def _managed_results(context, planned, window):
         keys = tuple(SourceStateKey(target, '', 'main') for target in pending)
         candidates = {} if context.mode == 'refresh' else retained_materials(context.box, keys)
         for target, reference, row, diagnostics in _remote_results(context, pending, candidates, window):
+            if target in manual:
+                row['manual'] = manual[target]
             if reference is not None:
                 url, name = pending[target]
-                reference = context.capture.original(target, '', reference, name,
-                    metadata={'publication_url': url, 'format': row['format']})
-                row.update(action='revalidate' if row['http_status'] == 304 else 'fetch',
-                           received_at=reference.metadata.get('received_at'), freshness='checked')
+                row.update(action='revalidate' if row['http_status'] == 304 else 'fetch', freshness='checked')
+                try:
+                    reference = context.capture.original(target, '', reference, name,
+                        metadata={'publication_url': url, 'format': row['format']})
+                except (ValueError, OSError, StratboxError) as error:
+                    reference = None
+                    row.update(status='failed', stage='publication', reason=str(error)[:512])
+                else:
+                    row.update(received_at=reference.metadata.get('received_at'))
+                    if target in manual and manual[target]['status'] == 'admitted':
+                        previous = manual[target]
+                        previous['view_replaced'] = (previous['path'] == reference.relative_path
+                                                     and previous['sha256'] != reference.sha256)
             else:
-                row.update(action='revalidate' if validate else 'fetch', freshness='unconfirmed')
+                row.update(action='revalidate' if validate and context.mode != 'refresh' else 'fetch',
+                           freshness='unconfirmed')
             yield target, reference, row, diagnostics
 
 
@@ -220,6 +244,9 @@ def _remote_results(context, planned, candidates, window):
 def _assign_members(planned, observed, *, managed=False):
     names = {source_id: name for source_id, (_, name) in planned.items()}
     used = {name.casefold() for name in names.values()} | {_REPORT.casefold()}
+    if managed:
+        paths = {entry.source.key: entry.name for entry in
+                 archive_entries(ref for ref, _ in observed.values() if ref is not None)}
     members, rows = {}, []
     for source_id in planned:
         reference, detail = observed[source_id]
@@ -233,7 +260,7 @@ def _assign_members(planned, observed, *, managed=False):
                 used.remove(name.casefold())
                 name = _assign_name(f'{Path(name).stem}{suffix}', source_id, used)
                 names[source_id] = name
-            row.update(name=name, member_name=name)
+            row.update(name=name, member_name=paths[reference.key] if managed else name)
             members[source_id if managed else name] = reference
         rows.append(row)
     return members, rows, names
@@ -284,17 +311,25 @@ def run(context, *, source_ids=None, allow_partial=True, archive_filename='CBR C
               'failed': sum(row['status'] == 'failed' for row in outcomes), 'sources': outcomes}
     report_material = json_material(report, _REPORT)
     context.materialize(report_material, _REPORT, role='report', product_key='report')
-    if not members or not allow_partial and not report['complete']:
-        if context.capture is None:
-            context.unavailable_product('archive', diagnostic='source_inventory_incomplete')
-        raise RuntimeError('The selected CBR originals are incomplete. See the collection report.')
+    blocked = not members or not allow_partial and not report['complete']
+    message = 'The selected CBR originals are incomplete. See the collection report.'
     if context.capture is not None:
-        return {'selected': len(planned), 'collected': len(members),
-                'actions': {action: sum(row.get('action') == action and row['status'] == 'processed'
-                                       for row in outcomes)
-                            for action in ('admit', 'restore', 'reuse', 'fetch', 'revalidate')},
-                'freshness_unchecked': sum(row.get('freshness') == 'not_checked' for row in outcomes),
-                'coverage': 'complete' if report['complete'] else 'partial'}
+        metrics = {
+            'selected': len(planned), 'collected': len(members),
+            'missing': report['missing'], 'failed': report['failed'], 'not_attempted': report['not_attempted'],
+            'admitted_before_check': sum(row.get('manual', {}).get('status') == 'admitted' for row in outcomes),
+            'rejected_before_check': sum(row.get('manual', {}).get('status') == 'rejected' for row in outcomes),
+            'actions': {action: sum(row.get('action') == action and row['status'] == 'processed' for row in outcomes)
+                        for action in ('admit', 'restore', 'reuse', 'fetch', 'revalidate')},
+            'freshness_unchecked': sum(row.get('freshness') == 'not_checked' for row in outcomes),
+            'coverage': 'complete' if report['complete'] else 'partial' if members else 'empty',
+        }
+        if blocked:
+            raise TaskSelectionError(message, metrics)
+        return metrics
+    if blocked:
+        context.unavailable_product('archive', diagnostic='source_inventory_incomplete')
+        raise RuntimeError(message)
     members[_REPORT] = report_material
     reference, _, assessment = archive(context, members, scope='cbr.rolling_workbooks',
                                        expected_names=(*expected_names.values(), _REPORT))

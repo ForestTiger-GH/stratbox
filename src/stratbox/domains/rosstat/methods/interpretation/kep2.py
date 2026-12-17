@@ -77,36 +77,43 @@ def period(year: int, column: int) -> tuple[str, date, date, date]:
     return frequency, start, stop - timedelta(days=1), stop
 
 
+_UNIT = re.compile(
+    r"(?:(?P<magnitude>млрд|млн|тыс)\.?\s*)?"
+    r"(?P<unit>руб(?:лей|ля|ль)?\.?|т[.\s·-]*км|тонно?-км|тонно-?километр(?:а|ов)?)")
+_SCALES = {None: Decimal(1), "тыс": Decimal(10) ** 3, "млн": Decimal(10) ** 6, "млрд": Decimal(10) ** 9}
+
+
+def _title(text: str) -> str:
+    return normalized(re.sub(r"(?<=[А-Яа-яA-Za-z])\d{1,3}\)", "", strip_footnotes(text)[0]))
+
+
 def _unit(text: str) -> tuple[str | None, Decimal]:
-    value = normalized(re.sub(r"(?<=[А-Яа-яA-Za-z])\d{1,3}\)", "", text))
-    if re.search(r"млрд\.?\s*(?:т[.\s-]*км|тонно?-км|тонн[оа-]*километр)", value):
-        return "tonne_km", Decimal(10) ** 9
-    if re.search(r"млн\.?\s*(?:т[.\s-]*км|тонно?-км|тонн[оа-]*километр)", value):
-        return "tonne_km", Decimal(10) ** 6
-    if re.search(r"млрд\.?\s*руб", value):
-        return "RUB", Decimal(10) ** 9
-    if re.search(r"млн\.?\s*руб", value):
-        return "RUB", Decimal(10) ** 6
-    if re.search(r"тыс\.?\s*руб", value):
-        return "RUB", Decimal(10) ** 3
-    if re.search(r"руб(?:\.|лей|ля|ль)?(?:\b|$)", value):
-        return "RUB", Decimal(1)
-    return None, Decimal(1)
+    match = _UNIT.fullmatch(_title(text).strip(" ,;()"))
+    if not match:
+        return None, Decimal(1)
+    return ("RUB" if match["unit"].startswith("руб") else "tonne_km"), _SCALES[match["magnitude"]]
 
 
-def _matches(text: str, titles: tuple[str, ...]) -> bool:
-    candidate = normalized(re.sub(r"(?<=[А-Яа-яA-Za-z])\d{1,3}\)", "", text))
+def _title_unit(text, titles):
+    """Only a whole reviewed title plus an optional exact unit qualifies."""
+    candidate = _title(text)
     for title in titles:
         exact = normalized(title)
         if candidate == exact:
-            return True
-        # A unit may be appended to a complete title. Arbitrary title prefixes
-        # (the reviewed method's first 30 characters) are deliberately not admitted.
-        if candidate.startswith(exact):
-            tail = candidate[len(exact):].strip(" ,;()")
-            if _unit(tail)[0] is not None:
-                return True
-    return False
+            return True, None
+        if candidate.startswith(exact) and candidate[len(exact):len(exact) + 1] in {" ", ",", ";", "("}:
+            unit = _unit(candidate[len(exact):])
+            if unit[0] is not None:
+                return True, unit
+    return False, None
+
+
+def _matches(text: str, titles: tuple[str, ...]) -> bool:
+    return _title_unit(text, titles)[0]
+
+
+def _coordinates(sheet, rows):
+    return ",".join(f"{sheet}!R{row}C1" for row in rows)
 
 
 def _sheet_name(value: str, sheets) -> str:
@@ -153,21 +160,25 @@ def contents_sheet(sheets):
     return contents[0]
 
 
-def contents_assignments(table, sheet_inventory, aliases):
+def contents_assignments(table, sheet_inventory, aliases, *, diagnostics=None):
     lookup = {(cell.row, cell.column): cell for cell in table.cells if cell.column in {1, 2, 5, 6}}
-    entries = []
+    entries, coordinates = [], {}
     for row in sorted({row for row, _ in lookup}):
         for sc, tc in ((1, 2), (5, 6)):
             sheet, title = _raw(lookup.get((row, sc))), _raw(lookup.get((row, tc)))
             if sheet and title and normalized(sheet) not in {"лист", "листы"} and normalized(title) not in {"раздел", "разделы"}:
                 entries.append((sheet, title))
+                coordinates.setdefault((sheet, title), []).append(f"{table.name}!R{row}C{tc}")
     if not entries:
         raise Kep2Error("rosstat.kep2.contents_empty")
     assignments = {}
     for indicator in KEP2_INDICATORS:
         matched = {(sheet, title) for sheet, title in entries if _matches(title, aliases[indicator.id])}
         if len(matched) > 1:
-            raise Kep2Error("rosstat.kep2.contents_ambiguous")
+            if diagnostics is not None:
+                positions = ",".join(position for match in sorted(matched) for position in coordinates[match])
+                diagnostics.append(f"rosstat.kep2.contents_ambiguous:{indicator.id}:{positions}")
+            continue
         if matched:
             sheet, _ = next(iter(matched))
             assignments[indicator.id] = _sheet_name(sheet, sheet_inventory)
@@ -195,9 +206,9 @@ def extract_kep2(request: Kep2Settings, *, budget=None, checkpoint=None, sheet_i
     contents = by_sheet.get(contents_sheet(inventory))
     if contents is None:
         raise Kep2Error("rosstat.kep2.contents_required")
-    entries, assignments = contents_assignments(contents, inventory, aliases)
-    sheet_indexes = {}
     values, sections, decisions, diagnostics = [], [], [], []
+    entries, assignments = contents_assignments(contents, inventory, aliases, diagnostics=diagnostics)
+    sheet_indexes = {}
     all_titles = tuple(title for _, title in entries) + tuple(title for group in aliases.values() for title in group)
     for indicator in KEP2_INDICATORS:
         if checkpoint is not None:
@@ -231,13 +242,29 @@ def extract_kep2(request: Kep2Settings, *, budget=None, checkpoint=None, sheet_i
             nominal = tuple(title for title in section_aliases if "номинальная" in title)
             if any(_matches(text, nominal) for text in first.values()):
                 section_aliases = nominal
-        candidates = [row for row, text in first.items() if _matches(text, section_aliases)]
-        if len(candidates) != 1:
-            if not candidates:
-                diagnostics.append("rosstat.kep2.section_missing:" + indicator.id)
-                continue
-            raise Kep2Error("rosstat.kep2.section_ambiguous")
-        title_row = candidates[0]
+        candidates, qualifiers = {}, []
+        for row, text in first.items():
+            subgroup = _title(text).startswith("в том числе")
+            if subgroup and indicator.parent:
+                text = re.sub(r"^в том числе[: ,]*", "", _title(text))
+            matched, unit = _title_unit(text, section_aliases)
+            if matched and (indicator.parent or _title(first.get(row - 1, "")) != "в том числе"):
+                candidates[row] = unit
+            elif any(_title(text).startswith(normalized(title)) for title in section_aliases):
+                qualifiers.append(row)
+        if not candidates:
+            diagnostics.append("rosstat.kep2.section_missing:" + indicator.id)
+            if qualifiers:
+                diagnostics.append(f"rosstat.kep2.title_unconfirmed:{indicator.id}:" + _coordinates(sheet.name, qualifiers))
+            continue
+        if len(candidates) > 1:
+            diagnostics.append(f"rosstat.kep2.section_ambiguous:{indicator.id}:" + _coordinates(sheet.name, candidates))
+            continue
+        title_row, title_unit = next(iter(candidates.items()))
+        expected_unit = "tonne_km" if indicator.id == "freight_turnover" else "RUB"
+        if indicator.absolute and title_unit and title_unit[0] != expected_unit:
+            diagnostics.append(f"rosstat.kep2.unit_mismatch:{indicator.id}:{sheet.name}!R{title_row}C1")
+            continue
         boundary = sheet.rows + 1
         for row, text in first.items():
             if row <= title_row:
@@ -246,18 +273,24 @@ def extract_kep2(request: Kep2Settings, *, budget=None, checkpoint=None, sheet_i
             # target. In particular freight transport totals stop before cargo
             # transportation, rather than stealing another category's markers.
             new_quantity = bool(re.search(r",\s*(?:млн|млрд|тыс)\.?\s*(?:тонн|пассаж|руб)", text.casefold()))
-            if _matches(text, all_titles) or re.match(r"^\s*\d+\.\d+(?:\.\d+)*\.?\s+[А-Яа-яA-Za-z]", text) or new_quantity:
+            if (_matches(text, all_titles) or _title(text).startswith(("в том числе", "из них"))
+                    or any(_title(text).startswith(normalized(title)) for title in section_aliases)
+                    or re.match(r"^\s*\d+\.\d+(?:\.\d+)*\.?\s+[А-Яа-яA-Za-z]", text) or new_quantity):
                 boundary = row
                 break
-        markers = {}
+        markers, ambiguous = {}, False
         for measure, _, marker in KEP2_MEASURES[1:]:
             marker_text = normalized(marker)
             found = [row for row, text in first.items()
-                     if title_row < row < boundary and normalized(text).startswith(marker_text)]
+                     if title_row < row < boundary and _title(text) == marker_text]
             if len(found) > 1:
-                raise Kep2Error("rosstat.kep2.marker_ambiguous")
+                diagnostics.append(f"rosstat.kep2.marker_ambiguous:{indicator.id}:{measure}:" +
+                                   _coordinates(sheet.name, found))
+                ambiguous = True
             if found:
                 markers[measure] = found[0]
+        if ambiguous:
+            continue
         for measure, _, marker in KEP2_MEASURES:
             if measure == "absolute" and not indicator.absolute:
                 continue
@@ -316,11 +349,17 @@ def extract_kep2(request: Kep2Settings, *, budget=None, checkpoint=None, sheet_i
             if marker:
                 unit_literal, unit, scale = first[anchor], "percent", Decimal(1)
             else:
-                unit, scale = _unit(unit_literal)
+                declared = {_unit(cell) for line in headers for cell in line.split(" | ") if _unit(cell)[0]}
+                if title_unit:
+                    declared.add(title_unit)
                 if indicator.id in override:
                     unit_literal, unit, scale = override[indicator.id]
-                if unit is None:
-                    diagnostics.append("rosstat.kep2.unit_unresolved:" + indicator.id)
+                    declared.add((unit, scale))
+                if len(declared) != 1 or next(iter(declared))[0] != expected_unit:
+                    problem = "unit_unresolved" if not declared else "unit_mismatch"
+                    diagnostics.append(f"rosstat.kep2.{problem}:{indicator.id}:{sheet.name}!R{title_row}C1")
+                    continue
+                unit, scale = next(iter(declared))
             sections.append(SectionEvidence(indicator.id, measure, sheet.name, title_row,
                 anchor if marker else None, anchor + 1, stop - 1, first[title_row], tuple(headers), unit_literal, tuple(notes)))
             for year, rows in candidates_by_year.items():

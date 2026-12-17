@@ -94,7 +94,8 @@ def test_source_table_and_observations_replay_preserve_precision_and_unknown_cel
     assert "Unmapped source measure" in table.tables[0].headers
     exact = next(row for row in dataset.rows if row["raw_token"] == "0012.2500")
     assert exact["value"] == Decimal("12.2500")
-    assert dataset.semantics["unmapped_headers"] == ("Unmapped source measure",)
+    edition = dataset.semantics["source_issues"][dataset.issue_id]
+    assert edition["unmapped_headers"] == ("Unmapped source measure",)
     assert decoded(encoded(dataset)) == dataset
     assert encoded(decoded(encoded(dataset))).identity == encoded(dataset).identity
     assert physical.material.identity in dataset.lineage

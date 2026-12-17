@@ -146,3 +146,47 @@ def test_kep2_adds_csv_without_rendering_an_existing_workbook(tmp_path):
         metrics = expanded.manifest['metrics']
         assert metrics['reused_observations']
         assert tuple(metrics['reused_formats']) == ('xlsx',)
+
+
+def test_frank_preview_and_delivery_share_registered_and_qualified_inputs(tmp_path):
+    target, name = SUPPLIER_NAMES[0]
+    options = dict(expected_families=(target,))
+    with DataSpace.open(tmp_path, mode='offline') as space:
+        directory = space.incoming(target)
+        may = directory / name
+        may.write_bytes(book('confirmed'))
+        first = space.run('frank_rg', **options)
+        assert first.outcome == 'succeeded'
+        may.unlink()
+        (directory / name.replace('2026-05', '2026-04')).write_bytes(book('earlier'))
+        review = space.preflight('frank_rg', **options)
+        assert [(d.action, d.issue) for d in review.items] == [('restore', '2026-05-01')]
+        june = directory / name.replace('2026-05', '2026-06')
+        june.write_bytes(b'just text')
+        review = space.preflight('frank_rg', **options)
+        assert {(d.action, d.issue) for d in review.items} == {('restore', '2026-05-01'), ('invalid', '2026-06-01')}
+        partial = space.run('frank_rg', **options)
+        assert partial.outcome == 'partial', partial.manifest.get('failure')
+        assert partial.original_refs == first.original_refs
+        assert partial.manifest['metrics']['rejected_reports'][0]['issue'] == '2026-06-01'
+        assert partial.manifest['metrics']['validation_scope'] == 'container_and_preview.v1'
+        assert {ref.metadata['issue'] for ref in space.inventory(target)} == {'2026-04-01', '2026-05-01'}
+        strict = space.run('frank_rg', **options, allow_partial=False)
+        assert strict.outcome == 'failed' and not strict.original_refs
+        june.write_bytes(book('restored'))
+        assert space.preflight('frank_rg', **options).items[0].issue == '2026-06-01'
+        current = space.run('frank_rg', **options)
+        assert current.outcome == 'succeeded' and current.original_ref.metadata['issue'] == '2026-06-01'
+        replacement = space.incoming(target, '2026-06-01') / june.name
+        replacement.write_bytes(b'damaged replacement')
+        assert space.run('frank_rg', **options).original_refs == current.original_refs
+        assert space.open_result('frank_rg', first.run_id).original_refs == first.original_refs
+
+
+def test_frank_only_invalid_candidate_does_not_create_a_registered_original(tmp_path):
+    target, name = SUPPLIER_NAMES[0]
+    with DataSpace.open(tmp_path, mode='offline') as space:
+        (space.incoming(target) / name).write_bytes(b'just text')
+        result = space.run('frank_rg', expected_families=[target])
+        assert result.outcome == 'failed' and not result.original_refs
+        assert not space.inventory(target)

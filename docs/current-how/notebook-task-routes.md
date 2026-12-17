@@ -81,6 +81,20 @@ For example, the escrow input `01072022.xlsx` produces
 Use `ZIP_FOLDER = "records/russia/authorities/cbr/project-finance/2022"` with
 `DOWNLOAD_ZIP = True` to export the year's registered files.
 
+For `cbr_originals`, leave `ZIP_FOLDER = None` to export the selected run.
+The SDK equivalent, `space.export_zip(result)`, includes
+`collection_report.json` with expected and processed counts, exact member
+paths, hashes and reasons for gaps. When `allow_partial=False`, any missing
+workbook blocks run export. To recover independently verified files from
+a failed run, select `space.export_zip(result.original_refs)` explicitly.
+This produces a file selection without a collection report.
+
+When checking or refreshing the publisher, the preview lists manual
+admission before the network action. A newer workbook can replace the
+visible copy. The registry retains both revisions. A rejected local file
+still allows the publisher check and blocks replacement at the occupied
+path. Check the source row's `manual` and `stage` fields for the reason.
+
 For escrow, discovery within inclusive bounds gives an observed index window.
 With `regions_mode="latest"`, the latest requested issue supplies geography
 even for a partial workbook. `custom_regions` accepts unique publication names.
@@ -348,3 +362,26 @@ the runtime.
    restored directory and install the matching core.
 4. Set `OPEN_RUN_ID`, run the cells in order and compare the run ID,
    published relative paths and file checksums with the original session.
+
+## Pairing notebooks with a qualified source revision
+
+Run `python scripts/local_release_check.py --report /path/to/check.json --wheel-directory /path/to/dist`
+from a clean source revision. Use the resulting report and wheel together.
+
+```shell
+python scripts/package_analytical_release.py --report /path/to/check.json \
+  --wheel /path/to/dist/qualified.whl --archive /path/to/new-release.zip
+```
+
+Substitute the wheel filename recorded in the report. The packager verifies
+the digest, regenerates all clients for that revision, compiles their cells
+and reads the archive back. A later commit that only publishes clients can
+have a different Git identifier. Keep the matching `local/release.json`
+beside the wheel. The notebooks load that record automatically when a local
+wheel is selected. Use an existing installation only after reviewing its
+printed version and origin.
+
+A preflight-only run closes its root after the preview. Rerun Workspace
+before execution. After a normal run finish downloads, then call
+`close_workspace()` before opening the same root from a second kernel.
+The regional client closes its own root using a context manager.

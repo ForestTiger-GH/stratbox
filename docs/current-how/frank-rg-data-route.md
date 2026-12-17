@@ -28,6 +28,23 @@ publisher-wide completeness. Same-issue competing files remain ambiguous.
 A snapshot label, numbered week or Q marker identifies a delivered report;
 economic frequency and accumulation come from the table's semantic rules.
 
+## Managed report selection
+
+`space.preflight("frank_rg")` and `space.run("frank_rg")` combine registered
+and incoming files before ranking dates. A recognized delivery must pass package
+admission, match the declared format and open through the corresponding workbook
+decoder for a bounded first-sheet preview. The check is recorded as
+`container_and_preview.v1`. It establishes structural readability only. Separate
+table rules establish economic meaning. Preflight reads bytes without staging
+files or repairing missing views.
+
+A malformed June file leaves a verified May file eligible for partial delivery.
+The rejection records the issue, file, digest and diagnostic under
+`rejected_reports`. Strict mode blocks that delivery. An earlier April arrival
+cannot displace May. The standalone directory archive reports
+`inventory_and_transfer_only` because its scope covers file selection and
+preserving bytes, without workbook decoding.
+
 ## Supplied workbook execution
 
 ```python

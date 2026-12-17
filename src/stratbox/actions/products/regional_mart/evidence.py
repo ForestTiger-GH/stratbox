@@ -34,6 +34,7 @@ class Source:
     basis: str = ''
     key: str = ''
     sha256: str = ''
+    findings: tuple[str, ...] = ()
 
     def data(self):
         from hashlib import sha256
@@ -54,6 +55,10 @@ class Sink:
         self.checkpoint = matrix.checkpoint
         self.months = matrix.axes['monthly']
         self.warn = matrix.warn
+
+    def qualify(self, **details):
+        self.matrix.qualifications.append(dict(target=self.source.target, issue=self.source.issue,
+                                               key=self.source.key, **details))
 
     def row(self, label, *, code='', as_of=None, role=''):
         result = _match(label, self.source.target, code, as_of, role)
@@ -116,7 +121,13 @@ _LAYOUT_CONDITIONS = {
 
 
 def _layout_failure(source, error):
-    if source.role != 'originals' or error.outcome != 'failed':
+    if error.outcome != 'failed':
+        return False
+    if source.role == 'records':
+        return (source.schema == 'source-observations.v1' and source.day is None
+                and source.target.startswith('cbr.') and isinstance(error, UnsupportedLayout)
+                and error.context.get('reason') == 'regional_flow_header_missing')
+    if source.role != 'originals':
         return False
     if isinstance(error, UnsupportedLayout):
         return True
@@ -130,7 +141,8 @@ class Matrix:
     territories = ROWS
     row_ids = frozenset(r.row_id for r in ROWS)
 
-    def __init__(self, directory, profile, end, snapshot_id, checkpoint):
+    def __init__(self, directory, profile, end, snapshot_id, checkpoint, *, as_of=None):
+        self.as_of = as_of
         self.profile, self.snapshot_id, self.checkpoint = profile, snapshot_id, checkpoint
         self.axes, self.sheets = calendar(end), sheets_for(profile)
         self.plans = {role: sheets_for(profile, role) for role in self.axes}
@@ -151,6 +163,7 @@ class Matrix:
             PRIMARY KEY(frequency,metric,territory,day)) WITHOUT ROWID''')
         self.sources = []
         self.rejected = []
+        self.qualifications = []
 
     def close(self):
         self.db.close()
@@ -171,11 +184,13 @@ class Matrix:
         self.db.execute('SAVEPOINT publication')
         unresolved, messages = self.unresolved, self.messages
         self.unresolved, self.messages = Counter(), Counter()
+        mark = len(self.qualifications)
         self.sources.append(source)
         try:
             yield Sink(self, source, len(self.sources) - 1)
             self.db.execute('RELEASE publication')
         except BaseException:
+            del self.qualifications[mark:]
             self.sources.pop()
             if self.db.in_transaction:
                 self.db.execute('ROLLBACK TO publication')
@@ -266,10 +281,10 @@ class Matrix:
         self.checkpoint()
         metric = sheet.metric_id
         rows = {r.row_id: _scope_key(sheet, r) for r in ROWS if _applicable(sheet, r)}
-        days = {d.isoformat() for d in self.axes[role] if _period(sheet, d, role)}
+        days = {d.isoformat() for d in self.axes[role] if _period(sheet, d, role, as_of=self.as_of)}
         required = len(set(rows.values())) * len(days)
         stats, latest, observed_through, satisfied = Counter(), '', '', set()
-        skipped = set()
+        latest_in_scope = ''
         if role == 'monthly':
             records = self.db.execute(
                 'SELECT territory,day,status FROM cells WHERE metric=? AND day>=?',
@@ -288,11 +303,12 @@ class Matrix:
                     observed_through = max(observed_through, day)
                 if row in rows and day in days:
                     satisfied.add((rows[row], day))
-            elif status == 'not_applicable' and day in days and row in rows:
-                skipped.add((rows[row], day))
-        required -= len(skipped - satisfied)
+                    latest_in_scope = max(latest_in_scope, day)
+        # Multiple reported perimeters can fulfil the same planned slot only once.
+        supplemental = sum(stats[key] for key in _NUMERIC) - len(satisfied)
         return dict(required=required, satisfied=len(satisfied), missing=required-len(satisfied),
                     observed=stats['observed'] + stats['structural_zero'], calculated=stats['calculated'],
+                    latest_in_scope=latest_in_scope, supplementary=supplemental,
                     latest=latest, last_direct=observed_through, source_date=self.source_dates.get(metric, ''),
                     statuses=dict(stats))
 
@@ -325,7 +341,7 @@ def _line(writer, entry):
     writer.write((json.dumps(entry, ensure_ascii=False, separators=(',', ':')) + '\n').encode())
 
 
-def _period(sheet, day, role='monthly'):
+def _period(sheet, day, role='monthly', *, as_of=None):
     if sheet.metric_id.startswith('project_finance.'):
         issue = day + timedelta(days=1)
         if sheet.rule == PeriodRule.SUM and role != 'monthly':
@@ -336,7 +352,8 @@ def _period(sheet, day, role='monthly'):
     if POPULATION in sheet.targets:
         return day.month == 12 and day.year + 1 in POPULATION_EDITIONS
     if INDUSTRY in sheet.targets:
-        return day.isoformat()[:7] <= max(INDUSTRY_EDITIONS)
+        return any(day.isoformat()[:7] <= issue and (as_of is None or issue < as_of.isoformat()[:7])
+                   for issue in INDUSTRY_EDITIONS)
     if sheet.metric_id.startswith('fns.1yur.'):
         issue = day + timedelta(days=1)
         return sheet.metric_id.split('.')[-1] in PREFIXES[epoch(issue)].values()
@@ -346,7 +363,7 @@ def _period(sheet, day, role='monthly'):
 def _scope_key(sheet, row):
     # A single territorial slot may be reported at one of two explicit perimeters.
     # This affects completeness only. Values always retain their own display row.
-    if sheet.metric_id.startswith('fns.'):
+    if sheet.metric_id.startswith(('fns.', 'project_finance.')):
         if row.perimeter_id in {'with-nao', 'without-nao'}:
             return 'arkhangelsk'
         if row.perimeter_id in {'with-khmao-yanao', 'without-khmao-yanao'}:

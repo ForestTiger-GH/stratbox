@@ -1,6 +1,7 @@
 """Subject membership obtained from exact selected escrow datasets."""
 from stratbox.shared.data.expectations import CoverageObservation, member_key
 from stratbox.shared.errors import StratboxValueError
+from .coverage import coverage, observations
 
 
 def observe(inputs, settings, context):
@@ -8,17 +9,18 @@ def observe(inputs, settings, context):
         raise StratboxValueError('qualification.authority_required')
     expected = inputs['publications']
     open_observation = not inputs['observation_closed']
-    issues, geographic_issues, indicators = set(), set(), set()
+    issues, geographic_issues, rows = set(), set(), []
     for dataset in inputs['datasets']:
         context.checkpoint()
         if dataset.source_id != 'cbr.project_finance.escrow':
             continue
         issues.add(dataset.issue_id)
-        for row in dataset.rows:
-            if row.get('subject'):
-                geographic_issues.add(dataset.issue_id)
-            if row.get('metric') and row.get('value') is not None:
-                indicators.add(row['metric'])
+        if any(row.get('subject') for row in dataset.rows):
+            geographic_issues.add(dataset.issue_id)
+        rows.extend(observations(dataset.rows))
+    requested = tuple(dict(item.coordinate)['identity'] for item in expected.required)
+    _, planned, incomplete = coverage(rows, requested, inputs['regions'])
+    indicators = set(planned).difference(incomplete)
     selected = inputs['geography']
     geographic_members = tuple(item for item in selected.required if dict(item.coordinate)['identity'] in geographic_issues)
     indicator_scope = inputs['workbook_indicators'].scope

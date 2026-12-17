@@ -56,9 +56,13 @@ and individual reports to identify gaps in the selected publications.
 
 `space.preflight(plan, discover=True)` permits index reads for supported sources
 under the current network policy. It never requests publication bodies.
-An index is shared by publisher locator for up to 60 seconds before the next
-execution and across its child tasks. Execution rechecks the local selection,
-then discards the index pool when the outermost run ends.
+Each successful index read and each final transport failure belongs to the
+exact bound plan. A different selection starts a fresh discovery attempt.
+Each entry expires 60 seconds after observation. Reading it again leaves its
+deadline unchanged. The next network preview or execution checks these
+deadlines on entry. Execution rechecks local inputs, shares the admitted
+indexes across its children and discards the pool on exit, including failure
+and cancellation. A local preview makes no network requests.
 
 ## Choose a network and freshness policy
 
@@ -90,7 +94,11 @@ share one window under `www.cbr.ru`. This also applies to
 supplied transports and child tasks. Already admitted exchanges may finish.
 Other hosts remain eligible. A new run can try the publisher again.
 The run manifest summarises refusals and requests skipped by host in
-`publisher_access`.
+`publisher_access`. A matching, unexpired network preview can contribute to
+that admission window. The optional `publisher_index_failures` section counts
+distinct failed index locations by diagnostic code and stage (`preflight` or
+`execution`). A cached preflight failure can explain an execution with zero
+new HTTP exchanges.
 
 The run reports actual refused responses in `parallelism.http_traffic.forbidden`
 and local pauses in `parallelism.http_traffic.origin_suspended` when present.
@@ -98,11 +106,27 @@ An unsent request has the separate diagnostic `http.origin_suspended`. A refusal
 does not establish that the issue is absent. Keep the data root, check
 access, and retry with `reuse="missing"` or supply verified files locally.
 
-Industries shares an unsuccessful index read across its series within a run.
+Industries, regional preparation and managed series operations share the
+same publisher index bytes or final HTTP failure within a plan. The transport
+applies its own retry policy first. This includes rate limits, server errors,
+connection failures and timeouts. Each series scans and selects independently.
+An invalid layout for one series cannot deny a different series. Asset
+downloads and fixed endpoints remain separate from index reads.
 When an index cannot be read, Industries and Escrow can still build partial
 results from verified local inputs in update mode. A partial set keeps the
 last complete set intact. A new run rechecks the index. Explicit refresh
 still requires fresh evidence.
+
+## Independent source requests
+
+In `cascade.sources.refresh`, a publisher outage or a classified source-data
+error ends the affected child. The cascade records its ordinal, requirement
+and outcome in `failures`. A failed series operation has a separate receipt
+with its diagnostic code. Independent members continue with their own input
+checks. A required failure makes the aggregate fail. Optional gaps alone give
+a partial result. Cancellation, coordinator failure, inconsistent storage
+evidence and unclassified exceptions interrupt execution. An unavailable
+input cannot become an accepted dependency of another member.
 
 ## What the tasks can reuse
 

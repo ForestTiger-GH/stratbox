@@ -24,7 +24,7 @@ from stratbox.domains.rosstat.series.population import RULES as POPULATION_RULES
 from stratbox.domains.rosstat.series.regional_industry import RULES as INDUSTRY_RULES
 from stratbox.shared.data.archives import ArchiveMemberSelection
 from stratbox.shared.data.materials.carriers import Material
-from stratbox.shared.data.physical import DocumentBlock, DocumentEvidence, DocumentStructure
+from stratbox.domains.cbr.methods.materials.project_finance import escrow_html as _escrow_html
 from stratbox.shared.reference.geography.regional import resolve_region
 
 from .evidence import UnsupportedLayout
@@ -63,27 +63,6 @@ def _archive(material, context):
     return member, result['inventory']
 
 
-def _escrow_html(material):
-    """Reuse the bounded CBR table scanner, with merged headings kept in column order."""
-    from stratbox.domains.cbr.methods.tables.service_network.bank_offices.parser import (
-        MAX_HTML, SourceScanner, expanded_grid,
-    )
-    if len(material.data) > MAX_HTML:
-        raise ValueError('Project finance HTML limit exceeded.')
-    scanner = SourceScanner()
-    scanner.feed(material.data.decode('utf-8-sig'))
-    scanner.close()
-    blocks = []
-    for table in scanner.tables:
-        rows = []
-        for grid in expanded_grid(table.rows):
-            # A single label spanning the ordinal and territory cells is a district or RF row.
-            rows.append(tuple('' if i and cell is grid[i - 1] else cell.text
-                              for i, cell in enumerate(grid)))
-        blocks.append(DocumentBlock(len(blocks), 'table', rows=tuple(rows)))
-    return DocumentEvidence(material, DocumentStructure('html', tuple(blocks), material.identity))
-
-
 def population_candidate(label, day):
     # TERSON-MO identifiers may recur and must never be treated as subject codes.
     return bool(resolve_region(label, source=POPULATION, as_of=day).geo_id)
@@ -119,7 +98,10 @@ def original_rows(source, sink):
     context = SimpleNamespace(parameters={'issue_id': source.issue},
                               checkpoint=getattr(sink, 'checkpoint', lambda: None),
                               provider=lambda name: {'archive_reader': RarArchiveReader()}[name])
-    material = Material(source.data(), source_id=source.target, metadata={'issue_id': source.issue})
+    metadata = {'issue_id': source.issue}
+    if source.target == ESCROW:
+        metadata['name'] = source.name
+    material = Material(source.data(), source_id=source.target, metadata=metadata)
     inputs = {}
     prefix = ''
     if fmt in {'zip', 'rar'}:
@@ -138,5 +120,8 @@ def original_rows(source, sink):
     dataset = interpret({'tables': tables}, rules, context)['dataset']
     if dataset.source_id != source.target:
         raise ValueError('Regional source identity mismatch.')
+    if source.target == ESCROW:
+        for finding in dataset.assessment.findings:
+            sink.warn(f'{source.target} {source.issue} {finding}')
     for row in dataset.rows:
         yield {**row, 'evidence_ref': prefix + row['evidence_ref']} if prefix else row

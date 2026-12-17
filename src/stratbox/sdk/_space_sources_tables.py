@@ -186,6 +186,11 @@ def record_schema(dataset, source_name, source_sha256, columns, *, identity=None
         "findings": tuple(str(x) for x in dataset.assessment.findings),
         "lineage": [item.sha256 for item in dataset.lineage if hasattr(item, "sha256")],
     }
+    if dataset.source_id == "cbr.project_finance.escrow":
+        edition = dataset.semantics.get("source_issues", {}).get(dataset.issue_id, {})
+        for key in ("escrow_method", "escrow_layout"):
+            if key in edition:
+                metadata[key] = edition[key]
     if dataset.semantics.get("interpretation") == "corporate_model_input":
         grid = dataset.native
         if grid.selected_periods != grid.available_periods:

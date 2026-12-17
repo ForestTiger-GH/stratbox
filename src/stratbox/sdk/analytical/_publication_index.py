@@ -1,5 +1,6 @@
 """Select issues from live, supplied or previously observed publisher indexes."""
 from contextlib import contextmanager
+from copy import copy
 from dataclasses import replace
 from pathlib import Path
 
@@ -8,18 +9,28 @@ from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.errors import StratboxError
 
 
+# A final transport result can serve every reader of the same publisher index.
+# Cancellation, evidence conflicts and series-specific scan errors cannot.
+INDEX_FAILURES = frozenset({
+    'http.origin_suspended', 'http.forbidden', 'http.rate_limited', 'http.server_error',
+    'http.connection_failed', 'http.timeout', 'http.unauthorized', 'http.not_found',
+    'http.response_failed', 'http.truncated',
+})
+
+
 @contextmanager
 def shared_index_access(pool, locator):
-    """Reuse a denied index within this plan, never a parse error from another series."""
+    """Share the final attempt only after the transport has applied its retry policy."""
     key = ('index_error', locator)
     if locator and pool is not None and locator not in pool and key in pool:
-        raise pool[key]
+        raise copy(pool[key])
     try:
         yield
     except StratboxError as error:
-        if (locator and pool is not None and locator not in pool and error.outcome != 'cancelled'
-                and error.code in {'http.forbidden', 'http.origin_suspended'}):
-            pool[key] = error
+        if (locator and pool is not None and locator not in pool and error.outcome == 'failed'
+                and error.code in INDEX_FAILURES):
+            # Keep the diagnostic, never the traceback or a growing chain of re-raises.
+            pool[key] = copy(error)
         raise
 
 
@@ -50,7 +61,7 @@ def observed_publications(context, target, query, *, index=None, listing=None, p
     if live and locator and index is None and shared is not None:
         probe_error = shared.get(('index_error', locator, source_id))
         if probe_error is not None:
-            raise probe_error
+            raise copy(probe_error)
     if not live and index is None and listing is None:
         if not snapshot.is_file():
             raise FileNotFoundError(f'No retained publication index for {source_id}. Run update first or supply an index.')

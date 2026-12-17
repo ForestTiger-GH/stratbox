@@ -91,7 +91,13 @@ class SpaceStore(PublicationTree):
                 raise ValueError("Initialize an empty root or import its files explicitly")
         self.directory(".stratbox")
         try:
-            self._stack.enter_context(held_anchor(self.checked(".stratbox/space.lock")))
+            try:
+                self._stack.enter_context(held_anchor(self.checked(".stratbox/space.lock")))
+            except BlockingIOError as exc:
+                raise BlockingIOError(
+                    f"Data root is busy: {self.root}. Finish active tasks and downloads, then call "
+                    "workspace.close() in the owning notebook or close that session. Keep space.lock in place."
+                ) from exc
             self._open(marker)
             ensure_delivery_index(self._db)
             self._open_views()

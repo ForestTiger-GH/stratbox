@@ -95,7 +95,7 @@ def original(space, target, ref, asset_id):
     return Source(material, issue, name, fmt, dict(info), ref)
 
 
-def _download(box, target, issue, route, fmt, *, listing=None):
+def _download(box, target, issue, route, fmt, *, listing=None, pool=None):
     """Collect exactly one selected asset. A fixed endpoint already returned its body."""
     spec = box.sources.descriptor(target)
     is_feed = spec.target_kind == "feed"
@@ -119,7 +119,17 @@ def _download(box, target, issue, route, fmt, *, listing=None):
         query = IssueQuery(mode=mode, issues=(issue,) if issue else (), asset_ids=assets,
                            date_axis="issue_order" if mode == "latest" and period_issue else "issue_id",
                            formats=(fmt,) if fmt else ())
-    if listing is None:
+    if listing is None and pool is not None and spec.delivery_mode != "fixed_url":
+        from .analytical._publication_index import index_locator, shared_index_access
+        locator = index_locator(box.sources.source(getattr(key, 'id', key)))
+        inputs = {"query": query}
+        if locator and locator in pool:
+            inputs["index"] = pool[locator]
+        with shared_index_access(pool, None if "index" in inputs else locator):
+            checked = invoke(box, "operation.source.check", inputs, key)
+        if locator and "index" not in inputs and isinstance(checked.get("evidence"), Material):
+            pool[locator] = replace(checked["evidence"], source_id=None)
+    elif listing is None:
         checked = invoke(box, "operation.source.check", {"query": query}, key)
     else:
         if not issue or query.mode != "exact":
@@ -154,11 +164,11 @@ def _download(box, target, issue, route, fmt, *, listing=None):
     return material, selected_issue, filename, discovery
 
 
-def source(box, target, route, issue, supplied, filename, fmt, observed_at, *, listing=None):
+def source(box, target, route, issue, supplied, filename, fmt, observed_at, *, listing=None, pool=None):
     """Separate exact publisher identity from storage coordinates and transport metadata."""
     remote = supplied is None
     if remote:
-        supplied, issue, filename, discovery = _download(box, target, issue, route, fmt, listing=listing)
+        supplied, issue, filename, discovery = _download(box, target, issue, route, fmt, listing=listing, pool=pool)
     semantic = resolve_material_semantics(supplied)
     carrier = semantic.carrier
     if not isinstance(carrier, Material):

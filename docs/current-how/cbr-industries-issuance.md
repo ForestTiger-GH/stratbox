@@ -8,4 +8,19 @@ Published totals remain source values. APK and LPK are explicit formulas using t
 
 Independently rounded currency-component differences above one million RUB generate warnings without altering source values. Negative observations are scientific errors; blanks remain missing. Geographic labels preserve source perimeter and reviewed aliases.
 
+## Date selection in the managed history
+
+Pass `issues={"issuance": ("2026-06-01",)}` with `series=("issuance",)` for
+one release. A missing family entry or an empty tuple enables discovery within
+the date window. Only selected family names are admissible. A misspelling,
+duplicate date or out-of-window request stops preparation before listing or
+admission, even when another family has a valid selection.
+
+In `metrics.series`, `explicit_issues` preserves the supplied dates and
+`requested_issues` records the resulting obligations. `selected_issues` lists
+unambiguous source candidates and `accepted_issues` lists validated inputs.
+A workbook's `products[code].included_issues` can be narrower when a required
+operand or metric is missing. Release dates in this inventory remain separate
+from the observation months printed in the book.
+
 Invoke `scenario.series.refresh` with the series target for source interpretation, then an explicit calculation target for APK or a product target for presentation. Use [the supplied source CLI](../../examples/source_route.py) and [CBR routes](cbr-data-pipeline.md). Publication requests select actual discovered assets; URLs are not guessed from presumed release dates.

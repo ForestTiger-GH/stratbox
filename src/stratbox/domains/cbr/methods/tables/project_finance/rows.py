@@ -44,7 +44,9 @@ def normalize_entity_name(value: object) -> str | None:
         return None
     if text.lower() == "итого":
         return "Итого по РФ"
-    return text
+    # The same compound names use a spaced em dash in the archived HTML
+    # and a spaced hyphen in the workbooks. Preserve internal hyphens.
+    return re.sub(r" [–—] ", " - ", text)
 
 
 def normalize_row_text_for_match(value: object) -> str:
@@ -185,6 +187,16 @@ def parse_escrow_rows(data_df: pd.DataFrame) -> list[EscrowParsedRow]:
 
     if not parsed_rows:
         raise StratboxValueError('cbr.escrow_source_invalid', context={'condition': 'rows_missing', 'actual_count': len(data_df)})
+
+    if not has_started:
+        raise StratboxValueError("cbr.escrow_source_invalid", context={
+            "condition": "rows_missing", "actual_count": len(parsed_rows)})
+    subjects = set()
+    for row in parsed_rows:
+        if row.entity_name in subjects:
+            raise StratboxValueError("cbr.escrow_source_invalid", context={
+                "condition": "territory_duplicate", "row": row.source_row_index + 1})
+        subjects.add(row.entity_name)
 
     if not has_total:
         raise StratboxValueError('cbr.escrow_source_invalid', context={'condition': 'total_missing', 'actual_count': len(parsed_rows)})

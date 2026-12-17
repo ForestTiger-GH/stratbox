@@ -2,10 +2,11 @@
 
 from collections.abc import Mapping
 import json
-from pathlib import Path, PurePath, PurePosixPath
-from urllib.parse import urlsplit
+from datetime import date
+from pathlib import Path, PurePath
 
-from stratbox.domains.cbr.common.escrow import ESCROW_INDICATOR_SPECS, REVEALED_INDICATORS
+from stratbox.domains.cbr.common.escrow import ESCROW_INDICATOR_SPECS, REVEALED_INDICATORS, source_indicators
+from stratbox.domains.cbr.methods.tables.project_finance.coverage import coverage as measure_coverage, observations as source_readings
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.expectations import ExpectationSet, member_key
@@ -14,7 +15,7 @@ from stratbox.sdk.machine_evidence import fulfillment_page_view
 from ._form_pipeline import advance_chains
 from ._measurements import phase
 from ._cbr_history import (
-    FAILURES, acquire_issues, issue_summary, iter_acquired_issues, product_reference, record_failure,
+    FAILURES, _history_asset_name, _history_format, acquire_issues, issue_summary, iter_acquired_issues, product_reference, record_failure,
     replay_summary, resolved_history, select_issues, stream_issues, column_product,
 )
 
@@ -33,23 +34,25 @@ def _expected_originals(selection):
         supplied = selection.originals.get(issue)
         if isinstance(supplied, (str, Path)):
             name = Path(supplied).name
-        elif isinstance(supplied, Material):
-            name = supplied.metadata.get('name')
-        elif isinstance(supplied, Mapping):
-            name = getattr(supplied.get('material'), 'metadata', {}).get('name')
+        elif isinstance(supplied, (Material, Mapping)):
+            material = supplied if isinstance(supplied, Material) else supplied.get('material')
+            metadata = getattr(material, 'metadata', {})
+            name = metadata.get('filename') or metadata.get('name')
+            if not name and _history_format(SOURCE, name, material) == 'html':
+                name = issue + '.html'
         elif issue in selection.assets:
-            name = PurePosixPath(urlsplit(selection.assets[issue].locator).path).name
+            name = _history_asset_name(selection.assets[issue])
         else:
             continue
         yield _original_member(issue, name)
 
 
 
-def _accepted_coverage(context, selection, references, geographic_issue, revision_policy, regions):
+def _accepted_coverage(context, selection, references, geographic_issue, revision_policy, regions, planned):
     requested = selection.requested
     closed = selection.coverage_scope == 'explicit_requested_issues'
     basis = fingerprint((PRODUCT, requested, selection.coverage_scope, geographic_issue,
-                         revision_policy, regions, _INDICATORS))
+                         revision_policy, regions, planned))
 
     def expected(group, kind, keys, *, closed=True):
         return ExpectationSet(group, basis, tuple(member_key(kind, group, key) for key in keys), closed=closed)
@@ -59,7 +62,8 @@ def _accepted_coverage(context, selection, references, geographic_issue, revisio
     with context.invoke('command.observations.escrow_coverage', inputs={
             'publications': expected('publications', 'issue', requested, closed=closed),
             'geography': expected('geography', 'issue', (geographic_issue,) if geographic_issue else ()),
-            'workbook_indicators': expected('workbook_indicators', 'coordinate', _INDICATORS),
+            'workbook_indicators': expected('workbook_indicators', 'coordinate', planned),
+            'regions': regions,
             'datasets': tuple(context.box.evidence.bind(references[issue]) for issue in sorted(references)),
             'observation_closed': observed_closed}) as result:
         result.require()
@@ -120,8 +124,7 @@ def run(context, *, date_from=None, date_to=None, regions_mode='latest', custom_
             closed=scope == 'explicit_requested_issues', phase='acquisition')
         context.require_product('archive', f'{output_basename}.zip',
             members=(name, *_expected_originals(selection), 'escrow-report.json'))
-    context.expect('workbook_indicators', _INDICATORS, source='escrow_indicator_registry', phase='calculation')
-    references, originals, source_report, missing_originals, covered_indicators = {}, {}, [], set(requested), set()
+    references, originals, source_report, missing_originals, readings = {}, {}, [], set(requested), []
     managed = context.capture is not None and not with_originals
     columns = {}
     if not managed:
@@ -148,14 +151,16 @@ def run(context, *, date_from=None, date_to=None, regions_mode='latest', custom_
         observed_indicators, geography, revealed_basis = set(), {}, {}
         for row in item.dataset.rows:
             metric = row['metric']
-            observed_indicators.add(metric)
+            if row['value'] is not None:
+                observed_indicators.add(metric)
             if metric in REVEALED_INDICATORS and metric not in revealed_basis:
                 revealed_basis[metric] = dict(row['dimensions']).get('source_period_basis')
             if item.issue == geographic_issue:
                 geography.setdefault(row['subject'], row['subject_order'])
-        covered_indicators.update(observed_indicators)
-        publication['indicators_not_observed'] = tuple(code for code in _INDICATORS
-            if code not in observed_indicators)
+        readings.extend(source_readings(item.dataset.rows))
+        applicable = source_indicators(date.fromisoformat(item.issue))
+        publication['indicators_not_applicable'] = tuple(code for code in _INDICATORS if code not in applicable)
+        publication['indicators_not_observed'] = tuple(code for code in applicable if code not in observed_indicators)
         publication['revealed_accounts_period_basis'] = revealed_basis
         if item.issue == geographic_issue:
             regions = tuple(sorted(geography, key=geography.__getitem__))
@@ -172,17 +177,20 @@ def run(context, *, date_from=None, date_to=None, regions_mode='latest', custom_
             consume(selection, item.issue, item)
     source_report.sort(key=lambda item: item['issue'])
 
-    missing_indicators = tuple(code for code in _INDICATORS if code not in covered_indicators)
+    coordinates, planned, missing_indicators = measure_coverage(readings, requested, regions)
+    readings.clear()
+    context.expect('workbook_indicators', planned, source='escrow_indicator_registry', phase='calculation')
     details = {'requested_issues': requested, 'coverage_scope': scope, 'regions_mode': regions_mode,
         'regions': regions, 'geography_issue': geographic_issue, 'sources': source_report,
         'originals_not_archived': tuple(sorted(missing_originals)) if with_originals else (),
+        'selected_coverage': coordinates, 'applicable_indicators': planned, 'history_coverage': 'partial',
         'indicators_not_observed': missing_indicators}
-    for indicator in _INDICATORS:
-        if indicator in covered_indicators:
+    for indicator in planned:
+        if indicator not in missing_indicators:
             context.record(indicator, group='workbook_indicators')
         else:
             context.record(indicator, group='workbook_indicators', status='missing',
-                diagnostic='indicator_not_observed_in_history')
+                diagnostic='escrow_selected_coordinates_incomplete')
     if not requested:
         context.record('publications', group=selection.coverage_group, status='missing',
             diagnostic='no_escrow_publications')
@@ -192,7 +200,7 @@ def run(context, *, date_from=None, date_to=None, regions_mode='latest', custom_
         context.stage('products', 'workbook', 'checking_coverage')
     with phase(context, 'calculation'):
         details['fulfillment'], complete = _accepted_coverage(
-            context, selection, references, geographic_issue, revision_policy, tuple(custom_regions))
+            context, selection, references, geographic_issue, revision_policy, regions, planned)
     if not regions:
         context.record('geography', group='geography', status='missing', diagnostic='latest_geography_unavailable',
             detail=f'The requested geographic basis is publication {geographic_issue}.')
@@ -239,6 +247,10 @@ def run(context, *, date_from=None, date_to=None, regions_mode='latest', custom_
         record_failure(context, 'workbook', error, product_key='workbook')
         details['durable_reuse'] = replay_summary(context)
         return details
+    if missing_indicators and assessment.complete:
+        from dataclasses import replace
+        assessment = replace(assessment, status='partial',
+            findings=(*assessment.findings, 'escrow_selected_coordinates_incomplete'))
     details.update(periods=periods, indicators=_INDICATORS, observations=observations,
         history_coverage=assessment.status, history_findings=assessment.findings, workbook_sha256=book.identity.sha256,
         durable_reuse=replay_summary(context))

@@ -8,7 +8,8 @@ import re
 from stratbox.actions.products.regional_mart.catalog import ESCROW, INDUSTRY, POPULATION
 from stratbox.actions.products.regional_mart.evidence import Source
 from stratbox.actions.products.regional_mart.profile import PREPARED_SCHEMA
-from stratbox.domains.cbr.common.escrow import escrow_issue_slot
+from stratbox.domains.cbr.common.escrow import escrow_issue_slot, record_method
+from stratbox.domains.cbr.common.regional_finance import ISSUANCE
 from stratbox.domains.rosstat.methods.interpretation.population import POPULATION_EDITIONS
 from stratbox.domains.rosstat.methods.interpretation.regional_industry import INDUSTRY_EDITIONS
 
@@ -39,6 +40,12 @@ def _description(ref):
     if '/rolling/' not in ref.prefix and target not in {POPULATION, INDUSTRY}:
         day = date.fromisoformat(meta.get('source_date') or issue)
     return target, schema, ref.role, name, issue, day, ''
+
+
+def issue_limit(target, cutoff, as_of):
+    # A reviewed index archive revises previous periods. Dated tables describe
+    # their own issue only and need no later inputs to reconstruct a shorter axis.
+    return as_of if target == INDUSTRY and as_of else cutoff
 
 
 def _in_calendar(target, issue, cutoff):
@@ -78,7 +85,7 @@ def _reviewed_inputs(route, items, cutoff):
     return admitted, tuple(sorted(unsupported))
 
 
-def _eligible(ref, targets, cutoff):
+def _eligible(ref, targets, cutoff, *, as_of=None):
     if ref.role not in {'originals', 'records'} or _target(ref) not in targets:
         return False
     if ref.role == 'records':
@@ -89,19 +96,38 @@ def _eligible(ref, targets, cutoff):
     elif not ref.member.startswith('source.'):
         return False
     target, _, _, _, issue, day, _ = _description(ref)
+    cutoff = issue_limit(target, cutoff, as_of)
     if target in _REVIEWED:
         return _in_calendar(target, issue, cutoff) and (ref.role != 'originals' or issue in _REVIEWED[target])
     return day is None or _in_calendar(target, day.isoformat(), cutoff)
 
 
-def _select(space, targets, cutoff, pinned):
+def _compatible_escrow(ref):
+    """Legacy observations can claim modern semantics for a different survey basis."""
+    meta = ref.metadata
+    if (_target(ref) != ESCROW or ref.role != 'records'
+            or (meta.get('schema_id') or meta.get('schema')) != 'source-observations.v1'):
+        return True
+    digest, layout = meta.get('source_sha256'), meta.get('escrow_layout')
+    return bool(digest and layout and meta.get('escrow_method') == record_method(
+        meta['issue'], digest, layout))
+
+
+def validate_pinned(refs, targets, cutoff, as_of):
+    if any(not _eligible(r, targets, cutoff, as_of=as_of) for r in refs):
+        raise ValueError('Pinned input no longer matches the specified regional scope.')
+    if any(not _compatible_escrow(r) for r in refs):
+        raise ValueError('Pinned escrow observations require their original interpretation. '
+                         'Start an unpinned run to interpret the original with current rules.')
+
+
+def _select(space, targets, cutoff, pinned, as_of):
     if pinned:
         refs = space.store.load_snapshot(pinned)
-        if any(not _eligible(r, targets, cutoff) for r in refs):
-            raise ValueError('Pinned input no longer matches the specified regional scope.')
+        validate_pinned(refs, targets, cutoff, as_of)
         return refs
     refs = [ref for target in targets for role in ('originals', 'records')
-            for ref in space.inventory(target, role=role) if _eligible(ref, targets, cutoff)]
+            for ref in space.inventory(target, role=role) if _eligible(ref, targets, cutoff, as_of=as_of)]
     return _current(space, refs)
 
 
@@ -139,13 +165,23 @@ def _current(space, refs, *, warnings=None):
         digest = _carrier(members[0])
         alternatives = [other for _, other in options[1:]
                         if digest and other[0].role != members[0].role
-                        and all(_carrier(r) == digest for r in other)]
+                        and all(_carrier(r) == digest and _compatible_escrow(r) for r in other)]
+        if any(not _compatible_escrow(r) for r in members):
+            if warnings is not None:
+                warnings.append(f'{key[0]} {key[1]} incompatible observations. '
+                                'Reinterpretation requires the verified original.')
+            if not alternatives:
+                continue
+            members, alternatives = alternatives[0], []
         if alternatives:
             states = {space.store.probe(r) for r in members}
-            if 'missing' in states and 'conflict' not in states:
+            # Earlier issuance records can lack the published accumulation header.
+            # Prefer the verified workbook for the very same revision, never an older one.
+            original = key[0] in ISSUANCE and members[0].role == 'records'
+            if ('missing' in states or original) and 'conflict' not in states:
                 for other in alternatives:
                     if all(space.store.probe(r) in {'ready', 'restorable'} for r in other):
-                        if warnings is not None:
+                        if warnings is not None and 'missing' in states:
                             warnings.append(f'{key[0]} {key[1]} missing {members[0].role}. '
                                             f'Using verified {other[0].role} for the same source.')
                         members = other
@@ -154,8 +190,8 @@ def _current(space, refs, *, warnings=None):
     return tuple(selected)
 
 
-def sources(space, targets, cutoff, pinned):
-    refs = _select(space, targets, cutoff, pinned)
+def sources(space, targets, cutoff, pinned, *, as_of=None):
+    refs = _select(space, targets, cutoff, pinned, as_of)
     # Missing inputs can remain in the catalog after an unsuccessful
     # acquisition. Do not mix the surviving parts of an incomplete delivery
     # with a different build, and never relax a pinned selection.
@@ -169,7 +205,8 @@ def sources(space, targets, cutoff, pinned):
                 raise
             unavailable.add(_bundle(ref))
             continue
+        findings = tuple(ref.metadata.get('findings', ())) if target == ESCROW and role == 'records' else ()
         bound.append((ref, Source(target, schema, role, name, issue, path,
-                                  day, basis, ref.key, ref.sha256)))
+                                  day, basis, ref.key, ref.sha256, findings)))
     complete = [(ref, item) for ref, item in bound if _bundle(ref) not in unavailable]
     return tuple(ref for ref, _ in complete), [item for _, item in complete]

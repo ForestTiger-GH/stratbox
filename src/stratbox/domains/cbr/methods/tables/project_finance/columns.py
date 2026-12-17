@@ -20,6 +20,10 @@ HEADER_SUBJECT_ALTERNATIVE_TOKENS: tuple[str, ...] = (
 
 _HEADER_MIN_RECOGNIZED_INDICATORS = 5
 
+_NOTICE = re.compile(r'\(\s*(?:с\s+01\.08\.2026\s+будет\s+публиковаться\s+по\s+'
+                     r'["«]?раскрытым["»]?\s+счетам\s+эскроу\s+за\s+месяц'
+                     r'|публикуется\s+по\s+01\.07\.2026\s+включительно)\s*\)', re.I)
+
 
 def normalize_header_text(value: object) -> str:
     """Normalize source typography for deterministic header recognition."""
@@ -29,7 +33,9 @@ def normalize_header_text(value: object) -> str:
     text = str(value)
     text = text.replace(" ", " ")
     text = text.replace("ё", "е").replace("Ё", "Е")
-    text = re.sub(r"\([^)]*\)", " ", text, flags=re.S)
+    # Only the dated announcement is editorial. A parenthesized measure
+    # qualifier such as a monthly basis or funded accounts is substantive.
+    text = _NOTICE.sub(' ', text)
     text = text.replace("«", " ").replace("»", " ")
     text = text.replace('"', " ").replace("'", " ")
     text = text.replace("%", " процент ")
@@ -71,6 +77,12 @@ def _spec_matches_header(spec: EscrowColumnRule, normalized_header: str) -> bool
 def resolve_indicator_spec_by_header(source_name: object) -> EscrowIndicatorSpec:
     """Resolve one header to its reviewed published metric."""
     normalized = normalize_header_text(source_name)
+    qualifiers = re.findall(r'\(([^()]*)\)', _NOTICE.sub(' ', str(source_name)))
+    allowed = {'имеющих остатки', 'за месяц', 'шт', 'млн руб', 'процент'}
+    if (any(normalize_header_text(q) not in allowed and not q.strip().isdigit() for q in qualifiers)
+            or re.search(r'\b(?:за квартал|за год|с начала года|нарастающим итогом)\b', normalized)):
+        raise StratboxValueError('cbr.escrow_source_invalid', context={
+            'condition': 'indicator_unknown', **reference_context(header_ref=source_name)})
     matches = [spec for spec in ESCROW_COLUMN_RULES if _spec_matches_header(spec, normalized)]
     if not matches:
         raise StratboxValueError('cbr.escrow_source_invalid', context={'condition': 'indicator_unknown', **reference_context(header_ref=source_name)})
@@ -116,7 +128,9 @@ def probe_indicator_columns(
 
         try:
             spec = resolve_indicator_spec_by_header(source_name)
-        except ValueError:
+        except StratboxValueError as error:
+            if error.context.get('condition') != 'indicator_unknown':
+                raise
             unknown_headers.append((source_index, str(source_name).strip()))
             continue
 

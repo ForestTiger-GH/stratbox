@@ -259,7 +259,14 @@ def _record_form(context, key, dataset, accepted, choices, item, signature):
     code, day = key
     context.capture.records(f'cbr.reporting_forms.f{code}', day, dataset, accepted,
         source_sha256=item.digest, parent=item.parent, asset_id=f'form-0409{code}',
+        # A header-only table advances the source head even when every
+        # selected subject disappeared from a valid replacement issue.
+        empty_columns=('subject_namespace', 'subject', 'metric', 'unit', 'scale', 'measure_kind', 'period',
+                       'period_kind', 'perimeter', 'value', 'value_status', 'raw_token', 'form', 'source_dataset',
+                       'source_code', 'measure', 'reporting_date', 'evidence_ref', 'dimensions', 'subject_order',
+                       'subject_label'),
         metadata={'subjects': [[s.namespace, s.subject_id] for s in choices],
+                  'selection_status': 'observed' if dataset.rows else 'no_selected_subjects',
                   'forms_signature': signature, 'forms_accepted': asdict(accepted)})
 
 
@@ -292,7 +299,8 @@ def _calculate(context, plan, key, subjects, models):
     group = f'form_{code}_issues'
     issue = plan.reports[code]['issues'][day]
     item = plan.items[key]
-    choices = tuple(replace(choice, label=None) for choice in subjects[code])
+    choices = tuple(replace(choice, label=None) for choice in sorted(
+        subjects[code], key=lambda choice: (choice.namespace, choice.subject_id)))
     source_basis = rows_basis(*key, item.digest, choices)
     basis = ('forms.financial_model', *source_basis[1:])
     if plan.inventory is not None and item.record is None:
@@ -341,6 +349,12 @@ def _workbook(context, plan, code, subjects, models, workbooks, options):
     report = plan.reports[code]
     unavailable = any(entry['status'] != 'processed' for entry in report['issues'].values())
     failures = [entry for entry in report['issues'].values() if entry['status'] in {'failed', 'not_attempted'}]
+    report['publication_coverage'] = ('unknown' if not report['calendar']['closed'] else
+                                      'partial' if unavailable else 'complete')
+    report['included_issues'] = tuple(day for day in required if (code, day) in models)
+    report['absent_subject_issues'] = tuple(day for day, entry in report['issues'].items()
+                                           if entry.get('absent_subjects'))
+    report['numerical_coverage'] = 'unavailable'
     # A missing publisher file can leave an independent book usable. A
     # corrupt input or internal failure must not look like a network gap,
     # even when another date in the same form produced observations.
@@ -402,7 +416,10 @@ def _workbook(context, plan, code, subjects, models, workbooks, options):
     if 'first_workbook' not in plan.summary:
         plan.summary.update(first_workbook=name, first_workbook_seconds=elapsed)
     context.record(code, group=_WORKBOOKS, detail={'workbook': name, 'ready_after_seconds': elapsed})
-    report.update(ready_after_seconds=elapsed,status='partial' if unavailable or not report['calendar']['closed'] else 'complete_requested_scope',
+    complete = report['publication_coverage'] == 'complete'
+    report['numerical_coverage'] = ('complete' if complete and not report['absent_subject_issues']
+                                    and assessment.status == 'complete' else 'partial')
+    report.update(ready_after_seconds=elapsed, status='complete_requested_scope' if complete else 'partial',
         workbook=name, analytical_coverage=assessment.status, analytical_findings=assessment.findings, rows=rows)
 
 

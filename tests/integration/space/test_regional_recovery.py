@@ -94,9 +94,10 @@ def test_missing_record_can_fall_back_to_the_exact_original_but_never_override_a
 
     day = '2026-08-01'
     with DataSpace.open(tmp_path, mode='offline') as space:
-        original, = space.capture(ESCROW, day, project_finance_workbook(), filename='01082026.xlsx')
-        record, = space.capture(ESCROW, day, b'previously admitted table', role='records', filename='table.csv',
-                                parent=original, metadata={'schema': 'source-observations.v1'})
+        result = space.run('scenario.series.refresh', target=ESCROW, issue=day,
+                           material=project_finance_workbook(), filename='01082026.xlsx')
+        original, = result.original_refs
+        record, = result.records_refs
         cutoff = date(2026, 12, 1)
         selected, _ = sources(space, (ESCROW,), cutoff, None)
         assert selected == (record,)

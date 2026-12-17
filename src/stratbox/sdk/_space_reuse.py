@@ -234,7 +234,9 @@ def ready(space, task, request, progress=None, *, preview=False, regional=None, 
         for ref, status in states:
             if status == 'restorable':
                 space.store.restore(ref)
-    except (ValueError, KeyError, TypeError, OSError, RuntimeError, StratboxError):
+    except (ValueError, KeyError, TypeError, OSError, RuntimeError, StratboxError) as error:
+        if getattr(error, 'outcome', None) == 'cancelled':
+            raise
         return
     return reuse_result(space, task, previous, request, progress, reads=reads, started=started)
 

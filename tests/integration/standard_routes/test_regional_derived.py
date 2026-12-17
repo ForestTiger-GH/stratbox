@@ -211,9 +211,9 @@ def test_denominators_follow_each_frequency_geography_and_supported_edition(tmp_
         _insert(matrix, RELEASE, _END, None, status='not_applicable')
         assemble(matrix, ())
         for role, size, last, applied in (
-            ('monthly', 60, '2026-11-30', 2),
-            ('quarterly', 20, '2025-12-31', 1),
-            ('annual', 5, '2025-12-31', 1),
+            ('monthly', 47, '2026-11-30', 2),
+            ('quarterly', 15, '2025-12-31', 1),
+            ('annual', 3, '2025-12-31', 1),
         ):
             coverage = matrix.coverage[role]
             assert coverage[metric]['required'] == 8 * size
@@ -224,7 +224,7 @@ def test_denominators_follow_each_frequency_geography_and_supported_edition(tmp_
             assert coverage['fns.1yur.all.bankruptcy_proceedings']['required'] < (
                 coverage['fns.1yur.all.not_ceased']['required'])
         # Monthly releases require all component months of each aggregate.
-        assert matrix.coverage['monthly'][RELEASE]['required'] == 96 * 5
-        assert matrix.coverage['quarterly'][RELEASE]['required'] == 96
+        assert matrix.coverage['monthly'][RELEASE]['required'] == 94 * 5
+        assert matrix.coverage['quarterly'][RELEASE]['required'] == 94
         assert matrix.coverage['annual'][RELEASE]['required'] == 0
         assert matrix.coverage['monthly']['industrial_production.mom']['required'] == 96 * 81

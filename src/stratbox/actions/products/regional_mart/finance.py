@@ -12,7 +12,8 @@ import json
 import re
 
 from stratbox.core.formats.spreadsheets.cells import WorkbookSheetSelector, read_workbook_cells_stream
-from stratbox.domains.cbr.methods.interpretation.statistics import _direct_period, _units
+from stratbox.domains.cbr.common.regional_finance import territory_note
+from stratbox.domains.cbr.methods.interpretation.statistics import _direct_period
 from stratbox.domains.cbr.methods.tables.corporate_lending.observations import normalize_text
 from stratbox.shared.identity import ByteIdentity
 from stratbox.shared.time.reporting_dates import month_end, reporting_date
@@ -20,6 +21,7 @@ from stratbox.shared.time.reporting_dates import month_end, reporting_date
 from .catalog import CORP, sheets_for
 from .evidence import UnsupportedLayout
 from .finance_industry import INDUSTRY, extract_industry
+from .finance_rules import CurrencyCheck, UNIT, differences, document, measurement, qualified_row
 
 
 def _bindings():
@@ -82,10 +84,7 @@ def _flow(metric):
     return '.issued.' in metric
 
 
-_UNIT = ('RUB', 1_000_000)
-
-
-def _axis(value, flow):
+def _axis(value, flow, number_format=''):
     """Return display month and actual observation day. A flow belongs to its own month."""
     if isinstance(value, str):
         text = normalize_text(value).lower().rstrip('*').strip()
@@ -100,7 +99,13 @@ def _axis(value, flow):
     if period is None:
         return None
     if flow:
-        start = period.start or period.as_of
+        start = period.start
+        if start is None:
+            # Only a month/year display qualifies a serial date as a whole month.
+            display = re.sub(r'"[^"]*"', '', number_format.lower())
+            if not isinstance(value, date) or 'd' in display or 'm' not in display or 'y' not in display:
+                raise ValueError(f'Unqualified CBR flow date: {value}.')
+            start = period.as_of.replace(day=1)
         return month_end(start), start
     if not period.as_of:
         return None
@@ -132,7 +137,7 @@ def _value(value, status=None):
         number = Decimal(clean.replace(',', '.'))
     except InvalidOperation:
         return None, 'parse_error'
-    if not number.is_finite():
+    if not number.is_finite() or abs(number.adjusted()) > 99 or len(number.as_tuple().digits) > 256:
         return None, 'parse_error'
     return number, 'observed'
 
@@ -163,44 +168,53 @@ def _territory_roles(labels):
     return roles
 
 
-def _publish(sink, metric, rows):
-    """The same row semantics apply to worksheet and persisted record coordinates."""
+def _publish(sink, metric, rows, basis, notes, currencies):
+    """Apply identical evidence, time and territory rules to originals and records."""
     roles = _territory_roles(rows)
+    cumulative = basis == 'year_to_date'
     for label, cells in rows.items():
         sink.checkpoint()
-        for (month, day), coordinate, value, status, raw in cells:
-            row_id = sink.row(label, role=roles.get(label, ''), as_of=day)
+        name, role = qualified_row(sink, metric, label, notes, cells) or (label, roles.get(label, ''))
+        readings = differences(cells, _value) if cumulative else cells
+        for (month, day), coordinate, value, status, raw in readings:
+            row_id = sink.row(name, role=role, as_of=day)
             if row_id:
-                number, state = _value(value, status)
+                number, state = (value, status) if cumulative else _value(value, status)
                 sink.emit(metric, row_id, month, number, coordinate=coordinate, source_date=day,
-                          status=state, raw='' if raw is None else str(raw))
+                          status=state, method='difference' if cumulative else 'direct',
+                          raw='' if raw is None else str(raw))
+                if number is not None and (not _flow(metric) or number >= 0):
+                    currencies.observe(metric, row_id, month, number)
 
 
-def _read_sheet(sheet, metric, sink):
+def _read_sheet(sheet, metric, sink, currencies):
     from openpyxl.utils import get_column_letter
 
     axis = {}
     rows = {}
-    headers = []
+    headers, notes = [], []
     flow = _flow(metric)
     for index, physical in groupby(sheet.cells, key=lambda cell: cell.row):
         row = {cell.column: cell for cell in physical}
         if not axis:
             if index > 8:
                 break
-            headers.extend(c.value for c in row.values() if isinstance(c.value, str))
             axis = {col: period for col, cell in row.items()
-                    if col > 1 and (period := _axis(cell.value, flow))}
+                    if col > 1 and (period := _axis(cell.value, flow, cell.number_format or ''))}
+            headers.extend(c.value for col, c in row.items() if col not in axis and isinstance(c.value, str))
             if not axis:
                 continue
             if len({month for month, _ in axis.values()}) != len(axis):
                 raise ValueError(f'Duplicate CBR month on {sheet.name}.')
-            units = _units(' '.join(headers))
-            if units and units != {_UNIT}:
-                raise ValueError(f'Unexpected CBR unit or scale on {sheet.name}.')
+            header = ' '.join(headers)
+            basis = measurement(sheet.name, header, flow)
+            document(sink, metric, sheet.name, header, basis)
             axis = {col: point for col, point in axis.items() if _in_range(point[0], metric, sink)}
             if not axis:
                 return
+            continue
+        if 1 in row and territory_note(row[1].value):
+            notes.append(row[1].value.strip())
             continue
         if 1 not in row or not isinstance(row[1].value, str) or not any(col in row for col in axis):
             continue
@@ -214,10 +228,10 @@ def _read_sheet(sheet, metric, sink):
             cells.append((point, coord, value, None, value))
     if not axis or not rows:
         raise UnsupportedLayout('regional_history_missing')
-    _publish(sink, metric, rows)
+    _publish(sink, metric, rows, basis, tuple(notes), currencies)
 
 
-def _original(source, sink):
+def _original(source, sink, currencies):
     def selected(names):
         matches = tuple(name for name in names if _metric(source.target, name))
         if not matches:
@@ -235,7 +249,7 @@ def _original(source, sink):
         if metric in found:
             raise ValueError(f'Ambiguous CBR worksheet for {metric}.')
         found.add(metric)
-        _read_sheet(sheet, metric, sink)
+        _read_sheet(sheet, metric, sink, currencies)
     return found
 
 
@@ -260,38 +274,56 @@ def _records(source):
         yield row, dimensions
 
 
-def _record_period(row, metric):
-    if row['period_kind'] == 'as_of':
-        day = date.fromisoformat(row['period'])
-        return _axis(day, _flow(metric))
+def _record_period(row, metric, basis):
+    if row['period_kind'] == 'as_of' and not _flow(metric):
+        return _axis(date.fromisoformat(row['period']), False)
     if row['period_kind'] == 'interval' and _flow(metric):
         start, end = (date.fromisoformat(day) for day in json.loads(row['period']))
-        if start.day == 1 and month_end(start) == end:
-            return end, start
+        expected = end.replace(day=1, month=1 if basis == 'year_to_date' else end.month)
+        if start == expected and month_end(end) == end:
+            return end, end.replace(day=1)
     raise ValueError('Unexpected CBR measurement interval.')
 
 
-def _history(source, sink):
-    grouped = {}
+def _history(source, sink, currencies):
+    grouped, rules, notes = {}, {}, {}
     for row, dimensions in _records(source):
         name = dimensions.get('source_sheet', '')
         metric = _metric(source.target, name)
         if not metric:
             continue
         rows = grouped.setdefault(metric, {})
-        point = _record_period(row, metric)
-        if not _in_range(point[0], metric, sink):
-            continue
         label = dimensions.get('source_hierarchy', '').rsplit(' / ', 1)[-1]
         coordinate = row['evidence_ref']
-        unit, scale = _UNIT
+        unit, scale = UNIT
         if (not label or not coordinate or row['unit'] != unit or row['scale'] == ''
-                or Decimal(row['scale']) != scale):
+                or Decimal(row['scale']) != scale
+                or _flow(metric) and row.get('measure_kind') != 'flow'):
             raise ValueError('Unqualified regional CBR record.')
+        annotations = json.loads(row.get('annotations') or '{}')
+        if not isinstance(annotations, dict):
+            raise ValueError('Unexpected regional CBR record annotations.')
+        header = annotations.get('source_measurement_header', '')
+        if _flow(metric) and not header:
+            raise UnsupportedLayout('regional_flow_header_missing')
+        if metric not in rules:
+            basis = measurement(name, header, _flow(metric)) if header else 'closing_stock'
+            rules[metric] = (name, header, basis)
+            document(sink, metric, name, header, basis)
+        sheet, previous, basis = rules[metric]
+        if (sheet, previous) != (name, header):
+            raise ValueError('Inconsistent regional CBR measurement header.')
+        if annotations.get('source_territory_notes'):
+            note = tuple(annotations['source_territory_notes'].splitlines())
+            if notes.setdefault(metric, note) != note:
+                raise ValueError('Conflicting regional CBR footnotes.')
+        point = _record_period(row, metric, basis)
+        if not _in_range(point[0], metric, sink):
+            continue
         rows.setdefault(label, []).append((point, coordinate, row['value'], row['value_status'],
                                            row.get('raw_token', row['value'])))
     for metric, rows in grouped.items():
-        _publish(sink, metric, rows)
+        _publish(sink, metric, rows, rules[metric][2], notes.get(metric, ()), currencies)
     return set(grouped)
 
 
@@ -304,7 +336,10 @@ def extract(source, sink):
             records = _records(source) if source.role == 'records' else None
             extract_industry(source, sink, records)
             return
-        found = _history(source, sink) if source.role == 'records' else _original(source, sink)
+        currencies = CurrencyCheck()
+        extract_history = _history if source.role == 'records' else _original
+        found = extract_history(source, sink, currencies)
+        currencies.report(sink)
     except InvalidOperation:
         raise ValueError('Invalid decimal in CBR regional records.') from None
     if not found:

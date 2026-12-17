@@ -128,25 +128,47 @@ def _matching_dataset(context, issue, results, links, material_identity, state):
     return None, None, None, miss
 
 
+def _frequency_counts(statuses):
+    total = sum(statuses.values())
+    if not total:
+        status = "absent"
+    elif statuses["reported"]:
+        status = "observed"
+    elif statuses["blank"] == total:
+        status = "unconfirmed"
+    elif statuses["not_applicable"] and statuses["blank"] + statuses["not_applicable"] == total:
+        status = "not_applicable"
+    else:
+        status = "missing"
+    return {"status": status, "positions": total, "reported": statuses["reported"], "statuses": dict(statuses)}
+
+
 def _record_coverage(context, dataset):
     counts = defaultdict(Counter)
-    value_statuses = defaultdict(Counter)
+    statuses = defaultdict(Counter)
     unresolved = defaultdict(list)
     for row in dataset.rows:
         indicator = row["indicator_id"]
-        counts[indicator][row["frequency"]] += 1
-        value_statuses[indicator][row["value_status"]] += 1
+        frequency = row["frequency"]
+        counts[indicator][frequency] += 1
+        statuses[indicator, frequency][row["value_status"]] += 1
         if (row["value_status"] == "unparsed" or row["unit"] is None) and len(unresolved[indicator]) < 20:
             unresolved[indicator].append(row["evidence_ref"])
+    coverage = {}
     for indicator in INDICATORS:
         findings = tuple(finding for finding in dataset.assessment.findings if indicator in finding.split(":"))
-        status = ("missing" if not counts[indicator]["monthly"] else "failed"
-                  if findings or indicator in unresolved else "processed")
+        coverage[indicator] = {key: _frequency_counts(statuses[indicator, key])
+                               for key in ("annual", "quarterly", "monthly")}
+        monthly = coverage[indicator]["monthly"]["status"]
+        status = ("missing" if not counts[indicator] else "failed" if findings or indicator in unresolved
+                  else "processed" if monthly in {"observed", "not_applicable"} else "missing")
         context.record(indicator, group=_GROUP, status=status,
                        detail={"section_findings": findings, "frequencies": dict(counts[indicator]),
-                               "value_statuses": dict(value_statuses[indicator]),
+                               "frequency_coverage": coverage[indicator],
+                               "value_statuses": dict(sum((statuses[indicator, key]
+                                                          for key in coverage[indicator]), Counter())),
                                "unresolved_evidence_sample": unresolved.get(indicator, ())})
-    return {indicator: dict(count) for indicator, count in counts.items()}
+    return {indicator: dict(count) for indicator, count in counts.items()}, coverage
 
 
 def _extract(context, original, issue):
@@ -270,7 +292,7 @@ def run(context, *, source, issue=None, output_filename="rosstat_output.xlsx",
     if context.capture is not None:
         context.capture.records(SOURCE, issue, dataset, reference, source_sha256=saved.identity.sha256,
                                 parent=parent, asset_id='main_workbook')
-    counts = _record_coverage(context, dataset)
+    counts, coverage = _record_coverage(context, dataset)
     reused_formats = _deliver(context, reference, outputs, include_evidence, include_metadata)
 
     return {"issue": issue, "original_sha256": saved.identity.sha256, "original_effect_id": saved.effect_id,
@@ -278,5 +300,6 @@ def run(context, *, source, issue=None, output_filename="rosstat_output.xlsx",
         "dataset_identity": reference.value_identity, "observations": len(dataset.rows),
         "frequencies": dict(Counter(row["frequency"] for row in dataset.rows)), "indicator_frequencies": counts,
         "value_statuses": dict(Counter(row["value_status"] for row in dataset.rows)),
+        "indicator_coverage": coverage,
         "qualification": dataset.assessment.status, "findings": dataset.assessment.findings,
         "reused_formats": reused_formats, "reused_observations": reused, "observation_cache": cache}

@@ -95,9 +95,9 @@ def prepare(inputs, settings, context):
         if not selected or len(selected_set) != len(selected) or not selected_set <= {row["subject"] for row in rows}:
             raise StratboxValueError("cbr.product_region_selection_invalid")
         rows = tuple(row for row in rows if row["subject"] in selected_set)
-        observed = {row["metric"] for row in rows}
-        missing = tuple(sheet.metric for sheet in settings.sheets
-            if (metrics is None or sheet.metric in metrics) and sheet.metric not in observed)
+        from ..tables.project_finance.coverage import coverage, observations
+        _, _, incomplete = coverage(observations(rows), periods, selected)
+        missing = tuple(metric for metric in incomplete if metrics is None or metric in metrics)
         if missing:
             assessment = replace(assessment, status="partial" if assessment.complete else assessment.status,
                 findings=tuple(dict.fromkeys((*assessment.findings, "escrow_indicator_not_observed"))))

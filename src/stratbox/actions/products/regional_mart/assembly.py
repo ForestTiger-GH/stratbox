@@ -7,6 +7,7 @@ from hashlib import sha256
 from io import StringIO
 import json
 
+from stratbox.domains.cbr.common.escrow import escrow_comparable
 from stratbox.shared.reference.geography import ROWS, registry_digest
 from stratbox.shared.time.reporting_dates import reporting_date
 
@@ -49,6 +50,8 @@ def _prepared(source, sink):
                     or value and value.adjusted() < -99
                     or spec.unit == 'count' and value != value.to_integral_value())):
             raise ValueError('Invalid prepared regional value.')
+        if spec.metric_id == 'escrow_balance' and not escrow_comparable('escrow_balance_mln_rub', source.day):
+            continue
         sink.emit(_PREPARED[spec.metric_id], row.row_id, period, value, coordinate=item['source_coordinate'],
                   status=item['status'], raw=item['value'], source_date=source.day)
 
@@ -64,6 +67,9 @@ def _extract(source, sink):
 
 def _book(counts):
     return dict(values=sum(c['observed'] + c['calculated'] for c in counts),
+                supplementary=sum(c['supplementary'] for c in counts),
+                empty_sheets=sum(not (c['observed'] + c['calculated']) for c in counts),
+                sheets_in_scope=sum(bool(c['satisfied']) for c in counts),
                 required=sum(c['required'] for c in counts),
                 satisfied=sum(c['satisfied'] for c in counts),
                 sheets_with_data=sum(bool(c['observed'] + c['calculated']) for c in counts))
@@ -102,7 +108,8 @@ def delivery(matrix, folder, outcome, totals):
     matrix.export(evidence)
     members[evidence.name] = evidence
     members['coverage.json'] = _json(dict(
-        coverage=matrix.coverage, totals=totals, warnings=dict(matrix.messages), rejected=matrix.rejected,
+        coverage=matrix.coverage, totals=totals, qualifications=matrix.qualifications,
+        warnings=dict(matrix.messages), rejected=matrix.rejected,
         unresolved=[dict(target=k[0], label=k[1], code=k[2], role=k[3],
                          as_of=k[4], reason=k[5], occurrences=n)
                     for k, n in sorted(matrix.unresolved.items())]))

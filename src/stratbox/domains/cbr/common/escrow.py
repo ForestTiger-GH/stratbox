@@ -54,21 +54,39 @@ def escrow_issue_slot(issue):
     return issue.replace(day=1) if issue in _SURVEY_DATES.values() else issue
 
 
+# Inclusive issue boundaries from the project finance survey notes. Both
+# account measures were published in the February–July 2026 transition.
+_APPLICABILITY = {
+    'active_credit_contracts_count': ('2020-11-01', None),
+    'active_credit_contracts_amount_mln_rub': ('2020-11-01', None),
+    'escrow_balance_mln_rub': ('2020-12-01', None),
+    'escrow_accounts_count': ('2020-12-01', '2026-07-01'),
+    'escrow_accounts_with_balance_count': ('2026-02-01', None),
+    'average_rate_federal_district_percent': ('2020-04-01', '2023-01-01'),
+    'weighted_rate_federal_district_percent': ('2023-02-01', None),
+    'debt_mln_rub': ('2024-11-01', None),
+    **{code: ('2026-08-01', None) for code in REVEALED_INDICATORS},
+}
+
+
 def escrow_comparable(metric, issue):
-    """Apply the reviewed regional coverage calendar. Values still require source evidence."""
-    if metric in REVEALED_INDICATORS:
-        # The 1 August 2026 issue first labels releases for the preceding month.
-        return issue >= date(2026, 8, 1)
-    if issue >= date(2022, 1, 1):
-        return True
-    if metric in {'active_credit_contracts_count', 'active_credit_contracts_amount_mln_rub'}:
-        return issue >= date(2020, 11, 1)
-    if metric in {'escrow_accounts_count', 'escrow_balance_mln_rub'}:
-        return issue >= date(2020, 12, 1)
-    if metric == 'average_rate_federal_district_percent':
-        return issue >= date(2020, 4, 1)
-    # No monthly release flows, debt, funded account count or weighted rate.
-    return False
+    """Regional books admit a closing value or a publisher-declared monthly flow."""
+    first, last = _APPLICABILITY[metric]
+    return issue.day == 1 and issue.isoformat() >= first and (last is None or issue.isoformat() <= last)
+
+
+def source_indicators(issue):
+    """The source book also retains earlier releases on their cumulative basis."""
+    return tuple(code for code in INDICATORS
+                 if code in REVEALED_INDICATORS or escrow_comparable(code, issue))
+
+
+def record_method(issue, digest, layout):
+    """Bind the interpretation, measure definitions and calendar to one original."""
+    from stratbox.shared.data.codecs.identity import fingerprint
+    return fingerprint(('escrow.dated_headers.percent_masks', issue, digest, layout,
+                        ESCROW_INDICATOR_SPECS, ESCROW_COLUMN_RULES, _APPLICABILITY,
+                        CUMULATIVE_BASIS, MONTHLY_BASIS, tuple(_SURVEY_DATES.items())))
 
 
 def required_indicators():

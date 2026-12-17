@@ -8,20 +8,20 @@ from tempfile import TemporaryDirectory
 from uuid import uuid4
 
 from stratbox.actions.products.regional_mart.assembly import assemble, delivery
-from stratbox.actions.products.regional_mart.catalog import OPENING, START, sheets_for, targets_for
-from stratbox.actions.products.regional_mart.evidence import Matrix
+from stratbox.actions.products.regional_mart.catalog import OPENING, START, calendar, sheets_for, targets_for
+from stratbox.actions.products.regional_mart.evidence import Matrix, _period
 from stratbox.actions.products.regional_mart.profile import BOOK_NAMES, PRODUCT_ID
 from stratbox.shared.reference.geography import registry_bytes, registry_digest
 from stratbox.shared.time.reporting_dates import month_end
 
 from ._regional_archive import auto_import
-from ._regional_inputs import _reviewed_inputs, sources
+from ._regional_inputs import _reviewed_inputs, issue_limit, sources
 from ._regional_prepare import _unreviewed, prepare
 from ._space_results import receipt
 from .analytical._progress import TaskProgress, TaskCancelled
 
 _OPTIONS = {'profile', 'as_of', 'date_from', 'date_to', 'allow_partial', 'archive_folder',
-            'prepare', 'snapshot_id'}
+            'prepare', 'snapshot_id', 'network_targets'}
 _MSK = timezone(timedelta(hours=3))
 
 
@@ -74,7 +74,20 @@ def _settings(options, pinned):
     return settings, cutoff, end
 
 
-def _intake(space, targets, options, cutoff, progress, observe, failures):
+def selection(settings, options, cutoff, as_of):
+    months = calendar(cutoff - timedelta(days=1))['monthly']
+    targets = targets_for(s for s in sheets_for(settings['profile'])
+                          if any(_period(s, day, as_of=as_of) for day in months))
+    requested = options.get('network_targets')
+    if requested is not None:
+        if (options.get('snapshot_id') or options.get('prepare') == 'local'
+                or not isinstance(requested, (tuple, list)) or not requested
+                or any(t not in targets for t in requested) or len(set(requested)) != len(requested)):
+            raise ValueError('Specify unique network_targets from the active profile for an unpinned network plan.')
+    return targets
+
+
+def _intake(space, targets, options, cutoff, as_of, progress, observe, failures):
     notices = []
     if space.mode != 'rebuild':
         scans = {}
@@ -86,7 +99,7 @@ def _intake(space, targets, options, cutoff, progress, observe, failures):
             prefix = route.prefix
             if prefix not in scans:
                 scans[prefix] = space._scan_collection(prefix)
-            items, skipped = _reviewed_inputs(route, scans[prefix], cutoff)
+            items, skipped = _reviewed_inputs(route, scans[prefix], issue_limit(target, cutoff, as_of))
             if skipped:
                 notices.append(_unreviewed(target, skipped))
             space._admit(target, inspected=items)
@@ -95,7 +108,7 @@ def _intake(space, targets, options, cutoff, progress, observe, failures):
     policy = options.get('prepare', 'missing')
     notices.extend(prepare(space, cutoff=cutoff, targets=targets, refresh=policy == 'refresh',
                            checkpoint=progress.check, observe=observe, local=policy == 'local',
-                           failures=failures))
+                           failures=failures, as_of=as_of, network_targets=options.get('network_targets')))
     return [s.replace(str(space.root), '<DATA_ROOT>') for s in notices]
 
 
@@ -105,24 +118,28 @@ def _role(ref):
     return 'marker' if ref.member == 'COMMITTED.json' else 'metadata'
 
 
-def _acquisition(space, sources, missing, failures):
+def _acquisition(space, sources, missing, failures, policy):
     """Describe the selected input snapshot, including earlier denied reads on replay."""
     selected = {role: sum(s.role == role for s in sources) for role in ('originals', 'records')}
     available = {s.target for s in sources}
     affected = set(failures).union(missing)
     folders = {space.incoming(t, create=False).relative_to(space.root).as_posix() for t in affected}
-    return dict(selected=selected, failed_targets=failures,
+    return dict(selected=selected, available_targets=sorted(available), policy=policy,
+                missing_targets=sorted(missing), failed_targets=failures,
                 denied_targets=sorted(t for t, codes in failures.items() if 'http.forbidden' in codes),
                 paused_targets=sorted(t for t, codes in failures.items() if 'http.origin_suspended' in codes),
                 fallback_targets=sorted(available.intersection(failures)),
                 folders=sorted(folders))
 
 
-def _publish(space, matrix, refs, matrix_inputs, folder, settings, options, progress, failures):
+def _publish(space, matrix, refs, matrix_inputs, folder, settings, options, progress, failures, policy):
     totals = assemble(matrix, matrix_inputs)
     present = {source.target for source in matrix.sources}
-    missing = [target for target in targets_for(matrix.sheets) if target not in present]
-    access = totals['acquisition'] = _acquisition(space, matrix.sources, missing, failures)
+    required = {target for role, sheets in matrix.plans.items() for sheet in sheets
+                if matrix.coverage[role][sheet.metric_id]['required'] for target in sheet.targets}
+    missing = sorted(required - present)
+    access = totals['acquisition'] = _acquisition(space, matrix.sources, missing, failures, policy)
+    access['out_of_scope'] = sorted(set(targets_for(matrix.sheets)) - required)
     if access['denied_targets']:
         matrix.warn(f"HTTP 403 on {len(access['denied_targets'])} regional source(s). "
                     "Inspect acquisition details and supply verified local inputs if needed.")
@@ -134,9 +151,12 @@ def _publish(space, matrix, refs, matrix_inputs, folder, settings, options, prog
                     "with unconfirmed deliveries. Check issue coverage before use.")
     if not totals['values']:
         matrix.warn('Нет пригодных наблюдений за закрытые периоды. Проверьте перечень входных файлов.')
-    elif missing:
+    elif not totals['satisfied']:
+        matrix.warn('Есть только дополнительные значения. Ни одна плановая позиция не заполнена.')
+    if missing:
         matrix.warn(f'Отсутствуют источники ({len(missing)}). Соответствующие ячейки пусты.')
-    complete = totals['satisfied'] == totals['required'] and not missing and not failures and not matrix.rejected
+    complete = (0 < totals['satisfied'] == totals['required'] and not missing
+                and not required.intersection(failures) and not matrix.rejected)
     execution = 'succeeded' if complete else 'partial'
     if not totals['values'] or not complete and not options.get('allow_partial', True):
         execution = 'failed'
@@ -174,18 +194,23 @@ def _publish(space, matrix, refs, matrix_inputs, folder, settings, options, prog
 def run(space, options, observe, progress):
     progress = progress or TaskProgress(PRODUCT_ID, uuid4().hex)
     pinned, previous = _pinned(space, options.get('snapshot_id'))
-    settings, _, end = _settings(options, previous)
-    targets = targets_for(sheets_for(settings['profile']))
+    settings, as_of, end = _settings(options, previous)
     progress.check()
     digest = settings['registry_sha256']
     selection_cutoff = end + timedelta(days=1)
+    targets = selection(settings, options, selection_cutoff, as_of)
+    policy = previous.get('policy', {}) if pinned else {
+        target: ('local' if options.get('prepare') == 'local' else
+                 'restricted' if not space.network_allowed(target) else
+                 'unselected' if target not in (options.get('network_targets') or targets) else 'enabled')
+        for target in targets}
     failures = previous.get('failed_targets', {})
     notices = previous['notices'] if pinned else _intake(
-        space, targets, options, selection_cutoff, progress, observe, failures)
+        space, targets, options, selection_cutoff, as_of, progress, observe, failures)
     space.store.create_document(f'_registry/dictionaries/geography/{digest}/regional.json', registry_bytes())
     options = {k: v for k, v in options.items() if k != 'archive_folder'}
-    refs, selected = sources(space, targets, selection_cutoff, pinned)
-    metadata = {**settings, 'notices': notices}
+    refs, selected = sources(space, targets, selection_cutoff, pinned, as_of=as_of)
+    metadata = {**settings, 'notices': notices, 'policy': policy}
     if failures:
         metadata['failed_targets'] = failures
     snapshot = pinned or space.store.snapshot(refs, metadata=metadata)
@@ -194,7 +219,7 @@ def run(space, options, observe, progress):
     if reused is not None:
         return reused
     with TemporaryDirectory(dir=space.store.directory('.stratbox/staging')) as path:
-        with closing(Matrix(path, settings['profile'], end, snapshot, progress.check)) as matrix:
+        with closing(Matrix(path, settings['profile'], end, snapshot, progress.check, as_of=as_of)) as matrix:
             for msg in notices:
                 matrix.warn(msg)
-            return _publish(space, matrix, refs, selected, Path(path), settings, options, progress, failures)
+            return _publish(space, matrix, refs, selected, Path(path), settings, options, progress, failures, policy)

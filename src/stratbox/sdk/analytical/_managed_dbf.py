@@ -124,7 +124,7 @@ class ManagedSelection:
 
 
 def select_managed(context, query, forms, exact, first, last, formats, *, files, index, probe,
-                   max_publications, policy, save_originals, save_dbf):
+                   max_publications, policy, save_originals, save_dbf, conflicts=()):
     space = context.capture.space
     network = space.network_allowed(FEED.id)
     validate = network and (context.mode == 'refresh' or space.reuse == 'validate')
@@ -138,18 +138,26 @@ def select_managed(context, query, forms, exact, first, last, formats, *, files,
         return (not codes or code in codes) and (day in dates if dates else
                 first.isoformat() <= day <= (last.isoformat() if last else '9999-12-31'))
 
+    # A rejected manual coordinate cannot fall back to a previously accepted
+    # revision, a listing or a direct probe. Other coordinates remain independent.
+    blocked = {(code, day): reason for code, day, reason in conflicts if wanted((code, day))}
+    for key, reason in blocked.items():
+        if reason.startswith('selection.ambiguous_revision:'):
+            selected.ambiguous.add(key)
+        else:
+            selected.invalid[key] = ValueError(reason)
     inventory = dbf_inventory(space)
     local = {(asset.asset_id[-3:], asset.issue_id): asset for asset in local_publications(context, files or {}).entries
              if asset.format in formats and wanted((asset.asset_id[-3:], asset.issue_id))}
     known = {key for key, refs in inventory.items() if wanted(key) and
              any(r.role == 'readables' and r.metadata.get('format') in formats for r in refs)}
-    selected.expected.update(known | local.keys())
+    selected.expected.update(known | local.keys() | blocked.keys())
     if len(selected.expected) > max_publications:
         raise ValueError('The selected publication count exceeds max_publications.')
     if not validate:
         selected.listed.update(local)
         if context.mode != 'rebuild':
-            for key in sorted(known):
+            for key in sorted(known - blocked.keys()):
                 code, day = key
                 try:
                     digest = context.store.inspect_file(local[key].locator).identity.sha256 if key in local else None
@@ -163,16 +171,16 @@ def select_managed(context, query, forms, exact, first, last, formats, *, files,
                         selected.reused[key] = (refs + originals, _reuse_manifest(space, refs))
                 except (ValueError, OSError, StratboxError) as error:
                     selected.invalid[key] = error
-    need = selected.expected - selected.listed.keys() - selected.reused.keys() - selected.invalid.keys()
+    need = selected.expected - selected.listed.keys() - selected.reused.keys() - selected.invalid.keys() - selected.ambiguous
     if index is not None or network and (validate or not selected.closed or need):
         try:
             observed, ambiguous, selected.report = select_originals(context, query, originals_dir=None, index=index)
             for asset in observed:
                 key = (asset.asset_id[-3:], asset.issue_id)
-                if wanted(key):
+                if key not in blocked and wanted(key):
                     selected.listed.setdefault(key, asset)
-            selected.ambiguous = {key for key in ambiguous if wanted(key)
-                                  and key not in selected.reused and (validate or key not in local)}
+            selected.ambiguous.update(key for key in ambiguous if wanted(key) and key not in blocked
+                                      and key not in selected.reused and (validate or key not in local))
         except (RuntimeError, ValueError, OSError, StratboxError) as error:
             selected.error = error
     return selected

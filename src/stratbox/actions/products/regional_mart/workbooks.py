@@ -78,13 +78,14 @@ def _home(matrix, role, axis):
     sections = tuple(_sections(plan, entries))
     jump = next((i for i, row in enumerate(sections, 8) if row.values[0] == _SME), None)
     yield _Row(('К разделу МСП' if jump else 'Как читать',
-                'Для суммы нужны все месяцы периода. Пропуск оставлен пустым, ноль показан числом.'),
+                'Для суммы нужны все месяцы. Пропуск пуст. Целые числа от 16 цифр сохранены текстом.'),
                ('back' if jump else 'tag', 'text'), 29, link=f"'{TOC}'!A{jump}" if jump else None, merge_to=7)
     total = {k: sum(c[k] for c in entries) for k in ('required', 'satisfied', 'calculated')}
-    latest = max((c['latest'] for c in entries), default='')
+    latest = max((c.get('latest_in_scope', c['latest']) for c in entries), default='')
+    extra = sum(c.get('supplementary', 0) for c in entries)
     seen = date.fromisoformat(latest).strftime('%d.%m.%Y') if latest else '—'
-    yield _Row(('Охват книги', f"{_coverage(total)}   ·   Расчёты {total['calculated']}   ·   "
-                f"Последнее значение {seen}"),
+    yield _Row(('Охват книги', f"{_coverage(total)}   ·   Сверх плана {extra}   ·   "
+                f"Последняя дата в плане {seen}"),
                ('tag', 'text'), 26, merge_to=7)
     warnings = matrix.warnings
     missing = {spec.source for spec, counts in zip(plan, entries, strict=True)
@@ -96,7 +97,7 @@ def _home(matrix, role, axis):
         notice += ' Подробности под указателем' + (' (первые 50).' if len(warnings) > 50 else '.')
     yield _Row(('Проверка входов', notice or 'Проверьте охват нужных показателей в указателе.'),
                ('tag', 'notice' if warnings or missing else 'text'), 34, merge_to=7)
-    yield _Row(('Лист', 'Показатель', 'Единица', 'Последняя дата', 'Наблюдения',
+    yield _Row(('Лист', 'Показатель', 'Единица', 'Дата в плане', 'Наблюдения',
                 'Расчёты', 'Пропуски', 'Заполнено / план'), ('head',) * 8, 32)
     yield from sections
     if warnings:
@@ -119,7 +120,7 @@ def _sections(plan, entries):
         if topic != previous:
             yield _Row((topic,), ('group',), 24, merge_to=7)
             previous = topic
-        last = counts['latest']
+        last = counts.get('latest_in_scope', counts['latest'])
         status = 'ok' if counts['required'] and counts['satisfied'] == counts['required'] else 'gap'
         yield _Row((spec.name, spec.title, spec.unit, date.fromisoformat(last) if last else '—',
                     counts['observed'], counts['calculated'], counts['missing'], _coverage(counts)),
@@ -136,7 +137,9 @@ def _detail(matrix, role, axis, spec, audit):
     yield _Row(('Единица измерения', spec.unit), ('tag', 'text'), merge_to=span)
     yield _Row(('Источник', spec.source), ('tag', 'text'), 27, merge_to=span)
     yield _Row(('Период книги', _period(axis)), ('tag', 'text'), merge_to=span)
-    yield _Row(('Заполнено / план в этой книге', _coverage(counts)), ('tag', 'text'), merge_to=span)
+    extra = counts.get('supplementary', 0)
+    yield _Row(('Заполнено / план в этой книге', f'{_coverage(counts)}   ·   Сверх плана {extra}'),
+               ('tag', 'text'), merge_to=span)
     source_day = counts['source_date']
     last = date.fromisoformat(source_day).strftime('%d.%m.%Y') if source_day else '—'
     yield _Row(('Последняя дата в исходном ряду', last + '   ·   ' + matrix.snapshot_id),
@@ -199,6 +202,15 @@ def _styles(book):
     return formats
 
 
+def _exact_integer(value):
+    """Keep long integer observations as literal digits through Excel's 15-digit limit."""
+    if type(value) not in (int, Decimal) or not isfinite(float(value)) or -10**15 < value < 10**15:
+        return None
+    if isinstance(value, Decimal) and value != value.to_integral_value():
+        return None
+    return str(int(value))
+
+
 def _write(sheet, rows, formats, axis, home, checkpoint):
     sheet.hide_gridlines(2)
     sheet.set_zoom(85)
@@ -231,6 +243,8 @@ def _write(sheet, rows, formats, axis, home, checkpoint):
                 status = sheet.write_url(index, col, 'internal:' + row.link, style, value)
             elif isinstance(value, str):
                 status = sheet.write_string(index, col, value, style)
+            elif (literal := _exact_integer(value)) is not None:
+                status = sheet.write_string(index, col, literal, style)
             elif isinstance(value, date):
                 status = sheet.write_datetime(index, col, value, style)
             else:
@@ -309,6 +323,8 @@ def _matches(cell, target, date_styles):
     if len(cell) != 1:
         return False
     value = cell[0]
+    if (digits := _exact_integer(target)) is not None:
+        target = digits
     if isinstance(target, str):
         literal = re.sub(r'_(x[0-9a-fA-F]{4}_)', r'_x005F_\1', target) if '_x' in target else target
         return (cell.get('t') == 'inlineStr' and value.tag == _INLINE and len(value) == 1
@@ -318,7 +334,10 @@ def _matches(cell, target, date_styles):
     is_date = cell.get('s') in date_styles
     if isinstance(target, date):
         return is_date and value.text == str((target - date(1899, 12, 30)).days)
-    # Match the writer's 16 significant digits, leaving the original decimal in the matrix.
+    if type(target) is int or isinstance(target, Decimal) and target == target.to_integral_value():
+        literal = '-0' if not target and str(target).startswith('-') else str(int(target))
+        return not is_date and (value.text or '') == literal
+    # Fractional observations retain their exact decimal in the evidence ledger.
     return (not is_date and type(target) in (Decimal, int, float) and isfinite(float(target))
             and (value.text or '').upper() == format(float(target), '.16G'))
 

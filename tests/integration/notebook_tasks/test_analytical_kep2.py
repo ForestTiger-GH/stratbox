@@ -129,3 +129,30 @@ def test_uncached_formula_remains_a_blank_with_exact_source_evidence(tmp_path):
         assert row["value_status"] == "unparsed"
     finally:
         book.close()
+
+
+def test_subgroup_and_empty_months_cannot_qualify_the_total_or_monthly_coverage(tmp_path):
+    from stratbox.sdk import DataSpace
+    with DataSpace.open(tmp_path, mode='offline') as space:
+        source = space.incoming('rosstat.short_term_indicators') / '2025-01.xlsx'
+        book = load_workbook(BytesIO(synthetic_kep2_bytes()))
+        for cells in book['1.6 '].iter_rows(min_row=3, min_col=7, max_col=18):
+            for cell in cells:
+                cell.value = None
+        book['1.12 ']['A3'] = 'Оборот розничной торговли продовольственными товарами, млрд рублей'
+        book['1.12 ']['G6'] = 555.555
+        book.save(source)
+        book.close()
+        result = space.run('kep2')
+        assert result.outcome == 'partial', result.manifest.get('failure')
+        assert result.manifest['coverage']['groups']['source_indicators']['processed'] < 11
+        coverage = result.manifest['metrics']['indicator_coverage']
+        assert coverage['investment']['monthly'] == {'status': 'unconfirmed', 'positions': 72,
+                                                     'reported': 0, 'statuses': {'blank': 72}}
+        assert coverage['investment']['quarterly']['reported'] > 0
+        assert coverage['retail']['monthly']['status'] == 'absent'
+        book = load_workbook(result.downloads()[0], data_only=True)
+        try:
+            assert not any(555.555 in row for row in book['Росстат'].values)
+        finally:
+            book.close()

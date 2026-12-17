@@ -1,7 +1,27 @@
 """Direct project finance method failure references."""
 from stratbox.shared.errors import ErrorRef
 
+METHODS_ESCROW_DOCUMENT_DECODE = (
+    ErrorRef('cbr.escrow_table_unresolved'),
+    ErrorRef('material.materialization_limit'),
+    ErrorRef('material.identity_mismatch'),
+    ErrorRef('material.reader_context_required'),
+    ErrorRef('material.readable_carrier_required'),
+    ErrorRef('material.wrapper_cycle'),
+    ErrorRef('material.wrapper_depth_limit'),
+    ErrorRef('material.wrapper_limit_invalid'),
+    ErrorRef('material.acquisition_evidence_required'),
+    ErrorRef('material.byte_identity_required'),
+    ErrorRef('material.bytes_required'),
+    ErrorRef('material.decoded_identity_mismatch'),
+    ErrorRef('source.claim_required'),
+    ErrorRef('source.context_conflict'),
+    ErrorRef('source.typed_uses_required'),
+)
+
 METHODS_TABLES_PROJECT_FINANCE_EXTRACTION_EXTRACT = (
+    ErrorRef('cbr.escrow_source_invalid'),
+    ErrorRef('cbr.issue_input_conflict'),
     ErrorRef('cbr.escrow_physical_evidence_required'),
     ErrorRef('cbr.escrow_source_mismatch'),
     ErrorRef('cbr.escrow_table_ambiguous'),

@@ -40,7 +40,7 @@ class FormPlan:
 
 def rows_basis(code, issue, digest, choices):
     return ('forms.source_rows', code, issue, digest,
-            tuple((choice.namespace, choice.subject_id) for choice in choices))
+            tuple(sorted((choice.namespace, choice.subject_id) for choice in choices)))
 
 
 def _digest(ref):
@@ -55,7 +55,9 @@ def _record_heads(space, sources):
     latest = {}
     for ref in sorted(records, key=lambda ref: (order.get(ref.key, 0), ref.revision, ref.build)):
         coordinate = ref.metadata['slot'][-3:], ref.metadata['issue']
-        latest[coordinate] = ref
+        # Different subject sets can share one source revision. An older
+        # revision is eligible only when its digest is the current one.
+        latest.setdefault(coordinate, {})[ref.metadata['forms_signature']] = ref
         previous = heads.get(coordinate)
         if previous is None or order.get(ref.key, 0) > order.get(previous.key, 0):
             heads[coordinate] = ref
@@ -69,10 +71,15 @@ def preview_records(space, box, options, codes, *, snapshot=None):
                                   options.get('subjects_by_form'))
     versions = history_dependencies()
     records, heads = snapshot or _record_heads(space, dbf_inventory(space))
-    return {(code, day): ref for (code, day), ref in records.items()
-            if code in subjects and _digest(heads[code, day]) == _digest(ref)
-            and ref.metadata['forms_signature'] == reference_key(box.build_identity, versions,
-                rows_basis(code, day, _digest(ref), subjects[code]))}
+    found = {}
+    for (code, day), candidates in records.items():
+        if code in subjects:
+            digest = _digest(heads[code, day])
+            signature = reference_key(box.build_identity, versions, rows_basis(code, day, digest, subjects[code]))
+            ref = candidates.get(signature)
+            if ref is not None and _digest(ref) == digest:
+                found[code, day] = ref
+    return found
 
 
 class FormInventory:
@@ -89,9 +96,9 @@ class FormInventory:
     def record(self, coordinate, digest, choices):
         if self.context.mode not in {'offline', 'update'}:
             return None
-        ref = self.records.get(coordinate)
-        if (ref is None or _digest(ref) != digest
-                or ref.metadata['forms_signature'] != self.signature(rows_basis(*coordinate, digest, choices))):
+        signature = self.signature(rows_basis(*coordinate, digest, choices))
+        ref = self.records.get(coordinate, {}).get(signature)
+        if ref is None or _digest(ref) != digest:
             return None
         state = self.space.store.probe(ref)
         if state == 'conflict':

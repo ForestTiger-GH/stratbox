@@ -37,6 +37,15 @@ Managed batches default to `strict=True` and `allow_partial=True`.
 Verified issues are available when another publication could not be obtained.
 Conversion failures block the batch unless `strict=False`. For complete
 coverage of a closed inventory, set `allow_partial=False`.
+
+Two manual candidates for one date and form, such as `101-20260501.zip`
+and `101-20260501.dbf`, leave that pair in `ambiguous_publications`.
+The planner excludes both candidates and any previous conversion or network
+probe for that pair. A conflicting year directory appears in `invalid_pairs`.
+With `strict=False, allow_partial=True`, verified issues for other dates and
+forms remain available. Either stricter setting withholds the selection and
+keeps its diagnostic report.
+
 The report counts DBFs inspected in `selected_dbf_members` and
 committed pairs in `exported_dbf_members`. An issue with one corrupt DBF
 contributes no pairs, even if its other members convert successfully.
@@ -49,10 +58,18 @@ freshness. A rebuild requires the registered inputs for the requested stage.
 
 ## Move a selection between independent roots
 
-Copy `dbf_collection_report.json` from the report paths above and **all** the
-files in `result.readable_refs` into a separate exchange directory. Keep their
-public filenames. Year subdirectories are optional. A copy of the complete
-data root already retains the registry and needs no reimport.
+For a successful or partial run, `space.export_zip(result)` packages
+`dbf_collection_report.json` together with **all** CSV and preservation
+companions in `result.readable_refs`. Copy the ZIP while the export context
+is open and unpack it into a separate exchange directory. A manual transfer
+needs the same report and files with their public names. Year subdirectories
+are optional. A copy of the complete data root already retains the registry
+and needs no reimport.
+
+The encoding policy identifies each override by form, date and exact DBF
+member path. Codec aliases are normalized. Reordering the overrides or
+explicitly choosing the default encoding with the same basis leaves the
+identity unchanged. A different encoding still requires its own conversion.
 
 ```python
 from stratbox.sdk import DataSpace
@@ -60,8 +77,18 @@ from stratbox.sdk import DataSpace
 with DataSpace.open("receiving-root", mode="offline") as space:
     imported = space.import_dbf_readables("exchange")
     print(imported.outcome, imported.manifest["findings"])
-    print(len(imported.readable_refs))
+    print(imported.manifest["transfer"])
+    print(imported.manifest["source_coverage"])
 ```
+
+For an April and May request with only April available, `transfer` reports
+one accepted publication out of one supplied. `source_coverage` reports
+one processed out of two selected and lists May in `missing_pairs`.
+The outcome remains `partial` even with a complete transfer and empty
+`findings`. An open inventory also remains partial. The source summary
+distinguishes unsuccessful publisher requests in `failed_pairs` from
+skipped requests in `not_attempted_pairs`. Transfer findings describe
+problems in the files supplied to the receiver.
 
 Use a report from a trusted source. Hashes verify agreement with that report.
 They cannot authenticate a report supplied by an unknown party. The importer

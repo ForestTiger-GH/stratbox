@@ -1,6 +1,7 @@
 """Independent CBR corporate lending histories and workbooks by metric."""
 
 from collections import defaultdict
+from collections.abc import Mapping
 from datetime import date
 import json
 from pathlib import PurePath
@@ -10,7 +11,7 @@ from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.selection import ObservationQuery
 
 from ._cbr_history import (
-    FAILURES, acquire_issues, cached_dataset, cached_product, history_request, issue_summary,
+    FAILURES, _normalize_issues, acquire_issues, cached_dataset, cached_product, history_request, issue_summary,
     issue_batches, iter_issue_batch, product_basis, product_request, record_failure, remember_dataset,
     remember_product, replay_summary, select_issues, column_product, stream_issues,
 )
@@ -23,6 +24,30 @@ SOURCES = {'debt': 'cbr.corporate_lending.debt_0105a',
 _PREFIXES = {'debt': '01_05_A_Debt_corp', 'issuance': '01_04_A_New_loans_corp'}
 _LABELS = {'apk': 'АПК', 'lpk': 'ЛПК', 'total': 'ВСЕГО'}
 _DERIVED = frozenset({'apk', 'lpk'})
+
+
+def validate_selection(series=('debt', 'issuance'), issues=None, date_from='2019-02-01', date_to=None,
+                       original_inputs=None, accepted_issues=None, source_inputs=None, **_):
+    """Validate every family before even the first listing or local admission."""
+    if not isinstance(series, (list, tuple)) or not series or any(
+            not isinstance(key, str) or key not in SOURCES for key in series) or len(set(series)) != len(series):
+        raise ValueError('Select debt and/or issuance, each at most once.')
+    for name, mapping in (('issues', issues), ('original_inputs', original_inputs),
+                          ('accepted_issues', accepted_issues), ('source_inputs', source_inputs)):
+        if mapping is not None and (not isinstance(mapping, Mapping) or set(mapping) - set(series)):
+            raise ValueError(f'{name} must be a mapping keyed only by selected industry series.')
+    first = date.fromisoformat(str(date_from)).isoformat() if date_from is not None else None
+    last = date.fromisoformat(str(date_to)).isoformat() if date_to is not None else None
+    if first and last and first > last:
+        raise ValueError('The selected history end precedes its start.')
+    normalized = {}
+    for family, dates in (issues or {}).items():
+        if not isinstance(dates, (tuple, list)):
+            raise ValueError(f'Provide a sequence of issue dates for {family}.')
+        normalized[family] = days = _normalize_issues(dates)
+        if any((first and day < first) or (last and day > last) for day in days):
+            raise ValueError(f'Explicit issues for {family} must lie inside the selected dates.')
+    return normalized
 
 
 def _workbook_name(family, code):
@@ -324,9 +349,8 @@ def run(context, *, date_from='2019-02-01', date_to=None, series=('debt', 'issua
         zip_output=True, archive_filename='CBR_Industries_APK_Total.zip', max_history_rows=3_000_000,
         issues=None, original_inputs=None, accepted_issues=None, source_inputs=None):
     """Produce one book per series and metric using independently selected publication dates."""
+    issues = validate_selection(series, issues, date_from, date_to, original_inputs, accepted_issues, source_inputs)
     families, codes = tuple(series), tuple(industry_codes)
-    if not families or len(set(families)) != len(families) or not set(families) <= SOURCES.keys():
-        raise ValueError('Select debt and/or issuance, each at most once.')
     if (not codes or len(set(codes)) != len(codes)
             or any(not re.fullmatch(r'[a-z0-9_][a-z0-9_.-]*', code) for code in codes)):
         raise ValueError('Select distinct industry codes such as apk, lpk, total or mining.')
@@ -360,7 +384,7 @@ def run(context, *, date_from='2019-02-01', date_to=None, series=('debt', 'issua
         source = SOURCES[family]
         try:
             selected = select_issues(context, source, date_from=date_from, date_to=date_to,
-                issues=(issues or {}).get(family, ()), original_inputs=(original_inputs or {}).get(family),
+                issues=issues.get(family, ()), original_inputs=(original_inputs or {}).get(family),
                 accepted_issues=(accepted_issues or {}).get(family), source_inputs=(source_inputs or {}).get(family),
                 coverage_prefix=family + '/', coverage_group=f'{family}_publications', pool=index_pool)
             context.expect(f'{family}_metrics', (f'{family}/{issue}/{code}' for issue in selected.requested
@@ -389,7 +413,13 @@ def run(context, *, date_from='2019-02-01', date_to=None, series=('debt', 'issua
             variant=variant, revision_policy=revision_policy, max_history_rows=max_history_rows, zip_output=zip_output)
     for family in families:
         selected = selections.get(family)
-        reports[family] = {'source': SOURCES[family], 'requested_issues': selected.requested if selected else (),
+        explicit = issues.get(family, ())
+        candidates = ((selected.assets.keys() | selected.originals.keys() | selected.accepted.keys())
+                      - selected.ambiguous) if selected else set()
+        reports[family] = {'source': SOURCES[family], 'explicit_issues': explicit,
+            'requested_issues': selected.requested if selected else explicit,
+            'selected_issues': tuple(day for day in selected.requested if day in candidates) if selected else (),
+            'accepted_issues': tuple(sorted(day for owner, day in publications if owner == family)),
             'coverage_scope': selected.coverage_scope if selected else 'unavailable',
             'sources': [report for (owner, _), report in sorted(publications.items()) if owner == family],
             'products': products[family]}

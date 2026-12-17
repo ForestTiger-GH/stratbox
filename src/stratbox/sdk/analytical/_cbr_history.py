@@ -34,6 +34,24 @@ FAILURES = (StratboxError, OSError, ValueError, RuntimeError)
 _CACHE_ERRORS = (*FAILURES, TypeError)
 _REPLAY_LIMIT = 256 * 1024**2
 _EXTRACT_WORKBOOK = 'operation.series.extract_workbook'
+_EXTRACT_DOCUMENT = 'operation.series.extract_document'
+_ESCROW = 'cbr.project_finance.escrow'
+
+
+def _history_asset_name(asset):
+    if asset.source_id == _ESCROW and asset.format == 'html' and asset.metadata.get('discovery') != 'caller_local':
+        return asset.issue_id + '.html'
+    return asset_filename(asset)
+
+
+def _history_format(target, name, material=None):
+    if target == _ESCROW:
+        media = (getattr(material, 'media_type', '') or '').partition(';')[0].casefold()
+        if media == 'text/html' or (name and str(name).lower().endswith(('.htm', '.html'))):
+            return 'html'
+        if isinstance(material, Material) and material.data[:256].lstrip().lower().startswith((b'<!doctype html', b'<html')):
+            return 'html'
+    return 'xlsx'
 
 
 @dataclass(frozen=True)
@@ -267,7 +285,8 @@ def _select_issues(context, target, date_from, date_to, issues, supplied, source
         return tuple(sorted(selected_supplied)), {}, set(), 'observed_space_window', None
     query = IssueQuery(
         mode='exact' if explicit else ('range' if first or last else 'observed'),
-        issues=outstanding, date_from=first, date_to=last, formats=('xlsx',),
+        issues=outstanding, date_from=first, date_to=last,
+        formats=('xlsx', 'html') if target == _ESCROW else ('xlsx',),
         ambiguity='report', max_items=1000,
     )
     try:
@@ -358,8 +377,9 @@ def select_issues(context, target, *, date_from, date_to, issues, original_input
 
 def _local_workbook(context, selected, issue, ref):
     from ._managed_inputs import history_name
+    allowed = ('source.xlsx', 'source.html', 'source.htm') if selected.target == _ESCROW else ('source.xlsx',)
     if (ref.role != 'originals' or ref.metadata['target'] != selected.target
-            or ref.metadata['issue'] != issue or ref.member != 'source.xlsx'):
+            or ref.metadata['issue'] != issue or ref.member not in allowed):
         raise ValueError('The retained original belongs to another source or issue.')
     context.capture.select(ref)
     return _IssueEntrance({}, history_name(ref), None, 'managed_original', ref)
@@ -393,7 +413,8 @@ def _plan_acquisition(context, selections):
                         elif isinstance(supplied, (str, Path)):
                             path = Path(supplied).expanduser()
                             asset = PublicationAsset(selected.target, issue, 'main',
-                                context.relative(path), 'xlsx', {'discovery': 'caller_local'})
+                                context.relative(path), _history_format(selected.target, path.name),
+                                {'discovery': 'caller_local'})
                             local_assets[key] = asset
                             if local_snapshot is None:
                                 local_snapshot = context.box.overlay(RETAIN_FILE)
@@ -403,6 +424,8 @@ def _plan_acquisition(context, selections):
                                     'destination': context.relative(destination)}, 'snapshot': local_snapshot}))
                         else:
                             entrances, filename = _supplied_original(supplied)
+                            if not filename and _history_format(selected.target, filename, entrances.get('material')) == 'html':
+                                filename = issue + '.html'
                             acquired[key] = _IssueEntrance(entrances, filename,
                                 entrances.get('material'), 'supplied_original')
                     elif issue in selected.ambiguous:
@@ -418,7 +441,7 @@ def _plan_acquisition(context, selections):
                                     status='missing', diagnostic='original_not_retained')
                             else:
                                 acquired[key] = _IssueEntrance({'material': saved.reference},
-                                    asset_filename(asset), saved.reference, 'retained_original')
+                                    _history_asset_name(asset), saved.reference, 'retained_original')
                         else:
                             jobs.append((key, 'operation.material.receive', _receive_request(context, asset, saved)))
                     elif selected.discovery_failure is not None:
@@ -445,7 +468,7 @@ def _received(context, key, selected, result, local_assets):
         filename, entrance = asset_filename(local_assets[key]), 'supplied_original'
     else:
         original = result.output('reference')
-        filename, entrance = asset_filename(selected.assets[issue]), 'observed_source_asset'
+        filename, entrance = _history_asset_name(selected.assets[issue]), 'observed_source_asset'
     status, parent = None, None
     if context.capture is not None:
         if key not in local_assets:
@@ -493,9 +516,11 @@ def _refresh_request(context, selected, issue, prepared):
     material = prepared.entrances.get('material')
     name = prepared.filename or getattr(material, 'metadata', {}).get('name')
     managed = prepared.entrance == 'managed_original'
+    fmt = _history_format(selected.target, name, material)
+    operation = _EXTRACT_DOCUMENT if fmt == 'html' else _EXTRACT_WORKBOOK
     if managed or material is not None:
         identity = ByteIdentity(prepared.parent.sha256, prepared.parent.size) if managed else material.identity
-        basis = _EXTRACT_WORKBOOK, selected.target, issue, identity, name
+        basis = operation, selected.target, issue, identity, name
         cached = cached_dataset(context, basis)
         if cached is not None:
             data, ref = cached
@@ -510,11 +535,11 @@ def _refresh_request(context, selected, issue, prepared):
         raw = context.capture.space.read(prepared.parent)
         entrances = {'material': Material(raw, source_id=selected.target, metadata={
             'issue_id': issue, 'name': name, 'asset_id': prepared.parent.metadata['asset_id']})}
-    parameters = {'format': 'xlsx'}
+    parameters = {'format': fmt}
     if name and selected.target.startswith('cbr.corporate_lending.'):
         parameters['source_name'] = name
-    return {'target': selected.target, 'inputs': {**entrances, 'issue': issue},
-            'parameters': parameters}, basis
+    return operation, {'target': selected.target, 'inputs': {**entrances, 'issue': issue},
+                       'parameters': parameters}, basis
 
 
 def _extract_issue(context, key, selected, prepared):
@@ -530,8 +555,8 @@ def _extract_issue(context, key, selected, prepared):
     if isinstance(request, IssueResult):
         return request
     _stage(context, selected, issue, 'extracting')
-    kwargs, basis = request
-    result = yield 'extraction', _EXTRACT_WORKBOOK, kwargs, key
+    operation, kwargs, basis = request
+    result = yield 'extraction', operation, kwargs, key
     result.require()
     data, ref = result.output('dataset'), result.accepted_use('dataset')
     if data.issue_id != issue or data.source_id != selected.target:
@@ -658,8 +683,8 @@ def iter_issue_batch(context, selection_by_key, acquired):
                         value = request
                     else:
                         _stage(context, selected, issue, 'extracting')
-                        kwargs, basis = request
-                        jobs.append((key, _EXTRACT_WORKBOOK, kwargs))
+                        operation, kwargs, basis = request
+                        jobs.append((key, operation, kwargs))
                         metadata[key] = basis, prepared
             except FAILURES as error:
                 record_failure(context, selected.coverage_prefix + issue, error, group=selected.coverage_group)

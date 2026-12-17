@@ -7,6 +7,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from io import BytesIO
 from itertools import islice
+import json
 from pathlib import Path, PurePosixPath
 from tempfile import TemporaryDirectory
 
@@ -108,7 +109,15 @@ def _selection(space, selection, recursive, limit):
         actual = space.store.member(requested.key)
         if actual != requested:
             raise ValueError('The saved selection differs from the published member.')
-        checked.append((path, actual))
+        checked.append(actual)
+    return archive_entries(checked, base)
+
+
+def archive_entries(refs, base=None):
+    """Use the same member paths for a frozen collection report and its later ZIP."""
+    checked = [(_published(ref.relative_path), ref) for ref in refs]
+    if not checked:
+        return ()
     if base is None:
         base = checked[0][0].parent
         for path, _ in checked:
@@ -126,6 +135,21 @@ def _selection(space, selection, recursive, limit):
             name = name.parent.joinpath(*scope, *version, name.name)
         entries.append(ArchiveEntry(ref, name.as_posix(), ByteIdentity(ref.sha256, ref.size)))
     return tuple(sorted(entries, key=lambda entry: entry.name))
+
+
+def _collection_entries(entries, report):
+    """Keep the original ZIP names even when a later layout migration changed public paths."""
+    doc = json.loads(report)
+    delivered = {row['source_id']: row for row in doc['sources'] if row['status'] == 'processed'}
+    if len(entries) != doc['processed'] or set(delivered) != {item.source.metadata['target'] for item in entries}:
+        raise ValueError('The selected files differ from the CBR collection report.')
+    frozen = []
+    for entry in entries:
+        row = delivered[entry.source.metadata['target']]
+        if entry.identity != ByteIdentity(row['sha256'], row['bytes']):
+            raise ValueError('The selected workbook differs from the CBR collection report.')
+        frozen.append(ArchiveEntry(entry.source, row['member_name'], entry.identity))
+    return tuple(sorted(frozen, key=lambda entry: entry.name))
 
 
 def _regional(space, selection, include_coverage):
@@ -198,22 +222,26 @@ def export_zip(space, selection, *, recursive=True, compression='deflated', incl
         recursive = True
     elif include_coverage:
         raise ValueError('Select a regional run or its directory for the coverage report.')
-    if isinstance(selection, SpaceResult) and selection.manifest['task']['name'] == 'dbf_csv':
+    task = selection.manifest['task']['name'] if isinstance(selection, SpaceResult) else None
+    if task in {'dbf_csv', 'cbr_originals'}:
+        label, name = (('DBF', 'dbf_collection_report.json') if task == 'dbf_csv'
+                       else ('CBR', 'collection_report.json'))
         if selection.store is not space.store:
-            raise ValueError('Reopen the DBF run in the current data space before exporting.')
-        run = space.open_result('dbf_csv', selection.run_id)
-        if run.outcome not in {'partial', 'succeeded'} or not run.readable_refs:
-            raise ValueError('The selected DBF run has no confirmed export.')
-        name = 'dbf_collection_report.json'
+            raise ValueError(f'Reopen the {label} run in the current data space before exporting.')
+        run = space.open_result(task, selection.run_id)
+        selection = run.readable_refs if task == 'dbf_csv' else run.original_refs
+        if run.outcome not in {'partial', 'succeeded'} or not selection:
+            raise ValueError(f'The selected {label} run has no confirmed export.')
         paths = [p for p in run.reports() if p.name == name]
         if len(paths) != 1 or paths[0].stat().st_size > 64 * 1024**2:
-            raise ValueError('The verified DBF collection report is unavailable.')
+            raise ValueError(f'The verified {label} collection report is unavailable.')
         record, = (r for r in run.manifest['artifacts'] if r['role'] == 'report' and r['name'] == name)
         report = paths[0].read_bytes()
         if ByteIdentity.of(report) != ByteIdentity(record['sha256'], record['size']):
-            raise ValueError('The DBF collection report changed during export.')
-        selection = run.readable_refs
+            raise ValueError(f'The {label} collection report changed during export.')
     entries = _selection(space, selection, recursive, limits.members)
+    if task == 'cbr_originals':
+        entries = _collection_entries(entries, report)
     if extra is not None:
         entries = (*entries, extra)
     if report is not None:

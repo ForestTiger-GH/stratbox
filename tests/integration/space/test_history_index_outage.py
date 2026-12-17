@@ -128,3 +128,35 @@ def test_industry_index_refusal_preserves_only_the_admitted_series(tmp_path):
         assert 'partial' in run.downloads()[0].parts
         assert 'reuse_basis' not in run.manifest
         assert http.requests == [index]
+
+
+@pytest.mark.parametrize('bad', [
+    {'isssuance': ('2026-01-01',)}, {'debt': ('2026-01-01',)}, ('2026-01-01',),
+    {'issuance': '2026-01-01'}, {'issuance': ('2026-01-01', '20260101')},
+    {'issuance': ('2026-07-01',)}, {'issuance': ('2026-02-29',)},
+])
+def test_bad_issue_selection_cannot_turn_into_open_discovery(tmp_path, bad):
+    http = _blocked(_url(SOURCES['issuance']))
+    with DataSpace.open(tmp_path, providers={'http': http}) as space:
+        source = space.incoming(SOURCES['issuance']) / '01_04_A_New_loans_corp_20260601.xlsx'
+        source.write_bytes(_book(date_text='Май 2026'))
+        options = dict(series=('issuance',), issues=bad, date_to='2026-06-01', industry_codes=('total',))
+        with pytest.raises(ValueError):
+            space.preflight('industry_apk', **options, discover=True)
+        with pytest.raises(ValueError):
+            space.run('industry_apk', **options)
+        assert not http.requests and source.is_file()
+
+
+def test_industry_dates_record_obligations_selection_and_workbook_separately(tmp_path):
+    from datetime import date
+    with DataSpace.open(tmp_path, mode='offline') as space:
+        source = space.incoming(SOURCES['issuance']) / '01_04_A_New_loans_corp_20260601.xlsx'
+        source.write_bytes(_book(date_text='Май 2026'))
+        plan = space.prepare('industry_apk', series=('issuance',),
+            issues={'issuance': ('2026-01-01', date(2026, 6, 1))}, industry_codes=('total',))
+        run = space.run(plan)
+        report = run.manifest['metrics']['series']['issuance']
+        assert report['explicit_issues'] == report['requested_issues'] == ['2026-01-01', '2026-06-01']
+        assert report['selected_issues'] == report['accepted_issues'] == ['2026-06-01']
+        assert report['products']['total']['included_issues'] == ['2026-06-01']

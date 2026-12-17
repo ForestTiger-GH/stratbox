@@ -95,6 +95,12 @@ class DBFPreservationPolicy:
             if item.asset_id in assets or None in assets or item.asset_id is None and assets:
                 raise StratboxValueError("dbf.encoding_override_ambiguous")
             assets.add(item.asset_id)
+        # Unique scopes have no precedence. Validate all of them before
+        # removing redundant declarations so overlap still fails closed.
+        effective = (item for item in self.overrides
+                     if (item.encoding, item.basis) != (self.encoding, self.encoding_basis))
+        object.__setattr__(self, "overrides", tuple(sorted(effective, key=lambda item:
+            (item.source_id, item.issue_id, item.asset_id or "", item.member))))
 
     def resolve(self, *, source_id=None, issue_id=None, member=None, asset_id=None) -> tuple[str, str]:
         for override in self.overrides:

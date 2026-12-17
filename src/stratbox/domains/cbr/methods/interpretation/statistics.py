@@ -11,6 +11,7 @@ from stratbox.shared.data.observations import MetricRef, Observation, PeriodRef,
 from stratbox.shared.identity import canonical_manifest_bytes
 from stratbox.domains.cbr.common.semantics import ColumnPeriodBinding, RowBinding, TableDiagnostic
 from stratbox.domains.cbr.common.provenance import source_use
+from stratbox.domains.cbr.common.regional_finance import FUNDING, ISSUANCE, YEAR_START, territory_note
 from stratbox.domains.cbr.common.issues import issue_parameters
 from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.data.datasets.models import SourceDataset
@@ -23,7 +24,8 @@ def observation_row(value):
     point = period.as_of.isoformat() if period.as_of else None
     interval = (period.start.isoformat(), period.end.isoformat()) if period.start else None
     annotations = {key: item for key, item in value.dimensions
-        if key in {"source_period_label", "source_value_qualification"}}
+        if key in {"source_period_label", "source_value_qualification", "source_measurement_header",
+                   "source_territory_notes"}}
     return {"subject_namespace": value.subject.namespace, "subject": value.subject.id,
         "metric": value.metric.id, "unit": value.metric.unit, "scale": value.metric.scale,
         "measure_kind": value.metric.quantity_kind, "period": point or interval,
@@ -511,6 +513,9 @@ def _interpret(flakes, settings, *, row_bindings=(), period_bindings=(), strict=
             rows = defaultdict(list)
             for cell in sheet.cells:
                 rows[cell.row].append(cell)
+            notes = ''
+            if flake.series_id in FUNDING:
+                notes = '\n'.join(c.value for c in sheet.cells if c.column == 1 and territory_note(c.value))
             merged = _merges(sheet)
             occurrences = defaultdict(int)
             for index, axis in enumerate(axes):
@@ -531,6 +536,7 @@ def _interpret(flakes, settings, *, row_bindings=(), period_bindings=(), strict=
                 header_text = " ".join(str(cell.value) for row in range(context_start, axis.header + 1)
                                        for cell in rows[row] if isinstance(cell.value, str)
                                        and _direct_period(cell.value) is None)
+                accumulated = flake.series_id in ISSUANCE and YEAR_START.search(_text(header_text).replace("ё", "е"))
                 table_units = _units(header_text)
                 anchor = getattr(variant, "unit_anchor", None)
                 if anchor is not None:
@@ -627,6 +633,10 @@ def _interpret(flakes, settings, *, row_bindings=(), period_bindings=(), strict=
                                   "source_hierarchy": row_path, "measure_basis": _basis(variant, section),
                                   "seasonal_adjustment": "adjusted" if "с.к" in sheet.name.lower() else "unadjusted",
                                   "mapping_status": "explicit" if binding else "source_identity"}
+                    if flake.series_id in ISSUANCE:
+                        dimensions["source_measurement_header"] = header_text
+                    if notes and label.rstrip().endswith("*"):
+                        dimensions["source_territory_notes"] = notes
                     if section:
                         dimensions["source_section"] = section
                     if "средневзвешенн" in _text(label):
@@ -645,6 +655,9 @@ def _interpret(flakes, settings, *, row_bindings=(), period_bindings=(), strict=
                             if diagnostic is not None:
                                 cause_refs.append(diagnostic(error, stage="interpretation").diagnostic_id)
                             continue
+                        if accumulated and actual_period.kind == "interval":
+                            actual_period = PeriodRef("interval", start=actual_period.end.replace(month=1, day=1),
+                                                      end=actual_period.end)
                         cell_dimensions = dict(dimensions)
                         period_cell = grid.get((axis.header, column))
                         if period_cell is not None and isinstance(period_cell.value, str) and period_cell.value.strip().endswith("*"):

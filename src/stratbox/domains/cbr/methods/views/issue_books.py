@@ -89,8 +89,12 @@ def escrow_view(columns, requested, regions, geographic_issue):
     rows = tuple(row for column in columns for row in column.rows if row[0] in selected)
     if not selected or len(selected) != len(regions) or selected != {row[0] for row in rows}:
         raise ValueError('Escrow geography includes an unavailable region.')
-    indicators = {row[2] for row in rows}
-    missing = any(sheet.metric not in indicators for sheet in ESCROW_CONTENT.sheets)
+    from ..tables.project_finance.coverage import coverage
+    from decimal import Decimal
+    _, _, missing = coverage(
+        ((subject, issue, metric, value, kind, 'reported' if isinstance(value, Decimal)
+          else 'blank' if value is None else 'missing', basis)
+         for subject, issue, metric, value, kind, _, basis in rows), requested, regions)
     settings = {'kind': 'escrow', 'packed_columns': True, 'region_order': regions,
                 'period_order': tuple(c.issue for c in columns), 'geography_issue': geographic_issue,
                 'sheets': tuple(asdict(sheet) for sheet in ESCROW_CONTENT.sheets),

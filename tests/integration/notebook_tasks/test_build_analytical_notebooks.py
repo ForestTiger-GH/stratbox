@@ -701,3 +701,43 @@ def _check_escrow_gap(tmp_path):
     assert reopened.presentation() == partial_presentation
     assert _group_evidence(reopened, 'publications')['coverage'] == evidence
     namespace['workspace'].close()
+
+
+def test_preview_releases_shared_root_even_on_failure(tmp_path, checkout_dist):
+    from stratbox.sdk import DataSpace
+    namespace, workspace, execute, _ = _open_notebook(tmp_path, 'escrow_history', {}, {}, checkout_dist)
+    namespace['PREFLIGHT_ONLY'] = True
+    with pytest.raises(BlockingIOError, match='workspace.close'):
+        DataSpace.open(namespace['DATA_ROOT'], mode='offline')
+    with patch.object(namespace['workspace'], 'preflight', side_effect=ValueError('preview failed')):
+        with pytest.raises(ValueError, match='preview failed'):
+            exec(execute, namespace)
+    assert not namespace['WORKSPACE_READY']
+    exec(workspace, namespace)
+    exec(execute, namespace)
+    assert not namespace['WORKSPACE_READY']
+    with DataSpace.open(namespace['DATA_ROOT'], mode='offline') as other:
+        assert other.root == namespace['DATA_ROOT']
+
+
+def test_release_packaging_regenerates_every_pin_from_checked_source(tmp_path):
+    from scripts.package_analytical_release import package
+    wheel = tmp_path / 'fixture.whl'
+    wheel.write_bytes(b'checked payload')
+    record = dict(filename=wheel.name, build_identity='abc', source_revision=REVISION,
+                  sha256=sha256(wheel.read_bytes()).hexdigest())
+    report = dict(result='passed', source_unchanged=True, source_commit=REVISION,
+                  source_build_identity='abc', release_wheel=record)
+    target = tmp_path / 'release.zip'
+    assert package(report, wheel, target) == sha256(target.read_bytes()).hexdigest()
+    with ZipFile(target) as bundle:
+        assert json.loads(bundle.read('local/release.json')) == record
+        assert bundle.read('local/fixture.whl') == wheel.read_bytes()
+        books = [name for name in bundle.namelist() if name.endswith('.ipynb')]
+        assert len(books) == 8
+        assert all(json.loads(bundle.read(name))['metadata']['stratbox']['revision'] == REVISION for name in books)
+    with pytest.raises(ValueError, match='qualified release report'):
+        package(dict(report, source_commit='f' * 40), wheel, target)
+    wheel.write_bytes(b'changed')
+    with pytest.raises(ValueError, match='Wheel bytes'):
+        package(report, wheel, target)

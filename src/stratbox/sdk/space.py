@@ -7,6 +7,8 @@ from threading import RLock, Thread
 from types import MappingProxyType
 from uuid import uuid4
 
+from stratbox.shared.errors import ErrorCategory, Severity, StratboxError
+from stratbox.shared.errors.failures import ExecutionFailure
 from stratbox.shared.identity import canonical_manifest_bytes
 from ._space_access import SpaceAccess
 from ._space_import import SpaceImports
@@ -19,7 +21,24 @@ _ACQUIRE = {'operation.series.acquire', 'operation.material.acquire',
 _REFRESH = {'scenario.series.refresh', 'operation.series.extract_any'}
 _PATHS = {'source', 'location', 'locator', 'index', 'input_dir', 'original_inputs', 'data_root',
           'source_inputs', 'file_locations', 'originals_dir', 'output_root', 'member_destination',
-          'destination', 'named_destination', 'product_destination', 'space_form_files'}
+          'destination', 'named_destination', 'product_destination', 'space_form_files', 'space_form_conflicts'}
+
+
+def _member_failure(catalog, code):
+    """Only publisher availability and known data problems are local to a member."""
+    from .analytical._publication_index import INDEX_FAILURES
+    definition = catalog.get(code)
+    if definition is None or definition.default_severity == Severity.CRITICAL:
+        return False
+    if code in INDEX_FAILURES or code in {
+        'source.publication_missing', 'source.selection_empty', 'source.selection_incomplete',
+        'source.charset_invalid', 'source.content_invalid', 'selection.period_unavailable',
+    }:
+        return True
+    return definition.owner.startswith('stratbox.domains.') and definition.category in {
+        ErrorCategory.INPUT, ErrorCategory.SOURCE, ErrorCategory.FORMAT, ErrorCategory.SCHEMA,
+        ErrorCategory.SEMANTIC, ErrorCategory.VALIDATION, ErrorCategory.CALCULATION,
+    }
 
 
 class DataSpace(SpaceAccess, SpaceImports):
@@ -57,8 +76,8 @@ class DataSpace(SpaceAccess, SpaceImports):
             raise ValueError('Choose extracted_naming="original" or extracted_naming="dated".')
         self.mode, self.network = mode, network
         self.reuse, self.extracted_naming = reuse, extracted_naming
-        self._index_pool = {}
-        self._index_until = 0.0
+        from ._space_indexes import IndexPool
+        self._index_pool = IndexPool()
         self._execution_depth = 0
         self._publisher_access = None
         self.providers = dict(providers or {})
@@ -126,6 +145,7 @@ class DataSpace(SpaceAccess, SpaceImports):
             task.join()
         with self._gate:
             if not self._closed:
+                self._index_pool.clear()
                 self.store.close()
                 self._closed = True
 
@@ -182,6 +202,18 @@ class DataSpace(SpaceAccess, SpaceImports):
             raise ValueError(f'Managed actions compute these addresses: {sorted(wrong)}')
         if task in _ACQUIRE | _REFRESH:
             self.routes.resolve(options['target'], options.get('asset_id'))
+        if task == 'dbf_csv' and ('default_text_encoding' in options or 'encoding_overrides' in options):
+            from .analytical.dbf_exports import normalize_encoding
+            normalize_encoding(options)
+        if task == 'industry_apk':
+            from datetime import date
+            from .analytical.industry import validate_selection
+            dates = validate_selection(**options)
+            if options.get('issues') is not None:
+                options['issues'] = dates
+            for key in ('date_from', 'date_to'):
+                if options.get(key) is not None:
+                    options[key] = date.fromisoformat(str(options[key])).isoformat()
         if task == 'regional_mart' and options.get('archive_folder') is not None:
             options['archive_folder'] = str(Path(options['archive_folder']).absolute())
         if task == 'cascade.sources.refresh':
@@ -244,12 +276,8 @@ class DataSpace(SpaceAccess, SpaceImports):
         self._check()
         if plan.binding != self._binding or plan.digest != request_digest(logical([plan.task, plan.arguments])):
             raise ValueError('space.binding_changed')
-        from time import monotonic
         if not self._execution_depth:
-            from ._space_network import PublisherAccess
-            self._publisher_access = PublisherAccess()
-            if monotonic() >= self._index_until:
-                self._index_pool.clear()
+            self._publisher_access = self._index_pool.begin(plan, preview=False)
         self._execution_depth += 1
         try:
             return self._dispatch(plan, observe, progress)
@@ -258,7 +286,6 @@ class DataSpace(SpaceAccess, SpaceImports):
             if not self._execution_depth:
                 self._publisher_access = None
                 self._index_pool.clear()
-                self._index_until = 0.0
 
     def _dispatch(self, plan, observe, progress):
         task, args = plan.task, dict(plan.arguments)
@@ -278,12 +305,30 @@ class DataSpace(SpaceAccess, SpaceImports):
             required = isinstance(member, str) or member.get('required', True)
             try:
                 child = self.run(action, observe=observe, **options)
-            except (FileNotFoundError, ValueError) as exc:
+            except StratboxError as exc:
+                if (exc.outcome != 'failed' or not _member_failure(self._catalog.errors, exc.code)
+                        or getattr(exc.diagnostic, 'severity', None) == Severity.CRITICAL):
+                    raise
+                failure = {'code': exc.code}
+                if exc.diagnostic is not None:
+                    failure['diagnostic_id'] = exc.diagnostic.diagnostic_id
+                child = receipt(self, action, (), outcome='failed', request={
+                    key: value for key, value in options.items() if key != 'archive_folder'
+                }, manifest={'failure': failure, 'journal': {'diagnostic_counts': {exc.code: 1}}})
+            except FileNotFoundError as exc:
+                if exc.filename is not None:
+                    raise
                 failures.append({'ordinal': i, 'error': str(exc), 'required': required})
                 continue
             children.append(child)
             if child.outcome != 'succeeded':
-                failures.append({'ordinal': i, 'error': child.outcome, 'required': required})
+                failure = child.manifest.get('failure') or {}
+                code = failure.get('code')
+                if child.outcome in {'cancelled', 'unknown'} or (
+                        code and not _member_failure(self._catalog.errors, code)):
+                    raise ExecutionFailure(code or 'execution.result_unsuccessful', outcome=child.outcome)
+                failures.append({'ordinal': i, 'error': code or child.outcome, 'required': required,
+                                 'run_id': child.run_id, 'action': action})
         outcome = ('failed' if any(e['required'] for e in failures) else 'partial') if failures else 'succeeded'
         return receipt(self, 'cascade.sources.refresh', [r for c in children for r in c.selection],
                        children=children, outcome=outcome, request=dict(args, members=[

@@ -232,3 +232,46 @@ def test_publisher_regional_industrial_excerpts_keep_ytd_and_monthly_bases():
     changed = replace(second, cells=tuple(replace(cell, value="Unknown basis") if cell.row == 2 and cell.column == 1 else cell for cell in second.cells))
     with pytest.raises(ValueError, match="basis_unreviewed"):
         extract_regional_industrial_indices(replace(workbook, sheets=(workbook.sheets[0], changed, workbook.sheets[2])), selected_rows=rows)
+
+
+def _retail_section(workbook, replacements):
+    sheet = next(s for s in workbook.sheets if s.name == "1.12 ")
+    changed = replace(sheet, cells=tuple(replace(c, value=replacements[c.row])
+        if c.column == 1 and c.row in replacements else c for c in sheet.cells))
+    return extract_kep2(Kep2Settings(replace(workbook, sheets=tuple(
+        changed if s.name == sheet.name else s for s in workbook.sheets))))
+
+
+@pytest.mark.parametrize("title", [
+    "Оборот розничной торговли продовольственными товарами, млрд рублей",
+    "Оборот розничной торговли, в том числе продовольственные товары, млрд рублей",
+    "Оборот розничной торговли в отдельных регионах, млрд рублей",
+    "Оборот розничной торговли, млрд рублей на 1 жителя",
+    "Оборот розничной торговли, млн тонно-км",
+    "в том числе Оборот розничной торговли, млн рублей",
+])
+def test_qualified_or_incompatible_headings_cannot_replace_the_total(physical, title):
+    result = _retail_section(physical[2], {3: title})
+    assert result.coverage.status == "partial"
+    assert not any(row.indicator_id == "retail" for row in result.values)
+    assert any(row.indicator_id == "retail_nonfood" for row in result.values)
+
+
+def test_duplicate_totals_are_withheld_with_both_coordinates(physical):
+    result = _retail_section(physical[2], {4: "Оборот розничной торговли (млрд руб.)"})
+    assert not any(row.indicator_id == "retail" for row in result.values)
+    assert "rosstat.kep2.section_ambiguous:retail:1.12 !R3C1,1.12 !R4C1" in result.diagnostics
+
+
+def test_including_headings_keep_their_own_codes(physical):
+    result = _retail_section(physical[2], {18: "в том числе: продовольственные товары, млрд рублей"})
+    assert any(row.indicator_id == "retail" for row in result.values)
+    assert any(row.indicator_id == "retail_food" for row in result.values)
+    assert any(section.indicator_id == "retail_food" and section.title_row == 18 for section in result.sections)
+    assert not any(row.indicator_id == "retail" and row.source_row >= 18 for row in result.values)
+
+
+def test_ambiguous_marker_never_changes_the_comparison_basis(physical):
+    result = _retail_section(physical[2], {9: "в % к соответствующему периоду предыдущего года"})
+    assert not any(row.indicator_id == "retail" for row in result.values)
+    assert "rosstat.kep2.marker_ambiguous:retail:year_on_year_index:1.12 !R8C1,1.12 !R9C1" in result.diagnostics

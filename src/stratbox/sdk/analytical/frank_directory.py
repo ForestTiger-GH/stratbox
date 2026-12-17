@@ -268,16 +268,18 @@ def _accept_deliveries(context, scoped, selected, observe, max_member_bytes, reg
             continue
         context.capture.original(asset.source_id, asset.issue_id, references[observe(asset).identity],
             asset.metadata['filename'], metadata={'format': asset.format, 'attribution': 'delivery_name',
-            'canonical_filename': asset.metadata['canonical_filename'], 'issue_order': asset.metadata['issue_order']},
+            'canonical_filename': asset.metadata['canonical_filename'], 'issue_order': asset.metadata['issue_order'],
+            'workbook_validation': 'container_and_preview.v1'},
             selected=asset == selected.get(asset.source_id))
 
 
 def run(context, *, input_dir='/content', cleanup_mode='archive_only', confirmation=None,
         zip_compression='stored', include_report_in_zip=True, show_catalog=True,
         max_files=1000, max_archive_gib=16, expected_families=None, allow_partial=True,
-        max_member_bytes=None, max_unpacked_bytes=None, registered_reports=(), inventory_problem=None):
+        max_member_bytes=None, max_unpacked_bytes=None, registered_reports=(), inventory_problem=None,
+        rejected_reports=()):
     """Qualify the requested report families and archive their exact latest bytes."""
-    if context.capture is None and (registered_reports or inventory_problem):
+    if context.capture is None and (registered_reports or inventory_problem or rejected_reports):
         raise ValueError('Managed reports require a data space.')
     registered = {ref.key: ref for ref in registered_reports}
     if context.capture is not None and cleanup_mode != 'archive_only':
@@ -347,7 +349,13 @@ def run(context, *, input_dir='/content', cleanup_mode='archive_only', confirmat
             context.record(family, group=_GROUP, detail=by_family[family])
         else:
             context.record(family, group=_GROUP, status='missing', diagnostic={'code': 'frank_rg.family_missing'})
-    complete = not missing and not family_conflicts
+    if rejected_reports:
+        context.expect('rejected_workbooks', range(len(rejected_reports)), source='frank_rg.delivered_reports',
+                       phase='discovery')
+        for index, rejection in enumerate(rejected_reports):
+            context.record(str(index), group='rejected_workbooks', status='failed',
+                           diagnostic=rejection['code'], detail=rejection)
+    complete = not missing and not family_conflicts and not rejected_reports
     maintenance_conflicts = dict(family_conflicts)
     actions = []
     if cleanup_mode != 'rename_remove_old' or complete:
@@ -371,7 +379,9 @@ def run(context, *, input_dir='/content', cleanup_mode='archive_only', confirmat
     member_names = tuple(item['canonical_filename'] for item in selection)
     if include_report_in_zip:
         member_names = (*member_names, _REPORT)
+    validation = ('container_and_preview.v1' if context.capture is not None else 'inventory_and_transfer_only')
     report = {'confirmation': digest, 'input_directory': location, 'cleanup_mode': cleanup_mode,
+              'validation_scope': validation, 'rejected_reports': rejected_reports,
               'zip_compression': zip_compression, 'selected': selection, 'duplicate_resolutions': duplicates,
               'unknown_files': [row['path'] for row in inventory if row['path'] not in recognized_by_path],
               'recognition_findings': findings,
@@ -383,11 +393,12 @@ def run(context, *, input_dir='/content', cleanup_mode='archive_only', confirmat
     if context.capture is None:
         context.require_product('archive', _ARCHIVE, members=member_names if selection else ())
     else:
-        report.update(inventory_complete=True, inventory_count=len(recognized) + len(report['unknown_files']),
+        report.update(inventory_complete=True, inventory_count=len(recognized) + len(report['unknown_files']) + len(rejected_reports),
                       registered_count=len(registered))
         report.pop('archive_members')
         report.pop('zip_compression')
-        _accept_deliveries(context, scoped, selected, observe, max_member_bytes, registered)
+        if complete or allow_partial:
+            _accept_deliveries(context, scoped, selected, observe, max_member_bytes, registered)
     report_material = json_material(report, _REPORT)
     context.materialize(report_material, _REPORT, role='report', product_key='selection_report')
     if show_catalog:
@@ -395,6 +406,7 @@ def run(context, *, input_dir='/content', cleanup_mode='archive_only', confirmat
 
     metrics = {'phase': cleanup_status if cleanup_status in {'blocked', 'awaiting_confirmation'} else 'archived',
                'maintenance_status': cleanup_status, 'confirmation': digest,
+               'validation_scope': validation, 'rejected_reports': rejected_reports,
                'families': len(selected), 'expected_families': len(families), 'planned_actions': len(actions)}
     if context.capture is not None:
         metrics.update(inventory_complete=True,

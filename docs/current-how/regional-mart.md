@@ -28,6 +28,9 @@ and before the edition commit. Acquired files remain available for the next run.
 
 ## How to supply inputs
 
+See [regional input controls](regional-inputs.md) for monetary units,
+accumulation headers, territory footnotes and SME counter checks.
+
 | Situation | What to set |
 | --- | --- |
 | Notebook with restricted access | Default `network="cbr"`. Place other inputs locally. |
@@ -117,6 +120,16 @@ The optional `as_of` controls the reference day, by default in Moscow time.
 An explicit `date_to` must be a closed month end. A partial current year
 does not appear in the annual workbook.
 
+For example, `as_of="2026-12-17", date_to="2026-01-31"` can use the January
+columns of a reviewed June 2026 industrial archive. A February 2026
+information cutoff excludes that archive. The reviewed industrial horizon
+ends with the latest qualified edition before the cutoff month. With no
+eligible edition the series contributes zero planned positions. Population
+is scoped by the January following each displayed December. The issue
+calendar is a publication-period filter. It cannot establish the exact
+historical retrieval time of an undated rolling workbook. Pin an input
+snapshot to reproduce its actual revision.
+
 The [typed period operations](period-conversion.md) combine only observations
 from the same series, geography and unit after revision selection.
 
@@ -138,12 +151,23 @@ Reported zeros are numbers. Each workbook measures expected and observed
 coverage on its own dates and applicable territory set. Its final displayed
 date and per-sheet statistics refer to that frequency.
 
+In `coverage.json`, `required` counts planned territory slots and `satisfied`
+counts distinct filled slots. Status flags on an input cannot shrink the plan.
+`supplementary` counts other numerical cells, including additional perimeters.
+`latest_in_scope` is the latest filled planned date and `latest` includes
+supplementary values. The workbook index shows the former. `source_date`
+retains the input date. Sheet counts exclude the navigation page.
+`qualifications` retains header, geography and reconciliation evidence from
+admitted issues. Integer counts of 16 or more digits use exact text in Excel.
+
 ## Diagnose a partial or empty run
 
 Inspect `result.manifest["metrics"]["acquisition"]` before retrying.
 
 | Field | How to read it |
 | --- | --- |
+| `policy` | Publisher eligibility for each target, including an explicit subset, local mode and provider restrictions. |
+| `available_targets`, `missing_targets`, `out_of_scope` | Distinct accepted, missing and unplanned series. Acceptance alone says nothing about the number of usable cells. |
 | `selected` | Counts of accepted inputs by role, `originals` and `records`. |
 | `failed_targets` | Counts by target and error code. Several targets can share one failed index request. |
 | `denied_targets` | Sources affected by a publisher's HTTP 403 response. |
@@ -158,6 +182,21 @@ can use the other representation of the same source bytes. An incomplete
 delivery without a matching alternative leaves a gap. A pinned replay
 requires its exact files and preserves the original acquisition diagnostics.
 To include new files or retry requests, run again without `snapshot_id`.
+
+After checking publisher access, an explicit subset can limit the next
+network attempt. Other eligible local files remain in the edition. Existing
+network and refusal limits still apply. The notebook exposes the same choice
+as `NETWORK_TARGETS` and offers `COVERAGE_ZIP` for the verified books and report.
+
+```python
+with DataSpace.open(root, network="cbr") as space:
+    plan = space.prepare("regional_mart", network_targets=["cbr.funding.funds_org"])
+    print(space.preflight(plan).summary())
+    result = space.run(plan)
+    if result.downloads():
+        with space.export_zip(result, include_coverage=True) as delivery:
+            print(delivery.path, delivery.sha256)  # temporary until the context exits
+```
 
 If an original has an unsupported layout during extraction, the assembler
 rolls back every value from that publication. The warning identifies the
@@ -175,13 +214,18 @@ cannot supply monthly flows. These gaps stay blank.
 
 ### Historical releases and rejected inputs
 
-The district average enters coverage in the April 2020 publication,
-active contracts in November and open accounts in December. The 2020–21
-HTML tables lack debt, funded account counts and weighted rates. Monthly
-releases enter the regional calendar in July 2026, from the August
-publication. Aggregates require all component months. At the November 2026
-close this gives five eligible monthly slots, one quarter and no full
-year for monthly releases. The source must still confirm each period.
+The district average is planned for the April 2020 through January 2023
+publications. The weighted rate starts in February 2023. Active contracts
+start in November 2020, open accounts and balances in December 2020 and
+debt in November 2024. The February through July 2026 releases include
+both total and funded account counts. Only the funded count continues
+from August 2026. A monthly release needs an explicit monthly header and
+an issue dated August 2026 or later. At the November 2026 close the plan
+contains five eligible months, one full quarter and no full year for these
+flows. A missing or ambiguous header leaves a gap in that plan. The
+Arkhangelsk and Tyumen alternatives each count once per period. An
+unqualified source row leaves its perimeter unresolved. See the
+[escrow calendar](cbr-escrow.md#publication-calendar).
 
 The input snapshot retains rejected originals. The source ordinals in
 the observation file refer to admitted inputs. The edition index and

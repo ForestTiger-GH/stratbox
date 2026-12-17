@@ -70,6 +70,19 @@ economic interval. Source indices remain reported indices. The independent
 `rosstat.index_growth` calculation specializes `command.calculate.index`
 with the declared percent-index-minus-100 method.
 
+A section must match an entire reviewed title. The only optional suffix is a
+recognized unit. A food subgroup, a per-capita qualifier or an incompatible unit
+cannot stand in for total retail turnover. Repeated section or comparison
+headings withhold the disputed indicator and retain the candidate cells in
+the findings. Independent sections remain eligible for a partial workbook.
+
+The monthly task reports `metrics.indicator_coverage` for annual, quarterly
+and monthly positions separately. Counts include reported zeroes and preserve
+the individual token statuses. A grid of blanks gives `unconfirmed`. Explicit
+inapplicability markers are distinguished from missing observations. A quarterly
+observation cannot establish a monthly value. A section with no monthly facts
+and no explicit inapplicability evidence leaves the monthly request incomplete.
+
 ## Geography and regional indices
 
 Population is a count stock at the printed 1 January date. The title, table

@@ -137,8 +137,11 @@ def test_project_finance_ten_measures_rates_and_interval_scope():
     facts = _replay(_source(ESCROW, '2026-08-01', '01082026.xlsx', project_finance_workbook()))
     assert len(facts) == 10 + 8 + 8
     assert {key[2] for key in facts} == {date(2026, 7, 31)}
-    rates = [item for key, item in facts.items() if key[0].endswith('percent')]
-    assert len(rates) == 2 and all(r[0] == 7.25 for r in rates)
+    rates = {key[0]: item for key, item in facts.items() if key[0].endswith('percent')}
+    assert rates['project_finance.weighted_rate_federal_district_percent'][0] == 7.25
+    assert rates['project_finance.average_rate_federal_district_percent'][:2] == (None, 'not_applicable')
+    accounts = [item for key, item in facts.items() if key[0] == 'project_finance.escrow_accounts_count']
+    assert len(accounts) == 3 and all(item[:2] == (None, 'not_applicable') for item in accounts)
     assert all(v[2] == 'preceding_calendar_month' for k, v in facts.items() if 'revealed' in k[0])
 
 

@@ -142,7 +142,9 @@ def test_tabularium_preview_preflight_and_execution_share_selected_files_without
                                        'perimeter_required: fns.1yur 2026-01-01 72')
         plan = space.prepare('regional_mart', archive_folder=repo, as_of='2026-01-10')
         review = space.preflight(plan, discover=True)
-        assert len({item.target for item in review.items}) == 22
+        from stratbox.actions.products.regional_mart.catalog import INDUSTRY
+        assert len({item.target for item in review.items}) == 21
+        assert all(item.target != INDUSTRY for item in review.items)
         assert [(d.target, d.issue) for d in review.items if d.action == 'admit'] == [
             ('fns.1yur', '2026-01-01'), ('fns.sme', '2025-12-10')]
         assert all(d.target not in (BANK, SECTOR, 'cbr.household_lending.mortgage_quantity') for d in review.items)

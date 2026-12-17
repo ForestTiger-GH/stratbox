@@ -10,6 +10,7 @@ GROUPS = ('publications', 'geography', 'workbook_indicators')
 
 DEFINITION = C('command.observations.escrow_coverage',
     inputs={**{name: P('expectation', ExpectationSet) for name in GROUPS},
+            'regions': PortContract('regions', tuple, element_types=(str,)),
             'datasets': PortContract('datasets', tuple, element_types=(SourceDataset,)),
             'observation_closed': P('closed_observation', bool)},
     outputs={name: P('coverage_observation', CoverageObservation) for name in GROUPS},

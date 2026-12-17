@@ -186,6 +186,8 @@ def receipt(space, task, refs, *, manifest=None, roles=None, dataset=None, asses
     if access is not None and (summary := access.summary()):
         # Cumulative within a top-level plan, including nested source tasks.
         doc['publisher_access'] = summary
+    if access is not None and (failures := space._index_pool.failures()):
+        doc['publisher_index_failures'] = failures
     info = doc.setdefault('task', {'name': task, 'run_id': run_id or uuid4().hex})
     doc.setdefault('outcome', {'execution': outcome})
     doc['space_id'] = space.store.space_id

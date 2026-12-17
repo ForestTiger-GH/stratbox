@@ -5,13 +5,11 @@ from collections import Counter, defaultdict
 from contextlib import ExitStack
 from dataclasses import dataclass, replace
 from datetime import date, timedelta
-from time import monotonic
 
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.selection import IssueQuery
 from stratbox.shared.errors import StratboxError
 
-from ._space_intake import FORM_FILE
 from ._space_results import logical
 from ._space_sources import invoke
 from ._space_reuse import ready
@@ -107,7 +105,7 @@ class _Review:
                     inputs['index'] = pool[locator]
                 with shared_index_access(pool, locator):
                     checked = invoke(self.box, 'operation.source.check', inputs, target)
-                if locator and isinstance(checked.get('evidence'), Material):
+                if locator and 'index' not in inputs and isinstance(checked.get('evidence'), Material):
                     pool[locator] = replace(checked['evidence'], source_id=None)
                 return checked['listing'].entries
             except _ERRORS as exc:
@@ -117,21 +115,20 @@ class _Review:
                     # Never probe a second source through an unusable coordinator.
                     self.session.close()
                     self.box = self.session.enter_context(self.space.box())
-                    self.space._index_pool.clear()
+                    self.space._index_pool.discard_entries()
         elif not open_window:
             return ()
         self.items.append(Decision(key, '', 'need_index', 'index', path, reason))
         return ()
 
     def forms(self, task, args):
-        from stratbox.shared.data.dbf import DBFEncodingOverride, DBFPreservationPolicy
         from .analytical.banking_forms import FORMS
-        from .analytical.dbf_exports import _asset_id
+        from .analytical.dbf_exports import _policy
         from hashlib import sha256
         from .analytical._form_calendar import form_calendar, form_now, window_complete
         from .analytical._form_inputs import _record_heads, preview_records
         from .analytical._managed_dbf import dbf_calendar, issue_policy, required_originals
-        from .analytical._reporting_forms_originals import FEED, FORMATS
+        from .analytical._reporting_forms_originals import FEED, FORMATS, manual_forms
         from ._space_sources_dbf import dbf_inventory, verified_readables
 
         space = self.space
@@ -148,9 +145,7 @@ class _Review:
             raise ValueError('The selected end precedes its start.')
         if export and args.get('dates_override') is not None and not exact:
             raise ValueError('The list of exact publication dates is empty.')
-        policy = DBFPreservationPolicy(encoding=args.get('default_text_encoding', 'cp866'),
-            overrides=tuple(DBFEncodingOverride(FEED.id, str(day), member, enc, 'caller', _asset_id(code))
-                            for (code, day, member), enc in (args.get('encoding_overrides') or {}).items()))
+        policy = _policy(args.get('default_text_encoding', 'cp866'), args.get('encoding_overrides'))
         formats = args.get('format_preference', FORMATS)
         limit = args.get('max_publications', 5000)
         expected, closed = dbf_calendar(self.box, codes, exact, first, last, limit=limit)
@@ -169,17 +164,7 @@ class _Review:
         if not export:
             previous, heads = _record_heads(space, inventory)
             records = preview_records(space, self.box, args, codes, snapshot=(previous, heads))
-        manual, conflicts = {}, set()
-        for item in self.scan(prefix) if not validate else ():
-            match = FORM_FILE.fullmatch(item.path.name)
-            if not match:
-                continue
-            code, y, m, d, fmt = match.groups()
-            day = date(int(y), int(m), int(d)).isoformat()
-            if wanted(code, day) and fmt.lower() in formats:
-                if (code, day) in manual or item.conflicts(day):
-                    conflicts.add((code, day))
-                manual[code, day] = item
+        manual, conflicts = manual_forms(self.scan(prefix) if not validate else (), formats, wanted)
         local = {k for k in inventory.keys() | manual.keys() | records.keys() if wanted(*k)}
         keys = expected | local
         if not closed or self.discover and (validate or expected - local):
@@ -212,7 +197,7 @@ class _Review:
                 if key in manual:
                     location = manual[key].path.relative_to(space.root).as_posix()
                 if key in conflicts:
-                    raise ValueError('Conflicting manual input: unexpected date or ambiguous revision.')
+                    raise ValueError(conflicts[key])
                 group = inventory.get(key, ())
                 latest = heads.get(key)
                 digest = latest.metadata.get('source_sha256', latest.sha256) if latest else None
@@ -278,8 +263,17 @@ class _Review:
             candidates = {}
             if raw and target != OFFICES:
                 issue = next(iter(days)) if days and len(days) == 1 else None
-                for day, name, _ in space._candidates(target, issue=issue, asset_id=asset_id, inspected=raw, with_path=True):
-                    candidates[day or ''] = name
+                try:
+                    for day, name, _ in space._candidates(target, issue=issue, asset_id=asset_id,
+                                                          inspected=raw, with_path=True):
+                        candidates[day or ''] = name
+                except _ERRORS as exc:
+                    if not (archiver and validate):
+                        raise
+                    self.items.append(Decision(target, '', _problem(exc), role, path, str(exc)[:240]))
+                    self.items.append(Decision(target, '', 'fetch', role, path,
+                        'Check the publisher. A conflicting local file will block replacement.'))
+                    return
             groups = defaultdict(list)
             roles = ('originals', 'records') if regional else (role,)
             for source_role in roles:
@@ -299,6 +293,7 @@ class _Review:
                 groups.clear()
                 for ref in selected:
                     groups[ref.metadata.get('issue') or ''].append(ref)
+            listed, unchecked = None, False
             if window is not None:
                 low, high = window
                 if not days:
@@ -308,8 +303,9 @@ class _Review:
                     if not days:
                         return
                 elif self.discover and (validate or set(days) - groups.keys() - candidates.keys()):
+                    before = len(self.items)
                     self.listing(target, path, open_window=False, online=online)
-            listed, unchecked = None, False
+                    unchecked = len(self.items) != before
             if regional and target in _REVIEWED:
                 entries = self.listing(target, path, open_window=online, online=online)
                 observed = _issues(target, regional, (e.issue_id for e in entries if e.asset_id == route.asset_id))
@@ -332,6 +328,10 @@ class _Review:
             for day in sorted(days):
                 if day in candidates:
                     self.items.append(Decision(target, day, 'admit', 'originals', candidates[day]))
+                    if (archiver or regional) and validate:
+                        action = 'fetch' if refresh or space.mode == 'refresh' else 'revalidate'
+                        self.items.append(Decision(target, day, action, role, candidates[day],
+                            'After admission, check the publisher. A new revision may replace the visible file.'))
                 elif day in archived and not validate and (
                         not groups.get(day) or groups[day][-1].metadata.get('schema') == 'regional-archive.v1'):
                     entry = archived[day]
@@ -346,7 +346,8 @@ class _Review:
                     if role == 'readables':
                         from ._space_sources_dbf import verify_edition
                         verify_edition(space, members, None, dry_run=True)
-                    action = 'revalidate' if validate else 'compute' if compute else 'reuse'
+                    action = ('fetch' if archiver and validate and space.mode == 'refresh'
+                              else 'revalidate' if validate else 'compute' if compute else 'reuse')
                     self.items.append(_known(space, target, day, members, action))
                 elif day in archived:
                     self.items.append(Decision(target, day, 'revalidate', 'records', archived[day].path.name,
@@ -358,53 +359,62 @@ class _Review:
                 else:
                     self.items.append(Decision(target, day, 'fetch' if online else 'missing', role, path))
         except _ERRORS as exc:
+            if getattr(exc, 'outcome', None) == 'cancelled':
+                raise
             self.items.append(Decision(target, '', _problem(exc), role, path, str(exc)[:240]))
 
     def frank(self, args):
-        from .analytical.frank_directory import _families, _FEED
+        from stratbox.shared.identity import ByteIdentity
+        from .analytical._managed_inputs import frank_inventory
+        from .analytical.frank_directory import _families, _FEED, _latest_candidates, _RegisteredVersion
         targets = _families(args.get('expected_families'))
-        prefixes = {self.space.routes.resolve(t).prefix for t in targets}
-        rows = tuple({'path': item.path.relative_to(self.space.root).as_posix(), 'filename': item.path.name,
-                      'size': item.size} for prefix in sorted(prefixes) for item in self.scan(prefix))
-        found = {}
-        if rows:
-            listing = invoke(self.box, 'command.publication.scan', {'index': rows}, _FEED,
-                             max_items=args.get('max_files', 1000))['listing']
-            for asset in listing.entries:
-                if asset.source_id in targets:
-                    found[asset.source_id] = asset
+        rows, retained, rejected, problem = frank_inventory(self.space, args)
+        if problem:
+            self.closed = False
+            for target in targets:
+                self.items.append(Decision(target, '', 'incomplete', 'originals', '', problem['code']))
+            return
+        for issue in rejected:
+            self.items.append(Decision(issue['target'], issue['issue'], 'invalid', 'originals',
+                                       issue['path'], issue['code']))
+        registered = {ref.key: ref for ref in retained}
+        versions = {row['path']: _RegisteredVersion(ByteIdentity(row['sha256'], row['size']), row['path'])
+                    for row in rows}
+        listing = invoke(self.box, 'command.publication.scan', {'index': rows}, _FEED,
+                         max_items=args.get('max_files', 1000))['listing']
+        found, conflicts, _ = _latest_candidates((asset for asset in listing.entries if asset.source_id in targets),
+                                                 lambda asset: versions[asset.locator])
         for target in targets:
-            if target in found:
-                asset = found[target]
-                self.items.append(Decision(target, asset.issue_id, 'admit', 'originals', asset.locator))
-                continue
             prefix = self.space.routes.resolve(target).prefix
-            refs = [r for r in self.inventory(prefix, 'originals') if r.metadata.get('target') == target]
-            if refs:
-                last = max(refs, key=lambda r: r.metadata.get('issue_order') or ())
-                self.items.append(_known(self.space, target, last.metadata['issue'], (last,), 'reuse'))
-            else:
+            asset = found.get(target)
+            if target in conflicts:
+                self.items.append(Decision(target, '', 'conflict', 'originals', 'originals/' + prefix,
+                                           conflicts[target]['code']))
+            elif asset is None:
                 self.items.append(Decision(target, '', 'missing', 'originals', 'originals/' + prefix))
+            elif asset.locator in registered:
+                self.items.append(_known(self.space, target, asset.issue_id, (registered[asset.locator],), 'reuse'))
+            else:
+                self.items.append(Decision(target, asset.issue_id, 'admit', 'originals', asset.locator))
 
     def regional(self, args):
-        from stratbox.actions.products.regional_mart.catalog import sheets_for, targets_for
         from stratbox.actions.products.regional_mart.profile import PROFILE_ID, SHEETS
-        from ._regional import _pinned, _settings
+        from ._regional import _pinned, _settings, selection
         from ._regional_archive import preview_archive
-        from ._regional_inputs import _eligible
+        from ._regional_inputs import issue_limit, validate_pinned
         from ._regional_prepare import _DATED, _issues
         if args.get('profile') == PROFILE_ID:
             for target in dict.fromkeys(sheet.series_id for sheet in SHEETS):
                 self.source(target, manual=True, compute=True)
             return
         pinned, previous = _pinned(self.space, args.get('snapshot_id'), preview=True)
-        settings, _, end = _settings(args, previous)
-        targets = targets_for(sheets_for(settings['profile']))
+        settings, as_of, end = _settings(args, previous)
         cutoff = end + timedelta(days=1)
+        targets = selection(settings, args, cutoff, as_of)
         if pinned:
-            for ref in self.space.store.inspect_snapshot(pinned):
-                if not _eligible(ref, targets, cutoff):
-                    raise ValueError('Pinned input no longer matches the specified regional scope.')
+            refs = self.space.store.inspect_snapshot(pinned)
+            validate_pinned(refs, targets, cutoff, as_of)
+            for ref in refs:
                 self.items.append(_known(self.space, ref.metadata['target'], ref.metadata['issue'], (ref,), 'compute'))
             return
         archive = defaultdict(dict)
@@ -417,8 +427,10 @@ class _Review:
                                        'regional-archive', str(exc)[:240]))
             return
         for target in targets:
-            self.source(target, days=_issues(target, cutoff) if target in _DATED else None, regional=cutoff,
-                        manual=args.get('prepare') == 'local', refresh=args.get('prepare') == 'refresh',
+            limit = issue_limit(target, cutoff, as_of)
+            manual = args.get('prepare') == 'local' or target not in (args.get('network_targets') or targets)
+            self.source(target, days=_issues(target, limit) if target in _DATED else None, regional=limit,
+                        manual=manual, refresh=args.get('prepare') == 'refresh',
                         compute=True, archive=archive.get(target))
 
     def visit(self, plan):
@@ -466,11 +478,17 @@ class _Review:
 
 
 def review(space, plan, *, discover):
-    if discover and monotonic() >= space._index_until:
-        space._index_pool.clear()
-    with ExitStack() as session:
-        scan = _Review(space, session, discover)
-        scan.visit(plan)
-    if discover and space._index_pool and monotonic() >= space._index_until:
-        space._index_until = monotonic() + 60
-    return SpaceReview(plan, tuple(scan.items), scan.closed)
+    if discover:
+        space._publisher_access = space._index_pool.begin(plan, preview=True)
+    try:
+        with ExitStack() as session:
+            scan = _Review(space, session, discover)
+            scan.visit(plan)
+        return SpaceReview(plan, tuple(scan.items), scan.closed)
+    except BaseException:
+        if discover:
+            space._index_pool.clear()
+        raise
+    finally:
+        if discover:
+            space._publisher_access = None

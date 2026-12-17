@@ -90,7 +90,8 @@ def _obtain(space, box, route, issue, *, material=None, filename=None, format=No
     else:
         if material is None and not network:
             raise FileNotFoundError(f"{target} {as_text(issue)}: supply a file in {space.incoming(target, create=False)}")
-        item = source(box, target, route, as_text(issue), material, filename, format, observed_at, listing=listing)
+        item = source(box, target, route, as_text(issue), material, filename, format, observed_at, listing=listing,
+                      pool=space._index_pool if space._execution_depth else None)
     if material is not None and not force and not retain_original:
         if role == "readables":
             # A manual drop may stay in place across runs. Reuse its exact conversion.
