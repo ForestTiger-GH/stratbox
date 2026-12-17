@@ -5,9 +5,10 @@ from datetime import date
 from pathlib import Path
 import re
 
-from stratbox.actions.products.regional_mart.catalog import INDUSTRY, POPULATION
+from stratbox.actions.products.regional_mart.catalog import ESCROW, INDUSTRY, POPULATION
 from stratbox.actions.products.regional_mart.evidence import Source
 from stratbox.actions.products.regional_mart.profile import PREPARED_SCHEMA
+from stratbox.domains.cbr.common.escrow import escrow_issue_slot
 from stratbox.domains.rosstat.methods.interpretation.population import POPULATION_EDITIONS
 from stratbox.domains.rosstat.methods.interpretation.regional_industry import INDUSTRY_EDITIONS
 
@@ -47,6 +48,8 @@ def _in_calendar(target, issue, cutoff):
     if target == POPULATION:
         return 2020 <= int(issue) <= cutoff.year
     day = date.fromisoformat(issue)
+    if target == ESCROW:
+        day = escrow_issue_slot(day)
     if target == 'fns.sme':
         return date(2019, 12, 1) <= day < cutoff.replace(day=1)
     first = date(2019, 2, 1) if target.endswith('issuance_0104a') else date(2020, 1, 1)

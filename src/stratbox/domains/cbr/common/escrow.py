@@ -1,5 +1,6 @@
 """Reviewed source meanings and independent column/layout recognition rules."""
 from dataclasses import dataclass
+from datetime import date
 from stratbox.domains.cbr.methods.tables.project_finance.contracts import EscrowIndicatorSpec
 
 @dataclass(frozen=True, slots=True)
@@ -39,6 +40,33 @@ INDICATORS = {item.code: item for item in ESCROW_INDICATOR_SPECS}
 REVEALED_INDICATORS = frozenset({'revealed_escrow_accounts_count', 'revealed_escrow_amount_mln_rub'})
 CUMULATIVE_BASIS = 'cumulative_start_unspecified'
 MONTHLY_BASIS = 'preceding_calendar_month'
+
+# These observations are dated by the survey. Keep those dates as source keys.
+_SURVEY_DATES = {date(2020, 2, 1): date(2020, 2, 3), date(2020, 3, 1): date(2020, 3, 2)}
+
+
+def escrow_issue_date(month_start):
+    return _SURVEY_DATES.get(month_start, month_start)
+
+
+def escrow_issue_slot(issue):
+    """Only the two documented exceptions can occupy a non-first-day slot."""
+    return issue.replace(day=1) if issue in _SURVEY_DATES.values() else issue
+
+
+def escrow_comparable(metric, issue):
+    """Exclude incompatible definitions and absent columns in the 2020–21 HTML surveys."""
+    if issue >= date(2022, 1, 1):
+        return True
+    if metric in {'active_credit_contracts_count', 'active_credit_contracts_amount_mln_rub'}:
+        return issue >= date(2020, 11, 1)
+    if metric in {'escrow_accounts_count', 'escrow_balance_mln_rub'}:
+        return issue >= date(2020, 12, 1)
+    if metric == 'average_rate_federal_district_percent':
+        return issue >= date(2020, 4, 1)
+    # No monthly release flows, debt, funded account count or weighted rate.
+    return False
+
 
 def required_indicators():
     """Source admission requirements, independent of output selection."""

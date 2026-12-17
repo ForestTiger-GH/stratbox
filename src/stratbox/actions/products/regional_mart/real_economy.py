@@ -8,7 +8,10 @@ from decimal import Decimal, InvalidOperation
 from io import StringIO
 import json
 
-from stratbox.domains.cbr.common.escrow import CUMULATIVE_BASIS, INDICATORS, MONTHLY_BASIS, REVEALED_INDICATORS
+from stratbox.domains.cbr.common.escrow import (
+    CUMULATIVE_BASIS, INDICATORS, MONTHLY_BASIS, REVEALED_INDICATORS, escrow_issue_slot,
+)
+from stratbox.domains.cbr.methods.tables.project_finance.historical import HISTORICAL_INDICATORS
 from stratbox.domains.fns.common.mappings import MEASURE_ORDER, PREFIXES, epoch, mapping
 from stratbox.domains.fns.common.semantics import COUNTER_ALIASES, COUNTERS
 from stratbox.domains.rosstat.methods.interpretation.population import POPULATION_EDITIONS
@@ -186,11 +189,15 @@ def _dimensions(row):
 
 def _escrow(source, sink, rows):
     day = source.day
-    if not day or day.day != 1:
+    if not day or escrow_issue_slot(day).day != 1:
         raise ValueError('Expected project finance at the start of the following month.')
-    period = day - timedelta(days=1)
+    period = escrow_issue_slot(day) - timedelta(days=1)
     for row in rows:
         indicator = row['metric']
+        if indicator in HISTORICAL_INDICATORS:
+            if row['reporting_date'] != day.isoformat() or day >= date(2020, 12, 1):
+                raise ValueError('Historical project finance date mismatch.')
+            continue
         spec = INDICATORS[indicator]
         _check(row, spec.unit, spec.scale)
         dims = _dimensions(row)
@@ -202,6 +209,8 @@ def _escrow(source, sink, rows):
                 raise ValueError('Missing escrow release period basis.')
         elif basis != 'as_of':
             raise ValueError('Invalid escrow stock basis.')
+        if day.day != 1 and basis != CUMULATIVE_BASIS:
+            raise ValueError('Off-calendar survey cannot supply a month-end value.')
         if basis == MONTHLY_BASIS:
             actual = row['period']
             bounds = json.loads(actual) if isinstance(actual, str) else actual

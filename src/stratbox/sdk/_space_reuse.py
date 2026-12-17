@@ -254,7 +254,7 @@ def reuse_result(space, task, previous, request, progress, *, reads=0, started=N
         raise TaskCancelled('Cancelled before reusing a product.')
     source = previous.manifest
     meta = {k: source[k] for k in ('coverage', 'outcome', 'artifacts', 'products', 'scope', 'settings',
-             'metrics', 'warnings', 'dates', 'input_snapshot', 'missing', 'reuse_basis') if k in source}
+             'metrics', 'warnings', 'dates', 'input_snapshot', 'missing', 'rejected', 'reuse_basis') if k in source}
     if started is not None and 'elapsed_seconds' in meta.get('metrics', {}):
         meta['metrics'] = dict(meta['metrics'], elapsed_seconds=round(monotonic() - started, 6))
     units = {'stages': {'reused': len(previous.product_refs)}}

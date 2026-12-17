@@ -5,15 +5,18 @@ import gzip
 import json
 import sqlite3
 from collections import Counter
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import date, timedelta
 from decimal import Decimal
 from functools import lru_cache
 from pathlib import Path
 
+from stratbox.domains.cbr.common.escrow import escrow_comparable
 from stratbox.domains.fns.common.mappings import PREFIXES, epoch
 from stratbox.domains.rosstat.methods.interpretation.population import POPULATION_EDITIONS
 from stratbox.domains.rosstat.methods.interpretation.regional_industry import INDUSTRY_EDITIONS
+from stratbox.shared.errors import StratboxValueError
 from stratbox.shared.reference.geography import ROWS, resolve_region
 from stratbox.shared.time.aggregation import PeriodRule
 from .catalog import INDUSTRY, OPENING, POPULATION, calendar, sheets_for
@@ -80,6 +83,49 @@ _NUMERIC = {'observed', 'calculated', 'structural_zero'}
 _BLANK = {'suppressed', 'unavailable', 'parse_error', 'not_applicable', 'unresolved_geography'}
 
 
+class UnsupportedLayout(StratboxValueError):
+    """Reviewed regional geometry was absent from an otherwise admitted original."""
+
+    def __init__(self, reason):
+        super().__init__('regional_mart.input_invalid', context={'reason': reason})
+
+
+# Only explicitly reviewed publication-level layout failures can become a gap.
+# Identity, unit, date and duplicate conflicts remain fatal, as do unknown codes.
+_LAYOUT_CODES = frozenset({
+    'cbr.escrow_table_unresolved', 'cbr.escrow_no_observations',
+    'fns.source.part_i_workbook_unresolved', 'fns.source.source_only_part_ii_present',
+    'fns.source.indicator_number_row_unresolved', 'fns.source.source_section_one_not_published',
+    'fns.source.source_indicator_code_missing', 'fns.source.source_bankruptcy_columns_not_published',
+    'fns.source.legal_kind_sheets_unexpected', 'fns.source.unreviewed_source_indicator',
+    'fns.sme.record_not_object', 'fns.sme.source_date_format_changed',
+    'rosstat.population_title_missing', 'rosstat.population_layout_unsupported',
+    'rosstat.population_table_missing', 'rosstat.population_columns_unreviewed',
+    'rosstat.population_code_system_unreviewed', 'rosstat.regional_index_edition_unsupported',
+    'rosstat.regional_index_sheets_unreviewed', 'rosstat.regional_index_title_unreviewed',
+    'rosstat.regional_index_basis_unreviewed', 'rosstat.regional_index_year_unreviewed',
+    'rosstat.regional_index_period_unreviewed', 'rosstat.regional_index_row_unreviewed',
+})
+_LAYOUT_CONDITIONS = {
+    'cbr.escrow_source_invalid': frozenset({
+        'header_unresolved', 'sheet_unresolved', 'columns_short', 'headers_unknown',
+        'indicators_insufficient', 'region_before_district', 'unexpected_row', 'rows_missing', 'total_missing',
+    }),
+    'cbr.corporate_table_invalid': frozenset({'sheets_empty', 'sheet_short', 'sheet_set'}),
+}
+
+
+def _layout_failure(source, error):
+    if source.role != 'originals' or error.outcome != 'failed':
+        return False
+    if isinstance(error, UnsupportedLayout):
+        return True
+    if error.code.partition('.')[0] != source.target.partition('.')[0]:
+        return False
+    return (error.code in _LAYOUT_CODES
+            or error.context.get('condition') in _LAYOUT_CONDITIONS.get(error.code, ()))
+
+
 class Matrix:
     territories = ROWS
     row_ids = frozenset(r.row_id for r in ROWS)
@@ -104,6 +150,7 @@ class Matrix:
             status TEXT, method TEXT, inputs TEXT, missing TEXT,
             PRIMARY KEY(frequency,metric,territory,day)) WITHOUT ROWID''')
         self.sources = []
+        self.rejected = []
 
     def close(self):
         self.db.close()
@@ -113,13 +160,48 @@ class Matrix:
 
     @property
     def warnings(self):
-        return tuple(self.messages)
+        # Put rejected issues first, including in clients with bounded warning previews.
+        skipped = (f"Skipped {r['target']} {r['issue']} [{r['code']}] {r['name']}"
+                   + (f" ({r['condition']})" if r['condition'] else '') for r in self.rejected)
+        return (*skipped, *self.messages)
 
-    def ingest(self, sources, extract):
-        for ordinal, source in enumerate(sources):
+    @contextmanager
+    def _publication(self, source):
+        """A rejected issue cannot leave new facts, supersede old ones or leak diagnostics."""
+        self.db.execute('SAVEPOINT publication')
+        unresolved, messages = self.unresolved, self.messages
+        self.unresolved, self.messages = Counter(), Counter()
+        self.sources.append(source)
+        try:
+            yield Sink(self, source, len(self.sources) - 1)
+            self.db.execute('RELEASE publication')
+        except BaseException:
+            self.sources.pop()
+            if self.db.in_transaction:
+                self.db.execute('ROLLBACK TO publication')
+                self.db.execute('RELEASE publication')
+            raise
+        else:
+            unresolved.update(self.unresolved)
+            messages.update(self.messages)
+        finally:
+            self.unresolved, self.messages = unresolved, messages
+
+    def ingest(self, sources, extract, *, isolate_layouts=False):
+        if not self.db.in_transaction:
+            self.db.execute('BEGIN')
+        for source in sources:
             self.checkpoint()
-            self.sources.append(source)
-            extract(source, Sink(self, source, ordinal))
+            try:
+                with self._publication(source) as sink:
+                    extract(source, sink)
+            except StratboxValueError as error:
+                if not isolate_layouts or not _layout_failure(source, error):
+                    raise
+                condition = error.context.get('condition', error.context.get('reason', ''))
+                self.rejected.append(dict(target=source.target, issue=source.issue, name=source.name,
+                                          key=source.key, sha256=source.sha256, code=error.code,
+                                          condition=condition))
         if self.unresolved:
             self.warn(f'Требуют проверки названия или состав территорий ({len(self.unresolved)}). См. coverage.json.')
         self.db.commit()
@@ -184,7 +266,7 @@ class Matrix:
         self.checkpoint()
         metric = sheet.metric_id
         rows = {r.row_id: _scope_key(sheet, r) for r in ROWS if _applicable(sheet, r)}
-        days = {d.isoformat() for d in self.axes[role] if _period(sheet, d)}
+        days = {d.isoformat() for d in self.axes[role] if _period(sheet, d, role)}
         required = len(set(rows.values())) * len(days)
         stats, latest, observed_through, satisfied = Counter(), '', '', set()
         skipped = set()
@@ -243,7 +325,14 @@ def _line(writer, entry):
     writer.write((json.dumps(entry, ensure_ascii=False, separators=(',', ':')) + '\n').encode())
 
 
-def _period(sheet, day):
+def _period(sheet, day, role='monthly'):
+    if sheet.metric_id.startswith('project_finance.'):
+        issue = day + timedelta(days=1)
+        if sheet.rule == PeriodRule.SUM and role != 'monthly':
+            # Every contributing month must have a comparable flow definition.
+            start = day.replace(month=1 if role == 'annual' else day.month - 2, day=1)
+            issue = (start + timedelta(days=31)).replace(day=1)
+        return escrow_comparable(sheet.metric_id.partition('.')[2], issue)
     if POPULATION in sheet.targets:
         return day.month == 12 and day.year + 1 in POPULATION_EDITIONS
     if INDUSTRY in sheet.targets:

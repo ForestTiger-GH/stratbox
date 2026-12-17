@@ -70,12 +70,12 @@ def _book(counts):
 
 
 def assemble(matrix, sources):
-    matrix.ingest(sources, _extract)
+    matrix.ingest(sources, _extract, isolate_layouts=True)
     derive(matrix)
     matrix.measure()
     books = {role: _book(data.values()) for role, data in matrix.coverage.items()}
     totals = {k: sum(book[k] for book in books.values()) for k in books['monthly']}
-    return dict(**totals, books=books,
+    return dict(**totals, books=books, rejected=len(matrix.rejected),
                 sheets_per_book={role: len(plan) + 1 for role, plan in matrix.plans.items()})
 
 
@@ -102,13 +102,13 @@ def delivery(matrix, folder, outcome, totals):
     matrix.export(evidence)
     members[evidence.name] = evidence
     members['coverage.json'] = _json(dict(
-        coverage=matrix.coverage, totals=totals, warnings=dict(matrix.messages),
+        coverage=matrix.coverage, totals=totals, warnings=dict(matrix.messages), rejected=matrix.rejected,
         unresolved=[dict(target=k[0], label=k[1], code=k[2], role=k[3],
                          as_of=k[4], reason=k[5], occurrences=n)
                     for k, n in sorted(matrix.unresolved.items())]))
     manifest = dict(schema='regional-period-edition', input_snapshot=matrix.snapshot_id,
                     registry_sha256=registry_digest(), profile=matrix.profile,
-                    outcome=outcome, workbooks=BOOK_NAMES,
+                    outcome=outcome, workbooks=BOOK_NAMES, rejected=matrix.rejected,
                     axes={k: [d.isoformat() for d in axis] for k, axis in matrix.axes.items()},
                     measures={role: [vars(s) for s in plan] for role, plan in matrix.plans.items()},
                     sources=[dict(key=s.key, target=s.target, issue=s.issue, basis=s.basis,

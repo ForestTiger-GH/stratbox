@@ -27,6 +27,8 @@ from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.physical import DocumentBlock, DocumentEvidence, DocumentStructure
 from stratbox.shared.reference.geography.regional import resolve_region
 
+from .evidence import UnsupportedLayout
+
 
 SME = SME_RULES.source_id
 LEGAL = LEGAL_RULES.source_id
@@ -51,6 +53,8 @@ def _archive(material, context):
                  if item.kind == 'file' and item.name.casefold().endswith('.xlsx')]
         matching = [name for name in books if re.search(
             r'индекс\s+промышленного\s+производства', PurePosixPath(name).name, re.I)]
+        if not books:
+            raise UnsupportedLayout('regional_industry_workbook_missing')
         if len(books) != 1 and len(matching) != 1:
             raise ValueError('Regional industrial production workbook is absent or ambiguous.')
         selection = ArchiveMemberSelection(names=tuple(matching or books), allow_empty=False)
@@ -89,7 +93,7 @@ def _population_selection(physical, context):
     # Select plausible published territories before creating three records per municipality.
     year = int(context.parameters['issue_id'])
     if year not in POPULATION_EDITIONS:
-        raise ValueError('Unsupported population edition.')
+        raise UnsupportedLayout('population_edition_unsupported')
     name, first_row, column, _, _ = POPULATION_EDITIONS[year]
     day = date(year, 1, 1)
     selected = []
@@ -102,7 +106,7 @@ def _population_selection(physical, context):
                         and population_candidate(cell.value, day)):
                     selected.append(cell.row)
     if not selected:
-        raise ValueError('Population bulletin has no recognized regional rows.')
+        raise UnsupportedLayout('population_regions_missing')
     return tuple(selected)
 
 

@@ -106,13 +106,13 @@ def _role(ref):
 
 def _publish(space, matrix, refs, matrix_inputs, folder, settings, options, progress):
     totals = assemble(matrix, matrix_inputs)
-    present = {source.target for source in matrix_inputs}
+    present = {source.target for source in matrix.sources}
     missing = [target for target in targets_for(matrix.sheets) if target not in present]
     if not totals['values']:
         matrix.warn('Нет пригодных наблюдений за закрытые периоды. Проверьте перечень входных файлов.')
     elif missing:
         matrix.warn(f'Отсутствуют источники ({len(missing)}). Соответствующие ячейки пусты.')
-    complete = totals['satisfied'] == totals['required'] and not missing
+    complete = totals['satisfied'] == totals['required'] and not missing and not matrix.rejected
     execution = 'succeeded' if complete else 'partial'
     if not totals['values'] or not complete and not options.get('allow_partial', True):
         execution = 'failed'
@@ -133,7 +133,7 @@ def _publish(space, matrix, refs, matrix_inputs, folder, settings, options, prog
         for ref in products:
             space.store.verify(ref)
     manifest = dict(outcome=outcome, scope=scope, metrics=totals, settings=settings,
-                    warnings=list(matrix.warnings), input_snapshot=matrix.snapshot_id,
+                    warnings=list(matrix.warnings), rejected=matrix.rejected, input_snapshot=matrix.snapshot_id,
                     missing={t: space.incoming(t, create=False).relative_to(space.root).as_posix() for t in missing},
                     dates={role: [d.isoformat() for d in axis] for role, axis in matrix.axes.items()})
     from ._space_reuse import _build, save_hint

@@ -7,6 +7,7 @@ from dataclasses import replace
 from datetime import date, timedelta
 
 from stratbox.actions.products.regional_mart.catalog import ESCROW, sheets_for, targets_for
+from stratbox.domains.cbr.common.escrow import escrow_issue_date
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.selection import IssueQuery
 from stratbox.shared.errors.failures import ExecutionFailure
@@ -30,7 +31,7 @@ def _issues(target: str, cutoff: date, available=()) -> set[str]:
     first = date(2019, 2, 1) if target == _ISSUANCE else date(2020, 1, 1)
     result = set()
     while first <= boundary:
-        stamp = first
+        stamp = escrow_issue_date(first) if target == ESCROW else first
         if target == 'fns.sme':
             stamp = (first - timedelta(days=1)).replace(day=10)
         result.add(stamp.isoformat())
@@ -109,7 +110,7 @@ def _history(space, box, route, cutoff, retained, refresh, pool, checkpoint, war
                 if absent:
                     warnings.append(f'{target} calendar={len(required)}, indexed={len(required.intersection(formats))}. '
                                     f'Not listed or retained ({len(absent)}) [{_label(absent)}].')
-            errors = Counter()
+            errors, skipped = Counter(), 0
             queue = sorted(wanted & formats.keys())
             confirmed = None
             for index, issue in enumerate(queue):
@@ -122,10 +123,15 @@ def _history(space, box, route, cutoff, retained, refresh, pool, checkpoint, war
                         warnings.append(f'{target} stopped at {issue}. Last accepted: {confirmed or "none"}. '
                                         f'Not attempted: {len(queue) - index - 1}.')
                         raise
-                    errors[_failure(exc)] += 1
+                    if getattr(exc, 'code', '') == 'http.origin_suspended':
+                        skipped += 1
+                    else:
+                        errors[_failure(exc)] += 1
                 else:
                     retained.add(issue)
                     confirmed = issue
+            if skipped:
+                warnings.append(f'{target} not attempted ({skipped}) due to http.origin_suspended.')
             warnings.extend(f'{target} acquisition failed ({count}): {reason}'
                             for reason, count in errors.most_common(3))
     missing = required - retained
@@ -189,7 +195,8 @@ def prepare(space, *, cutoff: date, targets: tuple[str, ...], refresh: bool = Fa
                     _obtain(space, box, route, None, force=True)
                     continue
             except _UNAVAILABLE as exc:
-                warnings.append(f'{target} acquisition failed ({_failure(exc)})')
+                state = 'not attempted' if getattr(exc, 'code', '') == 'http.origin_suspended' else 'acquisition failed'
+                warnings.append(f'{target} {state} ({_failure(exc)})')
                 if getattr(exc, 'code', '') in _FATAL:
                     session.close()
                     box = None

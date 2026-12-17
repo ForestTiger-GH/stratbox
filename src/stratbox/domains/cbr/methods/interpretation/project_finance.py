@@ -33,6 +33,7 @@ def interpret(inputs, settings, context):
     from stratbox.domains.cbr.methods.tables.project_finance.columns import probe_indicator_columns
     from stratbox.domains.cbr.methods.tables.project_finance.parser import decode_cell
     from stratbox.domains.cbr.methods.tables.project_finance.rows import parse_escrow_rows
+    from stratbox.domains.cbr.methods.tables.project_finance.historical import historical_columns, historical_rows
     tables = inputs["tables"]
     if not isinstance(tables, TableEvidenceSet) or tables.source_id != settings.series_id or tables.material is None:
         raise StratboxValueError("cbr.escrow_table_evidence_required")
@@ -45,14 +46,33 @@ def interpret(inputs, settings, context):
         raise StratboxValueError('cbr.escrow_source_invalid', context={
             'condition': 'date_invalid', **reference_context(value_ref=observed)}) from error
     output, findings, unmapped = [], set(), set()
+    historical = tables.metadata.get("escrow_historical_issue")
+    if historical and (observed != historical or tables.issue_id != historical):
+        raise StratboxValueError("cbr.issue_input_conflict")
+    semantics = {"source": "escrow"}
     for table in tables.tables:
-        columns, unknown = probe_indicator_columns(table.headers, allow_unknown=True)
+        if historical:
+            columns = historical_columns(table.headers, historical)
+            if not columns:
+                raise StratboxValueError("cbr.escrow_table_evidence_required")
+            unknown = ()
+            semantics["historical_headers"] = tuple((c.spec.code, c.source_name) for c in columns)
+            rows = tuple(historical_rows(table.rows, historical))
+        else:
+            columns, unknown = probe_indicator_columns(table.headers, allow_unknown=True)
+            rows = table.rows
         unmapped.update(str(label) for _, label in unknown)
         findings.update("cbr.escrow.unmapped_header:" + str(label) for _, label in unknown)
-        data = pd.DataFrame(table.rows, dtype=object)
+        data = pd.DataFrame(rows, dtype=object)
+        if historical and data.shape[1] < 2:
+            raise StratboxValueError('cbr.escrow_source_invalid', context={
+                'condition': 'columns_short', 'actual_count': data.shape[1], 'minimum_count': 2})
         readings = tuple((column, *_column_period(column, reporting_date)) for column in columns)
         for region in parse_escrow_rows(data):
             context.checkpoint()
+            if historical and len(rows[region.source_row_index]) != len(table.headers):
+                raise StratboxValueError('cbr.escrow_source_invalid', context={
+                    'condition': 'unexpected_row', 'row': region.source_row_index + 1})
             for column, period, period_kind, period_basis, measure_kind in readings:
                 token, kind, status, number = decode_cell(data.iat[region.source_row_index, column.source_index])
                 if status == "unparsed" or status == "formula_unresolved":
@@ -73,6 +93,7 @@ def interpret(inputs, settings, context):
     if not output:
         raise StratboxValueError("cbr.escrow_no_observations")
     assessment = Assessment("partial" if findings else "complete", tuple(sorted(findings)))
-    dataset = SourceDataset(settings.series_id, tuple(output), {"source": "escrow", "unmapped_headers": tuple(sorted(unmapped))}, observed,
+    semantics["unmapped_headers"] = tuple(sorted(unmapped))
+    dataset = SourceDataset(settings.series_id, tuple(output), semantics, observed,
         (source_identity,), assessment, source_uses=(source_use(settings.series_id, observed, source_identity),))
     return {"dataset": dataset, "assessment": assessment}

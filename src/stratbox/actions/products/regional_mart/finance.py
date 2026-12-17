@@ -18,6 +18,7 @@ from stratbox.shared.identity import ByteIdentity
 from stratbox.shared.time.reporting_dates import month_end, reporting_date
 
 from .catalog import CORP, sheets_for
+from .evidence import UnsupportedLayout
 from .finance_industry import INDUSTRY, extract_industry
 
 
@@ -212,7 +213,7 @@ def _read_sheet(sheet, metric, sink):
             coord = f'{sheet.name}!{get_column_letter(col)}{index}'
             cells.append((point, coord, value, None, value))
     if not axis or not rows:
-        raise ValueError(f'No CBR regional time series on {sheet.name}.')
+        raise UnsupportedLayout('regional_history_missing')
     _publish(sink, metric, rows)
 
 
@@ -220,7 +221,7 @@ def _original(source, sink):
     def selected(names):
         matches = tuple(name for name in names if _metric(source.target, name))
         if not matches:
-            raise ValueError('No matching CBR regional measure.')
+            raise UnsupportedLayout('regional_measure_missing')
         return matches
 
     selector = WorkbookSheetSelector('regional_finance', lambda names: selected(names)[0],
