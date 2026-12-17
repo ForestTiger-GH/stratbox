@@ -74,6 +74,7 @@ The maintained `docs/` publication must be readable and navigable if the histori
 >  - [GR]: Use English exclusively throughout the repository and Engineering Work workspace, including content, names, and artifacts.
 >  - [GR]: Links from outside a madar-workspace to a madar-workspace is prohibited. Within documents located in the Madar workspace, only links within this same madar-workspace or to external destinations (non this repository) are permitted.
 >  - [GR]: Do not include documentary accounts of internal predecessors, source inventories, reading histories, source-state snapshots, original-source responsibilities, or other internal materials used to prepare the document. Such accounts are unnecessary.
+>  - [GR]: Versioning is prohibited (only the repository itself has a version, in a "date&time" format YY.MMDD.HHMM).
 >  - [RFR] [AFR]: If needed to refer to the owner's other projects (MADAR, CMemory or any other) - refer only by name and summarize the relevant ideas in self-contained terms. Do not include their URLs, repository, directory, or file paths, filenames, section references, or instruction IDs, whether linked or plain text.
 >  - [RFR]: Each external-source citation must identify the specific substantive claim (meaning, finding, etc) it supports in nearby text. Avoid generic source descriptions and citation boilerplate. Place the section with external sources at the very end of the document.
 >  - [RFR] [AFR]: Front-load the main conclusions, findings, decisions, etc with their actual status.
