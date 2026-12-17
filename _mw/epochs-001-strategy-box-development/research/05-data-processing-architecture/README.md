@@ -21,3 +21,7 @@ truthful completion, historical evidence, exact effect fulfillment, execution
 lifetimes, efficient value ownership and qualified persistent operation.
 Use its functional and technical models together when preparing coherent
 implementation packages and application adoption through the common SDK.
+
+Use the regional mart research for cross-domain products built from one data
+root. It connects a reusable territory registry to dated source coverage,
+restricted notebook preparation, workbook projection and edition verification.
