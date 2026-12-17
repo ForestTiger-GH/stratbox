@@ -107,6 +107,7 @@ Managed publication is an explicit additional request.
 - [Authored definitions and scoped readiness](docs/current-how/domain-definitions-and-readiness.md)
 - [Notebook task routes and retained inputs](docs/current-how/notebook-task-routes.md)
 - [Preview a selection, reuse validated files and resume work](docs/current-how/data-reuse.md)
+- [Typed month, quarter and year conversion](docs/current-how/period-conversion.md)
 - [Regional workbooks, historical archives and offline replay](docs/current-how/regional-mart.md)
 - [Forecast authoring, editions and XLSX export](docs/current-how/forecasting.md)
 - [Shared parallelism, analytical phases and Colab clients](docs/current-how/analytical-parallelism.md)

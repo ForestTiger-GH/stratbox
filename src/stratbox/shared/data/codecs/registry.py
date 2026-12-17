@@ -124,6 +124,8 @@ def standard_type_registry():
     from stratbox.shared.data.publications import PublicationAsset, PublicationListing, AssetSelection
     from stratbox.shared.data.selection import SourceQuery, SourceSelection, IssueQuery, SelectionReport, SubjectChoice, ObservationQuery, MemberOutcome
     from stratbox.shared.data.source_context import SourceCoordinate, SourceUse, ValueContext
+    from stratbox.shared.time.aggregation import PeriodValue
+    from stratbox.shared.data.period_conversion import PeriodConversion
     from stratbox.shared.data.timeseries import TimeSeries, AdjustmentDiagnostics, TimeSeriesAdjustment
     from stratbox.shared.data.workbook_cells import WorkbookCell, SheetCells, WorkbookCells, SelectedWorkbookCells
     from stratbox.shared.identity import ByteIdentity
@@ -179,7 +181,7 @@ def standard_type_registry():
         PublicationAsset, PublicationListing, AssetSelection,
         SourceQuery, SourceSelection, IssueQuery, SelectionReport, SubjectChoice, ObservationQuery, MemberOutcome,
         SourceCoordinate, SourceUse, ValueContext,
-        TimeSeries, AdjustmentDiagnostics, TimeSeriesAdjustment,
+        TimeSeries, AdjustmentDiagnostics, TimeSeriesAdjustment, PeriodValue, PeriodConversion,
         WorkbookCell, SheetCells, WorkbookCells, SelectedWorkbookCells,
         ByteIdentity,
         SourcePayload, AcquisitionReceipt, AcquiredSource, UsedInputReceipt, StoredBytesReceipt, MaterialReference, PublicationReceipt,

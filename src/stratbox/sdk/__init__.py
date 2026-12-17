@@ -1,6 +1,9 @@
 """Portable discovery, explicit authoring and one invocation facade."""
 from stratbox.sdk.space import DataSpace, SpacePlan, SpaceResult
 from stratbox.sdk._space_preflight import Decision, SpaceReview
+from stratbox.shared.data.period_conversion import PeriodConversion
+from stratbox.shared.data.timeseries import TimeSeries
+from stratbox.shared.time.aggregation import Frequency, PeriodRule, PeriodValue
 from stratbox.sdk.client import StrategyBox, CatalogPage
 from stratbox.sdk.evidence_models import AcceptancePage, EvidenceSummary
 from stratbox.sdk.forecasting import ForecastWorkspace
@@ -28,6 +31,7 @@ from stratbox.actions.model import (
 )
 
 __all__ = (
+    'TimeSeries', 'PeriodConversion', 'PeriodValue', 'Frequency', 'PeriodRule',
     'DataSpace', 'SpacePlan', 'SpaceResult', 'Decision', 'SpaceReview',
     'AcceptancePage', 'EvidenceSummary', 'ForecastWorkspace',
     'ProgressCounts', 'ProgressRow', 'ProgressSnapshot', 'ScopeProgressRow', 'ScopeProgressSnapshot',

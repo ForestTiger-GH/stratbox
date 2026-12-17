@@ -37,6 +37,8 @@ from stratbox.shared.data.products import View, EncodedProduct
 from stratbox.shared.data.publications import PublicationAsset, PublicationListing, AssetSelection
 from stratbox.shared.data.selection import SourceQuery, SourceSelection, IssueQuery, SelectionReport, SubjectChoice, ObservationQuery, MemberOutcome, observation_key
 from stratbox.shared.data.source_context import SourceCoordinate, SourceUse, ValueContext
+from stratbox.shared.data.period_conversion import PeriodConversion
+from stratbox.shared.time.aggregation import PeriodValue
 from stratbox.shared.data.timeseries import TimeSeries, AdjustmentDiagnostics, TimeSeriesAdjustment
 from stratbox.shared.data.workbook_cells import (
     SelectedWorkbookCells, SheetCells, WorkbookCell, WorkbookCells, validate_sheet_cells,
@@ -230,6 +232,9 @@ def standard_fixtures():
         choice, ObservationQuery(subjects=(choice,), metrics=('balance',)),
         MemberOutcome(SOURCE + ':' + ISSUE, 0, 'succeeded', available_stages=('observations',), references=(material_ref,)),
         coordinate, use, ValueContext((use,)), time_series, adjustment,
+        PeriodConversion('quarterly', 'sum', last=date(2020, 3, 31)),
+        PeriodValue(date(2020, 1, 1), date(2020, 3, 31), None,
+                    (date(2020, 1, 31), date(2020, 2, 29), date(2020, 3, 31)), (date(2020, 2, 29),)),
         TimeSeriesAdjustment(fingerprint(time_series), time_series, time_series, 'identity_check', adjustment, assessment),
         cell, sheet, cells, selected_cells, identity, payload, receipt, AcquiredSource(payload, receipt), used,
         StoredBytesReceipt(material_ref.location, identity, 'stored', 'atomic_create', 'filestore', store_scope='fixture-store'),
