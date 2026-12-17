@@ -35,8 +35,8 @@
     {
       "role": "regional",
       "path": "regional.json",
-      "sha256": "98921d7ffce75241b2538831defd0cd9bfd10bbc5850e18859fb8621520b3d5d",
-      "size": 136730,
+      "sha256": "721f0173133cd2535add612c8783d3ae7a6f8214404fc521d4b407790a226b7c",
+      "size": 143731,
       "media_type": "application/json",
       "required": true,
       "origin_kind": "curated_policy"

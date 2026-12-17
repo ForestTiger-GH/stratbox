@@ -111,7 +111,7 @@ class Matrix:
             self.sources.append(source)
             extract(source, Sink(self, source, ordinal))
         if self.unresolved:
-            self.warn(f'Unresolved regional labels or perimeters: {len(self.unresolved)}. See coverage.json.')
+            self.warn(f'Требуют проверки названия или состав территорий ({len(self.unresolved)}). См. coverage.json.')
         self.db.commit()
 
     def put(self, metric, row, period, value, status, origin, coordinate, asof, method, raw):
@@ -138,7 +138,7 @@ class Matrix:
                     or self.sources[old].issue >= self.sources[origin].issue):
                 raise ValueError(f'Conflicting regional observations: {key}')
             if previous[3:5] != fields[3:5]:
-                self.warn('Revised observations selected from later releases.')
+                self.warn('Использованы уточнённые значения из более поздних публикаций.')
             self.db.execute('INSERT OR REPLACE INTO cells VALUES (?,?,?,?,?,?,?,?,?,?)', fields)
 
     def calculate(self, metric_id, row_id, period, value, *, method, inputs):
@@ -196,7 +196,7 @@ class Matrix:
             rows = {r.row_id: _scope_key(sheet, r) for r in ROWS if _applicable(sheet, r)}
             days = {d.isoformat() for d in self.axes['monthly'] if _period(sheet, d)}
             required = len(set(rows.values())) * len(days)
-            stats, latest, satisfied = Counter(), '', set()
+            stats, latest, observed_through, satisfied = Counter(), '', '', set()
             skipped = set()
             for row, day, status in self.db.execute(
                     'SELECT territory,day,status FROM cells WHERE metric=? AND day>=?',
@@ -205,8 +205,10 @@ class Matrix:
                     continue
                 stats[status] += 1
                 if status in _NUMERIC:
-                    if status in {'observed', 'structural_zero'}:
+                    if status != 'estimated':
                         latest = max(latest, day)
+                    if status in {'observed', 'structural_zero'}:
+                        observed_through = max(observed_through, day)
                     if row in rows and day in days and status != 'estimated':
                         satisfied.add((rows[row], day))
                 elif status == 'not_applicable' and day in days and row in rows:
@@ -214,7 +216,7 @@ class Matrix:
             self.coverage[metric] = dict(required=required-len(skipped-satisfied), satisfied=len(satisfied),
                                          observed=stats['observed']+stats['structural_zero'],
                                          calculated=stats['calculated'], estimated=stats['estimated'],
-                                         latest=latest, statuses=dict(stats))
+                                         latest=latest, last_direct=observed_through, statuses=dict(stats))
 
     def export(self, path):
         with path.open('wb') as stream, gzip.GzipFile(filename='', fileobj=stream, mode='wb',
@@ -234,7 +236,7 @@ def _period(sheet, day):
     if POPULATION in sheet.targets:
         return day.month == 12 and 2021 <= day.year <= 2023
     if INDUSTRY in sheet.targets:
-        return date(2025, 1, 1) <= day <= date(2026, 8, 31) and day.month <= 8
+        return day <= date(2026, 8, 31)
     if BANK in sheet.targets and day < date(2020, 3, 31):
         return False
     return not (sheet.metric_id == 'fns.1yur.all.bankruptcy_proceedings' and day.year < 2021)
@@ -261,6 +263,6 @@ def _applicable(sheet, row):
         return False
     if SECTOR in sheet.targets and row.kind == 'federal_district':
         return False
-    if sheet.metric_id.startswith('fns.sme.') and row.kind != 'subject':
+    if (POPULATION in sheet.targets or sheet.metric_id.startswith('fns.sme.')) and row.kind != 'subject':
         return False
     return True

@@ -46,7 +46,7 @@ def _count(token, coordinate, sink):
     if token in {'', '-', '–', '—'}:
         return _Count(None, 'suppressed' if token else 'unavailable', token, coordinate)
     # A footnote on one value (e.g. 4**) must not suppress the rest of the column.
-    sink.warn(f'Unresolved office count at {coordinate}: {token[:60]!r}.')
+    sink.warn(f'Требует проверки число офисов в {coordinate} ({token[:60]!r}).')
     return _Count(None, 'parse_error', token, coordinate)
 
 
@@ -63,7 +63,7 @@ def _field(header):
     key = re.sub(r'\s*\(ед\.?\)$', '', key).strip()
     # The 2022 transition marks this particular category with a numeric footnote.
     return {'головные офисы': 'головной офис', 'дополнительные офисы1': 'дополнительные офисы',
-            'допофисы': 'дополнительные офисы'}.get(key, key)
+            'мобильные офисы*': _MOBILE, 'допофисы': 'дополнительные офисы'}.get(key, key)
 
 
 def _columns(headers, allowed):
@@ -155,7 +155,7 @@ def _roles(labels, day):
             yield label, 'inclusive'
 
 
-def _reconcile(rows, sink):
+def _reconcile(rows, sink, day):
     """Compare official components to an exhaustive disjoint reporting set, never replace them."""
     national = next((row.row_id for row in ROWS if row.kind == 'country'), None)
     if national not in rows:
@@ -171,7 +171,8 @@ def _reconcile(rows, sink):
             continue
         difference = total.value - sum(rows[r][field].value for r in disjoint)
         if difference:
-            sink.warn(f'National minus {len(disjoint)} disjoint office rows for {field}: {difference:+d}.')
+            sink.warn(f'{day:%d.%m.%Y} · {field}. Итог РФ минус сумма по {len(disjoint)} '
+                      f'территориям составляет {difference:+d}. Сохранён итог ЦБ.')
 
 
 def _sector(source, data, sink):
@@ -192,7 +193,7 @@ def _sector(source, data, sink):
         if _CASH_POINTS in counts and _MOBILE in counts:
             raise ValueError('Competing mobile count definitions.')
         rows[row_id] = counts
-    _reconcile(rows, sink)
+    _reconcile(rows, sink, day)
     stationary = _STATIONARY + (_HISTORICAL if day < _RECLASSIFIED else ())
     if rows:
         missing = {*stationary} - set().union(*(row.keys() for row in rows.values()))

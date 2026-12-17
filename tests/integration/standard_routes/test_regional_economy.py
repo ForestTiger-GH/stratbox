@@ -165,6 +165,25 @@ def test_population_uses_region_only_and_does_not_repeat_the_january_stock():
     assert facts['population.permanent', 'sb-ru:adygea@subject', date(2023, 12, 31)][0] == 501
 
 
+def test_population_repeated_territory_keeps_both_coordinates_and_conflicts_stop():
+    from openpyxl import load_workbook
+    book = load_workbook(BytesIO(population_workbook()))
+    sheet = book['Численность_по_МО']
+    sheet.append(['1180010', 'Ненецкий автономный округ', 42224, 0, 42224])
+    sheet.append(['1180010', 'Ненецкий автономный округ', 42224, 0, 42224])
+    source = _source(POPULATION, '2024', 'population.xlsx', _workbook(book))
+    rows = []
+    sink = _Collector(source)
+    sink.emit = lambda metric, row, period, number, **kw: rows.append((row, number, kw['coordinate']))
+    extract(source, sink)
+    nenets, = (r for r in rows if r[0] == 'sb-ru:nenets@subject')
+    assert nenets[1] == 42224 and 'C10' in nenets[2] and 'C11' in nenets[2]
+    sheet.cell(11, 3, 42223)
+    sheet.cell(11, 5, 42223)
+    with pytest.raises(ValueError, match='Conflicting published population totals'):
+        extract(_source(POPULATION, '2024', 'population.xlsx', _workbook(book)), sink)
+
+
 def industrial_archive():
     book = Workbook()
     book.remove(book.active)

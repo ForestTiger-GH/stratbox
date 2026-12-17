@@ -224,6 +224,7 @@ def _population(source, sink, rows):
         raise ValueError('Unsupported population edition.')
     day = date(year, 1, 1)
     period = day - timedelta(days=1)
+    totals = {}
     for row in rows:
         if row['metric'] != 'population.total':
             continue
@@ -237,6 +238,18 @@ def _population(source, sink, rows):
         if not population_candidate(label, day):
             continue
         row_id = sink.row(label, as_of=day)
+        if not row_id:
+            continue
+        if row_id in totals:
+            # The 2023 bulletin repeats the Nenets total in two physical sections.
+            # Keep both references. Repeated rows are not additive observations.
+            previous = totals[row_id]
+            if (previous['value_status'] != row['value_status'] or previous['value'] != row['value']
+                    or _dimensions(previous)['source_geography_label'] != label):
+                raise ValueError(f'Conflicting published population totals for {row_id} in {year}.')
+            row = {**row, 'evidence_ref': previous['evidence_ref'] + ' = ' + row['evidence_ref']}
+        totals[row_id] = row
+    for row_id, row in totals.items():
         _emit(sink, row, 'population.permanent', row_id, period, day)
 
 

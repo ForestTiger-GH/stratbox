@@ -49,6 +49,8 @@ def _probe(data, day, *, target=SECTOR, name='archive.csv', schema=''):
     (date(2022, 3, 1), date(2022, 2, 28), _OLD, (364, 470, 161, 18480, 614, 1970, 4638, 290), 26536, 290),
     (date(2022, 4, 1), date(2022, 3, 31), (*_HEAD, 'Дополнительные офисы1', _OLD[-1]),
      (365, 467, 161, 25486, 287), 26318, 287),
+    (date(2023, 10, 1), date(2023, 9, 30), (*_NEW[:-1], 'Мобильные офисы*'),
+     (360, 430, 132, 23842, 308), 24632, 308),
     (date(2026, 12, 1), date(2026, 11, 30), _NEW, (358, 362, 37, 20460, 463), 21180, 463),
 ])
 def test_dated_sector_columns_exclude_representatives(day, period, header, numbers, stationary, mobile):

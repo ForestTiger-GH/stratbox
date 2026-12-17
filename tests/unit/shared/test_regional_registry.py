@@ -55,7 +55,7 @@ def test_semantic_validation_rejects_conflicting_editions(damage):
 
 def test_all_label_rules_resolve_in_their_declared_context():
     rules = json.loads(registry_bytes())['label_rules']
-    assert len(rules) == 183
+    assert len(rules) == 202
     for rule in rules:
         role = 'rf_total' if rule['guard'] == 'rf_total' else ''
         if rule['guard'] == 'nested':
@@ -165,3 +165,37 @@ def test_ordering_distinguishes_absence_from_zero_and_rejects_duplicate_coordina
         order_regions(['Москва', 'г.Москва'], [None, 3])
     with pytest.raises(RegionalResolutionError):
         order_regions([None], [4])
+
+
+def test_population_bulletins_keep_both_oblast_perimeters_and_federal_cities():
+    source = 'rosstat.population_municipalities'
+    labels = (
+        'г. Москва - город федерального значения ', 'г Москва - город федерального значения',
+        'Архангельская область, включая Ненецкий автономный округ',
+        'Архангельская область без Ненецкого автономного округа',
+        'г. Санкт-Петербург - город федерального значения',
+        'г Санкт-Петербург - город федерального значения',
+        'г Севастополь - город федерального значения', 'Чувашская Республика',
+        'Тюменская область включая автономные округа',
+        'Тюменская область (кроме Ханты-Мансийского автономного округа - Югры и Ямало-Ненецкого автономного округа)',
+    )
+    positions = (20, 20, 24, 26, 33, 33, 42, 57, 69, 72)
+    assert replace_regions(labels, 'row_id', source=source, strict=True) == tuple(
+        ROWS[position - 1].row_id for position in positions)
+    assert resolve_row('Тюменская область', source=source) is None
+
+
+def test_industrial_production_declared_nesting_and_footnotes_are_source_scoped():
+    source = 'rosstat.socioeconomic_regions.industrial_production'
+    labels = (
+        'Архангельская область', 'в том числе               Ненецкий автономный округ',
+        'Архангельская область без автономного округа', 'Чувашская Республика',
+        'Тюменская область ', 'в том числе:                     Ханты-Мансийский       автономный округ - Югра ',
+        'Тюменская область \nбез автономных округов ',
+        'Дальневосточный федеральный округ1', 'Дальневосточный федеральный округ2',
+    )
+    positions = (24, 25, 26, 57, 69, 70, 72, 85, 85)
+    assert replace_regions(labels, 'row_id', source=source, strict=True) == tuple(
+        ROWS[position - 1].row_id for position in positions)
+    assert all(resolve_row(label, source='fns.sme') is None for label in labels)
+    assert resolve_row('Дальневосточный федеральный округ3', source=source) is None
