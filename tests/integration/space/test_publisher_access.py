@@ -71,3 +71,32 @@ def test_denied_industry_index_read_once_per_run(tmp_path):
             assert run.manifest['publisher_access']['www.cbr.ru']['forbidden'] == 1
             assert all(run.manifest['coverage']['groups'][name + '_publications']['failed'] == 1
                        for name in ('debt', 'issuance'))
+
+
+def test_index_probe_failure_belongs_to_one_series_except_shared_access_denials(monkeypatch):
+    from contextlib import nullcontext
+    from types import SimpleNamespace
+    import pytest
+    from stratbox.sdk import _space_sources
+    from stratbox.sdk.analytical._history_snapshot import index_snapshot
+    from stratbox.sdk.analytical._publication_index import shared_index_access
+    from stratbox.shared.errors import StratboxValueError
+
+    url = 'https://www.cbr.ru/history/'
+    box = SimpleNamespace(sources=SimpleNamespace(source=lambda key: SimpleNamespace(locator=url)))
+    space = SimpleNamespace(_index_pool={}, network_allowed=lambda _: True, box=lambda: nullcontext(box))
+
+    def fail(*args):
+        raise ValueError('unsupported debt layout')
+
+    monkeypatch.setattr(_space_sources, 'invoke', fail)
+    assert index_snapshot(space, ('debt',), discover=True) == (None, 0)
+    assert ('index_error', url, 'debt') in space._index_pool
+    with shared_index_access(space._index_pool, url):
+        pass
+    with pytest.raises(StratboxValueError):
+        with shared_index_access(space._index_pool, url):
+            raise StratboxValueError('http.forbidden')
+    with pytest.raises(StratboxValueError):
+        with shared_index_access(space._index_pool, url):
+            pytest.fail('A denied page must not be fetched twice.')

@@ -46,6 +46,10 @@ def observed_publications(context, target, query, *, index=None, listing=None, p
         index = pool[locator]
     elif locator and shared is not None and locator in shared:
         index = shared[locator]
+    if live and locator and index is None and shared is not None:
+        probe_error = shared.get(('index_error', locator, source_id))
+        if probe_error is not None:
+            raise probe_error
     if not live and index is None and listing is None:
         if not snapshot.is_file():
             raise FileNotFoundError(f'No retained publication index for {source_id}. Run update first or supply an index.')

@@ -41,7 +41,7 @@ def observed_complete(manifest):
 def index_snapshot(space, targets, *, discover=False):
     """Check only the publisher pages. The ordinary route consumes the same bytes on a miss."""
     from .._space_sources import invoke
-    from ._publication_index import index_locator
+    from ._publication_index import index_locator, shared_index_access
     snapshot, reads = {}, 0
     if not space.network_allowed('cbr.'):
         return {'policy': 'local'}, reads
@@ -53,12 +53,13 @@ def index_snapshot(space, targets, *, discover=False):
                 return None, reads
             if locator not in space._index_pool and discover:
                 try:
-                    checked = invoke(box, 'operation.source.check',
-                                     {'query': IssueQuery(mode='observed', ambiguity='report')}, target)
+                    with shared_index_access(space._index_pool, locator):
+                        checked = invoke(box, 'operation.source.check',
+                                         {'query': IssueQuery(mode='observed', ambiguity='report')}, target)
                 except (StratboxError, OSError, RuntimeError, ValueError) as error:
-                    # Only this invocation can consume the failed probe. A new
-                    # run clears the pool and gets a fresh opportunity.
-                    space._index_pool['index_error', locator] = error
+                    # Reuse this probe only for its own series. Shared access denials
+                    # are additionally remembered at URL scope by shared_index_access.
+                    space._index_pool['index_error', locator, key] = error
                     return None, reads
                 index = checked.get('evidence')
                 if isinstance(index, Material):
