@@ -67,6 +67,14 @@ def _index_locations(value):
                 yield from _index_locations(item)
 
 
+class TaskSelectionError(RuntimeError):
+    """Report a withheld product selection together with completed route metrics."""
+
+    def __init__(self, message, metrics):
+        super().__init__(message)
+        self.metrics = metrics
+
+
 class _OfflineHttp:
     def exchange(self, request, **options):
         return HttpFailure('capability_missing', 'admission')
@@ -355,6 +363,8 @@ class AnalyticalWorkspace:
                     except TaskCancelled:
                         pass
                     except Exception as error:
+                        if isinstance(error, TaskSelectionError):
+                            metrics = error.metrics
                         failed = error.outcome if isinstance(error, StratboxError) else 'failed'
                         failure = _exception(error, catalog=box.snapshot.errors)
                     coverage = context.obligations.finish()

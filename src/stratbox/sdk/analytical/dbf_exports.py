@@ -16,6 +16,7 @@ from stratbox.shared.errors import StratboxError
 from stratbox.shared.errors.failures import error_code
 
 from .._space_sources import asset_filename
+from .workspace import TaskSelectionError
 from ._retained import retained_materials
 from ._parallel import parallelism
 from ._measurements import phase
@@ -636,6 +637,7 @@ def run(context, *, date_from='2023-01-01', date_to='2028-01-01', dates_override
         'keep_source_archives': keep_source_archives}
     if managed:
         summary.update(save_originals=save_originals, save_dbf=save_dbf,
+            exported_dbf_members=sum(len(form['files']) for group in date_manifests.values() for form in group),
             reused_publications=len(plan.reused), complete=not incomplete and plan.closed,
             missing_pairs=sorted(_coordinate(*key) for key in missing_pairs),
             invalid_pairs={_coordinate(*key): _diagnostic(error) for key, error in plan.invalid.items()})
@@ -644,10 +646,10 @@ def run(context, *, date_from='2023-01-01', date_to='2028-01-01', dates_override
     if managed:
         if diagnostic:
             index_code = plan.discovery_error.get('code') if plan.discovery_error else None
-            raise RuntimeError(
+            raise TaskSelectionError(
                 f'{diagnostic}: verified={successful}/{len(plan.coordinates)}, invalid={invalid}, '
                 f'missing={missing}, not_attempted={not_attempted}, source_failures={dict(source_failures)}, '
-                f'index_error={index_code}, inventory_closed={plan.closed}. See {report_name}.')
+                f'index_error={index_code}, inventory_closed={plan.closed}. See {report_name}.', summary)
         return summary
     for directory, entries in sorted(date_manifests.items()):
         members[(directory / '_manifest.json').as_posix()] = _manifest({'report_date': directory.name, 'forms': entries})

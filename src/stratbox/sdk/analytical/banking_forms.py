@@ -45,6 +45,7 @@ _ERRORS = (RuntimeError, OSError, ValueError, StratboxError)
 class _ActionError(RuntimeError):
     def __init__(self, action, result):
         self.action = action
+        self.outcome = result.outcome
         self.codes = tuple(item.code for item in result.diagnostics) or ('forms.issue_failed',)
         self.run_id = result.run_id
         self.diagnostic_refs = tuple(item.diagnostic_id for item in result.diagnostics)
@@ -340,15 +341,21 @@ def _workbook(context, plan, code, subjects, models, workbooks, options):
     selected = tuple(models[code, day] for day in required if (code, day) in models)
     report = plan.reports[code]
     unavailable = any(entry['status'] != 'processed' for entry in report['issues'].values())
+    failures = [entry for entry in report['issues'].values() if entry['status'] in {'failed', 'not_attempted'}]
+    # A missing publisher file can leave an independent book usable. A
+    # corrupt input or internal failure must not look like a network gap,
+    # even when another date in the same form produced observations.
+    if any(not _publisher_unavailable(entry) for entry in failures):
+        report['status'] = 'issue_processing_failed'
+        context.record(code, group=_WORKBOOKS, status='failed', diagnostic='forms.issue_processing_failed')
+        context.fail_product(f'workbook_{code}', diagnostic='forms.issue_processing_failed')
+        return
     if not selected:
-        failures = [entry for entry in report['issues'].values() if entry['status'] in {'failed', 'not_attempted'}]
-        # Retain the issue failures and their diagnostics. Only the book is unavailable.
-        remote_gap = bool(failures) and all(_publisher_unavailable(entry) for entry in failures)
-        report['status'] = 'publisher_unavailable' if remote_gap else 'no_selected_observations'
+        report['status'] = 'publisher_unavailable' if failures else 'no_selected_observations'
         diagnostic = 'forms.' + report['status']
         context.record(code, group=_WORKBOOKS, status='missing', diagnostic=diagnostic)
-        if failures and not (allow_partial and remote_gap):
-            context.fail_product(f'workbook_{code}', diagnostic='forms.issue_processing_failed')
+        if failures and not allow_partial:
+            context.fail_product(f'workbook_{code}', diagnostic=diagnostic)
         else:
             context.unavailable_product(f'workbook_{code}', diagnostic=diagnostic)
         return
@@ -389,7 +396,8 @@ def _workbook(context, plan, code, subjects, models, workbooks, options):
         if isinstance(error, _ActionError):
             report.update(workbook_run_id=error.run_id, workbook_diagnostic_refs=error.diagnostic_refs)
         context.record(code, group=_WORKBOOKS, status='failed', diagnostic='forms.workbook_failed', detail=str(error))
-        context.fail_product(f'workbook_{code}', diagnostic='forms.workbook_failed')
+        context.fail_product(f'workbook_{code}', diagnostic='forms.workbook_failed',
+                             status='unknown' if getattr(error, 'outcome', None) == 'unknown' else 'failed')
         return
     elapsed = round(monotonic() - plan.started, 6)
     if 'first_workbook' not in plan.summary:

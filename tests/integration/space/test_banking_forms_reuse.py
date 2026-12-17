@@ -3,6 +3,7 @@
 from dataclasses import replace
 from hashlib import sha256
 from threading import Event
+from zipfile import ZipFile
 
 from stratbox.sdk import DataSpace
 from stratbox.sdk.analytical import banking_forms as forms
@@ -124,6 +125,7 @@ def test_a_slow_damaged_form_does_not_hold_back_an_independent_book(tmp_path, mo
                                                'banking_groups': (('2000', 'Group'),)})
         assert ready.is_set()
         assert _issue(result)['status'] == 'failed' and _issue(result)['diagnostics']
+        assert result.manifest['metrics']['forms']['135']['status'] == 'issue_processing_failed'
         assert result.manifest['metrics']['forms']['802']['status'] == 'complete_requested_scope'
         assert result.outcome == 'failed' and not result.downloads()
 
@@ -147,6 +149,14 @@ def test_unavailable_group_keeps_verified_bank_workbook_and_can_recover(tmp_path
         book, = result.downloads()
         assert book.name == 'CBR_0409135_SELECTED.xlsx' and book.is_file()
         assert 'partial' in book.relative_to(space.root).parts
+        products = {p['product_key']: p for p in result.manifest['products']}
+        assert products['workbook_802']['delivery'] == 'unavailable'
+        assert products['workbook_135']['delivery'] == 'confirmed'
+        with ZipFile(book) as workbook:
+            assert workbook.testzip() is None
+        with space.export_zip(result.product_refs) as archive, ZipFile(archive.path) as bundle:
+            assert bundle.namelist() == [book.name]
+            assert bundle.read(book.name) == book.read_bytes()
         assert space.open_result('banking_forms', result.run_id).downloads() == (book,)
 
         strict = space.run('banking_forms', **options, allow_partial=False)
@@ -161,6 +171,22 @@ def test_unavailable_group_keeps_verified_bank_workbook_and_can_recover(tmp_path
         assert {file.name for file in complete.downloads()} == {book.name, 'CBR_0409802_SELECTED.xlsx'}
         assert all('partial' not in p.relative_to(space.root).parts for p in complete.downloads())
         assert restored.requests == [ROOT + '802-20260401.dbf']
+    with DataSpace.open(tmp_path, mode='offline') as space:
+        frozen = space.open_result('banking_forms', result.run_id)
+        assert frozen.outcome == 'partial' and frozen.product_refs == result.product_refs
+        assert frozen.downloads() == (book,)
+
+
+def test_one_good_date_cannot_mask_a_corrupt_local_form(tmp_path):
+    with DataSpace.open(tmp_path, mode='offline') as space:
+        directory = space.incoming(TARGET)
+        (directory / NAME).write_bytes(_dbf())
+        (directory / '135-20260501.dbf').write_bytes(b'broken')
+        result = space.run('banking_forms', **dict(OPTIONS, date_to=NEXT), allow_partial=True)
+        assert _issue(result)['status'] == 'processed'
+        assert _issue(result, NEXT)['status'] == 'failed'
+        assert result.manifest['metrics']['forms']['135']['status'] == 'issue_processing_failed'
+        assert result.outcome == 'failed' and not result.downloads()
 
 
 def test_all_forms_denied_cannot_publish_an_empty_partial_result(tmp_path):

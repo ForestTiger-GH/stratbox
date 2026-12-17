@@ -228,3 +228,114 @@ def test_staged_pairs_are_published_once_and_a_partial_group_is_never_delivered(
         assert failed.outcome == 'failed' and not failed.readable_refs
         assert verified_readables(space, '101', '2026-04-01') == first.readable_refs
         assert all('_FormExport' not in p.read_text() for p in tmp_path.rglob('stages.jsonl'))
+
+
+def test_forbidden_issue_preserves_verified_pairs_reopens_and_retries_only_the_gap(tmp_path):
+    from dataclasses import replace
+    from zipfile import ZipFile
+
+    class DeniedMay(HTTP):
+        def exchange_into(self, request, sink, *, cancelled):
+            stream = super().exchange_into(request, sink, cancelled=cancelled)
+            if request.url == MAY:
+                return replace(stream, response=replace(stream.response, status_code=403))
+            return stream
+
+    http = DeniedMay({APRIL: _body(), MAY: b'forbidden'})
+    with DataSpace.open(tmp_path, providers={'http': http}) as space:
+        # Discovery leaves the publication count open.
+        result = space.run('dbf_csv')
+        assert result.manifest['outcome'] == {'execution': 'partial', 'coverage': 'unknown'}
+        assert result.manifest['failure'] is None
+        metrics = result.manifest['metrics']
+        assert metrics['strict'] and metrics['allow_partial'] and not metrics['complete']
+        assert metrics['publication_status'] == 'eligible'
+        assert (metrics['processed_publications'], metrics['failed_publications']) == (1, 1)
+        assert metrics['exported_dbf_members'] == 2
+        report, = result.reports()
+        assert json.loads(report.read_bytes())['forms']['2026-05-01'][0]['failures'][0]['code'] == 'http.forbidden'
+        paths = result.downloads()
+        assert len(result.readable_refs) == 4 and len(paths) == 2
+        assert all(path.suffix == '.csv' for path in paths)
+        with space.export_zip(result) as bundle, ZipFile(bundle.path) as archive:
+            assert len(archive.namelist()) == 5
+            assert archive.read('dbf_collection_report.json') == report.read_bytes()
+        http.requests.clear()
+        rejected = space.run('dbf_csv', allow_partial=False)
+        assert http.requests == [INDEX, MAY]
+        assert rejected.outcome == 'failed' and not rejected.downloads()
+        assert rejected.manifest['metrics']['publication_status'] == 'blocked'
+        assert rejected.manifest['metrics']['reused_publications'] == 1
+        assert rejected.readable_refs == result.readable_refs
+        assert rejected.reports()
+
+    recovered = HTTP({APRIL: _body(), MAY: _body(b'0007.00')})
+    with DataSpace.open(tmp_path, providers={'http': recovered}) as space:
+        assert space.open_result('dbf_csv', result.run_id).downloads() == paths
+        ready = space.run('dbf_csv', form_codes=('101',), dates_override=('2026-04-01', '2026-05-01'))
+        assert recovered.requests == [INDEX, MAY]
+        assert ready.outcome == 'succeeded' and len(ready.downloads()) == 4
+        assert ready.manifest['metrics']['reused_publications'] == 1
+        assert ready.manifest['metrics']['exported_dbf_members'] == 4
+
+
+def test_invalid_dbf_with_original_cannot_count_as_a_partial_conversion(tmp_path):
+    with DataSpace.open(tmp_path, mode='offline') as space:
+        source = space.incoming(FORM) / '101-20260401.zip'
+        source.write_bytes(archive_bytes({'bad.dbf': b'broken', 'valid.dbf': dbf_bytes(b'0003.40')}))
+        failed = space.run('dbf_csv', **QUERY, save_originals=True, strict=False)
+        assert failed.outcome == 'failed' and not failed.downloads()
+        assert failed.original_refs and not failed.readable_refs
+        assert failed.manifest['metrics']['publication_status'] == 'no_exports'
+        assert failed.manifest['metrics']['exported_dbf_members'] == 0
+        assert failed.reports()
+
+
+def test_partial_zip_import_counts_only_committed_issues_and_checks_the_inventory(tmp_path):
+    from zipfile import ZipFile
+
+    exchange = tmp_path / 'exchange'
+    with DataSpace.open(tmp_path / 'export', mode='offline') as space:
+        folder = space.incoming(FORM)
+        (folder / '101-20260401.zip').write_bytes(_body())
+        (folder / '101-20260501.zip').write_bytes(archive_bytes({
+            'bad.dbf': b'broken', 'valid.dbf': dbf_bytes(b'0003.40')}))
+        result = space.run('dbf_csv', form_codes=('101',), dates_override=('2026-04-01', '2026-05-01'),
+                           strict=False)
+        assert result.outcome == 'partial'
+        assert len(result.readable_refs) == 4 and len(result.downloads()) == 2
+        with space.export_zip(result) as bundle, ZipFile(bundle.path) as archive:
+            archive.extractall(exchange)
+    with DataSpace.open(tmp_path / 'receiver', mode='offline') as space:
+        imported = space.import_dbf_readables(exchange)
+        assert imported.outcome == 'partial'
+        assert len(imported.readable_refs) == 4
+        assert {ref.metadata['issue'] for ref in imported.readable_refs} == {'2026-04-01'}
+        report = exchange / 'dbf_collection_report.json'
+        data = json.loads(report.read_bytes())
+        assert (data['selected_dbf_members'], data['exported_dbf_members']) == (4, 2)
+        data['exported_dbf_members'] = 1
+        report.write_text(json.dumps(data))
+        with pytest.raises(ValueError, match='dbf.import_inventory'):
+            space.import_dbf_readables(exchange)
+
+
+def test_denied_discovery_preserves_index_diagnostics_and_only_returns_existing_pairs(tmp_path):
+    from dataclasses import replace
+
+    class DeniedIndex(HTTP):
+        def exchange(self, request):
+            return replace(super().exchange(request), status_code=403)
+
+    http = DeniedIndex({})
+    with DataSpace.open(tmp_path, providers={'http': http}) as space:
+        empty = space.run('dbf_csv')
+        assert empty.outcome == 'failed' and not empty.downloads() and empty.reports()
+        assert empty.manifest['metrics']['index_error']['code'] == 'http.forbidden'
+        assert empty.manifest['metrics']['publication_status'] == 'no_exports'
+        (space.incoming(FORM) / '101-20260401.zip').write_bytes(_body())
+        partial = space.run('dbf_csv')
+        assert partial.manifest['outcome'] == {'execution': 'partial', 'coverage': 'unknown'}
+        assert partial.manifest['metrics']['index_error']['code'] == 'http.forbidden'
+        assert len(partial.downloads()) == 2
+        assert http.requests == [INDEX, INDEX]

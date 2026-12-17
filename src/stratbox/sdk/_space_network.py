@@ -4,7 +4,7 @@ from __future__ import annotations
 from collections import deque
 from dataclasses import replace
 from threading import BoundedSemaphore, Lock
-from time import monotonic
+from time import monotonic, sleep
 from urllib.parse import urlsplit
 
 from stratbox.core.network import HttpFailure, HttpResponse, HttpStreamResponse, RequestsTransport
@@ -22,6 +22,25 @@ class PublisherAccess:
         self._lock = Lock()
         self._windows = {}
         self._denials = {}
+        self._direct_next = 0.0
+        self._direct_blocked = {}
+
+    def pace(self, host, deadline, cancelled):
+        """Share direct CBR pacing across child tasks. Preserve the request deadline."""
+        while True:
+            if cancelled is not None and cancelled():
+                return HttpFailure('cancelled', 'admission')
+            with self._lock:
+                if self._denials.get(host, {}).get('suspended'):
+                    return None  # admit() records this local suspension exactly once.
+                now = monotonic()
+                delay = max(self._direct_next, self._direct_blocked.get(host, 0.0)) - now
+                if deadline <= now + max(delay, 0.0):
+                    return HttpFailure('timeout', 'admission')
+                if delay <= 0:
+                    self._direct_next = now + 0.6
+                    return None
+            sleep(min(delay, 0.1))
 
     def admit(self, host):
         with self._lock:
@@ -37,7 +56,14 @@ class PublisherAccess:
             recent = self._windows.setdefault(host, deque(maxlen=6))
             recent.append(status)
             if status != 403:
+                self._direct_blocked.pop(host, None)
                 return
+            streak = 0
+            for code in reversed(recent):
+                if code != 403:
+                    break
+                streak += 1
+            self._direct_blocked[host] = monotonic() + min(streak, 3)
             record = self._denials.setdefault(host, {'forbidden': 0, 'skipped': 0, 'suspended': False})
             record['forbidden'] += 1
             if recent.count(403) >= 5:
@@ -61,6 +87,9 @@ class SourceNetwork:
             raise ValueError('HTTP capacity must be a positive integer.')
         self._access = access if access is not None else PublisherAccess()
         self._owned = provider is None
+        if self._owned and policy == 'cbr':
+            capacity = min(2, capacity)
+        self._denied = self._paused = 0
         self._provider = provider if provider is not None else RequestsTransport(per_origin=capacity)
         self._mode, self._policy = mode, policy
         self._capacity = capacity
@@ -82,7 +111,9 @@ class SourceNetwork:
         with self._lock:
             return {'capacity': self._capacity, 'peak_active': self._peak, 'calls': self._calls,
                     'responses': self._responses, 'not_modified': self._validated,
-                    'response_bytes': self._response_bytes, 'wire_bytes': self._wire_bytes}
+                    'response_bytes': self._response_bytes, 'wire_bytes': self._wire_bytes,
+                    **({'forbidden': self._denied} if self._denied else {}),
+                    **({'origin_suspended': self._paused} if self._paused else {})}
 
     def _permit(self, request):
         if self._mode in ('offline', 'rebuild') or self._policy == 'offline':
@@ -101,6 +132,7 @@ class SourceNetwork:
         self._access.observe(host, response, size)
         with self._lock:
             self._responses += 1
+            self._denied += int(response.status_code == 403)
             self._validated += int(response.status_code == 304)
             self._response_bytes += size
             if response.wire_size is None:
@@ -131,7 +163,18 @@ class SourceNetwork:
                 return HttpFailure('timeout', 'admission')
             # Recheck after the semaphore, including requests queued before a denial.
             host = urlsplit(request.url).hostname
+            if host == 'cbr.ru':
+                host = 'www.cbr.ru'  # The source catalogue uses both names for the same publisher.
+            if self._owned and host == 'www.cbr.ru':
+                refusal = self._access.pace(host, deadline, cancelled)
+                if refusal is not None:
+                    return refusal
+                remaining = deadline - monotonic()
+                if remaining <= 0:
+                    return HttpFailure('timeout', 'admission')
             if not self._access.admit(host):
+                with self._lock:
+                    self._paused += 1
                 return HttpFailure('origin_suspended', 'admission')
             with self._lock:
                 self._calls += 1

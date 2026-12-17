@@ -141,8 +141,14 @@ def import_readables(space, folder):
     doc = json.loads(report)
     try:
         entries = [(day, form) for day, forms in doc['forms'].items() for form in forms]
+        # A corrupt issue can contribute inspected DBFs but no committed pair.
+        # Only exported members belong in the exchange directory.
+        selected = doc['selected_dbf_members']
+        exported = doc.get('exported_dbf_members', selected)
         if (not entries or sum(form['status'] == 'processed' for day, form in entries) != doc['processed_publications']
-                or sum(len(form['files']) for day, form in entries) != doc['selected_dbf_members']
+                or type(selected) is not int or type(exported) is not int or not 0 <= exported <= selected
+                or sum(len(form['files']) for day, form in entries) != exported
+                or (exported < selected and not any(form['status'] == 'failed' for day, form in entries))
                 or len({(day, form['form_code']) for day, form in entries}) != len(entries)):
             raise ValueError('dbf.import_inventory')
     except (AttributeError, KeyError, TypeError) as error:

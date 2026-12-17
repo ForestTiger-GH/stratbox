@@ -119,6 +119,9 @@ def execution_measurements(service, settings):
                     (key == 'wire_bytes' and values.get(key) is None)
                     or (type(values.get(key)) is int and values[key] >= 0) for key in keys):
                 traffic = {key: values.get(key) for key in keys}
+                for key in ('forbidden', 'origin_suspended'):
+                    if type(values.get(key)) is int and values[key] > 0:
+                        traffic[key] = values[key]
     except Exception:
         pass
     configured_http = http.get('configured_per_origin') if http is not None else None
