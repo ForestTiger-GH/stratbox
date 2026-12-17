@@ -260,9 +260,9 @@ def _open_notebook(tmp_path, task, options, providers, installed_dist):
     return namespace, workspace, execute, results
 
 
-def _notebook(tmp_path, task, options, providers):
+def _notebook(tmp_path, task, options, providers, installed_dist=None):
     namespace, workspace, execute, results = _open_notebook(
-        tmp_path, task, options, providers, distribution('stratbox'))
+        tmp_path, task, options, providers, installed_dist or distribution('stratbox'))
     space = namespace['workspace']
     if task == 'frank_rg':
         inbox = space.incoming(options['expected_families'][0])
@@ -489,9 +489,12 @@ def _inspect_industry(result, paths, issues):
 
 
 def _inspect_dbf(result, paths, originals):
-    assert result.manifest['metrics']['selection_scope'] == 'caller_local'
-    assert result.manifest['metrics']['processed_publications'] == 1
-    assert result.manifest['metrics']['selected_dbf_members'] == 1
+    metrics = result.manifest['metrics']
+    assert metrics['selection_scope'] == 'requested_pairs'
+    assert metrics['inventory_closed'] and metrics['complete']
+    assert metrics['selected_publications'] == 1 and not metrics['missing_pairs']
+    assert metrics['processed_publications'] == 1
+    assert metrics['selected_dbf_members'] == 1
     assert all('readables' in path.parts for path in paths)
     csv_path, = (path for path in paths if path.suffix == '.csv')
     evidence, = (path for path in paths if path.suffix == '.json')
@@ -566,16 +569,20 @@ def _restore_snapshot(tmp_path, roots):
         copytree(snapshot / root.name, root)
 
 
-def smoke_generated_notebook(tmp_path, task):
-    """Called by the wheel and sdist smoke harness with the isolated installed distribution."""
+def test_generated_dbf_client_uses_exact_pairs_and_reuses_the_conversion(tmp_path, checkout_dist):
+    smoke_generated_notebook(tmp_path, 'dbf_csv', installed_dist=checkout_dist)
+
+
+def smoke_generated_notebook(tmp_path, task, *, installed_dist=None):
+    """Run installed clients by default and allow checkout fixtures for focused regressions."""
     inputs = tmp_path / 'inputs'
     inputs.mkdir()
     options, providers = _scenario(task, inputs)
     originals = {path.name: path.read_bytes() for path in inputs.iterdir()}
-    namespace, workspace, execute, results = _notebook(tmp_path, task, options, providers)
+    namespace, workspace, execute, results = _notebook(tmp_path, task, options, providers, installed_dist)
 
     outputs = []
-    for show_progress in (True, False):
+    for run_index, show_progress in enumerate((True, False)):
         namespace['SHOW_PROGRESS'] = show_progress
         exec(execute, namespace)
         exec(results, namespace)
@@ -601,6 +608,8 @@ def smoke_generated_notebook(tmp_path, task):
         for path in paths:
             _inspect_product(path)
         _inspect_route(task, result, paths, originals, options, providers)
+        if task == 'dbf_csv':
+            assert result.manifest['metrics']['reused_publications'] == run_index
         if show_progress:
             assert namespace['task_handle'].done()
             assert namespace['task_handle'].result() is result
