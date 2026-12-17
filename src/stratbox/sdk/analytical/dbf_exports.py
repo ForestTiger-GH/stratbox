@@ -1,5 +1,5 @@
 """Physical exports of Bank of Russia form publications for Tabularium."""
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from datetime import date
 from itertools import product
@@ -27,7 +27,7 @@ from ._dbf_plan import RETAIN_MEMBERS
 from ._dbf_replay import export_path, inventory_path, remember_export, remember_members, reopen_export, reopen_members
 from ._file_originals import RETAIN_FILE, retained_material
 from ._reporting_forms_originals import (
-    FEED as _FEED, FORMATS as _FORMATS, direct_asset, receive_original,
+    FEED as _FEED, FORMATS as _FORMATS, UNAVAILABLE_HTTP, direct_asset, receive_original,
     reopen_original, select_originals, source_key,
 )
 
@@ -89,6 +89,7 @@ class _FormExport:
     reference: object = None
     evidence: object = None
     status: str = 'failed'
+    source_failure: str | None = None
     reused_members: int = 0
     reused_inventory: bool = False
     alternatives: tuple = ()
@@ -196,8 +197,12 @@ def _receive_all(context, forms, retained, window, unavailable=None):
                 except (RuntimeError, ValueError, OSError, StratboxError) as error:
                     form.material = None
                     diagnostic = _diagnostic(error, result, preferred=('http.', 'material.', 'storage.'))
-                    form.manifest['acquisition_attempts'].append({'locator': form.asset.locator,
-                        'format': form.asset.format, **diagnostic})
+                    attempts = form.manifest['acquisition_attempts']
+                    if diagnostic['code'] == 'http.origin_suspended':
+                        if not attempts:
+                            form.status = 'not_attempted'
+                    else:
+                        attempts.append({'locator': form.asset.locator, 'format': form.asset.format, **diagnostic})
                     if any(item.code == 'http.not_found' for item in result.diagnostics):
                         if form.alternatives:
                             next_format, *following_formats = form.alternatives
@@ -210,6 +215,8 @@ def _receive_all(context, forms, retained, window, unavailable=None):
                                 form.failure(fallback_error)
                             continue
                         form.status = 'missing'
+                    if not form.local and diagnostic['code'] in UNAVAILABLE_HTTP:
+                        form.source_failure = diagnostic['code']
                     form.manifest['failures'].append(diagnostic)
         jobs = following
     for form in forms:
@@ -419,18 +426,30 @@ def _plan(context, query, forms, exact, first, last, formats, *, originals_dir, 
         report.basis_identity if report else None, unobserved_dates, unobserved_forms, reused, invalid, absent)
 
 
+def _publication_decision(*, strict, allow_partial, invalid, has_files, complete):
+    """Keep availability gaps separate from unverified conversions and ambiguous inputs."""
+    if strict and invalid:
+        return 'blocked', 'dbf.strict_physical_export_failed'
+    if not has_files:
+        return 'no_exports', 'dbf.no_eligible_exports'
+    if not allow_partial and not complete:
+        return 'blocked', 'dbf.incomplete_coverage'
+    return 'eligible', None
+
+
 def run(context, *, date_from='2023-01-01', date_to='2028-01-01', dates_override=None,
         form_codes=None, probe_missing_selected_forms=False, format_preference=_FORMATS,
         series_dir_name='regulatory-reporting', include_year_dir=True, default_text_encoding='cp866',
-        encoding_overrides=None, strict=True, keep_source_archives=False, zip_compression='deflated',
-        originals_dir=None, index=None, max_parallel=None, max_publications=5000, max_dbf_members=20000,
-        space_form_files=None, save_originals=False, save_dbf=False,
+        encoding_overrides=None, strict=True, allow_partial=True, keep_source_archives=False,
+        zip_compression='deflated', originals_dir=None, index=None, max_parallel=None,
+        max_publications=5000, max_dbf_members=20000, space_form_files=None, save_originals=False, save_dbf=False,
         max_archive_bytes=16 * 1024**3):
     """Export selected forms by issue date and preserve physical DBF order and values.
 
     An observed index can bound a selection without certifying the publisher's
-    entire archive. Strict runs permit source gaps but block a ZIP after a
-    physical conversion failure. Both policies deliver the collection report.
+    entire archive. Strict mode blocks invalid inputs and conversion failures.
+    Partial delivery permits verified exports across unavailable publications.
+    Disable it to require closed, complete coverage. Both policies retain the report.
     """
     managed = context.capture is not None
     if space_form_files is not None:
@@ -450,7 +469,7 @@ def run(context, *, date_from='2023-01-01', date_to='2028-01-01', dates_override
     if zip_compression not in {'deflated', 'stored'}:
         raise ValueError('ZIP compression must be deflated or stored.')
     if any(type(value) is not bool for value in (probe_missing_selected_forms, include_year_dir,
-                                                strict, keep_source_archives, save_originals, save_dbf)):
+                                                strict, allow_partial, keep_source_archives, save_originals, save_dbf)):
         raise ValueError('Archive policies require boolean values.')
     formats = tuple(dict.fromkeys(format_preference))
     if not formats or any(value not in _FORMATS for value in formats):
@@ -472,7 +491,7 @@ def run(context, *, date_from='2023-01-01', date_to='2028-01-01', dates_override
     policy = DBFPreservationPolicy(encoding=default_text_encoding, encoding_basis='caller', include_deleted=True,
         overrides=tuple(DBFEncodingOverride(_FEED.id, _day(issue).isoformat(), member, encoding, 'caller', _asset_id(code))
             for (code, issue, member), encoding in (encoding_overrides or {}).items()))
-    context.allow_partial = True
+    context.allow_partial = allow_partial
     requested_period = first.isoformat() if last is None or first == last else f'{first.isoformat()}_to_{last.isoformat()}'
     report_name = 'dbf_collection_report.json'
     if not managed:
@@ -516,6 +535,9 @@ def run(context, *, date_from='2023-01-01', date_to='2028-01-01', dates_override
     exported_dates = set()
     successful, missing = len(plan.reused), len(plan.absent)
     failed = len(plan.invalid) + len(pending) - len(selected_exports)
+    invalid = failed + len(plan.ambiguous)
+    not_attempted = 0
+    source_failures = Counter()
     missing_pairs = set(plan.absent)
     reused_dbfs = sum(len(details['files']) for refs, details in plan.reused.values())
     reused_bytes = sum(item['source_bytes'] for refs, details in plan.reused.values() for item in details['files'])
@@ -585,10 +607,19 @@ def run(context, *, date_from='2023-01-01', date_to='2028-01-01', dates_override
         successful += status == 'processed'
         failed += status == 'failed'
         missing += status == 'missing'
+        not_attempted += status == 'not_attempted'
+        if form.source_failure:
+            source_failures[form.source_failure] += 1
+        elif status == 'failed':
+            invalid += 1
         if status == 'missing':
             missing_pairs.add((asset_id[-3:], day))
         reused_dbfs += form.reused_members
-    incomplete = bool(failed or missing or plan.missing_dates or plan.unobserved_forms or plan.ambiguous or not exported_dates)
+    incomplete = bool(failed or missing or not_attempted or plan.missing_dates or plan.unobserved_forms
+                      or plan.ambiguous or not exported_dates)
+    publication_status, diagnostic = _publication_decision(
+        strict=strict, allow_partial=allow_partial, invalid=invalid, has_files=bool(exported_dates),
+        complete=plan.closed and not incomplete)
     summary = {'query_identity': query.identity, 'discovery_basis': plan.discovery_identity,
         'selection_scope': plan.scope, 'inventory_closed': plan.closed, 'index_error': plan.discovery_error,
         'selected_publications': len(plan.coordinates), 'processed_publications': successful,
@@ -598,8 +629,9 @@ def run(context, *, date_from='2023-01-01', date_to='2028-01-01', dates_override
         'selected_dbf_members': dbf_members,
         'reused_member_inventories': sum(form.reused_inventory for form in selected_exports),
         'reused_dbf_members': reused_dbfs,
-        'complete': not incomplete, 'publication_status': (
-            'no_exports' if not exported_dates else 'blocked' if strict and (failed or plan.ambiguous) else 'eligible'),
+        'complete': not incomplete, 'publication_status': publication_status, 'publication_diagnostic': diagnostic,
+        'strict': strict, 'allow_partial': allow_partial, 'source_failures': dict(source_failures),
+        'not_attempted_publications': not_attempted, 'invalid_publications': invalid,
         'encoding': policy.encoding, 'include_deleted': policy.include_deleted,
         'keep_source_archives': keep_source_archives}
     if managed:
@@ -610,8 +642,12 @@ def run(context, *, date_from='2023-01-01', date_to='2028-01-01', dates_override
     context.materialize(_manifest({**summary, 'forms': {day.name: entries
         for day, entries in sorted(date_manifests.items())}}), report_name, role='report', product_key='dbf_report')
     if managed:
-        if not successful or summary['publication_status'] != 'eligible':
-            raise RuntimeError('No eligible DBF selection. See the collection report.')
+        if diagnostic:
+            index_code = plan.discovery_error.get('code') if plan.discovery_error else None
+            raise RuntimeError(
+                f'{diagnostic}: verified={successful}/{len(plan.coordinates)}, invalid={invalid}, '
+                f'missing={missing}, not_attempted={not_attempted}, source_failures={dict(source_failures)}, '
+                f'index_error={index_code}, inventory_closed={plan.closed}. See {report_name}.')
         return summary
     for directory, entries in sorted(date_manifests.items()):
         members[(directory / '_manifest.json').as_posix()] = _manifest({'report_date': directory.name, 'forms': entries})
@@ -621,11 +657,11 @@ def run(context, *, date_from='2023-01-01', date_to='2028-01-01', dates_override
     period = first_exported if first_exported == last_exported else f'{first_exported}_to_{last_exported}'
     filename = f'{series_dir_name}_{period}{"_partial" if incomplete else ""}.zip'
     context.require_product('dbf_zip', filename, members=tuple(members))
-    if summary['publication_status'] == 'eligible':
+    if publication_status == 'eligible':
         context.bundle(filename, members, compression=zip_compression, max_bytes=max_archive_bytes,
             product_key='dbf_zip')
-    elif summary['publication_status'] == 'blocked':
-        context.fail_product('dbf_zip', diagnostic='dbf.strict_physical_export_failed')
+    elif publication_status == 'blocked':
+        context.fail_product('dbf_zip', diagnostic=diagnostic)
     else:
-        context.unavailable_product('dbf_zip', diagnostic='dbf.no_eligible_exports')
+        context.unavailable_product('dbf_zip', diagnostic=diagnostic)
     return summary

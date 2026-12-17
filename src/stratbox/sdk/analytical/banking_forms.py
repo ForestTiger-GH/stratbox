@@ -22,7 +22,9 @@ from ._form_inputs import _retained_format, plan_forms, rows_basis
 from ._form_pipeline import advance_forms
 from ._measurements import phase
 from ._file_originals import RETAIN_FILE, retained_material
-from ._reporting_forms_originals import FORMATS, direct_asset, receive_original, reopen_original, source_key
+from ._reporting_forms_originals import (
+    FORMATS, UNAVAILABLE_HTTP, direct_asset, receive_original, reopen_original, source_key,
+)
 
 
 FORMS = ('101', '102', '123', '135', '802', '805')
@@ -115,6 +117,9 @@ def _issue_failure(context, code, issue, report, error):
         status = 'failed'
         codes = (getattr(error, 'code', str(error) if str(error) == 'forms.ambiguous_publication' else 'forms.issue_failed'),)
         report[issue].update(status=status, error=str(error), diagnostics=codes)
+    if 'http.origin_suspended' in codes and _publisher_unavailable(report[issue]):
+        status = 'not_attempted'
+        report[issue]['status'] = status
     context.record(issue, group=f'form_{code}_issues', status=status, diagnostic=codes, detail=str(error))
 
 
@@ -318,6 +323,16 @@ def _calculate(context, plan, key, subjects, models):
     context.record(day, group=group)
 
 
+def _publisher_unavailable(entry):
+    """Keep corrupt inputs, policy violations and internal errors fatal."""
+    if entry.get('failed_action') != 'operation.material.receive':
+        return False
+    causes = set(entry.get('diagnostics', ())) - {
+        'execution.dependency_failed', 'acceptance.required_obligation_failed',
+    }
+    return bool(causes) and causes <= UNAVAILABLE_HTTP
+
+
 def _workbook(context, plan, code, subjects, models, workbooks, options):
     names, role, allow_partial, max_history_rows = options
     name = names[code]
@@ -326,12 +341,16 @@ def _workbook(context, plan, code, subjects, models, workbooks, options):
     report = plan.reports[code]
     unavailable = any(entry['status'] != 'processed' for entry in report['issues'].values())
     if not selected:
-        report['status'] = 'no_selected_observations'
-        context.record(code, group=_WORKBOOKS, status='missing', diagnostic='forms.no_selected_observations')
-        if any(entry['status'] == 'failed' for entry in report['issues'].values()):
+        failures = [entry for entry in report['issues'].values() if entry['status'] in {'failed', 'not_attempted'}]
+        # Retain the issue failures and their diagnostics. Only the book is unavailable.
+        remote_gap = bool(failures) and all(_publisher_unavailable(entry) for entry in failures)
+        report['status'] = 'publisher_unavailable' if remote_gap else 'no_selected_observations'
+        diagnostic = 'forms.' + report['status']
+        context.record(code, group=_WORKBOOKS, status='missing', diagnostic=diagnostic)
+        if failures and not (allow_partial and remote_gap):
             context.fail_product(f'workbook_{code}', diagnostic='forms.issue_processing_failed')
         else:
-            context.unavailable_product(f'workbook_{code}', diagnostic='forms.no_selected_observations')
+            context.unavailable_product(f'workbook_{code}', diagnostic=diagnostic)
         return
     if not allow_partial and (unavailable or not report['calendar']['closed']):
         report['status'] = 'incomplete_requested_scope'

@@ -1,5 +1,6 @@
 """Financial statements over managed originals, complete conversions and resumable selections."""
 
+from dataclasses import replace
 from hashlib import sha256
 from threading import Event
 
@@ -124,6 +125,64 @@ def test_a_slow_damaged_form_does_not_hold_back_an_independent_book(tmp_path, mo
         assert ready.is_set()
         assert _issue(result)['status'] == 'failed' and _issue(result)['diagnostics']
         assert result.manifest['metrics']['forms']['802']['status'] == 'complete_requested_scope'
+        assert result.outcome == 'failed' and not result.downloads()
+
+
+class DeniedGroup(Index):
+    def _response(self, request, body, media, **kwargs):
+        response = super()._response(request, body, media, **kwargs)
+        return replace(response, status_code=403) if request.url.endswith('802-20260401.dbf') else response
+
+
+def test_unavailable_group_keeps_verified_bank_workbook_and_can_recover(tmp_path):
+    options = dict(OPTIONS, form_codes=('135', '802'), banking_groups=(('2000', 'Group'),))
+    http = DeniedGroup({NAME: _dbf(), '802-20260401.dbf': b'forbidden'})
+    with DataSpace.open(tmp_path, providers={'http': http}) as space:
+        result = space.run('banking_forms', **options, allow_partial=True)
+        assert result.outcome == 'partial'
+        group = result.manifest['metrics']['forms']['802']
+        assert group['status'] == 'publisher_unavailable'
+        assert group['issues'][DAY]['status'] == 'failed'
+        assert 'http.forbidden' in group['issues'][DAY]['diagnostics']
+        book, = result.downloads()
+        assert book.name == 'CBR_0409135_SELECTED.xlsx' and book.is_file()
+        assert 'partial' in book.relative_to(space.root).parts
+        assert space.open_result('banking_forms', result.run_id).downloads() == (book,)
+
+        strict = space.run('banking_forms', **options, allow_partial=False)
+        assert strict.outcome == 'failed' and not strict.downloads()
+        assert book.is_file()
+
+    restored = Index({'802-20260401.dbf': character_dbf(
+        ('REGN_GKO', 'STR', 'VSEGO'), (('2000', '1', '123456789'),))})
+    with DataSpace.open(tmp_path, providers={'http': restored}) as space:
+        complete = space.run('banking_forms', **options, allow_partial=True)
+        assert complete.outcome == 'succeeded'
+        assert {file.name for file in complete.downloads()} == {book.name, 'CBR_0409802_SELECTED.xlsx'}
+        assert all('partial' not in p.relative_to(space.root).parts for p in complete.downloads())
+        assert restored.requests == [ROOT + '802-20260401.dbf']
+
+
+def test_all_forms_denied_cannot_publish_an_empty_partial_result(tmp_path):
+    http = DeniedGroup({'802-20260401.dbf': b'forbidden'})
+    with DataSpace.open(tmp_path, providers={'http': http}) as space:
+        result = space.run('banking_forms', **dict(OPTIONS, form_codes=('802',)), allow_partial=True)
+        assert result.manifest['metrics']['forms']['802']['status'] == 'publisher_unavailable'
+        assert result.outcome == 'failed' and not result.product_refs and not result.downloads()
+        assert result.reports()
+
+
+def test_only_isolated_publisher_failures_are_eligible_for_partial_books():
+    issue = {'failed_action': 'operation.material.receive'}
+    for cause in ('http.origin_suspended', 'http.rate_limited', 'http.timeout',
+                  'http.connection_failed', 'http.server_error'):
+        assert forms._publisher_unavailable(dict(issue, diagnostics=(cause, 'execution.dependency_failed',
+                                                                    'acceptance.required_obligation_failed')))
+    for diagnostics in ((), ('execution.dependency_failed',), ('http.destination_forbidden',),
+                        ('http.forbidden', 'http.stream_identity_mismatch')):
+        assert not forms._publisher_unavailable(dict(issue, diagnostics=diagnostics))
+    assert not forms._publisher_unavailable({'failed_action': 'operation.product.retain',
+                                             'diagnostics': ('http.forbidden',)})
 
 
 def test_805_honours_a_single_explicit_namespace_and_combines_only_explicit_pairs():
