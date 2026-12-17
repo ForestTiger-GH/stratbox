@@ -81,10 +81,14 @@ def _select(space, targets, cutoff, pinned):
             if _eligible(r, targets, cutoff)]
     rank = space.store.delivery_order(refs)
     # A re-delivered original supersedes its old children. Complete builds stay together.
+    full_sources = {(r.metadata['target'], r.metadata.get('source_sha256') or r.sha256)
+                    for r in refs if not r.metadata.get('period_selection')}
     groups = {}
     for ref in refs:
         target, schema, role, _, issue, day, basis = _description(ref)
         key = (target, 'rolling' if '/rolling/' in ref.prefix else day.isoformat() if day else issue)
+        if ref.metadata.get('period_selection') and (target, ref.metadata.get('source_sha256')) in full_sources:
+            continue
         priority = (int(basis == 'as_of'), int(schema != 'regional-archive.v1'),
                     rank.get(ref.key, 0), ref.revision, ref.build, role)
         bundle = ref.role, ref.prefix, ref.revision, ref.build

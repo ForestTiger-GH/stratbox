@@ -101,7 +101,9 @@ def _unit(metric):
 def _axis(value, flow):
     """Return display month and actual observation day. A flow belongs to its own month."""
     if isinstance(value, str):
-        text = normalize_text(value).lower().removeprefix('на ').rstrip('*').strip()
+        text = normalize_text(value).lower().rstrip('*').strip()
+        text = text.removeprefix('за ') if flow else re.sub(r'^(?:по состоянию )?на ', '', text)
+        text = re.sub(r'(?<=\d)\s*г(?:ода|\.)?$', '', text)
         match = re.fullmatch(r'(\d{4})-(\d{2})|(\d{1,2})[./](\d{4})', text)
         if flow and match:
             start = date(int(match[1] or match[4]), int(match[2] or match[3]), 1)
@@ -259,11 +261,17 @@ def _records(source):
     header = next(reader, [])
     required = {'dimensions', 'period', 'period_kind', 'value', 'value_status',
                 'unit', 'scale', 'evidence_ref'}
+    if source.target in INDUSTRY:
+        required.update(('metric', 'subject', 'subject_namespace', 'subject_label', 'perimeter',
+                         'reporting_date', 'reference_period', 'measure_kind'))
     if not required.issubset(header) or len(set(header)) != len(header):
         raise ValueError('Expected CBR source-observations.v1.')
     for values in reader:
         row = dict(zip(header, values, strict=True))
-        dimensions = dict(json.loads(row['dimensions']))
+        try:
+            dimensions = dict(json.loads(row['dimensions']))
+        except (TypeError, ValueError):
+            raise ValueError('Invalid CBR record dimensions.') from None
         if dimensions.get('source_series', source.target) != source.target:
             raise ValueError('CBR record belongs to a different source series.')
         yield row, dimensions
@@ -312,12 +320,14 @@ def extract(source, sink):
     """Project one registered original or its native records into month-end observations."""
     if source.target not in TARGETS:
         raise ValueError('Unsupported regional CBR finance source.')
-    if source.target in INDUSTRY:
-        records = _records(source) if source.role == 'records' else None
-        extract_industry(source, sink, records)
-        return
     try:
+        if source.target in INDUSTRY:
+            records = _records(source) if source.role == 'records' else None
+            extract_industry(source, sink, records)
+            return
         found = _history(source, sink) if source.role == 'records' else _original(source, sink)
+    except InvalidOperation:
+        raise ValueError('Invalid decimal in CBR regional records.') from None
     except _NoMortgageTotals:
         sink.warn(f'{source.target}: no published totals. Currency-specific mortgage series excluded.')
         return

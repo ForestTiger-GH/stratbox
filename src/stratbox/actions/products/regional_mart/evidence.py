@@ -12,7 +12,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from stratbox.shared.reference.geography import ROWS, resolve_row
-from .catalog import BANK, OPENING, POPULATION, calendar, sheets_for
+from .catalog import BANK, INDUSTRY, OPENING, POPULATION, SECTOR, calendar, sheets_for
 
 
 @dataclass(frozen=True)
@@ -82,6 +82,7 @@ class Matrix:
     def __init__(self, directory, profile, end, snapshot_id, checkpoint):
         self.profile, self.snapshot_id, self.checkpoint = profile, snapshot_id, checkpoint
         self.axes, self.sheets = calendar(end), sheets_for(profile)
+        self.visible = {day.isoformat() for day in self.axes['monthly']}
         self.support = set(self.axes['monthly'])
         self.support.update(date(2019, i, 1) - timedelta(days=1) for i in range(2, 13))
         self.bindings = {s.metric_id: s.targets for s in self.sheets}
@@ -114,6 +115,8 @@ class Matrix:
         self.db.commit()
 
     def put(self, metric, row, period, value, status, origin, coordinate, asof, method, raw):
+        if status == 'structural_zero' and value != 0:
+            raise ValueError('Expected a numeric structural zero.')
         if row not in self.row_ids or status not in _NUMERIC | _BLANK or (value is None) != (status in _BLANK):
             raise ValueError(f'Invalid regional cell: {metric} {row} {period} {status}.')
         if value is not None:
@@ -126,14 +129,15 @@ class Matrix:
         try:
             self.db.execute('INSERT INTO cells VALUES (?,?,?,?,?,?,?,?,?,?)', fields)
         except sqlite3.IntegrityError:
-            old, previous = self.db.execute(
-                'SELECT number,origin FROM cells WHERE metric=? AND territory=? AND day=?', key).fetchone()
-            if old is not None and value is None:
+            previous = self.db.execute(
+                'SELECT * FROM cells WHERE metric=? AND territory=? AND day=?', key).fetchone()
+            if previous == fields:
                 return
-            if old is not None and value != Decimal(old):
-                if (previous is None or origin is None or self.sources[previous].target != self.sources[origin].target
-                        or self.sources[previous].issue >= self.sources[origin].issue):
-                    raise ValueError(f'Conflicting regional observations: {key}')
+            old = previous[5]
+            if (old is None or origin is None or self.sources[old].target != self.sources[origin].target
+                    or self.sources[old].issue >= self.sources[origin].issue):
+                raise ValueError(f'Conflicting regional observations: {key}')
+            if previous[3:5] != fields[3:5]:
                 self.warn('Revised observations selected from later releases.')
             self.db.execute('INSERT OR REPLACE INTO cells VALUES (?,?,?,?,?,?,?,?,?,?)', fields)
 
@@ -149,6 +153,10 @@ class Matrix:
     def values(self, metric_id, row_id, dates):
         series = self.facts(metric_id, row_id)
         return tuple(series.get(d) for d in dates)
+
+    def estimates(self, metric, row):
+        return {date.fromisoformat(d): date.fromisoformat(observed) for d, observed in self.db.execute(
+            "SELECT day,asof FROM cells WHERE metric=? AND territory=? AND status='estimated'", (metric, row))}
 
     def estimate_offices(self):
         """A missing row in a newer snapshot interrupts the series. Never chain estimates."""
@@ -185,21 +193,25 @@ class Matrix:
         for sheet in self.sheets:
             self.checkpoint()
             metric = sheet.metric_id
-            rows = {r.row_id for r in ROWS if _applicable(sheet, r)}
+            rows = {r.row_id: _scope_key(sheet, r) for r in ROWS if _applicable(sheet, r)}
             days = {d.isoformat() for d in self.axes['monthly'] if _period(sheet, d)}
-            stats, latest, satisfied = Counter(), '', 0
+            required = len(set(rows.values())) * len(days)
+            stats, latest, satisfied = Counter(), '', set()
+            skipped = set()
             for row, day, status in self.db.execute(
                     'SELECT territory,day,status FROM cells WHERE metric=? AND day>=?',
                     (metric, OPENING.isoformat())):
-                if day not in days:
+                if day not in self.visible:
                     continue
                 stats[status] += 1
                 if status in _NUMERIC:
                     if status in {'observed', 'structural_zero'}:
                         latest = max(latest, day)
-                    if row in rows and status != 'estimated':
-                        satisfied += 1
-            self.coverage[metric] = dict(required=len(rows)*len(days), satisfied=satisfied,
+                    if row in rows and day in days and status != 'estimated':
+                        satisfied.add((rows[row], day))
+                elif status == 'not_applicable' and day in days and row in rows:
+                    skipped.add((rows[row], day))
+            self.coverage[metric] = dict(required=required-len(skipped-satisfied), satisfied=len(satisfied),
                                          observed=stats['observed']+stats['structural_zero'],
                                          calculated=stats['calculated'], estimated=stats['estimated'],
                                          latest=latest, statuses=dict(stats))
@@ -210,23 +222,45 @@ class Matrix:
             for n, record in enumerate(self.db.execute('SELECT * FROM cells ORDER BY metric,territory,day')):
                 if n % 2048 == 0:
                     self.checkpoint()
-                line = json.dumps(dict(zip(_KEYS, record)), ensure_ascii=False, separators=(',', ':'))
+                entry = dict(zip(_KEYS, record))
+                if entry['status'] == 'estimated':
+                    age = date.fromisoformat(entry['period']) - date.fromisoformat(entry['source_date'])
+                    entry.update(age_days=age.days, uses_future=age.days < 0)
+                line = json.dumps(entry, ensure_ascii=False, separators=(',', ':'))
                 writer.write((line+'\n').encode())
 
 
 def _period(sheet, day):
     if POPULATION in sheet.targets:
-        return day.month == 12
+        return day.month == 12 and 2021 <= day.year <= 2023
+    if INDUSTRY in sheet.targets:
+        return date(2025, 1, 1) <= day <= date(2026, 8, 31) and day.month <= 8
+    if BANK in sheet.targets and day < date(2020, 3, 31):
+        return False
     return not (sheet.metric_id == 'fns.1yur.all.bankruptcy_proceedings' and day.year < 2021)
 
 
+def _scope_key(sheet, row):
+    # A single territorial slot may be reported at one of two explicit perimeters.
+    # This affects completeness only. Values always retain their own display row.
+    if BANK in sheet.targets or sheet.metric_id.startswith('fns.'):
+        if row.perimeter_id in {'with-nao', 'without-nao'}:
+            return 'arkhangelsk'
+        if row.perimeter_id in {'with-khmao-yanao', 'without-khmao-yanao'}:
+            return 'tyumen'
+    return row.row_id
+
+
 def _applicable(sheet, row):
-    if row.display_order > 100:
+    # Use a fixed common panel. Extra reporting territories stay visible as supplementary data.
+    if row.display_order > 96:
         return False
     if 'rate_federal_district' in sheet.metric_id:
         return row.kind == 'federal_district'
     if BANK in sheet.targets and row.kind in {'country', 'federal_district'}:
         return False
-    if sheet.metric_id.startswith('credit.apk.') and row.display_order > 96:
+    if SECTOR in sheet.targets and row.kind == 'federal_district':
+        return False
+    if sheet.metric_id.startswith('fns.sme.') and row.kind != 'subject':
         return False
     return True

@@ -72,7 +72,7 @@ class SpaceStore(PublicationTree):
     from private content-addressed bytes, including incomplete projections.
     """
 
-    def __init__(self, root, *, create=False):
+    def __init__(self, root, *, create=False, input_directories=()):
         super().__init__(root, create=create)
         self._mutex = RLock()
         self._stack = ExitStack()
@@ -81,7 +81,11 @@ class SpaceStore(PublicationTree):
         if not marker.exists():
             if not create:
                 raise FileNotFoundError(marker)
-            if any(self.root.iterdir()):
+            # Only pre-staged source directories are eligible for first opening.
+            # Existing catalogs and derived outputs require an explicit import.
+            if (not set(input_directories) <= {"originals", "regional-archive"}
+                    or any(p.name not in input_directories or p.is_symlink() or not p.is_dir()
+                           or p.resolve() != p for p in self.root.iterdir())):
                 raise ValueError("Initialize an empty root or import its files explicitly")
         self.directory(".stratbox")
         try:

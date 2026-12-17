@@ -41,6 +41,7 @@ class _Row:
     number: str | None = None
     link: str | None = None
     merge_to: int = 0
+    estimates: tuple = ()
 
 
 def _topic(metric):
@@ -117,7 +118,9 @@ def _detail(matrix, role, axis, spec):
                ('back', 'title'), 31, link=_target(TOC), merge_to=span)
     yield _Row(('Показатель', spec.title), ('tag', 'subtitle'), 40, merge_to=span)
     yield _Row(('Единица измерения', spec.unit), ('tag', 'text'), merge_to=span)
-    yield _Row(('Источник', spec.source), ('tag', 'text'), 27, merge_to=span)
+    estimated = counts['estimated'] and spec.metric_id.startswith('offices.bank.')
+    legend = ' · Золотистые ячейки — перенос, розовые — из будущего снимка' if estimated else ''
+    yield _Row(('Источник', spec.source + legend), ('tag', 'text'), 27, merge_to=span)
     yield _Row(('Период книги', _period(axis)), ('tag', 'text'), merge_to=span)
     yield _Row(('Заполнено / план за все месяцы', _coverage(counts)), ('tag', 'text'), merge_to=span)
     yield _Row(('Снимок', matrix.snapshot_id), ('tag', 'text'), 28, merge_to=span)
@@ -129,8 +132,12 @@ def _detail(matrix, role, axis, spec):
         style = {'country': 'country', 'federal_district': 'district', 'other': 'special',
                  'statistical_aggregate': 'special'}.get(region.kind, 'odd' if region.display_order % 2 else 'even')
         number = style + ('_integer' if spec.unit in ('ед.', 'чел.') else '_decimal')
+        marks = ()
+        if estimated:
+            estimates = matrix.estimates(spec.metric_id, region.row_id)
+            marks = tuple(('prior' if estimates[d] < d else 'future') if d in estimates else '' for d in axis)
         yield _Row((region.row_id, region.display_ru, *values), (style + '_id', style + '_label'),
-                   23 if style in ('country', 'district') else 19, number=number)
+                   23 if style in ('country', 'district') else 19, number=number, estimates=marks)
 
 
 def _sheets(matrix, role):
@@ -160,6 +167,8 @@ def _styles(book):
         'day': fmt(navy, white, bold=True, num_format=_DATE_FORMAT, align='center'),
         'date': fmt(num_format=_DATE_FORMAT, align='center'),
         'count': fmt(num_format='#,##0', align='right', indent=1),
+        'prior': fmt('#FFF0C9', '#734514', num_format='#,##0'),
+        'future': fmt('#FBE3EC', '#7F2744', num_format='#,##0'),
         'ok': fmt('#DFF3EC', '#005844', align='center'),
         'gap': fmt('#FFF3DA', '#7D4707', align='center'),
     }
@@ -217,6 +226,8 @@ def _write(sheet, rows, formats, axis, home, checkpoint):
                     raise ValueError('Regional value cannot be represented as an Excel number.')
                 if row.number and 0 < abs(number) < 1e-8:
                     style = formats[row.number.rsplit('_', 1)[0] + '_tiny']
+                if row.estimates and col >= 2 and row.estimates[col - 2]:
+                    style = formats[row.estimates[col - 2]]
                 status = sheet.write_number(index, col, number, style)
             if status:
                 raise ValueError(f'XLSX cell rejected at row {index + 1}, column {col + 1}.')

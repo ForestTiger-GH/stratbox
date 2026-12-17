@@ -57,7 +57,7 @@ class DataSpace(SpaceAccess, SpaceImports):
         self._active = set()
         self._closing = self._closed = False
         self._gate = RLock()
-        self.store = SpaceStore(root, create=create)
+        self.store = SpaceStore(root, create=create, input_directories=('originals', 'regional-archive'))
         try:
             self.root = self.store.root
             self.space_id = self.store.space_id

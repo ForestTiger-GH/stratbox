@@ -219,6 +219,12 @@ def _publish(space, task, result, selection, scope):
 
 def run_analytical(space, task, options, observe, progress):
     request = logical(options)
+    if task == 'regional_mart':
+        from stratbox.actions.products.regional_mart.profile import PROFILE_ID
+        if options.get('profile') != PROFILE_ID:
+            from ._regional import run
+            return run(space, options, observe, progress)
+        options.pop('profile')
     scope = options.pop('scope', None) or 'selection-' + request_digest(request)[:20]
     providers = space._providers()
     try:

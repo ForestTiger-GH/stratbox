@@ -121,7 +121,7 @@ def test_legal_part_one_and_tabularium_edition_do_not_invent_proceedings_or_sum_
     assert earlier[key][:3] == (0, 'observed', 'published_unspecified_accumulation')
 
 
-def test_project_finance_ten_measures_rates_and_interval_scope():
+def project_finance_workbook():
     book = Workbook()
     sheet = book.active
     specs = ESCROW_INDICATOR_SPECS
@@ -130,7 +130,11 @@ def test_project_finance_ten_measures_rates_and_interval_scope():
                     for spec in specs)])
     for first, second in [('Центральный федеральный округ', None), (1, 'Белгородская область'), ('Итого', None)]:
         sheet.append([first, second, *(0 if s.unit == 'count' else 7.25 for s in specs)])
-    facts = _replay(_source(ESCROW, '2026-08-01', '01082026.xlsx', _workbook(book)))
+    return _workbook(book)
+
+
+def test_project_finance_ten_measures_rates_and_interval_scope():
+    facts = _replay(_source(ESCROW, '2026-08-01', '01082026.xlsx', project_finance_workbook()))
     assert len(facts) == 10 + 8 + 8
     assert {key[2] for key in facts} == {date(2026, 7, 31)}
     rates = [item for key, item in facts.items() if key[0].endswith('percent')]
@@ -138,7 +142,7 @@ def test_project_finance_ten_measures_rates_and_interval_scope():
     assert all(v[2] == 'preceding_calendar_month' for k, v in facts.items() if 'revealed' in k[0])
 
 
-def test_population_uses_region_only_and_does_not_repeat_the_january_stock():
+def population_workbook():
     book = Workbook()
     title = book.active
     title.title = 'Титул'
@@ -152,12 +156,16 @@ def test_population_uses_region_only_and_does_not_repeat_the_january_stock():
     sheet.cell(7, 3, '(человек)')
     sheet.append(['7900000000', 'Республика Адыгея', 501, 290, 211])
     sheet.append(['7900000001', 'Городской округ - Город Майкоп', 120, 110, 10])
-    facts = _replay(_source(POPULATION, '2024', 'population.xlsx', _workbook(book)))
+    return _workbook(book)
+
+
+def test_population_uses_region_only_and_does_not_repeat_the_january_stock():
+    facts = _replay(_source(POPULATION, '2024', 'population.xlsx', population_workbook()))
     assert len(facts) == 1
     assert facts['population.permanent', 'sb-ru:adygea@subject', date(2023, 12, 31)][0] == 501
 
 
-def test_industrial_archive_separates_monthly_and_ytd_with_equal_january_dates():
+def industrial_archive():
     book = Workbook()
     book.remove(book.active)
     for i, (name, label) in enumerate((
@@ -174,7 +182,11 @@ def test_industrial_archive_separates_monthly_and_ytd_with_equal_january_dates()
             sheet.append(['Белгородская область' if line == 5 else f'row-{line}', 99 + i])
     data = _archive(**{'01-01 индекс промышленного производства.xlsx': _workbook(book),
                        '02-02 прочее.xlsx': b'ignored'})
-    facts = _replay(_source(INDUSTRY, '2026-06', 'release.zip', data))
+    return data
+
+
+def test_industrial_archive_separates_monthly_and_ytd_with_equal_january_dates():
+    facts = _replay(_source(INDUSTRY, '2026-06', 'release.zip', industrial_archive()))
     assert len(facts) == 3
     assert {k[0]: v[0] for k, v in facts.items()} == {
         'industrial_production.mom': 101, 'industrial_production.yoy': 99, 'industrial_production.ytd': 100}

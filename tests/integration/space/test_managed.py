@@ -23,7 +23,8 @@ def test_mart_uses_a_local_space_snapshot_and_publishes_only_complete_editions(t
             space.capture(record['series_id'], record['issue_id'], role='records',
                 members={'regional/part-0001.csv': sample / record['relative_path']},
                 metadata={'schema_id': record['schema_id']})
-        result = space.run('regional_mart', date_from='2026-03-01', date_to='2026-03-31',
+        result = space.run('regional_mart', profile='regional-mart-pilot-1',
+                           date_from='2026-03-01', date_to='2026-03-31',
                            allow_partial=partial, scope='ru-monthly')
         assert result.outcome == expected, result.manifest.get('failure')
         if expected == 'failed':
@@ -123,7 +124,8 @@ def test_mart_receives_three_manual_sources_from_their_collection_folders(tmp_pa
         (space.incoming('fns.sme') / 'supplied.json').write_bytes(encoded(fixture(date(2026, 10, 10))))
         (space.incoming(TERRITORY, '2026-11-01') / 'territorial-offices.xlsx').write_bytes(
             workbook(extra=False, formula=False))
-        result = space.run('regional_mart', date_from='2026-10-01', date_to='2026-10-31')
+        result = space.run('regional_mart', profile='regional-mart-pilot-1',
+                           date_from='2026-10-01', date_to='2026-10-31')
         assert result.outcome == 'succeeded', result.manifest.get('failure')
         assert len(result.original_refs) == 3
         assert len(result.downloads()) == 3

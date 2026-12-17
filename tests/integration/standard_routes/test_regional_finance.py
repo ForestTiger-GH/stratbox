@@ -10,6 +10,7 @@ from openpyxl import Workbook
 import pytest
 
 from stratbox.actions.products.regional_mart.catalog import CORP, RETAIL, sheets_for
+from stratbox.actions.products.regional_mart.derived import derive
 from stratbox.actions.products.regional_mart.evidence import Matrix, Source
 from stratbox.actions.products.regional_mart.finance import TARGETS, extract
 from stratbox.core.formats.spreadsheets.cells import read_workbook_cells
@@ -84,6 +85,8 @@ def test_all_published_finance_series_and_apk(tmp_path):
                 '01_05_A_Debt_corp_20200101.xlsx', date(2020, 1, 1)),
         _source(tmp_path, CORP + 'issuance_0104a', issuance(date_text='Декабрь 2019'),
                 '01_04_A_New_loans_corp_20200101.xlsx', date(2020, 1, 1)),
+        _source(tmp_path, CORP + 'issuance_0104a', issuance(date_text='Январь 2020'),
+                '01_04_A_New_loans_corp_20200201.xlsx', date(2020, 2, 1)),
     ])
     for key in ('funds_clients', 'funds_org', 'dep_corp', 'dep_ind', 'dep_ind_no_escrow',
                 'dep_entrepreneur', 'escrow_accounts'):
@@ -106,13 +109,19 @@ def test_all_published_finance_series_and_apk(tmp_path):
         assert not matrix.unresolved
         assert not matrix.warnings
         assert all(matrix.facts(metric, RF)[OPENING] is not None for metric in expected)
-        assert matrix.facts('credit.apk.issued.total', RF) == {OPENING: 174}
+        assert matrix.facts('credit.apk.issued.total', RF) == {OPENING: 174, JAN: 174}
         assert matrix.facts('credit.apk.debt.rub', RF) == {OPENING: 40}
         assert matrix.facts('mortgage.ddu.debt.total', RF) == {OPENING: 2, JAN: 102}
         assert matrix.facts('mortgage.all.overdue.total', RF)[JAN] == 103
         assert matrix.facts('mortgage.all.claims.total', RF)[JAN] == 104
         assert matrix.facts('mortgage.all.debt_with_claims.total', RF)[JAN] == 105
         assert matrix.facts('funding.escrow_accounts.rub', RF)[JAN] == 101
+        derive(matrix)
+        all_metrics = [s.metric_id for s in sheets_for() if s.targets[0] in TARGETS]
+        assert len(all_metrics) == 100
+        assert all(any(value is not None for value in matrix.facts(key, RF).values()) for key in all_metrics)
+        assert matrix.facts('credit.apk.issued_ytd.total', RF) == {JAN: 174}
+        assert matrix.facts('mortgage.non_ddu.issued_ytd.total', RF) == {JAN: 0}
 
 
 def test_apk_blank_operand_only_affects_its_own_group_and_keeps_ytd_input(tmp_path):

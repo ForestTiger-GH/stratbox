@@ -1,0 +1,65 @@
+"""One local regional run from five publisher materials in the standard input collections."""
+
+from contextlib import closing
+from datetime import date
+import json
+
+from openpyxl import load_workbook
+
+from stratbox.actions.products.regional_mart.catalog import ESCROW, INDUSTRY, POPULATION
+from stratbox.actions.products.regional_mart.profile import BOOK_NAMES, INDEX_NAME
+from stratbox.sdk import DataSpace
+from tests.domains_target.fns.fixtures import FORM_EPOCHS, encoded, fixture, form_workbook
+from tests.integration.notebook_tasks.test_dbf_exports import archive_bytes
+from tests.integration.standard_routes.test_regional_economy import (
+    industrial_archive, population_workbook, project_finance_workbook,
+)
+
+
+def _cell(book, sheet, territory, day):
+    rows = book[sheet].iter_rows(min_row=8, values_only=True)
+    headings = next(rows)
+    column = [stamp.date() for stamp in headings[2:]].index(day) + 2
+    return next(row[column] for row in rows if row[0] == territory)
+
+
+def test_local_regional_edition_admits_manual_originals_without_prior_series_runs(tmp_path):
+    day, _, indicators, kinds = FORM_EPOCHS[-1]
+    legal = archive_bytes({'report_I.xlsx': form_workbook(indicators, kinds), 'report_II.xlsx': b'unused'})
+    counters = fixture(count=1)
+    counters[-1]['cnt_name'] = 'Республика Адыгея'
+    materials = {
+        'fns.1yur': (f'{day}.zip', legal),
+        'fns.sme': ('statistics.json', encoded(counters)),
+        POPULATION: ('BUL_MO_2024.xlsx', population_workbook()),
+        INDUSTRY: ('info-stat-06-2026.zip', industrial_archive()),
+        ESCROW: ('01082026.xlsx', project_finance_workbook()),
+    }
+    with DataSpace.open(tmp_path, mode='offline') as space:
+        for target, (filename, payload) in materials.items():
+            (space.incoming(target) / filename).write_bytes(payload)
+        result = space.run('regional_mart', profile='ru-macro', prepare='local', as_of='2026-12-17')
+        assert result.outcome == 'partial'
+        assert len(result.original_refs) == 5
+        paths = {path.name: path for path in result.files()}
+        assert paths.keys() == set(BOOK_NAMES.values())
+        assert all(path.is_relative_to(tmp_path / 'wiki') for path in paths.values())
+        index = json.loads(space.read(next(r for r in result.product_refs if r.member == INDEX_NAME)))
+        assert {entry['target'] for entry in index['sources']} == materials.keys()
+        assert index['axes']['monthly'][-1] == '2026-11-30'
+        assert index['axes']['quarterly'][-1] == '2026-09-30'
+        assert index['axes']['annual'][-1] == '2025-12-31'
+        for role, name in BOOK_NAMES.items():
+            with closing(load_workbook(paths[name], read_only=True, data_only=True)) as book:
+                assert len(book.sheetnames) == 145
+                assert _cell(book, 'Население', 'sb-ru:adygea@subject', date(2023, 12, 31)) == 501
+                if role != 'monthly':
+                    continue
+                assert _cell(book, 'МСП_Всего', 'sb-ru:adygea@subject', date(2026, 11, 30)) == 101
+                assert _cell(book, 'МСП_Микро', 'sb-ru:adygea@subject', date(2026, 11, 30)) == 85
+                assert _cell(book, 'ЮЛ_НеПрекратили', 'sb-ru:ru@source-declared', date(2026, 10, 31)) == 60
+                assert _cell(book, 'ИПП_кГоду', 'sb-ru:belgorod@subject', date(2026, 1, 31)) == 99
+                assert _cell(book, 'ИПП_сНачГода', 'sb-ru:belgorod@subject', date(2026, 1, 31)) == 100
+                assert _cell(book, 'ПФ_ОстатокЭскроу', 'sb-ru:belgorod@subject', date(2026, 7, 31)) == 7.25
+                assert _cell(book, 'ПФ_Договоры', 'sb-ru:belgorod@subject', date(2026, 7, 31)) == 0
+                assert _cell(book, 'Офисы_Сбер', 'sb-ru:belgorod@subject', date(2026, 7, 31)) is None
