@@ -18,7 +18,7 @@ selected scope.
 4. Verification limits — distinguish controlled routes from publisher coverage.
 5. Run results — inspect coverage, delivered products and interrupted runs.
 
-## 1. Seven task selections
+## 1. Source and calculation tasks
 
 Use `stratbox.sdk.DataSpace` with a single data root. A generated notebook
 sets `DATA_ROOT` to `/content/stratbox` in Colab and to `stratbox-data` under
@@ -65,7 +65,7 @@ For a fresh network acquisition the task uses the registered source policy.
 | `banking_forms` | Map each selected form to `(namespace, registration_id, display_label)` triples in `subjects_by_form`. Use matching date bounds for one issue. Local form files follow the DBF naming rule above. | Source tables under `records/` and one workbook per supported form in `wiki/`. |
 | `escrow_history` | Select `issues=("2026-06-01",)` and use the publisher name `01062026.xlsx` for local input. `issues=()` requests discovery. | One CSV per issue in `records/russia/authorities/cbr/project-finance/YYYY/` and ten measures across territories in a `wiki/` workbook. |
 
-All seven notebooks have the same two settings. `ORIGINAL_NAMING = "original"`
+These seven notebooks have the same two settings. `ORIGINAL_NAMING = "original"`
 keeps publisher names. Choose `year`, `month`, `day` or a prefixed variant
 such as `prefix-month`. With a prefixed method, `ORIGINAL_PREFIX = None` uses
 the slot. A custom prefix such as `"escrow"` yields `escrow-2022-07.xlsx`.
@@ -106,6 +106,52 @@ callers can also request named destinations in the scenario.
 A bank form and a consolidated group form keep different subject namespaces.
 Select bank and group registration numbers independently in a mixed run. Equal
 numeric registration tokens remain distinct in interpretation and output.
+
+### 1.1. Regional workbooks
+
+The eighth client, `Stratbox_Regional_Mart.ipynb`, combines source families.
+In Jupyter select one persistent data root. In Colab save the closed root,
+including hidden state, before ending the session if the history must survive.
+The regional client previews the manual input folders without creating them.
+Supply historical CSVs through the separate import cell. A local corpus root
+or an unpacked CSV directory can be selected in `ARCHIVE_FOLDER`.
+
+```python
+from pathlib import Path
+from stratbox.sdk import DataSpace
+
+root = Path("stratbox-data")
+folder = None  # Set this to a local archive directory only when importing history.
+if folder is not None:
+    with DataSpace.open(root, mode="offline", network="offline") as space:
+        space.import_regional_archive(folder)
+
+with DataSpace.open(root, network="cbr") as space:
+    result = space.run("regional_mart", profile="ru-macro", prepare="missing", allow_partial=True)
+    books = result.downloads()
+    print(result.outcome, result.run_id, books)
+```
+
+`cbr` limits source requests to the Bank of Russia. Set `NETWORK="offline"`
+to use local files only. In an environment with broader data access,
+`registered` permits other registered publishers. The notebook runs the
+build synchronously. Review coverage and outstanding inputs in the workbook
+index or the warnings in the run manifest. Missing historical bank observations
+remain blank in the standard projection.
+
+To rebuild a delivered selection from the same root, use its snapshot.
+
+```python
+if books:
+    with DataSpace.open(root, create=False, mode="offline", network="offline") as space:
+        replay = space.run("regional_mart", profile="ru-macro",
+                           snapshot_id=result.snapshot_id, allow_partial=True)
+        print(replay.outcome, replay.downloads())
+```
+
+For the existing output alone, call `space.open_result("regional_mart", result.run_id)`.
+See [Regional mart](regional-mart.md) for profile definitions and the separate
+fixed-interval diagnostic route.
 
 ## 2. Carry exact accepted inputs between calls
 

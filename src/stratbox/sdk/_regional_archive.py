@@ -110,7 +110,8 @@ def _sources(space, folder, auto):
         prefix = space.routes.resolve(target).prefix
         routes.setdefault(prefix, set()).add(target)
     for prefix, members in routes.items():
-        yield folder / 'originals' / prefix, members
+        for role in ('originals', 'records'):
+            yield folder / role / prefix, members
 
 
 def _import(space, folder, checkpoint, *, auto):

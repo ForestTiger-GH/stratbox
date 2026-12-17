@@ -67,7 +67,9 @@ def test_auto_import_is_scoped_to_known_folders_and_keeps_csvs_out_of_live_offic
         _write(parent / '2026-12-01_OFFICES-REG.csv', _SECTOR)
         _write(parent / '2026-12-16_OFFICES.csv', _PEER)
         _write(space.incoming('fns.1yur', issue='2026-12-01') / '2026-12-01_1-YUR.csv', _LEGAL)
-        assert len(auto_import(space)) == 4
+        _write(tmp_path / 'records' / space.routes.resolve(BANK).prefix /
+               '2026/2026-11-30_OFFICES.csv', _PEER)
+        assert len(auto_import(space)) == 5
         options = {}
         office_incoming(space, options)
         assert not options

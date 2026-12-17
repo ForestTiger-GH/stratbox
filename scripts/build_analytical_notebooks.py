@@ -1,4 +1,4 @@
-"""Build the seven Colab clients against one exact public source revision."""
+"""Build Jupyter and Colab clients for one explicit public source revision."""
 from __future__ import annotations
 
 import argparse
@@ -303,7 +303,7 @@ if not rar_ready:
           "ZIP and direct DBF inputs remain usable.")
 '''
 
-ENVIRONMENT = '''
+CHECK_INSTALL = '''
 WORKSPACE_READY = False
 if not globals().get("INSTALL_VERIFIED"):
     raise RuntimeError("Run Install successfully in this Python session before opening Workspace.")
@@ -321,7 +321,9 @@ if release_record and INSTALLATION["build_identity"] != release_record["build_id
     raise RuntimeError("The imported Stratbox build identity does not match the wheel release record.")
 LOADED_STRATBOX_PROVENANCE = current_provenance()
 print("Stratbox installation:", INSTALLATION)
+'''
 
+ENVIRONMENT = CHECK_INSTALL + '''
 if globals().get("task_handle") is not None and not task_handle.done():
     raise RuntimeError("The previous run is still closing. Retrieve it with result = task_handle.result().")
 if globals().get("workspace") is not None:
@@ -641,6 +643,118 @@ if (AUTO_DOWNLOAD or globals().get("DOWNLOAD_ZIP", False)) and IN_COLAB and down
 '''
 
 
+REGIONAL_FILENAME = 'Stratbox_Regional_Mart.ipynb'
+REGIONAL_SETTINGS = '''
+from importlib.util import find_spec
+from pathlib import Path
+
+try:
+    IN_COLAB = find_spec("google.colab") is not None
+except ModuleNotFoundError:
+    IN_COLAB = False
+
+DATA_ROOT = Path("/content/stratbox") if IN_COLAB else Path.cwd() / "stratbox-data"
+NETWORK = "cbr"  # cbr, offline, or registered for additional publishers
+PROFILE = "ru-macro"  # ru-core, ru-macro or ru-full
+ARCHIVE_FOLDER = None  # Optional folder with dated CSVs or a local Tabularium checkout.
+AUTO_DOWNLOAD = False  # Colab only
+REPLAY = False
+REVISION = {revision!r}
+INSTALL_FROM_GIT = IN_COLAB and NETWORK != "offline"
+LOCAL_WHEEL = None  # Local wheel, with its dependencies in the same directory.
+LOCAL_WHEEL_RELEASE_RECORD = None
+READY = False
+'''
+
+REGIONAL_IMPORT = '''
+if not READY:
+    raise RuntimeError("Run the environment cell first.")
+with DataSpace.open(DATA_ROOT, mode="offline", network="offline") as space:
+    for target in ("fns.1yur", "fns.sme", "rosstat.population_municipalities",
+                   "rosstat.socioeconomic_regions.industrial_production"):
+        print(target, space.incoming(target, create=False))
+    if ARCHIVE_FOLDER is not None:
+        imported = space.import_regional_archive(ARCHIVE_FOLDER)
+        print("Regional CSVs accepted", len(imported))
+'''
+
+REGIONAL_RUN = '''
+if not READY or NETWORK not in {"cbr", "offline", "registered"}:
+    raise RuntimeError("Check the environment and network setting.")
+result = None
+books = ()
+mode = "offline" if NETWORK == "offline" else "update"
+print("Building the regional edition in", DATA_ROOT, flush=True)
+with DataSpace.open(DATA_ROOT, mode=mode, network=NETWORK) as space:
+    result = space.run("regional_mart", profile=PROFILE, prepare="missing", allow_partial=True)
+    books = result.downloads()
+print("Outcome", result.outcome, "· Run", result.run_id)
+for warning in result.manifest.get("warnings", ())[:20]:
+    print(warning)
+if books:
+    print("Snapshot", result.snapshot_id)
+    for book in books:
+        print(book)
+else:
+    print("No books delivered. Inspect the inputs and the run manifest.", result.manifest_path)
+if IN_COLAB and AUTO_DOWNLOAD and books:
+    from google.colab import files
+    for book in books:
+        files.download(str(book))
+'''
+
+REGIONAL_REPLAY = '''
+if REPLAY:
+    if result is None or not books:
+        raise RuntimeError("Build an edition before replaying its snapshot.")
+    with DataSpace.open(DATA_ROOT, create=False, mode="offline", network="offline") as space:
+        replay = space.run("regional_mart", profile=PROFILE, snapshot_id=result.snapshot_id,
+                           allow_partial=True)
+        print(replay.outcome, *replay.downloads(), sep="\\n")
+'''
+
+
+def _regional_sources(revision):
+    setup = INSTALL.format(extras='http,dataframe,excel,excel-legacy,rar', revision=revision) + CHECK_INSTALL
+    environment = ('READY = False\nif LOCAL_WHEEL is not None or INSTALL_FROM_GIT:\n'
+                   + textwrap.indent(setup.strip(), '    ') + '''
+else:
+    import stratbox
+    from stratbox.sdk import DataSpace
+    print("Using the current environment", stratbox.__version__)
+if not hasattr(DataSpace, "import_regional_archive"):
+    raise RuntimeError("Install the regional edition of Stratbox and restart the kernel.")
+READY = True
+''')
+    return (
+        ('markdown', '# Regional mart\n\nOne root, 103 territory rows and three Excel books under '
+         '`wiki/regional-mart`. All calendars start at 31 December 2019. Quarter and year ends select '
+         'the same monthly measurements. A missing historical bank snapshot leaves a blank.'),
+        ('markdown', '## 1. Choose a data root\n\nUse persistent storage in Jupyter. Colab defaults to '
+         '`/content/stratbox`, which is temporary. Choose `cbr` for Bank of Russia access only or '
+         '`offline` for local data. Use `registered` only where other registered publishers are accessible. '
+         'The first online run can download many dated publications.'),
+        ('code', REGIONAL_SETTINGS.format(revision=revision)),
+        ('markdown', '## 2. Check the environment\n\nJupyter uses its installed package by default. '
+         'For offline installation set `LOCAL_WHEEL` and place the required wheels beside it. '
+         'Colab can install the pinned public revision. This requires Git and package index access.'),
+        ('code', environment),
+        ('markdown', '## 3. Preview manual destinations and optionally import history\n\nPlace original '
+         'documents directly in their displayed folders. To import existing regional CSVs, set '
+         '`ARCHIVE_FOLDER` to a local directory or to the Tabularium root above `flakes`. '
+         'Skip import by leaving it at `None`.'),
+        ('code', REGIONAL_IMPORT),
+        ('markdown', '## 4. Build and list the three workbooks\n\nThe default macro profile includes '
+         'project finance and industrial production. A partial edition displays usable values and '
+         'reports missing inputs. Read the index in each workbook before using the data.'),
+        ('code', REGIONAL_RUN),
+        ('markdown', '## 5. Optional offline replay\n\nSet `REPLAY = True` and run this cell after a '
+         'successful or partial delivery. Keep the entire closed data root, including hidden files. '
+         'To reopen saved output in a new session, use `space.open_result("regional_mart", run_id)`.'),
+        ('code', REGIONAL_REPLAY),
+    )
+
+
 def _cell(kind, source, identifier):
     source = textwrap.dedent(source).strip() + '\n'
     if kind == 'code':
@@ -649,6 +763,21 @@ def _cell(kind, source, identifier):
     if kind == 'code':
         cell.update(execution_count=None, outputs=[])
     return cell
+
+
+def _write_notebook(path, task, revision, sources):
+    notebook = {
+        'nbformat': 4, 'nbformat_minor': 5,
+        'metadata': {
+            'kernelspec': {'name': 'python3', 'display_name': 'Python 3', 'language': 'python'},
+            'language_info': {'name': 'python'}, 'colab': {'provenance': []},
+            'stratbox': {'task': task, 'revision': revision, 'default_parallelism': DEFAULT_PARALLELISM},
+        },
+        'cells': [_cell(kind, source, f'{task}-{index:02}')
+                  for index, (kind, source) in enumerate(sources, start=1)],
+    }
+    path.write_text(json.dumps(notebook, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    return path
 
 
 def build(output, *, revision, archive=None):
@@ -677,23 +806,20 @@ def build(output, *, revision, archive=None):
             ('markdown', '## 5. Results'),
             ('code', RESULTS),
         )
-        notebook = {
-            'nbformat': 4, 'nbformat_minor': 5,
-            'metadata': {
-                'kernelspec': {'name': 'python3', 'display_name': 'Python 3', 'language': 'python'},
-                'language_info': {'name': 'python'}, 'colab': {'provenance': []},
-                'stratbox': {'task': task, 'revision': revision, 'default_parallelism': DEFAULT_PARALLELISM},
-            },
-            'cells': [_cell(kind, source, f'{task}-{index:02}')
-                      for index, (kind, source) in enumerate(sources, start=1)],
-        }
-        path = output / filename
-        path.write_text(json.dumps(notebook, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
-        paths.append(path)
+        paths.append(_write_notebook(output / filename, task, revision, sources))
+    paths.append(_write_notebook(output / REGIONAL_FILENAME, 'regional_mart', revision, _regional_sources(revision)))
     readme = output / 'README.md'
     readme.write_text(
         '# Stratbox analytical notebooks\n\n'
         f'Installed core revision: `{revision}`.\n\n'
+        f'## [Regional mart]({REGIONAL_FILENAME})\n\n'
+        'Choose one data root. The regional notebook uses the installed package by default in Jupyter. '
+        'Colab installs the pinned core. Local wheels can supply offline installations. '
+        'Use `NETWORK="cbr"` for Bank of Russia access, `"offline"` for local data only '
+        'or `"registered"` for all supported publishers. '
+        'Import historical CSVs separately if available. The three workbook projections share a snapshot. '
+        'The last cell can rebuild the snapshot offline.\n\n'
+        '## Source and calculation notebooks\n\n'
         'Open one notebook in Google Colab or local Jupyter, adjust Settings, and run the cells in order. '
         f'`MAX_PARALLEL = {DEFAULT_PARALLELISM}` controls the shared executor, standard resource capacities, '
         'the default HTTP transport and analytical admission. A smaller value is useful on a constrained host. '

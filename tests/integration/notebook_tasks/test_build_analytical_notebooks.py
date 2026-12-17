@@ -15,7 +15,7 @@ import nbformat
 import pytest
 from openpyxl import load_workbook
 
-from scripts.build_analytical_notebooks import DEFAULT_PARALLELISM, TASKS, build
+from scripts.build_analytical_notebooks import DEFAULT_PARALLELISM, REGIONAL_FILENAME, TASKS, build
 
 
 REVISION = 'a' * 40
@@ -33,13 +33,13 @@ _FRANK_OLDER = 'FRG. Экспресс-мониторинг рынка. Выда�
 _RECORD_KEY = ('run_id', 'scope_id', 'rule_id', 'phase', 'basis_identity', 'expectation_identity')
 
 
-def test_build_produces_exactly_seven_portable_clients(tmp_path):
+def test_build_produces_seven_task_clients_and_regional_client(tmp_path):
     first, second = tmp_path / 'first.zip', tmp_path / 'second.zip'
     build(tmp_path / 'first', revision=REVISION, archive=first)
     build(tmp_path / 'second', revision=REVISION, archive=second)
     assert sha256(first.read_bytes()).digest() == sha256(second.read_bytes()).digest()
     assert {task: values[0] for task, values in TASKS.items()} == CLIENTS
-    names = set(CLIENTS.values())
+    names = {*CLIENTS.values(), REGIONAL_FILENAME}
     with ZipFile(first) as bundle:
         assert bundle.testzip() is None
         assert bundle.namelist() == sorted({'README.md', *names})
@@ -86,6 +86,52 @@ def test_build_rejects_mutable_revision(tmp_path):
     with pytest.raises(ValueError, match='40-character'):
         build(tmp_path, revision='main')
     assert not list(tmp_path.iterdir())
+
+
+def test_regional_client_import_build_and_replay(tmp_path, monkeypatch):
+    from stratbox.sdk import DataSpace
+
+    paths = build(tmp_path, revision=REVISION)
+    notebook = nbformat.read(next(p for p in paths if p.name == REGIONAL_FILENAME), as_version=4)
+    nbformat.validate(notebook)
+    assert notebook.metadata.stratbox.task == 'regional_mart'
+    assert notebook.metadata.stratbox.revision == REVISION
+    code = [cell for cell in notebook.cells if cell.cell_type == 'code']
+    assert all(not cell.outputs and cell.execution_count is None for cell in code)
+    settings, install, ingest, run, replay = [cell.source for cell in code]
+    assert REVISION in install
+    env = {}
+    exec(settings, env)
+    assert env['NETWORK'] == 'cbr' and env['ARCHIVE_FOLDER'] is None
+    root = tmp_path / 'data'
+    env.update(INSTALL_FROM_GIT=False, IN_COLAB=False, DATA_ROOT=root)
+    exec(install, env)
+    events = []
+
+    def capture(space, task, **options):
+        events.append((task, space.mode, space.network, options))
+        return SimpleNamespace(outcome='partial', run_id='fixture', manifest={'warnings': ['partial']},
+                               snapshot_id='snapshot', downloads=lambda: ('M.xlsx', 'Q.xlsx', 'Y.xlsx'))
+
+    monkeypatch.setattr(DataSpace, 'run', capture)
+    exec(ingest, env)
+    assert not events and not (root / 'originals').exists()
+    env['ARCHIVE_FOLDER'] = tmp_path / 'history'
+    env['ARCHIVE_FOLDER'].mkdir()
+    (env['ARCHIVE_FOLDER'] / '2024-03-10_SME-REG.csv').write_text(
+        'region_code,region_name,total\n77,Moscow,250\n', encoding='utf-8')
+    exec(ingest, env)
+    imported, = env['imported']
+    assert imported.role == 'records' and imported.metadata['target'] == 'fns.sme'
+    exec(run, env)
+    exec(replay, env)
+    assert env['books'] == ('M.xlsx', 'Q.xlsx', 'Y.xlsx')
+    assert events == [('regional_mart', 'update', 'cbr',
+                       {'profile': 'ru-macro', 'prepare': 'missing', 'allow_partial': True})]
+    env['REPLAY'] = True
+    exec(replay, env)
+    assert events[-1] == ('regional_mart', 'offline', 'offline',
+                          {'profile': 'ru-macro', 'snapshot_id': 'snapshot', 'allow_partial': True})
 
 
 def test_compressed_rar_probe_reports_absent_extractor(monkeypatch):

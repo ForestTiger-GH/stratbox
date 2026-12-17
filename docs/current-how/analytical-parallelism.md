@@ -12,7 +12,7 @@ completes, subject to resource capacity and the task's dependencies.
 3. Scientific payloads — retain revision data within its own budgets.
 4. Manifest measurements — distinguish configured capacity from observed work.
 5. Byte budgets — account for staging, owned values and effect receipts.
-6. Colab clients — build seven notebooks and verify their scope.
+6. Notebook clients — build seven source and calculation notebooks and the regional mart.
 7. Local benchmarks — compare clean profiles and independently verified results.
 
 ## 1. Configure one execution profile
@@ -213,9 +213,9 @@ These are resource protections. A workload reaching a byte or scientific
 limit remains a bounded failure with diagnostics; changing its worker count
 does not authorize an unlimited workload.
 
-## 6. Build and verify the Colab clients
+## 6. Build and verify the Jupyter and Colab clients
 
-The repository includes one reproducible builder for all seven notebooks:
+One reproducible builder produces all eight notebooks.
 
 ```sh
 python scripts/build_analytical_notebooks.py \
@@ -224,12 +224,20 @@ python scripts/build_analytical_notebooks.py \
   --archive /tmp/Stratbox_Colab.zip
 ```
 
-Each notebook passes `MAX_PARALLEL = 100` to `DataSpace.open` and installs
-the exact public core commit supplied to `--revision`. The same
-SHA appears in notebook metadata, Settings, Install and the generated README.
+The seven source and calculation notebooks pass `MAX_PARALLEL = 100` to
+`DataSpace.open`. The regional client uses the SDK defaults. All eight carry
+the exact public core commit supplied to `--revision` in notebook metadata,
+settings, the optional Git installation and the generated README.
 The builder and the installed core may come from different revisions. Generated
 notebooks have five code cells with empty outputs. The archive is deterministic
 for an identical core pin and builder.
+
+`Stratbox_Regional_Mart.ipynb` uses the current environment in Jupyter and
+offers a local wheel installation. Online Colab installs the pinned version
+by default. It calls `space.run("regional_mart", ...)` synchronously and
+shows the run ID, warnings and verified workbook paths. A separate optional
+cell replays the snapshot offline. See the
+[regional task example](notebook-task-routes.md#11-regional-workbooks).
 
 `DATA_ROOT` defaults to `/content/stratbox` in Colab or `stratbox-data`
 under the local working directory. Workspace shows the manual source folders.
@@ -238,7 +246,8 @@ and all published outputs inside the same space. For source names, selectors,
 temporary ZIP downloads and recovery, see
 [Notebook task routes](notebook-task-routes.md).
 
-`SHOW_PROGRESS` enables live reporting. `PROGRESS_DETAIL` accepts `compact`,
+In the source and calculation notebooks, `SHOW_PROGRESS` enables live reporting.
+`PROGRESS_DETAIL` accepts `compact`,
 `standard` and `detailed`, and `PROGRESS_POLL_SECONDS` is a finite positive
 refresh interval. These settings affect presentation. The final Results cell
 reports the Run ID, execution, coverage and delivery with either progress
@@ -250,8 +259,8 @@ The same view works with a result reopened through `OPEN_RUN_ID`.
 
 To qualify the builder and both installed distributions, run
 `python scripts/local_release_check.py --report /tmp/stratbox-release-check.json`
-in a local test environment. The `generated_clients` smoke executes all seven
-clients against an installed wheel and an installed source distribution. It
+in a local test environment. The `generated_clients` smoke executes the seven
+source and calculation clients against an installed wheel and an installed source distribution. It
 supplies verified installation state and controlled inputs. For the Install
 cell itself, use a fresh kernel. It verifies the Git repository and full commit
 through the installed distribution's provenance. With `LOCAL_WHEEL`, the cell

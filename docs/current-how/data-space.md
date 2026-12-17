@@ -19,7 +19,9 @@ with DataSpace.open(root, create=False) as space:
     print(space.routes.resolve("cbr.reporting_forms.f101"))
 ```
 
-Open a new empty directory or an existing initialized profile. A first
+Open an empty directory or an existing initialized profile. A new root may also
+contain only pre-staged `originals/` and `regional-archive/` directories.
+See [regional workbooks](regional-mart.md) for eligible inputs. A first
 open with `create=True` initializes the catalog in `_registry/` and local
 state in `.stratbox/`. Opening a profile leaves unused collections and output
 roles absent. In this example `DataSpace.open(..., create=False)` requires an
@@ -323,8 +325,10 @@ unambiguous set and retain the discrepancies in the partial run.
 Recreate old conversions and products from qualified inputs. A file
 extension alone cannot establish their provenance.
 
-Do not hand-edit a route manifest. A changed route catalog requires an
-explicit migration. This local profile relies on filesystem locks, stable
+The profile records additive catalog updates when every earlier route,
+coordinate and binding is preserved. Changes to existing routes require
+explicit migration. Retain the managed route manifest unchanged.
+This local profile relies on filesystem locks, stable
 paths and SQLite transactions. Verify those properties on the actual volume
 before using a shared mount. Separate profiles can operate independently.
 
