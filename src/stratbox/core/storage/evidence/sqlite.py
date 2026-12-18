@@ -2,14 +2,9 @@
 from __future__ import annotations
 
 from contextlib import contextmanager, suppress
-from collections.abc import Mapping
 from dataclasses import replace
 from datetime import datetime, timezone
-from hashlib import sha256
 from itertools import islice
-import base64
-import hmac
-import json
 import os
 from pathlib import Path
 import shutil
@@ -18,39 +13,33 @@ from threading import RLock
 from uuid import uuid4
 
 from stratbox.core.storage.checkpoints import atomic_json
+from stratbox.core.storage.evidence.acceptance_reads import AcceptanceReads
+from stratbox.core.storage.evidence.checkpoints import (
+    check_installed_size, export_cut, install_suffix, stage_suffix, suffix_relations,
+)
+from stratbox.core.storage.evidence.integrity import validate_relations, verify_continuity
+from stratbox.core.storage.evidence.retention import mark_reachable, retained_references, root_signature
 from stratbox.core.storage.evidence.capacity import StorageCapacity
 from stratbox.core.storage.evidence.fact_stream import (
-    _MAX_CONSUMERS, _Retention, _consumer, _preflight_metadata, _record_bytes)
+    _MAX_CONSUMERS, _Retention, _consumer, _preflight_metadata, _record_bytes, _fact)
 from stratbox.core.storage.evidence.ledger import Ledger
 from stratbox.core.storage.evidence.lifecycle import LifecycleJournal, basis_rows, prepare_basis
 from stratbox.core.storage.evidence.products import ProductJournal, PRODUCT_TABLES, PRODUCT_EVENTS
 from stratbox.core.storage.evidence.objects import ImmutableObjects, encode, decode, references, sync_directory
-from stratbox.core.storage.evidence.proofs import (
-    AUTHORITY_FIELD, ProofPlanner, ProofReadCache, expand_record, proof_item)
+from stratbox.core.storage.evidence.proofs import AUTHORITY_FIELD, ProofPlanner
 from stratbox.core.storage.evidence.reservations import CapacityEnvelope, WorkReservations
 from stratbox.core.storage.schema import ensure_directory_schema, validate_directory_schema
 from stratbox.core.storage.ownership_lock import held_anchor
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.codecs.immutable import immutable
 from stratbox.shared.data.journal import JournalFact, JournalPage, _integer
-from stratbox.shared.data.state_evidence import (
-    ObjectRef, AcceptedUseRef, AuthorityQuery, AuthorityDecision, DependencyEdge, DependencyPage,
-    MAX_RELIANCE_OBLIGATIONS,
-)
+from stratbox.shared.data.state_evidence import AcceptedUseRef, ObjectRef, MAX_RELIANCE_OBLIGATIONS
 from stratbox.shared.errors import StratboxValueError, StratboxRuntimeError
 
 _GROWING = frozenset({'fulfillment', 'origin_uses', 'source_uses', 'trusted_source_uses', 'assessment',
     'findings', 'coverage', 'certificate_dependencies', 'certificate_ids', 'graph',
     'nodes', 'edges', 'outputs', 'outcomes', 'members', 'diagnostics', 'processing_basis',
     'dependencies', 'required_scopes', 'statuses', 'diagnostic'})
-_AUTHORITY_READ_BYTES = 1024**2
-
-
-def _fact(raw):
-    value = json.loads(raw)
-    value['data'] = decode(json.dumps(value['data']).encode())
-    value['occurred_at'] = datetime.fromisoformat(value['occurred_at'])
-    return JournalFact(**value)
 
 
 def _bounded_items(values, maximum):
@@ -60,7 +49,7 @@ def _bounded_items(values, maximum):
     return result
 
 
-class SQLiteStateEvidence(_Retention, StorageCapacity, LifecycleJournal, ProductJournal):
+class SQLiteStateEvidence(_Retention, StorageCapacity, LifecycleJournal, ProductJournal, AcceptanceReads):
     """Single cooperating writer, durable CAS, one acceptance transaction.
 
     Journal pages are compact. Rich metadata is read explicitly through verified
@@ -261,12 +250,7 @@ class SQLiteStateEvidence(_Retention, StorageCapacity, LifecycleJournal, Product
         self._bytes = self.ledger.usage('facts')[1]
 
     def _verify_continuity(self):
-        count, first, last = self._db.execute('SELECT COUNT(*),MIN(sequence),MAX(sequence) FROM facts').fetchone()
-        if (not 0 <= self._floor <= self._archived <= self._tail
-                or count != self._tail - self._floor
-                or count and (first != self._floor + 1 or last != self._tail)
-                or any(not self._floor <= cursor <= self._tail for cursor in self._consumers.values())):
-            raise StratboxValueError('journal.coverage_gap')
+        verify_continuity(self)
 
     def _validate_capacity(self, *, include_reservations=False, include_active=False, protect_service=False, deep=True):
         """Check declared owner limits even when opening an existing snapshot."""
@@ -784,299 +768,6 @@ class SQLiteStateEvidence(_Retention, StorageCapacity, LifecycleJournal, Product
                 raise StratboxValueError('evidence.commit_conflict') from error
             return fact
 
-    def _canonical_fact(self, fact):
-        if not isinstance(fact, JournalFact) or fact.stream_id != self.stream_id:
-            raise StratboxValueError('journal.stream_identity_conflict')
-        row = self._db.execute('SELECT payload FROM facts WHERE sequence=?', (fact.sequence,)).fetchone()
-        if row is None:
-            row = self._db.execute('SELECT fact FROM acceptance_groups WHERE sequence=?', (fact.sequence,)).fetchone()
-        if row is None or row[0] != _record_bytes(fact):
-            raise StratboxValueError('evidence.fact_conflict')
-        return fact
-
-    def _fact_at(self, sequence):
-        """Decode one retained journal fact for canonical index validation."""
-        row = self._db.execute('SELECT payload FROM facts WHERE sequence=?', (sequence,)).fetchone()
-        return None if row is None else _fact(row[0])
-
-    def resolve_fact(self, fact, *, max_bytes=None):
-        with self._lock:
-            self._canonical_fact(fact)
-            ref = fact.data.get('details_ref')
-            if ref is None:
-                return fact
-            details = self.objects.get(ref, max_bytes=max_bytes)
-            # Commit envelope fields are canonical, never overwritten by details.
-            data = dict(details)
-            data.update({key: value for key, value in fact.data.items() if key != 'details_ref'})
-            return replace(fact, data=data)
-
-    def acceptance_records(self, fact):
-        with self._lock:
-            self._canonical_fact(fact)
-            manifest = fact.data.get('manifest_ref')
-            if manifest is None:
-                return
-            group = self._db.execute('SELECT fact,manifest FROM acceptance_groups WHERE sequence=?', (fact.sequence,)).fetchone()
-            if group is None or group[0] != _record_bytes(fact) or decode(group[1]) != manifest:
-                raise StratboxValueError('evidence.fact_conflict')
-            common = dict(self.resolve_fact(fact).data)
-            for key in ('manifest_ref', 'member_count', 'accepted_count', 'details_ref', 'context_ref'):
-                common.pop(key, None)
-            proof_cache = ProofReadCache(self.objects)
-            for ref in self.objects.members(manifest):
-                record = {**common, **self._record_body(ref, proof_objects=proof_cache)}
-                record['record_ref'] = ref
-                yield record
-
-    def _accepted_row(self, ref, *, allow_retired=False):
-        if not isinstance(ref, AcceptedUseRef) or ref.stream_id != self.stream_id:
-            raise StratboxValueError('evidence.accepted_use_invalid')
-        row = self._db.execute('SELECT value_identity,producer,authority,sequence,record_ref,retired '
-            'FROM accepted_uses WHERE accepted_id=?', (ref.accepted_value_id,)).fetchone()
-        if row is None or row[0] != ref.value_identity or row[5] and not allow_retired:
-            raise StratboxValueError('evidence.accepted_use_missing')
-        return row
-
-    def accepted_record(self, ref, *, max_bytes=None, proof_fields=None, cut=None, report_bytes=False):
-        """Resolve one exact occurrence and only explicitly requested proofs.
-
-        Omitted proof fields are not negative evidence. Consumers needing a
-        qualification use its canonical query rather than unrelated metadata.
-        A composite reader can request the encoded charge for the returned
-        compact record and every logical proof traversal.
-        """
-        with self._lock:
-            if cut is not None:
-                self._require_confirmed_cut()
-                cut = self._lifecycle_cut(cut)
-            row = self._accepted_row(ref)
-            if cut is not None and row[3] > cut.sequence:
-                raise StratboxValueError('evidence.accepted_use_missing')
-            record_ref = decode(row[4])
-            if proof_fields is None and not report_bytes:
-                record = self._record_body(record_ref, max_bytes=max_bytes)
-            else:
-                from stratbox.core.storage.evidence.proofs import PROOF_FIELDS
-                if proof_fields is not None and (not isinstance(proof_fields, tuple)
-                        or any(not isinstance(name, str) or name not in PROOF_FIELDS for name in proof_fields)
-                        or len(proof_fields) != len(set(proof_fields))):
-                    raise StratboxValueError('evidence.query_invalid')
-                maximum = self.objects.max_object_bytes if max_bytes is None else max_bytes
-                _integer(maximum, 'journal.invalid_limits', minimum=1)
-                compact = self._public_record(self.objects.get(record_ref, max_bytes=maximum))
-                selected = {name: proof for name, proof in compact.get('proof_refs', {}).items()
-                    if proof_fields is None or name in proof_fields}
-                record, proof_bytes = expand_record({**compact, 'proof_refs': selected}, self.objects,
-                    max_bytes=maximum - record_ref.size, report_bytes=True)
-                if report_bytes:
-                    return {**record, 'record_ref': record_ref}, record_ref.size + proof_bytes
-            return {**record, 'record_ref': record_ref}
-
-    def accepted_summary(self, ref, *, max_bytes=1024**2):
-        """Read the compact occurrence and proof references without expanding them."""
-        with self._lock:
-            row = self._accepted_row(ref)
-            record_ref = decode(row[4])
-            return {**self._public_record(self.objects.get(record_ref, max_bytes=max_bytes)), 'record_ref': record_ref}
-
-    def fulfillment(self, run_id, *, scope_id=None, cursor=None, limit=100,
-                    scan_limit=1000, max_bytes=65536):
-        from stratbox.core.storage.evidence.fulfillment import read_fulfillment
-        return read_fulfillment(self, run_id, scope_id=scope_id, cursor=cursor,
-            limit=limit, scan_limit=scan_limit, max_bytes=max_bytes, decode_fact=_fact)
-
-    def acceptance_page(self, fact, *, limit=100, scan_limit=1000, max_bytes=1024**2, cursor=None):
-        """Page compact group members without reading skipped records or proofs.
-
-        Acceptance groups have at most 10,000 members. Their manifest therefore
-        has one bounded index over 128-member leaves, permitting direct page
-        access without scanning or hydrating the earlier prefix.
-        """
-        if (type(limit) is not int or not 1 <= limit <= 10000
-                or type(scan_limit) is not int or not 1 <= scan_limit <= 10000
-                or type(max_bytes) is not int or max_bytes < 1):
-            raise StratboxValueError('evidence.query_invalid')
-        with self._lock:
-            self._canonical_fact(fact)
-            group = self._db.execute('SELECT commit_id,manifest,fact FROM acceptance_groups WHERE sequence=?',
-                (fact.sequence,)).fetchone()
-            if group is None or group[2] != _record_bytes(fact):
-                raise StratboxValueError('evidence.fact_conflict')
-            manifest_ref = decode(group[1])
-            query = fingerprint(('acceptance.page', self.stream_id, fact.sequence, group[0], manifest_ref))
-            offset = 0
-            if cursor is not None:
-                try:
-                    if not isinstance(cursor, str) or not 0 < len(cursor) <= 4096:
-                        raise ValueError()
-                    payload, signature = cursor.split('.')
-                    raw = base64.urlsafe_b64decode(payload.encode())
-                    if not hmac.compare_digest(signature, hmac.new(self._cursor_key, raw, sha256).hexdigest()):
-                        raise ValueError()
-                    state = json.loads(raw)
-                    if (set(state) != {'query', 'generation', 'offset'} or state['query'] != query
-                            or state['generation'] != self._generation or type(state['offset']) is not int):
-                        raise ValueError()
-                    offset = state['offset']
-                except (ValueError, TypeError, KeyError) as error:
-                    raise StratboxValueError('evidence.cursor_invalid') from error
-            if manifest_ref.size > max_bytes:
-                raise StratboxValueError('evidence.page_limit')
-            manifest = self.objects.get(manifest_ref)
-            if (not isinstance(manifest, Mapping)
-                    or set(manifest) != {'count', 'depth', 'chunks'}
-                    or type(manifest['count']) is not int or not 0 <= manifest['count'] <= 10000
-                    or type(manifest['depth']) is not int or manifest['depth'] != 0
-                    or not isinstance(manifest['chunks'], tuple)
-                    or len(manifest['chunks']) != (manifest['count'] + 127)//128
-                    or manifest['count'] != fact.data.get('member_count')):
-                raise StratboxValueError('evidence.manifest_invalid')
-            total = manifest['count']
-            if not 0 <= offset <= total:
-                raise StratboxValueError('evidence.cursor_invalid')
-            entries, used, scanned, next_index = [], manifest_ref.size, 0, offset
-            chunk_index, chunk = None, ()
-            while next_index < total and len(entries) < limit and scanned < scan_limit:
-                leaf = next_index//128
-                if leaf != chunk_index:
-                    chunk_ref = manifest['chunks'][leaf]
-                    if not isinstance(chunk_ref, ObjectRef) or chunk_ref.kind != 'acceptance.manifest.chunk':
-                        raise StratboxValueError('evidence.manifest_invalid')
-                    if used + chunk_ref.size > max_bytes:
-                        if not entries:
-                            raise StratboxValueError('evidence.page_limit')
-                        break
-                    chunk = self.objects.get(chunk_ref)
-                    used += chunk_ref.size
-                    if not isinstance(chunk, tuple) or len(chunk) != min(128, total-leaf*128):
-                        raise StratboxValueError('evidence.manifest_invalid')
-                    chunk_index = leaf
-                record_ref = chunk[next_index % 128]
-                if not isinstance(record_ref, ObjectRef) or record_ref.kind not in {'accepted.record', 'output.record'}:
-                    raise StratboxValueError('evidence.manifest_invalid')
-                if used + record_ref.size > max_bytes:
-                    if not entries:
-                        raise StratboxValueError('evidence.page_limit')
-                    break
-                compact = {**self._public_record(self.objects.get(record_ref)), 'record_ref': record_ref}
-                size = max(record_ref.size, len(encode(compact)))
-                if used + size > max_bytes:
-                    if not entries:
-                        raise StratboxValueError('evidence.page_limit')
-                    break
-                entries.append(compact)
-                used += size
-                scanned += 1
-                next_index += 1
-            token = None
-            if next_index < total:
-                raw = json.dumps(dict(query=query,generation=self._generation,offset=next_index),
-                    sort_keys=True,separators=(',',':')).encode()
-                token = base64.urlsafe_b64encode(raw).decode()+'.'+hmac.new(self._cursor_key,raw,sha256).hexdigest()
-            return dict(stream_id=self.stream_id, sequence=fact.sequence, commit_id=group[0], kind=fact.kind,
-                manifest_ref=manifest_ref, entries=tuple(entries), offset=offset, total=total,
-                next_cursor=token, complete=offset==0 and token is None, has_more=token is not None,
-                scanned=scanned, bytes_used=used, generation=self._generation)
-
-    @staticmethod
-    def _public_record(compact):
-        if not isinstance(compact, Mapping) or not isinstance(compact.get('proof_refs', {}), Mapping):
-            raise StratboxValueError('evidence.ledger_corrupt')
-        result = dict(compact)
-        if AUTHORITY_FIELD in result.get('proof_refs', {}):
-            proof_refs = dict(result['proof_refs'])
-            proof_refs.pop(AUTHORITY_FIELD)
-            if proof_refs:
-                result['proof_refs'] = proof_refs
-            else:
-                result.pop('proof_refs')
-        return result
-
-    def _record_body(self, ref, *, max_bytes=None, proof_objects=None):
-        maximum = self.objects.max_object_bytes if max_bytes is None else max_bytes
-        _integer(maximum, 'journal.invalid_limits', minimum=1)
-        compact = self._public_record(self.objects.get(ref, max_bytes=maximum))
-        return expand_record(compact, proof_objects or self.objects, max_bytes=maximum-ref.size)
-
-    def accepted_fact(self, ref):
-        with self._lock:
-            row = self._accepted_row(ref)
-            group = self._db.execute('SELECT fact,retired FROM acceptance_groups WHERE sequence=?',(row[3],)).fetchone()
-            if group is None or group[1]:
-                raise StratboxValueError('evidence.ledger_corrupt')
-            fact = _fact(group[0])
-            self._canonical_fact(fact)
-            return fact
-
-    def observation_proof(self, ref, *, max_bytes=4*1024**2):
-        with self._lock:
-            if not isinstance(ref,ObjectRef) or ref.realm != self.stream_id:
-                raise StratboxValueError('evidence.reference_invalid')
-            roots = tuple(self._db.execute("SELECT ref FROM roots WHERE owner_type='observation' AND digest=?",(ref.digest,)))
-            if not roots or any(decode(row[0]) != ref for row in roots):
-                raise StratboxValueError('evidence.object_missing')
-            proof = self.objects.get(ref,max_bytes=max_bytes)
-            if ref.kind == 'source.observation':
-                producer = proof.get('producer_use_ref') or proof.get('accepted_use_ref')
-                row = self._accepted_row(producer,allow_retired=True)
-                return {**proof,'sequence':row[3]}
-            if ref.kind == 'fact.details':
-                sequence = proof.get('observation_sequence')
-                if type(sequence) is not int or not 0 < sequence <= self._tail:
-                    raise StratboxValueError('evidence.ledger_corrupt')
-                return {'observation':proof,'sequence':sequence}
-            raise StratboxValueError('evidence.manifest_invalid')
-
-    def authority(self, query):
-        if not isinstance(query, AuthorityQuery):
-            raise StratboxValueError('evidence.authority_query_invalid')
-        with self._lock:
-            if query.accepted_use is None:
-                return AuthorityDecision('unproven', (), 'An exact accepted occurrence is required.')
-            try:
-                row = self._accepted_row(query.accepted_use, allow_retired=True)
-            except StratboxValueError:
-                return AuthorityDecision('mismatch', (), 'The accepted occurrence does not bind this stream and value.')
-            if row[5]:
-                return AuthorityDecision('retired', (), 'The accepted occurrence was explicitly retired.')
-            if query.producer_action_id is not None and query.producer_action_id != row[1]:
-                return AuthorityDecision('mismatch', (), 'The requested producer or value binding differs.')
-            coordinate = fingerprint(query.source_coordinate) if query.source_coordinate is not None else None
-            clauses = 'accepted_id=? AND kind=? AND subject=? AND value_binding=?'
-            args = [query.accepted_use.accepted_value_id, query.kind, query.subject_identity, query.value_identity or row[0]]
-            if coordinate is not None:
-                clauses += ' AND coordinate=?'
-                args.append(coordinate)
-            found = self._db.execute('SELECT coordinate,witness FROM authority WHERE ' + clauses + ' LIMIT 1', args).fetchone()
-            if found:
-                record_ref = decode(row[4])
-                maximum = min(self.objects.max_object_bytes, _AUTHORITY_READ_BYTES)
-                if not isinstance(record_ref, ObjectRef) or record_ref.kind != 'accepted.record':
-                    raise StratboxValueError('evidence.ledger_corrupt')
-                record = self.objects.get(record_ref, max_bytes=maximum)
-                if (not isinstance(record, Mapping) or not isinstance(record.get('proof_refs', {}), Mapping)
-                        or record.get('accepted_value_id') != query.accepted_use.accepted_value_id
-                        or record.get('accepted_use_ref') != query.accepted_use
-                        or record.get('value_identity') != row[0]
-                        or record.get('producer_action_id',record.get('action_id','')) != row[1]
-                        or (record.get('producer_authority') or '') != row[2]
-                        or record.get('output_authority_epoch') != 2
-                        or type(found[1]) is not int or found[1] < 0):
-                    raise StratboxValueError('evidence.ledger_corrupt')
-                witness_ref = record.get('proof_refs', {}).get(AUTHORITY_FIELD)
-                try:
-                    witness = proof_item(witness_ref, found[1], self.objects,
-                        max_bytes=maximum-record_ref.size)
-                except StratboxValueError as error:
-                    if error.code == 'evidence.manifest_invalid':
-                        raise StratboxValueError('evidence.ledger_corrupt') from error
-                    raise
-                if witness != (query.kind, query.subject_identity, found[0], query.value_identity or row[0]):
-                    raise StratboxValueError('evidence.ledger_corrupt')
-            return AuthorityDecision('authorized', (query.accepted_use,), 'Exact committed authority.') if found else (
-                AuthorityDecision('unproven', (), 'The accepted occurrence did not establish this subject.'))
-
     def read_page(self, after=0, limit=1000, *, run_id=None, scan_limit=10000, max_bytes=4 * 1024**2):
         _integer(max_bytes, 'journal.invalid_limits', minimum=1)
         with self._lock:
@@ -1200,45 +891,6 @@ class SQLiteStateEvidence(_Retention, StorageCapacity, LifecycleJournal, Product
         with self._lock:
             return self._prepared.pop(lease_id, None) is not None
 
-    def value_size(self, accepted_use, *, max_bytes=4 * 1024**2):
-        """Read the exact declared decode cost before restoring a body."""
-        from stratbox.core.storage.evidence.payloads import decoded_size
-        _integer(max_bytes, 'journal.invalid_limits', minimum=1)
-        with self._lock:
-            record = self.accepted_summary(accepted_use, max_bytes=max_bytes)
-            reference = record.get('value_payload_ref')
-            if reference is None:
-                raise StratboxValueError('evidence.payload_unavailable')
-            if reference.size > max_bytes:
-                raise StratboxValueError('evidence.object_limit')
-            return decoded_size(reference, self.objects)
-
-    def value(self, accepted_use, *, max_bytes=4 * 1024**2):
-        """Reconstruct one exact canonical value under an explicit read budget."""
-        from stratbox.core.storage.evidence.payloads import read_payload
-        _integer(max_bytes, 'journal.invalid_limits', minimum=1)
-        with self._lock:
-            record = self.accepted_summary(accepted_use, max_bytes=self.objects.max_object_bytes)
-            ref = record.get('value_payload_ref')
-            if ref is None:
-                raise StratboxValueError('evidence.payload_unavailable')
-            value = read_payload(ref, self.objects, max_bytes=min(max_bytes, self.max_value_bytes))
-            if fingerprint(value) != accepted_use.value_identity:
-                raise StratboxValueError('evidence.object_corrupt')
-            return value
-
-    def proof(self, ref, *, max_bytes=4*1024**2):
-        """Decode an explicit immutable proof payload without granting authority."""
-        from stratbox.core.storage.evidence.payloads import read_payload
-        if type(max_bytes) is not int or not 1<=max_bytes<=1024**3:
-            raise StratboxValueError('evidence.query_invalid')
-        with self._lock:
-            return read_payload(ref,self.objects,max_bytes=min(max_bytes,self.max_value_bytes))
-
-    def read_object(self, ref, *, max_bytes=None):
-        with self._lock:
-            return self.objects.get(ref, max_bytes=max_bytes)
-
     @contextmanager
     def pin(self, refs):
         token = uuid4().hex
@@ -1266,51 +918,21 @@ class SQLiteStateEvidence(_Retention, StorageCapacity, LifecycleJournal, Product
             raise StratboxValueError('evidence.query_invalid')
         with self._lock:
             self._before_mutation()
-            signature = (self._tail,self._generation,
-                tuple((key,tuple(ref.digest for ref in refs)) for key,refs in (*self._pins.items(),*self._prepared.items())))
+            signature = root_signature(self)
             state = self._gc_state
             if state is None or state['signature'] != signature:
                 state = dict(signature=signature,roots=iter(self._roots()),pending=[],seen={},complete=False)
                 self._gc_state = state
-            scanned, size = 0, 0
-            while not state['complete'] and scanned < max_scan:
-                if state['pending']:
-                    ref = state['pending'].pop()
-                else:
-                    ref = next(state['roots'],None)
-                    if ref is None:
-                        state['complete'] = True
-                        break
-                if ref.digest in state['seen']:
-                    if state['seen'][ref.digest] != ref:
-                        raise StratboxValueError('evidence.object_corrupt')
-                    continue
-                if ref.size > max_read_bytes:
-                    state['pending'].append(ref)
-                    raise StratboxValueError('evidence.object_limit')
-                if size + ref.size > max_read_bytes:
-                    state['pending'].append(ref)
-                    break
-                value = self.objects.get(ref)
-                size += ref.size
-                scanned += 1
-                state['seen'][ref.digest] = ref
-                state['pending'].extend(references(value))
-                if len(state['seen']) > self.objects.max_objects:
-                    raise StratboxValueError('evidence.object_limit')
+            scanned, size = mark_reachable(state, self.objects, max_scan=max_scan,
+                                           max_read_bytes=max_read_bytes)
+            # Verify the same root cut under the writer lock immediately before deletion.
+            if state['complete'] and signature != root_signature(self):
+                self._gc_state = None
+                return dict(objects_deleted=0, bytes_reclaimed=0, scan_complete=False,
+                            objects_scanned=scanned, bytes_read=size)
             result = (self.objects.collect(state['seen'],limit=limit) if state['complete'] else
                 {'objects_deleted':0,'bytes_reclaimed':0})
             return {**result,'scan_complete':state['complete'],'objects_scanned':scanned,'bytes_read':size}
-
-    def retirement_records(self, fact):
-        with self._lock:
-            self._canonical_fact(fact)
-            if fact.kind != 'accepted.retired':
-                raise StratboxValueError('evidence.fact_conflict')
-            for ref in self.objects.members(fact.data['retirement_ref']):
-                if not isinstance(ref,AcceptedUseRef) or ref.stream_id != self.stream_id:
-                    raise StratboxValueError('evidence.manifest_invalid')
-                yield ref
 
     def retire_accepted(self, refs):
         """Atomically retire authority and publish its replayable projection change."""
@@ -1371,101 +993,9 @@ class SQLiteStateEvidence(_Retention, StorageCapacity, LifecycleJournal, Product
             self._load_state()
             return True
 
-    def dependencies(self, ref, *, reverse=False, limit=100, scan_limit=1000,
-                     max_bytes=1024**2, cursor=None):
-        for bound in (limit, scan_limit, max_bytes):
-            if type(bound) is not int or bound < 1:
-                raise StratboxValueError('evidence.query_invalid')
-        if limit > 10000 or scan_limit > 100000 or type(reverse) is not bool:
-            raise StratboxValueError('evidence.query_invalid')
-        with self._lock:
-            self._accepted_row(ref)
-            query = fingerprint((ref, reverse))
-            after, horizon = 0, self._tail
-            if cursor:
-                try:
-                    if not isinstance(cursor, str) or len(cursor) > 4096:
-                        raise ValueError()
-                    payload, signature = cursor.split('.')
-                    raw = base64.urlsafe_b64decode(payload.encode())
-                    if not hmac.compare_digest(signature, hmac.new(self._cursor_key, raw, sha256).hexdigest()):
-                        raise ValueError()
-                    state = json.loads(raw)
-                    if (state['stream'] != self.stream_id or state['query'] != query
-                            or state['generation'] != self._generation or not 0 <= state['horizon'] <= self._tail):
-                        raise ValueError()
-                    after, horizon = state['after'], state['horizon']
-                except (ValueError, TypeError, KeyError) as error:
-                    raise StratboxValueError('evidence.cursor_invalid') from error
-            column = 'dependency' if reverse else 'dependent'
-            page_index = 'edges_reverse_page' if reverse else 'edges_forward_page'
-            # The prefix index also orders its implicit rowid suffix. Bound
-            # raw candidates before applying the cursor's sequence horizon;
-            # excluded newer edges consume the same finite scan allowance.
-            rows = self._db.execute('SELECT e.rowid,e.dependent,d.value_identity,e.dependency,p.value_identity,e.relation,'
-                'd.sequence,p.sequence FROM edges e INDEXED BY ' + page_index + ' '
-                'JOIN accepted_uses d ON d.accepted_id=e.dependent '
-                'JOIN accepted_uses p ON p.accepted_id=e.dependency WHERE e.' + column + '=? AND e.rowid>? '
-                'ORDER BY e.rowid LIMIT ?', (ref.accepted_value_id, after, scan_limit + 1))
-            selected, size, scanned, last, more = [], 0, 0, after, False
-            for row in rows:
-                if scanned == scan_limit or len(selected) == limit:
-                    more = True
-                    break
-                if row[6] > horizon or row[7] > horizon:
-                    scanned += 1
-                    last = row[0]
-                    continue
-                edge = DependencyEdge(AcceptedUseRef(self.stream_id, row[1], row[2]),
-                    AcceptedUseRef(self.stream_id, row[3], row[4]), row[5])
-                count = len(encode(edge))
-                if size + count > max_bytes:
-                    if not selected:
-                        raise StratboxValueError('evidence.page_limit')
-                    more = True
-                    break
-                selected.append(edge)
-                size += count
-                scanned += 1
-                last = row[0]
-            token = None
-            if more:
-                raw = json.dumps(dict(stream=self.stream_id,query=query,generation=self._generation,
-                    horizon=horizon,after=last),sort_keys=True,separators=(',',':')).encode()
-                token = base64.urlsafe_b64encode(raw).decode() + '.' + hmac.new(self._cursor_key,raw,sha256).hexdigest()
-            return DependencyPage(self.stream_id, tuple(selected), token, horizon, scanned, size)
-
     def retained_references(self):
-        from collections.abc import Mapping
-        from dataclasses import fields,is_dataclass
-        from stratbox.shared.data.materials.carriers import ImmutableMaterialRef
-        from stratbox.shared.data.datasets.models import SnapshotRef
-        seen = set()
-        def walk(value):
-            if isinstance(value,(ImmutableMaterialRef,SnapshotRef)):
-                identity = fingerprint(value)
-                if identity not in seen:
-                    seen.add(identity)
-                    yield value
-            if isinstance(value,Mapping):
-                for item in value.values():
-                    yield from walk(item)
-            elif isinstance(value,(tuple,list,set,frozenset)):
-                for item in value:
-                    yield from walk(item)
-            elif is_dataclass(value) and not isinstance(value,type):
-                for field in fields(value):
-                    yield from walk(getattr(value,field.name))
         with self._lock:
-            from stratbox.core.storage.evidence.payloads import payload_dependencies
-            # Every surviving canonical root contributes to recovery, including
-            # historical group members and observation proofs after retirement.
-            for ref in self.objects.closure(self._roots()):
-                if ref.kind in {'value.canonical', 'value.manifest'}:
-                    for dependency in payload_dependencies(ref, self.objects):
-                        yield from walk(dependency)
-                elif ref.kind != 'value.chunk':
-                    yield from walk(self.objects.get(ref))
+            yield from retained_references(self)
 
     def retire_observation_proofs(self, refs):
         refs = tuple(dict.fromkeys(_bounded_items(refs, 10000)))
@@ -1550,103 +1080,7 @@ class SQLiteStateEvidence(_Retention, StorageCapacity, LifecycleJournal, Product
                 self.objects = original
 
     def _validate_integrity(self):
-        with self._lock:
-            if self.directory is not None:
-                from stratbox.core.storage.evidence.value_codecs import read_payload_codec_requirements
-                if read_payload_codec_requirements(self.directory,self.payload_codecs)!=self._payload_codec_requirements:
-                    raise StratboxValueError('evidence.payload_codec_conflict')
-            self.ledger.validate()
-            self._load_state()
-            self._verify_continuity()
-            self._validate_capacity()
-            for sequence, raw, size in self._db.execute('SELECT sequence,payload,size FROM facts ORDER BY sequence'):
-                fact = _fact(raw)
-                if (len(raw) != size or len(raw) > self.max_record_bytes or fact.sequence != sequence
-                        or fact.stream_id != self.stream_id or _record_bytes(fact) != raw):
-                    raise StratboxValueError('evidence.ledger_corrupt')
-            closure = tuple(self.objects.closure(self._roots()))
-            payloads, payload_bytes = {}, 0
-            from stratbox.core.storage.evidence.payloads import decoded_size, validate_payload
-            for payload_ref in closure:
-                if payload_ref.kind not in {'value.canonical', 'value.manifest'}:
-                    continue
-                size = decoded_size(payload_ref, self.objects)
-                if size > self.max_value_bytes or payload_bytes + size > self.max_payload_validation_bytes:
-                    raise StratboxValueError('evidence.object_limit')
-                verified = validate_payload(payload_ref, self.objects, max_bytes=size)
-                payloads[payload_ref] = verified['identity']
-                payload_bytes += size
-            for record_ref in closure:
-                if record_ref.kind not in {'accepted.record', 'output.record'}:
-                    continue
-                compact = self.objects.get(record_ref)
-                payload_ref = compact.get('value_payload_ref')
-                if payload_ref is not None and payloads.get(payload_ref) != compact.get('value_identity'):
-                    # Surviving historical groups keep the same binding
-                    # guarantees after the active authority row is retired.
-                    raise StratboxValueError('evidence.object_corrupt')
-            group_members = {}
-            for commit_id,digest,sequence,manifest_raw,fact_raw,retired in self._db.execute('SELECT * FROM acceptance_groups'):
-                if retired and not self._db.execute('SELECT 1 FROM facts WHERE sequence=?',(sequence,)).fetchone():
-                    continue
-                fact, manifest = _fact(fact_raw), decode(manifest_raw)
-                if (fact.sequence != sequence or fact.stream_id != self.stream_id
-                        or fact.data.get('commit_id') != commit_id or fact.data.get('manifest_ref') != manifest
-                        or fact.kind not in {'acceptance.committed','output.reported'}):
-                    raise StratboxValueError('evidence.ledger_corrupt')
-                refs = tuple(self.objects.members(manifest))
-                context_ref = fact.data.get('context_ref')
-                context = self.objects.get(context_ref)
-                common = dict(self.resolve_fact(fact).data)
-                for name in ('commit_id','manifest_ref','context_ref','member_count','accepted_count','output_authority_epoch'):
-                    common.pop(name,None)
-                from stratbox.core.storage.evidence.fulfillment import validate_fulfillment_group
-                validate_fulfillment_group(self, common, run_id=fact.run_id, scope_id=fact.scope_id,
-                    kind=fact.kind, sequence=sequence, historical=True)
-                expected_context = self._commit_context(kind=fact.kind,run_id=fact.run_id,scope_id=fact.scope_id,
-                    command_id=fact.command_id,physical_work_id=fact.physical_work_id,attempt_id=fact.attempt_id,data=common)
-                if context != expected_context or digest != fingerprint((refs,context_ref)) or len(refs) != fact.data.get('member_count'):
-                    raise StratboxValueError('evidence.ledger_corrupt')
-                group_members[sequence] = {ref.digest for ref in refs}
-            for accepted_id, identity, producer, authority, sequence, raw, retired in self._db.execute('SELECT * FROM accepted_uses'):
-                if retired:
-                    if self._db.execute('SELECT 1 FROM authority WHERE accepted_id=?',(accepted_id,)).fetchone():
-                        raise StratboxValueError('evidence.ledger_corrupt')
-                    continue
-                ref = decode(raw)
-                record = self._record_body(ref)
-                if (record.get('accepted_use_ref') != AcceptedUseRef(self.stream_id,accepted_id,identity)
-                        or record.get('value_identity') != identity or record.get('accepted_value_id') != accepted_id
-                        or record.get('producer_action_id',record.get('action_id','')) != producer
-                        or (record.get('producer_authority') or '') != authority or record.get('output_authority_epoch') != 2
-                        or ref.digest not in group_members.get(sequence,set())):
-                    raise StratboxValueError('evidence.ledger_corrupt')
-                if (record.get('value_payload_ref') is not None
-                        and payloads.get(record['value_payload_ref']) != identity):
-                    raise StratboxValueError('evidence.object_corrupt')
-                semantic_authority = sorted(self._authority_rows(record))
-                compact = self.objects.get(ref)
-                witness_ref = compact.get('proof_refs', {}).get(AUTHORITY_FIELD)
-                witnessed = (() if witness_ref is None else
-                    expand_record({'proof_refs':{AUTHORITY_FIELD:witness_ref}}, self.objects,
-                        max_bytes=self.objects.max_object_bytes).get(AUTHORITY_FIELD))
-                if witnessed != tuple(row[1:] for row in semantic_authority):
-                    raise StratboxValueError('evidence.ledger_corrupt')
-                actual_authority = set(self._db.execute('SELECT * FROM authority WHERE accepted_id=?',(accepted_id,)))
-                if actual_authority != {(*row, ordinal) for ordinal, row in enumerate(semantic_authority)}:
-                    raise StratboxValueError('evidence.ledger_corrupt')
-                expected_edges = {(accepted_id,dependency.accepted_value_id,'input') for dependency in record.get('dependency_uses',())}
-                actual_edges = set(self._db.execute('SELECT * FROM edges WHERE dependent=?',(accepted_id,)))
-                if actual_edges != expected_edges:
-                    raise StratboxValueError('evidence.ledger_corrupt')
-                for dependency in record.get('dependency_uses',()):
-                    dependency_row = self._accepted_row(dependency,allow_retired=True)
-                    if dependency_row[3] >= sequence:
-                        raise StratboxValueError('evidence.ledger_corrupt')
-            self._validate_lifecycle_integrity()
-            self._validate_product_integrity()
-            return {'stream_id':self.stream_id,'tail':self._tail,'verified_objects':len(closure),
-                'verified_payloads':len(payloads),'validated_payload_bytes':payload_bytes}
+        return validate_relations(self)
 
     def export_checkpoint(self, destination, *, max_bytes=None, max_files=None, max_file_bytes=None):
         destination = Path(destination).resolve()
@@ -1659,59 +1093,8 @@ class SQLiteStateEvidence(_Retention, StorageCapacity, LifecycleJournal, Product
             if self._work_reservations.entries:
                 raise StratboxValueError('evidence.reservations_active')
             self.validate_integrity()
-            roots = tuple(self.objects.closure(self._roots()))
-            total, files = 0, 0
-            def charge(size):
-                nonlocal total, files
-                total += size
-                files += 1
-                if (max_bytes is not None and total > max_bytes or max_files is not None and files > max_files
-                        or max_file_bytes is not None and size > max_file_bytes):
-                    raise StratboxValueError('journal.checkpoint_size_limit')
-            try:
-                ensure_directory_schema(destination,'journal')
-                source_features = (json.loads((self.directory/'schema.json').read_bytes()).get('features', ())
-                    if self.directory is not None else ())
-                if self._shared_payload_feature or 'disjoint-mapping/1' in source_features:
-                    from stratbox.core.storage.schema import require_directory_feature
-                    require_directory_feature(destination, 'journal', 'disjoint-mapping/1')
-                identity = destination/'stream-id'
-                identity.write_text(self.stream_id)
-                codec_files=[]
-                if self._payload_codec_requirements:
-                    codec_path=destination/'payload-codecs.json'
-                    atomic_json(codec_path,{'schema':'stratbox.payload-codecs/1','codecs':self._payload_codec_requirements})
-                    codec_files.append(codec_path)
-                database_bytes = self._db.execute('PRAGMA page_count').fetchone()[0] * self._db.execute('PRAGMA page_size').fetchone()[0]
-                overhead = (destination/'schema.json').stat().st_size + identity.stat().st_size + sum(path.stat().st_size for path in codec_files)
-                if (max_file_bytes is not None and database_bytes > max_file_bytes
-                        or max_bytes is not None and database_bytes + overhead + sum(ref.size for ref in roots) > max_bytes
-                        or max_files is not None and len(roots) + 3 + len(codec_files) > max_files):
-                    raise StratboxValueError('journal.checkpoint_size_limit')
-                database = sqlite3.connect(destination/'ledger.sqlite')
-                try:
-                    def progress(status,remaining,total_pages):
-                        if max_file_bytes is not None and total_pages * self._db.execute('PRAGMA page_size').fetchone()[0] > max_file_bytes:
-                            raise StratboxValueError('journal.checkpoint_size_limit')
-                    self._db.backup(database,pages=256,progress=progress)
-                    database.execute('PRAGMA journal_mode=DELETE')
-                finally:
-                    database.close()
-                for path in (destination/'schema.json',identity,destination/'ledger.sqlite',*codec_files):
-                    charge(path.stat().st_size)
-                    with path.open('rb') as stream:
-                        os.fsync(stream.fileno())
-                objects = ImmutableObjects(destination/'objects',self.stream_id,
-                    max_object_bytes=self.objects.max_object_bytes,max_bytes=self.objects.max_bytes,
-                    max_objects=self.objects.max_objects)
-                for ref in roots:
-                    charge(ref.size)
-                    objects.put_raw(ref,self.objects._read(ref))
-                sync_directory(destination)
-            except BaseException:
-                shutil.rmtree(destination,ignore_errors=True)
-                raise
-            return self.recovery_metadata()
+            return export_cut(self, destination, max_bytes=max_bytes, max_files=max_files,
+                              max_file_bytes=max_file_bytes)
 
     def import_suffix(self, live, *, after, max_bytes=None, max_files=None, max_file_bytes=None):
         """Install one monotonic canonical cut and its exact fact suffix.
@@ -1739,136 +1122,17 @@ class SQLiteStateEvidence(_Retention, StorageCapacity, LifecycleJournal, Product
             self.validate_integrity()
             if live._db.in_transaction:
                 raise StratboxValueError('evidence.query_invalid')
-            tables = ('accepted_uses', 'acceptance_groups', 'authority', 'edges', 'roots', 'facts', 'consumers', 'projection_charges', 'basis_uses', 'change_observations', *PRODUCT_TABLES)
-            temporary = {table: 'recovery_suffix_' + table for table in tables}
+            temporary = suffix_relations()
             live._db.execute('BEGIN')
             try:
-                live.validate_integrity()
-                if (live.stream_id != self.stream_id or self._tail != after
-                        or live._tail < after or live._floor > after
-                        or live._generation < self._generation or live._cursor_key != self._cursor_key):
-                    raise StratboxValueError('journal.stream_identity_conflict')
-                # Temporary SQLite relations bound resident memory during exact
-                # overlap checks and a large, independently owned suffix copy.
-                for table in tables:
-                    name = temporary[table]
-                    self._db.execute('DROP TABLE IF EXISTS temp.' + name)
-                    self._db.execute('CREATE TEMP TABLE ' + name + ' AS SELECT * FROM main.' + table + ' WHERE 0')
-                    columns = self._db.execute('PRAGMA main.table_info(' + table + ')').fetchall()
-                    statement = 'INSERT INTO ' + name + ' VALUES(' + ','.join('?' for _ in columns) + ')'
-                    rows = live._db.execute('SELECT * FROM ' + table)
-                    while page := rows.fetchmany(256):
-                        self._db.executemany(statement, page)
-                for table, columns in (('accepted_uses', 'accepted_id'), ('acceptance_groups', 'commit_id'),
-                        ('facts', 'sequence'), ('consumers', 'name'), ('roots', 'owner_type,owner_id,digest'),
-                        ('product_editions','accepted_id'),('product_transitions','transition_id'),
-                        ('product_slots','slot_key'),('product_delivery_intents','delivery_id'),
-                        ('product_delivery_outcomes','delivery_id,identity')):
-                    self._db.execute('CREATE UNIQUE INDEX temp.' + temporary[table] + '_identity ON ' +
-                        temporary[table] + '(' + columns + ')')
-                for table, identity in (('accepted_uses', 'accepted_id'), ('acceptance_groups', 'commit_id')):
-                    name = temporary[table]
-                    columns = [row[1] for row in self._db.execute('PRAGMA main.table_info(' + table + ')')]
-                    immutable_columns = [column for column in columns if column != 'retired']
-                    conflict = ' OR '.join('a."' + column + '" IS NOT b."' + column + '"' for column in immutable_columns)
-                    if (self._db.execute('SELECT 1 FROM main.' + table + ' a LEFT JOIN ' + name + ' b ON a.' + identity + '=b.' + identity +
-                            ' WHERE b.' + identity + ' IS NULL OR (' + conflict + ') OR a.retired>b.retired LIMIT 1').fetchone()
-                            or self._db.execute('SELECT 1 FROM ' + name + ' b LEFT JOIN main.' + table + ' a ON a.' + identity + '=b.' + identity +
-                                ' WHERE b.retired NOT IN (0,1) OR (a.' + identity + ' IS NULL AND b.sequence<=?) LIMIT 1', (after,)).fetchone()):
-                        raise StratboxValueError('evidence.commit_conflict')
-                for table,keys in (('product_editions',('accepted_id',)),('product_transitions',('transition_id',)),
-                        ('product_delivery_intents',('delivery_id',)),('product_delivery_outcomes',('delivery_id','identity'))):
-                    name=temporary[table]
-                    columns=[row[1] for row in self._db.execute('PRAGMA main.table_info('+table+')')]
-                    match=' AND '.join('a."'+key+'"=b."'+key+'"' for key in keys)
-                    conflict=' OR '.join('a."'+column+'" IS NOT b."'+column+'"' for column in columns)
-                    if (self._db.execute('SELECT 1 FROM main.'+table+' a LEFT JOIN '+name+' b ON '+match+
-                            ' WHERE b."'+keys[0]+'" IS NULL OR ('+conflict+') LIMIT 1').fetchone()
-                            or self._db.execute('SELECT 1 FROM '+name+' b LEFT JOIN main.'+table+' a ON '+match+
-                                ' WHERE a."'+keys[0]+'" IS NULL AND b.sequence<=? LIMIT 1',(after,)).fetchone()):
-                        raise StratboxValueError('evidence.commit_conflict')
-                if self._db.execute('''SELECT 1 FROM main.facts a LEFT JOIN recovery_suffix_facts b USING(sequence)
-                        WHERE a.sequence>? AND a.sequence<=? AND
-                        (b.sequence IS NULL OR a.payload IS NOT b.payload OR a.kind IS NOT b.kind OR a.run_id IS NOT b.run_id)
-                        LIMIT 1''', (live._floor, after)).fetchone():
-                    raise StratboxValueError('evidence.fact_conflict')
-                if self._db.execute('''SELECT 1 FROM main.consumers a JOIN recovery_suffix_consumers b USING(name)
-                        WHERE a.name<>'source-state' AND b.sequence<a.sequence LIMIT 1''').fetchone():
-                    raise StratboxValueError('journal.consumer_regression')
-                if self._db.execute('''SELECT 1 FROM main.roots a JOIN recovery_suffix_roots b
-                        ON a.owner_type=b.owner_type AND a.owner_id=b.owner_id AND a.digest=b.digest
-                        WHERE a.ref IS NOT b.ref LIMIT 1''').fetchone():
-                    raise StratboxValueError('evidence.object_corrupt')
-                accepted_count = self._db.execute('SELECT count(*) FROM recovery_suffix_accepted_uses').fetchone()[0]
-                group_count = self._db.execute('SELECT count(*) FROM recovery_suffix_acceptance_groups').fetchone()[0]
-                authority_count = self._db.execute('SELECT count(*) FROM recovery_suffix_authority').fetchone()[0]
-                edge_count = self._db.execute('SELECT count(*) FROM recovery_suffix_edges').fetchone()[0]
-                fact_bytes = self._bytes + self._db.execute(
-                    'SELECT coalesce(sum(size),0) FROM recovery_suffix_facts WHERE sequence>?', (after,)).fetchone()[0]
-                if (accepted_count > self.max_accepted_uses or group_count > self.max_acceptance_groups or edge_count > self.max_edges
-                        or authority_count > self.max_authority_rows
-                        or live._tail - self._floor > self.capacity or fact_bytes > self.max_bytes):
-                    raise StratboxRuntimeError('evidence.capacity_exhausted')
-                if any(self._db.execute('SELECT count(*) FROM '+temporary[table]).fetchone()[0]>
-                        getattr(self,'max_'+table) for table in PRODUCT_TABLES):
-                    raise StratboxRuntimeError('evidence.capacity_exhausted')
-                refs = tuple(live.objects.closure(live._roots()))
-                additions = tuple(ref for ref in refs if ref.digest not in self.objects._sizes)
-                object_bytes = self.objects.bytes_used + sum(ref.size for ref in additions)
-                object_count = len(self.objects._sizes) + len(additions)
-                page_size = self._db.execute('PRAGMA main.page_size').fetchone()[0]
-                initial_database_bytes = self._db.execute('PRAGMA main.page_count').fetchone()[0] * page_size
-                if object_bytes > self.objects.max_bytes or object_count > self.objects.max_objects:
-                    raise StratboxRuntimeError('evidence.capacity_exhausted')
-                if (max_files is not None and object_count + 3 > max_files
-                        or max_bytes is not None and initial_database_bytes + object_bytes > max_bytes
-                        or max_file_bytes is not None and (initial_database_bytes > max_file_bytes
-                            or any(ref.size > max_file_bytes for ref in additions))):
-                    raise StratboxValueError('journal.checkpoint_size_limit')
-                for ref in refs:
-                    self.objects.put_raw(ref, live.objects._read(ref))
+                page_size, object_bytes = stage_suffix(self, live, temporary, after=after,
+                    max_bytes=max_bytes, max_files=max_files, max_file_bytes=max_file_bytes)
                 try:
                     with self.ledger.transaction():
-                        for table, identity in (('accepted_uses', 'accepted_id'), ('acceptance_groups', 'commit_id')):
-                            name = temporary[table]
-                            self._db.execute('UPDATE main.' + table + ' SET retired=(SELECT b.retired FROM ' + name +
-                                ' b WHERE b.' + identity + '=main.' + table + '.' + identity + ')')
-                            self._db.execute('INSERT INTO main.' + table + ' SELECT b.* FROM ' + name +
-                                ' b WHERE NOT EXISTS(SELECT 1 FROM main.' + table + ' a WHERE a.' + identity + '=b.' + identity + ')')
-                        # A surviving owner is authoritative for active grants
-                        # and edges. Unioning these would revive retired grants.
-                        for table in ('authority', 'edges', 'basis_uses', 'change_observations'):
-                            self._db.execute('DELETE FROM main.' + table)
-                            self._db.execute('INSERT INTO main.' + table + ' SELECT * FROM ' + temporary[table])
-                        for table,keys in (('product_editions',('accepted_id',)),('product_transitions',('transition_id',)),
-                                ('product_delivery_intents',('delivery_id',)),('product_delivery_outcomes',('delivery_id','identity'))):
-                            match=' AND '.join('a."'+key+'"=b."'+key+'"' for key in keys)
-                            self._db.execute('INSERT INTO main.'+table+' SELECT b.* FROM '+temporary[table]+
-                                ' b WHERE NOT EXISTS(SELECT 1 FROM main.'+table+' a WHERE '+match+')')
-                        self._db.execute('DELETE FROM main.product_slots')
-                        self._db.execute('INSERT INTO main.product_slots SELECT * FROM recovery_suffix_product_slots')
-                        self._db.execute("DELETE FROM roots WHERE owner_type<>'fact' OR CAST(owner_id AS INTEGER)>?", (after,))
-                        self._db.execute('INSERT OR IGNORE INTO roots SELECT * FROM recovery_suffix_roots')
-                        self._db.execute('INSERT INTO facts SELECT * FROM recovery_suffix_facts WHERE sequence>? ORDER BY sequence', (after,))
-                        # Saved pending charges remain conservative until the
-                        # recovered seed replays and acknowledges this union.
-                        self._db.execute('INSERT INTO projection_charges SELECT * FROM recovery_suffix_projection_charges WHERE true '
-                            'ON CONFLICT(sequence) DO UPDATE SET records=max(records,excluded.records),bytes=max(bytes,excluded.bytes)')
-                        self._db.execute("UPDATE ledger_meta SET value=? WHERE key='tail'", (str(live._tail),))
-                        self._db.execute("UPDATE ledger_meta SET value=? WHERE key='archived'", (str(max(self._archived, live._archived)),))
-                        self._db.execute("UPDATE ledger_meta SET value=? WHERE key='generation'", (str(live._generation),))
-                        for key in ('lifecycle_change_floor','lifecycle_change_count',
-                                *(table+'_count' for table in PRODUCT_TABLES if table!='product_slots')):
-                            value=live._db.execute('SELECT value FROM ledger_meta WHERE key=?',(key,)).fetchone()
-                            if value is None:raise StratboxValueError('evidence.ledger_corrupt')
-                            self._db.execute('UPDATE ledger_meta SET value=? WHERE key=?',(value[0],key))
-                        for name, cursor in self._db.execute("SELECT name,sequence FROM recovery_suffix_consumers WHERE name<>'source-state'"):
-                            self._db.execute('INSERT INTO consumers VALUES(?,?) ON CONFLICT(name) DO UPDATE SET sequence=excluded.sequence', (name, cursor))
+                        install_suffix(self, live, temporary, after=after)
                         self.validate_integrity()
-                        database_bytes = self._db.execute('PRAGMA main.page_count').fetchone()[0] * page_size
-                        if (max_file_bytes is not None and database_bytes > max_file_bytes
-                                or max_bytes is not None and database_bytes + object_bytes > max_bytes):
-                            raise StratboxValueError('journal.checkpoint_size_limit')
+                        check_installed_size(self, page_size, object_bytes,
+                            max_bytes=max_bytes, max_file_bytes=max_file_bytes)
                 except BaseException:
                     self._load_state()
                     raise

@@ -7,7 +7,7 @@ from stratbox.actions.model import ReuseContract, SourceRequirement, SourceBindi
 from stratbox.actions.model.domains import SeriesSpec
 from stratbox.actions.model.parameters import normalize_parameters, merge_parameter_contracts
 from stratbox.actions.plan.models import BoundCommand
-from stratbox.actions.preparation.resolution import resolve_specialization, target_id
+from stratbox.actions.catalog.resolution import resolve_specialization, target_id
 
 
 def _combine(left, right):

@@ -125,7 +125,7 @@ def _validate_owners(root, manifest, *, limits, admitted_types=None, payload_cod
     from stratbox.core.storage.evidence.store import StateEvidenceStore
     from stratbox.core.storage.source_state import SQLiteSourceState
     from stratbox.core.storage.checkpoints import metadata
-    from stratbox.core.recovery.owner_validation import validate_effects, validate_notifications, validate_products
+    from stratbox.core.recovery.owner_validation import validate_effects, validate_notification_cut, validate_products
     from stratbox.core.recovery.dependencies import _validate_dependency_closure
     with (
         StateEvidenceStore.checkpoint_view(root / 'journal', payload_codecs=payload_codecs,
@@ -157,6 +157,7 @@ def _validate_owners(root, manifest, *, limits, admitted_types=None, payload_cod
                         or db.execute('PRAGMA foreign_key_check').fetchone() is not None):
                     raise StratboxValueError('recovery.owner_checkpoint_integrity')
         if 'notification_state' in manifest['owners']:
-            validate_notifications(root, manifest['owners']['notification_state'],
-                store.journal, store.evidence, effects)
-
+            from stratbox.core.notifications.snapshot import open_snapshot
+            with open_snapshot(root / 'notifications' / 'dispatch.sqlite',
+                               manifest['owners']['notification_state']) as snapshot:
+                validate_notification_cut(snapshot, store.journal, store.evidence, effects)

@@ -65,6 +65,7 @@ def invocation_shape(command, values):
         'evidence_requirements': command.evidence_requirements,
         'logical_output': command.logical_output,
         'qualified_method': command.qualified_method,
+        'progress': command.method.progress,
         'settlement_only': command.settlement_only,
         'source_requirements': command.source_requirements,
         'semantic_rules': command.semantic_rules,

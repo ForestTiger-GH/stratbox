@@ -167,6 +167,12 @@ def restore_recovery_package(directory, destination, *, providers=None, limits=N
             state.validate_against(journal, evidence=evidence, max_bytes=limits.max_bytes,
                 max_object_bytes=min(limits.max_file_bytes, store.max_object_bytes))
             _verify_projected_references(state, effects, result, limits, store=store)
+            if 'notification_state' in manifest['owners']:
+                from stratbox.core.notifications.snapshot import open_snapshot
+                from stratbox.core.recovery.owner_validation import validate_notification_cut
+                with open_snapshot(destination / 'notifications' / 'dispatch.sqlite',
+                                   expected_notification) as snapshot:
+                    validate_notification_cut(snapshot, journal, evidence, effects)
             recovery = {'original_cut_tail': cutoff, 'recovered_tail': recovered_tail,
                 'source_state_applied_through': checkpoint.applied_through,
                 'effect_authority': 'surviving_original' if recovered_effects else 'backup_cut'}
@@ -185,4 +191,3 @@ def restore_recovery_package(directory, destination, *, providers=None, limits=N
             cleanup.pop_all()
             return {'providers': result, 'store': store, 'manifest': manifest, 'recovery': recovery,
                 'recovered_tail': recovered_tail}
-

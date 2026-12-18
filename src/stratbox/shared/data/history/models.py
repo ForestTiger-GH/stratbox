@@ -108,7 +108,7 @@ class RevisionChronology:
     order: int | None = None
 
     def __post_init__(self):
-        from stratbox.shared.data.lifecycle import KnowledgeCut
+        from stratbox.shared.data.cuts import KnowledgeCut
         for value in (self.rule_identity, self.evidence_ref):
             if type(value) is not str or not value or len(value) > 4096:
                 raise StratboxValueError('history.chronology_evidence_required')

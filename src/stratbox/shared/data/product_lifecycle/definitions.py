@@ -10,7 +10,7 @@ from datetime import datetime
 
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.expectations import AlternativeGroup, ExpectationSet, MemberKey
-from stratbox.shared.data.lifecycle import KnowledgeCut
+from stratbox.shared.data.cuts import KnowledgeCut
 from stratbox.shared.data.observations import PeriodRef
 from stratbox.shared.data.qualifications import QUALIFICATION_KINDS, QualificationRequirement, ScopeRef
 from stratbox.shared.errors import StratboxValueError

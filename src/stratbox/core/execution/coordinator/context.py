@@ -405,7 +405,7 @@ def make_context(coordinator, run, task, inputs):
         product_requirements=product_requirements,
         scientific_inputs_qualified=scientific_inputs_qualified,
         read_retention_basis=read_retention_basis,
-        progress=coordinator.work.progress_reporter(generation_id, command.id), close=resources.close,
+        progress=coordinator.work.progress_reporter(generation_id, command.id, command.method.progress), close=resources.close,
         budget_view=resources.budget(budget))
     return CommandContext(run_id=run.run_id, task_id=task.spec.task_id, action_id=command.id,
         parameters=isolate(task.bound_parameters, max_bytes=coordinator.settings.max_retained_bytes),

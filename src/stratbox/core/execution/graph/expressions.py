@@ -8,7 +8,8 @@ from inspect import getattr_static
 from math import isfinite
 from types import MappingProxyType, MemberDescriptorType
 
-from stratbox.actions.plan.models import CanonicalValueRef, ValueRef
+from stratbox.actions.model.references import CanonicalValueRef
+from stratbox.actions.plan.models import ValueRef
 from stratbox.shared.errors.failures import ExecutionFailure
 
 

@@ -7,7 +7,8 @@ from stratbox.actions.commands.regional_mart.render import DEFINITION as RENDER
 from stratbox.actions.commands.regional_mart.verify import DEFINITION as VERIFY
 from stratbox.actions.model import Call, InputRef, OutputRef
 from stratbox.actions.operations._builders import op
-from stratbox.actions.products.regional_mart.profile import MEMBERS, ROLES
+from stratbox.actions.products.regional_mart.contracts import ROLES
+from stratbox.actions.products.regional_mart.pilot.profile import MEMBERS
 
 _steps = [Call(f'render_{role}', RENDER.id, {'dataset': InputRef('dataset'), 'role': role}) for role in ROLES]
 _steps.append(Call('verify', VERIFY.id, {'dataset': InputRef('dataset'),

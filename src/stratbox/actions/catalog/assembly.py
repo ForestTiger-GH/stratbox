@@ -7,7 +7,7 @@ from functools import lru_cache
 from stratbox.shared.errors import ErrorCatalog, standard_error_catalog
 from stratbox.actions.model.immutable import fingerprint, freeze, WeaklyReferencable
 from stratbox.actions.model.parameters import ABSENT, ParameterContract, merge_parameter_contracts
-from stratbox.actions.preparation.resolution import target_record, resolve_specialization
+from stratbox.actions.catalog.resolution import target_record, resolve_specialization
 from stratbox.actions.catalog.definitions import ActionCatalog, standard_action_catalog
 from stratbox.actions.catalog.domains import DomainCatalog, load_domains
 from stratbox.actions.catalog.closure import derive_contracts

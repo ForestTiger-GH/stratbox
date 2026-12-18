@@ -3,7 +3,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 
 from stratbox.shared.data.configuration import field_value
-from stratbox.shared.data.lifecycle import KnowledgeCut
+from stratbox.shared.data.cuts import KnowledgeCut
 from stratbox.shared.data.qualifications import QualificationRequirement
 from stratbox.shared.data.state_evidence import AcceptedUseRef
 from stratbox.shared.errors import StratboxTypeError, StratboxValueError

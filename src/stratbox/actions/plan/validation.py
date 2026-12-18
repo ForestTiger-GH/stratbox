@@ -12,8 +12,9 @@ from graphlib import CycleError, TopologicalSorter
 from stratbox.actions.model.access import normalize_access_requirements, normalize_evidence_requirements
 from stratbox.actions.model.graph import ControlInput, control_path, control_qualifications, control_scalar, repeat_predicate
 from stratbox.actions.model.immutable import fingerprint
+from stratbox.actions.model.references import CanonicalValueRef
 from stratbox.actions.plan.models import (
-    PLAN_SCHEMA_EPOCH, CanonicalValueRef, ControlSource, OutputGuard, PreparedCondition,
+    PLAN_SCHEMA_EPOCH, ControlSource, OutputGuard, PreparedCondition,
     PreparedPlan, TemplateInput, ValueRef,
 )
 

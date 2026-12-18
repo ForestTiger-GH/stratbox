@@ -156,7 +156,7 @@ def _select_records(index, values, run, reference, value, *, projection_root=_UN
                     qualification_bindings=None, path=(), exact_only=False):
     """Return committed uses and rejected ambiguous candidates separately."""
     from stratbox.shared.data.state_evidence import AcceptedUseRef
-    from stratbox.actions.plan.models import CanonicalValueRef
+    from stratbox.actions.model.references import CanonicalValueRef
 
     def selected(records=(), rejected=(), *, exact=False):
         if qualification_bindings is not None and exact and records:

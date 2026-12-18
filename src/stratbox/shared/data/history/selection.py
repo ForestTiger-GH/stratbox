@@ -8,7 +8,7 @@ from stratbox.shared.data.history.ledger import _expectations
 from stratbox.shared.data.history.ledger import _result
 from stratbox.shared.data.history.ledger import history_for
 from stratbox.shared.data.history.models import RevisionDecision
-from stratbox.shared.data.selection import observation_key
+from stratbox.shared.data.observation_identity import observation_key
 
 
 

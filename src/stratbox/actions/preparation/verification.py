@@ -12,11 +12,12 @@ from stratbox.actions.model import CommandDefinition, OperationDefinition, Graph
 from stratbox.actions.model.immutable import fingerprint
 from stratbox.actions.model.graph import control_parts
 from stratbox.actions.preparation.binding import bind_command, preserve_port_contract
-from stratbox.actions.preparation.resolution import target_record, resolve_specialization
+from stratbox.actions.catalog.resolution import target_record, resolve_specialization
 from stratbox.actions.catalog.diagnostics import control_diagnostics, diagnostic_contract
 from stratbox.actions.catalog.closure import graph_calls, graph_bounds
 from stratbox.actions.plan.contracts import scope_contract
-from stratbox.actions.plan.models import CanonicalValueRef, ControlSource, OutputGuard, ValueRef, TemplateInput
+from stratbox.actions.model.references import CanonicalValueRef
+from stratbox.actions.plan.models import ControlSource, OutputGuard, ValueRef, TemplateInput
 from stratbox.actions.preparation.recipes import verify_control_requirements
 
 

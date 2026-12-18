@@ -52,84 +52,107 @@ def validate_effects(root, expected, *, admitted_types=None):
     return view
 
 
-def validate_notifications(root, expected, journal, evidence, effects):
-    """Validate cursor, dedup history, outbox and receipt obligations together."""
+def _retained_fact(journal, sequence):
+    page = journal.read_page(after=sequence - 1, limit=1, scan_limit=1, max_bytes=64 * 1024**2)
+    if len(page.facts) != 1 or page.facts[0].sequence != sequence:
+        raise StratboxValueError('recovery.notification_intent_conflict')
+    return page.facts[0]
+
+
+def validate_notification_cut(snapshot, journal, evidence, effects):
+    """Apply identical read-only evidence rules to the backup and final cut."""
     from stratbox.core.notifications.consumption import Selection, member_views
-    from stratbox.core.notifications.state import _intent
+    from stratbox.core.notifications.state import FileNotificationState, build_intent, intent_identity
+
+    expected = snapshot.expected
     head = journal.checkpoint()
-    stream, tail = head.stream_id, head.tail
-    with closing(_open(root / 'notifications' / 'dispatch.sqlite', 'notifications')) as db:
-        scope = db.execute("SELECT value FROM state_identity WHERE key='identity'").fetchone()
-        subscriptions = tuple({'subscription_id': row[0], 'sequence': row[1],
-                               'stream_id': row[2], 'initial_after': row[3]}
-                              for row in db.execute('SELECT id,cursor,stream,initial_after FROM subscriptions ORDER BY id LIMIT 10001'))
-        if (len(subscriptions) > 10000 or scope != (expected['scope_id'],)
-                or metadata(subscriptions) != expected['subscriptions']
-                or db.execute('SELECT count(*) FROM intents').fetchone()[0] != expected['pending_count']):
+    if (expected['provider_id'] != FileNotificationState.provider_id
+            or snapshot.scope() != expected['scope_id']
+            or snapshot.pending_count() != expected['pending_count']
+            or expected['pending_count'] > expected['capacity']):
+        raise StratboxValueError('recovery.notification_owner_conflict')
+    subscriptions = {}
+    for key, policy, cursor, stream, initial in snapshot.subscriptions():
+        if (len(subscriptions) >= min(10000, expected['capacity'])
+                or not isinstance(key, str) or not 0 < len(key) <= 4096
+                or not isinstance(policy, str) or len(policy) != 64
+                or any(c not in '0123456789abcdef' for c in policy)):
             raise StratboxValueError('recovery.notification_owner_conflict')
-        for item in subscriptions:
-            if (item['stream_id'] != stream or type(item['sequence']) is not int
-                    or type(item['initial_after']) is not int
-                    or not 0 <= item['initial_after'] <= item['sequence'] <= tail):
-                raise StratboxValueError('recovery.notification_cursor_conflict')
-        if db.execute('''SELECT 1 FROM consumed c LEFT JOIN subscriptions s ON s.id=c.subscription
-                WHERE s.id IS NULL OR c.sequence<=s.initial_after OR c.sequence>s.cursor
-                OR c.selected NOT IN (0,1) LIMIT 1''').fetchone() is not None:
+        if (stream != head.stream_id or type(cursor) is not int or type(initial) is not int
+                or not 0 <= initial <= cursor <= head.tail):
+            raise StratboxValueError('recovery.notification_cursor_conflict')
+        subscriptions[key] = policy, cursor, stream, initial
+    observed = tuple(dict(subscription_id=key, sequence=cursor, stream_id=stream, initial_after=initial)
+                     for key, (_, cursor, stream, initial) in subscriptions.items())
+    if metadata(observed) != metadata(expected['subscriptions']):
+        raise StratboxValueError('recovery.notification_owner_conflict')
+
+    # An excluded position in a filtered scan may have no stored identity.
+    # History may expire independently of pending delivery.
+    source_fact = None
+    for ordinal, (key, sequence, identity, selected) in enumerate(snapshot.positions(), 1):
+        state = subscriptions.get(key)
+        if (ordinal > expected['history_limit'] or state is None
+                or type(sequence) is not int or not state[3] < sequence <= state[1]
+                or selected not in (0, 1) or selected and identity is None):
             raise StratboxValueError('recovery.notification_consumption_conflict')
-        source_fact, member_identities = None, None
-        for intent_id, subscription, sequence, payload in db.execute(
-                'SELECT id,subscription,sequence,payload FROM intents ORDER BY sequence,id'):
-            intent = restore_tree(json.loads(payload))
-            state = db.execute('SELECT policy,cursor,stream FROM subscriptions WHERE id=?', (subscription,)).fetchone()
-            fact = intent.get('payload') if isinstance(intent, Mapping) else None
-            if (state is None or not isinstance(fact, Mapping) or intent.get('id') != intent_id
-                    or intent.get('subscription_id') != subscription or fact.get('fact_sequence') != sequence
-                    or fact.get('stream_id') != state[2] or not 0 < sequence <= state[1]
-                    or intent_id != fingerprint((subscription, state[0], fact['stream_id'],
-                                                 fact.get('run_id'), sequence, fingerprint(fact)))):
-                raise StratboxValueError('recovery.notification_intent_conflict')
-            # Acknowledged pages can be pruned while the durable intent remains
-            # pending. Where source coverage survives, qualify its exact payload.
-            if sequence > head.retained_after:
-                if source_fact is None or source_fact.sequence != sequence:
-                    page = journal.read_page(after=sequence - 1, limit=1, scan_limit=1,
-                        max_bytes=64 * 1024**2)
-                    if len(page.facts) != 1:
-                        raise StratboxValueError('recovery.notification_intent_conflict')
-                    source_fact, member_identities = page.facts[0], None
-                member = fact.get('member')
-                if member is not None:
-                    if (source_fact.kind not in {'acceptance.committed', 'output.reported'}
-                            or 'manifest_ref' not in source_fact.data or not isinstance(member, Mapping)):
-                        raise StratboxValueError('recovery.notification_intent_conflict')
-                    if member_identities is None:
-                        member_identities = {fingerprint(item) for item in member_views(evidence, source_fact)}
-                    if fingerprint(member) not in member_identities:
-                        raise StratboxValueError('recovery.notification_intent_conflict')
-                exact = _intent(Selection(source_fact, member), subscription, state[0], intent.get('route'))
-                if fingerprint(exact) != fingerprint(intent):
+        if identity is not None and sequence > head.retained_after:
+            if source_fact is None or source_fact.sequence != sequence:
+                source_fact = _retained_fact(journal, sequence)
+            if identity != fingerprint(source_fact):
+                raise StratboxValueError('recovery.notification_consumption_conflict')
+
+    source_fact, member_identities = None, None
+    for intent_id, subscription, sequence, payload in snapshot.intents():
+        intent = restore_tree(json.loads(payload))
+        state = subscriptions.get(subscription)
+        fact = intent.get('payload') if isinstance(intent, Mapping) else None
+        position = snapshot.position(subscription, sequence)
+        if (state is None or not isinstance(fact, Mapping) or intent.get('id') != intent_id
+                or intent.get('subscription_id') != subscription or fact.get('fact_sequence') != sequence
+                or type(sequence) is not int or not state[3] < sequence <= state[1]
+                or fact.get('stream_id') != state[2] or position is not None and not position[1]
+                or intent_id != intent_identity(subscription, state[0], fact)):
+            raise StratboxValueError('recovery.notification_intent_conflict')
+        # A retained fact must substantiate the entire selected payload.
+        # An outbox entry may legitimately outlive a pruned journal prefix.
+        if sequence > head.retained_after:
+            if source_fact is None or source_fact.sequence != sequence:
+                source_fact, member_identities = _retained_fact(journal, sequence), None
+            member = fact.get('member')
+            if member is not None:
+                if (source_fact.kind not in {'acceptance.committed', 'output.reported'}
+                        or 'manifest_ref' not in source_fact.data or not isinstance(member, Mapping)):
                     raise StratboxValueError('recovery.notification_intent_conflict')
-            receipt = effects.get(intent_id)
-            if receipt is not None and (receipt.kind != 'notification.deliver'
-                    or fingerprint(receipt.intent) != fingerprint(intent)):
-                raise StratboxValueError('recovery.notification_delivery_authority_conflict')
-        after = ''
-        while page := effects.page(after=after, limit=256, status='confirmed'):
-            for item in page:
-                receipt = effects.get(item['effect_id'])
-                if receipt.kind != 'notification.state' or not isinstance(receipt.value, Mapping):
-                    continue
-                checkpoint = receipt.value.get('checkpoint')
-                if isinstance(checkpoint, Mapping):
-                    current = db.execute('SELECT cursor,stream FROM subscriptions WHERE id=?', (receipt.resource,)).fetchone()
-                    if (current is None or current[1] != checkpoint.get('stream_id')
-                            or current[0] < checkpoint.get('sequence', tail + 1)):
-                        raise StratboxValueError('recovery.notification_preparation_authority_conflict')
-                acknowledgement = receipt.value.get('acknowledgement')
-                if isinstance(acknowledgement, Mapping) and db.execute(
-                        'SELECT 1 FROM intents WHERE id=?', (acknowledgement.get('intent_id'),)).fetchone():
-                    raise StratboxValueError('recovery.notification_acknowledgement_authority_conflict')
-            after = page[-1]['effect_id']
+                if member_identities is None:
+                    member_identities = {fingerprint(item) for item in member_views(evidence, source_fact)}
+                if fingerprint(member) not in member_identities:
+                    raise StratboxValueError('recovery.notification_intent_conflict')
+            exact = build_intent(Selection(source_fact, member), subscription, state[0], intent.get('route'))
+            if fingerprint(exact) != fingerprint(intent):
+                raise StratboxValueError('recovery.notification_intent_conflict')
+        receipt = effects.get(intent_id)
+        if receipt is not None and (receipt.kind != 'notification.deliver'
+                or fingerprint(receipt.intent) != fingerprint(intent)):
+            raise StratboxValueError('recovery.notification_delivery_authority_conflict')
+    after = ''
+    while page := effects.page(after=after, limit=256, status='confirmed'):
+        for item in page:
+            receipt = effects.get(item['effect_id'])
+            if receipt.kind != 'notification.state' or not isinstance(receipt.value, Mapping):
+                continue
+            checkpoint = receipt.value.get('checkpoint')
+            if isinstance(checkpoint, Mapping):
+                current = subscriptions.get(receipt.resource)
+                policy = receipt.intent.get('policy_identity') if isinstance(receipt.intent, Mapping) else None
+                if (current is None or current[2] != checkpoint.get('stream_id')
+                        or current[1] < checkpoint.get('sequence', head.tail + 1)
+                        or policy is not None and policy != current[0]):
+                    raise StratboxValueError('recovery.notification_preparation_authority_conflict')
+            acknowledgement = receipt.value.get('acknowledgement')
+            if isinstance(acknowledgement, Mapping) and snapshot.intent(acknowledgement.get('intent_id')):
+                raise StratboxValueError('recovery.notification_acknowledgement_authority_conflict')
+        after = page[-1]['effect_id']
 
 
 def validate_products(products, effects):

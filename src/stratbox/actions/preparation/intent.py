@@ -107,7 +107,7 @@ def normalize_intent(request, *, snapshot):
     target = request.target
     target_id = target if isinstance(target, str) else getattr(target, 'id', None)
     if target_id is not None:
-        from stratbox.actions.preparation.resolution import target_record
+        from stratbox.actions.catalog.resolution import target_record
         from stratbox.actions.model.targets import SeriesTarget, FeedTarget, CalculationTarget, ProductTarget
         record = target_record(snapshot.domains, target)
         target_type = {'SeriesSpec': SeriesTarget, 'PublicationSpec': FeedTarget,

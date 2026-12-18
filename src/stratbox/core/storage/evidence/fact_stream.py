@@ -1,13 +1,13 @@
 """Contiguous fact streams with explicit, consumer-safe retention checkpoints."""
 from dataclasses import fields, is_dataclass
-from datetime import date, time, timedelta
+from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 from collections.abc import Mapping
 import json
 
 from stratbox.shared.data.codecs.canonical import canonical_tree
 from stratbox.shared.data.codecs.identity import fingerprint
-from stratbox.shared.data.journal import JournalPage, JournalCheckpoint, _integer
+from stratbox.shared.data.journal import JournalFact, JournalPage, JournalCheckpoint, _integer
 from stratbox.shared.errors import StratboxRuntimeError, StratboxValueError
 
 _MAX_PAGE = 10000
@@ -60,6 +60,14 @@ def _preflight_metadata(value, limit, *, event_kind=None):
                 for item in part: visit(item, depth + 1)
             active.remove(id(part))
     visit(value)
+
+
+def _fact(raw):
+    from stratbox.core.storage.evidence.objects import decode
+    value = json.loads(raw)
+    value['data'] = decode(json.dumps(value['data']).encode())
+    value['occurred_at'] = datetime.fromisoformat(value['occurred_at'])
+    return JournalFact(**value)
 
 
 def _record_bytes(fact):

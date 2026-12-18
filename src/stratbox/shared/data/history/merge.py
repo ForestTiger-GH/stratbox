@@ -8,11 +8,11 @@ from stratbox.shared.data.history.ledger import _compatible
 from stratbox.shared.data.history.ledger import _result
 from stratbox.shared.data.history.ledger import _union_ledgers
 from stratbox.shared.data.history.ledger import history_grain
-from stratbox.shared.data.history.ledger import stable_semantics
+from stratbox.shared.data.history.view import stable_semantics
 from stratbox.shared.data.history.membership import HistoryMembership
 from stratbox.shared.data.history.models import HistoryLimits
 from stratbox.shared.data.history.membership import HISTORY_SCHEMA
-from stratbox.shared.data.selection import observation_key
+from stratbox.shared.data.observation_identity import observation_key
 
 
 def merge_histories(datasets, *, allow_cross_source=False, grain=(), limits=HistoryLimits()):

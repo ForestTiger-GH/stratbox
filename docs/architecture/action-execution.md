@@ -16,6 +16,9 @@ coverage of every historical publisher layout.
 2. Specialization — a direct method and narrow settings for one action.
 3. Preparation — typed closure, source agreement and retained purposes.
 4. Execution — physical work, values, effects and observation.
+5. Fundamental contracts — identify the catalog, request, plan and binding.
+6. Actions and tasks — interpret a cascade, a managed batch and their receipts.
+7. Activity and timing — declare progress and qualify a remaining-time estimate.
 
 ## 1. Ownership
 
@@ -62,6 +65,12 @@ source requirements, resources and effects. Actual input evidence is checked
 against the requested target. A known B original cannot satisfy an A-only request.
 Unknown caller attribution remains qualified until the required checks establish
 it. A shared asset can support several series through explicit logical uses.
+
+The preparer resolves specialization through `actions.catalog.resolution`.
+For each expanded graph body, `actions.preparation.dependencies` follows
+reachable dependencies while preserving order and required checks. A
+`CanonicalValueRef` belongs to `actions.model.references`. Resolution of that
+reference against evidence belongs to execution.
 
 Logical operation/scenario/cascade scopes survive lowering into physical work.
 Bounded maps, format dispatch and scientific iteration enter the same admission
@@ -142,3 +151,79 @@ Stable semantic type tokens and explicit wire/storage epochs replace dependence
 on Python module locations. The [implementation guide](../current-how/actions-and-fundamental-contracts.md)
 owns detailed APIs; the [cutover procedure](../current-how/wave-i-storage-cutover.md)
 owns transition of installed profiles.
+
+## 6. Choose an action or a managed task
+
+**Refresh a group of sources through a catalog cascade.** Use
+`cascade.sources.refresh` for the scenario composition. The cascade accepts
+homogeneous materials or nested requests. A nested request can be an
+`InvocationRequest` or a mapping. Its output selection must be absent
+(`outputs=None`) or name the single agreed output. Unsupported member
+constraints and selection anchors fail during preparation with the member
+index and field, before provider access. A cascade can succeed when an
+optional branch fails and the cascade's own obligations are satisfied.
+
+**Run different tasks in one workspace.** A DataSpace task coordinates
+managed material, child actions and result registration. An analytical task
+can reuse a verified local result or invoke multiple catalog actions. Use
+`sources_batch` for a managed batch. `DataSpace.describe_batch()` describes
+the machine contract. Read `result.manifest["outcome"]` for separate
+`execution` and `coverage` values.
+
+| Evidence in a managed batch | Execution | Coverage |
+| --- | --- | --- |
+| All requested members confirmed | `succeeded` | `complete` |
+| Useful confirmed results and an allowed optional omission | `partial` | `partial` |
+| No useful result from a closed set of members | `failed` | `none` |
+| A required member failed | `failed` | Actual coverage of the available results |
+
+An unresolved inventory can produce `unknown` coverage. Contradictory inputs
+can produce `conflicted` coverage. Check an uncertain external effect against
+its receipt before retrying. `result.actions()` identifies actual child
+actions. Reuse of local results can leave that list empty.
+
+**Reopen an edition.** Preparation selects inputs and establishes a request
+identity. A confirmed publication establishes the published revision. The
+visible path may be shared by several revisions, so retain the immutable
+reference and check the receipt against its snapshot. A matching filename
+alone gives no guarantee of reuse. The build, input identities, applicability,
+retained evidence and current policy can change the reuse decision. A build
+change can require a cold calculation while a previously stored result remains
+readable. See [DataSpace](../current-how/data-space.md) and
+[reuse decisions](../current-how/data-reuse.md).
+
+## 7. Declare progress and interpret time estimates
+
+**Add a method-specific stage.** Give the selected method a finite vocabulary
+of phase and unit pairs. For example, a method which resolves geographic
+entries can declare the following pair.
+
+```python
+from stratbox.actions.model.activity import ProgressSpec
+from stratbox.actions.model.methods import MethodRef
+
+method = MethodRef(
+    "example.geography:resolve",
+    progress=ProgressSpec((("resolve_provinces", "provinces"),)),
+)
+```
+
+The example locator represents an application-supplied method. The method
+reports through `context.progress.report` with that phase, unit and its
+completed count. An explicit declaration replaces the standard technical
+vocabulary and participates in the catalog identity, plan seal and physical
+reuse decision. For example, the SORS compiler declares its six compilation
+phases in its domain binding.
+
+The execution service rejects an unknown phase, wrong unit or invalid counter
+without stopping the calculation. Inspect `service.statistics()["activity_rejected"]`
+for bounded counts by reason. An unchanged or coalesced report may also
+return false. Optional observation and notification delivery remain independent.
+
+**Read a remaining-time estimate.** The coordinator captures a closed graph
+of at most 64 tasks and its resource and activity observations under the
+execution condition. `core.execution.estimation` reads historical intervals
+and simulates the schedule outside that condition. Before returning or caching
+the estimate, the coordinator rechecks the run, physical activity and resource
+revisions. Cancellation, shutdown, missing history or a changed cut can
+suppress an estimate. Cached estimates expire after two seconds.

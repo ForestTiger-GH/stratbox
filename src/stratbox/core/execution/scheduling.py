@@ -13,6 +13,7 @@ class Scheduling:
         self.settings = settings
         self.pool = ThreadPoolExecutor(max_workers=settings.max_workers, thread_name_prefix='stratbox')
         self.used = {}
+        self.resource_revision = 0
         self.next_ticket = 0
         self._metrics_lock = Lock()
         self._active_resources, self._peak_resources = {}, {}
@@ -91,12 +92,14 @@ class Scheduling:
         owned = dict(claims)
         for resource, amount in owned.items():
             self.used[resource] = self.used.get(resource, 0) + amount
+        if owned:
+            self.resource_revision += 1
         return owned
 
 
     def release(self, claims):
         for resource, amount in claims.items():
             self.used[resource] -= amount
-        claims.clear()
-
-
+        if claims:
+            self.resource_revision += 1
+            claims.clear()

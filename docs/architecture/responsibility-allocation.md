@@ -14,24 +14,53 @@ The SDK exposes one coherent catalog selection and the same preparation path to
 all callers. [The contract LDD](../ldd/action-contracts-and-admission.md) specifies
 these seams without assigning application authority to discovery metadata.
 
-## Functional owners in the local core
+## Contents
+
+1. Functional owners — locate the code responsible for a state change.
+2. Follow a task — trace the evidence for a file change, an index update or a notification.
+
+## 1. Functional owners in the local core
 
 | Mechanism | Responsibility |
 | --- | --- |
 | `core.execution.service` | Composes one owner set and delegates the public session lifecycle. |
-| `core.execution.coordinator` | Serializes admitted state transitions, cancellation and terminal outcomes. |
+| `core.execution.coordinator` | Serializes admitted state transitions, cancellation and terminal outcomes. Captures bounded observations for a progress query. |
+| `actions.model.activity`, `core.execution.activity`, `core.execution.estimation` | Model declares phase and unit pairs. Execution checks each report and computes a provisional schedule from a detached snapshot. |
 | `core.execution.admission`, `scheduling`, `runner`, `graph` | Bind work, allocate the sole worker pool, invoke methods and expand finite graphs. |
 | `core.execution.values`, `acceptance` | Retain physical values and prepare logical output uses for the canonical acceptance protocol. |
 | `core.materials`, `core.storage.streams` | Qualify readable carriers and perform bounded physical byte access. |
 | `core.storage.evidence` | Owns one ledger, object store, writer fence, capacity book and storage recovery path. Commits canonical outputs and their compact facts atomically. |
 | `core.effects`, `core.runtime.access` | Own receipts, durable claims and scoped provider operations bound to the exact live intent. |
-| `core.processing`, `core.publication`, `core.maintenance` | Assess required work, publish retained outputs and apply explicit conditional file plans. |
-| `core.observability` | Publishes ordinary facts, offers committed facts to optional observers and projects canonical events into Source State. |
+| `core.processing`, `core.publication` | Assess required work and publish retained outputs. |
+| `core.materials.maintenance` | Plans and applies conditional operations on named files through scoped storage access. |
+| `core.runtime.maintenance` | Evaluates pressure, previews retirement blockers and coordinates maintenance of a persistent operating profile. |
+| `core.observability` | Publishes ordinary facts and offers committed facts to the bounded optional observer queue. |
+| `core.runtime.source_projection` | Connects the Source State store to Journal, Evidence and capacity reconciliation. |
+| `core.storage.source_state.projection` | Resolves committed records and applies a bounded page to the source index before acknowledging coverage. |
 | `core.notifications` | Consumes confirmed journal coverage and owns subscription cursors, dispatch intents and delivery state. |
-| `core.recovery` | Coordinates and verifies cross-owner checkpoints and writer transfer. |
+| `core.notifications.snapshot` | Reads one captured subscription database, including consumed positions and pending intents. |
+| `core.recovery` | Verifies the backup and the final merged state across owners before transferring the writer. |
 | `core.runtime.configuration`, `core.runtime.activation` | Record configured roles, materialize technical choices on demand and own the resulting adapter lifetime. |
-| `core.runtime.profiles` | Own persistent operating resources; the SDK composes this profile with its ordinary facade. |
+| `core.runtime.profiles` | Own persistent operating resources. The SDK composes this profile with its ordinary facade. |
 
 These owners share the coordinator's agreed transition state through narrow
 ports. Functional command modules are adapters to those owners. Domain methods
 continue to own publisher interpretation and scientific rules.
+
+## 2. Follow a task across owners
+
+**Change a retained file.** The command adapter calls the material maintenance
+plan and checks its prerequisites. The bound provider performs the permitted
+operation. The effect receipt records its physical outcome. For disk pressure
+or evidence retention, use profile maintenance and review its blockers first.
+
+**Find an accepted result.** The ledger commits the output group and event
+together. The projection advances separately. Compare the source index's
+applied sequence with the journal tail before interpreting a missing result.
+[State and evidence](state-and-evidence.md) explains the recovery order.
+
+**Notify a consumer.** A subscription selects a verified journal interval.
+Notification state commits both the intent and its cursor. Transport
+confirmation and removal of the pending intent are separate transitions.
+An observer callback has no role in this chain. See the
+[notification procedure](../current-how/action-notifications.md).

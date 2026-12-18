@@ -1,7 +1,6 @@
 """Verify and retain this owner's exact surviving checkpoint authority."""
 from __future__ import annotations
 from stratbox.shared.errors import StratboxValueError
-from collections.abc import Mapping
 from contextlib import closing
 import json
 from pathlib import Path
@@ -10,6 +9,8 @@ import tempfile
 from stratbox.shared.data.codecs.portable import restore_tree
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.core.storage.checkpoints import metadata as _metadata
+
+from stratbox.core.notifications.snapshot import open_snapshot
 
 def notification_metadata(value):
     """Database location changes on transfer; logical owner identity does not."""
@@ -58,34 +59,20 @@ def verified_checkpoint(package, manifest, cleanup, limits, effects, recovered_t
         if (monitor.execute('PRAGMA data_version').fetchone()[0] != generation
                 or notification_metadata(live.recovery_metadata()) != before):
             raise StratboxValueError('recovery.notification_owner_changed_during_capture')
-    stream_id = manifest['owners']['journal']['checkpoint']['stream_id']
-    with closing(_readonly_database(saved_path)) as saved, closing(_readonly_database(current_path)) as current:
-        if current.execute('PRAGMA integrity_check').fetchone()[0] != 'ok':
-            raise StratboxValueError('recovery.notification_checkpoint_integrity')
-        for subscription, policy, cursor, stream, initial in saved.execute(
-                'SELECT id,policy,cursor,stream,initial_after FROM subscriptions ORDER BY id'):
-            latest = current.execute('SELECT policy,cursor,stream,initial_after FROM subscriptions WHERE id=?',
-                                     (subscription,)).fetchone()
+    # Compare overlapping history only. The coordinated verifier checks the
+    # selected snapshot against the merged journal before writer transfer.
+    with open_snapshot(saved_path) as saved, open_snapshot(current_path) as current:
+        for subscription, policy, cursor, stream, initial in saved.subscriptions():
+            latest = current.subscription(subscription)
             if (latest is None or (latest[0], latest[2], latest[3]) != (policy, stream, initial)
                     or latest[1] < cursor):
                 raise StratboxValueError('recovery.notification_subscription_regressed')
-        for subscription, cursor, stream, initial in current.execute(
-                'SELECT id,cursor,stream,initial_after FROM subscriptions ORDER BY id'):
-            if (stream != stream_id or type(cursor) is not int or type(initial) is not int
-                    or not 0 <= initial <= cursor <= recovered_tail):
-                raise StratboxValueError('recovery.notification_cursor_conflict')
-        for subscription, sequence, identity, selected in saved.execute(
-                'SELECT subscription,sequence,identity,selected FROM consumed ORDER BY subscription,sequence'):
-            latest = current.execute('SELECT identity,selected FROM consumed WHERE subscription=? AND sequence=?',
-                                     (subscription, sequence)).fetchone()
-            # Bounded consumed-position history may expire. A surviving overlap
-            # still has to identify exactly the same consumed fact and choice.
+        for subscription, sequence, identity, selected in saved.positions():
+            latest = current.position(subscription, sequence)
             if latest is not None and latest != (identity, selected):
                 raise StratboxValueError('recovery.notification_consumption_conflict')
-        for intent_id, subscription, sequence, payload in saved.execute(
-                'SELECT id,subscription,sequence,payload FROM intents ORDER BY id'):
-            latest = current.execute('SELECT subscription,sequence,payload FROM intents WHERE id=?',
-                                     (intent_id,)).fetchone()
+        for intent_id, subscription, sequence, payload in saved.intents():
+            latest = current.intent(intent_id)
             if latest is not None:
                 if latest != (subscription, sequence, payload):
                     raise StratboxValueError('recovery.notification_intent_conflict')
@@ -94,41 +81,4 @@ def verified_checkpoint(package, manifest, cleanup, limits, effects, recovered_t
                 if (receipt is None or receipt.kind != 'notification.deliver' or receipt.status != 'confirmed'
                         or fingerprint(receipt.intent) != fingerprint(restore_tree(json.loads(payload)))):
                     raise StratboxValueError('recovery.notification_delivery_authority_missing')
-        for intent_id, subscription, sequence, payload in current.execute(
-                'SELECT id,subscription,sequence,payload FROM intents ORDER BY id'):
-            intent = restore_tree(json.loads(payload))
-            state = current.execute('SELECT policy,cursor,stream FROM subscriptions WHERE id=?',
-                                    (subscription,)).fetchone()
-            fact = intent.get('payload') if isinstance(intent, Mapping) else None
-            if (state is None or not isinstance(fact, Mapping) or intent.get('id') != intent_id
-                    or intent.get('subscription_id') != subscription or fact.get('fact_sequence') != sequence
-                    or fact.get('stream_id') != state[2] or not 0 < sequence <= state[1]
-                    or intent_id != fingerprint((subscription, state[0], fact['stream_id'],
-                                                 fact.get('run_id'), sequence, fingerprint(fact)))):
-                raise StratboxValueError('recovery.notification_intent_conflict')
-            receipt = effects.get(intent_id)
-            if receipt is not None and (receipt.kind != 'notification.deliver'
-                    or fingerprint(receipt.intent) != fingerprint(intent)):
-                raise StratboxValueError('recovery.notification_delivery_authority_conflict')
-        # A confirmed preparation/acknowledgement cannot coexist with an older
-        # queue merely because both have the same number of rows.
-        after = ''
-        while page := effects.page(after=after, limit=256, status='confirmed'):
-            for item in page:
-                receipt = effects.get(item['effect_id'])
-                if receipt.kind != 'notification.state' or not isinstance(receipt.value, Mapping):
-                    continue
-                checkpoint = receipt.value.get('checkpoint')
-                if isinstance(checkpoint, Mapping):
-                    current_checkpoint = current.execute('SELECT cursor,stream FROM subscriptions WHERE id=?',
-                                                         (receipt.resource,)).fetchone()
-                    if (current_checkpoint is None or current_checkpoint[1] != checkpoint.get('stream_id')
-                            or current_checkpoint[0] < checkpoint.get('sequence', recovered_tail + 1)):
-                        raise StratboxValueError('recovery.notification_preparation_authority_conflict')
-                acknowledgement = receipt.value.get('acknowledgement')
-                if isinstance(acknowledgement, Mapping) and current.execute(
-                        'SELECT 1 FROM intents WHERE id=?', (acknowledgement.get('intent_id'),)).fetchone():
-                    raise StratboxValueError('recovery.notification_acknowledgement_authority_conflict')
-            after = page[-1]['effect_id']
     return current_path, True, before
-

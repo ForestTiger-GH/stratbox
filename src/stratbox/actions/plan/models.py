@@ -3,7 +3,8 @@ from stratbox.shared.errors import StratboxTypeError, StratboxValueError
 from dataclasses import dataclass, field
 from collections.abc import Mapping
 from stratbox.actions.model import Condition, ControlInput, PortContract, AcceptanceContract, SourceRequirement, MethodRef, ReuseContract
-from stratbox.actions.model.graph import control_path, control_qualifications, control_scalar, repeat_predicate
+from stratbox.actions.model.graph import control_qualifications, control_scalar, repeat_predicate
+from stratbox.actions.model.references import projection_path as control_path
 from stratbox.shared.data.qualifications import QualificationRequirement
 from stratbox.actions.model.immutable import freeze, freeze_bindings, WeaklyReferencable
 from stratbox.actions.model.invocation import ExecutionConstraints
@@ -40,20 +41,6 @@ class ValueRef:
     task_id: str
     port: str = 'value'
     path: str = ''
-
-@dataclass(frozen=True, slots=True)
-class CanonicalValueRef:
-    """An explicit body binding, distinct from a portable reference value."""
-    __portable__ = False
-    reference: object
-    path: str = ''
-
-    def __post_init__(self):
-        control_path(self.path)
-        from stratbox.shared.data.state_evidence import AcceptedUseRef
-        if not isinstance(self.reference, AcceptedUseRef):
-            raise StratboxTypeError('evidence.accepted_use_invalid')
-
 
 @dataclass(frozen=True, slots=True)
 class TemplateInput:

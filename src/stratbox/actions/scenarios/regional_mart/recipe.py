@@ -7,7 +7,8 @@ from stratbox.actions.operations.product.build import DEFINITION as BUILD_EDITIO
 from stratbox.actions.operations.regional_mart.admit_inputs import DEFINITION as ADMIT_INPUTS
 from stratbox.actions.operations.regional_mart.assemble import DEFINITION as ASSEMBLE_MATRIX
 from stratbox.actions.operations.regional_mart.retain_bundle import DEFINITION as RETAIN_BUNDLE
-from stratbox.actions.products.regional_mart.profile import MEMBERS, PRODUCT_ID, representation_id
+from stratbox.actions.products.regional_mart.contracts import PRODUCT_ID
+from stratbox.actions.products.regional_mart.pilot.profile import MEMBERS, representation_id
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.errors import StratboxValueError
 

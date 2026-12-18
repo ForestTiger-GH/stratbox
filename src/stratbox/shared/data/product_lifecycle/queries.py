@@ -4,7 +4,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime
 
-from stratbox.shared.data.lifecycle import CurrentnessAssessment, ImpactAssessment, ImpactRequest, KnowledgeCut
+from stratbox.shared.data.cuts import KnowledgeCut
+from stratbox.shared.data.lifecycle import CurrentnessAssessment, ImpactAssessment, ImpactRequest
 from stratbox.shared.data.qualifications import ScopeRef
 from stratbox.shared.data.state_evidence import AcceptedUseRef
 from stratbox.shared.errors import StratboxValueError

@@ -40,7 +40,7 @@ def canonical_references(task, inputs, run):
 
 def restore_binding(value, contract, restored, *, max_nodes=10000):
     """Replace graph-container leaves; scientific dataclasses remain opaque."""
-    from stratbox.actions.plan.models import CanonicalValueRef
+    from stratbox.actions.model.references import CanonicalValueRef
     refs = frozenset(canonical_input_refs(value, contract, max_nodes=max_nodes))
     if not refs:
         return value

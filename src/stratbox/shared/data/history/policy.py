@@ -91,7 +91,7 @@ class RevisionPolicy:
             raise StratboxValueError("history.as_of_order_required")
         if type(self.allow_cross_source) is not bool or type(self.max_rows) is not int or not 1 <= self.max_rows <= 10000000:
             raise StratboxValueError("history.policy_limit_invalid")
-        from stratbox.shared.data.lifecycle import KnowledgeCut
+        from stratbox.shared.data.cuts import KnowledgeCut
         if self.mode not in {'explicit_order', 'latest_qualified', 'as_known_at', 'as_published_at', 'pinned_exact'}:
             raise StratboxValueError('history.revision_mode_invalid')
         if type(self.knowledge_history_closed) is not bool:

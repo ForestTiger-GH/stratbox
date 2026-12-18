@@ -4,7 +4,8 @@ from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from math import isfinite
 from collections.abc import Mapping
-from stratbox.actions.model.contracts import SemanticPredicate, projection_path as control_path
+from stratbox.actions.model.contracts import SemanticPredicate
+from stratbox.actions.model.references import projection_path as control_path
 from stratbox.actions.model.immutable import freeze, freeze_bindings
 from stratbox.shared.data.qualifications import QualificationRequirement
 from stratbox.shared.execution import DEFAULT_PARALLELISM

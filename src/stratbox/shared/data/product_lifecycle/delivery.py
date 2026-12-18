@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from datetime import datetime
 
 from stratbox.shared.data.expectations import ExpectationSet, MemberKey
-from stratbox.shared.data.lifecycle import KnowledgeCut
+from stratbox.shared.data.cuts import KnowledgeCut
 from stratbox.shared.data.materials.carriers import ImmutableMaterialRef
 from stratbox.shared.data.state_evidence import AcceptedUseRef, ObjectRef
 from stratbox.shared.errors import StratboxValueError

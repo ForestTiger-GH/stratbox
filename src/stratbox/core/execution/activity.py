@@ -5,32 +5,10 @@ from dataclasses import asdict, dataclass
 from statistics import median
 from typing import Callable
 
+from stratbox.actions.model.activity import ProgressSpec, TECHNICAL_PROGRESS
 from stratbox.shared.errors import StratboxValueError
 
 
-_UNITS = {
-    'download': 'decoded_bytes',
-    'archive_extract': 'members',
-    'archive_pack': 'members',
-    'dbf_scan': 'records',
-    'workbook_inspect': 'sheets',
-    'workbook_read': 'sheets',
-    'constraints': 'constraints',
-    'quantity_graph': 'quantities',
-    'publication_graph': 'partitions',
-    'strict_variables': 'quantities',
-    'strict_publications': 'publication_rows',
-    'strict_region_metrics': 'metric_rows',
-    'strict_dominance': 'relations',
-    'strict_matrix': 'matrices',
-    'strict_targets': 'targets',
-    'solver_feasibility': 'calls',
-    'propagation': 'passes',
-    'optimization': 'targets',
-    'render_rows': 'rows',
-    'render_sheets': 'sheets',
-    'render_finalize': 'files',
-}
 _NANOSECOND = 1_000_000_000
 _REPORT_INTERVAL = _NANOSECOND // 4
 _MAX_COUNTER = (1 << 63) - 1
@@ -82,13 +60,23 @@ class ProgressReporter:
     """An optional command port scoped to one physical producer."""
 
     _publish: Callable | None = None
+    _spec: ProgressSpec = TECHNICAL_PROGRESS
+    _reject: Callable | None = None
 
     def report(self, *, phase: str, unit: str, completed: int, total: int | None = None,
                attempt: int = 1) -> bool:
         """Offer a counter update. Invalid or unavailable reports are ignored."""
-        if (self._publish is None or type(phase) is not str or type(unit) is not str
-                or _UNITS.get(phase) != unit or not _counter(completed) or not _counter(attempt)
-                or attempt == 0 or (total is not None and (not _counter(total) or completed > total))):
+        if self._publish is None:
+            return False
+        if type(phase) is not str or type(unit) is not str or (phase, unit) not in self._spec.pairs:
+            if self._reject:
+                self._reject('unit' if type(phase) is str and any(
+                    name == phase for name, _ in self._spec.pairs) else 'phase')
+            return False
+        if (not _counter(completed) or not _counter(attempt) or attempt == 0
+                or (total is not None and (not _counter(total) or completed > total))):
+            if self._reject:
+                self._reject('counter')
             return False
         return self._publish(phase, unit, completed, total, attempt)
 

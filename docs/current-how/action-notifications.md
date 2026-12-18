@@ -9,7 +9,8 @@ This article describes the implemented page, checkpoint and delivery contracts. 
 1. Register a subscription: choose its initial stream position and immutable policy.
 2. Consume confirmed pages: preserve coverage even when filters return no facts.
 3. Deliver and reconcile: distinguish channel evidence, pending intents and cursor progress.
-4. Bound retained state: handle capacity and expired replay evidence explicitly.
+4. Bound retained state — handle capacity and expired replay evidence explicitly.
+5. Recover a queue — verify both the backup and the surviving outbox before transferring the writer.
 
 ## 1. Register an exact initial position
 
@@ -177,3 +178,35 @@ Both providers accept `capacity` and `history_limit`. Capacity bounds the aggreg
 A replay whose exact consumed-position evidence has expired is rejected as `notification.replay_expired`. Continue from the current checkpoint rather than treating missing history as evidence of equality. SQLite can reuse freed pages; file-size reclamation through maintenance is an independent host concern.
 
 Capacity rejection and invalid input leave checkpoint and pending intents unchanged. A rejected state transaction is a failed action; a lost commit acknowledgement remains unknown. After acknowledgement frees capacity or a preceding page establishes continuity, retrying preparation can make progress from the new state basis.
+
+## 5. Recover a queue with the journal
+
+**Restore a profile after an interruption.** Keep the original profile
+available so the recovery process can exclude its writer and compare later
+history. The backup verifier checks a read-only snapshot of subscription
+policies, positions and pending intents. A later delivery or subscription
+can legitimately change the live queue's size.
+
+The restore process captures the surviving queue and checks that overlapping
+subscriptions, positions and intents still agree. A missing previously pending
+intent needs an exact confirmed delivery receipt. Recovery then checks the
+selected queue against the merged journal, evidence and effect receipts under
+the profile locks. The same `validate_notification_cut` procedure checks both
+cuts. Recovery makes no channel requests.
+
+| Observation | Recovery decision |
+| --- | --- |
+| A selected output appeared after backup | Verify its group, exact compact member and complete intent against the final event stream. A matching row count or a self-consistent intent ID alone is insufficient. |
+| A pending intent outlived an acknowledged journal prefix | Keep the intent if its stored identities, policy binding and surviving receipts agree. The retained floor determines which source events can still be checked. |
+| A retained event is missing or a selected member differs | Stop the transfer. Preserve the incomplete restore marker and the original writer's authority. |
+| The channel acknowledgement was lost | Preserve the pending intent and unknown effect. Use the existing receipt with `command.notification.reconcile` before deciding on a retry. |
+| Delivery was confirmed but removal is pending | Repeat the delivery action with the original intent and channel scope to finish the state acknowledgement from the existing receipt. |
+
+**Resume the same restore.** Resolve the reported conflict at its owner.
+Retry with the same package and destination while the incomplete restore
+marker is present. The process rechecks the surviving cut and any partially
+installed state. A changed authority can require a fresh restore. Opening a
+partially restored destination as an operating profile is blocked.
+
+For the writer fence and replay order, see
+[State and evidence](../architecture/state-and-evidence.md#6-retention-resources-and-recovery).

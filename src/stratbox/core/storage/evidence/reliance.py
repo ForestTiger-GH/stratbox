@@ -1,7 +1,8 @@
 """Bounded qualification reliance at an actual canonical use boundary."""
 from datetime import datetime, timezone
 
-from stratbox.shared.data.lifecycle import CurrentnessRequest, KnowledgeCut
+from stratbox.shared.data.cuts import KnowledgeCut
+from stratbox.shared.data.lifecycle import CurrentnessRequest
 from stratbox.shared.data.qualifications import QualificationRequirement
 from stratbox.shared.data.state_evidence import AcceptedUseRef, MAX_RELIANCE_OBLIGATIONS
 from stratbox.shared.errors import StratboxValueError

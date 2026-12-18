@@ -11,7 +11,8 @@ from decimal import Decimal
 from enum import Enum
 from threading import Lock
 
-from stratbox.actions.plan.models import CanonicalValueRef, ControlSource, PreparedCondition, TemplateInput, ValueRef
+from stratbox.actions.model.references import CanonicalValueRef
+from stratbox.actions.plan.models import ControlSource, PreparedCondition, TemplateInput, ValueRef
 from stratbox.shared.data.codecs.identity import fingerprint, fingerprint_and_enum_presence
 
 from stratbox.shared.data.codecs.isolation import (

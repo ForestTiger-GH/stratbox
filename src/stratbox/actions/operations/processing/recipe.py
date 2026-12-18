@@ -2,7 +2,7 @@
 from collections.abc import Mapping
 from dataclasses import replace
 from stratbox.actions.model import Call, CollectCall, GraphBody, OutputRef
-from stratbox.actions.plan.models import CanonicalValueRef
+from stratbox.actions.model.references import CanonicalValueRef
 from stratbox.shared.data.processing import ProcessingAssessment, SourceStateKey
 from stratbox.shared.data.state_evidence import AcceptedUseRef
 from stratbox.shared.errors import StratboxValueError

@@ -46,7 +46,6 @@ def _processing_identity(value, *, max_nodes=5000000, max_depth=64, sealed_ident
     """Reuse a private sealed root's exact digest only for an unchanged basis."""
     from dataclasses import fields, replace
     from stratbox.shared.data.source_context import SourceUse
-    from stratbox.shared.data.history import ValidationCertificate
     from stratbox.shared.data.materials.carriers import StagedMaterialRef
     from stratbox.shared.data.materials.inspection import MaterialInspection
     from stratbox.shared.data.materials.acquisition import RetainedRepresentation, representation_identity
