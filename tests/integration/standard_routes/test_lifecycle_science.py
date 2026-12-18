@@ -300,7 +300,7 @@ def test_invalid_canonical_data_reference_fails_before_scientific_handler():
 
 
 def test_explicit_canonical_wrapper_restores_body_for_generic_value_port():
-    from stratbox.actions.plan.models import CanonicalValueRef
+    from stratbox.actions.model.references import CanonicalValueRef
     with StrategyBox() as box:
         snapshot = box.overlay(domains=(scientific_domain(positive_validator=True),))
         original = box.invoke('command.observations.validate', target=TARGET, inputs={'dataset': source()}, snapshot=snapshot)

@@ -35,7 +35,7 @@ def test_two_selective_decisions_compile_and_execute_one_finite_graph():
 
 
 def test_fulfilled_source_decision_binds_its_exact_body_to_a_consumer():
-    from stratbox.actions.plan.models import CanonicalValueRef
+    from stratbox.actions.model.references import CanonicalValueRef
 
     with StrategyBox() as box:
         body = {'amount': Decimal('1.01')}

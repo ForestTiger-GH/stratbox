@@ -7,7 +7,7 @@ from functools import lru_cache
 from types import MappingProxyType
 from stratbox.actions.model import DomainSpec, PublicationSpec, freeze
 from stratbox.actions.model.domains import ProductSpec
-from stratbox.actions.products.regional_mart.definition import REGIONAL_MART
+from stratbox.actions.products.regional_mart.pilot.definition import REGIONAL_MART
 
 DOMAINS = freeze({
     'cbr': 'stratbox.domains.cbr.domain:DOMAIN',

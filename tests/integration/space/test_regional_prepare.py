@@ -8,7 +8,7 @@ import pytest
 from stratbox.domains.cbr.common.publications import ESCROW_INDEX, SORS_INDEX, TERRITORIAL_INDEX
 from stratbox.domains.fns.common.access import LEGAL_INDEX, SME_DATA, SME_INDEX
 from stratbox.sdk import DataSpace
-from stratbox.sdk._regional_prepare import _issues, prepare
+from stratbox.sdk.analytical.regional.prepare import _issues, prepare
 from tests.domains_target.fns.fixtures import encoded, fixture
 from tests.integration.notebook_tasks.http_fixture import ResourceHTTP
 from tests.integration.notebook_tasks.test_dbf_exports import archive_bytes
@@ -160,7 +160,7 @@ def test_additive_route_versions_reopen_older_roots_and_reject_rewrites(tmp_path
 
 
 def test_regional_cancellation_leaves_the_completed_issues_available_for_resume(tmp_path):
-    from stratbox.sdk.analytical._progress import TaskCancelled
+    from stratbox.sdk.analytical.execution.progress import TaskCancelled
 
     base = 'https://www.cbr.ru/vfs/statistics/bank_sector/sors/'
     first = base + '01_05_A_Debt_corp_20260101.xlsx'
@@ -193,7 +193,7 @@ def test_offline_preparation_counts_feed_aliases_and_excludes_unknown_records(tm
 
 
 def test_coordinator_failure_stops_only_its_history_and_preserves_accepted_issues(tmp_path, monkeypatch):
-    from stratbox.sdk import _regional_prepare
+    from stratbox.sdk.analytical.regional import prepare as _regional_prepare
     from stratbox.shared.errors.failures import ExecutionFailure
 
     base = 'https://www.cbr.ru/vfs/statistics/bank_sector/sors/'
@@ -221,7 +221,7 @@ def test_coordinator_failure_stops_only_its_history_and_preserves_accepted_issue
 
 def test_regional_preview_separates_unchecked_issues_and_recovers_for_the_next_target(tmp_path, monkeypatch):
     from types import SimpleNamespace
-    from stratbox.sdk import _space_preflight
+    from stratbox.sdk.space.planning import review as _space_preflight
     from stratbox.shared.errors.failures import ExecutionFailure
 
     calls = []

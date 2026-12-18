@@ -9,14 +9,14 @@ from types import SimpleNamespace
 from openpyxl import load_workbook
 import pytest
 
-from stratbox.actions.products.regional_mart.economy_materials import ESCROW, original_rows
-from stratbox.actions.products.regional_mart.evidence import Matrix, Source
-from stratbox.actions.products.regional_mart.real_economy import extract
+from stratbox.actions.products.regional_mart.periods.inputs.economy_materials import ESCROW, original_rows
+from stratbox.actions.products.regional_mart.periods.evidence import Matrix, Source
+from stratbox.actions.products.regional_mart.periods.inputs.real_economy import extract
 from stratbox.domains.cbr.common.escrow import escrow_comparable
 from stratbox.domains.cbr.methods.interpretation.project_finance import interpret
 from stratbox.domains.cbr.series.project_finance.escrow import ESCROW_TABLE
 from stratbox.sdk import DataSpace
-from stratbox.sdk._regional_inputs import sources
+from stratbox.sdk.analytical.regional.inputs import sources
 from stratbox.shared.errors import StratboxValueError
 from tests.integration.notebook_tasks.test_escrow import _ten_measure_publication
 from tests.integration.standard_routes.test_regional_economy import project_finance_workbook

@@ -7,11 +7,11 @@ import sqlite3
 
 import pytest
 
-from stratbox.actions.products.regional_mart.catalog import ESCROW, POPULATION
-from stratbox.actions.products.regional_mart.evidence import Matrix, Source
-from stratbox.actions.products.regional_mart.profile import INDEX_NAME
+from stratbox.actions.products.regional_mart.periods.catalog import ESCROW, POPULATION
+from stratbox.actions.products.regional_mart.periods.evidence import Matrix, Source
+from stratbox.actions.products.regional_mart.contracts import INDEX_NAME
 from stratbox.sdk import DataSpace
-from stratbox.sdk.analytical._progress import TaskCancelled
+from stratbox.sdk.analytical.execution.progress import TaskCancelled
 from stratbox.shared.errors import StratboxValueError
 from tests.integration.standard_routes.test_regional_economy import project_finance_workbook
 

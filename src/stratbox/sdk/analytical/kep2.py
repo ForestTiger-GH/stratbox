@@ -15,8 +15,8 @@ from stratbox.shared.data.publications import PublicationAsset
 from stratbox.shared.data.selection import ObservationQuery
 from stratbox.shared.errors import StratboxError, StratboxValueError, diagnostic_view
 
-from ._measurements import phase
-from ._retained import _available, _read_pages, _unavailable_reason
+from stratbox.sdk.analytical.execution.measurements import phase
+from stratbox.sdk.analytical._retained import _available, _read_pages, _unavailable_reason
 
 
 SOURCE = "rosstat.short_term_indicators"
@@ -203,7 +203,7 @@ def _deliver(context, reference, outputs, include_evidence, include_metadata):
     destination = context.relative(context.workspace / 'retained' / 'products' / 'kep2')
     retained, bases = {}, {}
     if context.capture is not None:
-        from ._cbr_history import cached_product, remember_product
+        from stratbox.sdk.analytical.history.replay import cached_product, remember_product
         for extension in outputs:
             basis = ('scenario.kep2.render', PRODUCT, extension, reference.value_identity, options)
             bases[extension] = basis

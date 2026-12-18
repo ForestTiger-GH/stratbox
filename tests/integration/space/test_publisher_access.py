@@ -4,7 +4,7 @@ from io import BytesIO
 
 from stratbox.core.network import HttpFailure, HttpRequest, HttpsEndpoint
 from stratbox.sdk import DataSpace
-from stratbox.sdk._space_network import PublisherAccess, SourceNetwork
+from stratbox.sdk.space.acquisition.network import PublisherAccess, SourceNetwork
 from tests.integration.notebook_tasks.http_fixture import ResourceHTTP
 
 
@@ -77,26 +77,29 @@ def test_index_probe_failure_belongs_to_one_series_except_shared_access_denials(
     from contextlib import nullcontext
     from types import SimpleNamespace
     import pytest
-    from stratbox.sdk import _space_sources
-    from stratbox.sdk.analytical._history_snapshot import index_snapshot
-    from stratbox.sdk.analytical._publication_index import shared_index_access
+    from stratbox.sdk.space.acquisition import sources as _space_sources
+    from stratbox.sdk.analytical.history.snapshot import index_snapshot
+    from stratbox.sdk.space.acquisition.indexes import IndexPool
+    from stratbox.shared.data.selection import IssueQuery
     from stratbox.shared.errors import StratboxValueError
 
     url = 'https://www.cbr.ru/history/'
     box = SimpleNamespace(sources=SimpleNamespace(source=lambda key: SimpleNamespace(locator=url)))
-    space = SimpleNamespace(_index_pool={}, network_allowed=lambda _: True, box=lambda: nullcontext(box))
+    space = SimpleNamespace(_index_pool=IndexPool(), network_allowed=lambda _: True, box=lambda: nullcontext(box))
 
     def fail(*args):
         raise ValueError('unsupported debt layout')
 
     monkeypatch.setattr(_space_sources, 'invoke', fail)
     assert index_snapshot(space, ('debt',), discover=True) == (None, 0)
-    assert ('index_error', url, 'debt') in space._index_pool
-    with shared_index_access(space._index_pool, url):
-        pass
+    query = IssueQuery(mode='observed', ambiguity='report')
+    with pytest.raises(ValueError, match='unsupported debt'):
+        space._index_pool.check('debt', query, lambda _: pytest.fail('A failed scan was retried'), locator=url)
+
+    def deny(inputs):
+        raise StratboxValueError('http.forbidden')
+
     with pytest.raises(StratboxValueError):
-        with shared_index_access(space._index_pool, url):
-            raise StratboxValueError('http.forbidden')
+        space._index_pool.check('issuance', query, deny, locator=url)
     with pytest.raises(StratboxValueError):
-        with shared_index_access(space._index_pool, url):
-            pytest.fail('A denied page must not be fetched twice.')
+        space._index_pool.check('other', query, lambda _: pytest.fail('A denied page was fetched twice'), locator=url)

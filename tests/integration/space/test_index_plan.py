@@ -1,7 +1,8 @@
 """Publisher index lifetime, shared final attempts and recoverable cascade members."""
 import pytest
 
-from stratbox.sdk import DataSpace, _space_indexes
+from stratbox.sdk import DataSpace
+from stratbox.sdk.space.acquisition import indexes as _space_indexes
 from stratbox.sdk.notebook import publication_review
 from stratbox.shared.errors.failures import ExecutionFailure
 from tests.domains_target.rosstat.fixtures import synthetic_kep2_bytes
@@ -81,18 +82,24 @@ def test_preview_crossing_a_deadline_does_not_extend_other_entries(monkeypatch):
     plan = SimpleNamespace(binding='space', digest='plan')
     pool = _space_indexes.IndexPool()
     pool.begin(plan, preview=True)
-    pool['first'] = object()
+    from stratbox.shared.data.materials.carriers import Material
+    from stratbox.shared.data.selection import IssueQuery
+
+    def observe(address):
+        pool.check(address, IssueQuery(), lambda _: {'evidence': Material(b'x', 'text/html')}, locator=address)
+
+    observe('first')
     now = 60
     pool.begin(plan, preview=True)
-    assert pool['first']
+    assert pool.observed('first') is not None
     now = 62
-    pool['second'] = object()
+    observe('second')
     now = 63
     pool.begin(plan, preview=True)
-    assert tuple(pool) == ('second',)
+    assert pool.observed('first') is None and pool.observed('second') is not None
     now = 122
     pool.begin(plan, preview=False)
-    assert not pool
+    assert pool.observed('second') is None
 
 
 def test_successful_index_in_a_series_operation_serves_the_next_selection(tmp_path):
@@ -104,7 +111,7 @@ def test_successful_index_in_a_series_operation_serves_the_next_selection(tmp_pa
     http.resources[july] = _ten_measure_publication(), _MEDIA
     http.resources[august] = _ten_measure_publication(), _MEDIA
     with DataSpace.open(tmp_path, providers={'http': http}) as space:
-        result = space.run('cascade.sources.refresh', members=[
+        result = space.run('sources_batch', members=[
             {'action_id': 'operation.series.acquire', 'target': SOURCE, 'issue': _JULY},
             {'action_id': 'escrow_history', 'issues': (_AUGUST,)},
         ])
@@ -119,7 +126,7 @@ def test_independent_member_runs_after_shared_analytical_and_series_failure(tmp_
     with DataSpace.open(tmp_path, providers={'http': http}) as space:
         local = space.incoming('rosstat.short_term_indicators') / '2025-01.xlsx'
         local.write_bytes(synthetic_kep2_bytes())
-        plan = space.prepare('cascade.sources.refresh', members=[
+        plan = space.prepare('sources_batch', members=[
             {'action_id': 'escrow_history', 'required': False},
             {'action_id': 'operation.series.acquire', 'target': SOURCE, 'issue': _JULY, 'required': required},
             {'action_id': 'scenario.series.refresh', 'target': SOURCE, 'issue': _AUGUST, 'required': False},
@@ -142,7 +149,7 @@ def test_independent_member_runs_after_shared_analytical_and_series_failure(tmp_
 
 def test_member_cannot_swallow_cancellation_coordinator_or_integrity_errors(tmp_path, monkeypatch):
     with DataSpace.open(tmp_path) as space:
-        plan = space.prepare('cascade.sources.refresh', members=[
+        plan = space.prepare('sources_batch', members=[
             {'action_id': 'operation.series.acquire', 'target': SOURCE, 'required': False}, SOURCE])
         for failure in (ExecutionFailure('http.forbidden', outcome='cancelled'),
                         ExecutionFailure('execution.coordinator_failed'),
@@ -167,6 +174,6 @@ def test_domain_failure_is_scoped_to_its_member(tmp_path, monkeypatch):
             raise ExecutionFailure('cbr.escrow_table_unresolved')
 
         monkeypatch.setattr(space, '_series', malformed)
-        result = space.run('cascade.sources.refresh', members=[{'target': SOURCE, 'required': False}])
-        assert result.outcome == 'partial'
+        result = space.run('sources_batch', members=[{'target': SOURCE, 'required': False}])
+        assert result.manifest['outcome'] == {'execution': 'failed', 'coverage': 'none'}
         assert result.manifest['failures'][0]['error'] == 'cbr.escrow_table_unresolved'

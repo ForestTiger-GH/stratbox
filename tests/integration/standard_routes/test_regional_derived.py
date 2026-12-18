@@ -11,14 +11,14 @@ import json
 from openpyxl import load_workbook
 import pytest
 
-from stratbox.actions.products.regional_mart.assembly import assemble, delivery
-from stratbox.actions.products.regional_mart.catalog import (
+from stratbox.actions.products.regional_mart.periods.assembly import assemble, delivery
+from stratbox.actions.products.regional_mart.periods.catalog import (
     BANK, OPENING, RETAIL, SECTOR, sheets_for, targets_for,
 )
-from stratbox.actions.products.regional_mart.derived import derive
-from stratbox.actions.products.regional_mart.evidence import Matrix, Sink, Source
-from stratbox.actions.products.regional_mart.profile import BOOK_NAMES, INDEX_NAME, TOC
-from stratbox.actions.products.regional_mart.workbooks import render
+from stratbox.actions.products.regional_mart.periods.derived import derive
+from stratbox.actions.products.regional_mart.periods.evidence import Matrix, Sink, Source
+from stratbox.actions.products.regional_mart.contracts import BOOK_NAMES, INDEX_NAME, TOC
+from stratbox.actions.products.regional_mart.periods.workbooks import render
 from stratbox.shared.time.aggregation import PeriodRule
 
 

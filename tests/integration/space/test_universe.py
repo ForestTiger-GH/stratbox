@@ -8,7 +8,7 @@ import sqlite3
 import pytest
 
 from stratbox.core.storage.space import SpaceStore
-from stratbox.sdk._space_universe import Universe
+from stratbox.sdk.space.universe import Universe
 
 DB = "universe/economy/database/economy.sqlite3"
 HEADERS = ("subject_namespace,subject,period_kind,period,perimeter,metric,unit,"
@@ -279,9 +279,9 @@ def test_universe_distinguishes_revisions_sharing_a_public_record_path(tmp_path)
 
 
 def test_mart_uses_pinned_escrow_csv_when_a_later_revision_has_the_same_name(tmp_path):
-    from stratbox.actions.products.regional_mart.profile import PREPARED_SCHEMA
+    from stratbox.actions.products.regional_mart.contracts import PREPARED_SCHEMA
     from stratbox.sdk import DataSpace
-    from stratbox.sdk._space_mart import prepare_mart
+    from stratbox.sdk.analytical.regional.pilot_inputs import prepare_mart
 
     def capture(value):
         text = ("geo_id,metric_id,unit,perimeter_id,value,status,source_coordinate\n"

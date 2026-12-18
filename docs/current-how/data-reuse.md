@@ -24,9 +24,10 @@ with DataSpace.open("stratbox-data", mode="update", network="cbr", reuse="missin
 
 `space.run(plan)` is the synchronous equivalent. Direct calls such as
 `space.run("banking_forms", **options)` use the same execution rules without
-requiring a separate preview. The plan belongs to one open instance. Altering
-the options after preparation or moving the plan to another instance fails
-the binding check. Build a new plan on reopening a root.
+requiring a separate preview. Preparation snapshots nested options and normalizes
+the source purpose, asset selection and dates. Changing the caller's collections
+later leaves the plan intact. The plan belongs to one open instance. A changed
+binding or digest fails verification. Build a new plan on reopening a root.
 
 Opening a space initializes its registry and takes the writer lease. Use
 `create=False` for an existing root. Within that open space, the default
@@ -43,16 +44,35 @@ does not run scientific validation or promise successful processing.
 | `admit` | A manual candidate needs normal intake and format checks |
 | `compute` | A local input is available for further processing |
 | `need_index` | Publication discovery remains open, unavailable or unconfirmed |
-| `fetch` | A requested issue is absent locally and the policy permits retrieval |
+| `fetch` | Obtain a missing issue, identify the latest release or request a fresh delivery under the network policy |
 | `revalidate` | The request asks the publisher to check an existing item |
 | `unsupported` | A release exists but its interpretation has not been qualified |
-| `missing` | Supply an input at the indicated location |
+| `missing` | Supply the requested material at the indicated location or repair the absent retained input |
 | `conflict`, `invalid`, `incomplete` | Inspect the candidate, provenance or missing components before using them |
+| `unchecked` | A failed index read prevented verification of this particular release |
 
 `review.items` holds the detailed records. `review.closed` describes whether
 the requested inventory is bounded. An observed index can show many releases
 while the complete historical extent remains unknown. Review the run coverage
 and individual reports to identify gaps in the selected publications.
+
+The writer repeats selection under its gate. Between preview and execution a
+manual delivery can arrive, a visible file can disappear or a verified member
+can change. A missing visible copy can be restored from its retained object.
+Conflicting bytes require a decision before replacement. A pinned regional
+replay checks its original snapshot.
+
+For a bank-office capture named `c20261012t231112z.html`, the preview reports
+`admit`. Execution creates records for the UTC instant, with a separate Moscow
+capture day and optional official reference day. When only those confirmed
+records remain, an offline acquisition can reuse them. Files for the same
+instant with different bytes conflict.
+
+For Form 101, a series refresh defaults to the CSV conversion. A verified
+CSV and preservation sidecar can support `compute` without the source archive.
+An acquisition of the original still needs that original. The same applies
+when a refresh explicitly requires `retain_original=True`. A returned older
+revision becomes current only upon confirmed redelivery.
 
 `space.preflight(plan, discover=True)` permits index reads for supported sources
 under the current network policy. It never requests publication bodies.

@@ -286,7 +286,7 @@ def format_analytical_progress(snapshot, *, detail='standard') -> str:
                     lines.append(f'  +{len(actions) - len(visible)} more on this page')
         if snapshot.active_runs_remaining:
             lines.append(f'{snapshot.active_runs_remaining} more active runs beyond this page')
-        from stratbox.sdk.analytical.machine import fulfillment_summary
+        from stratbox.sdk._summary import fulfillment_summary
         primary = fulfillment_summary(snapshot.confirmed)
         records = (*(primary or {}).get('records', ()), *snapshot.related_obligations)
         keyed = {}

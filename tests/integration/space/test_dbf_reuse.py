@@ -6,8 +6,8 @@ import shutil
 import pytest
 
 from stratbox.sdk import DataSpace
-from stratbox.sdk._space_sources_dbf import dbf_inventory, verified_readables
-from stratbox.sdk.analytical._managed_dbf import dbf_calendar
+from stratbox.sdk.space.acquisition.dbf import dbf_inventory, verified_readables
+from stratbox.sdk.analytical.forms.managed_dbf import dbf_calendar
 from tests.integration.notebook_tasks.test_dbf_exports import HTTP, INDEX, archive_bytes
 from tests.integration.standard_routes.test_selective_form_exports_example import dbf_bytes
 
@@ -34,6 +34,11 @@ def test_managed_reuse_restores_pairs_and_requires_each_original_obligation(tmp_
         path.unlink()
         inventory = dbf_inventory(space)
         assert verified_readables(space, '101', '2026-04-01', inventory=inventory, dry_run=True)
+        assert not path.exists()
+        direct = space.prepare('operation.series.acquire', target=FORM, issue='2026-04-01',
+                               representation='readables')
+        assert space.preflight(direct).counts == {'restore': 1}
+        assert space.preflight('dbf_csv', **QUERY).counts == {'restore': 1}
         assert not path.exists()
         again = space.run('dbf_csv', **QUERY)
         assert again.selection == first.selection and path.is_file()
@@ -197,7 +202,7 @@ def test_undated_rolling_book_is_local_until_validation_requested(tmp_path):
 
 def test_staged_pairs_are_published_once_and_a_partial_group_is_never_delivered(tmp_path, monkeypatch):
     from stratbox.core.execution.contracts import ExecutionSettings
-    from stratbox.sdk.analytical._context import TaskContext
+    from stratbox.sdk.analytical.execution.context import TaskContext
     submit = TaskContext.submit
     calls = []
 

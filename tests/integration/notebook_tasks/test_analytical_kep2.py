@@ -88,7 +88,7 @@ def test_same_month_revisions_and_reopened_source_basis(tmp_path):
 
 
 def test_one_missing_format_leaves_the_other_product_downloadable(tmp_path, monkeypatch):
-    from stratbox.sdk.analytical._context import TaskContext
+    from stratbox.sdk.analytical.execution.context import TaskContext
 
     source = tmp_path / "2025-01.xlsx"
     source.write_bytes(synthetic_kep2_bytes())

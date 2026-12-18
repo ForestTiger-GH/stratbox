@@ -6,8 +6,8 @@ from threading import Event
 from zipfile import ZipFile
 
 from stratbox.sdk import DataSpace
-from stratbox.sdk.analytical import banking_forms as forms
-from stratbox.sdk.analytical._form_inputs import preview_records
+from stratbox.sdk.analytical.forms import banking as forms
+from stratbox.sdk.analytical.forms.inputs import preview_records
 from tests.integration.notebook_tasks.http_fixture import ResourceHTTP
 from tests.unit.macrobanks.cbr_forms.support import character_dbf
 
@@ -52,6 +52,9 @@ def test_complete_readables_resume_model_without_archive_or_record_serialization
     http = Index({})
     with DataSpace.open(tmp_path, providers={'http': http}) as space:
         _convert(space)
+        decision, = space.preflight('banking_forms', **OPTIONS).items
+        assert (decision.action, decision.role) == ('compute', 'readables')
+        assert not http.requests and not http.indexes
         books = space.run('banking_forms', **OPTIONS)
         assert books.outcome == 'succeeded' and len(books.records_refs) == 1
         assert _issue(books)['original']['kind'] == 'readables'
@@ -256,7 +259,7 @@ def test_a_different_selection_cannot_reopen_a_superseded_archive(tmp_path):
 
 def _as_of(monkeypatch, month):
     from datetime import datetime
-    from stratbox.sdk.analytical import _form_calendar
+    from stratbox.sdk.analytical.forms import calendar as _form_calendar
 
     class Clock(datetime):
         @classmethod
@@ -337,7 +340,7 @@ def test_preview_and_forms_use_verified_csv_even_when_the_selected_download_form
 
 
 def test_first_book_uses_short_reviewed_calendar_without_rebuilding_the_local_overlay(tmp_path, monkeypatch):
-    from stratbox.sdk.analytical._context import TaskContext
+    from stratbox.sdk.analytical.execution.context import TaskContext
     with DataSpace.open(tmp_path, mode='offline', parallelism=1) as space:
         directory = space.incoming(TARGET)
         (directory / NAME).write_bytes(_dbf())

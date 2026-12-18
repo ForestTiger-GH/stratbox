@@ -128,7 +128,7 @@ def test_format_progress_avoids_rounding_unsettled_work_to_completion():
 
 
 def test_analytical_display_shows_active_child_and_its_confirmed_obligation():
-    from stratbox.sdk.analytical._progress import AnalyticalProgressSnapshot
+    from stratbox.sdk.analytical.execution.progress import AnalyticalProgressSnapshot
     from stratbox.sdk.formatting import format_analytical_progress
 
     snapshot = AnalyticalProgressSnapshot('task', 'kep2', 4, 'running', False, 2.0,
@@ -216,7 +216,7 @@ def test_invalid_progress_timing_is_rejected_before_read(kwargs):
 
 
 def test_compact_analytical_progress_separates_inventory_from_scheduled_work():
-    from stratbox.sdk.analytical._progress import AnalyticalProgressSnapshot
+    from stratbox.sdk.analytical.execution.progress import AnalyticalProgressSnapshot
     from stratbox.sdk.formatting import format_analytical_progress
     group = dict(processed=40, known=94, closed=False, failed=0, missing=0)
     snapshot = AnalyticalProgressSnapshot('sample', 'industry_apk', 4, 'running', False, 3.0,

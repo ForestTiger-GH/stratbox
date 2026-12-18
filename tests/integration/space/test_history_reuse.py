@@ -3,9 +3,9 @@
 from types import SimpleNamespace
 
 from stratbox.sdk import DataSpace, StrategyBox
-from stratbox.sdk.analytical import _cbr_history
-from stratbox.sdk.analytical.escrow import SOURCE
-from stratbox.sdk.analytical.industry import SOURCES
+from stratbox.sdk.analytical.history import selection as _cbr_history
+from stratbox.sdk.analytical.history.naming import SOURCE
+from stratbox.sdk.analytical.history.naming import SOURCES
 from tests.domains_target.frank_rg.names import SUPPLIER_NAMES
 from tests.domains_target.rosstat.fixtures import synthetic_kep2_bytes
 from tests.integration.notebook_tasks.http_fixture import ResourceHTTP

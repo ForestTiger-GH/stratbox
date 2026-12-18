@@ -87,7 +87,7 @@ class ProgressGroup:
 
     def attach(self, slot_id, handle, *, retry=False):
         """Attach one already submitted action or analytical task to a slot."""
-        from stratbox.sdk.analytical._progress import AnalyticalTaskHandle
+        from stratbox.sdk.analytical.execution.progress import AnalyticalTaskHandle
 
         if not isinstance(handle, (RunHandle, AnalyticalTaskHandle)):
             raise TypeError('Expected an action or analytical run handle.')

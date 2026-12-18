@@ -7,10 +7,10 @@ from io import BytesIO
 from openpyxl import load_workbook
 import pytest
 
-from stratbox.actions.products.regional_mart.assembly import assemble
-from stratbox.actions.products.regional_mart.evidence import Matrix, Source
-from stratbox.actions.products.regional_mart.workbooks import render
-from stratbox.sdk._regional_archive import _fns
+from stratbox.actions.products.regional_mart.periods.assembly import assemble
+from stratbox.actions.products.regional_mart.periods.evidence import Matrix, Source
+from stratbox.actions.products.regional_mart.periods.workbooks import render
+from stratbox.sdk.analytical.regional.archive import _fns
 from tests.integration.standard_routes.test_regional_workbooks import _matrix
 
 
@@ -87,3 +87,21 @@ def test_excel_precision_boundary_is_checked_against_exact_evidence():
         sheet = book.worksheets[1]
         assert sheet['C9'].value == 999999999999999
         assert sheet['D9'].data_type == 's' and sheet['D9'].value == '9007199254740993'
+
+
+def test_native_register_records_use_the_same_six_operand_check(tmp_path):
+    import csv
+    from stratbox.domains.fns.common.semantics import COUNTERS
+
+    path = tmp_path / 'sme.csv'
+    sample = Source('fns.sme', 'source-observations.v1', 'records', path.name, _DAY.isoformat(), path, _DAY)
+    with path.open('w', newline='', encoding='utf-8') as stream:
+        writer = csv.writer(stream)
+        writer.writerow(('period', 'period_kind', 'metric', 'unit', 'scale', 'value_status',
+                         'geographic_level', 'subject', 'published_label', 'evidence_ref', 'value'))
+        for key in COUNTERS:
+            if key not in ('cnt_ul_total', 'cnt_ip_total'):
+                writer.writerow((_DAY.isoformat(), 'as_of', key, 'count', 1, 'reported', 0,
+                                 '31', 'Белгородская область', key, 999 if key == 'cnt_total' else 1))
+    with _register(tmp_path) as matrix, pytest.raises(ValueError, match='Inconsistent SME'):
+        assemble(matrix, [sample])

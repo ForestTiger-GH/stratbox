@@ -11,10 +11,10 @@ from unittest.mock import Mock
 import pytest
 
 from stratbox.core.network import HttpFailure, HttpRequest, HttpResponse, HttpsEndpoint
-from stratbox.sdk._space_network import SourceNetwork
-from stratbox.sdk._space_results import SpaceResult
-from stratbox.sdk.analytical._context import TaskContext
-from stratbox.sdk.analytical._progress import TaskProgress
+from stratbox.sdk.space.acquisition.network import SourceNetwork
+from stratbox.sdk.space.contracts import SpaceResult
+from stratbox.sdk.analytical.execution.context import TaskContext
+from stratbox.sdk.analytical.execution.progress import TaskProgress
 from stratbox.sdk.analytical.machine import analytical_progress_view
 from stratbox.sdk.formatting import format_analytical_progress
 

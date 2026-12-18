@@ -1,14 +1,15 @@
 """Small stable public paths, verified migration and one regional release per export."""
 
+from functools import lru_cache
 from hashlib import sha256
 import json
 from zipfile import ZipFile
 
 import pytest
 
-from stratbox.actions.products.regional_mart.profile import BOOK_NAMES, INDEX_NAME
+from stratbox.actions.products.regional_mart.contracts import BOOK_NAMES, INDEX_NAME
 from stratbox.sdk import DataSpace
-from stratbox.sdk._space_results import receipt
+from stratbox.sdk.space.results.receipts import receipt
 from tests.integration.space.test_banking_forms_reuse import DAY, NAME, TARGET, _dbf
 
 
@@ -19,15 +20,49 @@ BOOK = 'Report.xlsx'
 SCOPE = '135-2026-04-01-0123456789ab'
 
 
+@lru_cache(maxsize=64)
+def _book(version, profile, role):
+    from datetime import datetime
+    from io import BytesIO
+    import xlsxwriter
+    from stratbox.actions.products.regional_mart.contracts import TOC
+    from stratbox.actions.products.regional_mart.periods.catalog import sheets_for
+
+    stream = BytesIO()
+    with xlsxwriter.Workbook(stream, {'constant_memory': True}) as workbook:
+        workbook.set_properties({'created': datetime(2000, 1, 1)})
+        workbook.add_worksheet(TOC).write(0, 0, version.decode())
+        for sheet in sheets_for(profile, role):
+            workbook.add_worksheet(sheet.name)
+    return stream.getvalue()
+
+
 def _regional_files(version, profile, partial):
-    files = {name: version + name.encode() for name in BOOK_NAMES.values()}
-    files.update({'observations.jsonl.gz': b'facts', 'coverage.json': b'{}'})
-    outcome = dict(execution='partial' if partial else 'succeeded', coverage='partial' if partial else 'complete')
-    index = dict(sha256={k: sha256(v).hexdigest() for k, v in files.items()}, input_snapshot='inputs',
-                 profile=profile, workbooks=BOOK_NAMES, outcome=outcome)
+    from stratbox.actions.products.regional_mart.periods.catalog import sheets_for
+    from stratbox.actions.products.regional_mart.periods.qualification import assess_coverage, decide_publication
+    from stratbox.shared.reference.geography import registry_digest
+
+    files = {name: _book(version, profile, role) for role, name in BOOK_NAMES.items()}
+    plans = {role: [vars(s) for s in sheets_for(profile, role)] for role in BOOK_NAMES}
+    coverage = {role: {item['metric_id']: dict(required=0, satisfied=0, missing=0,
+                                                observed=0, calculated=0, supplementary=0)
+                       for item in plan} for role, plan in plans.items()}
+    selected = plans['monthly'][0]
+    target = selected['targets'][0]
+    need = 2 if partial else 1
+    coverage['monthly'][selected['metric_id']].update(required=need, satisfied=1, observed=1, missing=need - 1)
+    totals = dict(required=need, satisfied=1, values=1, rejected=0)
+    assessment = assess_coverage(profile, 'inputs', coverage, totals, {target}, [], {})
+    decision = decide_publication(assessment, True)
+    evidence = dict(coverage=coverage, totals=totals, rejected=[], assessment=assessment.document())
+    files.update({'observations.jsonl.gz': b'facts', 'coverage.json': json.dumps(evidence).encode()})
+    index = dict(schema='regional-period-edition', sha256={k: sha256(v).hexdigest() for k, v in files.items()},
+                 input_snapshot='inputs', profile=profile, workbooks=BOOK_NAMES, outcome=decision.outcome,
+                 measures=plans, scope=decision.scope, rejected=[], sources=[dict(target=target)],
+                 registry_sha256=registry_digest())
     files[INDEX_NAME] = json.dumps(index).encode()
     files['COMMITTED.json'] = json.dumps(dict(index=INDEX_NAME, sha256=sha256(files[INDEX_NAME]).hexdigest())).encode()
-    return files, {'input_snapshot': 'inputs', 'status': outcome['execution']}
+    return files, {'input_snapshot': 'inputs', 'status': decision.execution, 'registry_sha256': registry_digest()}
 
 
 def _publish(space, version, *, profile='ru-macro', partial=False):
@@ -54,7 +89,8 @@ def test_default_partial_profile_and_zip_are_disjoint_and_history_is_private(tmp
                                 (BASE + '/ru-core', b'core'), (BASE + '/partial', b'partial')):
             with space.export_zip(choice) as archive, ZipFile(archive.path) as files:
                 assert set(files.namelist()) == set(BOOK_NAMES.values())
-                assert all(files.read(name) == version + name.encode() for name in files.namelist())
+                assert all(files.read(name) == _book(version, 'ru-core' if version == b'core' else 'ru-macro', role)
+                           for role, name in BOOK_NAMES.items())
         with space.export_zip(old, include_coverage=True) as archive, ZipFile(archive.path) as files:
             assert set(files.namelist()) == {*BOOK_NAMES.values(), 'coverage.json'}
         assert not space.migrate_layout()
@@ -89,7 +125,8 @@ def test_regional_integrity_and_locked_workbook_rollback(tmp_path, monkeypatch):
                 _publish(space, b'changed')
         assert len(attempted) >= 3
         assert space.open_edition('regional_mart', 'ru-macro') == before.product_refs
-        assert all(path.read_bytes() == b'old' + path.name.encode() for path in before.downloads())
+        assert all(space.read(ref) == _book(b'old', 'ru-macro', role)
+                   for role, name in BOOK_NAMES.items() for ref in before.product_refs if ref.member == name)
     with DataSpace.open(tmp_path, create=False) as space:
         assert space.open_edition('regional_mart', 'ru-macro') == before.product_refs
         assert len(_publish(space, b'retry').downloads()) == 3
@@ -203,11 +240,12 @@ def test_reopen_pinned_old_and_new_sets_and_reject_mixed_archives(tmp_path):
                                  (second, b'new'), (space.folder(BASE), b'new'), (BASE, b'new')):
             with space.export_zip(choice, include_coverage=True) as archive, ZipFile(archive.path) as files:
                 assert set(files.namelist()) == {*BOOK_NAMES.values(), 'coverage.json'}
-                assert all(files.read(name) == expected + name.encode() for name in BOOK_NAMES.values())
+                assert all(files.read(name) == _book(expected, 'ru-macro', role)
+                           for role, name in BOOK_NAMES.items())
         with pytest.raises(ValueError, match='complete set'):
             with space.export_zip(first.product_refs + second.product_refs):
                 pytest.fail('A mixed edition must not produce an archive.')
-        assert {file.read_bytes() for file in second.downloads()} == {b'new' + s.encode() for s in BOOK_NAMES.values()}
+        assert {file.read_bytes() for file in second.downloads()} == {_book(b'new', 'ru-macro', role) for role in BOOK_NAMES}
 
 
 def test_migrate_distinct_selections_and_keep_full_and_partial_aliases_on_reopen(tmp_path):

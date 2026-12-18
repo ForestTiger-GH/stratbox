@@ -17,7 +17,7 @@ from stratbox.domains.frank_rg.common.naming import canonical_filename
 from stratbox.domains.frank_rg.methods.publications.recognition import recognize
 from stratbox.sdk import LocalProfile
 from stratbox.sdk.analytical import AnalyticalWorkspace, frank_directory, originals
-from stratbox.sdk.analytical._context import TaskContext
+from stratbox.sdk.analytical.execution.context import TaskContext
 from stratbox.shared.data.selection import SelectionError
 from tests.integration.notebook_tasks.http_fixture import ResourceHTTP
 from tests.integration.notebook_tasks.test_originals import workbook_bytes

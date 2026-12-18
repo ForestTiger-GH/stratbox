@@ -343,7 +343,7 @@ def action_view(definition, *, snapshot, target=None, offset=0, limit=100, max_b
         counts['access_requirements'] = len(definition.access_requirements)
         counts['evidence_requirements'] = len(definition.evidence_requirements)
     if target is not None:
-        from stratbox.actions.preparation.resolution import target_record, resolve_specialization
+        from stratbox.actions.catalog.resolution import target_record, resolve_specialization
         from stratbox.actions.preparation.binding import bind_ports
         record = target_record(snapshot.domains, target)
         identifiers = tuple(identifier for identifier in (definition.id, *derived.possible_calls)

@@ -1,6 +1,6 @@
 """Portable discovery, explicit authoring and one invocation facade."""
 from stratbox.sdk.space import DataSpace, SpacePlan, SpaceResult
-from stratbox.sdk._space_preflight import Decision, SpaceReview
+from stratbox.sdk.space.planning.review import Decision, SpaceReview
 from stratbox.shared.data.period_conversion import PeriodConversion
 from stratbox.shared.data.timeseries import TimeSeries
 from stratbox.shared.time.aggregation import Frequency, PeriodRule, PeriodValue

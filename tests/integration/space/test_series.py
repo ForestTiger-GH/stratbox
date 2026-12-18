@@ -48,6 +48,7 @@ def test_manual_office_capture_date_and_no_html_replay(tmp_path):
     with DataSpace.open(tmp_path, mode="offline") as space:
         source = space.incoming(BANK) / "c20261012t231112z.html"
         source.write_bytes(HTML.read_bytes())
+        assert space.preflight(REFRESH, target=BANK).counts == {'admit': 1}
         first = space.run(REFRESH, target=BANK, official_as_of="2026-10-01", product="cbr.offices.table")
         rows = first.table("offices")
         assert first.original_refs == first.readable_refs == ()
@@ -315,6 +316,8 @@ def test_returning_original_supersedes_a_direct_readable_without_new_revision(tm
         assert current.dataset.rows[0]["raw_token"] == "22.00"
         assert space.acquire(FORM, DAY, material=first).original_ref == saved
     with DataSpace.open(tmp_path, mode="rebuild") as space:
+        planned, = space.preflight(REFRESH, target=FORM, issue=DAY).items
+        assert (planned.action, planned.role) == ('compute', 'originals')
         restored = space.run(REFRESH, target=FORM, issue=DAY)
         assert restored.original_ref == saved
         assert restored.dataset.rows[0]["raw_token"] == "11.00"

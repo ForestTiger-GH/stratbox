@@ -8,12 +8,16 @@ from itertools import islice
 from stratbox.core.execution.progress import validate_progress_page
 from stratbox.sdk.machine import _logical_progress, _progress_document, _progress_page, project
 
-from ._progress import AnalyticalProgressSnapshot
-from .workspace import AnalyticalResult
+from stratbox.sdk.analytical.execution.progress import AnalyticalProgressSnapshot
+from stratbox.sdk.analytical.results import AnalyticalResult
+from stratbox.sdk._summary import fulfillment_summary
 
 
 def analytical_task_catalog() -> tuple[dict, ...]:
     """Return the supported desktop-neutral preflight and presentation contracts."""
+    from stratbox.actions.products.regional_mart.contracts import DEFAULT_PROFILE, PERIOD_PROFILES, PROFILE_ID
+    from stratbox.actions.products.regional_mart.pilot.profile import SHEETS
+    from stratbox.actions.products.regional_mart.periods.catalog import sheets_for, targets_for
     return (
         {
             'id': 'cbr_originals', 'kind': 'analytical_task',
@@ -41,6 +45,14 @@ def analytical_task_catalog() -> tuple[dict, ...]:
         },
         {
             'id': 'regional_mart', 'kind': 'analytical_task', 'modes': ['offline'],
+            'action': {'id': 'scenario.regional_mart.build', 'profile': PROFILE_ID,
+                       'inputs': [sheet.series_id for sheet in SHEETS],
+                       'qualification': 'declared_territory_month_coordinates'},
+            'managed': {'entry': 'DataSpace.run', 'default_profile': DEFAULT_PROFILE,
+                        'modes': ['update', 'offline', 'refresh', 'rebuild'],
+                        'profiles': {key: {'inputs': list(targets_for(sheets_for(key))),
+                                           'qualification': 'required_positions_sources_and_acquisition'}
+                                     for key in PERIOD_PROFILES}},
             'parameters': {
                 'data_root': {'type': 'local_catalog', 'default': None, 'required': True},
                 'date_from': {'type': 'date', 'default': None, 'required': True},
@@ -154,16 +166,3 @@ def analytical_result_view(result: AnalyticalResult, *, offset: int = 0, limit: 
     }, max_items=3000, max_bytes=max_bytes)
 
 
-def fulfillment_summary(page: dict | None) -> dict | None:
-    """Keep rule outcomes and exact identities without witness payloads or member examples."""
-    if page is None:
-        return None
-    keys = ('run_id', 'scope_id', 'action_id', 'rule_id', 'phase', 'status', 'basis_identity', 'expectation_identity',
-            'applicability', 'admission', 'reason_code', 'publication_ref')
-    return {'availability': page.get('availability'), 'version': page.get('version'),
-            'next_offset': page.get('next_offset'), 'next_cursor': page.get('next_cursor'),
-            'publication_refs': page.get('publication_refs', []),
-            'inventory_links': page.get('inventory_links', {}),
-            'records': [{**{key: rule.get(key) for key in keys},
-                         'counts': (rule.get('coverage') or {}).get('counts')}
-                        for rule in page.get('records', ())]}

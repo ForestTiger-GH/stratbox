@@ -6,9 +6,10 @@ from types import SimpleNamespace
 import pytest
 
 from stratbox.sdk import DataSpace
-from stratbox.sdk.analytical._context import TaskContext
-from stratbox.sdk.analytical._reporting_forms_originals import stage_form_files
-from stratbox.sdk.analytical.workspace import _journal_report, _logical_request
+from stratbox.sdk.analytical.execution.context import TaskContext
+from stratbox.sdk.analytical.forms.reporting_forms_originals import stage_form_files
+from stratbox.sdk.analytical.workspace import _journal_report
+from stratbox.sdk._requests import _logical_request
 from tests.domains_target.frank_rg.names import SUPPLIER_NAMES
 from tests.integration.notebook_tasks.test_dbf_exports import HTTP, INDEX, archive_bytes
 from tests.integration.notebook_tasks.test_frank_directory import book

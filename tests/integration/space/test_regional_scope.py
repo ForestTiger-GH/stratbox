@@ -6,10 +6,10 @@ import json
 from openpyxl import load_workbook
 import pytest
 
-from stratbox.actions.products.regional_mart.assembly import _prepared
-from stratbox.actions.products.regional_mart.catalog import ESCROW, INDUSTRY, POPULATION
-from stratbox.actions.products.regional_mart.evidence import Matrix, Source, UnsupportedLayout
-from stratbox.actions.products.regional_mart.profile import BOOK_NAMES, PREPARED_SCHEMA, TOC
+from stratbox.actions.products.regional_mart.periods.assembly import _prepared
+from stratbox.actions.products.regional_mart.periods.catalog import ESCROW, INDUSTRY, POPULATION
+from stratbox.actions.products.regional_mart.periods.evidence import Matrix, Source, UnsupportedLayout
+from stratbox.actions.products.regional_mart.contracts import BOOK_NAMES, PREPARED_SCHEMA, TOC
 from stratbox.sdk import DataSpace
 from stratbox.sdk.notebook import publication_review
 from tests.integration.space.test_regional_archive import _write, _SME

@@ -12,9 +12,9 @@ from stratbox.core.execution.contracts import ExecutionSettings
 from stratbox.core.network.contracts import HttpStreamResponse
 from stratbox.sdk import LocalProfile
 from stratbox.sdk.analytical import AnalyticalWorkspace
-from stratbox.sdk.analytical import dbf_exports
-from stratbox.sdk.analytical._context import TaskContext
-from stratbox.sdk.analytical.dbf_exports import run
+from stratbox.sdk.analytical.forms import exports as dbf_exports
+from stratbox.sdk.analytical.execution.context import TaskContext
+from stratbox.sdk.analytical.forms.exports import run
 from stratbox.shared.identity import ByteIdentity
 from stratbox.shared.errors.failures import ExecutionFailure
 from tests.integration.notebook_tasks.http_fixture import ResourceHTTP

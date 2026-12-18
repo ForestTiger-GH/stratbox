@@ -9,12 +9,12 @@ from zipfile import ZipFile
 from openpyxl import Workbook
 import pytest
 
-from stratbox.actions.products.regional_mart.economy_materials import (
+from stratbox.actions.products.regional_mart.periods.inputs.economy_materials import (
     ESCROW, INDUSTRY, LEGAL, POPULATION, SME, original_rows,
 )
-from stratbox.actions.products.regional_mart.real_economy import extract
+from stratbox.actions.products.regional_mart.periods.inputs.real_economy import extract
 from stratbox.domains.cbr.common.escrow import ESCROW_INDICATOR_SPECS, REVEALED_INDICATORS
-from stratbox.sdk._space_sources_tables import _field
+from stratbox.sdk.space.acquisition.tables import _field
 from stratbox.shared.reference.geography.regional import resolve_row
 from tests.domains_target.fns.fixtures import FORM_EPOCHS, encoded, fixture, form_workbook
 

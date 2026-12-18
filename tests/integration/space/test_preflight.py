@@ -22,6 +22,7 @@ def test_preflight_has_no_disk_effect_and_does_not_infer_completion(tmp_path):
         assert report.closed and report.counts == {'admit': 1, 'missing': 3}
         assert len(report.gaps) == 3 and not http.requests
         assert space.preflight('escrow_history').counts == {'need_index': 1}
+        assert space.preflight('operation.series.acquire', target=TARGET, issue=DAY).counts == {'admit': 1}
         assert space.preflight('cbr_originals').counts == {'missing': 50}
         for key in ('kep2', 'frank_rg', 'banking_forms', 'industry_apk', 'regional_mart'):
             assert space.preflight(key).items

@@ -4,10 +4,10 @@ from pathlib import Path
 import pytest
 
 from stratbox.actions.catalog import catalog_snapshot
-from stratbox.actions.products.regional_mart.catalog import BANK, SECTOR
+from stratbox.actions.products.regional_mart.periods.catalog import BANK, SECTOR
 from stratbox.sdk import DataSpace
-from stratbox.sdk._regional_archive import auto_import
-from stratbox.sdk._space_sources_tables import office_incoming
+from stratbox.sdk.analytical.regional.archive import auto_import
+from stratbox.sdk.space.intake.offices import select_capture
 
 _SME = ('region_code,region_name,total,ul_micro,ul_small,ul_medium,ip_micro,ip_small,ip_medium\n'
         '31,Белгородская область,6,1,1,1,1,1,1\n').encode()
@@ -70,9 +70,7 @@ def test_auto_import_is_scoped_to_known_folders_and_keeps_csvs_out_of_live_offic
         _write(tmp_path / 'records' / space.routes.resolve(BANK).prefix /
                '2026/2026-11-30_OFFICES.csv', _PEER)
         assert len(auto_import(space)) == 2
-        options = {}
-        office_incoming(space, options)
-        assert not options
+        assert select_capture(space.inspect(BANK), None) is None
         assert space.store.list('originals') == ()
 
 
@@ -142,7 +140,7 @@ def test_tabularium_preview_preflight_and_execution_share_selected_files_without
                                        'perimeter_required: fns.1yur 2026-01-01 72')
         plan = space.prepare('regional_mart', archive_folder=repo, as_of='2026-01-10')
         review = space.preflight(plan, discover=True)
-        from stratbox.actions.products.regional_mart.catalog import INDUSTRY
+        from stratbox.actions.products.regional_mart.periods.catalog import INDUSTRY
         assert len({item.target for item in review.items}) == 21
         assert all(item.target != INDUSTRY for item in review.items)
         assert [(d.target, d.issue) for d in review.items if d.action == 'admit'] == [
@@ -177,7 +175,7 @@ def test_preflight_checks_local_and_external_archive_conflicts_before_admission(
 
 
 def test_regional_preflight_does_not_read_unsupported_rosstat_editions(tmp_path, snapshot):
-    from stratbox.actions.products.regional_mart.catalog import INDUSTRY, POPULATION
+    from stratbox.actions.products.regional_mart.periods.catalog import INDUSTRY, POPULATION
 
     with DataSpace.open(tmp_path, mode='offline', snapshot=snapshot) as space:
         _write(space.incoming(INDUSTRY) / 'info-stat-07-2026.zip', b'not a zip')

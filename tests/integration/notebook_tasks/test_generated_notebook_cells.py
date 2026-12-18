@@ -11,7 +11,7 @@ import pytest
 
 from scripts.build_analytical_notebooks import build
 from stratbox.sdk.analytical import AnalyticalWorkspace, frank_directory
-from stratbox.sdk.analytical.workspace import AnalyticalResult
+from stratbox.sdk.analytical.results import AnalyticalResult
 from stratbox.shared.data.materials.carriers import Material
 
 
@@ -338,7 +338,7 @@ def test_temporary_download_can_select_a_managed_folder_subset(cells, tmp_path):
     from zipfile import ZipFile
 
     from stratbox.sdk import DataSpace
-    from stratbox.sdk._space_results import receipt
+    from stratbox.sdk.space.results.receipts import receipt
 
     namespace = {}
     exec(cells['settings'], namespace)

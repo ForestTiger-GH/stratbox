@@ -1,44 +1,10 @@
 """Select issues from live, supplied or previously observed publisher indexes."""
-from contextlib import contextmanager
-from copy import copy
-from dataclasses import replace
 from pathlib import Path
 
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.materials.carriers import Material
-from stratbox.shared.errors import StratboxError
 
-
-# A final transport result can serve every reader of the same publisher index.
-# Cancellation, evidence conflicts and series-specific scan errors cannot.
-INDEX_FAILURES = frozenset({
-    'http.origin_suspended', 'http.forbidden', 'http.rate_limited', 'http.server_error',
-    'http.connection_failed', 'http.timeout', 'http.unauthorized', 'http.not_found',
-    'http.response_failed', 'http.truncated',
-})
-
-
-@contextmanager
-def shared_index_access(pool, locator):
-    """Share the final attempt only after the transport has applied its retry policy."""
-    key = ('index_error', locator)
-    if locator and pool is not None and locator not in pool and key in pool:
-        raise copy(pool[key])
-    try:
-        yield
-    except StratboxError as error:
-        if (locator and pool is not None and locator not in pool and error.outcome == 'failed'
-                and error.code in INDEX_FAILURES):
-            # Keep the diagnostic, never the traceback or a growing chain of re-raises.
-            pool[key] = copy(error)
-        raise
-
-
-def index_locator(definition):
-    """Both a feed and a series can describe a shared publication index."""
-    publication = getattr(definition, 'publication', getattr(definition, 'settings', definition))
-    return (getattr(publication, 'locator', None) or getattr(publication, 'landing_url', None)
-            or getattr(definition, 'landing_url', None))
+from stratbox.sdk.space.acquisition.indexes import index_locator
 
 
 def observed_publications(context, target, query, *, index=None, listing=None, pool=None):
@@ -50,18 +16,8 @@ def observed_publications(context, target, query, *, index=None, listing=None, p
     snapshot = context.workspace / 'retained' / 'indexes' / f'{fingerprint(source_id)}.html'
     live = index is None and listing is None and context.mode in {'update', 'refresh'}
     shared = getattr(getattr(getattr(context, 'capture', None), 'space', None), '_index_pool', None)
-    if pool is None:
+    if shared is not None:
         pool = shared
-    definition = box.sources.source(source_id) if live and pool is not None else None
-    locator = index_locator(definition)
-    if locator and locator in pool:
-        index = pool[locator]
-    elif locator and shared is not None and locator in shared:
-        index = shared[locator]
-    if live and locator and index is None and shared is not None:
-        probe_error = shared.get(('index_error', locator, source_id))
-        if probe_error is not None:
-            raise copy(probe_error)
     if not live and index is None and listing is None:
         if not snapshot.is_file():
             raise FileNotFoundError(f'No retained publication index for {source_id}. Run update first or supply an index.')
@@ -69,21 +25,24 @@ def observed_publications(context, target, query, *, index=None, listing=None, p
     if isinstance(index, (str, Path)):
         with context.invoke('command.material.read', inputs={'location': context.relative(index)}) as loaded:
             index = loaded.require().output('material')
-    inputs = {'query': query}
-    if index is not None:
-        inputs['index'] = index
-    if listing is not None:
-        inputs['listing'] = listing
-    with shared_index_access(shared if shared is not None else pool, locator if index is None else None):
+
+    def check(inputs):
         with context.invoke('operation.source.check', target=target, inputs=inputs) as checked:
             checked.require()
-            selection, report = checked.output('selection'), checked.output('report')
-            listing = checked.output('listing')
-            evidence = checked.output('evidence')
-    if locator and isinstance(evidence, Material):
-        pool[locator] = replace(evidence, source_id=None)
-        if shared is not None:
-            shared[locator] = pool[locator]
+            return {name: checked.output(name) for name in ('selection', 'report', 'listing', 'evidence')}
+
+    if live and pool is not None:
+        locator = index_locator(box.sources.source(source_id))
+        result = pool.check(target, query, check, locator=locator)
+    else:
+        inputs = {'query': query}
+        if index is not None:
+            inputs['index'] = index
+        if listing is not None:
+            inputs['listing'] = listing
+        result = check(inputs)
+    selection, report = result['selection'], result['report']
+    listing, evidence = result['listing'], result['evidence']
     if live and isinstance(evidence, Material) and listing.entries:
         destination = context.relative(snapshot)
         named = {'material': evidence, 'destination': destination}

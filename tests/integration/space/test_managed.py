@@ -64,7 +64,7 @@ def test_mixed_cascade_preserves_outputs_with_one_missing_delivery_and_no_remote
     with DataSpace.open(root, providers={'http': RejectNetwork()}) as space:
         incoming = space.incoming('fns.sme')
         (incoming / 'supplier.json').write_bytes(encoded(fixture()))
-        plan = space.prepare('cascade.sources.refresh', members=[
+        plan = space.prepare('sources_batch', members=[
             {'target': 'fns.sme', 'issue': day, 'product': True},
             {'target': 'fns.1yur', 'issue': '2026-11-01'},
         ])
@@ -78,7 +78,7 @@ def test_mixed_cascade_preserves_outputs_with_one_missing_delivery_and_no_remote
         paths = result.manifest['space_members']
     shutil.copytree(root, tmp_path / 'second')
     with DataSpace.open(tmp_path / 'second', mode='offline') as space:
-        result = space.open_result('cascade.sources.refresh', result.run_id)
+        result = space.open_result('sources_batch', result.run_id)
         assert result.manifest['space_members'] == paths
         assert all(path.is_relative_to(space.root) for path in result.files(role=None))
 

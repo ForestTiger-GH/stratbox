@@ -1,0 +1,128 @@
+"""Managed inventory, delivery paths and verified reads."""
+from __future__ import annotations
+from datetime import datetime
+import re
+from stratbox.shared.data.space.layout import SOURCE_ROLES, coordinate
+from stratbox.shared.data.space.refs import FileRef
+from stratbox.sdk.space.intake.recognition import identify, issue_key, partition
+from stratbox.sdk.space.intake.candidates import CandidateAccess
+from stratbox.sdk.space.execution.publication import PublicationAccess
+
+
+class SpaceAccess(CandidateAccess, PublicationAccess):
+    def incoming(self, target, issue=None, *, asset_id=None, create=True):
+        """Prepare just this drop location, or preview it without creating directories."""
+        self._check()
+        issue = issue_key(issue)
+        if (issue and target.startswith('cbr.reporting_forms.')
+                and re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', issue)):
+            # Form carriers already encode the full reporting date.
+            issue = datetime.fromisoformat(issue).strftime('%Y')
+        if asset_id is None:
+            prefixes = {r.prefix for r in self.routes.entries if r.target == target}
+            if len(prefixes) == 1:
+                return self.store.incoming(prefixes.pop(), issue=issue, create=create)
+        route = self.routes.resolve(target, asset_id)
+        return self.store.incoming(route.prefix, issue=issue, create=create)
+
+    def inventory(self, target, *, role='originals', issue=None, asset_id=None):
+        """Chronological members of a registered physical source, including prior builds."""
+        self._check()
+        route = self.routes.resolve(target, asset_id)
+        if role not in SOURCE_ROLES:
+            raise ValueError('Expected a source role.')
+        day = issue_key(issue)
+        # Narrow the SQLite range before constructing references. Office
+        # archives may use calendar days as well as native capture instants.
+        prefix = route.prefix
+        if route.partition == "rolling" or (day and route.partition != "capture"):
+            try:
+                prefix = "/".join((route.prefix, partition(route, day), route.slot))
+            except ValueError:
+                return ()
+        return tuple(r for r in self.store.list(role, prefix)
+                     if r.prefix.endswith('/' + route.slot)
+                     and (day is None or r.metadata['issue'] == day))
+
+    def resolve(self, target, role='originals', issue=None, *, asset_id=None, table=None,
+                member=None, revision=None, build=None, snapshot_id=None):
+        """Pick one member within one edition. A missing table never falls back to an older build."""
+        self._check()
+        refs = self.inventory(target, role=role, issue=issue, asset_id=asset_id)
+        if snapshot_id is not None:
+            allowed = {ref.key for ref in self.store.load_snapshot(snapshot_id)}
+            refs = tuple(r for r in refs if r.key in allowed)
+        candidates = [r for r in refs if (revision is None or r.revision == revision)
+                      and (build is None or r.build == build)]
+        if candidates:
+            route = self.routes.resolve(target, asset_id)
+            # Revision numbers identify bytes. A repeated delivery can put
+            # earlier bytes back in force without changing a pinned selection.
+            order = (self.store.delivery_order(candidates)
+                     if snapshot_id is None and revision is None else {})
+
+            def precedence(r):
+                return (r.metadata['issue'] if route.partition in {'day','month','year','quarter','capture'}
+                        else '', order.get(r.key, 0), r.revision, r.build)
+            head = max(reversed(candidates), key=precedence)
+            matches = [r for r in candidates if (r.prefix, r.revision, r.build) ==
+                       (head.prefix, head.revision, head.build)
+                       and (table is None or r.member.split('/')[0] == table)
+                       and (member is None or r.member == member)]
+            if role == 'originals' and member is None and table is None:
+                # A source container and independently retained extracted
+                # members can share the same source revision.
+                matches = [r for r in matches if r.member.startswith('source.')]
+            if len(matches) > 1:
+                raise ValueError(f'selection.member_required: {target} {role}')
+            if matches:
+                return matches[0]
+        raise FileNotFoundError(f'{role}: {target} {issue or ""} {member or table or ""} '
+                                f'({self.incoming(target, asset_id=asset_id, create=False)})')
+
+    def read(self, ref_or_target, **selection):
+        self._check()
+        if isinstance(ref_or_target, FileRef):
+            if selection:
+                raise ValueError('A pinned reference cannot be reselected.')
+            return self.store.read(ref_or_target)
+        return self.store.read(self.resolve(ref_or_target, **selection))
+
+    def audit_layout(self):
+        """Read-only inventory of managed and unregistered files in the four public layers."""
+        from stratbox.sdk.space.layout.audit import audit
+        with self._gate:
+            self._check()
+            return audit(self)
+
+    def migrate_layout(self, *, apply=False):
+        """Review registered legacy paths. Only apply a fully verified plan on explicit request."""
+        from stratbox.sdk.space.layout.audit import migration
+        with self._gate:
+            self._check()
+            return migration(self, apply=apply)
+
+    def open_edition(self, target, scope, edition=None):
+        self._check()
+        prefix = self.routes.products[target] + '/' + coordinate(scope)
+        found = [r for r in self.store.list('wiki', prefix) if r.prefix == prefix
+                 and (edition is None or r.build == edition)]
+        if not found:
+            raise FileNotFoundError(prefix)
+        refs = tuple(r for r in found if r.build == found[-1].build)
+        if target == 'regional_mart' and scope.removesuffix('-partial') in {'ru-core', 'ru-macro'}:
+            from stratbox.actions.products.regional_mart.periods.publication import check_edition
+            check_edition(self.store, refs)
+        for ref in refs:
+            self.store.path(ref)
+        return refs
+
+    def folder(self, path):
+        from stratbox.sdk.space.results.export import folder
+        self._check()
+        return folder(self, path)
+
+    def export_zip(self, selection, **options):
+        from stratbox.sdk.space.results.export import export_zip
+        self._check()
+        return export_zip(self, selection, **options)

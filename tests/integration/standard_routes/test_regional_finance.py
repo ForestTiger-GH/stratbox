@@ -9,16 +9,16 @@ from types import SimpleNamespace
 from openpyxl import Workbook
 import pytest
 
-from stratbox.actions.products.regional_mart.catalog import CORP, RETAIL, sheets_for
-from stratbox.actions.products.regional_mart.derived import derive
-from stratbox.actions.products.regional_mart.evidence import Matrix, Source
-from stratbox.actions.products.regional_mart.finance import TARGETS, extract
+from stratbox.actions.products.regional_mart.periods.catalog import CORP, RETAIL, sheets_for
+from stratbox.actions.products.regional_mart.periods.derived import derive
+from stratbox.actions.products.regional_mart.periods.evidence import Matrix, Source
+from stratbox.actions.products.regional_mart.periods.inputs.finance import TARGETS, extract
 from stratbox.core.formats.spreadsheets.cells import read_workbook_cells
 from stratbox.domains.cbr.calculations.industry.actions import AGRICULTURE, REQUIRED
 from stratbox.domains.cbr.methods.interpretation.industries import interpret
 from stratbox.domains.cbr.series.corporate_lending.issuance_0104a import ISSUANCE_0104A_TABLE
 from stratbox.sdk import DataSpace
-from stratbox.sdk._space_sources_tables import _field
+from stratbox.sdk.space.acquisition.tables import _field
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.physical import TableEvidenceSet
 from tests.unit.macrobanks.test_cbr_industries_0104a_issuance import _book as issuance

@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 import pytest
 
 from stratbox.core.storage.evidence.store import StateEvidenceStore
-from stratbox.actions.plan.models import CanonicalValueRef
+from stratbox.actions.model.references import CanonicalValueRef
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.core.storage.source_state import SQLiteSourceState
 from stratbox.sdk import StrategyBox

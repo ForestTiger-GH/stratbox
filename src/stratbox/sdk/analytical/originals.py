@@ -10,13 +10,13 @@ from stratbox.shared.data.processing import SourceStateKey
 from stratbox.shared.data.selection import IssueQuery, SourceQuery
 from stratbox.shared.errors import StratboxError
 
-from .._space_export import archive_entries
-from .._space_sources import publisher_filename
-from ._archive import archive, json_material
-from ._retained import retained_materials
-from ._parallel import parallelism
-from ._measurements import phase
-from .workspace import TaskSelectionError
+from stratbox.sdk.space.results.export import archive_entries
+from stratbox.sdk.space.acquisition.sources import publisher_filename
+from stratbox.sdk.analytical._archive import archive, json_material
+from stratbox.sdk.analytical._retained import retained_materials
+from stratbox.sdk.analytical.execution.parallel import parallelism
+from stratbox.sdk.analytical.execution.measurements import phase
+from stratbox.sdk._contracts import TaskSelectionError
 
 
 _REPORT = 'collection_report.json'
@@ -130,7 +130,7 @@ def _retained_results(context, planned, candidates, failures, window):
 
 def _managed_results(context, planned, window):
     """Reuse verified heads and send only missing or explicitly revalidated requests."""
-    from ._managed_inputs import intake
+    from stratbox.sdk.space.intake.managed import intake
     space = context.capture.space
     pending, scans, manual = {}, {}, {}
     local = not space.network_allowed(next(iter(planned)))
