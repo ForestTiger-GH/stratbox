@@ -8,7 +8,7 @@ from io import BytesIO, TextIOWrapper
 import json
 import re
 
-from stratbox.domains.rosstat.common.population.editions import ASSETS, BULLETIN, CHANNELS, LAYOUTS, COLLECTION, carrier_name
+from stratbox.domains.rosstat.common.population.editions import ASSETS, CHANNELS, LAYOUTS, COLLECTION, carrier_name
 
 ROLES = ("regions", "municipalities")
 MUNICIPAL_KINDS = frozenset({"subject", "district", "borough", "settlement", "city",
@@ -40,17 +40,17 @@ def row_key(row):
     return sha256(canonical(values).encode()).hexdigest()
 
 
-def fields(role, target, kind):
+def fields(role, edition, kind):
     if kind == "section":
         return ()
-    return COMPONENTS + (MEANS if role == "regions" and target == BULLETIN else ())
+    return COMPONENTS + (MEANS if role == "regions" and edition.regional else ())
 
 
 class RecordWriter:
     """Bound each completed CSV independently of the size of the workbook object graph."""
 
-    def __init__(self, role, target):
-        self.role, self.target = role, target
+    def __init__(self, role, edition):
+        self.role, self.edition = role, edition
         self.buffer = BytesIO()
         self.stream = TextIOWrapper(self.buffer, encoding="utf-8", newline="", write_through=True)
         self.writer = csv.DictWriter(self.stream, COLUMNS[role], lineterminator="\n")
@@ -60,7 +60,7 @@ class RecordWriter:
         self.examples = []
 
     def add(self, row):
-        keys = fields(self.role, self.target, row["row_kind"])
+        keys = fields(self.role, self.edition, row["row_kind"])
         self.count += 1
         self.observations += len(keys)
         self.kinds[row["row_kind"]] += 1
@@ -82,7 +82,7 @@ class RecordWriter:
             row_count=self.count, observation_count=self.observations, nonempty_totals=self.totals,
             status_counts=dict(self.statuses), row_kinds=dict(self.kinds), findings=dict(self.findings),
             examples=self.examples, quality="partial" if self.findings else "complete",
-            coverage="complete", average_available=self.role == "regions" and self.target == BULLETIN,
+            coverage="complete", average_available=self.role == "regions" and bool(self.edition.regional),
             sha256=sha256(data).hexdigest(), size=len(data))
 
 
@@ -102,11 +102,11 @@ def table_metadata(ref):
 def rows(data, role, target, issue, *, source_hash=None, metadata=None):
     """Check all coordinates and statuses, including rows with no numeric components."""
     edition = LAYOUTS[target, issue]
-    physical = "regions" if role == "regions" and target == BULLETIN else "municipalities"
+    physical = "regions" if role == "regions" and edition.regional else "municipalities"
     sheet = edition.regional if physical == "regions" else edition.sheet
     first = edition.start if physical == "regions" else edition.first
     start = 2 if physical == "regions" or not edition.codes else 3
-    path = edition.members[physical == "municipalities"] if edition.members else ""
+    path = edition.members[-1 if physical == "municipalities" else 0] if edition.members else ""
     if metadata and sha256(data).hexdigest() != metadata["sha256"]:
         raise ValueError("population.record_digest_invalid")
     allowed_paths = {COLLECTION + "/" + carrier_name(target, issue, fmt)
@@ -151,10 +151,10 @@ def rows(data, role, target, issue, *, source_hash=None, metadata=None):
                     raise ValueError("population.unexpected_code")
             else:
                 year = int(issue) - 1
-                expected = (f"{year}-01-01", f"{year}-12-31") if target == BULLETIN else ("", "")
+                expected = (f"{year}-01-01", f"{year}-12-31") if edition.regional else ("", "")
                 if (row["average_start"], row["average_end"]) != expected:
                     raise ValueError("population.invalid_interval")
-            keys = fields(role, target, row["row_kind"])
+            keys = fields(role, edition, row["row_kind"])
             evidence = json.loads(row["cell_evidence"])
             flags = json.loads(row["quality_flags"])
             if not isinstance(flags, list) or set(evidence) != set(keys):
@@ -182,7 +182,7 @@ def rows(data, role, target, issue, *, source_hash=None, metadata=None):
             count += 1
             observations += len(keys)
             yield row
-    if len(subjects) != 87:
+    if len(subjects) != edition.subject_rows or role == "regions" and count != edition.subject_rows:
         raise ValueError("population.regional_coverage_invalid")
     if not count or metadata and (count != metadata["row_count"] or observations != metadata["observation_count"]):
         raise ValueError("population.record_count_invalid")
@@ -193,7 +193,8 @@ def observations(row, role, target):
     flags = json.loads(row["quality_flags"])
     evidence = json.loads(row["cell_evidence"])
     subject = row["row_kind"] == "subject"
-    for key in fields(role, target, row["row_kind"]):
+    edition = LAYOUTS[target, row["issue_id"]]
+    for key in fields(role, edition, row["row_kind"]):
         mean = key in MEANS
         field = key.removeprefix("average_")
         reason = ""

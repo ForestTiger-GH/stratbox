@@ -15,7 +15,7 @@ from stratbox.domains.rosstat.common.tables import TableRules
 
 RULES = TableRules('rosstat.population_municipalities', 'rosstat.population_municipalities.publications', 'population')
 
-PROFILE = SourceProfile("annual_stock_at_january_1", "January estimates and published prior-year averages in the 2019–2024 municipal bulletins.", (
+PROFILE = SourceProfile("annual_stock_at_january_1", "January estimates in persons for 2012–2024 and published annual means from the 2018 bulletin onward.", (
     "Current municipalities do not establish expected historical membership.",
     "Source territory identities are preserved; canonical crosswalks require independent effective-date evidence.",
     "Publication due windows and authoritative revision ordering remain unqualified."), quantities=("stock", "annual_mean"), references=("geography",))

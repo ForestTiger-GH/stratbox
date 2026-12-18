@@ -52,7 +52,7 @@ def encode(inputs, settings, context):
                     member_path=original.metadata["member"] if original else "",
                     member_sha256=original.identity.sha256 if original else "")
 
-    writers = {name: RecordWriter(name, target) for name in ROLES}
+    writers = {name: RecordWriter(name, edition) for name in ROLES}
     subjects = {}
     if edition.regional:
         subjects, metadata["controls"], metadata["national_deltas"] = regional_rows(

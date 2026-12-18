@@ -61,13 +61,21 @@ def bind(material, fmt, edition, context):
     require(fmt in ({"rar", "zip"} if edition.members else {"xlsx"}), "rosstat.population_layout_unsupported")
     detect_bytes(material.data, expected=fmt)
     if edition.members:
-        regions, municipalities = _members(material, edition, context)
-        sheets = _xlsx(municipalities, edition.sheet, (), context)
-        legacy = _xls(regions.data, context.budget, context.checkpoint)
-        require(len([s for s in legacy if s.name == edition.regional]) == 1,
-                "rosstat.population_table_missing")
-        sheets[edition.regional] = next(s for s in legacy if s.name == edition.regional)
-        origins = {edition.regional: regions, edition.sheet: municipalities}
+        books = _members(material, edition, context)
+        municipalities = books[-1]
+        if edition.members[-1].endswith(".xls"):
+            sheets = {sheet.name: sheet for sheet in
+                      _xls(municipalities.data, context.budget, context.checkpoint)}
+        else:
+            sheets = _xlsx(municipalities, edition.sheet, (), context)
+        origins = {edition.sheet: municipalities}
+        if edition.regional:
+            regions = books[0]
+            legacy = _xls(regions.data, context.budget, context.checkpoint)
+            matches = [s for s in legacy if s.name == edition.regional]
+            require(len(matches) == 1, "rosstat.population_table_missing")
+            sheets[edition.regional] = matches[0]
+            origins[edition.regional] = regions
     else:
         related = (edition.regional, "Титул") if edition.regional else ()
         sheets = _xlsx(material, edition.sheet, related, context)

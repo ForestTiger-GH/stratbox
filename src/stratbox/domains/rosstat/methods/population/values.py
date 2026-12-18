@@ -16,6 +16,18 @@ def source_rows(sheet, first):
             yield number, {cell.column: cell for cell in group}
 
 
+# Abbreviations in the 2018 regional table are scoped to that physical source.
+_REGIONAL_2018 = {
+    "Архангельская область включая Ненецкий авт. округ": "sb-ru:arkhangelsk@with-nao",
+    "Архангельская область без Ненецкого авт. округа": "sb-ru:arkhangelsk@without-nao",
+    "Ненецкий авт. округ": "sb-ru:nenets@subject",
+    "Тюменская область включая авт. округа": "sb-ru:tyumen@with-khmao-yanao",
+    "Тюменская область без авт. округов": "sb-ru:tyumen@without-khmao-yanao",
+    "Ханты-Мансийский авт. округ": "sb-ru:khanty-mansi@subject",
+    "Ямало-Ненецкий авт. округ": "sb-ru:yamal-nenets@subject",
+}
+
+
 def territory(label, issue, *, regional=False):
     """Use one alias family for the shared Rosstat geography, retaining the actual carrier elsewhere."""
     name = " ".join(label.strip(" *").split())
@@ -36,7 +48,14 @@ def territory(label, issue, *, regional=False):
             role = "inclusive"
         else:
             return None
-    if not regional and (key.startswith(("г ", "г. ")) and "федерального значения" not in key):
+    if regional and issue == "2018":
+        name = _REGIONAL_2018.get(name, name)
+    if not regional and issue in {"2014", "2015"}:
+        name = name.removeprefix("Город федерального значения - ")
+    early_city = (issue, name) in {
+        ("2012", "г. Москва"), ("2012", "г. Санкт-Петербург"), ("2013", "г. Москва"),
+    }
+    if not regional and not early_city and key.startswith(("г ", "г. ")) and "федерального значения" not in key:
         return None
     result = resolve_region(name, source=BULLETIN, as_of=date(int(issue), 1, 1), role=role)
     return result if result.row_id else None
@@ -168,6 +187,7 @@ def municipal_rows(sheet, origin, edition, writer, regional_writer, subjects, ch
         kind = "subject" if match else municipal_kind(label, empty)
         row = record(origin, cells, number, label, kind, match, start)
         if match:
+            require(match.row_id not in seen, "rosstat.population_selection_incomplete")
             seen.add(match.row_id)
             if edition.regional:
                 reference = subjects.get(match.row_id)
@@ -191,6 +211,6 @@ def municipal_rows(sheet, origin, edition, writer, regional_writer, subjects, ch
         writer.add(dict(row, code_system="TERSON-MO" if edition.codes else "", source_code=code,
                         region_source_row="" if match else region,
                         parent_source_row=parent if nested else "", section_label=section))
-    require(len(seen) == 87 and (not subjects or seen == set(subjects)),
+    require(len(seen) == edition.subject_rows and (not subjects or seen == set(subjects)),
             "rosstat.population_selection_incomplete")
     return differences

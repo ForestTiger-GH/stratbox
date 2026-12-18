@@ -265,7 +265,7 @@ def _historical_books(year):
     return list(zip(edition.members, (output.getvalue(), municipal.getvalue())))
 
 
-@pytest.mark.parametrize("year,fmt", [("2019", "zip"), ("2020", "rar"), ("2021", "zip")])
+@pytest.mark.parametrize("year,fmt", [("2018", "zip"), ("2019", "zip"), ("2020", "rar"), ("2021", "zip")])
 def test_reviewed_archives_keep_both_member_hashes(tmp_path, year, fmt):
     from hashlib import sha256
     import json
@@ -302,3 +302,51 @@ def test_unqualified_archive_never_commits_partial_records(tmp_path, fault):
             space.run(REFRESH, target=BULLETIN, issue="2019", material=Material(zip_bytes(books)),
                       filename="BUL_MO_2019.zip")
         assert not space.inventory(BULLETIN, role="records")
+
+
+@pytest.mark.parametrize("year,expected", [("2012", 84), ("2014", 84), ("2015", 86),
+                                           ("2016", 86), ("2017", 87)])
+def test_archived_subjects_in_persons_share_municipal_evidence(year, expected):
+    import xlwt
+    from stratbox.domains.rosstat.common.population.editions import LAYOUTS
+    from stratbox.domains.rosstat.common.population.records import observations
+    from stratbox.sdk import StrategyBox
+    from tests.core_target.test_physical_streaming import zip_bytes
+
+    edition = LAYOUTS[BULLETIN, year]
+    book = xlwt.Workbook()
+    sheet = book.add_sheet(edition.sheet)
+    start = 2 if edition.codes else 1
+    sheet.write(2, 0, f"По муниципальным образованиям на 1 января {year} года")
+    if edition.codes:
+        sheet.write(4, 0, "Коды территорий")
+        sheet.write(5, 0, "ТЕРСОН-МО")
+    for col, header in enumerate(("Население", "Городское", "Сельское"), start):
+        sheet.write(5, col, header)
+    sheet.write(6, start, "(человек)")
+    labels = [label for label in SUBJECTS
+              if not (year < "2017" and label.startswith("Архангельская область без"))
+              and not (year < "2015" and label.startswith(("Республика Крым", "г Севастополь")))]
+    assert len(labels) == expected
+    for index, label in enumerate(labels, 7):
+        if year == "2012" and label.startswith("г Москва"):
+            label = "г. Москва"
+        if year == "2014" and label.startswith("г Москва"):
+            label = "Город федерального значения - г. Москва"
+        sheet.write(index, start - 1, label)
+        for col, number in enumerate((501, 300, 201), start):
+            sheet.write(index, col, number)
+    output = BytesIO()
+    book.save(output)
+    material = Material(zip_bytes([(edition.members[0], output.getvalue())]), source_id=BULLETIN)
+    with StrategyBox() as box:
+        with box.invoke("operation.rosstat.population.extract", target=BULLETIN,
+                        inputs={"material": material},
+                        parameters={"format": "zip", "issue_id": year}) as result:
+            result.require()
+            regions = list(rows(result.output("regions"), "regions", BULLETIN, year))
+            municipal = list(rows(result.output("municipalities"), "municipalities", BULLETIN, year))
+    assert len(regions) == len(municipal) == expected
+    assert [r["row_id"] for r in regions] == [r["row_id"] for r in municipal]
+    assert all(r["source_table"] == "municipalities" and not r["average_start"] for r in regions)
+    assert len(list(observations(regions[0], "regions", BULLETIN))) == 3

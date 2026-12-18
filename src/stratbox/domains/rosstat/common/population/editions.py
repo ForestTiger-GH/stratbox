@@ -19,9 +19,26 @@ class Edition:
     regional: str = ""
     start: int = 0
     members: tuple[str, ...] = ()
+    subject_rows: int = 87
 
 
+# Early regional summaries are rounded to thousands. The municipal sheet
+# includes the original subject totals in persons. Keep its actual perimeters.
 LAYOUTS = {
+    (BULLETIN, "2012"): Edition("Табл. 35", 8, False,
+        members=("mun_obr2012/МуницОбр2012/Tabl-35-12.xls",), subject_rows=84),
+    (BULLETIN, "2013"): Edition("Табл.33", 8, False,
+        members=("mun_obr2013/Gorod2013-Sity/Tabl-33-13.xls",), subject_rows=84),
+    (BULLETIN, "2014"): Edition("Табл.33", 8, False,
+        members=("mun_obr2014/Gorod2014-Site/Табл-33-14.xls",), subject_rows=84),
+    (BULLETIN, "2015"): Edition("Табл.34", 8, False,
+        members=("mun_obr2015/Gorod2015_Site/Tabl-34-15.xls",), subject_rows=86),
+    (BULLETIN, "2016"): Edition("Табл.36", 8, True,
+        members=("mun_obr2016/Gorog2016_Site/Tabl-36-16.xls",), subject_rows=86),
+    (BULLETIN, "2017"): Edition("Табл.36", 8, True,
+        members=("mun_obr2017/Gorod2017_Site/Tabl-36-17.xls",), subject_rows=87),
+    (BULLETIN, "2018"): Edition("Табл.26", 8, True, "Табл. 1", 7,
+        ("mun_obr2018/Tabl-01-18.xls", "mun_obr2018/Tabl-26-18.xlsx")),
     (BULLETIN, "2019"): Edition("Табл.26", 8, True, "Табл. 1", 7,
         ("mun_obr2019/Tabl-01-19.xls", "mun_obr2019/Tabl-26-19.xlsx")),
     (BULLETIN, "2020"): Edition("Табл. 25", 8, True, "Табл. 1", 7,
