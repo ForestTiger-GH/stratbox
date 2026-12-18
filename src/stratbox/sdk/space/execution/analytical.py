@@ -1,9 +1,7 @@
 """Bind notebook recipes to the same registered inputs, outputs and receipt owner."""
 from __future__ import annotations
 
-from datetime import date
 from pathlib import Path
-import shutil
 import json
 from hashlib import sha256
 from tempfile import TemporaryDirectory

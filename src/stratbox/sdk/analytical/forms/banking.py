@@ -2,14 +2,11 @@
 
 from __future__ import annotations
 
-import csv
-from collections.abc import Mapping
 from dataclasses import asdict, replace
 from datetime import date
 from importlib.resources import files
 from time import monotonic
 
-from stratbox.shared.data.selection import SubjectChoice
 from stratbox.shared.data.state_evidence import AcceptedUseRef
 from stratbox.shared.errors import StratboxError
 
@@ -26,7 +23,7 @@ from stratbox.sdk.analytical.execution.retention import retained_material
 from stratbox.sdk.analytical.forms.reporting_forms_originals import FORMATS, direct_asset, publisher_gap, receive_original, reopen_original, source_key
 
 
-from stratbox.sdk.analytical.forms.selection import FORMS, BANK, GROUP, NAMESPACES, DEFAULT_GROUP_IDS, _choices_for_forms
+from stratbox.sdk.analytical.forms.selection import FORMS, _choices_for_forms
 
 PRODUCT = 'cbr.forms.workbook'
 _WORKBOOKS = 'workbooks'

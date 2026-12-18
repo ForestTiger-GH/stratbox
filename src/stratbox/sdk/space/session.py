@@ -10,7 +10,6 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from uuid import uuid4
 
-from stratbox.shared.errors.failures import ExecutionFailure
 
 from stratbox.sdk.analytical.execution.progress import TaskProgress
 

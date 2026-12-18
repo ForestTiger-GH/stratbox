@@ -1,50 +1,18 @@
-"""Root-independent managed run receipts and verified result views."""
+"""Write and verify managed run receipts against exact storage snapshots."""
 from __future__ import annotations
 
-from dataclasses import dataclass
-from datetime import date
-from hashlib import sha256
-from pathlib import Path
-from collections.abc import Mapping
-from typing import Any
 from uuid import uuid4
 
-from stratbox.shared.data.space.layout import coordinate, relative_path
-from stratbox.shared.errors import StratboxError
-from stratbox.shared.data.space.refs import FileRef
+from stratbox.shared.data.space.layout import relative_path
+from stratbox.sdk._requests import logical, request_digest
 from stratbox.sdk.analytical.execution.run_state import read_json, write_json
-from stratbox.sdk._requests import request_digest
+from stratbox.sdk.space.contracts import SpaceResult, _reports, _report_digest
+from stratbox.sdk.space.results.lineage import _action_path, _action_rows, _validate_keys
 
-
-from stratbox.sdk.space.contracts import SpacePlan, SpaceResult, _reports, _report_digest, _validate_keys
-from stratbox.sdk._requests import logical
 
 def _manifest(store, task, run_id):
     _validate_keys(task, run_id)
     return store.checked(f'.stratbox/runs/{task}/{run_id}/manifest.json')
-
-
-def _action_path(store, task, run_id):
-    _validate_keys(task, run_id)
-    return store.checked(f'.stratbox/runs/{task}/{run_id}/actions.json')
-
-
-def _action_rows(store, doc):
-    lineage = doc.get('space_lineage')
-    if lineage is None:
-        return ()
-    task = doc['task']
-    if (lineage['task'] != task['name'] or lineage.get('run_id', task['run_id']) != task['run_id']):
-        raise ValueError('Mismatched managed run identity.')
-    if 'actions_sha256' in lineage:
-        rows = read_json(_action_path(store, task['name'], task['run_id']))
-        if 'actions' in lineage or request_digest(rows) != lineage['actions_sha256']:
-            raise ValueError('Corrupt managed action inventory.')
-    else:
-        rows = lineage.get('actions', [])
-    if not isinstance(rows, list) or len(rows) != lineage['action_count']:
-        raise ValueError('Invalid managed action count.')
-    return rows
 
 
 def _lineage_digest(doc):

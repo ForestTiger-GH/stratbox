@@ -1,7 +1,6 @@
 """Atomic run registration and delivery-intent checkpoints."""
 from __future__ import annotations
 
-import hashlib
 import json
 from pathlib import Path
 from tempfile import NamedTemporaryFile

@@ -3,9 +3,7 @@ from __future__ import annotations
 
 from collections import Counter
 from collections.abc import Mapping
-from dataclasses import dataclass
-from datetime import date, datetime, timezone
-from math import isfinite
+from datetime import datetime, timezone
 from pathlib import Path
 import re
 from threading import Thread
@@ -18,8 +16,6 @@ from stratbox.core.execution.contracts import ExecutionSettings
 from stratbox.core.formats.archives.members import RarArchiveReader
 from stratbox.core.network.contracts import HttpFailure
 from stratbox.core.storage.ownership_lock import held_anchor
-from stratbox.core.storage.streams import scan_identity
-from stratbox.shared.identity import ByteIdentity
 from stratbox.sdk.formatting import format_diagnostic
 from stratbox.sdk.profile import LocalProfile, PersistentLimits
 from stratbox.shared.errors import StratboxError, diagnostic_view

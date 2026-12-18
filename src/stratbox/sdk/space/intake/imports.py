@@ -4,13 +4,11 @@ from __future__ import annotations
 from collections import defaultdict
 from dataclasses import asdict, dataclass, replace
 from hashlib import sha256
-import os
 from pathlib import Path
 import re
-import stat
 
 from stratbox.shared.data.space.layout import relative_path
-from stratbox.sdk.space.intake.recognition import Incoming, _stamp, attachment_rule, identify, issue_key
+from stratbox.sdk.space.intake.recognition import attachment_rule, identify, issue_key
 from stratbox.sdk.space.results.receipts import receipt
 from stratbox.sdk.space.intake.tree import _tree
 

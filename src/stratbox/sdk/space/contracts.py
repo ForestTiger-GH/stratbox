@@ -4,7 +4,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from collections.abc import Mapping
 from typing import Any
-from stratbox.shared.data.space.layout import coordinate, relative_path
+from stratbox.shared.data.space.layout import relative_path
+from stratbox.sdk.space.results.lineage import _action_rows, _validate_keys
 from stratbox.shared.errors import StratboxError
 from stratbox.sdk._requests import request_digest
 
@@ -42,7 +43,6 @@ class SpaceResult:
 
     def actions(self):
         """Read confirmed child identities, checking any separate action inventory."""
-        from stratbox.sdk.space.results.receipts import _action_rows
         return tuple(_action_rows(self.store, self.manifest))
 
     def _members(self, role):
@@ -141,9 +141,3 @@ def _reports(doc):
 
 def _report_digest(doc):
     return request_digest([doc.get('reused_from') or doc['task']['run_id'], _reports(doc)])
-
-
-def _validate_keys(task, run_id):
-    for key in (task, run_id):
-        if not isinstance(key, str) or '/' in key or not coordinate(key.lower()):
-            raise ValueError('Invalid managed run key.')
