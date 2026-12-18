@@ -30,6 +30,7 @@ class ImportPlan:
     source: Path
     issues: tuple
     items: tuple[ImportItem, ...]
+    paths: tuple[str, ...] | None = None
 
     @property
     def unresolved(self):
@@ -56,7 +57,7 @@ def _classify(catalog, route, item, name, declared):
     return ImportItem(name, item.size, digest, issue, 'candidate' if issue is not None else 'unmatched')
 
 
-def _preview(space, target, folder, asset_id, issues):
+def _preview(space, target, folder, asset_id, issues, paths=None):
     space._check()
     route = space.routes.resolve(target, asset_id)
     folder = Path(folder).absolute()
@@ -65,6 +66,11 @@ def _preview(space, target, folder, asset_id, issues):
         raise ValueError('import.separate_directory_required')
     supplied = {relative_path(k): issue_key(v) for k, v in (issues or {}).items()}
     sources = dict(_tree(folder))
+    if paths is not None:
+        paths = tuple(sorted({relative_path(name) for name in paths}))
+        if not paths or set(paths) - sources.keys():
+            raise ValueError('import.inventory_mismatch')
+        sources = {name: sources[name] for name in paths}
     if not sources or supplied.keys() - sources.keys():
         raise ValueError('import.inventory_mismatch')
     available = defaultdict(set)
@@ -93,7 +99,7 @@ def _preview(space, target, folder, asset_id, issues):
         items[i] = replace(item, status=status)
         accepted.add(item.issue)
     return ImportPlan(space._binding, target, asset_id, folder, tuple(sorted(supplied.items())),
-                      tuple(items)), sources
+                      tuple(items), paths), sources
 
 
 class SpaceImports:
@@ -103,17 +109,17 @@ class SpaceImports:
         with self._gate:
             return import_readables(self, folder)
 
-    def plan_import(self, target, directory, *, asset_id=None, issues=None):
+    def plan_import(self, target, directory, *, asset_id=None, issues=None, paths=None):
         """Inspect a separate single-target legacy tree without publishing or touching its files."""
         with self._gate:
-            return _preview(self, target, directory, asset_id, issues)[0]
+            return _preview(self, target, directory, asset_id, issues, paths)[0]
 
     def import_originals(self, plan, *, allow_partial=False):
         """Reconcile the plan again before the first write. Leave conflicting input unclaimed."""
         with self._gate:
             if not isinstance(plan, ImportPlan) or plan.binding != self._binding:
                 raise ValueError('import.binding_changed')
-            current, files = _preview(self, plan.target, plan.source, plan.asset_id, dict(plan.issues))
+            current, files = _preview(self, plan.target, plan.source, plan.asset_id, dict(plan.issues), plan.paths)
             if current != plan:
                 raise ValueError('import.inventory_changed')
             if plan.unresolved and not allow_partial:

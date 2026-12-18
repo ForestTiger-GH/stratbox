@@ -44,8 +44,19 @@ def scan(inputs, settings: PublicationRules, context):
         if not _file_url(link.url):
             findings.append("asset_external_origin:" + link.raw_href)
             continue
+        from stratbox.domains.rosstat.common.population.editions import ASSETS, candidate
+        series = settings.source_id.removesuffix('.publications')
+        if series in ASSETS:
+            native = candidate(name)
+            if not native or native[0] != series:
+                continue
         issue, evidence, conflicts = parse_issue(settings.issue_rule, name, link.label_literal)
         asset, role, asset_evidence = settings.issue_rule.asset_id(link.label_literal, name)
+        if series in ASSETS and issue is not None:
+            if issue != native[1]:
+                findings.append("issue_evidence_conflict:" + link.raw_href)
+                continue
+            asset, role, asset_evidence = ASSETS[series], "primary", "native_population_filename"
         if issue is None or asset is None:
             findings.extend(conflicts or ("asset_identity_unresolved:" + link.raw_href,))
             continue

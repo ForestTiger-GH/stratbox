@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from stratbox.domains.rosstat.common.population.editions import CHANNELS as POPULATION_CHANNELS
 from stratbox.sdk.space.planning.inventory import InventoryAccess, inspect_inputs
 from stratbox.sdk.space.planning.requirements import requirements_for
 from stratbox.sdk.space.acquisition.sources import OFFICES, as_text
@@ -93,7 +94,7 @@ def resolve(requirement, view, policy):
     if latest:
         return Resolution(requirement, 'fetch', 'Publisher must identify the latest release.')
     action = availability(tuple(states[ref.key] for ref in selected),
-                          compute=requirement.interpret or not ready, policy=policy)
+                          compute=(requirement.interpret and not (derived and route.target in POPULATION_CHANNELS)) or not ready, policy=policy)
     if action in {'fetch', 'revalidate', 'missing'}:
         return Resolution(requirement, action, 'Publisher check.' if policy.online else 'No usable local input.')
     if derived and route.target == OFFICES:

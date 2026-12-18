@@ -156,10 +156,22 @@ class SpaceSession:
             # Only adding series can pass, never changing a saved coordinate.
             from dataclasses import replace
             known = latest.get('entries') if isinstance(latest, dict) else None
+            def prior_route(route):
+                # The reviewed annual bulletin also ships as two kinds of archive.
+                if (route.publication_id == 'rosstat.population_municipalities.publications'
+                        and route.formats == ('rar', 'xlsx', 'zip')):
+                    old = replace(route, formats=('xlsx',))
+                    if old.descriptor() in ((latest.get('numbered') if route.digits else known) or ()
+                                             if isinstance(known, list) else ()):
+                        return old
+                return route
+
+            old_entries = tuple(map(prior_route, self.routes.entries))
+            old_numbered = tuple(map(prior_route, self.routes.numbered))
             if (not isinstance(known, list) or not known
                     or replace(self.routes, entries=tuple(
-                        route for route in self.routes.entries if route.descriptor() in known
-                    )).manifest() != latest):
+                        route for route in old_entries if route.descriptor() in known
+                    ), numbered=old_numbered).manifest() != latest):
                 raise ValueError('space.routes_changed: migrate the declared routes before opening this space.')
         version = int(prior[-1].stem.split('-')[1]) + 1 if prior else 1
         self.store.create_document(f'_registry/routes/routes-{version:04d}.json', canonical_manifest_bytes(manifest))

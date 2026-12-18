@@ -47,8 +47,8 @@ def physical():
 
 
 def test_static_catalog_preserves_four_publications_without_inventing_pdf_tables():
-    assert len(DOMAIN.common["publications"]) == 4
-    assert set(DOMAIN.series) == {"rosstat.short_term_indicators", "rosstat.population_municipalities",
+    assert len(DOMAIN.common["publications"]) == 5
+    assert set(DOMAIN.series) == {"rosstat.population_operational", "rosstat.short_term_indicators", "rosstat.population_municipalities",
         "rosstat.socioeconomic_regions.industrial_production"}
     assert "national_pdf_tables" in DOMAIN.common["scientific_obligations"]
     with pytest.raises(TypeError):

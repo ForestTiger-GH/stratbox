@@ -63,19 +63,31 @@ KEP2_PUBLICATION = author_source(PublicationSpec(id='rosstat.short_term_indicato
             KEP2_PUBLICATION_RULES, Applicability(source_ids=frozenset({'rosstat.short_term_indicators.publications'})), parameters=parameter_contracts(('comparison_scope',)), direct_errors=METHODS_PUBLICATIONS_ASSESS),
     }), PROFILE)
 
-POPULATION_PUBLICATION_RULES = PublicationRules('rosstat.population_municipalities.publications', 'https://rosstat.gov.ru/compendium/document/13282', frozenset(('xlsx',)),
-    FamilyRule('rosstat.population_municipalities.publications', 'annual', 'population_workbook', (("историческ", "historical_workbook"), ("таблиц", "tables"))), 'population_workbook')
-POPULATION_PUBLICATION = author_source(PublicationSpec(id='rosstat.population_municipalities.publications', title='Municipal population', landing_url='https://rosstat.gov.ru/compendium/document/13282',
-    formats=frozenset(('xlsx',)), frequency='annual', issue_model='dated', publisher_id='rosstat', artifact_category='workbook', settings=POPULATION_PUBLICATION_RULES, commands={
+
+def _population(source_id, title, landing, formats, asset, named=()):
+    rules = PublicationRules(source_id, landing, formats,
+        FamilyRule(source_id, 'annual', asset, named), asset)
+    return author_source(PublicationSpec(id=source_id, title=title, landing_url=landing,
+        formats=formats, frequency='annual', issue_model='dated', publisher_id='rosstat',
+        artifact_category='workbook', settings=rules, commands={
         "command.material.identify": CommandSpec(MethodRef("stratbox.domains.rosstat.methods.identification.materials:identify"),
-            POPULATION_PUBLICATION_RULES, Applicability(source_ids=frozenset({'rosstat.population_municipalities.publications'})), parameters=parameter_contracts(('format', 'issue_id')), direct_errors=METHODS_MATERIALS_IDENTIFY),
+            rules, Applicability(source_ids=frozenset({source_id})), parameters=parameter_contracts(('format', 'issue_id')), direct_errors=METHODS_MATERIALS_IDENTIFY),
         "command.request.prepare": CommandSpec(MethodRef("stratbox.domains.rosstat.methods.publications.requests:request"),
-            POPULATION_PUBLICATION_RULES, Applicability(source_ids=frozenset({'rosstat.population_municipalities.publications'})), parameters=parameter_contracts(('max_bytes', 'role')), direct_errors=METHODS_PUBLICATIONS_REQUEST),
+            rules, Applicability(source_ids=frozenset({source_id})), parameters=parameter_contracts(('max_bytes', 'role')), direct_errors=METHODS_PUBLICATIONS_REQUEST),
         "command.publication.scan": CommandSpec(MethodRef("stratbox.domains.rosstat.methods.publications.discovery:scan"),
-            POPULATION_PUBLICATION_RULES, Applicability(source_ids=frozenset({'rosstat.population_municipalities.publications', 'rosstat.population_municipalities.publications.index'})), direct_errors=METHODS_PUBLICATIONS_SCAN),
+            rules, Applicability(source_ids=frozenset({source_id, source_id + '.index'})), direct_errors=METHODS_PUBLICATIONS_SCAN),
         "command.issue.select": CommandSpec(MethodRef("stratbox.domains.rosstat.methods.publications.selection:select"),
-            POPULATION_PUBLICATION_RULES, Applicability(source_ids=frozenset({'rosstat.population_municipalities.publications'})), direct_errors=METHODS_PUBLICATIONS_SELECT),
+            rules, Applicability(source_ids=frozenset({source_id})), direct_errors=METHODS_PUBLICATIONS_SELECT),
         "command.source.assess": CommandSpec(MethodRef("stratbox.domains.rosstat.methods.publications.assessment:assess"),
-            POPULATION_PUBLICATION_RULES, Applicability(source_ids=frozenset({'rosstat.population_municipalities.publications'})), parameters=parameter_contracts(('comparison_scope',)), direct_errors=METHODS_PUBLICATIONS_ASSESS),
+            rules, Applicability(source_ids=frozenset({source_id})), parameters=parameter_contracts(('comparison_scope',)), direct_errors=METHODS_PUBLICATIONS_ASSESS),
     }), PROFILE)
 
+
+POPULATION_PUBLICATION = _population('rosstat.population_municipalities.publications',
+    'Municipal population bulletin', 'https://rosstat.gov.ru/compendium/document/13282',
+    frozenset(('xlsx', 'zip', 'rar')), 'population_workbook',
+    (("историческ", "historical_workbook"), ("таблиц", "tables")))
+POPULATION_PUBLICATION_RULES = POPULATION_PUBLICATION.settings
+OPERATIONAL_PUBLICATION = _population('rosstat.population_operational.publications',
+    'January municipal population estimates', 'https://rosstat.gov.ru/folder/12781',
+    frozenset(('xlsx',)), 'population_operational')

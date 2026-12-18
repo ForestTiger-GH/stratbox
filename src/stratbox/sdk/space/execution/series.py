@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import replace
 from datetime import date
 
+from stratbox.domains.rosstat.common.population.editions import CHANNELS as POPULATION_CHANNELS
 from stratbox.sdk.space.acquisition.sources import OFFICES, as_text, invoke, original, source
 from stratbox.sdk.space.acquisition.tables import dbf_readables, office_dataset, office_rows, records
 from stratbox.shared.data.codecs.identity import fingerprint
@@ -142,6 +143,9 @@ def refresh(space, target, issue=None, *, asset_id=None, product=None, scope=Non
                 raise ValueError("Incompatible product format.")
             product_format = profile.format
         outputs, item = _obtain(space, box, route, issue, **options)
+        if route.target in POPULATION_CHANNELS:
+            from stratbox.sdk.space.acquisition.population import publish
+            return publish(space, box, route, item, outputs)
         dataset = _interpret(space, box, route, item, outputs, parameters or {})
         if align or product:
             dataset = invoke(box, "command.observations.align", {"dataset": dataset}, target)["dataset"]
