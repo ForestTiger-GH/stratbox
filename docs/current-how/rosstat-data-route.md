@@ -8,7 +8,7 @@ boundaries.
 | Table series | Supported scientific scope |
 | --- | --- |
 | `rosstat.short_term_indicators` | One coherent KEP2 set with eleven indicators and annual, quarterly and monthly source periods |
-| `rosstat.population_municipalities` | Bulletins for 2019–2024. Regional January stock and prior calendar year averages, municipal January stock |
+| `rosstat.population_municipalities` | Bulletins for 2012–2024. Regional and municipal January stock, plus prior calendar year regional averages from the 2018 issue |
 | `rosstat.population_operational` | Operational estimates for January 2020–2025. Subject rows and municipal stock from one physical sheet |
 | `rosstat.socioeconomic_regions.industrial_production` | Industrial indices in reviewed June/August 2026 regional archive layouts |
 
@@ -97,12 +97,15 @@ observation route retains its original, narrower scope.
 
 | Channel | Issue | Physical binding |
 | --- | --- | --- |
+| Bulletin | 2012 | XLS table 35 supplies both tables, including the Tyumen perimeter excluding its autonomous areas |
+| Bulletin | 2013–2017 | XLS table 4 gives January closing stocks in column G on three sheets. Municipal XLS tables are 33, 33, 34, 36 and 36 respectively |
+| Bulletin | 2018 | XLS table 1 for regions and XLSX table 26 for municipalities |
 | Bulletin | 2019–2021 | Reviewed XLS table 1 and XLSX table 26, 25 or 27 respectively, selected inside the archive |
 | Bulletin | 2022–2024 | Title, table 1 and the reviewed municipal sheet in one workbook |
 | Operational | 2020–2025 | The municipal sheet supplies both the complete hierarchy and the regional subset |
 
 The reader checks the outer format, paths, sheets, titles, dates, units and
-component order. The three historical reference archives are ZIP. An RAR
+component order. The historical reference archives are ZIP. An RAR
 requires a working archive reader and the same reviewed contents. An unknown
 layout, wrong year or missing subject coverage stops publication. The command
 caps each encoded member at 96 MiB. Keep an original, fix the problem and rerun
@@ -143,15 +146,25 @@ with DataSpace.open("profile", mode="offline") as space:
     print(pinned, snapshot.snapshot_id, snapshot.rows, snapshot.facts, snapshot.unmapped)
 ```
 
-A regional row carries three January counts in persons. Only bulletin
-regions have three further counts averaged over the preceding calendar
-year. The municipal sheet lacks codes in the 2022 and 2023 bulletins and
-in the 2023 operational issue. Treat TERSON-MO as a string where present.
+A regional row carries three January counts in persons. The 2012–2017
+bulletins also print rounded thousands in separate tables. The reader
+uses direct counts in persons. The regional output has 84 rows in 2012,
+85 in 2013–2014 and 87 from 2015. The 2013–2017 source sheet identifies
+the total. Cell evidence names the exact sheet for each component.
+Arkhangelsk excluding Nenets first appears separately on the municipal
+sheet in 2017. Both 2023 channels repeat the Nenets block. Preserve both
+municipal rows and admit only one identical regional stock.
+From the 2018 bulletin onward, the regional sheet also supplies three
+averages for the preceding calendar year. Both the operational series
+and the earlier bulletins have empty annual fields in these CSVs.
+Municipal codes are absent in the 2012–2015, 2022 and 2023 bulletins
+and the 2023 operational issue. Read TERSON-MO as text where present.
 A row key identifies one physical archive member, sheet and row under a
 source digest. It does not establish municipal identity across years.
 Never total every row of a hierarchy. Country and district controls are
-separate metadata. A national comparison uses 85 mutually exclusive
-subject perimeters, excluding the two inclusive oblast rows from the 87.
+separate metadata for bulletins from 2013. Their national comparison
+excludes the two inclusive oblast rows to use 83 mutually exclusive
+perimeters in 2013–2014 and 85 from 2015.
 
 A reported zero, a missing cell, a blank, a dash and an unparsed token
 have different meanings. The evidence retains the source coordinate,
@@ -182,7 +195,7 @@ mapping. Use `strict=True` to reject any unresolved input or conflict.
 For a region-only model pass just the regional references.
 
 To rerun the publisher acceptance locally, set
-`STRATBOX_POPULATION_FIXTURES` to the directory containing the twelve exact
+`STRATBOX_POPULATION_FIXTURES` to the directory containing the nineteen reviewed
 originals and run `python -m pytest -q tests/integration/space/test_population_corpus.py`.
 The test verifies every digest before interpretation. The synthetic tests
 run offline without this directory.

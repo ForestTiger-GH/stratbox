@@ -347,3 +347,29 @@ def test_archived_subjects_in_persons_share_municipal_evidence():
     assert [r["row_id"] for r in regions] == [r["row_id"] for r in municipal]
     assert all(r["source_table"] == "municipalities" and not r["average_start"] for r in regions)
     assert len(list(observations(regions[0], "regions", BULLETIN))) == 3
+
+
+@pytest.mark.parametrize("repeat_total", [501, 502])
+def test_repeated_regional_header_requires_agreement(repeat_total):
+    from openpyxl import load_workbook
+    from stratbox.sdk import StrategyBox
+
+    workbook = load_workbook(BytesIO(january()))
+    workbook.active.append(["0000000000", SUBJECTS[0], repeat_total, 300, repeat_total - 300])
+    output = BytesIO()
+    workbook.save(output)
+    workbook.close()
+    with StrategyBox() as box:
+        with box.invoke("operation.rosstat.population.extract", target=OPERATIONAL,
+                        inputs={"material": Material(output.getvalue(), source_id=OPERATIONAL)},
+                        parameters={"format": "xlsx", "issue_id": "2025"}) as result:
+            if repeat_total != 501:
+                with pytest.raises(ExecutionFailure):
+                    result.require()
+                return
+            result.require()
+            regions = list(rows(result.output("regions"), "regions", OPERATIONAL, "2025"))
+            municipal = list(rows(result.output("municipalities"), "municipalities", OPERATIONAL, "2025"))
+    assert len(regions) == 87 and len(municipal) == 91
+    assert municipal[0]["region_id"] == municipal[-1]["region_id"] == regions[0]["region_id"]
+    assert municipal[0]["row_id"] != municipal[-1]["row_id"]

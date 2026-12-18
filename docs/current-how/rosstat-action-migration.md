@@ -44,7 +44,7 @@ counters are absent.
 Scientific obligations are explicit in `DOMAIN.common["scientific_obligations"]`:
 real national PDF table mappings, the remaining regional archive table census,
 reviewed cross-edition geography, and additional historical layouts.
-The paired population route covers 2019–2024 bulletins and 2020–2025 estimates.
+The paired population route covers 2012–2024 bulletins and 2020–2025 estimates.
 The single-dataset population method covers the 2022–2024 workbooks.
 Reviewed regional industrial layouts cover June and August 2026.
 
