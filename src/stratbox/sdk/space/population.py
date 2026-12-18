@@ -36,9 +36,11 @@ class PopulationChoice:
         return self.regions_ref, self.municipalities_ref
 
     def evidence(self):
+        regions, municipalities = self.records_refs
         return dict(issue=self.issue, target=self.target, source_sha256=self.digest,
-                    reason=self.reason, alternatives=self.alternatives,
-                    members=[(r.key, r.sha256) for r in self.records_refs])
+                    publication_channel=self.publication_channel, revision=regions.revision,
+                    build=regions.build, reason=self.reason, alternatives=self.alternatives,
+                    members=[(r.key, r.sha256) for r in (regions, municipalities)])
 
 
 def import_plans(space, directory):
@@ -62,13 +64,21 @@ def select_population(space, issues=None, *, known_at=None, published_by=None, r
         raise ValueError("population.pinned_selection_immutable")
     grouped = defaultdict(list)
     if pinned:
+        saved = space.store.snapshot_info(pinned)["metadata"]
+        if saved.get("selection") != "population":
+            raise ValueError("population.invalid_snapshot")
+        decisions = {item["issue"]: item for item in saved["decisions"]}
         refs = space.store.load_snapshot(pinned)
+        if len(refs) != 2 * len(decisions) or set(decisions) != {r.metadata["issue"] for r in refs}:
+            raise ValueError("population.invalid_snapshot")
         if any(r.metadata.get("target") not in CHANNELS or r.role != "records" for r in refs):
             raise ValueError("population.invalid_snapshot")
     else:
         refs = tuple(r for target in CHANNELS for role in ("originals", "records")
                      for r in space.inventory(target, role=role))
     for ref in refs:
+        if ref.role == "originals" and not ref.member.startswith("source."):
+            continue
         grouped[ref.metadata["issue"]].append(ref)
     if isinstance(issues, (str, int)):
         issues = (issues,)
@@ -101,8 +111,14 @@ def select_population(space, issues=None, *, known_at=None, published_by=None, r
                     municipalities_ref=members[MEMBERS["municipalities"]])
             else:
                 result = replace(result, original=original, restriction="records_required")
-        if pinned and result.restriction:
-            raise ValueError("population.invalid_snapshot")
+        if pinned:
+            if result.restriction:
+                raise ValueError("population.invalid_snapshot")
+            saved = decisions[year]
+            if (saved["target"] != result.target or saved["source_sha256"] != result.digest
+                    or saved["members"] != [[r.key, r.sha256] for r in result.records_refs]):
+                raise ValueError("population.invalid_snapshot")
+            result = replace(result, alternatives=tuple(map(tuple, saved["alternatives"])))
         selections.append(result)
     return tuple(selections)
 

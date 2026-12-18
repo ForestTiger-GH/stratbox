@@ -18,7 +18,7 @@ RULES = TableRules('rosstat.population_municipalities', 'rosstat.population_muni
 PROFILE = SourceProfile("annual_stock_at_january_1", "January estimates and published prior-year averages in the 2019–2024 municipal bulletins.", (
     "Current municipalities do not establish expected historical membership.",
     "Source territory identities are preserved; canonical crosswalks require independent effective-date evidence.",
-    "Publication due windows and authoritative revision ordering remain unqualified."), quantities=("stock",), references=("geography",))
+    "Publication due windows and authoritative revision ordering remain unqualified."), quantities=("stock", "annual_mean"), references=("geography",))
 
 def _encode(rules):
     return CommandSpec(MethodRef("stratbox.domains.rosstat.methods.population.extract:encode"),
@@ -31,7 +31,7 @@ def _encode(rules):
 
 
 POPULATION = author_source(SeriesSpec(id='rosstat.population_municipalities', publication=POPULATION_PUBLICATION,
-    semantics=ObservationSemantics(("metric", "subject_namespace", "subject", "period", "frequency", "perimeter"), 'annual population stocks at January 1; native source territory identity'),
+    semantics=ObservationSemantics(("metric", "subject_namespace", "subject", "period", "frequency", "perimeter"), 'January population stocks and preceding calendar year means in the bulletin.'),
     commands={
         'command.rosstat.population.encode': _encode(RULES),
         "command.material.identify": CommandSpec(MethodRef("stratbox.domains.rosstat.methods.identification.materials:identify"),

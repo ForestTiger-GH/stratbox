@@ -32,6 +32,12 @@ def _members(material, edition, context):
                    if PurePosixPath(item.name).name.casefold() == PurePosixPath(path).name.casefold()]
         require(len(matches) == 1 and matches[0].name == path and matches[0].kind == "file"
                 and not matches[0].encrypted, "rosstat.population_table_missing")
+    if inventory.format == "rar" and any(
+            item.name in edition.members and item.compression not in {"48", "0", "stored"}
+            for item in inventory.members):
+        probe = getattr(context.provider("archive_reader"), "verify_compressed_support", None)
+        if probe:
+            probe()
     selection = ArchiveMemberSelection(names=edition.members, allow_empty=False)
     extracted = archive_unpack({"material": material, "selection": selection}, None, options, context)
     books = {item.metadata["member"]: item for item in extracted["members"]}
@@ -116,11 +122,12 @@ def methodology(sheets, edition):
                 notes.append({"sheet": sheet.name, "cell": cell.coordinate, "text": value(cell)})
     combined = " ".join(note["text"] for note in notes).casefold().replace("ё", "е")
     basis = "unknown"
-    if "впн-2020" in combined or "всероссийской переписи" in combined:
-        if "без учета" in combined:
-            basis = "before_census"
-        elif "с учетом" in combined:
-            basis = "census_adjusted"
+    census_notes = [item["text"].casefold().replace("ё", "е") for item in notes
+                    if re.search(r"впн-2020|всероссийской переписи", item["text"], re.I)]
+    if any("без учета" in text for text in census_notes):
+        basis = "before_census"
+    elif any("с учетом" in text for text in census_notes):
+        basis = "census_adjusted"
     return dict(census_basis=basis,
                 release_status="preliminary" if "предварительн" in combined else "unspecified",
                 notes=notes)

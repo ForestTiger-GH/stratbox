@@ -8,9 +8,11 @@ from io import BytesIO, TextIOWrapper
 import json
 import re
 
-from stratbox.domains.rosstat.common.population.editions import ASSETS, BULLETIN, CHANNELS, LAYOUTS
+from stratbox.domains.rosstat.common.population.editions import ASSETS, BULLETIN, CHANNELS, LAYOUTS, COLLECTION, carrier_name
 
 ROLES = ("regions", "municipalities")
+MUNICIPAL_KINDS = frozenset({"subject", "district", "borough", "settlement", "city",
+                             "subtotal", "section", "unknown"})
 MEMBERS = {role: role + "/part-0001.csv" for role in ROLES}
 SCHEMAS = {role: f"rosstat.population.{role}.v1" for role in ROLES}
 COMPONENTS = ("total", "urban", "rural")
@@ -107,8 +109,10 @@ def rows(data, role, target, issue, *, source_hash=None, metadata=None):
     path = edition.members[physical == "municipalities"] if edition.members else ""
     if metadata and sha256(data).hexdigest() != metadata["sha256"]:
         raise ValueError("population.record_digest_invalid")
+    allowed_paths = {COLLECTION + "/" + carrier_name(target, issue, fmt)
+                     for fmt in (("zip", "rar") if edition.members else ("xlsx",))}
     previous = count = observations = 0
-    known = set()
+    known, subjects, origins = {}, set(), set()
     with TextIOWrapper(BytesIO(data), encoding="utf-8", newline="") as stream:
         parsed = csv.reader(stream, strict=True)
         if tuple(next(parsed, ())) != COLUMNS[role]:
@@ -118,7 +122,14 @@ def rows(data, role, target, issue, *, source_hash=None, metadata=None):
                 raise ValueError("population.record_width_invalid")
             row = dict(zip(COLUMNS[role], record))
             number = int(row["source_row"])
-            if (number <= previous or number < first or row["row_id"] != row_key(row)
+            origins.add((row["source_sha256"], row["source_path"], row["member_sha256"]))
+            if (len(origins) != 1 or row["source_path"] not in allowed_paths
+                    or row["layout_id"] != f"{CHANNELS[target]}-{issue}"
+                    or edition.members and not re.fullmatch("[0-9a-f]{64}", row["member_sha256"])
+                    or not edition.members and row["member_sha256"]
+                    or row["row_kind"] not in MUNICIPAL_KINDS
+                    or (row["row_kind"] == "subject") != bool(row["region_id"] and row["perimeter"])
+                    or number <= previous or number < first or row["row_id"] != row_key(row)
                     or row["source_sheet"] != sheet or row["source_table"] != physical
                     or row["member_path"] != path or row["publication_id"] != target + ".publications"
                     or row["asset_id"] != ASSETS[target] or row["issue_id"] != issue
@@ -128,11 +139,15 @@ def rows(data, role, target, issue, *, source_hash=None, metadata=None):
                     or source_hash and row["source_sha256"] != source_hash
                     or role == "regions" and (row["row_kind"] != "subject" or not row["region_id"])):
                 raise ValueError("population.record_identity_invalid")
+            if row["row_kind"] == "subject":
+                subjects.add(row["region_id"])
             if role == "municipalities":
-                for key in ("region_source_row", "parent_source_row"):
-                    if row[key] and int(row[key]) not in known:
+                for key, parents in (("region_source_row", {"subject"}),
+                                     ("parent_source_row", {"district", "borough"})):
+                    if row[key] and known.get(int(row[key])) not in parents:
                         raise ValueError("population.invalid_parent")
-                if not edition.codes and (row["code_system"] or row["source_code"]):
+                if (edition.codes and row["code_system"] != "TERSON-MO"
+                        or not edition.codes and (row["code_system"] or row["source_code"])):
                     raise ValueError("population.unexpected_code")
             else:
                 year = int(issue) - 1
@@ -157,10 +172,18 @@ def rows(data, role, target, issue, *, source_hash=None, metadata=None):
                         or evidence[key]["value"] != value):
                     raise ValueError("population.invalid_value")
             previous = number
-            known.add(number)
+            for group, flag in ((COMPONENTS, "component_mismatch"), (MEANS, "mean_component_mismatch")):
+                check = all(row.get(key + "_status") == "reported" for key in group)
+                if check:
+                    total, urban, rural = (int(row[key]) for key in group)
+                    if (total != urban + rural) != (flag in flags):
+                        raise ValueError("population.invalid_balance_flag")
+            known[number] = row["row_kind"]
             count += 1
             observations += len(keys)
             yield row
+    if len(subjects) != 87:
+        raise ValueError("population.regional_coverage_invalid")
     if not count or metadata and (count != metadata["row_count"] or observations != metadata["observation_count"]):
         raise ValueError("population.record_count_invalid")
 

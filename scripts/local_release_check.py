@@ -60,8 +60,16 @@ def check(report_path: Path, *, full_pytest=True, wheel_directory: Path | None =
         run('reference_assets',[sys.executable,'-B','scripts/reference_assets.py','--reference','all'])
         if full_pytest:
             run('population_acceptance', [sys.executable, '-B', '-m', 'pytest', '-q', '-n', '0',
-                                          '--tb=short', 'tests/integration/space/test_population_records.py',
+                                          '--tb=short', '-s', 'tests/integration/space/test_population_records.py',
                                           'tests/integration/space/test_population_consumers.py',
+                                          'tests/actions_target/test_data_space_routes.py',
+                                          'tests/unit/domains/test_lifecycle_passports.py',
+                                          'tests/domains_target/rosstat/test_publications.py',
+                                          'tests/domains_target/rosstat/test_tables.py',
+                                          'tests/integration/space/test_regional_prepare.py',
+                                          'tests/integration/space/test_regional_online.py',
+                                          'tests/integration/space/test_regional_scope.py',
+                                          'tests/integration/space/test_regional_manual.py',
                                           'tests/integration/space/test_population_corpus.py'])
             run('pytest',[sys.executable,'-B','-m','pytest','-q'])
         with tempfile.TemporaryDirectory(prefix='stratbox-release-') as temporary:

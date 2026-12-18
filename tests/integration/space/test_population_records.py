@@ -176,6 +176,7 @@ def test_bad_header_does_not_publish_a_half_pair(tmp_path):
                       filename="Chisl_MO_01-01-2025.xlsx", material=Material(january(broken=True)))
         assert not space.inventory(OPERATIONAL, role="records")
 
+
 def test_population_action_without_space():
     from stratbox.sdk import StrategyBox
     with StrategyBox() as box:
@@ -186,3 +187,118 @@ def test_population_action_without_space():
             result.require()
             assert result.output("regions").startswith(b"publication_channel,")
             assert result.output("municipalities").startswith(b"publication_channel,")
+
+def test_previous_profile_upgrade_preserves_numbered_entries_and_detects_drift(tmp_path):
+    from dataclasses import replace
+    from stratbox.shared.identity import canonical_manifest_bytes
+
+    with DataSpace.open(tmp_path, mode="offline") as space:
+        routes = space.routes
+        registry = space.store.directory("_registry/routes")
+
+        def prior(group):
+            return tuple(replace(route, formats=("xlsx",))
+                         if route.publication_id == BULLETIN + ".publications" else route
+                         for route in group if route.publication_id != OPERATIONAL + ".publications")
+
+        previous = replace(routes, entries=prior(routes.entries), numbered=prior(routes.numbered))
+    filename = registry / "routes-0001.json"
+    filename.write_bytes(canonical_manifest_bytes(previous.manifest()))
+    with DataSpace.open(tmp_path, mode="offline") as space:
+        assert space.routes.resolve(OPERATIONAL).slot == "population-operational"
+        assert (registry / "routes-0002.json").read_bytes() == canonical_manifest_bytes(routes.manifest())
+    assert filename.read_bytes() == canonical_manifest_bytes(previous.manifest())
+    incompatible = replace(previous, products={**previous.products, "regional_mart": "another-path"})
+    (registry / "routes-0002.json").write_bytes(canonical_manifest_bytes(incompatible.manifest()))
+    with pytest.raises(ValueError, match="space.routes_changed"):
+        DataSpace.open(tmp_path, mode="offline")
+
+
+def test_reviewed_import_paths_are_rechecked_before_publication(tmp_path):
+    folder = tmp_path / "source"
+    folder.mkdir()
+    path = folder / "Chisl_MO_01-01-2025.xlsx"
+    path.write_bytes(january())
+    (folder / "something_2024.xlsx").write_bytes(january())
+    with DataSpace.open(tmp_path / "profile", mode="offline") as space:
+        selection = space.plan_population_import(folder)
+        assert selection["unrecognized"] == ("something_2024.xlsx",)
+        path.write_bytes(january(broken=True))
+        with pytest.raises(ValueError, match="import.inventory_changed"):
+            space.import_originals(selection["plans"][0])
+        assert not space.inventory(OPERATIONAL)
+        with pytest.raises(ValueError, match="intake.issue_conflict"):
+            space.run(REFRESH, target=OPERATIONAL, issue="2024",
+                      filename=path.name, material=Material(january()))
+        assert not space.inventory(OPERATIONAL)
+
+def _historical_books(year):
+    from openpyxl import load_workbook
+    import xlwt
+    from stratbox.domains.rosstat.common.population.editions import LAYOUTS
+
+    edition = LAYOUTS[BULLETIN, year]
+    source = load_workbook(BytesIO(january(int(year))))
+    source.active.title = edition.sheet
+    source.active.delete_rows(1)
+    municipal = BytesIO()
+    source.save(municipal)
+    source.close()
+
+    book = xlwt.Workbook()
+    sheet = book.add_sheet(edition.regional)
+    sheet.write(2, 0, "(человек)")
+    sheet.write(3, 1, f"На 1 января {year} года")
+    sheet.write(3, 4, f"В среднем за {int(year) - 1} год")
+    for start in (1, 4):
+        sheet.write(4, start, "Все население")
+        sheet.write(edition.start - 2, start + 1, "Городское население")
+        sheet.write(edition.start - 2, start + 2, "Сельское население")
+    labels = ["Российская Федерация", *(f"{i} федеральный округ" for i in range(8)), *SUBJECTS]
+    for index, label in enumerate(labels):
+        number = edition.start - 1 + index
+        sheet.write(number, 0, label)
+        for column, count in enumerate([501, 300, 201, 500, 300, 200], 1):
+            sheet.write(number, column, count * (85 if index == 0 else 1))
+    output = BytesIO()
+    book.save(output)
+    return list(zip(edition.members, (output.getvalue(), municipal.getvalue())))
+
+
+@pytest.mark.parametrize("year,fmt", [("2019", "zip"), ("2020", "rar"), ("2021", "zip")])
+def test_reviewed_archives_keep_both_member_hashes(tmp_path, year, fmt):
+    from hashlib import sha256
+    import json
+    from tests.core_target.test_physical_streaming import stored_rar_bytes, zip_bytes
+
+    books = _historical_books(year)
+    payload = (stored_rar_bytes if fmt == "rar" else zip_bytes)([("other.xlsx", b"unrelated"), *books])
+    with DataSpace.open(tmp_path, mode="offline") as space:
+        result = space.run(REFRESH, target=BULLETIN, issue=year, material=Material(payload),
+                           filename=f"BUL_MO_{year}.{fmt}")
+        for role, (name, book) in zip(("regions", "municipalities"), books):
+            ref = result.table(role)
+            first = next(rows(space.read(ref), role, BULLETIN, year))
+            assert first["source_sha256"] == sha256(payload).hexdigest()
+            assert first["member_sha256"] == sha256(book).hexdigest() and first["member_path"] == name
+            if role == "regions":
+                proof = json.loads(first["cell_evidence"])["total"]
+                assert proof["fidelity"] == "decoded_binary" and proof["token"] is None
+                assert len(ref.metadata["controls"]) == 9
+
+
+@pytest.mark.parametrize("fault", ["missing", "ambiguous", "unsafe"])
+def test_unqualified_archive_never_commits_partial_records(tmp_path, fault):
+    from tests.core_target.test_physical_streaming import zip_bytes
+    books = _historical_books("2019")
+    if fault == "missing":
+        books.pop()
+    elif fault == "ambiguous":
+        books.append(("extra/Tabl-26-19.xlsx", books[-1][1]))
+    else:
+        books.append(("../extra.xlsx", b"unrelated"))
+    with DataSpace.open(tmp_path, mode="offline") as space:
+        with pytest.raises((ValueError, ExecutionFailure)):
+            space.run(REFRESH, target=BULLETIN, issue="2019", material=Material(zip_bytes(books)),
+                      filename="BUL_MO_2019.zip")
+        assert not space.inventory(BULLETIN, role="records")
