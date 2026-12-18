@@ -70,7 +70,8 @@ can include a long history of economic periods.
 | --- | --- |
 | Escrow issue of 1 July 2022 | `cbr/project-finance/2022/2022-07-01.csv` |
 | Monthly KEP2 workbook | `rosstat/short-term-indicators/2026/main-workbook-2026-09.csv` |
-| Annual municipal population | `rosstat/population-municipalities/2026/population-workbook-2026.csv` |
+| Population bulletin | `rosstat/population-municipalities/2024/population-workbook-2024-regions.csv` and `population-workbook-2024-municipalities.csv` |
+| Population estimate | `rosstat/population-municipalities/2025/population-operational-2025-regions.csv` and `population-operational-2025-municipalities.csv` |
 | Several forms in one collection | `cbr/reporting-forms/2026/form-0409101-2026-04-01.csv` |
 | Bank office capture in UTC | `cbr/service-network/2026/bank-offices-2026-10-12T231112Z.csv` |
 | Undated rolling source | `cbr/funding/dep-corp.csv` |
@@ -257,6 +258,21 @@ member in the catalog. Keep the reference or run ID and use `space.read(ref)`
 or `space.open_result(task, run_id)` for reproducible reads. Opening
 `root / ref.relative_path` directly reads the current file at that name.
 
+### A folder with both population channels
+
+Use `space.plan_population_import(directory)` to partition one folder by publisher
+identity. Each plan binds the chosen relative paths and rechecks their hashes
+at import. Inspect `unrecognized`, `ignored` and the plans' `unresolved` items.
+A changed selected file invalidates its plan. Explicit `paths=` on
+`space.plan_import` is available for other mixed deliveries too.
+
+One refresh produces one revision with two CSV members. Read a member with
+`space.read(result.table("regions"))` or `space.read(result.table("municipalities"))`.
+Use `space.open_result("scenario.series.refresh", result.run_id)` to reopen a
+receipt. A former single-table delivery cannot stand in for the pair.
+The [full example](rosstat-data-route.md#population-records) includes historical
+selection, replay and integration.
+
 ## Run and read
 
 ```python
@@ -386,7 +402,7 @@ coordinate share a fact with multiple contributors. Inspect
 `economy.conflicts(snapshot_id)` for disagreements and
 `economy.evidence(snapshot_id, fact_id)` for contributors. Strict integration
 rejects partial inputs, unmapped rows and conflicts.
-The [executable integration cases](../../tests/integration/space/test_universe.py)
+The [executable integration cases](https://github.com/ForestTiger-GH/stratbox/blob/39380804a4ac96987df7286991da20940c437794/tests/integration/space/test_universe.py)
 include versioned mappings, changing definitions and competing sources.
 
 ## Download a selection

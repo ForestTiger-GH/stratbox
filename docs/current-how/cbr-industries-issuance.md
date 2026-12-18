@@ -23,4 +23,4 @@ A workbook's `products[code].included_issues` can be narrower when a required
 operand or metric is missing. Release dates in this inventory remain separate
 from the observation months printed in the book.
 
-Invoke `scenario.series.refresh` with the series target for source interpretation, then an explicit calculation target for APK or a product target for presentation. Use [the supplied source CLI](../../examples/source_route.py) and [CBR routes](cbr-data-pipeline.md). Publication requests select actual discovered assets; URLs are not guessed from presumed release dates.
+Invoke `scenario.series.refresh` with the series target for source interpretation, then an explicit calculation target for APK or a product target for presentation. Use [the supplied source CLI](https://github.com/ForestTiger-GH/stratbox/blob/39380804a4ac96987df7286991da20940c437794/examples/source_route.py) and [CBR routes](cbr-data-pipeline.md). Publication requests select actual discovered assets; URLs are not guessed from presumed release dates.

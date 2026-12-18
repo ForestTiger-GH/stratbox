@@ -1,6 +1,6 @@
 # Minfin: fiscal series through standard commands
 
-[`domains/minfin/domain.py`](../../src/stratbox/domains/minfin/domain.py) is the
+[`domains/minfin/domain.py`](https://github.com/ForestTiger-GH/stratbox/blob/39380804a4ac96987df7286991da20940c437794/src/stratbox/domains/minfin/domain.py) is the
 single static entry point. It explicitly lists thirteen continuing source
 series, shared immutable access facts, numerical purposes and products.
 

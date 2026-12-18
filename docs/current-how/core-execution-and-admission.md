@@ -144,7 +144,7 @@ task can proceed before acquiring a cached completion, joining an active
 generation or reserving a new start. Each logical consumer owns its package
 and its `basis_cut`, including when the package is empty. A refusal at this
 boundary records a diagnostic at `admission.input_reliance` before any of the
-three route actions. [Input reliance admission](../../src/stratbox/core/execution/admission/reliance.py)
+three route actions. [Input reliance admission](https://github.com/ForestTiger-GH/stratbox/blob/39380804a4ac96987df7286991da20940c437794/src/stratbox/core/execution/admission/reliance.py)
 
 Runner rechecks the producer's positive reliance immediately before invoking
 the backend. Acceptance checks the logical consumer's package together with
@@ -152,7 +152,7 @@ any additional obligations of the selected output claims. The canonical owner
 checks a new publication under its publication lock, including the obligations
 carried by a successful session-only member. These checks use fresh cuts and
 preserve the consumer's original `basis_cut`. Exact replay of a confirmed
-publication returns the original confirmation. [Acceptance](../../src/stratbox/core/execution/acceptance/engine.py)
+publication returns the original confirmation. [Acceptance](https://github.com/ForestTiger-GH/stratbox/blob/39380804a4ac96987df7286991da20940c437794/src/stratbox/core/execution/acceptance/engine.py)
 
 ### Graph control and instance admission
 

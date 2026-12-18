@@ -1,14 +1,15 @@
 # Rosstat source processing
 
-The single immutable [domain catalog](../../src/stratbox/domains/rosstat/domain.py)
-contains four publication channels and three continuing table series.
+The single immutable `domain.py`
+contains five publication channels and four continuing table series.
 Publication discovery and numerical interpretation have different evidence
 boundaries.
 
 | Table series | Supported scientific scope |
 | --- | --- |
 | `rosstat.short_term_indicators` | One coherent KEP2 set with eleven indicators and annual, quarterly and monthly source periods |
-| `rosstat.population_municipalities` | Population stock layouts for 2022, 2023 and 2024, including source-native geography |
+| `rosstat.population_municipalities` | Bulletins for 2019–2024. Regional January stock and prior calendar year averages, municipal January stock |
+| `rosstat.population_operational` | Operational estimates for January 2020–2025. Subject rows and municipal stock from one physical sheet |
 | `rosstat.socioeconomic_regions.industrial_production` | Industrial indices in reviewed June/August 2026 regional archive layouts |
 
 The national report remains a publication channel. Its real numerical tables
@@ -83,13 +84,107 @@ inapplicability markers are distinguished from missing observations. A quarterly
 observation cannot establish a monthly value. A section with no monthly facts
 and no explicit inapplicability evidence leaves the monthly request incomplete.
 
-## Geography and regional indices
+## Population records
 
-Population is a count stock at the printed 1 January date. The title, table
-heading and requested issue must agree. Total, urban and rural measures remain
-distinct. The 2022/2023 identities are dated source rows; 2024 supplies TERSON-MO
-codes. Repeated source codes retain their independent source perimeters and
-row identities. A canonical municipal crosswalk requires separate evidence.
+The unit of refresh is one release. `operation.rosstat.population.extract`
+takes a source material and its issue, returning `regions` and
+`municipalities` as UTF-8 CSV bytes, plus `metadata` and `assessment`.
+`scenario.series.refresh` retains the exact original, verifies the two members
+and publishes them in one records build. The result exposes separate references
+and `dataset=None`. There is no intermediate readable copy. The single-workbook
+observation route retains its original, narrower scope.
+
+| Channel | Issue | Physical binding |
+| --- | --- | --- |
+| Bulletin | 2019–2021 | Reviewed XLS table 1 and XLSX table 26, 25 or 27 respectively, selected inside the archive |
+| Bulletin | 2022–2024 | Title, table 1 and the reviewed municipal sheet in one workbook |
+| Operational | 2020–2025 | The municipal sheet supplies both the complete hierarchy and the regional subset |
+
+The reader checks the outer format, paths, sheets, titles, dates, units and
+component order. The three historical reference archives are ZIP. An RAR
+requires a working archive reader and the same reviewed contents. An unknown
+layout, wrong year or missing subject coverage stops publication. The command
+caps each encoded member at 96 MiB. Keep an original, fix the problem and rerun
+the same task to recover from failed extraction.
+
+```python
+from pathlib import Path
+from stratbox.sdk import DataSpace
+from stratbox.domains.rosstat.common.population.records import rows, table_metadata
+
+folder = Path("population-originals")
+with DataSpace.open("profile", mode="offline") as space:
+    selection = space.plan_population_import(folder)
+    if selection["unrecognized"] or any(p.unresolved for p in selection["plans"]):
+        raise ValueError(selection)
+    for plan in selection["plans"]:
+        space.import_originals(plan)
+        for item in plan.items:
+            if item.status in {"new", "known"}:
+                result = space.run("scenario.series.refresh", target=plan.target, issue=item.issue)
+                for role in ("regions", "municipalities"):
+                    ref = result.table(role)
+                    info = table_metadata(ref)
+                    print(ref.relative_path, info["row_count"], info["findings"])
+                    # Exhaust the iterator to check the final cardinality as well.
+                    verified = rows(space.read(ref), role, plan.target, item.issue,
+                                    source_hash=ref.metadata["source_sha256"], metadata=info)
+                    assert sum(1 for _ in verified) == info["row_count"]
+
+    live = space.select_population()
+    if any(item.restriction for item in live):
+        raise ValueError(live)
+    pinned = space.pin_population()
+    fixed = space.select_population(pinned=pinned)
+    universe = space.universe
+    model = universe.population_model()
+    snapshot = universe.integrate([ref for item in fixed for ref in item.records_refs], **model)
+    print(pinned, snapshot.snapshot_id, snapshot.rows, snapshot.facts, snapshot.unmapped)
+```
+
+A regional row carries three January counts in persons. Only bulletin
+regions have three further counts averaged over the preceding calendar
+year. The municipal sheet lacks codes in the 2022 and 2023 bulletins and
+in the 2023 operational issue. Treat TERSON-MO as a string where present.
+A row key identifies one physical archive member, sheet and row under a
+source digest. It does not establish municipal identity across years.
+Never total every row of a hierarchy. Country and district controls are
+separate metadata. A national comparison uses 85 mutually exclusive
+subject perimeters, excluding the two inclusive oblast rows from the 87.
+
+A reported zero, a missing cell, a blank, a dash and an unparsed token
+have different meanings. The evidence retains the source coordinate,
+decoded value, raw token when available, format and formula. Fractional
+persons stay unparsed. Reported component disagreements remain visible in
+the two tables and restrict projection. Review `table_metadata(ref)` for
+counts, examples and quality. The common metadata carries methodological
+notes, differences between sheets and national deltas.
+
+### Revisions and downstream use
+
+Use `space.select_population(issues=["2023"])` for the current decision.
+Receipt time (`known_at`) and publisher time (`published_by`) are separate
+cutoffs. A date denotes the end of that UTC day. Datetimes must include
+a time zone. Unknown chronology can block selection. A bulletin outranks
+the operational estimate. An unresolved bulletin keeps the reason visible
+even when an estimate exists. Different unranked digests within one channel
+give `revision_conflict`. Use `revisions={"2023": sha256_hex}` for an explicit
+selection or replay a saved pin. The two references always share a release.
+
+The regional mart consumes the January total from `regions`. Universe
+expands all published components into source observations. A repeated
+subject on the municipal sheet stays as evidence. Only a regional row
+can supply the subject fact. Municipal facts require a reviewed entity
+mapping. Use `strict=True` to reject any unresolved input or conflict.
+For a region-only model pass just the regional references.
+
+To rerun the publisher acceptance locally, set
+`STRATBOX_POPULATION_FIXTURES` to the directory containing the twelve exact
+originals and run `python -m pytest -q tests/integration/space/test_population_corpus.py`.
+The test verifies every digest before interpretation. The synthetic tests
+run offline without this directory.
+
+## Geography and regional indices
 
 Regional industrial observations retain monthly year-on-year, year-to-date
 year-on-year and previous-month bases. Monthly and accumulated intervals remain

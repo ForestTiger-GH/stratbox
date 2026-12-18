@@ -17,7 +17,7 @@ use standard command and operation IDs with `target="fns.sme"` or
 
 Physical JSON/workbook decoding, archive work, numerical commands, retention,
 formatting, execution and notifications use common owners. The immutable
-[`DOMAIN`](../../src/stratbox/domains/fns/domain.py) is the only domain entry
+[`DOMAIN`](https://github.com/ForestTiger-GH/stratbox/blob/39380804a4ac96987df7286991da20940c437794/src/stratbox/domains/fns/domain.py) is the only domain entry
 point. Its `series`, `calculations`, `products` and `common` mappings are static.
 
 `operation.series.extract_structured` selects the visible JSON route for SME.

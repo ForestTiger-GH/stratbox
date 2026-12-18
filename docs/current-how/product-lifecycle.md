@@ -67,7 +67,7 @@ defeating the independently satisfied required set.
 Finite ad hoc products use an explicit `ProductContract` with an `adhoc:` product
 identifier. Its typed contract travels with the requirements and is validated
 against the selected catalog's actual producer, target and renderer capabilities.
-The [offline example](../../examples/product_lifecycle.py) demonstrates one
+The [offline example](https://github.com/ForestTiger-GH/stratbox/blob/39380804a4ac96987df7286991da20940c437794/examples/product_lifecycle.py) demonstrates one
 independently required local table. Its authored demonstration rows establish
 only that selected table's completeness.
 

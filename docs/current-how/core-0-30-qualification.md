@@ -63,9 +63,9 @@ access, and concrete action-ID branches in the universal executor. Event metadat
 may still carry the factual action ID. Dynamic Python remains outside a claim of
 complete static isolation.
 
-The [qualification tooling](../../scripts/qualification_wave_ii.py),
-[symbol/state migration verifier](../../scripts/qualification_wave_ii_migration.py)
-and [contract comparator](../../scripts/qualification_wave_ii_contracts.py)
+The [qualification tooling](https://github.com/ForestTiger-GH/stratbox/blob/39380804a4ac96987df7286991da20940c437794/scripts/qualification_wave_ii.py),
+[symbol/state migration verifier](https://github.com/ForestTiger-GH/stratbox/blob/39380804a4ac96987df7286991da20940c437794/scripts/qualification_wave_ii_migration.py)
+and [contract comparator](https://github.com/ForestTiger-GH/stratbox/blob/39380804a4ac96987df7286991da20940c437794/scripts/qualification_wave_ii_contracts.py)
 retain the full inspected evidence rather than substituting directory names for
 proof that the mechanisms moved.
 
@@ -222,7 +222,7 @@ The [final traceability report](core-0-30-evidence/traceability.json) records
 route groups passed**, with zero blocked or failed criteria. It binds the
 actual current JUnit cases to the independent gates. Missing cases, failed cases
 and missing independent gates remain blocking in the
-[traceability tool](../../scripts/qualification_wave_ii_traceability.py).
+[traceability tool](https://github.com/ForestTiger-GH/stratbox/blob/39380804a4ac96987df7286991da20940c437794/scripts/qualification_wave_ii_traceability.py).
 Unavailable real-data cases remain explicit skips.
 
 | Independent gate | Recorded result at the frozen checkpoint |
@@ -266,11 +266,11 @@ revision. The actual 10,000-item map has one completed execution per revision
 under concurrent load; its timing is a descriptive observation with a separate
 qualified limit.
 
-The [fixed runtime driver](../../scripts/benchmark_wave_ii.py) exercises actual
+The [fixed runtime driver](https://github.com/ForestTiger-GH/stratbox/blob/39380804a4ac96987df7286991da20940c437794/scripts/benchmark_wave_ii.py) exercises actual
 command/chain/map execution, four-MiB carriers, shared acquisition/decode, 15,000
 observations, independent DBF conversions, durable effect reservations and
 cancellation, slow observers, recovery and overlay lifetime. The
-[format driver](../../scripts/benchmark_wave_ii_formats.py) adds four complete
+[format driver](https://github.com/ForestTiger-GH/stratbox/blob/39380804a4ac96987df7286991da20940c437794/scripts/benchmark_wave_ii_formats.py) adds four complete
 DBF-to-CSV-to-ZIP pipelines under one and four worker/resource slots. It verifies
 all CSV bytes, 59 deleted-record ordinals and the names/content digests of the
 three archive members. Both revision pairs produce the same complete archive
@@ -278,7 +278,7 @@ SHA-256, with four CSV commands and four ZIP commands per sample. Four admitted
 slots establish concurrency; these small Python fixtures do not promise parallel
 CPU speedup.
 
-The [metadata/identity driver](../../scripts/benchmark_wave_i_closure.py)
+The [metadata/identity driver](https://github.com/ForestTiger-GH/stratbox/blob/39380804a4ac96987df7286991da20940c437794/scripts/benchmark_wave_i_closure.py)
 repeats all 28 preserved fixtures, including 10,000-item preparation,
 verification and preflight. Those cases start no action handler or execution
 session; actual map execution is measured separately.
@@ -517,7 +517,7 @@ preserve 67 exact artifact bytes, a confirmed receipt, the original unresolved
 claim/revision/status, committed source authority and four historical accepted
 facts. It exports, verifies and restores recovery state, then verifies both the
 restored namespace fence and the closed original writer namespace. The
-[reproduction procedure](../../scripts/qualification_fixtures/wave_ii/README.md)
+[reproduction procedure](https://github.com/ForestTiger-GH/stratbox/blob/39380804a4ac96987df7286991da20940c437794/scripts/qualification_fixtures/wave_ii/README.md)
 uses a fresh temporary profile and publishes no host-specific fixture paths.
 
 An internal Python move does not require destroying a current-format profile.

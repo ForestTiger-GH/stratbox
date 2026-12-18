@@ -138,7 +138,7 @@ acceptance owner: provider admission checks the required preparation, exact
 prepared-reference retention, atomic commitment and canonical query operations
 before execution. `retain_prepared(ref, lease_id)` must retain the exact prepared
 closure for its new logical lease; realm and corruption errors remain typed
-failures. The [journal owner contract](../../src/stratbox/core/observability/journal/README.md)
+failures. The [journal owner contract](https://github.com/ForestTiger-GH/stratbox/blob/39380804a4ac96987df7286991da20940c437794/src/stratbox/core/observability/journal/README.md)
 describes the current boundary.
 
 Prepare requests again against the selected current catalog. Feed preserved

@@ -59,7 +59,9 @@ with DataSpace.open(root, mode="offline") as space:
 1. For 1-YUR provide the relevant XLS, XLSX, ZIP or RAR. An explicit reference
    day such as `2026-12-01.xlsx` is suitable for a manually named workbook.
    For SMEs provide the JSON response containing the observation date.
-2. For population use a reviewed January edition (2022, 2023 or 2024).
+2. Supply annual January bulletins and/or operational estimates. The
+   reviewed window for the mart covers January 2020 through January 2025.
+   The 2019 bulletin is valid for records outside the mart calendar.
    Industrial production has reviewed June and August 2026 releases with
    historical columns. Additional layouts require qualification.
 3. For historical FNS records use a local folder, a Tabularium checkout
@@ -145,7 +147,15 @@ columns of a reviewed June 2026 industrial archive. A February 2026
 information cutoff excludes that archive. The reviewed industrial horizon
 ends with the latest qualified edition before the cutoff month. With no
 eligible edition the series contributes zero planned positions. Population
-is scoped by the January following each displayed December. The issue
+is scoped by the January following each displayed December. Each year
+uses one [selected population release](rosstat-data-route.md#population-records).
+The bulletin has priority. The operative estimate covers an absent bulletin.
+A missing pair is prepared from the chosen original. Only the regional CSV
+supplies observations to the matrix. On a warm read neither the archive nor
+the municipal CSV is required to calculate this column. The six reviewed
+closes span December 2019 through December 2024. The value comes from the
+published regional total in persons, with its source perimeter. Gaps remain
+visible. Annual averages and municipal sums cannot fill them. The issue
 calendar is a publication-period filter. It cannot establish the exact
 historical retrieval time of an undated rolling workbook. Pin an input
 snapshot to reproduce its actual revision.
