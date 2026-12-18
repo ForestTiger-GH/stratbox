@@ -14,7 +14,7 @@ from pathlib import Path
 
 from stratbox.domains.cbr.common.escrow import escrow_comparable
 from stratbox.domains.fns.common.mappings import PREFIXES, epoch
-from stratbox.domains.rosstat.methods.interpretation.population import POPULATION_EDITIONS
+from stratbox.domains.rosstat.common.population.editions import LAYOUTS as POPULATION_LAYOUTS
 from stratbox.domains.rosstat.methods.interpretation.regional_industry import INDUSTRY_EDITIONS
 from stratbox.shared.errors import StratboxValueError
 from stratbox.shared.reference.geography import ROWS, resolve_region
@@ -351,7 +351,8 @@ def _period(sheet, day, role='monthly', *, as_of=None):
             issue = (start + timedelta(days=31)).replace(day=1)
         return escrow_comparable(sheet.metric_id.partition('.')[2], issue)
     if POPULATION in sheet.targets:
-        return day.month == 12 and day.year + 1 in POPULATION_EDITIONS
+        # The axis is independent of receipt. Later unfilled years remain visible gaps.
+        return day.month == 12 and day.year + 1 >= min(int(issue) for _, issue in POPULATION_LAYOUTS)
     if INDUSTRY in sheet.targets:
         return any(day.isoformat()[:7] <= issue and (as_of is None or issue < as_of.isoformat()[:7])
                    for issue in INDUSTRY_EDITIONS)

@@ -14,8 +14,9 @@ from stratbox.sdk import DataSpace
 from tests.domains_target.fns.fixtures import FORM_EPOCHS, encoded, fixture, form_workbook
 from tests.integration.notebook_tasks.http_fixture import ResourceHTTP
 from tests.integration.notebook_tasks.test_dbf_exports import archive_bytes
+from tests.integration.space.test_population_records import january
 from tests.integration.standard_routes.test_regional_economy import (
-    industrial_archive, population_workbook, project_finance_workbook,
+    industrial_archive, project_finance_workbook,
 )
 from tests.integration.standard_routes.test_regional_finance import _AXES, _debt_tabs, _history
 from tests.integration.space.test_regional_manual import _cell
@@ -54,7 +55,9 @@ def _resources(targets):
         LEGAL_INDEX: (legal_index.encode(), 'text/html'),
         legal: (archive_bytes({'report_I.xlsx': form_workbook(indicators, kinds)}), 'application/zip'),
         'https://rosstat.gov.ru/compendium/document/13282': _link(population),
-        population: (population_workbook(), 'application/octet-stream'),
+        'https://rosstat.gov.ru/folder/12781': _link('https://rosstat.gov.ru/storage/mediabank/Chisl_MO_01-01-2025.xlsx'),
+        'https://rosstat.gov.ru/storage/mediabank/Chisl_MO_01-01-2025.xlsx': (january(), 'application/octet-stream'),
+        population: (january(2024), 'application/octet-stream'),
         'https://rosstat.gov.ru/folder/11109/document/13259': _link(industry),
         industry: (industrial_archive(), 'application/zip'),
     }
@@ -73,15 +76,15 @@ def test_registered_sources_to_three_workbooks_and_offline_replay_after_revision
         report = space.preflight(plan, discover=True)
         assert not space.store.list('originals') and not space.store.list('records')
         assert {d.issue for d in report.items if d.target.startswith('rosstat.') and d.action == 'fetch'} == {
-            '2024', '2026-06'}
+            '2024', '2025', '2026-06'}
         assert 'https://rosstat.gov.ru/storage/mediabank/BUL_MO_2024.xlsx' not in http.requests
         assert 'https://rosstat.gov.ru/storage/mediabank/info-stat-06-2026.zip' not in http.requests
         result = space.run(plan)
         assert result.outcome == 'partial'
         assert len(targets) == 22
-        assert len(resources) == 26 and Counter(http.requests) == Counter(resources.keys())
-        assert len(result.original_refs) == 20
-        assert not result.records_refs
+        assert len(resources) == 28 and Counter(http.requests) == Counter(resources.keys())
+        assert len(result.original_refs) == 19
+        assert [ref.member for ref in result.records_refs] == ["regions/part-0001.csv"] * 2
         assert set(result.manifest['missing']) == {
             'cbr.corporate_lending.debt_0105a', 'cbr.corporate_lending.issuance_0104a',
         }
@@ -91,6 +94,7 @@ def test_registered_sources_to_three_workbooks_and_offline_replay_after_revision
             assert 'Кол_Ипотека_мес' not in book.sheetnames
             assert _cell(book, 'ПФ_ОстатокЭскроу', 'sb-ru:belgorod@subject', date(2026, 7, 31)) == 7.25
             assert _cell(book, 'Население', 'sb-ru:adygea@subject', date(2023, 12, 31)) == 501
+            assert _cell(book, 'Население', 'sb-ru:adygea@subject', date(2024, 12, 31)) == 501
         initial = space.resolve(_ROLLING)
         digests = {ref.member: ref.sha256 for ref in result.product_refs}
 

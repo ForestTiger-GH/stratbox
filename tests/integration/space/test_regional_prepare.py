@@ -123,6 +123,7 @@ def test_registered_profile_uses_only_reviewed_fns_and_rosstat_sources(tmp_path)
         SME_DATA: (encoded(fixture(count=2)), 'application/json'),
         LEGAL_INDEX: (legal_index.encode(), 'text/html'), legal: _body(),
         population_index: _index(population, assets + 'BUL_MO_2025.xlsx'), population: _body(),
+        'https://rosstat.gov.ru/folder/12781': _index(assets + 'national-average-2025.xlsx'),
         industry_index: _index(industry, assets + 'info-stat-07-2026.zip'),
         industry: (archive_bytes({'01-01.xlsx': _body()[0]}), 'application/zip'),
     })
@@ -130,7 +131,8 @@ def test_registered_profile_uses_only_reviewed_fns_and_rosstat_sources(tmp_path)
         targets = ('fns.sme', 'fns.1yur', POPULATION, INDUSTRY)
         warnings = prepare(space, cutoff=CUTOFF, targets=targets)
         assert http.requests == [SME_INDEX, SME_DATA, LEGAL_INDEX, legal,
-                                 population_index, population, industry_index, industry], warnings
+                                 population_index, population, 'https://rosstat.gov.ru/folder/12781',
+                                 industry_index, industry], warnings
         assert any('unsupported layout' in item and '2025' in item for item in warnings)
         assert any('unsupported layout' in item and '2026-07' in item for item in warnings)
         for target, issue in zip(targets, ('2026-11-10', '2026-11-01', '2024', '2026-06')):

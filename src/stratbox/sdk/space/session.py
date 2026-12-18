@@ -153,7 +153,7 @@ class SpaceSession:
                 return
             # Reconstruct the prior catalog from *current* routes. Equality
             # includes the prior digest, layout, ordering and complete bindings.
-            # Only adding series can pass, never changing a saved coordinate.
+            # Preserve every saved coordinate, including numbered selectors.
             from dataclasses import replace
             known = latest.get('entries') if isinstance(latest, dict) else None
             def prior_route(route):
@@ -161,8 +161,8 @@ class SpaceSession:
                 if (route.publication_id == 'rosstat.population_municipalities.publications'
                         and route.formats == ('rar', 'xlsx', 'zip')):
                     old = replace(route, formats=('xlsx',))
-                    if old.descriptor() in ((latest.get('numbered') if route.digits else known) or ()
-                                             if isinstance(known, list) else ()):
+                    previous = latest.get('numbered') if route.digits and isinstance(latest, dict) else known
+                    if isinstance(previous, list) and old.descriptor() in previous:
                         return old
                 return route
 

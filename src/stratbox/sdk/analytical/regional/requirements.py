@@ -14,6 +14,7 @@ class _RegionalScope:
         self.reviewed = _REVIEWED.get(target)
         self.requires_index = self.reviewed is not None
         self.unsupported = set()
+        self.alternate_inputs = ()
 
     @staticmethod
     def validate_delivery(route):
@@ -25,6 +26,9 @@ class _RegionalScope:
 
     def candidates(self, route, raw):
         from stratbox.sdk.analytical.regional.inputs import _reviewed_inputs
+        from stratbox.domains.rosstat.common.population.editions import BULLETIN
+        if self.target == BULLETIN:
+            self.alternate_inputs = raw
         selected, skipped = _reviewed_inputs(route, raw, self.limit)
         self.unsupported.update(skipped)
         return selected
@@ -39,8 +43,11 @@ class _RegionalScope:
             self.unsupported.update(issues - self.reviewed)
         return False
 
-    @staticmethod
-    def select(space, refs):
+    def select(self, space, refs):
+        from stratbox.domains.rosstat.common.population.editions import BULLETIN
+        if self.target == BULLETIN:
+            from stratbox.sdk.analytical.regional.inputs import regional_population
+            return regional_population(space, self.limit, preview=True)
         from stratbox.sdk.analytical.regional.inputs import _current
         return _current(space, refs)
 
@@ -49,10 +56,26 @@ class _RegionalScope:
         entries = review.listing(self.target, path, open_window=online, online=online)
         observed = _issues(self.target, self.limit,
                            (e.issue_id for e in entries if e.asset_id == route.asset_id))
+        from stratbox.domains.rosstat.common.population.editions import BULLETIN, OPERATIONAL
+        from stratbox.sdk.analytical.regional.inputs import _reviewed_inputs, _REVIEWED
         self.unsupported.update(observed - self.reviewed)
+        alternate = set()
+        if self.target == BULLETIN:
+            other = review.space.routes.resolve(OPERATIONAL)
+            items, skipped = _reviewed_inputs(other, self.alternate_inputs, self.limit)
+            for issue in skipped:
+                review.record(self.target, issue, "unsupported", "originals", path, "Unknown operational form.")
+            for year, item, _ in review.space._candidates(OPERATIONAL, inspected=items, locators=True):
+                if year not in known and year not in observed:
+                    review.record(self.target, year, "admit", "originals", item.path.name, "Operational population.")
+            if online and review.discover:
+                entries = review.listing(OPERATIONAL, path, open_window=False, online=True)
+                alternate = _issues(OPERATIONAL, self.limit,
+                    (e.issue_id for e in entries if e.asset_id == other.asset_id)) & _REVIEWED[OPERATIONAL]
+                alternate -= self.unsupported
         for issue in sorted(self.unsupported):
             review.record(self.target, issue, 'unsupported', route.entry_role, path, 'Unreviewed Rosstat layout.')
-        days = _issues(self.target, self.limit, known | (observed & self.reviewed))
+        days = _issues(self.target, self.limit, known | (observed & self.reviewed) | alternate)
         if not days and (not online or entries):
             review.record(self.target, '', 'missing', route.entry_role, path, 'No reviewed release found.')
         return days

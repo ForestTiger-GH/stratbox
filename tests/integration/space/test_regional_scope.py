@@ -39,7 +39,7 @@ def test_retrospective_edition_uses_reviewed_archive_without_extending_axis(tmp_
             outside = past.manifest['metrics']['acquisition']['out_of_scope']
             assert INDUSTRY in outside
             if cutoff == '2020-03-01':
-                assert POPULATION in outside and POPULATION not in past.manifest['missing']
+                assert POPULATION not in outside and POPULATION in past.manifest['missing']
 
 
 def test_country_only_values_are_supplementary_and_are_not_coverage(tmp_path):

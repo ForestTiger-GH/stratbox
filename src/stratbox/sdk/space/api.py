@@ -42,6 +42,28 @@ class DataSpace(SpaceSession, SpaceAccess, SpaceImports, ManagedExecution):
         self._check()
         return Universe(self.root, self.store, box=self.box)
 
+    def plan_population_import(self, directory):
+        """Return two independently reconcilable plans and every ignored or unrecognized file."""
+        from stratbox.sdk.space.population import import_plans
+        with self._gate:
+            self._check()
+            return import_plans(self, directory)
+
+    def select_population(self, issues=None, **options):
+        """Resolve whole paired releases, optionally limited by receipt or publication time."""
+        from stratbox.sdk.space.population import select_population
+        with self._gate:
+            self._check()
+            return select_population(self, issues, **options)
+
+    def pin_population(self, issues=None, **options):
+        with self._gate:
+            choices = self.select_population(issues, **options)
+            if not choices:
+                raise ValueError("population.empty_selection")
+            return self.store.snapshot([ref for item in choices for ref in item.records_refs],
+                metadata={"selection": "population", "decisions": [item.evidence() for item in choices]})
+
     def preview_regional_archive(self, folder, *, profile='ru-macro'):
         """Check candidate regional CSVs without changing the workspace."""
         from stratbox.sdk.analytical.regional.archive import import_archive

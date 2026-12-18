@@ -119,9 +119,21 @@ class Universe:
     def edition(self, token: str) -> dict:
         return storage.edition(self._store, token)
 
+    def population_model(self):
+        """Register January and annual-mean measures and explicit regional correspondences."""
+        from stratbox.sdk.space.population import population_model
+        return population_model(self)
+
     def _rows(self, ref):
         data = self._store.read(ref)
-        if ref.metadata["target"] == "cbr.service_network.bank_offices":
+        if ref.metadata.get("tables") and ref.metadata.get("publication_channel") in {"bulletin", "operational"}:
+            from stratbox.domains.rosstat.common.population.records import rows, observations, table_metadata
+            metadata = table_metadata(ref)
+            role, target = ref.member.partition("/")[0], ref.metadata["target"]
+            for row in rows(data, role, target, ref.metadata["issue"], metadata=metadata,
+                            source_hash=ref.metadata["source_sha256"]):
+                yield from observations(row, role, target)
+        elif ref.metadata["target"] == "cbr.service_network.bank_offices":
             from stratbox.sdk.space.acquisition.tables import office_dataset
             from stratbox.sdk.client import StrategyBox
             with (self._box or StrategyBox)() as box:
@@ -168,6 +180,12 @@ class Universe:
             raise ValueError("universe.invalid_review") from error
         basis = {"engine": "universe/economy/1", "model": model, "incomplete_inputs": incomplete,
                  "mappings": mapping_ids, "dictionaries": dictionary_ids}
+        population = [ref for ref in members if ref.metadata.get("tables")
+                      and ref.metadata.get("publication_channel") in {"bulletin", "operational"}]
+        if population:
+            basis["population"] = {"projection": "published-counts-by-role",
+                "inputs": [(r.key, r.metadata["publication_channel"], r.metadata["source_sha256"],
+                            r.metadata["tables"][r.member]["schema"]) for r in population]}
         inputs = self._store.snapshot(members, metadata=basis)
         # Multiple revisions can share one public filename. Keep their labels in
         # the frozen integration so evidence never consults today's visible CSV.

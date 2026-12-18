@@ -7,6 +7,7 @@ from datetime import date, timedelta
 
 from stratbox.actions.products.regional_mart.periods.catalog import ESCROW, sheets_for, targets_for
 from stratbox.domains.cbr.common.escrow import escrow_issue_date
+from stratbox.domains.rosstat.common.population.editions import BULLETIN, OPERATIONAL
 from stratbox.shared.data.selection import IssueQuery
 from stratbox.shared.errors.failures import ExecutionFailure
 
@@ -93,6 +94,11 @@ def _history(space, box, route, cutoff, retained, refresh, pool, checkpoint, war
                 if unsupported:
                     warnings.append(_unreviewed(target, unsupported))
                 required.update(published - unsupported)
+                if target == BULLETIN and hasattr(space, "select_population"):
+                    # An operational release can fill a missing year, but cannot suppress a new bulletin.
+                    retained = {r.metadata["issue"] for r in space.inventory(target)}
+                if target == OPERATIONAL:
+                    required -= {r.metadata["issue"] for r in space.inventory(BULLETIN)}
                 wanted = required if refresh else required - retained
             else:
                 absent = required - retained - formats.keys()
@@ -133,7 +139,11 @@ def _history(space, box, route, cutoff, retained, refresh, pool, checkpoint, war
 
 
 def _retained(space, target, cutoff, warnings):
-    refs = space.inventory(target) + space.inventory(target, role='records')
+    if target == BULLETIN and hasattr(space, 'select_population'):
+        from stratbox.sdk.analytical.regional.inputs import regional_population
+        refs = tuple(regional_population(space, cutoff, preview=True, warnings=warnings))
+    else:
+        refs = space.inventory(target) + space.inventory(target, role='records')
     if target in _REVIEWED:
         observed = {ref.metadata['issue'] for ref in refs if ref.role == 'originals'}
         unsupported = _issues(target, cutoff, observed) - _REVIEWED[target]
@@ -190,6 +200,10 @@ def prepare(space, *, cutoff: date, targets: tuple[str, ...], refresh: bool = Fa
                 if target in _DATED:
                     _history(space, box if online else None, route, limit, retained,
                              refresh, pool, check, warnings, failures)
+                    if target == BULLETIN and online and limit.year >= 2020:
+                        retained_op = {r.metadata['issue'] for r in space.inventory(OPERATIONAL)}
+                        _history(space, box, space.routes.resolve(OPERATIONAL), limit, retained_op,
+                                 refresh, pool, check, warnings, failures)
                     continue
                 if policy.needs_remote(bool(retained)):
                     _obtain(space, box, route, None, force=True)

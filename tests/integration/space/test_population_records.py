@@ -8,6 +8,7 @@ from stratbox.domains.rosstat.common.population.editions import OPERATIONAL, BUL
 from stratbox.domains.rosstat.common.population.records import rows, table_metadata
 from stratbox.sdk import DataSpace
 from stratbox.shared.data.materials.carriers import Material
+from stratbox.shared.errors.failures import ExecutionFailure
 
 REFRESH = "scenario.series.refresh"
 # Printed subject labels and perimeters, in source order. The counts below are synthetic.
@@ -100,7 +101,7 @@ SUBJECTS = """Республика Адыгея
 Чукотский автономный округ""".splitlines()
 
 
-def january(year=2025, *, broken=False):
+def january(year=2025, *, broken=False, bulletin=None):
     book = Workbook()
     sheet = book.active
     sheet.title = "Численность_по_МО"
@@ -115,7 +116,7 @@ def january(year=2025, *, broken=False):
     sheet.append(["00000000003", "Пример", 0, "-", None])
     if broken:
         sheet["D7"] = "сельское"
-    if year == 2024:
+    if bulletin is True or (bulletin is None and year == 2024):
         book.create_sheet("Титул")["B14"] = "НА 1 ЯНВАРЯ 2024 года"
         region = book.create_sheet("Таб_1")
         region["A3"] = "(человек)"
@@ -167,7 +168,7 @@ def test_pair_roundtrip_and_reuse(tmp_path, target, issue, name):
 
 def test_bad_header_does_not_publish_a_half_pair(tmp_path):
     with DataSpace.open(tmp_path, mode="offline") as space:
-        with pytest.raises((ValueError, RuntimeError)):
+        with pytest.raises((ValueError, ExecutionFailure)):
             space.run(REFRESH, target=OPERATIONAL, issue="2025",
                       filename="Chisl_MO_01-01-2025.xlsx", material=Material(january(broken=True)))
         assert not space.inventory(OPERATIONAL, role="records")
