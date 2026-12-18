@@ -16,7 +16,7 @@ from stratbox.actions.plan.models import ControlSource, PreparedCondition, Templ
 from stratbox.shared.data.codecs.identity import fingerprint, fingerprint_and_enum_presence
 
 from stratbox.shared.data.codecs.isolation import (
-    isolate as _isolate, measure_size as _size, cell_count as _cells, copy_memo)
+    isolate as _isolate, measure_size as _size, cell_count as _cells, copy_memo, is_shared_leaf)
 from stratbox.shared.data.materials.carriers import ImmutableMaterialRef, Material, StagedMaterialRef
 from stratbox.shared.data.products import EncodedProduct
 
@@ -133,6 +133,7 @@ class OwnedValueDescriptor:
     exact_identity: str | None
     processing_identity: str | None
     resident_bytes: int
+    isolation_bytes: int
     cells: int
     staged_references: tuple
     input_references: tuple
@@ -332,8 +333,14 @@ class OwnedValues:
             child_descriptors = tuple(visit(child) for child in children)
             # Graph containers have additive ownership; a scientific carrier is
             # one sealed payload and is inspected once at its own boundary.
-            child_sizes = {id(child): descriptor.resident_bytes for child, descriptor in zip(children, child_descriptors)}
-            size = _size(item) if not children else sys.getsizeof(item) + sum(child_sizes.values())
+            sealed_children = {id(child): descriptor for child, descriptor in zip(children, child_descriptors)}
+            own = sys.getsizeof(item) if children else _size(item)
+            size = own + sum(child.resident_bytes for child in sealed_children.values())
+            # Isolation retains exact immutable leaves by reference. Their input
+            # owner remains pinned throughout invocation. Containers and opaque
+            # scientific carriers still need their own working reservation.
+            isolation_bytes = 0 if is_shared_leaf(item) else (
+                own + sum(child.isolation_bytes for child in sealed_children.values()))
             if size > self.max_bytes:
                 raise StratboxValueError('value.retention_capacity_exhausted')
             exact = None
@@ -380,8 +387,6 @@ class OwnedValues:
             if canonical_leaf is not None:
                 canonical_leaf = MappingProxyType(canonical_leaf)
             if children:
-                sealed_children = {id(child): descriptor for child, descriptor in zip(children, child_descriptors)}
-
                 def known(part, field):
                     covered = sealed_children.get(id(part))
                     return getattr(covered, field) if covered is not None else None
@@ -392,11 +397,10 @@ class OwnedValues:
             else:
                 cells, staged, inputs = _cells(item), staged_references(item), input_materials(item)
             descriptor = OwnedValueDescriptor(uuid4().hex, exact, processing, size,
-                cells, staged, inputs,
+                isolation_bytes, cells, staged, inputs,
                 isinstance(item, (ValueRef, TemplateInput, CanonicalValueRef))
                     or any(descriptor.expressions for descriptor in child_descriptors), physical_identity, canonical_leaf,
                 transport_identities, contains_enum)
-            own = max(0, size - sum(child_sizes.values()))
             candidates[key] = _OwnedEntry(item, descriptor, tuple(id(child) for child in children), own, set())
             active.remove(key)
             return descriptor
@@ -457,14 +461,16 @@ class OwnedValues:
                         self.resident_bytes -= entry.own_bytes
                         self._entries.pop(key)
 
-    def size(self, value):
+    def size(self, value, *, for_isolation=False):
+        """Use shared-leaf credit only for the exact object held by the registry."""
         descriptor = self.descriptor(value)
         if descriptor is not None:
-            return descriptor.resident_bytes
+            return descriptor.isolation_bytes if for_isolation else descriptor.resident_bytes
         if isinstance(value, Mapping):
-            return sys.getsizeof(value) + sum(self.size(part) for pair in value.items() for part in pair)
+            return sys.getsizeof(value) + sum(self.size(part, for_isolation=for_isolation)
+                for pair in value.items() for part in pair)
         if isinstance(value, (tuple, list)):
-            return sys.getsizeof(value) + sum(self.size(item) for item in value)
+            return sys.getsizeof(value) + sum(self.size(item, for_isolation=for_isolation) for item in value)
         if value is None or type(value) in {str, int, float, bool, bytes}:
             return _size(value)
         from stratbox.shared.data.selection import MemberOutcome

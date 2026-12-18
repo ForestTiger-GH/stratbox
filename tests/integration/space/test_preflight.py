@@ -80,7 +80,7 @@ def test_fresh_receipt_reuses_exact_edition_until_late_delivery(tmp_path, monkey
         assert first.outcome == 'succeeded' and first.product_refs
         assert space.preflight(plan).counts == {'reuse': 1}
         with monkeypatch.context() as patch:
-            patch.setattr(AnalyticalWorkspace, '_execute', lambda *a, **k: pytest.fail('Repeated execution'))
+            patch.setattr(AnalyticalWorkspace, 'run_with_progress', lambda *a, **k: pytest.fail('Repeated execution'))
             repeat = space.submit(plan).result(timeout=90)
             assert repeat.run_id != first.run_id and repeat.manifest['reused_from'] == first.run_id
             assert repeat.product_refs == first.product_refs and repeat.reports() == first.reports()

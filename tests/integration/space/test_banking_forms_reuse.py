@@ -236,10 +236,10 @@ def test_only_isolated_publisher_failures_are_eligible_for_partial_books():
 def test_805_honours_a_single_explicit_namespace_and_combines_only_explicit_pairs():
     kwargs = dict(form_codes=('805',))
     bank, group = ('2000', 'Bank'), ('2000', 'Group')
-    assert forms.selected_subjects(**kwargs, banks=(bank,))['805'] == ((forms.BANK, *bank),)
-    assert forms.selected_subjects(**kwargs, banking_groups=(group,))['805'] == ((forms.GROUP, *group),)
+    assert forms.selected_subjects(**kwargs, banks=(bank,))['805'] == (('cbr.bank.registration', *bank),)
+    assert forms.selected_subjects(**kwargs, banking_groups=(group,))['805'] == (('cbr.banking_group.registration', *group),)
     assert forms.selected_subjects(**kwargs, banks=(bank,), banking_groups=(group,))['805'] == (
-        (forms.GROUP, *group), (forms.BANK, *bank))
+        ('cbr.banking_group.registration', *group), ('cbr.bank.registration', *bank))
 
 
 def test_a_different_selection_cannot_reopen_a_superseded_archive(tmp_path):

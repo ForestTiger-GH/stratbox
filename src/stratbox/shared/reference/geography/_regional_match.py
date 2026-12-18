@@ -68,7 +68,7 @@ def _missing(label):
         return True
     if isinstance(label, str):
         return False
-    if type(label).__module__.startswith(('pandas.', 'numpy')):
+    if type(label).__module__.partition('.')[0] in {'pandas', 'numpy'}:
         import pandas as pd
         return bool(pd.isna(label))
     return isinstance(label, float) and label != label

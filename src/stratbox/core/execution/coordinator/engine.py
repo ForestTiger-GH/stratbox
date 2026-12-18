@@ -1137,11 +1137,13 @@ class Coordinator:
             physical_id = self.work.reserve_start(key, completed_eligible=command.reuse.completed_eligible)
             token = run.reserve_work_start(task_id, physical_id, physical_id, key)
             try:
-                self.work.reserve_working(physical_id,
-                    self._values.size(inputs) + self._values.size(command.settings)
-                    + self._values.size(task.runtime.bound_parameters)
-                    + self._values.size(command.target if command.target is not None else run.plan.target))
                 self._pin_inputs(run, task, inputs, accepted_snapshot, input_reliance, basis_cut)
+                # Each boundary has a separate isolation memo. Mutable values
+                # shared across boundaries therefore require separate copies.
+                target = command.target if command.target is not None else run.plan.target
+                self.work.reserve_working(physical_id, sum(
+                    self._values.size(value, for_isolation=True)
+                    for value in (inputs, command.settings, task.runtime.bound_parameters, target)))
             except (ValueError, ExecutionFailure) as error:
                 self.work.abort_start(physical_id)
                 run.abandon_work_start(task_id, token)

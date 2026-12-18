@@ -21,7 +21,10 @@ from stratbox.shared.data.codecs.portable import restore_tree
 from stratbox.core.storage.filestore import LocalFileStore
 from stratbox.core.effects.evidence import same_effect_intent, valid_intent_update
 from stratbox.core.effects.contracts import EffectReceipt, RetentionBasisRef
-from stratbox.core.effects.state import retention_basis as bases
+from stratbox.core.effects.state.retention_basis import (
+    BASIS_LIMIT, BASIS_STORE_LIMIT, basis_usage, initialize as initialize_basis,
+    read_basis, record_basis, validate_header as validate_basis_header,
+)
 from stratbox.core.materials.references import compact_reference, same_physical_reference
 from stratbox.shared.data.materials.carriers import ImmutableMaterialRef
 
@@ -54,8 +57,8 @@ class FileEffectState:
 
     def __init__(self, directory, *, archive_directory=None, admitted_types=None,
                  max_receipt_bytes=16 * 1024 * 1024, max_hot_receipts=10000,
-                 max_hot_bytes=64 * 1024 * 1024, max_retention_basis_bytes=bases.BASIS_LIMIT,
-                 max_retention_basis_total_bytes=bases.BASIS_STORE_LIMIT):
+                 max_hot_bytes=64 * 1024 * 1024, max_retention_basis_bytes=BASIS_LIMIT,
+                 max_retention_basis_total_bytes=BASIS_STORE_LIMIT):
         _positive(max_receipt_bytes, "effect.receipt_limit_invalid")
         _positive(max_hot_receipts, "effect.hot_limit_invalid")
         _positive(max_hot_bytes, "effect.hot_limit_invalid")
@@ -113,7 +116,7 @@ class FileEffectState:
             db.execute("CREATE INDEX IF NOT EXISTS receipts_page ON receipts(status,effect_id)")
             db.execute('''CREATE INDEX IF NOT EXISTS receipts_retention_basis ON receipts(retention_basis_sha256)
                 WHERE retention_basis_sha256 IS NOT NULL''')
-            bases.initialize(db)
+            initialize_basis(db)
             db.execute("CREATE TABLE IF NOT EXISTS hot_usage (id INTEGER PRIMARY KEY CHECK(id=1), receipts INTEGER NOT NULL, bytes INTEGER NOT NULL)")
             if db.execute("SELECT 1 FROM hot_usage WHERE id=1").fetchone() is None:
                 db.execute("INSERT INTO hot_usage SELECT 1,count(*),coalesce(sum(length(body)),0) FROM receipts WHERE body IS NOT NULL")
@@ -212,7 +215,7 @@ class FileEffectState:
                 for key in ('effect_id', 'kind', 'status', 'resource', 'finding', 'revision', 'retention_basis_sha256')):
             raise StratboxValueError("effect.identity_conflict")
         if basis is not None:
-            bases.validate_header(db, basis, self.max_retention_basis_bytes)
+            validate_basis_header(db, basis, self.max_retention_basis_bytes)
         return receipt
 
     def _row(self, db, effect_id):
@@ -233,10 +236,10 @@ class FileEffectState:
             if complete not in (0, 1):
                 raise StratboxValueError('effect.retention_basis_invalid')
             reference = RetentionBasisRef(version, digest, amount, status, bool(complete))
-            bases.read_basis(db, reference, max_bytes=self.max_retention_basis_bytes,
+            read_basis(db, reference, max_bytes=self.max_retention_basis_bytes,
                 admitted_types=self.admitted_types)
             size += amount
-        if size != bases.basis_usage(db):
+        if size != basis_usage(db):
             raise StratboxValueError('effect.retention_basis_invalid')
         return size
 
@@ -310,7 +313,7 @@ class FileEffectState:
             hot = db.execute('SELECT receipts,bytes FROM hot_usage WHERE id=1').fetchone()
             unknown = db.execute('SELECT receipts,bytes FROM unknown_usage WHERE id=1').fetchone()
             reserved = unknown['receipts'] * self.max_receipt_bytes - unknown['bytes']
-            retention_basis_bytes = bases.basis_usage(db)
+            retention_basis_bytes = basis_usage(db)
         return MappingProxyType({'provider_id': self.provider_id, 'scope_id': self.scope_id,
             'namespace_state': state['namespace_state'], 'recovery_reason': state.get('recovery_reason'),
             'recovery_manifest_id': state.get('recovery_manifest_id') or None,
@@ -522,14 +525,14 @@ class FileEffectState:
         with self._lock, self._connect() as db:
             return self._receipt(db, self._row(db, effect_id))
 
-    def read_retention_basis(self, effect_id, *, max_bytes=bases.BASIS_LIMIT):
+    def read_retention_basis(self, effect_id, *, max_bytes=BASIS_LIMIT):
         """Hydrate one receipt's exact first basis within the caller's byte limit."""
         _identity(effect_id)
         with self._connect() as db:
             receipt = self._receipt(db, self._row(db, effect_id))
             if receipt is None or receipt.retention_basis is None:
                 raise StratboxValueError('effect.retention_basis_invalid')
-            return bases.read_basis(db, receipt.retention_basis, max_bytes=max_bytes,
+            return read_basis(db, receipt.retention_basis, max_bytes=max_bytes,
                 admitted_types=self.admitted_types)
 
     def begin(self, receipt, *, retention_basis=None):
@@ -552,7 +555,7 @@ class FileEffectState:
             elif retention_basis is not None:
                 if receipt.retention_basis != retention_basis.reference:
                     raise StratboxValueError('effect.retention_basis_invalid')
-                bases.record_basis(db, retention_basis, max_bytes=self.max_retention_basis_bytes,
+                record_basis(db, retention_basis, max_bytes=self.max_retention_basis_bytes,
                     max_total_bytes=self.max_retention_basis_total_bytes,
                     available_disk=shutil.disk_usage(self.directory).free, admitted_types=self.admitted_types)
             elif receipt.retention_basis is not None:
@@ -602,7 +605,7 @@ class FileEffectState:
             return MappingProxyType({"hot_receipts": row["receipts"], "hot_bytes": row["bytes"],
                 'unknown_receipts': unknown['receipts'], 'reserved_bytes': reserved,
                 'effective_hot_bytes': row['bytes'] + reserved,
-                'retention_basis_bytes': bases.basis_usage(db),
+                'retention_basis_bytes': basis_usage(db),
                 'max_retention_basis_bytes': self.max_retention_basis_bytes,
                 'max_retention_basis_total_bytes': self.max_retention_basis_total_bytes,
                 "max_hot_receipts": self.max_hot_receipts, "max_hot_bytes": self.max_hot_bytes})

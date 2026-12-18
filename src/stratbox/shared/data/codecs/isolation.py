@@ -19,7 +19,8 @@ _SCALARS = (str, int, float, bool, type(None), Decimal, date, datetime, time)
 _LEAVES = (*_SCALARS, bytes, complex, timedelta, range, object, re.Pattern)
 
 
-def _leaf(value):
+def is_shared_leaf(value):
+    """True for exact immutable leaves that isolation retains by reference."""
     cls = type(value)
     return type(cls) is type and cls in _LEAVES
 
@@ -115,7 +116,7 @@ def cell_count(value, *, _owned=None):
     def count(item):
         if _owned is not None and (cells := _owned(item)) is not None:
             return cells
-        if _leaf(item):
+        if is_shared_leaf(item):
             return 0
         if isinstance(item, WorkbookCell):
             return 1
@@ -130,7 +131,7 @@ def cell_count(value, *, _owned=None):
         if isinstance(item, Mapping):
             return sum(count(part) for part in item.values())
         if isinstance(item, (tuple, list)):
-            return sum(count(part) if not _leaf(part) and (
+            return sum(count(part) if not is_shared_leaf(part) and (
                 isinstance(part, (Mapping, tuple, list)) or is_dataclass(part) or hasattr(part, "shape")
             ) else 1 for part in item)
         if hasattr(item, "shape") and len(item.shape) == 2:
@@ -146,7 +147,7 @@ def isolate(value, memo=None, *, max_bytes=None):
     """Give mutable tabular payloads a private owner without copying immutable bytes."""
     memo = (copy_memo(max_bytes) if max_bytes is not None else {}) if memo is None else memo
     if id(value) in memo: return memo[id(value)]
-    if type(value) is type or _leaf(value):
+    if type(value) is type or is_shared_leaf(value):
         return value
     if isinstance(value, Enum):
         if type(value.value) not in {str, bytes, bool, int, float, type(None)}:

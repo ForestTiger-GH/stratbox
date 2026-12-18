@@ -8,6 +8,7 @@ from time import monotonic, sleep
 from urllib.parse import urlsplit
 
 from stratbox.core.network import HttpFailure, HttpResponse, HttpStreamResponse, RequestsTransport
+from stratbox.shared.errors import StratboxError
 
 
 class PublisherAccess:
@@ -181,7 +182,17 @@ class SourceNetwork:
                 self._active += 1
                 self._peak = max(self._peak, self._active)
             try:
-                result = method(replace(request, deadline_seconds=remaining), *args, **kwargs)
+                try:
+                    result = method(replace(request, deadline_seconds=remaining), *args, **kwargs)
+                except OSError as error:
+                    # A buffered adapter may raise instead of returning HttpFailure.
+                    # Never reinterpret a stream sink, local file or typed failure.
+                    if args or error.filename is not None or isinstance(error, StratboxError):
+                        raise
+                    if cancelled is not None and cancelled():
+                        return HttpFailure('cancelled', 'connection')
+                    reason = 'timeout' if isinstance(error, TimeoutError) else 'connection_error'
+                    return HttpFailure(reason, 'connection')
                 self._measure(host, result)
                 return result
             finally:

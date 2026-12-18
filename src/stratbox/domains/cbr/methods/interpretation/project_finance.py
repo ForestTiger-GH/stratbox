@@ -45,15 +45,16 @@ def interpret(inputs, settings, context):
     source_identity = tables.material.identity
     parameters = issue_parameters(inputs, context, tables.issue_id)
     observed = str(parameters.get("as_of") or parameters.get("issue_id") or tables.issue_id)
-    _declared_issue(observed, tables.material.metadata)
-    for declared in (parameters.get("issue_id"), tables.issue_id):
-        if declared and str(declared) != observed:
-            raise StratboxValueError("cbr.issue_input_conflict")
+    # A malformed date has no comparable reporting coordinate.
     try:
         reporting_date = date.fromisoformat(observed)
     except ValueError as error:
         raise StratboxValueError('cbr.escrow_source_invalid', context={
             'condition': 'date_invalid', **reference_context(value_ref=observed)}) from error
+    _declared_issue(observed, tables.material.metadata)
+    for declared in (parameters.get("issue_id"), tables.issue_id):
+        if declared and str(declared) != observed:
+            raise StratboxValueError("cbr.issue_input_conflict")
     output, findings, unmapped = [], set(), set()
     historical = tables.metadata.get("escrow_historical_issue")
     if historical and (observed != historical or tables.issue_id != historical):
