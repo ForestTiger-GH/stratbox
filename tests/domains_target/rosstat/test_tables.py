@@ -11,7 +11,8 @@ import pytest
 from stratbox.domains.rosstat.domain import DOMAIN
 from stratbox.domains.rosstat.methods.interpretation.population import extract_population
 from stratbox.domains.rosstat.methods.interpretation.regional_industry import extract_regional_industrial_indices
-from stratbox.domains.rosstat.methods.interpretation.kep2 import extract_kep2, numeric_token
+from stratbox.domains.rosstat.methods.interpretation.kep2 import extract_kep2
+from stratbox.domains.rosstat.common.tokens import numeric_token
 from stratbox.domains.rosstat.common.tables import BoundWorkbook, Kep2Settings, as_dataset
 from stratbox.domains.rosstat.methods.alignment.geography import align as _tables_align
 from stratbox.domains.rosstat.methods.tables.extraction import extract as _tables_extract
@@ -161,8 +162,8 @@ def test_kep2_missing_marker_retains_partial_scope_without_stealing_next_section
     ("bad token", (None, "unparsed", ())),
 ])
 def test_numeric_tokens_remain_qualified(raw, expected):
-    assert numeric_token(raw) == expected
-    assert numeric_token(None, formula_without_cache=True) == (None, "unparsed", ())
+    assert numeric_token(raw).qualified('person') == expected
+    assert numeric_token(None, formula_without_cache=True).qualified('person') == (None, "unparsed", ())
 
 
 def excerpt(name):
@@ -275,3 +276,37 @@ def test_ambiguous_marker_never_changes_the_comparison_basis(physical):
     result = _retail_section(physical[2], {9: "в % к соответствующему периоду предыдущего года"})
     assert not any(row.indicator_id == "retail" for row in result.values)
     assert "rosstat.kep2.marker_ambiguous:retail:year_on_year_index:1.12 !R8C1,1.12 !R9C1" in result.diagnostics
+
+
+@pytest.mark.parametrize(('raw', 'fmt', 'expected'), (
+    ('0.12', '0.00%', Decimal(12)), ('12%', 'General', Decimal(12)),
+    ('12%', '0%', Decimal(12)), ('12', '0"%"', Decimal(12)), ('0', '0%', Decimal(0)),
+))
+def test_percent_points_are_scaled_exactly_once(raw, fmt, expected):
+    token = numeric_token(raw, number_format=fmt)
+    assert token.raw == raw and token.number_format == fmt
+    assert token.qualified('percent') == (expected, 'reported', ())
+    if token.suffix or fmt == '0.00%':
+        assert token.qualified('person')[1] == 'unparsed'
+
+
+def test_population_refuses_a_literal_percent_even_under_a_person_header():
+    workbook, rows = excerpt('population-2024.json')
+    sheet = workbook.sheets[1]
+    changed = replace(sheet, cells=tuple(
+        replace(cell, value='12%', raw_token=None, kind='s')
+        if cell.row == rows[0] and cell.column == 3 else cell for cell in sheet.cells))
+    with pytest.raises(ValueError, match='population_count_invalid'):
+        extract_population(replace(workbook, sheets=(workbook.sheets[0], changed)), selected_rows=rows)
+    assert extract_population(workbook, selected_rows=rows).values[0].value == Decimal(500591)
+
+
+def test_publisher_controls_token_semantics():
+    from stratbox.domains.cbr.methods.interpretation.statistics import _cell_value
+
+    assert numeric_token('х').status == 'not_applicable'
+    assert _cell_value(SimpleNamespace(value='х'))[1] == 'withheld'
+    assert numeric_token(' ').status == 'blank'
+    assert numeric_token('—').status == 'dash'
+    uncached = numeric_token(None, formula_without_cache=True)
+    assert uncached.formula_without_cache and uncached.status == 'unparsed'

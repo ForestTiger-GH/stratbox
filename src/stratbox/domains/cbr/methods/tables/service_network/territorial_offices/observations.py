@@ -12,7 +12,7 @@ def _count_token(token):
     return token in _MISSING or re.fullmatch(r"[0-9]{1,18}(?:[.,]0{1,10})?", token) is not None
 
 
-def _observations(data: bytes, as_of: date, *, unresolved=()) -> tuple[tuple[Observation, ...] | None, tuple[str, ...]]:
+def territorial_observations(data: bytes, as_of: date, *, unresolved=()) -> tuple[tuple[Observation, ...] | None, tuple[str, ...]]:
     rows = csv_rows(data)
     header = rows[0]
     territories = [

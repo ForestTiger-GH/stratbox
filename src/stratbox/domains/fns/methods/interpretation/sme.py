@@ -10,6 +10,7 @@ from stratbox.shared.data.physical import TableEvidenceSet
 from stratbox.domains.fns.common.semantics import IDENTIFIERS
 from stratbox.domains.fns.common.evidence import interpreted_use
 from stratbox.domains.fns.common.dates import parse_day
+from stratbox.domains.fns.methods.validation.sme import reconcile
 
 
 def _integer(value):
@@ -61,11 +62,10 @@ def interpret_counters(inputs, settings, context):
         seen.add((level, subject))
         levels.add(level)
         values = {field: _integer(record[field]) for field in settings.counters if field in record}
-        for total, parts in (("cnt_total", ("cnt_ul_total", "cnt_ip_total")),
-            ("cnt_ul_total", ("cnt_ul_micro", "cnt_ul_mini", "cnt_ul_normal")),
-            ("cnt_ip_total", ("cnt_ip_micro", "cnt_ip_mini", "cnt_ip_normal"))):
-            if total in values and all(part in values for part in parts) and values[total] != sum(values[part] for part in parts):
-                raise StratboxValueError("fns.sme.counter_total_inconsistent")
+        checks = reconcile(values)
+        if any(check.status == 'conflict' for check in checks):
+            raise StratboxValueError("fns.sme.counter_total_inconsistent")
+        # Only publisher fields become source rows. Derived candidates remain diagnostic evidence.
         missing = set(settings.counters) - values.keys()
         findings.extend("fns.sme.counter_missing:" + field for field in sorted(missing))
         findings.extend("fns.sme.unmapped_field:" + field for field in sorted(set(record) - IDENTIFIERS - set(settings.counters)))

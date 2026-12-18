@@ -1,4 +1,5 @@
 """Published measurement evidence for the rolling territorial CBR tables."""
+from functools import lru_cache
 import re
 
 ISSUANCE = frozenset({
@@ -16,3 +17,30 @@ YEAR_START = re.compile(r'\bс\s+начала\s+(?:(?:текущего|отче�
 
 def territory_note(value):
     return isinstance(value, str) and value.strip().casefold().startswith(('начиная с ', '*', 'примечани'))
+
+
+# These five layouts include starred district aggregates. The changes to their
+# composition predate the first eligible stock in the standard comparison.
+_STARRED = FUNDING - {'cbr.funding.dep_ind_no_escrow', 'cbr.funding.escrow_accounts'}
+_DISTRICTS = {
+    'ЮЖНЫЙ ФЕДЕРАЛЬНЫЙ ОКРУГ*': '01.08.2016',
+    'СИБИРСКИЙ ФЕДЕРАЛЬНЫЙ ОКРУГ*': '01.12.2018',
+    'ДАЛЬНЕВОСТОЧНЫЙ ФЕДЕРАЛЬНЫЙ ОКРУГ*': '01.12.2018',
+    'КРЫМСКИЙ ФЕДЕРАЛЬНЫЙ ОКРУГ*': '01.08.2016',
+}
+
+
+@lru_cache(maxsize=256)
+def territory(target, label, notes):
+    """Restrict short forms to the documented source columns and survey history."""
+    if target in FUNDING and label == 'ЗА ПРЕДЕЛАМИ РФ':
+        return 'За рубежом', 'legacy', ''
+    if target not in _STARRED or label not in _DISTRICTS:
+        return None
+    changed = _DISTRICTS[label]
+    if notes and (not any(changed in note for note in notes)
+                  or any(not note.casefold().startswith(('начиная с 01.04.2014', 'начиная с 01.08.2016',
+                                                        'начиная с 01.12.2018', 'начиная с 01.05.2019'))
+                         for note in notes)):
+        return None
+    return label[:-1], 'legacy' if label.startswith('КРЫМСКИЙ') else 'federal_district', changed

@@ -6,7 +6,7 @@ from stratbox.shared.data.physical import TableEvidenceSet
 from stratbox.shared.data.datasets.models import SourceDataset
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.source_context import SourceCoordinate, SourceUse
-from stratbox.domains.rosstat.methods.interpretation.kep2 import numeric_token
+from stratbox.domains.rosstat.common.tokens import numeric_token
 from stratbox.domains.rosstat.common.documents import DocumentRules
 from stratbox.domains.rosstat.common.documents import DocumentTable
 
@@ -38,7 +38,7 @@ def interpret(inputs, settings: DocumentRules, context):
             raise StratboxValueError("rosstat.document_duplicate_semantics")
         keys.add(key)
         raw = table.rows[cell.row - 1][cell.column - 1]
-        value, status, notes = numeric_token(raw)
+        value, status, notes = numeric_token(raw).qualified(cell.unit)
         if status == "unparsed":
             findings.append("unparsed:" + cell.table_id + ":" + str(cell.row) + ":" + str(cell.column))
         rows.append({"metric": cell.metric, "subject": cell.subject, "subject_namespace": cell.subject_namespace,

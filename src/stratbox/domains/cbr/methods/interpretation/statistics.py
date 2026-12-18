@@ -2,16 +2,19 @@
 from stratbox.shared.errors import StratboxValueError
 from collections import defaultdict, deque
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 from decimal import Decimal, InvalidOperation
 from hashlib import sha256
-import calendar
 import re
 from stratbox.shared.data.observations import MetricRef, Observation, PeriodRef, SubjectRef
 from stratbox.shared.identity import canonical_manifest_bytes
 from stratbox.domains.cbr.common.semantics import ColumnPeriodBinding, RowBinding, TableDiagnostic
 from stratbox.domains.cbr.common.provenance import source_use
-from stratbox.domains.cbr.common.regional_finance import FUNDING, ISSUANCE, YEAR_START, territory_note
+from stratbox.domains.cbr.common.regional_finance import FUNDING, ISSUANCE, territory_note
+from stratbox.domains.cbr.methods.interpretation.measurement import (
+    MILLION_RUBLES, MONTH_TOKEN, accumulated_period, display_period, month_number,
+    month_period, normalized_text, unit_candidates, year_to_date,
+)
 from stratbox.domains.cbr.common.issues import issue_parameters
 from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.data.datasets.models import SourceDataset
@@ -92,117 +95,48 @@ def interpret(inputs, settings, context):
     return {"dataset": dataset, "assessment": assessment}
 
 
-_MONTHS = {name: index for index, name in enumerate(
-    ("янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"), 1)}
-
-
-_MONTH_TOKEN = r"(?:янв(?:арь|аря)?|фев(?:раль|раля)?|мар(?:т|та)?|апр(?:ель|еля)?|ма[йя]|июн[ья]?|июл[ья]?|авг(?:уст|уста)?|сен(?:тябрь|тября)?|окт(?:ябрь|ября)?|ноя(?:брь|бря)?|дек(?:абрь|абря)?)\.?"
-
-
-_SCALES = {"тыс": Decimal(1000), "млн": Decimal(1_000_000), "млрд": Decimal(1_000_000_000)}
-
-
-_CURRENCY = r"(?:руб(?:\.|лей|ля|ль)?|долл(?:\.|аров|ара|ар)?|\$|usd|rub)"
-
-
-def _text(value):
-    return " ".join(str(value).lower().replace("\xa0", " ").split())
-
-
-def _date(value):
-    if type(value) is datetime:
-        return value.date()
-    if type(value) is date:
-        return value
-    if isinstance(value, str):
-        for pattern in ("%d.%m.%Y", "%Y-%m-%d", "%d/%m/%Y"):
-            try:
-                return datetime.strptime(value.strip(), pattern).date()
-            except ValueError:
-                pass
-    return None
-
-
-def _month_period(year, month, frequency="month", *, start_month=None):
-    end_month = month + 2 if frequency == "quarter" else 12 if frequency == "year" else month
-    return PeriodRef("interval", start=date(year, start_month or month, 1),
-                     end=date(year, end_month, calendar.monthrange(year, end_month)[1]))
-
-
-def _month(token):
-    text = _text(token)
-    if re.fullmatch(_MONTH_TOKEN, text):
-        return 5 if text.rstrip(".") in {"май", "мая"} else _MONTHS.get(text[:3])
-    return None
-
-
 def _year(value):
     if type(value) in {int, Decimal} and value == int(value) and 1900 <= value <= 2200:
         return int(value)
-    match = re.fullmatch(r"((?:19|20|21)\d{2}|2200)(?:\s*г\.?)?", _text(value))
+    match = re.fullmatch(r"((?:19|20|21)\d{2}|2200)(?:\s*г\.?)?", normalized_text(value))
     return int(match[1]) if match else None
-
-
-def _direct_period(value):
-    value = re.sub(r"\*+$", "", value.strip()).strip() if isinstance(value, str) else value
-    parsed = _date(value)
-    if parsed is not None:
-        return PeriodRef("as_of", as_of=parsed)
-    if not isinstance(value, str):
-        return None
-    match = re.fullmatch(rf"({_MONTH_TOKEN})[\s\-–]*((?:19|20|21)\d{{2}}|2200)(?:\s*г\.?)?", _text(value))
-    if match:
-        return _month_period(int(match[2]), _month(match[1]))
-    return None
-
-
-def _display_period(cell, variant):
-    period = _direct_period(cell.value)
-    if (period is not None and period.kind == "as_of" and variant.period_basis == "source_interval"
-            and type(cell.value) in {date, datetime}):
-        # OOXML dates rendered as month/year are explicit monthly labels. A
-        # full-date display retains the point date and its flow qualification.
-        display = re.sub(r'"[^"]*"', "", cell.number_format.lower())
-        if "m" in display and "y" in display and "d" not in display:
-            return _month_period(period.as_of.year, period.as_of.month)
-    return period
 
 
 def _short_month_period(value, known):
     if not isinstance(value, str):
         return None
-    text = re.sub(r"\*+$", "", _text(value)).strip()
-    match = re.fullmatch(rf"({_MONTH_TOKEN})[\s.\-–]*(\d{{2}})", text)
+    text = re.sub(r"\*+$", "", normalized_text(value)).strip()
+    match = re.fullmatch(rf"({MONTH_TOKEN})[\s.\-–]*(\d{{2}})", text)
     if not match or not known:
         return None
     years = [(period.as_of or period.end).year for period in known]
     candidates = [year for year in range(min(years) - 1, max(years) + 2) if year % 100 == int(match[2])]
-    return _month_period(candidates[0], _month(match[1])) if len(candidates) == 1 else None
+    return month_period(candidates[0], month_number(match[1])) if len(candidates) == 1 else None
 
 
 def _year_period(year, token, frequency):
     if frequency == "year":
-        return _month_period(year, 1, "year")
-    text = _text(token)
+        return month_period(year, 1, "year")
+    text = normalized_text(token)
     if frequency == "month":
-        month = _month(text)
+        month = month_number(text)
         if month is not None:
-            return _month_period(year, month)
-        match = re.fullmatch(rf"({_MONTH_TOKEN})\s*[-–—]\s*({_MONTH_TOKEN})", text)
+            return month_period(year, month)
+        match = re.fullmatch(rf"({MONTH_TOKEN})\s*[-–—]\s*({MONTH_TOKEN})", text)
         if match:
-            first, last = _month(match[1]), _month(match[2])
+            first, last = month_number(match[1]), month_number(match[2])
             if first <= last:
-                return _month_period(year, last, start_month=first)
+                return month_period(year, last, start_month=first)
     if frequency == "quarter":
         match = re.fullmatch(r"([1-4])\s*(?:кварт\.?|квартал)", text)
         if match:
-            return _month_period(year, (int(match[1]) - 1) * 3 + 1, "quarter")
+            return month_period(year, (int(match[1]) - 1) * 3 + 1, "quarter")
         if re.fullmatch(r"1\s*полугод(?:\.|ие)?", text):
-            return _month_period(year, 6, start_month=1)
+            return month_period(year, 6, start_month=1)
         if re.fullmatch(r"9\s*мес(?:\.|яцев)?", text):
-            return _month_period(year, 9, start_month=1)
+            return month_period(year, 9, start_month=1)
         if text in {"год", "за год"}:
-            return _month_period(year, 1, "year")
+            return month_period(year, 1, "year")
     return None
 
 
@@ -273,7 +207,7 @@ def _period_axes(sheet, variant, explicit=()):
     axes = {}
     for row, cells in rows.items():
         periods = {cell.column: period for cell in cells if cell.column > 1
-                   and (period := _display_period(cell, variant)) is not None}
+                   and (period := display_period(cell, variant)) is not None}
         if periods:
             for cell in cells:
                 if cell.column > 1 and cell.column not in periods:
@@ -297,7 +231,7 @@ def _period_axes(sheet, variant, explicit=()):
                 # inside a numeric data row are never a second axis.
                 if any(cell.column > 1 and cell.value not in (None, "") and _year(cell.value) is None for cell in cells):
                     continue
-                axes[row] = _Axis(row, row, {column: _month_period(year, 1, "year")
+                axes[row] = _Axis(row, row, {column: month_period(year, 1, "year")
                                             for column, year in years.items()}, set())
                 continue
             next_cells = {cell.column: cell for cell in rows.get(row + 1, ()) if cell.column > 1}
@@ -357,38 +291,13 @@ def period_axis(sheet, variant, explicit=()):
     return axes[0].header, axes[0].periods
 
 
-def _units(text):
-    """Read explicit measurement phrases, not currency/rate words in labels."""
-    text = _text(text)
-    units = set()
-    if "рублей за единицу иностранной валюты" in text:
-        return {("RUB_per_foreign_currency", Decimal(1))}
-    scaled = list(re.finditer(rf"\b(тыс|млн|млрд)\.?\s*({_CURRENCY}|ед\.?|единиц\w*)", text))
-    for match in scaled:
-        token = match[2]
-        currency = "RUB" if token.startswith("руб") or token == "rub" else "count" if token.startswith("ед") else "USD"
-        units.add((currency, _SCALES[match[1]]))
-    # Remove matched phrases before looking for unscaled units. Otherwise a
-    # published million-ruble unit would conflict with its own 'rubles' token.
-    remainder = re.sub(rf"\b(тыс|млн|млрд)\.?\s*({_CURRENCY}|ед\.?|единиц\w*)", " ", text)
-    if "%" in text or re.search(r"(?:^|[,;(])\s*процент(?:ов|ы|ах)?(?:\s+годовых)?(?:\W|$)|\bв процентах\b", text):
-        units.add(("percent", Decimal(1)))
-    if re.search(r"\bмесяцев\b", text):
-        units.add(("month", Decimal(1)))
-    if re.search(r"(?<!\w)ед\.(?!\w)|\bединиц(?:а|ах|ы)?\b", remainder):
-        units.add(("count", Decimal(1)))
-    for match in re.finditer(rf"(?:^|[,;(])\s*({_CURRENCY})(?:\s+сша)?(?=$|[,;)*\s])", remainder):
-        units.add(("RUB" if match[1].startswith("руб") or match[1] == "rub" else "USD", Decimal(1)))
-    return units
-
-
 def _unit(text):
-    candidates = _units(text)
+    candidates = unit_candidates(text)
     return next(iter(candidates)) if len(candidates) == 1 else None
 
 
 def _kind(label, variant, unit):
-    lower = _text(label)
+    lower = normalized_text(label)
     if "индекс" in lower:
         return "index"
     if unit == "percent":
@@ -407,7 +316,7 @@ def _kind(label, variant, unit):
 
 
 def _period(period, label, variant):
-    lower = _text(label)
+    lower = normalized_text(label)
     if period.kind == "as_of" and ("за месяц" in lower or "в течение месяца" in lower):
         if period.as_of.day != 1:
             raise StratboxValueError("cbr.statistics.month_reference_invalid")
@@ -421,7 +330,7 @@ def _period(period, label, variant):
 
 
 def _basis(variant, section):
-    text = _text(section)
+    text = normalized_text(section)
     if "прироста к декабрю предыдущего года" in text:
         return "reported_growth_ytd"
     if "прироста к предыдущему периоду" in text:
@@ -432,7 +341,7 @@ def _basis(variant, section):
 
 
 def _note(label):
-    text = _text(label)
+    text = normalized_text(label)
     return text.startswith(("*", "примечани", "источник", "комментари", "дата обновления", "дата последнего обновления")) or bool(re.match(r"(?:\d+\)|[¹²³⁴⁵⁶⁷⁸⁹⁰]+)\s", text))
 
 
@@ -535,13 +444,13 @@ def _interpret(flakes, settings, *, row_bindings=(), period_bindings=(), strict=
                     context_start = max(prior_facts, default=previous.header) + 1
                 header_text = " ".join(str(cell.value) for row in range(context_start, axis.header + 1)
                                        for cell in rows[row] if isinstance(cell.value, str)
-                                       and _direct_period(cell.value) is None)
-                accumulated = flake.series_id in ISSUANCE and YEAR_START.search(_text(header_text).replace("ё", "е"))
-                table_units = _units(header_text)
+                                       and display_period(cell, variant) is None)
+                accumulated = flake.series_id in ISSUANCE and year_to_date(header_text)
+                table_units = unit_candidates(header_text)
                 anchor = getattr(variant, "unit_anchor", None)
                 if anchor is not None:
                     anchor_cell = grid.get(_point(anchor))
-                    anchor_units = _units(anchor_cell.value) if anchor_cell is not None else set()
+                    anchor_units = unit_candidates(anchor_cell.value) if anchor_cell is not None else set()
                     if not anchor_units:
                         diagnostics.append(TableDiagnostic("cbr.statistics.unit_anchor_unresolved", sheet.name, anchor))
                     table_units.update(anchor_units)
@@ -558,7 +467,7 @@ def _interpret(flakes, settings, *, row_bindings=(), period_bindings=(), strict=
                 for row in range(axis.header + 1, end + 1):
                     section_title = _section_title(row, first_column, rows[row], merged)
                     if section_title:
-                        section, section_units, hierarchy = section_title, _units(section_title), []
+                        section, section_units, hierarchy = section_title, unit_candidates(section_title), []
                         continue
                     labels = _label_cells(row, label_columns, grid, merged)
                     if not labels:
@@ -591,7 +500,7 @@ def _interpret(flakes, settings, *, row_bindings=(), period_bindings=(), strict=
                     level = labels[-1].indent * 100 + leading
                     while hierarchy and hierarchy[-1][0] >= level:
                         hierarchy.pop()
-                    local_units = _units(label)
+                    local_units = unit_candidates(label)
                     parent_units = next((entry[2] for entry in reversed(hierarchy) if entry[2]), set())
                     path = tuple(item[1] for item in hierarchy) + (label.strip(),)
                     hierarchy.append((level, label.strip(), local_units))
@@ -601,7 +510,7 @@ def _interpret(flakes, settings, *, row_bindings=(), period_bindings=(), strict=
                         cell.number_format != "General" for cell in data_cells if cell is not None)
                     if not binding and not has_facts and not blank_row:
                         continue
-                    if not has_facts and _text(label).rstrip(":") in {"в том числе", "из них"}:
+                    if not has_facts and normalized_text(label).rstrip(":") in {"в том числе", "из них"}:
                         continue
                     row_path = " / ".join(((section,) if section else ()) + path)
                     occurrences[row_path] += 1
@@ -611,11 +520,11 @@ def _interpret(flakes, settings, *, row_bindings=(), period_bindings=(), strict=
                     unit, scale = next(iter(candidates)) if len(candidates) == 1 else ("source_unspecified", None)
                     if unit == "RUB_per_foreign_currency":
                         for word, currency in (("доллар", "USD"), ("евро", "EUR"), ("юан", "CNY")):
-                            if word in _text(label):
+                            if word in normalized_text(label):
                                 unit = "RUB_per_" + currency
                                 break
-                    if (flake.series_id.endswith(".mortgage_ihc") and "на приобретение" in _text(label)
-                            and unit == "count" and any("объем" in _text(item[1]) for item in hierarchy[:-1])):
+                    if (flake.series_id.endswith(".mortgage_ihc") and "на приобретение" in normalized_text(label)
+                            and unit == "count" and any("объем" in normalized_text(item[1]) for item in hierarchy[:-1])):
                         diagnostics.append(TableDiagnostic("cbr.statistics.source_unit_conflict", sheet.name, labels[-1].coordinate))
                         unit, scale = "source_conflicting", None
                     if binding:
@@ -633,13 +542,15 @@ def _interpret(flakes, settings, *, row_bindings=(), period_bindings=(), strict=
                                   "source_hierarchy": row_path, "measure_basis": _basis(variant, section),
                                   "seasonal_adjustment": "adjusted" if "с.к" in sheet.name.lower() else "unadjusted",
                                   "mapping_status": "explicit" if binding else "source_identity"}
-                    if flake.series_id in ISSUANCE:
+                    if (flake.series_id in ISSUANCE
+                            or (variant.quantity_kind == "stock" and (unit, scale) == MILLION_RUBLES)):
+                        # observation_row writes this evidence to annotations, outside the semantic grain.
                         dimensions["source_measurement_header"] = header_text
                     if notes and label.rstrip().endswith("*"):
                         dimensions["source_territory_notes"] = notes
                     if section:
                         dimensions["source_section"] = section
-                    if "средневзвешенн" in _text(label):
+                    if "средневзвешенн" in normalized_text(label):
                         dimensions["source_aggregation"] = "weighted_average"
                     if binding:
                         if any(key in dimensions and dimensions[key] != value for key, value in binding.dimensions):
@@ -655,9 +566,8 @@ def _interpret(flakes, settings, *, row_bindings=(), period_bindings=(), strict=
                             if diagnostic is not None:
                                 cause_refs.append(diagnostic(error, stage="interpretation").diagnostic_id)
                             continue
-                        if accumulated and actual_period.kind == "interval":
-                            actual_period = PeriodRef("interval", start=actual_period.end.replace(month=1, day=1),
-                                                      end=actual_period.end)
+                        if accumulated:
+                            actual_period = accumulated_period(actual_period)
                         cell_dimensions = dict(dimensions)
                         period_cell = grid.get((axis.header, column))
                         if period_cell is not None and isinstance(period_cell.value, str) and period_cell.value.strip().endswith("*"):

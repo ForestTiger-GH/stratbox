@@ -13,3 +13,11 @@ def _text(cell):
 
 def _lineage(workbook):
     return (*workbook.lineage, UsedInputReceipt("physical_workbook", workbook.identity, "application/vnd.stratbox.dataset", "inline"))
+
+
+def raw_token(cell) -> str | None:
+    if cell is None:
+        return None
+    if cell.raw_token is not None and cell.kind in {"n", "e"}:
+        return cell.raw_token
+    return None if cell.value is None else str(cell.value)
