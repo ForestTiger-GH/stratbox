@@ -86,6 +86,9 @@ class SpaceResult:
         elif role == 'result':
             if self.outcome not in {'succeeded', 'partial'}:
                 return ()
+            if 'batch_result_keys' in self.manifest:
+                by_key = {r.key: r for r in self.selection}
+                return tuple(by_key[key] for key in self.manifest['batch_result_keys'])
             refs = tuple(r for r in primary if self.member_role(r) not in {'metadata', 'marker'})
         else:
             refs = tuple(r for r in self.selection if r.role == role or self.member_role(r) == role)

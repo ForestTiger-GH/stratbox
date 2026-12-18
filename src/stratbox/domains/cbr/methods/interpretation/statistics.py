@@ -13,7 +13,7 @@ from stratbox.domains.cbr.common.provenance import source_use
 from stratbox.domains.cbr.common.regional_finance import FUNDING, ISSUANCE, territory_note
 from stratbox.domains.cbr.methods.interpretation.measurement import (
     MILLION_RUBLES, MONTH_TOKEN, accumulated_period, display_period, month_number,
-    month_period, normalized_text, unit_candidates, year_to_date,
+    month_period, normalized_text, period_columns, unit_candidates, year_to_date,
 )
 from stratbox.domains.cbr.common.issues import issue_parameters
 from stratbox.shared.data.assessment import Assessment
@@ -40,6 +40,12 @@ def observation_row(value):
         "annotations": annotations}
 
 
+def _measurement_header(cells, variant):
+    """Preserve the complete textual header without importing date labels as units."""
+    return " ".join(str(cell.value) for cell in cells if isinstance(cell.value, str)
+                    and (variant is None or display_period(cell, variant) is None))
+
+
 def interpret(inputs, settings, context):
     tables = inputs["tables"]
     if not isinstance(tables, TableEvidenceSet) or tables.source_id != settings.series_id or tables.material is None:
@@ -63,6 +69,11 @@ def interpret(inputs, settings, context):
             qualifications=frozenset({'source_local_semantics', 'corporate_model_input'}))
         dataset = SourceDataset(settings.series_id, (), {'interpretation': 'corporate_model_input',
             'source_identity': native.source_identity.sha256, 'selected_periods': model_input.selected_periods,
+            'measurement_headers': {
+                sheet.name: _measurement_header(
+                    (cell for cell in sheet.cells if cell.row <= 2), sheet_variant(settings, sheet.name))
+                for sheet in native.sheets
+            },
             'native_evidence': model_input.evidence.output.sha256},
             issue_id, (native.source_identity,), assessment, native=model_input,
             source_uses=(source_use(settings.series_id, issue_id, native.source_identity, asset_id=native.asset_id),))
@@ -100,18 +111,6 @@ def _year(value):
         return int(value)
     match = re.fullmatch(r"((?:19|20|21)\d{2}|2200)(?:\s*г\.?)?", normalized_text(value))
     return int(match[1]) if match else None
-
-
-def _short_month_period(value, known):
-    if not isinstance(value, str):
-        return None
-    text = re.sub(r"\*+$", "", normalized_text(value)).strip()
-    match = re.fullmatch(rf"({MONTH_TOKEN})[\s.\-–]*(\d{{2}})", text)
-    if not match or not known:
-        return None
-    years = [(period.as_of or period.end).year for period in known]
-    candidates = [year for year in range(min(years) - 1, max(years) + 2) if year % 100 == int(match[2])]
-    return month_period(candidates[0], month_number(match[1])) if len(candidates) == 1 else None
 
 
 def _year_period(year, token, frequency):
@@ -206,14 +205,7 @@ def _period_axes(sheet, variant, explicit=()):
     merged = _merges(sheet)
     axes = {}
     for row, cells in rows.items():
-        periods = {cell.column: period for cell in cells if cell.column > 1
-                   and (period := display_period(cell, variant)) is not None}
-        if periods:
-            for cell in cells:
-                if cell.column > 1 and cell.column not in periods:
-                    period = _short_month_period(cell.value, tuple(periods.values()))
-                    if period is not None:
-                        periods[cell.column] = period
+        periods = period_columns(cells, variant.period_basis)
         if periods:
             axes[row] = _Axis(row, row, periods, set())
     if variant.period_basis in {"month", "quarter", "year"}:
@@ -442,9 +434,8 @@ def _interpret(flakes, settings, *, row_bindings=(), period_bindings=(), strict=
                                    if _label_cells(row, label_columns, grid, merged)
                                    and any(cell.column in previous.periods and _fact(cell) for cell in rows[row])]
                     context_start = max(prior_facts, default=previous.header) + 1
-                header_text = " ".join(str(cell.value) for row in range(context_start, axis.header + 1)
-                                       for cell in rows[row] if isinstance(cell.value, str)
-                                       and display_period(cell, variant) is None)
+                header_text = _measurement_header(
+                    (cell for row in range(context_start, axis.header + 1) for cell in rows[row]), variant)
                 accumulated = flake.series_id in ISSUANCE and year_to_date(header_text)
                 table_units = unit_candidates(header_text)
                 anchor = getattr(variant, "unit_anchor", None)

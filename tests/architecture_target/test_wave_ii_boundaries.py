@@ -394,9 +394,11 @@ def test_plan_comparison_keeps_logical_policy_and_method_authority_changes_visib
     assert {item['path'] for item in delta} == {'/logical_output/kind', '/qualified_method'}
 
 
-def test_functional_core_has_no_forbidden_implementation_boundaries():
+def test_functional_core_has_no_forbidden_implementation_boundaries(record_property):
     repository = Path(__file__).resolve().parents[2]
     report = inspect_source(repository)
+    record_property('dependency_counts', report['counts'])
+    record_property('import_cycles', [group['modules'] for group in report['owner_cycles']])
     assert report['violations'] == []
     acceptance = 'stratbox.core.storage.evidence.acceptance'
     assert acceptance in report['modules']

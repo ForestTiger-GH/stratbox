@@ -26,17 +26,16 @@ class ManagedExecution:
 
     def _dispatch(self, run):
         from stratbox.sdk.space.planning.requirements import thaw
-        run.check_cancelled()
         task, args = run.plan.task, thaw(run.plan.arguments)
+        if task != 'sources_batch':
+            run.check_cancelled()
         if task == 'universe.integrate':
             return self.universe.integrate(**args)
         if task == 'sources_batch':
             from stratbox.sdk.space.execution.batch import execute
             return execute(self, run)
         if task in _REFRESH | _ACQUIRE:
-            result = self._series(task, args)
-            run.progress.close_admission()
-            return result
+            return self._series(task, args)
         from stratbox.sdk.space.execution.analytical import run_analytical
         return run_analytical(self, task, args, run.observe, run.progress)
 
@@ -44,10 +43,16 @@ class ManagedExecution:
         from stratbox.sdk.space.execution import series
         from stratbox.sdk.space.planning.inventory import InventoryAccess
         from stratbox.sdk.space.planning.resolution import resolve_series
+        from stratbox.sdk.space.session import current_run
+        run = current_run(self)
         resolution = resolve_series(task, args, InventoryAccess(self))
+        run.check_cancelled()
         if task in _ACQUIRE:
             refs = series.acquire(self, resolution=resolution, **args)
-            return receipt(self, task, refs, request=args)
+            outcome = 'cancelled' if run.progress.close_admission() else 'succeeded'
+            return receipt(self, task, refs, request=args, outcome=outcome)
         result = series.refresh(self, resolution=resolution, **args)
         refs = tuple(r for key, group in result.items() if key.endswith('_refs') for r in group)
-        return receipt(self, task, refs, request=args, dataset=result['dataset'], assessment=result['assessment'])
+        outcome = 'cancelled' if run.progress.close_admission() else 'succeeded'
+        return receipt(self, task, refs, request=args, outcome=outcome,
+                       dataset=result['dataset'], assessment=result['assessment'])

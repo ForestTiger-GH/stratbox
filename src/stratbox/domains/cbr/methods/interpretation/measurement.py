@@ -99,6 +99,34 @@ def parse_period(value, *, number_format='', period_basis=None):
     return period
 
 
+def _short_month_period(value, known):
+    if not isinstance(value, str):
+        return None
+    text = re.sub(r"\*+$", "", normalized_text(value)).strip()
+    match = re.fullmatch(rf"({MONTH_TOKEN})[\s.\-–]*(\d{{2}})", text)
+    if not match or not known:
+        return None
+    years = [(period.as_of or period.end).year for period in known]
+    candidates = [year for year in range(min(years) - 1, max(years) + 2) if year % 100 == int(match[2])]
+    return month_period(candidates[0], month_number(match[1])) if len(candidates) == 1 else None
+
+
+def period_columns(cells, period_basis):
+    """Resolve abbreviated month labels only beside unambiguous dated columns."""
+    cells = tuple(cell for cell in cells if cell.column > 1)
+    periods = {cell.column: period for cell in cells
+               if (period := parse_period(cell.value, number_format=cell.number_format,
+                                          period_basis=period_basis)) is not None}
+    if periods:
+        known = tuple(periods.values())
+        for cell in cells:
+            if cell.column not in periods:
+                period = _short_month_period(cell.value, known)
+                if period is not None:
+                    periods[cell.column] = period
+    return dict(sorted(periods.items()))
+
+
 def display_period(cell, variant):
     return parse_period(cell.value, number_format=cell.number_format, period_basis=variant.period_basis)
 

@@ -15,12 +15,13 @@ class NumericToken:
     suffix: str
     number_format: str
     formula_without_cache: bool
+    numeric_cell: bool = True
 
     def qualified(self, unit):
         """A literal percent is already expressed in points. Excel stores a fraction."""
         if self.status != 'reported':
             return self.value, self.status, self.footnotes
-        percent_format = _percent_format(self.number_format)
+        percent_format = self.numeric_cell and _percent_format(self.number_format)
         if (self.suffix or percent_format) and unit != 'percent':
             return None, 'unparsed', self.footnotes
         value = self.value
@@ -53,11 +54,12 @@ def strip_footnotes(token: str) -> tuple[str, tuple[str, ...]]:
     return token.strip(), ()
 
 
-def numeric_token(raw: str | None, *, formula_without_cache=False, number_format='General') -> NumericToken:
+def numeric_token(raw: str | None, *, formula_without_cache=False, number_format='General',
+                  numeric_cell=True) -> NumericToken:
     notes, suffix = (), ''
 
     def result(status, value=None):
-        return NumericToken(raw, value, status, notes, suffix, number_format, formula_without_cache)
+        return NumericToken(raw, value, status, notes, suffix, number_format, formula_without_cache, numeric_cell)
 
     if formula_without_cache:
         return result('unparsed')
@@ -84,6 +86,6 @@ def numeric_token(raw: str | None, *, formula_without_cache=False, number_format
 
 
 def cell_token(cell):
-    return numeric_token(raw_token(cell),
+    return numeric_token(raw_token(cell), numeric_cell=bool(cell and cell.kind == 'n'),
                          formula_without_cache=bool(cell and cell.formula and cell.value is None),
                          number_format=(cell.number_format or 'General') if cell else 'General')

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from collections import Counter, OrderedDict, defaultdict
 from concurrent.futures import Future, wait
+from contextlib import contextmanager
 from copy import deepcopy
 from dataclasses import asdict, dataclass, replace
 from threading import RLock
@@ -107,6 +108,7 @@ class TaskProgress:
         self.task, self.run_id, self.started = task, run_id, monotonic()
         self._lock = RLock()
         self._active = {}
+        self._child = None
         self._run_ids = set()
         self._recent = OrderedDict()
         self._related_obligations = OrderedDict()
@@ -117,6 +119,33 @@ class TaskProgress:
         self._cancel = self._closed = False
         self._context = self._final = self._last = None
         self._last_meaning = None
+
+    @contextmanager
+    def follow(self, child):
+        """Expose one serial member without assigning its journal IDs to the batch."""
+        with self._lock:
+            if child is self or self._child is not None or self._closed:
+                raise RuntimeError('Invalid progress attachment.')
+            self._child = child
+            self._version += 1
+            cancelled = self._cancel
+        try:
+            if cancelled:
+                child.cancel()
+            yield
+        finally:
+            # One lock order throughout. External handle methods run outside both locks.
+            with self._lock, child._lock:
+                self._logical.update(child._logical)
+                self._physical.update(child._physical)
+                self._logical_incomplete |= child._logical_incomplete or bool(child._active)
+                for cache, settled in ((self._recent, child._recent),
+                                       (self._related_obligations, child._related_obligations)):
+                    cache.update(settled)
+                    while len(cache) > 128:
+                        cache.popitem(last=False)
+                self._child = None
+                self._version += 1
 
     @property
     def cancelled(self):
@@ -208,6 +237,9 @@ class TaskProgress:
             self._cancel = True
             self._version += 1
             active = tuple(self._active)
+            child = self._child
+        if child is not None:
+            child.cancel()
         for handle in active:
             handle.cancel()
         return True
@@ -262,6 +294,9 @@ class TaskProgress:
         with self._lock:
             handle = next((handle for handle in self._active if handle.run_id == run_id), None)
             recent = self._recent.get(run_id)
+            child = self._child
+        if recent is None and handle is None and child is not None:
+            return child.run_progress(run_id, parent_id, offset=offset, limit=limit)
         if handle is not None:
             return progress_view(handle, parent_id=parent_id, offset=offset, limit=limit)
         if recent is None:
@@ -312,6 +347,16 @@ class TaskProgress:
                 logical, physical = self._logical.copy(), self._physical.copy()
                 incomplete, closed = self._logical_incomplete, self._closed
                 related = list(self._related_obligations.values())
+                child = self._child
+                if child is not None:
+                    with child._lock:
+                        active += tuple(child._active.items())
+                        context = child._context
+                        logical.update(child._logical)
+                        physical.update(child._physical)
+                        incomplete |= child._logical_incomplete
+                        related.extend(child._related_obligations.values())
+                        child_version = child._version
             rows, activities, activity_truncated, members = [], {}, False, []
             active_phases, oldest = Counter(), None
             for index, (handle, (action, phase)) in enumerate(active):
@@ -359,10 +404,10 @@ class TaskProgress:
                 phases['delivery']['products'] = context.product_counts()
             remaining = max(0, len(active) - offset - len(rows))
             with self._lock:
-                if version == self._version:
+                if version == self._version and (child is None or child_version == child._version):
                     snapshot = AnalyticalProgressSnapshot(
                         self.run_id, self.task, self._revision,
-                        'finishing' if closed else 'running' if context else 'starting',
+                        'finishing' if closed else 'running' if context or active or child is not None else 'starting',
                         self._cancel, round(monotonic() - self.started, 6), groups,
                         self._logical_summary(len(active), incomplete=incomplete, closed=closed, counters=logical),
                         _physical_view(physical), phases, active_runs=tuple(rows),
@@ -370,7 +415,7 @@ class TaskProgress:
                         activity=tuple(activities.values()), activity_truncated=activity_truncated or bool(remaining),
                         confirmed=confirmed, related_obligations=tuple(related),
                         units=_units(context), active_work={'phases': dict(active_phases), 'oldest': oldest})
-                    semantic = version, tuple(members), _meaning(snapshot)
+                    semantic = version, child.run_id if child else None, tuple(members), _meaning(snapshot)
                     if semantic != self._last_meaning:
                         self._revision += 1
                         self._last_meaning = semantic

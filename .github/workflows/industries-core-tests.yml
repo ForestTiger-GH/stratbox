@@ -17,7 +17,7 @@ permissions:
 jobs:
   package:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
@@ -31,6 +31,8 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install local verification dependencies
-        run: python -m pip install -e '.[test]' build
+        run: python -m pip install -e '.[test]' build 'setuptools>=68' wheel 'pytest-xdist>=3.8'
       - name: Run the same acceptance as local development
+        env:
+          PYTEST_ADDOPTS: "-n 4 --dist=worksteal --durations=12 --tb=short -o faulthandler_timeout=420"
         run: python -B scripts/local_release_check.py --report release-check.json

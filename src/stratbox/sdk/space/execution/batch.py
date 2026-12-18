@@ -5,7 +5,7 @@ from stratbox.shared.errors import ErrorCategory, Severity, StratboxError
 from stratbox.shared.errors.failures import ExecutionFailure
 
 from stratbox.sdk.space.contracts import SpacePlan
-from stratbox.sdk._requests import logical
+from stratbox.sdk._requests import logical, request_digest
 from stratbox.sdk.space.results.receipts import receipt, reopen
 from stratbox.sdk.space.acquisition.failures import InputConflict
 from stratbox.sdk.analytical.execution.progress import TaskCancelled
@@ -52,6 +52,35 @@ def validate(space, plan):
         space._plan(member, {})
 
 
+def _verified_child(space, parent, row, member, *, preview):
+    """Open one direct child only. A receipt can never redirect this call to another batch."""
+    if (member['action_id'] in {TASK, 'universe.integrate'} or row['task'] != member['action_id']
+            or row['run_id'] == parent.run_id):
+        raise ValueError('Invalid batch child reference.')
+    child = reopen(space, row['task'], row['run_id'], preview=preview)
+    branch = child.manifest.get('space_lineage', {})
+    if (row['snapshot'] != child.snapshot_id or branch.get('request_digest') != member['digest']
+            or branch.get('parent_id') != parent.run_id or branch.get('ordinal') != row['ordinal']):
+        raise ValueError('Prior batch child does not match the confirmed request.')
+    return child
+
+
+def open_child(space, run_id, ordinal):
+    """Resolve the original zero-based plan position, including gaps for skipped members."""
+    with space._gate:
+        space._check()
+        parent = reopen(space, TASK, run_id, preview=True)
+        request = parent.manifest['space_request']
+        if request_digest([TASK, request]) != parent.manifest['space_lineage']['request_digest']:
+            raise ValueError('Batch request changed.')
+        if type(ordinal) is not int or not 0 <= ordinal < len(request['members']):
+            raise ValueError('Invalid batch ordinal.')
+        rows = [row for row in parent.manifest['children'] if row['ordinal'] == ordinal]
+        if len(rows) != 1:
+            raise LookupError('No unique receipt for this batch member.')
+        return _verified_child(space, parent, rows[0], request['members'][ordinal], preview=False)
+
+
 def resume(space, plan, run_id, *, observe=None):
     """Continue an interrupted batch from a verified parent and its exact child receipts.
 
@@ -79,13 +108,9 @@ def resume(space, plan, run_id, *, observe=None):
             if type(ordinal) is not int or ordinal in seen or not 0 <= ordinal < len(plan.children):
                 raise ValueError('Invalid prior batch ordinal.')
             seen.add(ordinal)
-            _, member = plan.children[ordinal]
-            child = reopen(space, member.task, row['run_id'], preview=True)
-            branch = child.manifest.get('space_lineage', {})
-            if (row['task'] != member.task or row['snapshot'] != child.snapshot_id
-                    or branch.get('request_digest') != member.digest or branch.get('parent_id') != run_id
-                    or branch.get('ordinal') != ordinal or child.outcome == 'unknown'):
-                raise ValueError('Prior batch child does not match the confirmed request.')
+            child = _verified_child(space, previous, row, plan.arguments['members'][ordinal], preview=True)
+            if child.outcome == 'unknown':
+                raise ValueError('Reconcile the unknown child effect before resuming.')
             for ref in child.selection:
                 if space.store.probe(ref) == 'conflict':
                     raise InputConflict(f'Changed prior batch member: {ref.relative_path}')
@@ -158,20 +183,25 @@ def execute(space, run):
     children, failures = [], []
 
     def finish(stopped=None):
+        if run.progress.close_admission() and stopped is None:
+            stopped = 'cancelled'
         outcome = _outcome(children, failures, stopped)
         manifest = {'outcome': outcome, 'failures': failures, 'children': [
             {'run_id': c.run_id, 'task': c.manifest['task']['name'], 'snapshot': c.snapshot_id,
              'ordinal': c.manifest['space_lineage']['ordinal']} for c in children]}
         if stopped == 'unknown':
             manifest['retry'] = 'reconcile_before_retry'
-        return receipt(space, TASK, [r for c in children for r in c.selection],
+        manifest['batch_result_keys'] = list(dict.fromkeys(
+            ref.key for child in children for ref in child._file_refs('result')))
+        roles = {path: role for child in children for path, role in child.manifest['space_roles'].items()}
+        return receipt(space, TASK, [r for c in children for r in c.selection], roles=roles,
                        children=children, request=run.plan.arguments, manifest=manifest)
 
     for i, (required, plan) in enumerate(run.plan.children):
         branch = run.child(plan, i)
         try:
             branch.check_cancelled()
-            with branch.activate():
+            with run.progress.follow(branch.progress), branch.activate():
                 child = _child(space, branch)
         except FileNotFoundError as exc:
             if exc.filename is not None:
@@ -182,7 +212,10 @@ def execute(space, run):
             state = 'cancelled' if isinstance(exc, TaskCancelled) else exc.outcome
             if state in {'cancelled', 'unknown'}:
                 failures.append({'ordinal': i, 'error': state, 'required': required, 'action': plan.task})
-                finish(state)
+                saved = finish(state)
+                exc.batch_run_id = saved.run_id
+                if hasattr(exc, 'add_note'):
+                    exc.add_note(f'Open the batch receipt with space.open_result("sources_batch", "{saved.run_id}")')
             raise
         children.append(child)
         if child.outcome != 'succeeded':

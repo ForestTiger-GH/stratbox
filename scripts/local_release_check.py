@@ -57,6 +57,7 @@ def check(report_path: Path, *, full_pytest=True, wheel_directory: Path | None =
         for name in ('check_release_integrity','check_internal_imports','check_readme_links',
                      'check_pinned_source_links'):
             run(name,[sys.executable,'-B','scripts/'+name+'.py'])
+        run('reference_assets',[sys.executable,'-B','scripts/reference_assets.py','--reference','all'])
         if full_pytest:
             run('pytest',[sys.executable,'-B','-m','pytest','-q'])
         with tempfile.TemporaryDirectory(prefix='stratbox-release-') as temporary:
@@ -147,6 +148,8 @@ def main():
     args=parser.parse_args()
     result=check(args.report, full_pytest=not args.skip_pytest, wheel_directory=args.wheel_directory)
     print('Local release:',result['result'])
+    if result.get('error'):
+        print(result['error'], file=sys.stderr)
     return result['result']!='passed'
 
 

@@ -14,7 +14,7 @@ import re
 from stratbox.core.formats.spreadsheets.cells import WorkbookSheetSelector, read_workbook_cells_stream
 from stratbox.domains.cbr.common.regional_finance import territory_note
 from stratbox.domains.cbr.methods.interpretation.measurement import (
-    FinancialMeasurement, MeasurementError, parse_header, parse_period, qualify_measurement,
+    FinancialMeasurement, MeasurementError, parse_header, period_columns, qualify_measurement,
 )
 from stratbox.domains.cbr.methods.tables.corporate_lending.observations import normalize_text
 from stratbox.domains.cbr.series.regional_finance import FINANCIAL_TABLES
@@ -183,10 +183,7 @@ def _read_sheet(sheet, metric, sink, currencies, revision):
         if not axis:
             if index > 8:
                 break
-            periods = {col: period for col, cell in row.items()
-                       if col > 1 and (period := parse_period(
-                           cell.value, number_format=cell.number_format,
-                           period_basis='source_interval' if flow else 'as_of'))}
+            periods = period_columns(row.values(), 'source_interval' if flow else 'as_of')
             headers.extend(c.value for col, c in row.items() if col not in periods and isinstance(c.value, str))
             if not periods:
                 continue

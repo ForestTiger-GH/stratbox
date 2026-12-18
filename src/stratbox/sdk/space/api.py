@@ -116,6 +116,11 @@ class DataSpace(SpaceSession, SpaceAccess, SpaceImports, ManagedExecution):
             raise ValueError('space.binding_changed')
         return plan
 
+    def open_batch_child(self, run_id, ordinal):
+        """Open one verified child receipt at its original zero-based batch position."""
+        from stratbox.sdk.space.execution.batch import open_child
+        return open_child(self, run_id, ordinal)
+
     def resume_batch(self, plan, run_id, *, observe=None):
         """Verify one incomplete batch and re-evaluate its inputs under the active policy."""
         from stratbox.sdk.space.execution.batch import resume

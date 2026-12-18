@@ -16,7 +16,8 @@ def _manifest(store, task, run_id):
 
 
 def _lineage_digest(doc):
-    return request_digest({k: doc[k] for k in ('space_lineage', 'outcome', 'children', 'failures') if k in doc})
+    fields = ('space_lineage', 'outcome', 'children', 'failures', 'batch_result_keys')
+    return request_digest({k: doc[k] for k in fields if k in doc})
 
 
 def receipt(space, task, refs, *, manifest=None, roles=None, dataset=None, assessment=None,
@@ -81,7 +82,7 @@ def reopen(space, task, run_id, *, preview=False):
         expected['reuse_basis'] = request_digest(doc['reuse_basis'])
     if 'reports' in metadata:
         expected['reports'] = _report_digest(doc)
-    if 'space_lineage' in doc:
+    if 'space_lineage' in doc or 'batch_result_keys' in doc:
         expected['lineage'] = _lineage_digest(doc)
     if metadata != expected or doc['space_members'] != [r.key for r in refs]:
         raise ValueError('Run differs from its verified inventory.')

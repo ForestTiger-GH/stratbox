@@ -59,6 +59,11 @@ def test_batch_prepares_each_child_once_and_binds_required(tmp_path, monkeypatch
         assert branch['parent_id'] == result.run_id and branch['ordinal'] == 0
         assert branch['request_digest'] == plan.children[0][1].digest
         assert child.actions() and child.actions() == space.open_result(REFRESH, child.run_id).actions()
+        assert space.open_batch_child(result.run_id, 0).run_id == child.run_id
+        with pytest.raises(LookupError):
+            space.open_batch_child(result.run_id, 1)
+        with pytest.raises(ValueError):
+            space.open_batch_child(result.run_id, -1)
 
 
 def test_no_delivery_is_not_partial_success(tmp_path):
@@ -138,9 +143,10 @@ def test_unsettled_outcome_preserves_previous_children_and_stops_admission(tmp_p
         monkeypatch.setattr(space, '_series', intercept)
         plan = space.prepare(BATCH, members=[SME, SME, SME])
         handle = space.submit(plan)
-        with pytest.raises(ExecutionFailure):
+        with pytest.raises(ExecutionFailure) as caught:
             handle.result(timeout=30)
-        saved = space.open_result(BATCH, handle.run_id)
+        assert caught.value.batch_run_id == handle.run_id
+        saved = space.open_result(BATCH, caught.value.batch_run_id)
         assert saved.outcome == outcome and len(calls) == 2
         child, = saved.manifest['children']
         assert space.open_result(child['task'], child['run_id']).snapshot_id == child['snapshot']
@@ -200,3 +206,68 @@ def test_concurrent_readers_share_one_final_attempt_and_recover_after_cancellati
             else:
                 assert last.result(5)['evidence'].data == b'index'
                 assert calls == [False, False]
+
+
+def test_mixed_batch_returns_each_requested_result_after_reopen(tmp_path):
+    with DataSpace.open(tmp_path, mode='offline') as space:
+        _sme(space)
+        plan = space.prepare(BATCH, members=[
+            dict(SME, action_id='operation.series.acquire'), dict(SME, product=True),
+        ])
+        result = space.run(plan)
+        first, second = result.children
+        expected = first.downloads() + second.downloads()
+        assert len(expected) == 2 and result.downloads() == expected
+        assert space.open_result(BATCH, result.run_id).downloads() == expected
+
+
+def test_batch_cancel_reaches_active_analytical_member(tmp_path, monkeypatch):
+    from stratbox.sdk.analytical.execution.progress import TaskCancelled
+    from stratbox.sdk.space.execution import analytical
+
+    active, release = Event(), Event()
+    calls = []
+
+    def delayed(space, task, args, observe, progress):
+        calls.append(task)
+        active.set()
+        assert release.wait(10)
+        progress.check()
+        pytest.fail('A batch cancellation did not reach its analytical member.')
+
+    monkeypatch.setattr(analytical, 'run_analytical', delayed)
+    with DataSpace.open(tmp_path, mode='offline') as space:
+        handle = space.submit(BATCH, members=[{'action_id': 'kep2'}, {'action_id': 'kep2'}])
+        try:
+            assert active.wait(10)
+            status = handle.progress()
+            assert status.run_id == handle.run_id and status.status == 'running'
+            assert handle.cancel()
+        finally:
+            release.set()
+        with pytest.raises(TaskCancelled) as caught:
+            handle.result(timeout=15)
+        assert calls == ['kep2']
+        assert space.open_result(BATCH, caught.value.batch_run_id).outcome == 'cancelled'
+        assert handle.progress().status == 'cancelled' and not handle.cancel()
+
+
+def test_last_child_commit_survives_cancel_before_batch_receipt(tmp_path, monkeypatch):
+    from stratbox.sdk.space.execution import batch
+
+    with DataSpace.open(tmp_path, mode='offline') as space:
+        _sme(space)
+        original = batch._child
+
+        def interrupt(space, branch):
+            result = original(space, branch)
+            assert branch.parent.progress.cancel()
+            return result
+
+        monkeypatch.setattr(batch, '_child', interrupt)
+        handle = space.submit(BATCH, members=[SME])
+        result = handle.result(timeout=30)
+        assert result.outcome == 'cancelled' and not result.downloads()
+        assert space.open_batch_child(result.run_id, 0).outcome == 'succeeded'
+        assert handle.progress().logical['settled'] > 0
+        assert not handle.cancel()

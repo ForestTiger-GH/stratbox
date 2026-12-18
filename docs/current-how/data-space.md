@@ -348,7 +348,10 @@ with DataSpace.open(root, mode="offline") as space:
 
 A managed request has a run ID. Its child receipts record the parent ID,
 ordinal and plan digest. Use `space.open_result("sources_batch", run_id)` to
-inspect a confirmed group after reopening the root. Recreate the same plan
+inspect a confirmed group after reopening the root. Call
+`space.open_batch_child(run_id, ordinal)` with the original zero-based member
+position to inspect one verified result. An interrupted batch exposes
+`batch_run_id` on its exception. Recreate the same plan
 in that session before calling `space.resume_batch(plan, run_id)`. This
 validates prior receipts and checks today's inputs again. Reconcile any
 unknown effect separately before attempting further work.

@@ -290,6 +290,14 @@ def test_percent_points_are_scaled_exactly_once(raw, fmt, expected):
         assert token.qualified('person')[1] == 'unparsed'
 
 
+@pytest.mark.parametrize('kind,raw', [('n', '0.12'), ('s', '12'), ('inlineStr', '12'), ('str', '12')])
+def test_percent_format_only_scales_numeric_cells(kind, raw):
+    from stratbox.domains.rosstat.common.tokens import cell_token
+
+    cell = SimpleNamespace(kind=kind, raw_token=raw, value=raw, formula=None, number_format='0%')
+    assert cell_token(cell).qualified('percent') == (Decimal('12'), 'reported', ())
+
+
 def test_population_refuses_a_literal_percent_even_under_a_person_header():
     workbook, rows = excerpt('population-2024.json')
     sheet = workbook.sheets[1]

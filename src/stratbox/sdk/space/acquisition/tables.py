@@ -102,6 +102,7 @@ def record_rows(dataset):
     rows = []
     statuses = {"numeric": "reported", "formula_cached": "reported", "numeric_text": "reported",
                 "marker": "dash", "unparsed": "unparsed", "blank": "blank", "formula_unresolved": "missing"}
+    headers = dataset.semantics.get("measurement_headers", {})
     for cell in grid.observations.itertuples(index=False):
         if cell.unit != "million_rubles":
             raise ValueError("Unknown corporate observation unit.")
@@ -122,7 +123,7 @@ def record_rows(dataset):
                      "period_start": period[0] if interval else None, "period_end": period[1] if interval else None,
                      "perimeter": cell.portfolio_scope, "value": cell.value, "value_status": statuses[cell.status],
                      "raw_token": cell.raw_token, "dimensions": dimensions,
-                     "annotations": {"source_measurement_header": cell.sheet_title},
+                     "annotations": {"source_measurement_header": headers.get(cell.sheet) or cell.sheet_title},
                      "evidence_ref": f"{grid.source_identity.sha256}:{cell.sheet}!{cell.coordinate}"})
     return tuple(rows)
 
