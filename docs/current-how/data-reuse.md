@@ -139,14 +139,21 @@ still requires fresh evidence.
 
 ## Independent source requests
 
-In `cascade.sources.refresh`, a publisher outage or a classified source-data
-error ends the affected child. The cascade records its ordinal, requirement
+In a managed `sources_batch`, a publisher outage or a classified source-data
+error ends the affected child. The managed batch records its ordinal, requirement
 and outcome in `failures`. A failed series operation has a separate receipt
 with its diagnostic code. Independent members continue with their own input
 checks. A required failure makes the aggregate fail. Optional gaps alone give
 a partial result. Cancellation, coordinator failure, inconsistent storage
 evidence and unclassified exceptions interrupt execution. An unavailable
 input cannot become an accepted dependency of another member.
+
+An index observation made during discovery can serve the same bound
+request for up to 60 seconds. A new request checks its own policy. Series
+sharing a URL can reuse the publisher bytes while selecting their own
+issues and interpreting their own errors. Closing the run discards the
+shared observation. A changed package build can require a new computation
+even when an earlier snapshot is readable.
 
 ## What the tasks can reuse
 

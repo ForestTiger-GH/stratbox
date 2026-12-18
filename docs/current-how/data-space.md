@@ -319,7 +319,7 @@ Converting a missing or incompatible table still requires a source. See
 [data reuse](data-reuse.md) for the selection and preflight rules.
 The direct route is memory bounded. Use batch conversion for large deliveries.
 
-For composite work, `space.run("cascade.sources.refresh", members=[...])`
+For composite work, `space.run("sources_batch", members=[...])`
 accepts logical source requests and analytical tasks. Each successful child
 retains its confirmed data. A missing required issue fails the aggregate.
 An optional gap yields a partial outcome. Inspect the manifest before using
@@ -330,6 +330,33 @@ task parameters and progress. The regional mart accepts the native escrow
 workbook, SME JSON and territorial workbook or a pinned set of prepared
 regional observations. It verifies all three books and the index before
 publishing the delivery marker.
+
+## Verify a group of jobs
+
+```python
+with DataSpace.open(root, mode="offline") as space:
+    plan = space.prepare("sources_batch", members=[
+        {"target": "fns.sme"},
+        {"action_id": "kep2", "required": False},
+    ])
+    review = space.preflight(plan)
+    result = space.run(plan)
+    print(result.manifest["outcome"])
+    for child in result.children:
+        print(child.run_id, child.snapshot_id, child.actions())
+```
+
+A managed request has a run ID. Its child receipts record the parent ID,
+ordinal and plan digest. Use `space.open_result("sources_batch", run_id)` to
+inspect a confirmed group after reopening the root. Recreate the same plan
+in that session before calling `space.resume_batch(plan, run_id)`. This
+validates prior receipts and checks today's inputs again. Reconcile any
+unknown effect separately before attempting further work.
+
+Use `StrategyBox` for the catalog action `cascade.sources.refresh`.
+That action compiles one graph. The managed batch can also coordinate
+independent analytical jobs. Earlier managed receipts remain addressable
+by their original task name.
 
 ## Integrate records
 

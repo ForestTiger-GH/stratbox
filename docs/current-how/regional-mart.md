@@ -112,6 +112,26 @@ The final block groups 30 SME sheets in all books: nine credit measures,
 nine for individual entrepreneurs within SMEs and twelve register measures.
 The subgroup is already included in the wider total.
 
+## Interpret publication decisions
+
+The profiles `ru-core` and `ru-macro` use the period-specific sheet
+plans. The diagnostic profile `regional-mart-pilot-1` has a separate
+prepared-input contract. Select the same profile when previewing and
+executing the request.
+
+| Coverage | Partial publication allowed | Execution and destination |
+| --- | --- | --- |
+| Complete | Either | Succeeded, normal profile scope |
+| Partial | Yes | Partial, separate scope ending in `-partial` |
+| Partial | No | Failed, no new edition |
+| Empty | Either | Failed, no new edition |
+
+Coverage describes the input snapshot against the sheet plan. Execution
+describes the decision and delivery. A rejected edition leaves the prior
+confirmed edition in place. Reopening checks the recorded member identities
+and the index. Re-evaluating the same input under a different build may
+require fresh computation.
+
 ## Read the period and coverage
 
 All books begin with 31 December 2019. The regular calendar begins in

@@ -1,6 +1,6 @@
 # Explicit analytical tasks through the shared executor
 
-The seven original analytical goals have been reviewed. Their application
+The analytical catalog resolves one handler for each task. Its application
 profiles use ordinary SDK Actions and the same preparation, acceptance and
 execution service as other callers. Controlled verification distinguishes
 complete task obligations from an individual primitive entrance.
@@ -45,7 +45,7 @@ with DataSpace.open("stratbox-data", create=True, mode="offline") as space:
         print(result.files(role="readables"))
 ```
 
-The same `run()` accepts all seven notebook task keys. `submit()` returns a
+The same `run()` accepts all eight task keys, including `regional_mart`. `submit()` returns a
 handle for progress, cancellation and result retrieval. See
 [Analytical parallelism](analytical-parallelism.md) for the shared execution
 profile and notebook builder.

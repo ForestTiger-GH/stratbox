@@ -9,17 +9,23 @@ from __future__ import annotations
 
 import argparse
 import ast
-from collections import Counter, defaultdict
-import importlib.util
 import json
 from pathlib import Path
 import re
 import sys
 
 if __package__:
+    from .architecture_graph import (
+        module_name, owner, _scope, _matches, import_records as graph_imports,
+        strongly_connected, reference_records, local_boundary, local_sites, graph_view, cycle_changes,
+    )
     from .qualification_inventory import git, source_digest, build_inventory
     from .qualification_evidence import write_evidence
 else:
+    from architecture_graph import (
+        module_name, owner, _scope, _matches, import_records as graph_imports,
+        strongly_connected, reference_records, local_boundary, local_sites, graph_view, cycle_changes,
+    )
     from qualification_inventory import git, source_digest, build_inventory
     from qualification_evidence import write_evidence
 
@@ -120,29 +126,6 @@ SCHEMA = re.compile(r'stratbox\.[a-z_]+(?:\.[a-z_]+)*(?:/\d+|\.v\d+)\Z')
 ACTION_LITERAL = re.compile(r'(?:command|operation|scenario|cascade)\.[a-z][a-z0-9_.]*\Z')
 
 
-def module_name(path, source):
-    parts = path.relative_to(source).with_suffix('').parts
-    return '.'.join(parts[:-1] if parts[-1] == '__init__' else parts)
-
-
-def owner(module):
-    parts = module.split('.')
-    return '.'.join(parts[:3] if len(parts) > 2 and parts[1] == 'core' else parts[:2])
-
-
-def _matches(module, prefixes):
-    return any(module == item or module.startswith(item + '.') for item in prefixes)
-
-
-def _scope(node, parents):
-    parts = []
-    while node in parents:
-        node = parents[node]
-        if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
-            parts.append(node.name)
-    return '.'.join(reversed(parts))
-
-
 def _root_name(node):
     while isinstance(node, (ast.Attribute, ast.Subscript)):
         node = node.value
@@ -185,89 +168,9 @@ def _execution_state_mutation(node):
 
 
 def import_records(path, tree, source, known_modules):
-    """Resolve local/relative imports, module aliases and literal import calls."""
-    module = module_name(path, source)
-    package = module if path.name == '__init__.py' else module.rpartition('.')[0]
-    aliases = {}
-    parents = {child: parent for parent in ast.walk(tree) for child in ast.iter_child_nodes(parent)}
-    for node in ast.walk(tree):
-        targets = []
-        kind = 'import'
-        if isinstance(node, ast.Import):
-            for alias in node.names:
-                targets.append(alias.name)
-                aliases[alias.asname or alias.name.split('.')[0]] = alias.name if alias.asname else alias.name.split('.')[0]
-        elif isinstance(node, ast.ImportFrom):
-            name = '.' * node.level + (node.module or '')
-            try:
-                base = importlib.util.resolve_name(name, package) if node.level else name
-            except (ImportError, ValueError):
-                base = '<invalid-relative-import>'
-            targets.append(base)
-            for alias in node.names:
-                qualified = base + '.' + alias.name
-                aliases[alias.asname or alias.name] = qualified
-                if (qualified in known_modules or qualified in RETIRED or qualified in STATE_EVIDENCE_SQLITE_EXPORTS
-                        or qualified == EXECUTION_SERVICE_EXPORT):
-                    targets.append(qualified)
-            kind = 'relative' if node.level else 'from'
-        elif isinstance(node, ast.Call):
-            expression = ast.unparse(node.func)
-            root, separator, suffix = expression.partition('.')
-            resolved = aliases.get(root, root) + (separator + suffix if separator else '')
-            if resolved not in {'importlib.import_module', '__import__'}:
-                continue
-            kind = 'dynamic_literal' if node.args and isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str) else 'dynamic_expression'
-            if kind == 'dynamic_literal':
-                target = node.args[0].value
-                if target.startswith('.') and resolved == 'importlib.import_module':
-                    selected_package = package
-                    if len(node.args) > 1 and isinstance(node.args[1], ast.Constant):
-                        selected_package = node.args[1].value
-                    try:
-                        target = importlib.util.resolve_name(target, selected_package)
-                    except (ImportError, ValueError, TypeError):
-                        target = '<invalid-relative-import>'
-                targets.append(target)
-            else:
-                targets.append('<dynamic:' + (ast.unparse(node.args[0]) if node.args else '') + '>')
-        for target in dict.fromkeys(targets):
-            yield {'module': module, 'owner': owner(module), 'target': target,
-                'target_owner': owner(target), 'line': node.lineno,
-                'scope': _scope(node, parents), 'kind': kind,
-                'path': path.relative_to(source.parent).as_posix()}
-
-
-def strongly_connected(graph):
-    """Return exact module cycles; package aggregation never invents cycles."""
-    counter = 0
-    indices, low, stack, active, groups = {}, {}, [], set(), []
-    def visit(vertex):
-        nonlocal counter
-        indices[vertex] = low[vertex] = counter
-        counter += 1
-        stack.append(vertex)
-        active.add(vertex)
-        for other in graph.get(vertex, ()):
-            if other not in indices:
-                visit(other)
-                low[vertex] = min(low[vertex], low[other])
-            elif other in active:
-                low[vertex] = min(low[vertex], indices[other])
-        if low[vertex] == indices[vertex]:
-            group = []
-            while True:
-                other = stack.pop()
-                active.remove(other)
-                group.append(other)
-                if other == vertex:
-                    break
-            if len(group) > 1:
-                groups.append(sorted(group))
-    for vertex in sorted(graph):
-        if vertex not in indices:
-            visit(vertex)
-    return sorted(groups)
+    """Include audited symbol reexports as well as modules."""
+    watched = {*RETIRED, *STATE_EVIDENCE_SQLITE_EXPORTS, EXECUTION_SERVICE_EXPORT}
+    return graph_imports(path, tree, source, known_modules, watched=watched)
 
 
 def boundary_reason(module, target):
@@ -374,12 +277,13 @@ def _retired_journal_symbols(node):
     return sorted(names & RETIRED_JOURNAL_SYMBOLS)
 
 
-def inspect_source(repository):
+def inspect_source(repository, *, baseline=None):
     source = repository / 'src'
     package = source / 'stratbox'
     files = sorted(package.rglob('*.py'))
     known = {module_name(path, source) for path in files}
     imports, symbols, accesses, mutations, schemas, pools, dispatch, locators, violations, writes = ([] for _ in range(10))
+    links, unresolved = [], []
     for path in files:
         relative = path.relative_to(repository).as_posix()
         text = path.read_text(encoding='utf-8')
@@ -400,6 +304,18 @@ def inspect_source(repository):
                 for alias in item.names:
                     call_aliases[alias.asname or alias.name.split('.')[0]] = alias.name if alias.asname else alias.name.split('.')[0]
         imports.extend(records)
+        references = list(reference_records(path, tree, source, parents, call_aliases))
+        links.extend(row for row in references if row['kind'] != 'computed_method')
+        for record in (*records, *references):
+            if record['kind'] in {'dynamic_expression', 'computed_method'}:
+                unresolved.append(record)
+            reason = local_boundary(record)
+            if reason:
+                violations.append({**record, 'reason': reason})
+        for site, reason in local_sites(module, tree, call_aliases):
+            violations.append({'module': module, 'path': relative, 'line': site.lineno,
+                               'scope': _scope(site, parents), 'reason': reason,
+                               'expression': ast.unparse(site)[:240]})
         for record in records:
             reason = boundary_reason(module, record['target'])
             if reason:
@@ -516,12 +432,11 @@ def inspect_source(repository):
                     record = {**base, 'expression': ast.unparse(condition), 'action_ids': sorted(literals)}
                     dispatch.append(record)
                     violations.append({**record, 'reason': 'concrete action dispatch in universal execution'})
-    graph = {module: set() for module in known}
-    for record in imports:
-        if record['target'] in known:
-            graph[record['module']].add(record['target'])
-    cycles = [{'modules': group, 'owners': sorted({owner(name) for name in group})}
-        for group in strongly_connected(graph)]
+    cycles = graph_view(known, imports)
+    linked_cycles = graph_view(known, [*imports, *links])
+    if baseline is not None:
+        for key, current in (('owner_cycles', cycles), ('linked_cycles', linked_cycles)):
+            violations.extend({**problem, 'view': key} for problem in cycle_changes(baseline[key], current))
     for group in cycles:
         if len(group['owners']) > 1 and any(name.startswith('stratbox.core.') for name in group['modules']):
             violations.append({'path': '<import graph>', 'line': 0, 'reason': 'module cycle crosses a functional core boundary', **group})
@@ -538,6 +453,7 @@ def inspect_source(repository):
         violations.append({'path': 'src/stratbox/core/execution/admission.py', 'line': 0,
             'reason': 'retired admission implementation file still present'})
     return {'modules': sorted(known), 'imports': imports, 'owner_cycles': cycles,
+        'semantic_links': links, 'linked_cycles': linked_cycles, 'unresolved_loads': unresolved,
         'symbols': symbols, 'context_accesses': accesses, 'mutation_sites': mutations,
         'attribute_writes': writes,
         'schema_tokens': schemas, 'executor_sites': pools, 'action_dispatch': dispatch,
@@ -545,7 +461,9 @@ def inspect_source(repository):
         'counts': {'modules': len(known), 'imports': len(imports), 'symbols': len(symbols),
             'context_accesses': len(accesses), 'mutation_sites': len(mutations),
             'attribute_writes': len(writes),
-            'cycles': len(cycles), 'violations': len(violations)}}
+            'cycles': len(cycles), 'cycle_modules': sum(len(c['modules']) for c in cycles),
+            'linked_cycles': len(linked_cycles), 'semantic_links': len(links),
+            'unresolved_loads': len(unresolved), 'violations': len(violations)}}
 
 
 def check_functional_boundaries(repository):
@@ -573,9 +491,9 @@ def consumer_inventory(repository):
     return rows
 
 
-def build_report(repository, *, runtime=False):
+def build_report(repository, *, runtime=False, baseline=None):
     before = source_digest(repository)
-    architecture = inspect_source(repository)
+    architecture = inspect_source(repository, baseline=baseline)
     report = {'schema': 'stratbox.functional-core-qualification/1',
         'source': {'commit': git(repository, 'rev-parse', 'HEAD'),
             'source_sha256': before, 'dirty': bool(git(repository, 'status', '--porcelain', '--', 'src', 'tests', 'scripts'))},
@@ -606,10 +524,19 @@ def main(argv=None):
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--runtime', action='store_true')
     parser.add_argument('--check', action='store_true')
+    parser.add_argument('--graph-output', type=Path, help='Local dependency evidence for future exact comparisons')
+    parser.add_argument('--graph-baseline', type=Path, help='Previous --graph-output JSON for A07')
     args = parser.parse_args(argv)
     repository = args.repository.resolve()
     sys.path.insert(0, str(repository / 'src'))
-    report = build_report(repository, runtime=args.runtime)
+    baseline = json.loads(args.graph_baseline.read_text(encoding='utf-8')) if args.graph_baseline else None
+    report = build_report(repository, runtime=args.runtime, baseline=baseline)
+    if args.graph_output:
+        graph = {key: report['architecture'][key] for key in (
+            'modules', 'imports', 'owner_cycles', 'semantic_links', 'linked_cycles', 'unresolved_loads', 'counts')}
+        graph['source'] = report['source']
+        args.graph_output.parent.mkdir(parents=True, exist_ok=True)
+        args.graph_output.write_text(json.dumps(graph, sort_keys=True, indent=2) + '\n', encoding='utf-8')
     summary = {key: report[key] for key in ('schema', 'source', 'scope', 'counts', 'limits')}
     summary['violations'] = report['architecture']['violations']
     written = write_evidence(args.output, report, summary,

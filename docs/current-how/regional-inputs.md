@@ -18,6 +18,12 @@ used for that calculation.
 3. **Register identities** describes the arithmetic checks available for each row.
 4. **Excel precision** describes how to reuse large counts without rounding them.
 
+A publisher interprets each value using its header, period, unit and
+source coordinates. The product then decides whether that observation
+meets a particular sheet obligation. Check the source token and its
+qualification together. A withheld value, a missing component and a
+reported zero make different contributions to coverage.
+
 ## 1. Financial measurements
 
 The regional finance reader validates an amount in millions of rubles against
