@@ -7,6 +7,7 @@ from time import monotonic, monotonic_ns
 from types import MappingProxyType
 from uuid import uuid4
 
+from stratbox.actions.model.activity import TECHNICAL_PROGRESS
 from stratbox.core.execution.activity import ProgressReporter, _ActivityCounter
 from stratbox.core.execution.state.transitions import StateProtocolError, require
 from stratbox.core.execution.state.work_accounting import _SessionWorkAccounting
@@ -35,6 +36,7 @@ class WorkOwner:
         self._accounting = _SessionWorkAccounting()
         self._activity_index = {}
         self._activity_revision = 0
+        self._rejected_activity = dict(phase=0, unit=0, counter=0)
         self._generations = {}
         self._inflight = {}
         self._completed = {}
@@ -191,7 +193,16 @@ class WorkOwner:
     def accounting_snapshot(self, *, state='open'):
         return self._accounting.snapshot(state=state)
 
-    def progress_reporter(self, generation_id, command_id):
+    @property
+    def activity_revision(self):
+        return self._activity_revision
+
+    def progress_reporter(self, generation_id, command_id, progress=None):
+        def reject(reason):
+            with self._condition:
+                if generation_id in self._generations:
+                    self._rejected_activity[reason] = min((1 << 63) - 1, self._rejected_activity[reason] + 1)
+
         def publish(phase, unit, completed, total, attempt):
             with self._condition:
                 generation = self._generations.get(generation_id)
@@ -208,7 +219,7 @@ class WorkOwner:
                 elif changed:
                     self._activity_revision += 1
                 return changed
-        return ProgressReporter(publish)
+        return ProgressReporter(publish, progress if progress is not None else TECHNICAL_PROGRESS, reject)
 
     def _sync_activity(self, generation):
         previous = generation.activity_runs
@@ -427,7 +438,8 @@ class WorkOwner:
             self.evict_cache()
 
     def cache_statistics(self):
-        return {'completed_work': len(self._completed), 'cache_bytes': self._cache_bytes}
+        return {'completed_work': len(self._completed), 'cache_bytes': self._cache_bytes,
+                'activity_rejected': dict(self._rejected_activity)}
 
     def active_count(self):
         return sum(generation.future is not None and not generation.future.done()

@@ -1,7 +1,7 @@
 """Observe distinct logical wait reasons on the normal coordinator path."""
 
 from stratbox.actions.model import Call, OutputRef
-from stratbox.actions.plan.models import CanonicalValueRef
+from stratbox.actions.model.references import CanonicalValueRef
 from stratbox.core.execution.runner.backends.local import LocalPythonBackend
 
 from test_execution_backend import wait_for

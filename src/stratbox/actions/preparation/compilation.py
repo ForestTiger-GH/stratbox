@@ -4,11 +4,13 @@ from dataclasses import replace, dataclass
 from collections.abc import Mapping
 from stratbox.actions.model import *
 from stratbox.actions.model.contracts import field
+from stratbox.actions.model.references import CanonicalValueRef
 from stratbox.actions.model.graph import control_parts
 from stratbox.actions.catalog import standard_action_catalog, DomainCatalog, load_domains
 from stratbox.actions.plan import *
 from stratbox.actions.preparation.requests import InvocationRequest
-from stratbox.actions.preparation.resolution import target_id as _target_id, target_record as _record, resolve_specialization
+from stratbox.actions.preparation.dependencies import analyze_graph, output_refs
+from stratbox.actions.catalog.resolution import target_id as _target_id, target_record as _record, resolve_specialization
 from stratbox.actions.preparation.binding import bind_command, bind_ports
 from stratbox.actions.model.parameters import ABSENT, normalize_parameters
 
@@ -61,16 +63,14 @@ def _path(value,path):
     return field(value,path)
 
 
-
-def _reference_names(value, *, authored):
+def _refs(value):
+    """Physical dependencies of already resolved values and their controls."""
     result = set()
 
     def collect(item):
         if type(item) in _SIMPLE_VALUES:
             return
-        if authored and isinstance(item, OutputRef):
-            result.add(item.step)
-        elif not authored and isinstance(item, ValueRef):
+        if isinstance(item, ValueRef):
             result.add(item.task_id)
         elif isinstance(item, Mapping):
             for child in item.values():
@@ -87,25 +87,6 @@ def _reference_names(value, *, authored):
 
     collect(value)
     return result
-
-
-def _refs(value):
-    return _reference_names(value, authored=False)
-
-
-def _author_refs(value):
-    return _reference_names(value, authored=True)
-
-
-def _step_values(step):
-    """Every expression-bearing field participates in dependency closure."""
-    return tuple(getattr(step, name, None) for name in
-                 ('inputs', 'parameters', 'alternative_parameters', 'condition', 'items', 'initial', 'selector', 'forwarded', 'target'))
-
-
-def _step_dependencies(step):
-    return set(getattr(step, 'depends_on', ())).union(
-        *(_author_refs(value) for value in _step_values(step)))
 
 
 def _bounded_integer(parameters, name, ceiling, minimum, code):
@@ -136,7 +117,7 @@ class Compiler:
     def recipe_parameter_contracts(self, identifier, selected_target, values, parameters, target):
         # A concrete recipe target uses the same selected snapshot as its later
         # bound call. Targets depending on a produced value remain deferred.
-        if _author_refs(selected_target):
+        if any(output_refs(selected_target)):
             return None
         selected_target = _unwrap(self.resolve(selected_target, values, parameters, {}, target))
         if selected_target is _MISSING or isinstance(selected_target, (ValueRef, TemplateInput)):
@@ -335,35 +316,12 @@ class Compiler:
         checks=set(body.required_checks)|set(definition.acceptance.required_checks)
         effects=set(body.required_effects)|set(definition.acceptance.required_effects)
         obligations=checks|effects|set(body.required_completions)
-        roots=set(obligations)
-        for name in selected: roots |= _author_refs(body.outputs[name])
-        needed=set()
-        active=set()
-        def visit(name):
-            if name in cut: return
-            if name in active: raise StratboxValueError('graph.cycle')
-            if name in needed: return
-            if name not in steps: raise StratboxValueError('graph.unknown_step', context={"subject": name})
-            active.add(name)
-            step=steps[name]
-            dependencies=_step_dependencies(step)
-            for dep in dependencies: visit(dep)
-            active.remove(name);needed.add(name)
-        for name in roots: visit(name)
-        # Prepare in topological order, independent of authoring order.
-        ordered=[]; remaining=set(needed)
-        while remaining:
-            progress=False
-            for step in body.steps:
-                name=step.step_id
-                if name not in remaining: continue
-                dependencies=_step_dependencies(step)
-                if dependencies <= set(ordered)|set(cut): ordered.append(name);remaining.remove(name);progress=True
-            if not progress: raise StratboxValueError('graph.cycle')
+        analysis = analyze_graph(body, selected, cut, obligations=(
+            *definition.acceptance.required_checks, *definition.acceptance.required_effects))
         results.update(cut)
         initial_tasks=len(self.tasks); initial_scopes=len(self.scopes)
         local_tasks, local_scopes = [], []
-        for name in ordered:
+        for name in analysis.order:
             step=steps[name]; path=prefix+'/'+name
             resolve=lambda v:self.resolve(v,values,parameters,results,target)
             condition = (*inherited_condition, *self.condition(step.condition, path, resolve))
@@ -375,22 +333,10 @@ class Compiler:
                 first_scope=len(self.scopes)
                 child_target=resolve(step.target)
                 args=resolve(step.inputs);params=self.call_parameters(step.action_id, parameters, resolve(step.parameters), child_target)
-                # Determine only the output ports actually read or explicitly promised.
-                used=set()
-                for output in (body.outputs[key] for key in selected):
-                    if isinstance(output,OutputRef) and output.step==name: used.add(output.port)
-                for candidate in body.steps:
-                    if candidate.step_id not in needed: continue
-                    def scan(v):
-                        if isinstance(v,OutputRef) and v.step==name: used.add(v.port)
-                        elif isinstance(v, (Condition, ControlInput)): scan(v.value)
-                        elif isinstance(v,Mapping):
-                            for x in v.values(): scan(x)
-                        elif isinstance(v,(tuple,list)):
-                            for x in v: scan(x)
-                    for expression in _step_values(candidate): scan(expression)
-                if not used: used=set(child.outputs)
-                results[name]=self.compile(step.action_id,args,params,child_target,tuple(used),path,prefix,
+                # A completion-only child still needs its authored result contract.
+                demanded = analysis.used_ports.get(name)
+                used = tuple(sorted(demanded)) if demanded else tuple(child.outputs)
+                results[name]=self.compile(step.action_id,args,params,child_target,used,path,prefix,
                                            required and step.required, condition=condition)
                 extra=set()
                 for dependency in step.depends_on:

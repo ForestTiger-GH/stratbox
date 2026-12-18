@@ -1,6 +1,11 @@
 # Public invocation facade
 
-`StrategyBox` is the caller entry point. Use `discover()` and `describe()` for
+Use [DataSpace](../../../docs/current-how/data-space.md) for managed data roots.
+Its planner evaluates a fresh inventory for each request. The runtime shares
+publisher observations within a run and stores a receipt for each completed
+child. Use `sources_batch` to mix source requests and analytical jobs.
+
+`StrategyBox` is the entry point for catalog actions. Use `discover()` and `describe()` for
 standard callables, and `sources` for continuing source declarations.
 `prepare()` selects and binds a graph without executing it; `run()` executes
 that plan, while `invoke()` combines those steps.

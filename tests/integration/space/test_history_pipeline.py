@@ -4,8 +4,8 @@
 from openpyxl import load_workbook
 
 from stratbox.sdk import DataSpace
-from stratbox.sdk.analytical.escrow import SOURCE
-from stratbox.sdk.analytical.industry import SOURCES
+from stratbox.sdk.analytical.history.naming import SOURCE
+from stratbox.sdk.analytical.history.naming import SOURCES
 from tests.integration.notebook_tasks.http_fixture import ResourceHTTP
 from tests.integration.notebook_tasks.test_escrow import _ten_measure_publication
 from tests.integration.space.test_history_reuse import _AUGUST, _BASE, _JULY, _MEDIA, _url

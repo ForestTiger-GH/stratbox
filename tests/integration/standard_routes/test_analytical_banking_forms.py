@@ -6,7 +6,8 @@ from threading import Barrier
 from openpyxl import load_workbook
 
 from stratbox.sdk import StrategyBox
-from stratbox.sdk.analytical import AnalyticalWorkspace, banking_forms
+from stratbox.sdk.analytical import AnalyticalWorkspace
+from stratbox.sdk.analytical.forms import banking as banking_forms
 from tests.integration.notebook_tasks.http_fixture import ResourceHTTP
 from tests.unit.macrobanks.cbr_forms.support import character_dbf
 

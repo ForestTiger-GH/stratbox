@@ -6,7 +6,8 @@ from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass, replace
 
 from stratbox.actions.model.parameters import ABSENT
-from stratbox.actions.plan.models import CanonicalValueRef, ValueRef
+from stratbox.actions.model.references import CanonicalValueRef
+from stratbox.actions.plan.models import ValueRef
 from stratbox.core.execution.acceptance.index import exact_control_records
 from stratbox.core.execution.admission.reliance import exact_positive_obligations
 from stratbox.core.execution.context import _LockedMeter

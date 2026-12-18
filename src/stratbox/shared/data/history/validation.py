@@ -3,14 +3,14 @@ from __future__ import annotations
 from stratbox.shared.errors import StratboxValueError
 
 from stratbox.shared.data.codecs.identity import fingerprint
-from stratbox.shared.data.history.ledger import history_certificates
-from stratbox.shared.data.history.ledger import history_view_labels
-from stratbox.shared.data.history.ledger import stable_semantics
+from stratbox.shared.data.history.view import history_certificates
+from stratbox.shared.data.history.view import history_view_labels
+from stratbox.shared.data.history.view import stable_semantics
 from stratbox.shared.data.history.membership import HistoryMembership
 from stratbox.shared.data.history.models import ValidationCertificate
 from stratbox.shared.data.history.models import dataset_content_identity
 from stratbox.shared.data.history.membership import HISTORY_SCHEMA
-from stratbox.shared.data.selection import observation_key
+from stratbox.shared.data.observation_identity import observation_key
 
 
 def make_validation_certificate(dataset, *, rule_id, method_identity, build_identity,

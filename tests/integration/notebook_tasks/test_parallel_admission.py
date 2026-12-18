@@ -10,7 +10,7 @@ from stratbox.actions.model import CommandDefinition, MethodRef, PortContract, R
 from stratbox.core.execution.contracts import ExecutionSettings
 from stratbox.core.execution.results import RunHandle
 from stratbox.sdk import StrategyBox
-from stratbox.sdk.analytical._parallel import completed
+from stratbox.sdk.analytical.execution.parallel import completed
 
 
 _CONDITION = Condition()

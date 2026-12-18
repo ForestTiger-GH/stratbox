@@ -16,10 +16,10 @@ from stratbox.shared.data.publications import PublicationAsset
 from stratbox.shared.errors import StratboxError, StratboxValueError
 from stratbox.shared.identity import ByteIdentity
 
-from ._archive import archive, json_material
-from ._file_originals import RETAIN_BYTES
-from ._measurements import phase
-from ._parallel import parallelism
+from stratbox.sdk.analytical._archive import archive, json_material
+from stratbox.actions.operations.material.retain_local import RETAIN_BYTES
+from stratbox.sdk.analytical.execution.measurements import phase
+from stratbox.sdk.analytical.execution.parallel import parallelism
 
 
 _FEED = FeedTarget('frank_rg.delivered_reports')

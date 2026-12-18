@@ -284,8 +284,8 @@ def _notebook(tmp_path, task, options, providers, installed_dist=None):
         (space.incoming('rosstat.short_term_indicators') / original.name).write_bytes(original.read_bytes())
         namespace['OPTIONS']['issue'] = original.stem
     elif task in ('escrow_history', 'industry_apk'):
-        from stratbox.sdk.analytical.industry import SOURCES
-        from stratbox.sdk.analytical.escrow import SOURCE
+        from stratbox.sdk.analytical.history.naming import SOURCES
+        from stratbox.sdk.analytical.history.naming import SOURCE
         families = ({SOURCE: options['original_inputs']} if task == 'escrow_history' else
                     {SOURCES[family]: items for family, items in options['original_inputs'].items()})
         for target, issues in families.items():
@@ -663,7 +663,7 @@ def smoke_generated_notebook(tmp_path, task, *, installed_dist=None):
 
 
 def _check_escrow_gap(tmp_path):
-    from stratbox.sdk.analytical.escrow import SOURCE
+    from stratbox.sdk.analytical.history.naming import SOURCE
     from stratbox.shared.data.materials.carriers import Material
     from tests.integration.notebook_tasks.test_escrow import _ten_measure_publication
 

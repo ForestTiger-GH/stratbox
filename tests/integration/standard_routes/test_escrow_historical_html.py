@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from stratbox.actions.products.regional_mart.economy_materials import _escrow_html
+from stratbox.actions.products.regional_mart.periods.inputs.economy_materials import _escrow_html
 from stratbox.domains.cbr.methods.interpretation.project_finance import interpret
 from stratbox.domains.cbr.methods.tables.project_finance.extraction import extract
 from stratbox.domains.cbr.methods.tables.project_finance.historical import HISTORICAL_INDICATORS
@@ -128,10 +128,10 @@ def test_two_matching_tables_remain_ambiguous():
 
 def test_regional_calendar_uses_the_two_observed_survey_dates_without_shifting_stocks():
     from datetime import date
-    from stratbox.actions.products.regional_mart.catalog import ESCROW
-    from stratbox.actions.products.regional_mart.real_economy import _escrow
-    from stratbox.sdk._regional_inputs import _in_calendar
-    from stratbox.sdk._regional_prepare import _issues
+    from stratbox.actions.products.regional_mart.periods.catalog import ESCROW
+    from stratbox.actions.products.regional_mart.periods.inputs.real_economy import _escrow
+    from stratbox.sdk.analytical.regional.inputs import _in_calendar
+    from stratbox.sdk.analytical.regional.prepare import _issues
 
     cutoff = date(2020, 3, 1)
     assert _issues(ESCROW, cutoff) == {'2020-01-01', '2020-02-03', '2020-03-02'}

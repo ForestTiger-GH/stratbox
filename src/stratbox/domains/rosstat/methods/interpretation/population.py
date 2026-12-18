@@ -7,7 +7,8 @@ import re
 from stratbox.shared.data.coverage import SnapshotCoverage
 from stratbox.shared.identity import canonical_manifest_bytes
 from stratbox.domains.rosstat.common.tables import SourceTable, SourceValue, RowDecision, SectionEvidence
-from stratbox.domains.rosstat.methods.interpretation.kep2 import numeric_token, _raw
+from stratbox.domains.rosstat.common.cells import raw_token
+from stratbox.domains.rosstat.common.tokens import cell_token
 from stratbox.domains.rosstat.common.cells import _cells
 from stratbox.domains.rosstat.common.cells import _lineage
 from stratbox.domains.rosstat.common.cells import _text
@@ -65,8 +66,8 @@ def extract_population(workbook, *, selected_rows=(), checkpoint=None):
             if selected_rows:
                 raise StratboxValueError("rosstat.population_selected_row_missing")
             continue
-        source_cells = {str(column): _raw(cells.get((row, column))) for column in (label_column, *columns, *((code_column,) if code_column else ()))}
-        code = _raw(cells.get((row, code_column))) if code_column else None
+        source_cells = {str(column): raw_token(cells.get((row, column))) for column in (label_column, *columns, *((code_column,) if code_column else ()))}
+        code = raw_token(cells.get((row, code_column))) if code_column else None
         # Row membership remains part of source-native identity: actual 2024
         # originals contain repeated/annotated TERSON-MO codes.
         namespace = "rosstat.terson-mo" if code_column else "rosstat.population.row"
@@ -76,8 +77,11 @@ def extract_population(workbook, *, selected_rows=(), checkpoint=None):
             ("source_geography_code", code or ""), ("source_row", str(row)))
         for column, category in zip(columns, ("total", "urban", "rural")):
             cell = cells.get((row, column))
-            raw = _raw(cell)
-            value, status, footnotes = numeric_token(raw, formula_without_cache=bool(cell and cell.formula and cell.value is None))
+            token = cell_token(cell)
+            raw = token.raw
+            value, status, footnotes = token.qualified('person')
+            if token.status == 'reported' and status == 'unparsed':
+                raise StratboxValueError("rosstat.population_count_invalid")
             if status == "unparsed":
                 diagnostics.append("rosstat.population.unparsed:" + str(row) + ":" + str(column))
             if value is not None and (value < 0 or value != value.to_integral_value()):

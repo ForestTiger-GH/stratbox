@@ -144,7 +144,8 @@ class ProcessingPolicy:
             object.__setattr__(self, name, values)
         from stratbox.shared.data.qualifications import QualificationClaim
         from stratbox.shared.data.expectations import CoverageEvaluation
-        from stratbox.shared.data.lifecycle import CurrentnessAssessment, KnowledgeCut
+        from stratbox.shared.data.cuts import KnowledgeCut
+        from stratbox.shared.data.lifecycle import CurrentnessAssessment
         for name, cls in (('qualifications', QualificationClaim), ('coverage', CoverageEvaluation), ('currentness', CurrentnessAssessment)):
             if any(not isinstance(value, cls) for value in getattr(self, name)):
                 raise StratboxValueError('processing.policy_conflict')
@@ -235,7 +236,7 @@ class ProcessingAssessment:
     def __post_init__(self):
         object.__setattr__(self, 'evaluation_time', utc_instant(self.evaluation_time))
         object.__setattr__(self, 'decisions', tuple(self.decisions))
-        from stratbox.shared.data.lifecycle import KnowledgeCut
+        from stratbox.shared.data.cuts import KnowledgeCut
         if (not isinstance(self.goal_identity, str) or not self.goal_identity or len(self.decisions) > 100
                 or any(not isinstance(value, ProcessingDecision) for value in self.decisions)
                 or not isinstance(self.checkpoint, (StateProjectionCheckpoint, KnowledgeCut))):

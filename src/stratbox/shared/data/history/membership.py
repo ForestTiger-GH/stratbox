@@ -12,7 +12,7 @@ from stratbox.shared.data.history.models import HistoryRow
 from stratbox.shared.data.history.models import RevisionDecision
 from stratbox.shared.data.history.models import _bounded_size
 from stratbox.shared.data.history.models import _tokens
-from stratbox.shared.data.selection import observation_key
+from stratbox.shared.data.observation_identity import observation_key
 
 HISTORY_SCHEMA = "stratbox.history.candidates.v2"
 

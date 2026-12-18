@@ -2,9 +2,11 @@
 from stratbox.domains.cbr.errors.bindings.sors import CALCULATIONS_SORS_SERIALIZATION_VALUE_DECODE, CALCULATIONS_SORS_SERIALIZATION_VALUE_ENCODE, CALCULATIONS_SORS_STAGES_BOUNDS_OPTIMIZE, CALCULATIONS_SORS_STAGES_BOUNDS_PROPAGATE, CALCULATIONS_SORS_STAGES_CONSTRAINTS_BUILD, CALCULATIONS_SORS_STAGES_FACTS_INHERIT, CALCULATIONS_SORS_STAGES_FACTS_RECONCILE, CALCULATIONS_SORS_STAGES_MODEL_COMPILE, CALCULATIONS_SORS_STAGES_MODEL_FEASIBILITY, CALCULATIONS_SORS_STAGES_MODEL_INPUTS, CALCULATIONS_SORS_STAGES_OBSERVATIONS_ASSEMBLE, CALCULATIONS_SORS_STAGES_VALUES_CERTIFY
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.actions.model.domains import CalculationSpec, CommandSpec, Applicability
+from stratbox.actions.model.activity import ProgressSpec
 from stratbox.actions.model.methods import MethodRef
 from stratbox.domains.cbr.calculations.sors.inputs.dependencies import DEPENDENCIES
 from stratbox.domains.lifecycle import author_calculation
+from .inputs.bindings import standalone_bindings
 
 SORS = author_calculation(CalculationSpec(
     id="cbr.sors",
@@ -23,12 +25,17 @@ SORS = author_calculation(CalculationSpec(
             applicability=Applicability(), parameters=parameter_contracts(('max_bytes', 'max_cells', 'max_materialized_bytes')), direct_errors=CALCULATIONS_SORS_SERIALIZATION_VALUE_DECODE),
         "command.model.inputs": CommandSpec(
             MethodRef("stratbox.domains.cbr.calculations.sors.stages:model_inputs"),
+            settings={"source_meanings": standalone_bindings()},
             applicability=Applicability(), parameters=parameter_contracts(('config',)), direct_errors=CALCULATIONS_SORS_STAGES_MODEL_INPUTS),
         "command.constraints.build": CommandSpec(
-            MethodRef("stratbox.domains.cbr.calculations.sors.stages:constraints_build"),
+            MethodRef("stratbox.domains.cbr.calculations.sors.stages:constraints_build",
+                      progress=ProgressSpec((('quantity_graph', 'quantities'),
+                                             ('publication_graph', 'partitions'),
+                                             ('constraints', 'constraints')))),
             applicability=Applicability(), direct_errors=CALCULATIONS_SORS_STAGES_CONSTRAINTS_BUILD),
         "command.bounds.propagate": CommandSpec(
-            MethodRef("stratbox.domains.cbr.calculations.sors.stages:bounds_propagate"),
+            MethodRef("stratbox.domains.cbr.calculations.sors.stages:bounds_propagate",
+                      progress=ProgressSpec((('propagation', 'passes'),))),
             applicability=Applicability(), direct_errors=CALCULATIONS_SORS_STAGES_BOUNDS_PROPAGATE),
         "command.facts.inherit": CommandSpec(
             MethodRef("stratbox.domains.cbr.calculations.sors.stages:facts_inherit"),
@@ -37,13 +44,21 @@ SORS = author_calculation(CalculationSpec(
             MethodRef("stratbox.domains.cbr.calculations.sors.stages:facts_reconcile"),
             applicability=Applicability(), direct_errors=CALCULATIONS_SORS_STAGES_FACTS_RECONCILE),
         "command.model.compile": CommandSpec(
-            MethodRef("stratbox.domains.cbr.calculations.sors.stages:model_compile"),
+            MethodRef("stratbox.domains.cbr.calculations.sors.stages:model_compile",
+                      progress=ProgressSpec((('strict_variables', 'quantities'),
+                                             ('strict_publications', 'publication_rows'),
+                                             ('strict_region_metrics', 'metric_rows'),
+                                             ('strict_dominance', 'relations'),
+                                             ('strict_matrix', 'matrices'),
+                                             ('strict_targets', 'targets')))),
             applicability=Applicability(), direct_errors=CALCULATIONS_SORS_STAGES_MODEL_COMPILE),
         "command.model.feasibility": CommandSpec(
-            MethodRef("stratbox.domains.cbr.calculations.sors.stages:model_feasibility"),
+            MethodRef("stratbox.domains.cbr.calculations.sors.stages:model_feasibility",
+                      progress=ProgressSpec((('solver_feasibility', 'calls'),))),
             applicability=Applicability(), direct_errors=CALCULATIONS_SORS_STAGES_MODEL_FEASIBILITY),
         "command.bounds.optimize": CommandSpec(
-            MethodRef("stratbox.domains.cbr.calculations.sors.stages:bounds_optimize"),
+            MethodRef("stratbox.domains.cbr.calculations.sors.stages:bounds_optimize",
+                      progress=ProgressSpec((('optimization', 'targets'),))),
             applicability=Applicability(), direct_errors=CALCULATIONS_SORS_STAGES_BOUNDS_OPTIMIZE),
         "command.values.certify": CommandSpec(
             MethodRef("stratbox.domains.cbr.calculations.sors.stages:values_certify"),

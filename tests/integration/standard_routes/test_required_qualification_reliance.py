@@ -382,7 +382,7 @@ def test_standard_scientific_calculation_refuses_revoked_actual_operands():
 
 
 def test_raw_value_encoding_can_inspect_revoked_historical_body():
-    from stratbox.actions.plan import CanonicalValueRef
+    from stratbox.actions.model.references import CanonicalValueRef
     with StrategyBox() as box:
         snapshot = box.overlay(domains=(scientific_domain(positive_validator=True),))
         original = box.invoke('command.observations.validate', target=TARGET, inputs={'dataset': source()}, snapshot=snapshot)

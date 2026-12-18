@@ -460,13 +460,14 @@ def test_run_budget_is_shared_by_sibling_work_and_a_new_run_has_its_own_budget()
 def test_live_retained_output_fails_new_admission_promptly_then_close_releases_capacity():
     work = command("bytes_result", settings={"size": 600}, outputs={"value": PortContract("bytes", bytes)})
     task = plan((CommandTask("bytes", work, {"value": 1}),))
-    # The limit includes the private input and both physical/logical output
-    # containers as well as retained bytes. One result fits; overlapping live
-    # ownership of a second independent 600-byte result does not.
+    # The limit includes private input storage, the sealed output mapping
+    # and retained bytes. One result fits. Overlapping live ownership of a
+    # second independent 600-byte result exceeds the same limit.
     with ExecutionService(settings=ExecutionSettings(max_workers=1, max_retained_bytes=1800)) as service:
         first = service.run(task, timeout=2)
         assert first.outcome == "succeeded", first.diagnostics
         retained_value = first.output()
+        assert service.value_statistics()['peak_owned_bytes'] <= 1800
         second = service.run(task, timeout=2)
         assert second.outcome == "failed" and "value.retention_capacity_exhausted" in second.diagnostic_codes
         first.close()

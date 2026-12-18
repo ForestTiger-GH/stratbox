@@ -8,12 +8,12 @@ import json
 
 import pytest
 
-from stratbox.actions.products.regional_mart.assembly import _prepared
-from stratbox.actions.products.regional_mart.catalog import CORP, OPENING, sheets_for
-from stratbox.actions.products.regional_mart.evidence import Matrix, Source
-from stratbox.actions.products.regional_mart.profile import BOOK_NAMES, INDEX_NAME, PREPARED_SCHEMA
+from stratbox.actions.products.regional_mart.periods.assembly import _prepared
+from stratbox.actions.products.regional_mart.periods.catalog import CORP, OPENING, sheets_for
+from stratbox.actions.products.regional_mart.periods.evidence import Matrix, Source
+from stratbox.actions.products.regional_mart.contracts import BOOK_NAMES, INDEX_NAME, PREPARED_SCHEMA
 from stratbox.sdk import DataSpace
-from stratbox.sdk._regional_inputs import sources
+from stratbox.sdk.analytical.regional.inputs import sources
 from stratbox.shared.reference.geography import ROWS, registry_digest
 
 from tests.integration.space.test_regional_archive import _LEGAL, _PEER, _write

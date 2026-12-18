@@ -6,8 +6,8 @@ import json
 
 from openpyxl import load_workbook
 
-from stratbox.actions.products.regional_mart.catalog import ESCROW, INDUSTRY, POPULATION
-from stratbox.actions.products.regional_mart.profile import BOOK_NAMES, INDEX_NAME
+from stratbox.actions.products.regional_mart.periods.catalog import ESCROW, INDUSTRY, POPULATION
+from stratbox.actions.products.regional_mart.contracts import BOOK_NAMES, INDEX_NAME
 from stratbox.sdk import DataSpace
 from tests.domains_target.fns.fixtures import FORM_EPOCHS, encoded, fixture, form_workbook
 from tests.integration.notebook_tasks.test_dbf_exports import archive_bytes

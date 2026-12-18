@@ -419,7 +419,7 @@ if OPEN_RUN_ID is None:
     try:
         if TASK == "banking_forms":
             from collections import Counter
-            from stratbox.sdk.analytical.banking_forms import selected_subjects
+            from stratbox.sdk.analytical.forms.banking import selected_subjects
             subjects = selected_subjects(**OPTIONS)
             print("Selected registrations per form and namespace:",
                   {code: dict(Counter(row[0] for row in rows)) for code, rows in subjects.items()})
@@ -589,7 +589,7 @@ def show_execution_measurements(manifest):
 
 
 def show_coverage(coverage):
-    from stratbox.sdk.analytical.machine import fulfillment_summary
+    from stratbox.sdk._summary import fulfillment_summary
 
     fulfillment = fulfillment_summary(coverage.get("fulfillment")) or {}
     identity = ("run_id", "scope_id", "rule_id", "phase", "basis_identity", "expectation_identity")

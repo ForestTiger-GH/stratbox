@@ -38,6 +38,7 @@ def parse_source_inputs(
     files: SorsSourceInputs,
     as_of_date: str,
     publication_step: float = 1.0,
+    *, bindings=None,
 ) -> SorsSourceBundle:
     """Load the complete corporate + SME + SME-IE constraint system.
 
@@ -46,17 +47,25 @@ def parse_source_inputs(
     """
 
     dependency_grid = dependency_manifest(files, as_of_date, publication_step)
+    from .bindings import BoundSource, standalone_bindings
+    if bindings is None:
+        bindings = standalone_bindings()
+    sources = {
+        role.input_name: BoundSource(getattr(files, role.input_name), bindings.get(role.source_series))
+        for role in DEPENDENCIES if role.input_name != "regional_traditional"
+        and getattr(files, role.input_name) is not None
+    }
     policy = RoundingPolicy(step=publication_step)
     regional_parser = parse_regional_traditional if isinstance(files.regional_traditional, SourcePayload) else regional_traditional_from_flake
     regional, geography, atomic = regional_parser(
         files.regional_traditional, as_of_date, policy
     )
     national_traditional = parse_national_traditional(
-        files.national_traditional, as_of_date, policy
+        sources["national_traditional"], as_of_date, policy
     )
-    national_okved2 = parse_national_okved2(files.national_okved2, as_of_date, policy)
+    national_okved2 = parse_national_okved2(sources["national_okved2"], as_of_date, policy)
     fd_okved2 = parse_federal_district_okved2(
-        files.federal_district_okved2,
+        sources["federal_district_okved2"],
         as_of_date,
         policy,
         source_series='01_03_C',
@@ -68,24 +77,24 @@ def parse_source_inputs(
         frame['portfolio_scope'] = 'CORPORATE_TOTAL'
 
     sme_national_totals = parse_sme_national_totals(
-        files.sme_national_totals, as_of_date, policy
+        sources["sme_national_totals"], as_of_date, policy
     )
     sme_national_okved2 = parse_sme_national_okved2(
-        files.sme_national_okved2,
+        sources["sme_national_okved2"],
         as_of_date,
         policy,
         portfolio_scope='SME',
         source_series='01_11_F',
     )
     sme_ie_national_okved2 = parse_sme_national_okved2(
-        files.sme_ie_national_okved2,
+        sources["sme_ie_national_okved2"],
         as_of_date,
         policy,
         portfolio_scope='SME_IE',
         source_series='01_11_I',
     )
     sme_fd_okved2 = parse_federal_district_okved2(
-        files.sme_federal_district_okved2,
+        sources["sme_federal_district_okved2"],
         as_of_date,
         policy,
         source_series='01_12_A',
@@ -93,7 +102,7 @@ def parse_source_inputs(
         portfolio_scope='SME',
     )
     sme_regional = parse_sme_regional_totals(
-        files.sme_regional_totals,
+        sources["sme_regional_totals"],
         as_of_date,
         policy,
         geography,
@@ -101,7 +110,7 @@ def parse_source_inputs(
         source_series='01_13_F',
     )
     sme_ie_regional = parse_sme_regional_totals(
-        files.sme_ie_regional_totals,
+        sources["sme_ie_regional_totals"],
         as_of_date,
         policy,
         geography,
@@ -129,7 +138,7 @@ def parse_source_inputs(
     history = pd.DataFrame()
     if files.regional_totals_history is not None:
         history = parse_regional_totals_history(
-            files.regional_totals_history, as_of_date, policy, geography
+            sources["regional_totals_history"], as_of_date, policy, geography
         )
         history['portfolio_scope'] = 'CORPORATE_TOTAL'
 

@@ -5,8 +5,9 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
 from typing import Literal
 
+from stratbox.actions.model.references import CanonicalValueRef
 from stratbox.actions.plan.models import (
-    CanonicalValueRef, ControlSource, OutputGuard, PreparedCondition, PreparedPlan, ValueRef,
+    ControlSource, OutputGuard, PreparedCondition, PreparedPlan, ValueRef,
 )
 from stratbox.actions.plan.validation import output_names, validate_plan
 from stratbox.shared.data.codecs.identity import fingerprint

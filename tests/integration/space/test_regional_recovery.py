@@ -90,7 +90,7 @@ def _lose_representation(space, ref):
 
 
 def test_missing_record_can_fall_back_to_the_exact_original_but_never_override_a_pin(tmp_path):
-    from stratbox.sdk._regional_inputs import sources
+    from stratbox.sdk.analytical.regional.inputs import sources
 
     day = '2026-08-01'
     with DataSpace.open(tmp_path, mode='offline') as space:

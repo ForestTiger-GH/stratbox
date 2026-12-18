@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from io import BytesIO
 
 from stratbox.core.network import HttpsEndpoint, HttpFailure, HttpRequest, HttpResponse, HttpStreamResponse
-from stratbox.sdk import _space_network as network
+from stratbox.sdk.space.acquisition import network as network
 from stratbox.shared.identity import ByteIdentity
 
 

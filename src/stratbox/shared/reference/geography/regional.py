@@ -6,6 +6,7 @@ from collections import defaultdict
 from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import date
+import sys
 
 from stratbox.shared.reference.geography._regional_data import (
     BY_ID, EDITION, ROWS, RegionalRow, registry_bytes, registry_digest,
@@ -26,8 +27,9 @@ class RegionalResolutionError(ValueError):
 
 
 def _series(values):
-    return (type(values).__module__.startswith('pandas.') and hasattr(values, 'index')
-            and getattr(values, 'ndim', None) == 1)
+    # A Series already has pandas loaded. Use its public type, including subclasses.
+    series = getattr(sys.modules.get('pandas'), 'Series', None)
+    return series is not None and isinstance(values, series)
 
 
 def _column(values):

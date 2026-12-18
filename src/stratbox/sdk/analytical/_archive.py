@@ -7,7 +7,7 @@ from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.expectations import ExpectationSet, MemberKey
 from stratbox.shared.data.materials.carriers import Material
 
-from ._measurements import phase
+from stratbox.sdk.analytical.execution.measurements import phase
 
 
 def json_material(value, name):

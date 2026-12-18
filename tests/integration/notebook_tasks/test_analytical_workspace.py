@@ -51,7 +51,7 @@ def test_local_store_additional_location_is_exact_for_a_file(tmp_path):
 
 def test_bundle_retains_path_members_and_delivers_with_one_open_result(tmp_path):
     from stratbox.core.execution.contracts import ExecutionSettings
-    from stratbox.sdk.analytical._context import TaskContext
+    from stratbox.sdk.analytical.execution.context import TaskContext
     from stratbox.sdk.profile import LocalProfile
     from stratbox.shared.data.materials.carriers import Material
 

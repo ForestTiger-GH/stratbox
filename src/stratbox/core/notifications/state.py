@@ -26,14 +26,21 @@ def _selector(value):
     return immutable(dict(value))
 
 
-def _intent(selection, subscription_id, policy, route):
+def intent_identity(subscription_id, policy, payload):
+    """Bind the selected occurrence to its immutable subscription policy."""
+    return fingerprint((subscription_id, policy, payload['stream_id'], payload.get('run_id'),
+                        payload['fact_sequence'], fingerprint(payload)))
+
+
+def build_intent(selection, subscription_id, policy, route):
+    """Canonical representation used for both preparation and restoration."""
     fact, member = selection.fact, selection.member
     payload = dict(kind=fact.kind, run_id=fact.run_id, scope_id=fact.scope_id,
         command_id=fact.command_id, output_name=fact.output_name, fact_sequence=fact.sequence,
         data=dict(fact.data), stream_id=fact.stream_id)
     if member is not None:
         payload.update(output_name=member.get('output_name'), member=member)
-    return immutable({'id': fingerprint((subscription_id, policy, fact.stream_id, fact.run_id, fact.sequence,fingerprint(payload))),
+    return immutable({'id': intent_identity(subscription_id, policy, payload),
         'subscription_id': subscription_id, 'route': route, 'payload': payload})
 
 
@@ -80,7 +87,7 @@ class MemoryNotificationState:
                 previous_stream=state['stream'], seen=state['seen'], selector=selector,
                 resolve_members=resolve_members, max_additions=self.capacity)
             intents = dict(state['intents'])
-            selected = tuple(_intent(fact, subscription_id, policy, route) for fact in additions)
+            selected = tuple(build_intent(fact, subscription_id, policy, route) for fact in additions)
             for intent in selected:
                 intents.setdefault(intent['id'], intent)
             occupied = sum(len(value['intents']) for key, value in self._subscriptions.items() if key != subscription_id)
@@ -205,7 +212,7 @@ class FileNotificationState:
             cursor, stream, updates, additions = prepare_consumption(page,
                 cursor=previous[1] if previous else 0, previous_stream=previous[2] if previous else None,
                 seen=seen, selector=selector, resolve_members=resolve_members, max_additions=self.capacity)
-            selected = tuple(_intent(fact, subscription_id, policy, route) for fact in additions)
+            selected = tuple(build_intent(fact, subscription_id, policy, route) for fact in additions)
             if db.execute('SELECT count(*) FROM intents').fetchone()[0]+len(selected)>self.capacity:
                 raise NotificationRejected('notification.capacity_exhausted')
             for intent in selected:

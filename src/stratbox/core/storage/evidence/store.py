@@ -5,7 +5,7 @@ from contextlib import contextmanager, suppress
 
 from stratbox.core.storage.evidence.sqlite import SQLiteStateEvidence
 from stratbox.shared.data.journal import _integer
-from stratbox.shared.data.lifecycle import KnowledgeCut
+from stratbox.shared.data.cuts import KnowledgeCut
 from stratbox.shared.errors import StratboxRuntimeError, StratboxTypeError, StratboxValueError
 
 

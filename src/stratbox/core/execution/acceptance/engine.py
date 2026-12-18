@@ -124,8 +124,13 @@ class Acceptance:
             outcome = 'cancelled' if cancelled and outcome != 'unknown' else outcome
             selected = self.validate(task, logical, outcome)
             owner = 'acceptance:' + run.run_id + ':' + task.spec.task_id
-            # A neutral decoder can acquire new logical attribution; this is a
-            # new sealed value, not permission to mutate the shared physical one.
+            # Validation can select the complete physical bundle unchanged.
+            # Pin that exact mapping for this logical use. Filtering, reordering
+            # or rebinding even one member requires a separate sealed bundle.
+            if len(outputs) == len(selected) and all(
+                    name is other and value is chosen
+                    for (name, value), (other, chosen) in zip(outputs.items(), selected.items())):
+                selected = outputs
             selected = self.values.seal(selected, owner, as_bundle=True)
             if not task.physical_producer and not journal_failed and (not cancelled or selected):
                 meter = _LockedMeter(run.meter, self.condition)

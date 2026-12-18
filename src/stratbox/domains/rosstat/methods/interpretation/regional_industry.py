@@ -7,7 +7,8 @@ from decimal import Decimal
 import re
 from stratbox.shared.data.coverage import SnapshotCoverage
 from stratbox.domains.rosstat.common.tables import SourceTable, SourceValue, SectionEvidence
-from stratbox.domains.rosstat.methods.interpretation.kep2 import numeric_token, _raw
+from stratbox.domains.rosstat.common.cells import raw_token
+from stratbox.domains.rosstat.common.tokens import cell_token
 from stratbox.domains.rosstat.common.cells import _cells
 from stratbox.domains.rosstat.common.cells import _lineage
 from stratbox.domains.rosstat.common.cells import _text
@@ -80,8 +81,9 @@ def extract_regional_industrial_indices(workbook, *, selected_rows=(), selected_
             label = re.sub(r"[12]$", "", literal_label).strip()
             for column, year, month, literal in periods:
                 cell = cells.get((row, column))
-                raw = _raw(cell)
-                value, status, footnotes = numeric_token(raw, formula_without_cache=bool(cell and cell.formula and cell.value is None))
+                token = cell_token(cell)
+                raw = token.raw
+                value, status, footnotes = token.qualified('percent')
                 if status == "unparsed":
                     diagnostics.append("rosstat.regional_index.unparsed:" + sheet.name + ":" + str(row) + ":" + str(column))
                 start = date(year, 1 if frequency == "ytd" else month, 1)

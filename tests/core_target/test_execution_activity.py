@@ -1,10 +1,12 @@
 """Physical producer activity follows demand rather than logical settlement."""
 
 import json
+from dataclasses import replace
 from threading import Event
 
 import pytest
 
+from stratbox.actions.model.activity import ProgressSpec
 from stratbox.core.execution.activity import ProgressReporter, _ActivityCounter
 from stratbox.core.execution.contracts import ExecutionSettings
 from stratbox.core.execution.runner.backends.local import LocalPythonBackend
@@ -14,11 +16,22 @@ from stratbox.sdk.machine import progress_view
 from stratbox.shared.errors import StratboxValueError
 
 from test_execution_backend import command_plan, scalar_reply, wait_for
+from plan_helpers import authored_plan
+
+
+OPTIMIZATION = ProgressSpec((('optimization', 'targets'),))
+
+
+def _with_progress(plan, progress):
+    task, = plan.tasks
+    method = replace(task.command.method, progress=progress)
+    command = replace(task.command, method=method)
+    return authored_plan(replace(plan, tasks=(replace(task, command=command),)))
 
 
 def test_coalescing_preserves_monotonicity_and_eta_is_scoped_to_the_current_attempt():
     state = _ActivityCounter()
-    report = ProgressReporter(lambda *fields: state.report(*fields, now))
+    report = ProgressReporter(lambda *fields: state.report(*fields, now), OPTIMIZATION)
     now = 0
 
     def update(completed, *, total=100, attempt=1, phase='optimization', unit='targets'):
@@ -55,7 +68,7 @@ def test_shared_activity_survives_partial_cancellation_and_closes_at_last_consum
         return method(inputs, settings, context)
 
     monkeypatch.setattr(LocalPythonBackend, 'execute', publish_backend)
-    plan = command_plan(scalar_reply, reusable=True)
+    plan = _with_progress(command_plan(scalar_reply, reusable=True), OPTIMIZATION)
     with ExecutionService(settings=ExecutionSettings(max_workers=1, active_runs=3)) as service:
         handles = [service.submit(plan)]
         try:
@@ -114,3 +127,29 @@ def test_completed_reuse_never_opens_a_physical_stage(monkeypatch):
             assert result.outcome == 'succeeded'
             assert result.work_accounting.total.counts.cache_hits == 1
             assert not hit.activity().rows
+
+
+def test_declared_progress_is_sealed_and_rejections_are_bounded(monkeypatch):
+    draft = command_plan(scalar_reply)
+    progress = ProgressSpec((('resolve_provinces', 'provinces'),))
+    plan = _with_progress(draft, progress)
+    assert plan.fingerprint != draft.fingerprint
+
+    def report(backend, method, inputs, settings, context):
+        assert context.progress.report(phase='resolve_provinces', unit='provinces', completed=0)
+        assert not context.progress.report(phase='resolve_provinces', unit='regions', completed=1)
+        assert not context.progress.report(phase='optimization', unit='targets', completed=1)
+        assert not context.progress.report(phase='resolve_provinces', unit='provinces', completed=-1)
+        return method(inputs, settings, context)
+
+    monkeypatch.setattr(LocalPythonBackend, 'execute', report)
+    with ExecutionService() as service, service.run(plan) as result:
+        assert result.outcome == 'succeeded', result.diagnostics
+        assert service.statistics()['activity_rejected'] == {'phase': 1, 'unit': 1, 'counter': 1}
+
+
+def test_declared_progress_cannot_expand_unbounded_producer_state():
+    with pytest.raises(StratboxValueError, match='method.invalid_progress'):
+        ProgressSpec((('step', 'rows'), ('step', 'files')))
+    with pytest.raises(StratboxValueError, match='method.invalid_progress'):
+        ProgressSpec(tuple((f'phase_{i}', 'rows') for i in range(65)))

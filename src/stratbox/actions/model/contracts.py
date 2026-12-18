@@ -3,17 +3,8 @@ from stratbox.shared.errors import StratboxTypeError, StratboxValueError
 from dataclasses import dataclass, field
 from collections.abc import Mapping
 from stratbox.actions.model.immutable import freeze
+from stratbox.actions.model.references import CanonicalValueRef, projection_path
 from stratbox.shared.errors.context import reference_context, safe_reference
-
-
-def projection_path(path):
-    """Validate named fields and canonical nonnegative sequence indices."""
-    if not isinstance(path, str) or path and any(
-            not ((part.isidentifier() and not part.startswith('_'))
-                 or (part.isascii() and part.isdecimal() and (part == '0' or part[0] != '0')))
-            for part in path.split('.')):
-        raise StratboxValueError('predicate.invalid_path')
-    return path
 
 
 def field(value, path):
@@ -354,7 +345,6 @@ def canonical_input_refs(value, contract, *, max_nodes=10000):
     """
     from stratbox.shared.data.state_evidence import AcceptedUseRef
     from stratbox.shared.errors.context import safe_reference
-    from stratbox.actions.plan.models import CanonicalValueRef
     from stratbox.shared.data.datasets.models import SourceDataset
     from stratbox.shared.data.products import View, EncodedProduct
     from stratbox.shared.data.materials.carriers import Material, StagedMaterialRef, ImmutableMaterialRef

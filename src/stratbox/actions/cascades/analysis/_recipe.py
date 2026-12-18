@@ -4,7 +4,7 @@ from dataclasses import replace
 
 from stratbox.actions.model import Call, CollectCall, GraphBody, InputRef, OutputRef
 from stratbox.actions.model.targets import ProductTarget
-from stratbox.actions.model.invocation import ExecutionConstraints
+from stratbox.actions.cascades._members import unsupported_policy
 from stratbox.actions.preparation.requests import InvocationRequest
 from stratbox.shared.data.product_lifecycle import ProductMemberBinding, ProductRequirements
 from stratbox.shared.errors import StratboxValueError
@@ -44,8 +44,9 @@ def analysis_release(definition, values, parameters, record, catalog=None):
         output_port = item.get('output_port', 'dataset')
         if action.kind != 'scenario':
             raise StratboxValueError('cascade.scenario_required')
-        if (output_port not in action.outputs or request.outputs is not None and output_port not in request.outputs
-                or request.constraints != ExecutionConstraints() or request.anchor is not None):
+        if (not isinstance(output_port, str) or output_port not in action.outputs
+                or request.outputs is not None and output_port not in request.outputs
+                or unsupported_policy(request) is not None):
             raise StratboxValueError('product.member_invalid')
         prepare, bind = 'analysis' + str(ordinal), 'member' + str(ordinal)
         steps.append(Call(prepare, request.action_id, request.inputs, request.parameters,

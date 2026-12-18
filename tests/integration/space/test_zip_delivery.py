@@ -11,7 +11,7 @@ import pytest
 from stratbox.core.formats.archives.members import ArchiveError
 from stratbox.core.storage.space import SpaceStore
 from stratbox.sdk import DataSpace
-from stratbox.sdk._space_export import export_zip, folder
+from stratbox.sdk.space.results.export import export_zip, folder
 
 
 @pytest.fixture

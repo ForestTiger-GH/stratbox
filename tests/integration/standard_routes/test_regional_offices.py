@@ -8,8 +8,8 @@ from types import SimpleNamespace
 from openpyxl import Workbook
 import pytest
 
-from stratbox.actions.products.regional_mart.catalog import BANK, BANK_NUMBERS, SECTOR, calendar
-from stratbox.actions.products.regional_mart.offices import extract
+from stratbox.actions.products.regional_mart.periods.catalog import BANK, BANK_NUMBERS, SECTOR, calendar
+from stratbox.actions.products.regional_mart.periods.inputs.offices import extract
 from stratbox.shared.reference.geography.regional import ROWS, resolve_row
 from tests.unit.cbr_offices.helpers import HTML
 

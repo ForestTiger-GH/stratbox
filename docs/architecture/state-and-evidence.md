@@ -6,17 +6,27 @@ acceptance, capacity and subject-specific operations to the same physical owner.
 A Source State query reports a bounded projection cut. An observer receives the
 compact committed event through optional delivery.
 
-## Owners and identities
+## Contents
+
+1. Owners and identities — distinguish stored bytes, accepted uses and projections.
+2. Acceptance transaction — locate the durable boundary and resolve a lost reply.
+3. Compact facts and explicit reads — choose a bounded query.
+4. Source State — interpret an index cut and its replay position.
+5. Authority and dependencies — verify a specific claim and its direct inputs.
+6. Retention, resources and recovery — preserve the evidence required for transfer.
+
+## 1. Owners and identities
 
 | Owner | Responsibility | Persistent representation |
 | --- | --- | --- |
 | `core.storage.evidence` | Owns the canonical transaction, immutable object publication, shared capacity, subject-specific indexes, retention and storage recovery | Facts, groups, accepted uses, product editions/slots/transitions/deliveries, authority rows, edges, roots and consumer cursors in one `ledger.sqlite`, with verified content-addressed objects |
 | Journal view | Appends ordinary facts, reads compact history and manages consumer coverage, archival and pruning | One ordered stream within the canonical ledger |
 | Evidence read view | Resolves compact facts, exact groups, accepted values, proofs, authority and bounded dependencies | Verified reads against the same committed cut |
-| `core.observability.projections` | Replay of canonical groups and retirement events | Durable apply, then acknowledgement |
+| `core.runtime.source_projection` | Binds Journal, Evidence, Source State and capacity reconciliation | Operating profile and execution bindings |
+| `core.storage.source_state.projection` | Replays canonical groups and retirements | Durable apply, then acknowledgement |
 | `core.storage.source_state` | Unique result summaries, distinct source links, observations, current pointers and query horizons | Separate normalized SQLite projection |
 | `core.effects` | External intent, uncertainty and confirmed receipt | Independent effect owner |
-| `core.notifications` | Selected committed events and delivery intents | Independent cursor, outbox and receipts |
+| `core.notifications` | Selected committed events and delivery intents | Subscription policy, cursor, consumed positions and pending intents |
 | `sdk` | Explicit value, evidence, authority, dependency and projection reads | Bound calls to these owners |
 
 An `ObjectRef(kind, schema, digest, size, realm)` identifies immutable canonical
@@ -38,7 +48,7 @@ exact committed producing occurrence. Equal content in another occurrence can
 carry different qualifications. Runtime selected inputs, persisted records,
 source summaries and SDK results preserve that distinction.
 
-## Acceptance transaction
+## 2. Acceptance transaction
 
 Workers seal and validate private outputs and stage portable value payloads under
 preparation leases. The coordinator reserves the selected command group and
@@ -109,7 +119,7 @@ evidence/value reads, integrity checks, export and recovery continue to verify
 the full admitted byte content. Eviction, failed commitment and object collection
 therefore affect cost or require re-preparation, without changing canonical truth.
 
-## Compact facts and explicit reads
+## 3. Compact facts and explicit reads
 
 `StateEvidenceStore.open(...)` and `StateEvidenceStore.memory(...)` use the same
 commitment protocol. Memory storage promises process-local lifetime. The
@@ -126,6 +136,18 @@ fact has been pruned. Acceptance reads also verify the canonical group and
 manifest. Writers use the subject-specific entrance for source observations so
 the observation's coordinate and proof root commit with its compact fact.
 
+For a particular occurrence, read its compact summary first. Request proof
+fields from `accepted_record` when the claim requires them. For a group, use
+`acceptance_page` to scan compact members. A dependency query follows direct
+edges in either direction and preserves its first page's horizon.
+
+Within `core.storage.evidence`, `acceptance_reads` operates on the physical
+owner's locked connection and object view. A page binds its stream, generation
+and tail under the lock. Separate limits apply to items returned, rows scanned
+and bytes read. The `proofs` module reads the selected evidence paths.
+`fulfillment` handles the obligation-specific query. During integrity checks,
+`validation_reads` provides a private bounded cache for that cut.
+
 Journal pages expose stream, scanned interval, retained floor and observed tail.
 Record, scan and byte limits are independent. A filtered empty page can still
 advance the scanned position. An acknowledgement must match the exact committed
@@ -136,7 +158,7 @@ uses an explicit detail read. Optional observation remains independent of busine
 success. A required publication failure preserves emergency diagnostics and the
 independent truth of any external effect receipt.
 
-## Source State
+## 4. Source State
 
 One accepted result has one summary. Each distinct `SourceUse` has a source link,
 including its role, qualification, coordinate and provenance. Several uses of the
@@ -163,7 +185,7 @@ charge. A crash between apply and acknowledgement replays idempotently.
 the same projection transaction, including when replaying a suffix over an older
 recovery snapshot. Observations retain separately rooted proofs.
 
-## Authority and dependencies
+## 5. Authority and dependencies
 
 An `AuthorityQuery` names the subject, exact accepted use and optional source,
 producer or component value binding. The response distinguishes authorized,
@@ -194,7 +216,7 @@ members have equal values. Such a member view establishes ancestry only;
 scientific component authority keeps its separate typed qualification boundary.
 Dispatch inspection remains the declared branch-selection contract.
 
-## Retention, resources and recovery
+## 6. Retention, resources and recovery
 
 Facts, active accepted uses, groups, observation proofs, read pins and preparation
 leases protect immutable objects. Collection shares the writer boundary with
@@ -203,7 +225,15 @@ for a complete unchanged root cut. Changed or substituted orphan files fail
 closed. Explicit accepted retirement preserves live dependencies, reader pins and
 unread consumer coverage. Its canonical change and retirement event are atomic.
 
-A typed `MaintenancePolicy` names the requested history and canonical retirement.
+The `retention` module computes reachable immutable objects. A change to the
+ledger horizon, retained floor, generation, read pins or preparation leases
+invalidates the previous mark. The SQLite owner checks that cut under the
+writer lock before sweeping. For file copies or removals, use the separate
+`core.materials.maintenance` operations.
+
+The operating profile delegates retention planning and execution to
+`core.runtime.maintenance`. A typed `MaintenancePolicy` names the requested
+history and canonical retirement.
 The profile previews the actual cut and rechecks it under a quiescent admission
 barrier. Current projection references, explicit pins, unknown effects, pending
 notification intents, current product editions and pending product deliveries
@@ -229,6 +259,21 @@ identities and protected roots. Required native codecs are admitted before
 destination mutation, including requirements introduced by the surviving suffix.
 Retired canonical rows and removed authority stay retired. Provider scope and
 immutable byte identity remain part of every external dependency check.
+
+The physical owner uses `integrity` for opening checks and full relational
+validation. `checkpoints` exports a detached database copy and stages the
+verified suffix. The existing `SQLiteStateEvidence` writer installs the suffix,
+checks integrity and enforces size bounds inside one ledger transaction.
+A failed installation rolls back its authority rows and tail. Immutable
+objects already staged remain subject to ordinary collection.
+
+A backup can precede a later subscription or a delivery acknowledgement.
+Recovery compares overlapping history, chooses the surviving notification
+snapshot when available, and validates the selected queue against the merged
+journal, evidence and effects. Each check uses that snapshot's own metadata.
+Conflicts stop transfer before the original writer is marked closed. See
+[notification recovery](../current-how/action-notifications.md#5-recover-a-queue-with-the-journal)
+for pending and uncertain handoffs.
 
 The storage epoch is **4**. Older profiles and recovery v2/v3 packages are rejected
 before mutation. Existing epoch-4 profiles and v4 packages open directly through

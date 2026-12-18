@@ -233,3 +233,84 @@ def test_notification_capture_detects_same_count_commit_before_transfer(tmp_path
         assert not (tmp_path / 'profile' / 'journal' / 'writer-closed.json').exists()
     finally:
         close_restored(restored)
+
+
+def _replace_member(path):
+    """Keep row count and recompute the identity from a false member."""
+    import json
+    from stratbox.core.notifications.state import intent_identity
+    from stratbox.shared.data.codecs.canonical import canonical_tree
+    from stratbox.shared.data.codecs.portable import restore_tree
+
+    with sqlite3.connect(path) as db:
+        original, raw, policy = db.execute(
+            'SELECT i.id,i.payload,s.policy FROM intents i JOIN subscriptions s ON i.subscription=s.id'
+        ).fetchone()
+        intent = restore_tree(json.loads(raw))
+        payload = dict(intent['payload'])
+        payload['member'] = {**payload['member'], 'accepted_value_id': 'not-the-selected-member'}
+        changed_id = intent_identity(SUBSCRIPTION, policy, payload)
+        changed = {**intent, 'id': changed_id, 'payload': payload}
+        assert original != changed_id
+        db.execute('UPDATE intents SET id=?,payload=? WHERE id=?',
+                   (changed_id, json.dumps(canonical_tree(changed)), original))
+        assert db.execute('SELECT count(*) FROM intents').fetchone() == (1,)
+        return original, raw
+
+
+@pytest.mark.parametrize('after_backup', (False, True))
+def test_recovery_rechecks_exact_members_on_both_sides_of_backup(tmp_path, after_backup):
+    from stratbox.core.notifications.consumption import member_views
+
+    package, channel = tmp_path / 'backup', Channel()
+    destination = tmp_path / 'restored'
+    path = tmp_path / 'profile' / 'notifications' / 'dispatch.sqlite'
+    with LocalProfile(tmp_path / 'profile', artifact_root=tmp_path / 'files',
+                      providers={'notification': channel}) as profile:
+        if after_backup:
+            profile.export_recovery(package)
+        store = profile.box.session.store
+        fact = store.acceptance.commit_acceptance(commit_id='group', run_id='fixture', records=({
+            'accepted_value_id': 'original', 'value_identity': 'same-body-identity',
+            'output_name': 'output-0', 'output_role': 'data', 'producer_authority': 'none',
+            'producer_action_id': 'command.fixture', 'source_uses': ()},))
+        state = profile.providers['notification_state']
+        pending, = state.prepare((fact,), subscription_id=SUBSCRIPTION, route=ROUTE,
+                                 selector={'output_name': 'output-0'},
+                                 resolve_members=lambda event: member_views(store.evidence, event))
+        original, raw = _replace_member(path)
+        if not after_backup:
+            with pytest.raises(ValueError, match='notification_intent_conflict'):
+                profile.export_recovery(package)
+            assert not package.exists()
+    if after_backup:
+        with pytest.raises(ValueError, match='notification_intent_conflict'):
+            restore_recovery_package(package, destination, providers={'notification': channel})
+        assert (destination / 'restore-in-progress.json').exists()
+        assert not (tmp_path / 'profile' / 'journal' / 'writer-closed.json').exists()
+        with sqlite3.connect(path) as db:
+            db.execute('UPDATE intents SET id=?,payload=?', (original, raw))
+        restored = restore_recovery_package(package, destination, providers={'notification': channel})
+        try:
+            assert restored['providers']['notification_state'].pending(SUBSCRIPTION) == (pending,)
+        finally:
+            close_restored(restored)
+    assert channel.calls == channel.lookups == []
+
+
+def test_pending_outbox_can_outlive_a_legitimately_pruned_fact(tmp_path):
+    package, channel = tmp_path / 'backup', Channel()
+    with LocalProfile(tmp_path / 'profile', artifact_root=tmp_path / 'files',
+                      providers={'notification': channel}) as profile:
+        register(profile)
+        intent = prepare_notice(profile)
+        sequence = intent['payload']['fact_sequence']
+        profile.box.session.advance_source_state()
+        assert profile.journal.prune(sequence).retained_after == sequence
+        profile.export_recovery(package)
+    restored = restore_recovery_package(package, tmp_path / 'restored', providers={'notification': channel})
+    try:
+        assert restored['providers']['notification_state'].pending(SUBSCRIPTION) == (intent,)
+        assert channel.calls == channel.lookups == []
+    finally:
+        close_restored(restored)

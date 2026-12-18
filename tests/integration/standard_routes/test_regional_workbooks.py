@@ -9,9 +9,9 @@ from zipfile import ZipFile
 from openpyxl import load_workbook
 import pytest
 
-from stratbox.actions.products.regional_mart.catalog import calendar, sheets_for
-from stratbox.actions.products.regional_mart.profile import TOC
-from stratbox.actions.products.regional_mart import workbooks
+from stratbox.actions.products.regional_mart.periods.catalog import calendar, sheets_for
+from stratbox.actions.products.regional_mart.contracts import TOC
+from stratbox.actions.products.regional_mart.periods import workbooks
 from stratbox.shared.reference.geography.regional import ROWS
 
 

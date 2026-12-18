@@ -22,6 +22,7 @@ def test_preflight_has_no_disk_effect_and_does_not_infer_completion(tmp_path):
         assert report.closed and report.counts == {'admit': 1, 'missing': 3}
         assert len(report.gaps) == 3 and not http.requests
         assert space.preflight('escrow_history').counts == {'need_index': 1}
+        assert space.preflight('operation.series.acquire', target=TARGET, issue=DAY).counts == {'admit': 1}
         assert space.preflight('cbr_originals').counts == {'missing': 50}
         for key in ('kep2', 'frank_rg', 'banking_forms', 'industry_apk', 'regional_mart'):
             assert space.preflight(key).items
@@ -79,7 +80,7 @@ def test_fresh_receipt_reuses_exact_edition_until_late_delivery(tmp_path, monkey
         assert first.outcome == 'succeeded' and first.product_refs
         assert space.preflight(plan).counts == {'reuse': 1}
         with monkeypatch.context() as patch:
-            patch.setattr(AnalyticalWorkspace, '_execute', lambda *a, **k: pytest.fail('Repeated execution'))
+            patch.setattr(AnalyticalWorkspace, 'run_with_progress', lambda *a, **k: pytest.fail('Repeated execution'))
             repeat = space.submit(plan).result(timeout=90)
             assert repeat.run_id != first.run_id and repeat.manifest['reused_from'] == first.run_id
             assert repeat.product_refs == first.product_refs and repeat.reports() == first.reports()

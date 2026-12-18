@@ -19,7 +19,7 @@ from stratbox.core.execution.service import ExecutionService
 from stratbox.core.runtime.capabilities import CapabilityRequirement, ProviderBinding
 from stratbox.core.runtime.profiles.contracts import PersistentLimits
 from stratbox.sdk.analytical import AnalyticalWorkspace
-from stratbox.sdk.analytical import _measurements
+from stratbox.sdk.analytical.execution import measurements as _measurements
 
 
 def echo(inputs, settings, context):

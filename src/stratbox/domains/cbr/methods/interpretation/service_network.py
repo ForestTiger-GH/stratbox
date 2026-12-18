@@ -26,9 +26,9 @@ def interpret(inputs, settings, context):
         observations = _observations(tables.tables, captured, official)
         excluded = ()
     else:
-        from stratbox.domains.cbr.methods.tables.service_network.territorial_offices.observations import _observations
+        from stratbox.domains.cbr.methods.tables.service_network.territorial_offices.observations import territorial_observations
         observed = parameters.get("as_of") or tables.issue_id
-        observations, excluded = _observations(tables.metadata["csv"], date.fromisoformat(str(observed)),
+        observations, excluded = territorial_observations(tables.metadata["csv"], date.fromisoformat(str(observed)),
             unresolved=tuple(tables.metadata.get("unresolved_fields", ())))
         if observations is None:
             raise StratboxValueError("cbr.office_indicators_unresolved")

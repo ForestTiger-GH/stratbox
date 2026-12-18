@@ -6,7 +6,7 @@ import sqlite3
 import pytest
 
 from stratbox.sdk import DataSpace
-from stratbox.sdk._space_results import receipt
+from stratbox.sdk.space.results.receipts import receipt
 
 FORM = 'cbr.reporting_forms.f101'
 DAY = '2023-06-01'

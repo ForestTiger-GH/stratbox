@@ -248,6 +248,39 @@ def test_result_ownership_keeps_capacity_after_service_close_then_releases_once(
     with pytest.raises(ExecutionFailure,match='result_closed'):result.output()
 
 
+def test_isolation_reserves_only_private_copies_of_exact_pinned_inputs():
+    from sys import getsizeof
+
+    from stratbox.core.execution.values.owned import OwnedValues
+    from stratbox.shared.data.codecs.isolation import isolate, measure_size
+
+    shared = bytes(bytearray(b'payload' * 128))
+    distinct = bytes(bytearray(shared))
+    mutable = bytearray(shared)
+    bundle = {'constant': shared, 'buffer': mutable}
+    private = isolate(bundle)
+    assert private['constant'] is shared
+    assert private['buffer'] is not mutable
+    assert distinct == shared and distinct is not shared
+
+    resident = measure_size(bundle)
+    working = getsizeof(bundle) + len(mutable)
+    values = OwnedValues(max_bytes=resident + working)
+    values.seal(bundle, 'input', as_bundle=True)
+    assert values.size(bundle) == values.resident_bytes == resident
+    assert values.size(bundle, for_isolation=True) == working
+    resolved = dict(bundle)
+    assert values.size(resolved, for_isolation=True) == getsizeof(resolved) + len(mutable)
+    assert values.size(distinct, for_isolation=True) == len(distinct)
+    values.reserve_working('worker', working)
+    with pytest.raises(StratboxValueError, match='retention_capacity_exhausted'):
+        values.reserve_working('extra', 1)
+    values.release_working('worker')
+    values.release('input')
+    assert values.size(shared, for_isolation=True) == len(shared)
+    assert values.resident_bytes == values.working_bytes == 0
+
+
 def test_live_result_capacity_cannot_be_reused_before_the_actual_owner_closes():
     settings=ExecutionSettings(max_workers=1,max_retained_bytes=2048)
     task=CommandTask('blob',command('blob',inputs={'size':PortContract('size',int)},outputs={'value':PortContract('bytes',bytes)}),{'size':1024})

@@ -315,3 +315,46 @@ def test_refresh_keeps_both_the_saved_artifact_and_the_ingested_snapshot():
     assert plan.outputs['retained_reference'].task_id != plan.outputs['dataset_snapshot_ref'].task_id
     assert '/retain/' in plan.outputs['retained_reference'].task_id
     assert '/ingest/' in plan.outputs['dataset_snapshot_ref'].task_id
+
+
+def test_nested_read_only_request_fails_before_provider_or_storage_access(tmp_path):
+    from unittest.mock import Mock
+    from stratbox.actions.model.invocation import ExecutionConstraints
+    from stratbox.actions.preparation import InvocationRequest
+    from stratbox.core.storage.filestore import LocalFileStore
+    from stratbox.sdk import StrategyBox
+    from stratbox.shared.errors import StratboxValueError
+
+    store = Mock(wraps=LocalFileStore(tmp_path))
+    first = InvocationRequest('scenario.series.refresh', target='A',
+        inputs={'dataset': retained_dataset('A'), 'destination': 'first.json'},
+        constraints=ExecutionConstraints(allowed_effects=frozenset()))
+    second = InvocationRequest('scenario.series.refresh', target='A',
+        inputs={'dataset': retained_dataset('A'), 'destination': 'second.json'})
+    with StrategyBox(domains=demo_domain(), providers={'filestore': store}) as box:
+        with pytest.raises(StratboxValueError) as failure:
+            box.prepare('cascade.sources.refresh', inputs={'members': (first, second)})
+        assert failure.value.code == 'cascade.member_policy_unsupported'
+        assert failure.value.context == {'index': 0, 'field': 'constraints'}
+        assert store.mock_calls == []
+    assert not list(tmp_path.rglob('*.json'))
+
+
+def test_nested_dataset_projection_preserves_the_explicit_storage_obligation():
+    from stratbox.actions.preparation import InvocationRequest
+
+    request = InvocationRequest('scenario.series.refresh', target='A',
+        inputs={'dataset': retained_dataset('A'), 'destination': 'saved.json'}, outputs=('dataset',))
+    plan = prepare('cascade.sources.refresh', inputs={'members': (request,)}, domains=demo_domain())
+    assert sum(isinstance(t, CommandTask) and t.command.id == 'command.artifact.commit'
+               for t in plan.tasks) == 1
+    assert next(scope for scope in plan.scopes if scope.scope_id == 'root/member0').outputs.keys() == {'dataset'}
+
+
+def test_prepared_materials_keep_the_bounded_map():
+    plan = prepare('cascade.sources.refresh', inputs={'members': (Material(b'workbook', source_id='A'),)},
+                   target='A', domains=demo_domain(), parameters={'max_items': 1})
+    assert len(plan.tasks) == 1
+    assert isinstance(plan.tasks[0], MapTask)
+    assert plan.tasks[0].max_items == 1
+    assert plan.tasks[0].template.action_id == 'scenario.series.refresh'

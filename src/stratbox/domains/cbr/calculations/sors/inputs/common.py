@@ -14,15 +14,8 @@ from stratbox.domains.cbr.calculations.sors.publication import RoundingPolicy
 
 def source_dataset(value, publisher_code, *, period=None):
     from stratbox.domains.cbr.methods.tables.corporate_lending.observations import CorporateSourceDataset, extract_observations, validate_source_dataset
-    from stratbox.domains.cbr.domain import DOMAIN
-    records = [(series.id, series.commands["command.table.interpret"].settings.corporate)
-               for series in DOMAIN.series.values()
-               if "command.table.interpret" in series.commands
-               and getattr(series.commands["command.table.interpret"].settings, "corporate", None) is not None
-               and series.commands["command.table.interpret"].settings.corporate.publisher_code == publisher_code]
-    if len(records) != 1:
-        raise StratboxValueError("sors.source_meaning_unsupported")
-    series_id, meaning = records[0]
+    from .bindings import resolve_source
+    value, series_id, meaning = resolve_source(value, publisher_code)
     if isinstance(value, CorporateSourceDataset):
         result = value
     else:
@@ -34,6 +27,8 @@ def source_dataset(value, publisher_code, *, period=None):
         raise StratboxValueError("sors.source_series_mismatch")
     if result.asset_id != "main":
         raise StratboxValueError("sors.source_asset_unsupported")
+    if not result.observations["publisher_code"].eq(publisher_code).all():
+        raise StratboxValueError("sors.source_meaning_unsupported")
     return result
 
 

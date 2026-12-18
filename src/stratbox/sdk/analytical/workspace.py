@@ -3,10 +3,7 @@ from __future__ import annotations
 
 from collections import Counter
 from collections.abc import Mapping
-from dataclasses import dataclass
-from datetime import date, datetime, timezone
-from importlib import import_module
-from math import isfinite
+from datetime import datetime, timezone
 from pathlib import Path
 import re
 from threading import Thread
@@ -19,29 +16,23 @@ from stratbox.core.execution.contracts import ExecutionSettings
 from stratbox.core.formats.archives.members import RarArchiveReader
 from stratbox.core.network.contracts import HttpFailure
 from stratbox.core.storage.ownership_lock import held_anchor
-from stratbox.core.storage.streams import scan_identity
-from stratbox.shared.identity import ByteIdentity
 from stratbox.sdk.formatting import format_diagnostic
 from stratbox.sdk.profile import LocalProfile, PersistentLimits
 from stratbox.shared.errors import StratboxError, diagnostic_view
 
-from ._context import TaskContext
-from ._measurements import execution_measurements, process_memory
-from ._obligations import finalize
-from ._progress import AnalyticalTaskHandle, TaskCancelled, TaskProgress
-from ._run_state import RunState, output_path, proof_matches, read_json, request_digest, write_json
+from stratbox.sdk.analytical.execution.context import TaskContext
+from stratbox.sdk.analytical.execution.measurements import execution_measurements, process_memory
+from stratbox.sdk.analytical.execution.obligations import finalize
+from stratbox.sdk.analytical.execution.progress import AnalyticalTaskHandle, TaskCancelled, TaskProgress
+from stratbox.sdk.analytical.execution.run_state import RunState, output_path, proof_matches, read_json, write_json
+from stratbox.sdk._requests import request_digest
 
-_TASKS = {
-    'frank_rg': 'frank_directory',
-    'cbr_originals': 'originals',
-    'escrow_history': 'escrow',
-    'industry_apk': 'industry',
-    'kep2': 'kep2',
-    'dbf_csv': 'dbf_exports',
-    'banking_forms': 'banking_forms',
-    'regional_mart': 'regional_mart',
-}
-_LOCAL_INPUTS = ('input_dir', 'source', 'originals_dir', 'index', 'data_root')
+from stratbox.sdk._requests import _json_value, _logical_request, _LOCAL_INPUTS
+from stratbox.sdk._artifacts import _path_matches
+from stratbox.sdk._contracts import TaskSelectionError
+from stratbox.sdk.analytical.catalog import _TASKS, resolve_task
+from stratbox.sdk.analytical.results import AnalyticalResult
+
 _SOURCE_TASKS = frozenset({'frank_rg', 'cbr_originals', 'dbf_csv'})
 _MODES = frozenset({'update', 'rebuild', 'refresh', 'offline'})
 
@@ -67,43 +58,12 @@ def _index_locations(value):
                 yield from _index_locations(item)
 
 
-class TaskSelectionError(RuntimeError):
-    """Report a withheld product selection together with completed route metrics."""
-
-    def __init__(self, message, metrics):
-        super().__init__(message)
-        self.metrics = metrics
-
-
 class _OfflineHttp:
     def exchange(self, request, **options):
         return HttpFailure('capability_missing', 'admission')
 
     def exchange_into(self, request, sink, **options):
         return self.exchange(request, **options)
-
-
-def _json_value(value):
-    """Project route metadata while keeping material bodies out of the report."""
-    if isinstance(value, Mapping):
-        return {str(key): _json_value(item) for key, item in value.items()}
-    if isinstance(value, (tuple, list)):
-        return [_json_value(item) for item in value]
-    if value is None or type(value) in (str, int, bool):
-        return value
-    if type(value) is float:
-        return value if isfinite(value) else None
-    if isinstance(value, Path):
-        return str(value)
-    if isinstance(value, date):
-        return value.isoformat()
-    identity = getattr(value, 'identity', None)
-    result = {'type': type(value).__name__}
-    if isinstance(identity, str):
-        result['identity'] = identity
-    elif hasattr(identity, 'sha256'):
-        result.update(sha256=identity.sha256, size=identity.size)
-    return result
 
 
 def _exception(error, *, catalog):
@@ -158,29 +118,6 @@ def _freeze(value):
     return value
 
 
-def _logical_request(key, value, *, local_tree=False):
-    local_tree = local_tree or key in {'original_inputs', 'space_form_files'}
-    if isinstance(value, Mapping):
-        return {str(name): _logical_request(name, item, local_tree=local_tree) for name, item in value.items()
-                if name not in {'parallelism'}}
-    if isinstance(value, (tuple, list, set, frozenset)):
-        values = [_logical_request(key, item, local_tree=local_tree) for item in value]
-        return sorted(values, key=request_digest) if isinstance(value, (set, frozenset)) else values
-    if isinstance(value, Path) or ((local_tree or key in _LOCAL_INPUTS) and isinstance(value, str)):
-        return {'local': Path(value).name if key in {'source', 'index'} else True}
-    return _json_value(value)
-
-
-def _path_matches(path, item):
-    try:
-        if path.stat().st_size != item['size']:
-            return False
-        with path.open('rb') as stream:
-            return scan_identity(stream, limit=item['size']) == ByteIdentity(item['sha256'], item['size'])
-    except (OSError, ValueError):
-        return False
-
-
 def _storage_measurements(profile):
     try:
         usage = profile.usage()
@@ -188,47 +125,6 @@ def _storage_measurements(profile):
                                             'ledger', 'projection_backlog')}
     except (OSError, StratboxError) as error:
         return {'measurement_error': getattr(error, 'code', type(error).__name__)}
-
-
-@dataclass(frozen=True)
-class AnalyticalResult:
-    output_dir: Path
-    manifest: Mapping[str, object]
-    selection: tuple = ()
-
-    @property
-    def manifest_path(self):
-        return self.output_dir / 'manifest.json'
-
-    @property
-    def outcome(self):
-        return self.manifest['outcome']['execution']
-
-    def _verified_files(self, role):
-        for item in self.manifest['artifacts']:
-            if item['delivery'] != 'confirmed' or role is not None and item['role'] != role:
-                continue
-            try:
-                path = output_path(self.output_dir, item['name'])
-            except ValueError:
-                continue
-            if _path_matches(path, item):
-                yield item['role'], path
-
-    def files(self, *, role='result'):
-        """Return verified, currently available deliveries with the selected role."""
-        return tuple(path for _, path in self._verified_files(role))
-
-    def downloads(self):
-        """Return the primary package or books available to the caller."""
-        return self.files() or self.files(role='workbook')
-
-    def presentation(self) -> tuple[tuple[Path, ...], tuple[Path, ...]]:
-        """Return all available files and the primary downloads after one verification pass."""
-        verified = tuple(self._verified_files(None))
-        primary = tuple(path for role, path in verified if role == 'result')
-        return (tuple(path for _, path in verified),
-                primary or tuple(path for role, path in verified if role == 'workbook'))
 
 
 class AnalyticalWorkspace:
@@ -264,7 +160,7 @@ class AnalyticalWorkspace:
 
     def run(self, task, /, *, observe=None, file_locations=(), **options):
         """Execute the same analytical composition used by submit."""
-        return self._execute(self._prepare(task), observe, tuple(file_locations), _freeze(options))
+        return self.run_with_progress(self._prepare(task), observe, tuple(file_locations), _freeze(options))
 
     def submit(self, task, /, *, observe=None, file_locations=(), **options):
         """Start a task in one composition thread backed by the execution service."""
@@ -274,7 +170,7 @@ class AnalyticalWorkspace:
 
         def execute():
             try:
-                result = self._execute(progress, observe, locations, options)
+                result = self.run_with_progress(progress, observe, locations, options)
             except BaseException as error:
                 handle._future.set_exception(error)
             else:
@@ -288,7 +184,7 @@ class AnalyticalWorkspace:
                             file_locations=locations, providers=self.providers, observer=observer,
                             settings=self.settings, limits=self.limits)
 
-    def _execute(self, progress, observe, file_locations, options):
+    def run_with_progress(self, progress, observe, file_locations, options):
         try:
             task, run_id = progress.task, progress.run_id
             if self.space is not None:
@@ -317,7 +213,7 @@ class AnalyticalWorkspace:
                                 'cbr.reporting_forms.publications'):
                             files = {}
                     if files is not None:
-                        from ._reporting_forms_originals import stage_form_files
+                        from stratbox.sdk.analytical.forms.reporting_forms_originals import stage_form_files
                         with stage_form_files(files, state.directory) as staged:
                             return self._run(progress, state, workspace, output, observe, file_locations,
                                              {**options, 'space_form_files': staged})
@@ -358,7 +254,7 @@ class AnalyticalWorkspace:
                     progress.attach(context)
                     try:
                         progress.check()
-                        route = import_module(f'{__package__}.{_TASKS[task]}').run
+                        route = resolve_task(task)
                         metrics = route(context, **options) or {}
                     except TaskCancelled:
                         pass

@@ -1,0 +1,111 @@
+"""Pure source choices. Execution gets the same answer as a review of the same inventory."""
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from stratbox.sdk.space.planning.inventory import InventoryAccess, inspect_inputs
+from stratbox.sdk.space.planning.requirements import requirements_for
+from stratbox.sdk.space.acquisition.sources import OFFICES, as_text
+
+
+@dataclass(frozen=True)
+class Policy:
+    online: bool
+    refresh: bool
+    validate: bool
+
+    @classmethod
+    def for_source(cls, space, target, *, force=False, local=False):
+        online = not local and space.network_allowed(target)
+        return cls(online, online and (force or space.mode == 'refresh'),
+                   online and getattr(space, 'reuse', 'missing') == 'validate')
+
+    def needs_remote(self, available):
+        return self.online and (self.refresh or self.validate or not available)
+
+
+def availability(states, *, compute, policy, manual=False, closed=True):
+    """Apply the same precedence to a series, history day, regional input or form."""
+    if 'conflict' in states:
+        return 'conflict'
+    if manual:
+        return 'admit'
+    ready = bool(states) and 'missing' not in states
+    if policy.needs_remote(ready):
+        return 'revalidate' if ready and not policy.refresh else 'fetch'
+    if not ready:
+        return 'missing' if closed else 'need_index'
+    if 'restorable' in states:
+        return 'restore'
+    return 'compute' if compute else 'reuse'
+
+
+@dataclass(frozen=True)
+class Resolution:
+    requirement: object
+    action: str
+    reason: str
+    candidates: tuple = ()
+    original: object = None
+    derived: tuple = ()
+    restore: tuple = ()
+    follow_up: str | None = None
+
+    @property
+    def members(self):
+        return self.derived + ((self.original,) if self.original is not None else ())
+
+
+def resolve(requirement, view, policy):
+    route = requirement.route
+    if requirement.supplied:
+        return Resolution(requirement, 'admit', 'Supplied material.')
+    if view.candidates:
+        # Ordinary original delivery may be followed by an explicit publisher check.
+        check = route.entry_role == 'originals' and policy.needs_remote(True)
+        return Resolution(requirement, 'admit', 'Local delivery.', view.candidates,
+                          follow_up=('fetch' if policy.refresh else 'revalidate') if check else None)
+
+    original, derived = view.original, view.derived
+    if original and derived:
+        head = derived[0]
+        if ((original.prefix, original.revision) != (head.prefix, head.revision)
+                or original.sha256 != head.metadata.get('source_sha256')):
+            if view.newer_derived:
+                original = None
+            else:
+                derived = ()
+    states = dict(view.states)
+    selected = ((original,) if original else ()) + derived
+    if any(states[ref.key] == 'conflict' for ref in selected):
+        return Resolution(requirement, 'conflict', 'Data-space member changed.', original=original,
+                          derived=derived)
+    if original and states[original.key] == 'missing':
+        original = None
+    if any(states[ref.key] == 'missing' for ref in derived) or requirement.retain_original and not original:
+        derived = ()
+    selected = ((original,) if original else ()) + derived
+    ready = bool(derived) or route.entry_role == 'originals'
+    # A query for the latest dated release cannot establish currency from a local date alone.
+    if view.matches_candidate:
+        policy = Policy(False, False, False)
+    latest = policy.online and requirement.issue is None and route.partition != 'rolling'
+    if latest:
+        return Resolution(requirement, 'fetch', 'Publisher must identify the latest release.')
+    action = availability(tuple(states[ref.key] for ref in selected),
+                          compute=requirement.interpret or not ready, policy=policy)
+    if action in {'fetch', 'revalidate', 'missing'}:
+        return Resolution(requirement, action, 'Publisher check.' if policy.online else 'No usable local input.')
+    if derived and route.target == OFFICES:
+        for field in ('captured_on', 'official_as_of'):
+            value = requirement.options.get(field)
+            if value is not None and derived[0].metadata.get(field) != as_text(value):
+                raise ValueError('Requested dates contradict the accepted capture.')
+    return Resolution(requirement, action, 'Selected confirmed delivery.', original=original, derived=derived,
+                      restore=tuple(ref for ref in selected if states[ref.key] == 'restorable'))
+
+
+def resolve_series(task, options, access: InventoryAccess):
+    req = requirements_for(task, options, access.space.routes)
+    policy = Policy.for_source(access.space, req.route.target, force=options.get('force', False))
+    return resolve(req, inspect_inputs(req, access), policy)

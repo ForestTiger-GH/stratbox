@@ -4,6 +4,7 @@ Selectors carry caller intent. They never choose a publisher-specific workload
 or turn an incomplete observation into evidence of absent publications.
 """
 from __future__ import annotations
+from stratbox.shared.data.observation_identity import observation_key
 from stratbox.shared.errors import StratboxValueError
 
 from collections.abc import Mapping
@@ -536,14 +537,6 @@ class ObservationQuery:
 
 def observation_query(value):
     return value if isinstance(value, ObservationQuery) else ObservationQuery(**_mapping(value, ObservationQuery))
-
-
-def observation_key(row, grain=None):
-    if grain is None:
-        grain = ("period", "metric", "subject_namespace", "subject", "unit", "scale", "perimeter",
-                 "measure_kind", "frequency", "period_kind", "basis", "value_basis", "dimensions",
-                 "legal_kind", "currency", "portfolio", "activity", "bank", "sex", "age")
-    return fingerprint(tuple((name, row.get(name)) for name in grain))
 
 
 def observation_member_key(row, scope, grain):

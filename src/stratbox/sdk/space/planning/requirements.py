@@ -1,0 +1,92 @@
+"""Normalize logical source requirements without inspecting a workspace."""
+from __future__ import annotations
+
+from collections.abc import Mapping
+from dataclasses import dataclass
+from types import MappingProxyType
+
+from stratbox.sdk.space.intake.recognition import issue_key
+from stratbox.sdk.space.intake.offices import requested_capture
+from stratbox.sdk.space.acquisition.sources import OFFICES
+
+
+@dataclass(frozen=True)
+class SeriesAction:
+    interpret: bool
+    purpose: str | None = None
+
+
+SERIES_ACTIONS = MappingProxyType({
+    'operation.series.acquire': SeriesAction(False),
+    'operation.material.acquire': SeriesAction(False),
+    'operation.material.receive': SeriesAction(False),
+    'operation.dbf.export_csv': SeriesAction(False, 'dbf-to-csv'),
+    'scenario.series.refresh': SeriesAction(True),
+    'operation.series.extract_any': SeriesAction(True),
+})
+_ACQUIRE = frozenset(name for name, spec in SERIES_ACTIONS.items() if not spec.interpret)
+_REFRESH = frozenset(name for name, spec in SERIES_ACTIONS.items() if spec.interpret)
+
+
+def freeze(value):
+    """Own a read-only selection. Caller collections must never change a pending request."""
+    if isinstance(value, Mapping):
+        return MappingProxyType({key: freeze(item) for key, item in value.items()})
+    if isinstance(value, (tuple, list)):
+        return tuple(freeze(item) for item in value)
+    if isinstance(value, (set, frozenset)):
+        return frozenset(freeze(item) for item in value)
+    if isinstance(value, (bytearray, memoryview)):
+        return bytes(value)
+    return value
+
+
+def thaw(value):
+    """Give the adapter its own nested dictionaries, never the prepared selection."""
+    if isinstance(value, Mapping):
+        return {key: thaw(item) for key, item in value.items()}
+    if isinstance(value, tuple):
+        return tuple(thaw(item) for item in value)
+    return value
+
+
+@dataclass(frozen=True)
+class Requirement:
+    task: str
+    route: object
+    issue: str | None
+    interpret: bool
+    retain_original: bool
+    supplied: bool
+    options: Mapping
+    required: bool = True
+
+
+def normalize_series(task, options, routes):
+    spec = SERIES_ACTIONS[task]
+    route = routes.resolve(options['target'], options.get('asset_id'))
+    purpose = spec.purpose or options.get('representation')
+    if spec.interpret and purpose is None and 'dbf-to-csv' in dict(route.purposes):
+        purpose = 'dbf-to-csv'
+    selected = route.for_purpose(purpose)
+    if route.target == OFFICES:
+        instant = requested_capture(options)
+        if instant:
+            options['issue'] = instant
+            if 'observed_at' in options:
+                options['observed_at'] = instant
+        if spec.interpret and selected.entry_role == 'originals':
+            options['retain_original'] = True
+            selected = route
+    elif 'issue' in options:
+        options['issue'] = issue_key(options['issue'])
+    if selected.entry_role == 'readables' and 'dbf-to-csv' not in dict(route.purposes):
+        raise ValueError(f'No conversion to readables declared for {route.target}.')
+    options['representation'] = selected.entry_role
+
+
+def requirements_for(task, options, routes):
+    """Bind the normalized role once for both the review and the writer."""
+    route = routes.resolve(options['target'], options.get('asset_id'), purpose=options['representation'])
+    return Requirement(task, route, options.get('issue'), SERIES_ACTIONS[task].interpret,
+                       bool(options.get('retain_original')), options.get('material') is not None, options)

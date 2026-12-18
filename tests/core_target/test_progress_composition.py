@@ -185,3 +185,62 @@ def test_publication_gate_does_not_promote_live_coverage(monkeypatch):
         with handle.result(WAIT) as result:
             assert result.outcome == 'succeeded'
             assert handle.obligation_progress().rows[0].status == 'recorded'
+
+
+def _run_with_history(owner):
+    run = registered_run()
+    run.start_run()
+    for sample in range(5):
+        owner.timing_history.observe(run.command_timing_key(run.tasks['step'], 'command'), str(sample), 10)
+        owner.timing_history.observe(run.finalization_timing_key(), str(sample), 5)
+    return run
+
+
+def test_estimate_cache_expires_when_another_run_acquires_a_worker():
+    with box_for(command()) as box:
+        owner = box.session._coordinator
+        run = _run_with_history(owner)
+        assert owner._run_estimate(run) is not None
+        with owner._condition:
+            foreign = owner.scheduler.acquire({'worker': 1})
+        try:
+            assert owner._run_estimate(run) is None
+        finally:
+            with owner._condition:
+                owner.scheduler.release(foreign)
+        assert owner._run_estimate(run) is not None
+
+
+@pytest.mark.parametrize('change', ('cancel', 'close', 'resource'))
+def test_slow_estimate_does_not_hold_condition_or_return_a_stale_result(monkeypatch, change):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Event
+
+    entered, resume = Event(), Event()
+    with box_for(command()) as box, ThreadPoolExecutor(max_workers=1) as pool:
+        owner = box.session._coordinator
+        run = _run_with_history(owner)
+        interval = owner.timing_history.interval
+
+        def slow_interval(key):
+            entered.set()
+            assert resume.wait(WAIT)
+            return interval(key)
+
+        monkeypatch.setattr(owner.timing_history, 'interval', slow_interval)
+        estimate = pool.submit(owner._run_estimate, run)
+        try:
+            assert entered.wait(WAIT)
+            if change == 'close':
+                box.session.close(wait=False)
+            else:
+                with owner._condition:
+                    if change == 'cancel':
+                        run.request_cancel()
+                    else:
+                        # Even an acquire/release pair invalidates the sampled cut.
+                        owner.scheduler.release(owner.scheduler.acquire({'worker': 1}))
+        finally:
+            resume.set()
+        assert estimate.result(WAIT) is None
+        assert run.estimate_cache is None

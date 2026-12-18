@@ -87,6 +87,18 @@ def restore_tree(value, *, admitted_types=None, max_nodes=10_000_000, max_depth=
     payload = _payload(value)
     registry = standard_type_registry().with_types(admitted_types)
     registry_identity = tuple(registry.by_id.values()) if dataclass_restorer is not None else ()
+    # JSON restores each occurrence separately. Keep repeated labels and keys
+    # shared across rows and object columns, just as in an in-memory dataset.
+    # This pool belongs to one replay. Unique or long text cannot grow it unboundedly.
+    labels = {}
+
+    def share_label(item):
+        if type(item) is not str or len(item) > 256:
+            return item
+        if len(labels) >= 4096:
+            return labels.get(item, item)
+        return labels.setdefault(item, item)
+
     nodes = 0
     def decode(item, depth=0):
         nonlocal nodes
@@ -95,7 +107,8 @@ def restore_tree(value, *, admitted_types=None, max_nodes=10_000_000, max_depth=
             raise CodecError("codec.structure_limit")
         def child(part):
             return decode(part, depth + 1)
-        if item is None or type(item) in {str, int, bool}: return item
+        if type(item) is str: return share_label(item)
+        if item is None or type(item) in {int, bool}: return item
         if not isinstance(item, dict): raise CodecError("codec.envelope_not_admitted")
         if set(item) in ({"decimal"}, {"decimal_infinity"}):
             tag = next(iter(item))
@@ -186,7 +199,7 @@ def restore_tree(value, *, admitted_types=None, max_nodes=10_000_000, max_depth=
             if not isinstance(frame, dict) or set(frame) != {"columns", "index", "dtypes", "rows"}:
                 raise StratboxValueError("dataframe.descriptor_invalid")
             columns, index = _axis_from(frame["columns"]), _axis_from(frame["index"])
-            rows = [[_unatom(part) for part in row] for row in frame["rows"]]
+            rows = [[share_label(_unatom(part)) for part in row] for row in frame["rows"]]
             if len(frame["dtypes"]) != len(columns) or len(rows) != len(index) or any(len(row) != len(columns) for row in rows):
                 raise StratboxValueError("dataframe.geometry_mismatch")
             result = pd.DataFrame(rows, columns=columns, index=index, dtype=object)
@@ -195,4 +208,7 @@ def restore_tree(value, *, admitted_types=None, max_nodes=10_000_000, max_depth=
             if canonical_tree(result)["value"] != item: raise StratboxValueError("dataframe.noncanonical_values")
             return result
         raise StratboxValueError("codec.envelope_not_admitted")
-    return decode(payload)
+    try:
+        return decode(payload)
+    finally:
+        labels.clear()

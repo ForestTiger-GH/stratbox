@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from datetime import datetime
 
 from stratbox.shared.data.expectations import CoverageEvaluation, MemberKey, evaluate_coverage
-from stratbox.shared.data.lifecycle import KnowledgeCut
+from stratbox.shared.data.cuts import KnowledgeCut
 from stratbox.shared.data.materials.carriers import ImmutableMaterialRef
 from stratbox.shared.data.processing.basis import BasisManifest
 from stratbox.shared.data.qualifications import (

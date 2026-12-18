@@ -1,6 +1,6 @@
 """Order execution decisions, external I/O, settlement and failure drain."""
 from __future__ import annotations
-from collections import Counter, deque
+from collections import deque
 from concurrent.futures import Future
 from dataclasses import replace
 from functools import partial
@@ -20,7 +20,9 @@ from stratbox.core.limits import BudgetMeter
 from stratbox.shared.data.materials.carriers import staged_references
 
 from stratbox.core.execution.state.run import RunState
-from stratbox.core.execution.estimation import EstimateJob, RunEstimate, schedule_duration
+from stratbox.core.execution.estimation import (
+    ESTIMATE_TTL_NS, MAX_ESTIMATE_TASKS, capture_estimate, project_estimate,
+)
 from stratbox.core.observability.timing_history import TimingHistory
 from stratbox.core.execution.state.snapshots import ProgressGroup, WorkloadSnapshot
 from stratbox.core.execution.progress import (
@@ -1135,11 +1137,13 @@ class Coordinator:
             physical_id = self.work.reserve_start(key, completed_eligible=command.reuse.completed_eligible)
             token = run.reserve_work_start(task_id, physical_id, physical_id, key)
             try:
-                self.work.reserve_working(physical_id,
-                    self._values.size(inputs) + self._values.size(command.settings)
-                    + self._values.size(task.runtime.bound_parameters)
-                    + self._values.size(command.target if command.target is not None else run.plan.target))
                 self._pin_inputs(run, task, inputs, accepted_snapshot, input_reliance, basis_cut)
+                # Each boundary has a separate isolation memo. Mutable values
+                # shared across boundaries therefore require separate copies.
+                target = command.target if command.target is not None else run.plan.target
+                self.work.reserve_working(physical_id, sum(
+                    self._values.size(value, for_isolation=True)
+                    for value in (inputs, command.settings, task.runtime.bound_parameters, target)))
             except (ValueError, ExecutionFailure) as error:
                 self.work.abort_start(physical_id)
                 run.abandon_work_start(task_id, token)
@@ -1724,95 +1728,34 @@ class Coordinator:
             captured = run.capture_obligation_progress(scope_id, offset, limit)
         return ObligationProgressSnapshot(*captured)
 
-    def _capture_estimate(self, run, now, activity_rows):
-        tail = self.timing_history.interval(run.finalization_timing_key())
-        if tail is None:
-            return None
-        rows = {generation: report.row(generation, command, consumers, now, producer) for
-                report, generation, command, consumers, producer in activity_rows}
-        pending = {key: task for key, task in run.tasks.items() if not is_terminal(task.state)}
-        jobs, intervals, capacities = [], [tail], {}
-        active_claims = Counter()
-        for key, task in pending.items():
-            spec, runtime = task.spec, task.runtime
-            if (task.descriptor.kind != 'command' or task.cancelled or spec.condition
-                    or spec.guards or spec.input_guards or task.state == 'waiting_shared'):
-                return None
-            active = task.state != 'pending'
-            full = self.timing_history.interval(run.command_timing_key(task, 'command'))
-            if full is None:
-                return None
-            intervals.append(full)
-            lower, upper = full.p50, full.p90
-            if task.state == 'running':
-                stage = rows.get(task.physical_id)
-                acceptance = self.timing_history.interval(run.command_timing_key(task, 'acceptance_tail'))
-                if stage is None or stage.estimate is None or acceptance is None or stage.consumers != 1:
-                    return None
-                intervals.append(acceptance)
-                elapsed = now - runtime.first_active_ns
-                lower = max(lower - elapsed, stage.estimate.remaining_ns + acceptance.p50)
-                upper = max(upper - elapsed, stage.estimate.remaining_ns + acceptance.p90)
-            elif active:
-                ended = runtime.invocation_ended_ns
-                if ended is not None:
-                    acceptance = self.timing_history.interval(run.command_timing_key(task, 'acceptance_tail'))
-                    if acceptance is None:
-                        return None
-                    intervals.append(acceptance)
-                    lower, upper, elapsed = acceptance.p50, acceptance.p90, now - ended
-                else:
-                    elapsed = now - runtime.first_active_ns
-                if elapsed >= upper:
-                    return None
-                lower, upper = max(0, lower - elapsed), upper - elapsed
-            claims = task.claims if active else self.scheduler.claims(spec)
-            if active:
-                active_claims.update(claims)
-            capacities.update((resource, self.scheduler.capacity(resource)) for resource in claims)
-            jobs.append(EstimateJob(key, frozenset(dep for dep in spec.deps if dep in pending),
-                                    tuple(claims.items()), lower, upper, active))
-        if any(used > active_claims[resource] for resource, used in self.scheduler.used.items()):
-            # Other runs hold a permit and there is no trustworthy release forecast.
-            return None
-        estimate_age = max(interval.age_ns for interval in intervals)
-        sample_count = min(interval.sample_count for interval in intervals)
-        if run.finishing:
-            elapsed = now - run._finalization_started_ns
-            if elapsed >= tail.p90:
-                return None
-            tail = replace(tail, p50=max(0, tail.p50 - elapsed), p90=tail.p90 - elapsed)
-        return tuple(jobs), capacities, tail, sample_count, estimate_age
-
     def estimate(self, run_id):
         return self._run_estimate(self._lookup(run_id))
 
+    def _estimate_version(self, run):
+        return run.revision, self.work.activity_revision, self.scheduler.resource_revision
+
     def _run_estimate(self, run):
-        """Estimate a small closed graph using separately measured stage intervals."""
+        """Keep provisional timings valid only for the captured scheduling cut."""
         with self._condition:
-            now, revision = self.clock_ns(), run.revision
-            if (run.cancel_requested or run.journal_failed or run.phase not in {'active', 'finishing'}
-                    or len(run.tasks) > 64 or run.workload_snapshot().workload.total_status != 'exact'):
+            if (self._state != 'running' or run.cancel_requested or run.journal_failed
+                    or run.phase not in {'active', 'finishing'} or len(run.tasks) > MAX_ESTIMATE_TASKS
+                    or run.workload_snapshot().workload.total_status != 'exact'):
                 return None
-            activity_revision, _, activity_rows, _ = self.work.capture_activity(run.run_id, 0, 64)
+            now, version = self.clock_ns(), self._estimate_version(run)
             cached = run.estimate_cache
-            if cached is not None and cached[:2] == (revision, activity_revision) and now - cached[2] < 2_000_000_000:
-                previous = cached[3]
-                return replace(previous, age_ns=now - cached[2]) if previous is not None else None
-            captured = self._capture_estimate(run, now, activity_rows)
-        estimate = None
-        if captured is not None:
-            jobs, capacities, finalization, samples, age = captured
-            lower = schedule_duration(jobs, capacities, percentile='p50')
-            upper = schedule_duration(jobs, capacities, percentile='p90')
-            if lower is not None and upper is not None:
-                estimate = RunEstimate(lower + finalization.p50, max(lower, upper) + finalization.p90,
-                    'provisional', 'comparable_history_and_resource_schedule', revision, samples, 0, age,
-                    finalization.p50, finalization.p90)
+            if cached is not None and cached[0] == version and 0 <= now - cached[1] < ESTIMATE_TTL_NS:
+                previous = cached[2]
+                return replace(previous, age_ns=now - cached[1]) if previous is not None else None
+            _, _, activity, _ = self.work.capture_activity(run.run_id, 0, MAX_ESTIMATE_TASKS)
+            captured = capture_estimate(run, self.scheduler, activity, now)
+        estimate = project_estimate(captured, self.timing_history)
         with self._condition:
-            if run.revision == revision:
-                run.estimate_cache = revision, activity_revision, now, estimate
-        return estimate
+            age = self.clock_ns() - now
+            if (self._state != 'running' or run.cancel_requested or run.journal_failed
+                    or self._estimate_version(run) != version or not 0 <= age < ESTIMATE_TTL_NS):
+                return None
+            run.estimate_cache = version, now, estimate
+            return replace(estimate, age_ns=age) if estimate is not None else None
 
     def _run_work_accounting(self, run, *, group_by=None, key=None, offset=0, limit=100):
         validate_work_accounting_query(group_by, key, offset, limit)

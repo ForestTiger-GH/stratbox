@@ -9,16 +9,16 @@ from types import SimpleNamespace
 from openpyxl import Workbook
 import pytest
 
-from stratbox.actions.products.regional_mart.catalog import CORP, RETAIL, sheets_for
-from stratbox.actions.products.regional_mart.derived import derive
-from stratbox.actions.products.regional_mart.evidence import Matrix, Source
-from stratbox.actions.products.regional_mart.finance import TARGETS, extract
+from stratbox.actions.products.regional_mart.periods.catalog import CORP, RETAIL, sheets_for
+from stratbox.actions.products.regional_mart.periods.derived import derive
+from stratbox.actions.products.regional_mart.periods.evidence import Matrix, Source
+from stratbox.actions.products.regional_mart.periods.inputs.finance import TARGETS, extract
 from stratbox.core.formats.spreadsheets.cells import read_workbook_cells
 from stratbox.domains.cbr.calculations.industry.actions import AGRICULTURE, REQUIRED
 from stratbox.domains.cbr.methods.interpretation.industries import interpret
 from stratbox.domains.cbr.series.corporate_lending.issuance_0104a import ISSUANCE_0104A_TABLE
 from stratbox.sdk import DataSpace
-from stratbox.sdk._space_sources_tables import _field
+from stratbox.sdk.space.acquisition.tables import _field
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.physical import TableEvidenceSet
 from tests.unit.macrobanks.test_cbr_industries_0104a_issuance import _book as issuance
@@ -39,7 +39,7 @@ def _source(tmp_path, target, payload, name=None, day=None, records=False):
                   'records' if records else 'originals', path.name, day.isoformat() if day else 'rolling', path, day)
 
 
-def _history(sheets, *, flow=False, count=False, area=False):
+def _history(sheets, *, flow=False, count=False, area=False, split_header=False, short_month=False):
     book = Workbook()
     book.remove(book.active)
     for position, title in enumerate(sheets, 1):
@@ -47,8 +47,11 @@ def _history(sheets, *, flow=False, count=False, area=False):
         measure = 'Просроченная задолженность' if 'проср' in title else 'Задолженность'
         if flow:
             measure = 'Количество кредитов' if count else 'Объем кредитов'
-        sheet.append([measure + (', ед.' if count else ', млн руб.')])
-        sheet.append(['Территория', *(['Декабрь 2019', 'Январь 2020'] if flow else
+        if split_header:
+            sheet.append([measure, 'млн руб.'])
+        else:
+            sheet.append([measure + (', ед.' if count else ', млн руб.')])
+        sheet.append(['Территория', *(['Декабрь 2019', 'янв.20**' if short_month else 'Январь 2020'] if flow else
                                       [date(2020, 1, 1), date(2020, 2, 1)])])
         sheet.append(['Российская Федерация', position, position + 100])
         sheet.append(['Москва', '—', 0])
@@ -121,8 +124,9 @@ def test_apk_blank_operand_only_affects_its_own_group_and_keeps_opening_inputs(t
 
 
 @pytest.mark.parametrize('period', [None, '2020-01-01'])
-def test_reopen_persisted_history_or_selected_native_grid(tmp_path, period):
-    payload = _history(_debt_tabs(), area=True)
+@pytest.mark.parametrize('split_header', [False, True])
+def test_reopen_persisted_history_or_selected_native_grid(tmp_path, period, split_header):
+    payload = _history(_debt_tabs(), area=True, split_header=split_header)
     params = {'corporate_model_period': period} if period else {}
     with DataSpace.open(tmp_path / 'space', mode='offline') as space:
         result = space.run('scenario.series.refresh', target=_CORP, issue='rolling', material=payload,
@@ -159,6 +163,21 @@ def test_mortgages_are_unbound_even_if_present(tmp_path, prefix, kind):
     source = _source(tmp_path, RETAIL + prefix + kind, _history(('Итого',)))
     with closing(_matrix(tmp_path)) as matrix, pytest.raises(ValueError, match='Unsupported'):
         matrix.ingest([source], extract)
+
+
+def test_short_month_matches_retained_flow(tmp_path):
+    target = RETAIL + 'new_loans_ind'
+    payload = _history(_AXES, flow=True, short_month=True)
+    with DataSpace.open(tmp_path / 'space', mode='offline') as space:
+        result = space.run('scenario.series.refresh', target=target, issue='rolling', material=payload)
+        records = space.read(result.table('observations'))
+    for source in (_source(tmp_path, target, payload),
+                   _source(tmp_path, target, records, 'retained.csv', records=True)):
+        folder = tmp_path / source.role
+        folder.mkdir()
+        with closing(_matrix(folder)) as matrix:
+            matrix.ingest([source], extract)
+            assert matrix.facts('credit.households.issued.total', RF) == {OPENING: 1, JAN: 101}
 
 
 def test_lending_amount_refuses_a_count_scale(tmp_path):

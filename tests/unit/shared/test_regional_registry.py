@@ -150,6 +150,15 @@ def test_pandas_columns_align_by_position_and_retain_the_index_and_nulls():
     assert result.tolist()[:2] == ['Москва', 'РФ']
     assert result.iloc[2] is pd.NA and math.isnan(result.iloc[3])
     assert labels.iloc[1] == 'Итого'
+
+    class LabelColumn(pd.Series):
+        pass
+
+    subclass = LabelColumn(labels)
+    resolved = resolve_regions(subclass)
+    assert isinstance(resolved, pd.Series)
+    assert resolved.index.equals(labels.index) and resolved.name == labels.name
+    assert [row.status for row in resolved.iloc[2:]] == ['missing', 'missing']
     with pytest.raises(ValueError):
         replace_regions(labels, code=codes.iloc[::-1])
     with pytest.raises(ValueError):

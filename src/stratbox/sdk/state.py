@@ -15,7 +15,7 @@ class EvidenceAPI:
 
     def bind(self, reference):
         """Select an exact accepted body as a deferred ordinary action input."""
-        from stratbox.actions.plan.models import CanonicalValueRef
+        from stratbox.actions.model.references import CanonicalValueRef
         return CanonicalValueRef(reference)
 
     def accepted(self, reference, *, max_bytes=4 * 1024**2, proof_fields=None):

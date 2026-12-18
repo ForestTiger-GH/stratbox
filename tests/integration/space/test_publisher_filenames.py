@@ -7,7 +7,7 @@ import pytest
 import xlwt
 
 from stratbox.sdk import DataSpace
-from stratbox.sdk._space_sources import asset_filename, publisher_filename
+from stratbox.sdk.space.acquisition.sources import asset_filename, publisher_filename
 from stratbox.sdk.analytical.originals import _planned_sources
 from tests.integration.notebook_tasks.http_fixture import ResourceHTTP
 from tests.integration.notebook_tasks.test_dbf_exports import HTTP, archive_bytes

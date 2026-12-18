@@ -3,7 +3,9 @@ from __future__ import annotations
 from bisect import bisect_left, bisect_right
 from stratbox.shared.errors import StratboxValueError
 from datetime import date, timedelta
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
+from stratbox.domains.rosstat.common.cells import raw_token
+from stratbox.domains.rosstat.common.tokens import cell_token, strip_footnotes
 import re
 from stratbox.shared.data.coverage import SnapshotCoverage, CoverageDimension
 from stratbox.shared.identity import canonical_manifest_bytes
@@ -20,43 +22,6 @@ def normalized(value: object) -> str:
     text = text.translate(str.maketrans({"«": '"', "»": '"', "“": '"', "”": '"', "\u00a0": " ", "\n": " "}))
     text = re.sub(r"^\s*\d+(?:\.\d+)*\.?(?:\s+|$)", "", text)
     return re.sub(r"\s+", " ", text).strip(" .:").casefold()
-
-
-def strip_footnotes(token: str) -> tuple[str, tuple[str, ...]]:
-    match = re.search(r"\s+(\d{1,3}\))\s*$", token)
-    if match is None:
-        match = re.search(r"(?<=[\d….\-–—])(\d\))\s*$", token)
-    if match:
-        return token[:match.start()].strip(), (match.group(1),)
-    match = re.search(r"(\*{1,3})\s*$", token)
-    if match:
-        return token[:match.start()].strip(), (match.group(1),)
-    return token.strip(), ()
-
-
-def numeric_token(raw: str | None, *, formula_without_cache: bool = False) -> tuple[Decimal | None, str, tuple[str, ...]]:
-    if formula_without_cache:
-        return None, "unparsed", ()
-    if raw is None or not raw.strip():
-        return None, "blank", ()
-    token, notes = strip_footnotes(raw)
-    token = token.replace("\u00a0", " ").replace("\u202f", " ").strip()
-    if token in {"-", "–", "—"}:
-        return None, "dash", notes
-    if token in {"…", "...", "..", "н/д", "н.д.", "N/A"}:
-        return None, "missing", notes
-    if token.casefold() in {"x", "х"}:
-        return None, "not_applicable", notes
-    token = token.replace(" ", "").replace(",", ".").replace("−", "-")
-    if token.endswith("%"):
-        token = token[:-1]
-    if not re.fullmatch(r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?", token):
-        return None, "unparsed", notes
-    try:
-        value = Decimal(token)
-    except InvalidOperation:
-        return None, "unparsed", notes
-    return (value, "reported", notes) if value.is_finite() else (None, "unparsed", notes)
 
 
 def period(year: int, column: int) -> tuple[str, date, date, date]:
@@ -125,17 +90,9 @@ def _sheet_name(value: str, sheets) -> str:
     return candidates[0]
 
 
-def _raw(cell) -> str | None:
-    if cell is None:
-        return None
-    if cell.raw_token is not None and cell.kind in {"n", "e"}:
-        return cell.raw_token
-    return None if cell.value is None else str(cell.value)
-
-
 def _row_evidence(cells, row):
     return canonical_manifest_bytes({"cells":[{
-        "column":col,"raw_token":_raw(cells.get((row,col))),
+        "column":col,"raw_token":raw_token(cells.get((row,col))),
         "kind":cells[(row,col)].kind if (row,col) in cells else "absent",
         "number_format":cells[(row,col)].number_format if (row,col) in cells else "General",
         "formula":cells[(row,col)].formula if (row,col) in cells else None,
@@ -165,7 +122,7 @@ def contents_assignments(table, sheet_inventory, aliases, *, diagnostics=None):
     entries, coordinates = [], {}
     for row in sorted({row for row, _ in lookup}):
         for sc, tc in ((1, 2), (5, 6)):
-            sheet, title = _raw(lookup.get((row, sc))), _raw(lookup.get((row, tc)))
+            sheet, title = raw_token(lookup.get((row, sc))), raw_token(lookup.get((row, tc)))
             if sheet and title and normalized(sheet) not in {"лист", "листы"} and normalized(title) not in {"раздел", "разделы"}:
                 entries.append((sheet, title))
                 coordinates.setdefault((sheet, title), []).append(f"{table.name}!R{row}C{tc}")
@@ -224,16 +181,16 @@ def extract_kep2(request: Kep2Settings, *, budget=None, checkpoint=None, sheet_i
         if sheet.name not in sheet_indexes:
             cells = {(cell.row, cell.column): cell for cell in sheet.cells if cell.column <= 18}
             populated_rows = sorted({row for row, _ in cells})
-            first = {row: _raw(cells[(row, 1)]) or "" for row in populated_rows if (row, 1) in cells}
+            first = {row: raw_token(cells[(row, 1)]) or "" for row in populated_rows if (row, 1) in cells}
             sheet_indexes[sheet.name] = cells, populated_rows, first
         cells, populated_rows, first = sheet_indexes[sheet.name]
         # The reviewed method's A:R positions are a reviewed layout, not a universal
         # calendar guess. Admit that layout only when source headers agree.
-        year_header = normalized(re.sub(r"\d+\)", "", _raw(cells.get((1, 2))) or ""))
-        quarter_headers = tuple(normalized(_raw(cells.get((2, col))) or "") for col in range(3, 7))
+        year_header = normalized(re.sub(r"\d+\)", "", raw_token(cells.get((1, 2))) or ""))
+        quarter_headers = tuple(normalized(raw_token(cells.get((2, col))) or "") for col in range(3, 7))
         months = ({"янв","январь"},{"фев","февр","февраль"},{"март"},{"апр","апрель"},{"май"},{"июнь"},
             {"июль"},{"авг","август"},{"сент","сен","сентябрь"},{"окт","октябрь"},{"нояб","ноябрь"},{"дек","декабрь"})
-        month_headers=tuple(normalized(re.sub(r"\d+\)","",_raw(cells.get((1,col))) or "")) for col in range(7,19))
+        month_headers=tuple(normalized(re.sub(r"\d+\)","",raw_token(cells.get((1,col))) or "")) for col in range(7,19))
         if (year_header not in {"год", "год / year", "year"} or quarter_headers != ("i", "ii", "iii", "iv")
                 or any(header not in accepted for header,accepted in zip(month_headers,months))):
             raise Kep2Error("rosstat.kep2.period_layout_unreviewed")
@@ -306,7 +263,7 @@ def extract_kep2(request: Kep2Settings, *, budget=None, checkpoint=None, sheet_i
             current_year_literal = ""
             row_year_literals = {}
             finished = False
-            headers = [" | ".join(_raw(cells.get((row, col))) or "" for col in range(1, 19)).rstrip(" |") for row in (1, 2)]
+            headers = [" | ".join(raw_token(cells.get((row, col))) or "" for col in range(1, 19)).rstrip(" |") for row in (1, 2)]
             notes = [text for text in first.values() if re.match(r"^\s*\d{1,3}\)", text)]
             first_row = bisect_right(populated_rows, anchor)
             last_row = bisect_left(populated_rows, stop)
@@ -329,15 +286,15 @@ def extract_kep2(request: Kep2Settings, *, budget=None, checkpoint=None, sheet_i
                         notes.append(first_text)
                         finished = True
                     else:
-                        headers.append(" | ".join(_raw(cells.get((row, col))) or "" for col in range(1, 19)).rstrip(" |"))
+                        headers.append(" | ".join(raw_token(cells.get((row, col))) or "" for col in range(1, 19)).rstrip(" |"))
                     current_year = None
                     continue
                 elif current_year is None:
-                    line = " | ".join(_raw(cells.get((row, col))) or "" for col in range(1, 19)).rstrip(" |")
+                    line = " | ".join(raw_token(cells.get((row, col))) or "" for col in range(1, 19)).rstrip(" |")
                     if line:
                         headers.append(line)
                     continue
-                if current_year is not None and (head or any(_raw(cells.get((row, col))) not in {None, ""} for col in range(2, 19))):
+                if current_year is not None and (head or any(raw_token(cells.get((row, col))) not in {None, ""} for col in range(2, 19))):
                     candidates_by_year.setdefault(current_year, []).append(row)
                     row_year_literals[row] = current_year_literal
             if not candidates_by_year:
@@ -374,8 +331,9 @@ def extract_kep2(request: Kep2Settings, *, budget=None, checkpoint=None, sheet_i
                         _row_evidence(cells,row)))
                 for col in range(2, 19):
                     cell = cells.get((chosen, col))
-                    raw = _raw(cell)
-                    value, status, footnotes = numeric_token(raw, formula_without_cache=bool(cell and cell.formula and cell.value is None))
+                    token = cell_token(cell)
+                    raw = token.raw
+                    value, status, footnotes = token.qualified(unit)
                     _,year_notes=strip_footnotes(row_year_literals[chosen])
                     footnotes=tuple(dict.fromkeys((*year_notes,*footnotes)))
                     frequency, start, end, display = period(year, col)
@@ -391,7 +349,7 @@ def extract_kep2(request: Kep2Settings, *, budget=None, checkpoint=None, sheet_i
                         "russia_publisher_scope", "interval",
                         cell.kind if cell else "absent", cell.number_format if cell else "General",
                         cell.formula if cell else None, row_year_literals[chosen],
-                        " | ".join(filter(None, (_raw(cells.get((r, col))) for r in (1, 2))))))
+                        " | ".join(filter(None, (raw_token(cells.get((r, col))) for r in (1, 2))))))
     status = "partial" if diagnostics else "complete"
     materialized=tuple(key for key in required if any(value.indicator_id==key for value in values))
     interpreted=tuple(key for key in materialized if all(value.unit is not None and value.value_status!="unparsed" for value in values if value.indicator_id==key))

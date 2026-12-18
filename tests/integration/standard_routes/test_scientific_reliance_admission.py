@@ -9,7 +9,7 @@ from stratbox.actions.model import (
     Call, CommandDefinition, CommandSpec, GraphBody, InputRef, MethodRef, OperationDefinition,
     OutputRef, PortContract, ReuseContract,
 )
-from stratbox.actions.plan import CanonicalValueRef
+from stratbox.actions.model.references import CanonicalValueRef
 from stratbox.core.execution.contracts import ExecutionSettings
 from stratbox.core.execution.runner.backends.local import LocalPythonBackend
 from stratbox.core.storage.evidence.store import StateEvidenceStore

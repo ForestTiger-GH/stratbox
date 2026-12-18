@@ -11,8 +11,8 @@ from openpyxl import load_workbook
 from stratbox.core.execution.contracts import ExecutionSettings
 from stratbox.sdk import StrategyBox
 from stratbox.sdk.analytical import AnalyticalWorkspace
-from stratbox.sdk.analytical.escrow import SOURCE
-from stratbox.sdk.analytical.industry import SOURCES
+from stratbox.sdk.analytical.history.naming import SOURCE
+from stratbox.sdk.analytical.history.naming import SOURCES
 from stratbox.shared.data.materials.carriers import Material
 from tests.integration.notebook_tasks.http_fixture import ResourceHTTP
 from tests.integration.notebook_tasks.test_escrow import _ten_measure_publication
@@ -295,7 +295,7 @@ def test_local_history_path_is_retained_and_exported_as_exact_original(tmp_path)
 
 
 def test_escrow_history_science_and_identity_are_equal_across_worker_profiles():
-    from stratbox.sdk.analytical._parallel import completed
+    from stratbox.sdk.analytical.execution.parallel import completed
     from stratbox.shared.data.history import RevisionPolicy
 
     issues = ('2026-04-01', '2026-05-01', '2026-06-01')

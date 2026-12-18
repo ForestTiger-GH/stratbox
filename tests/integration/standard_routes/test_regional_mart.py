@@ -9,7 +9,8 @@ from pathlib import Path
 from openpyxl import load_workbook
 import pytest
 
-from stratbox.actions.products.regional_mart.profile import BOOK_NAMES, INDEX_NAME, SHEETS, TOC
+from stratbox.actions.products.regional_mart.contracts import BOOK_NAMES, INDEX_NAME, TOC
+from stratbox.actions.products.regional_mart.pilot.profile import SHEETS
 from stratbox.sdk.analytical import AnalyticalWorkspace
 from stratbox.shared.identity import ByteIdentity
 

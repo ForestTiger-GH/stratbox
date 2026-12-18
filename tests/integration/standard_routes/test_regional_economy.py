@@ -9,12 +9,12 @@ from zipfile import ZipFile
 from openpyxl import Workbook
 import pytest
 
-from stratbox.actions.products.regional_mart.economy_materials import (
+from stratbox.actions.products.regional_mart.periods.inputs.economy_materials import (
     ESCROW, INDUSTRY, LEGAL, POPULATION, SME, original_rows,
 )
-from stratbox.actions.products.regional_mart.real_economy import extract
+from stratbox.actions.products.regional_mart.periods.inputs.real_economy import extract
 from stratbox.domains.cbr.common.escrow import ESCROW_INDICATOR_SPECS, REVEALED_INDICATORS
-from stratbox.sdk._space_sources_tables import _field
+from stratbox.sdk.space.acquisition.tables import _field
 from stratbox.shared.reference.geography.regional import resolve_row
 from tests.domains_target.fns.fixtures import FORM_EPOCHS, encoded, fixture, form_workbook
 
@@ -88,16 +88,16 @@ def test_sme_json_and_wide_csv_preserve_codes_totals_and_partial_geography():
     items[-1]['cnt_name'] = 'Республика Адыгея'
     facts = _replay(_source(SME, '2026-11-10', 'sme.json', encoded(items)))
     key = 'sb-ru:adygea@subject', date(2026, 11, 30)
-    assert facts['fns.sme.all_micro', *key][:2] == (85, 'calculated')
-    assert facts['fns.sme.cnt_total', *key][:2] == (101, 'observed')
+    assert facts[('fns.sme.all_micro', *key)][:2] == (85, 'calculated')
+    assert facts[('fns.sme.cnt_total', *key)][:2] == (101, 'observed')
     assert len(facts) == 12 + 3
     header = 'region_code,region_name,total,ul_micro,ul_small,ul_medium,ip_micro,ip_small,ip_medium\n'
     values = '01,Республика Адыгея,101,40,10,1,45,4,1\n'
     source = _source(SME, '2026-11-10', 'SME-REG.csv', (header + values).encode('utf-8-sig'))
     wide = _facts(source)
     assert len(wide) == 12
-    assert wide['fns.sme.cnt_ul_total', *key][:2] == (51, 'calculated')
-    assert wide['fns.sme.all_normal', *key][0] == 2
+    assert wide[('fns.sme.cnt_ul_total', *key)][:2] == (51, 'calculated')
+    assert wide[('fns.sme.all_normal', *key)][0] == 2
     partial = (header + values.replace('40,10,', '40,,')).encode()
     limited = _facts(_source(SME, '2026-11-10', 'SME-REG.csv', partial))
     assert ('fns.sme.all_mini', *key) not in limited

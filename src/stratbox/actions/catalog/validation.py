@@ -7,7 +7,8 @@ from stratbox.shared.errors import ErrorRef
 from stratbox.actions.model import Call, MapCall, DispatchCall, RepeatUntil, CollectCall, InputRef, OutputRef, ParameterRef, CommandDefinition, PortContract, GraphBody, ControlInput, Condition, TargetRef
 from stratbox.actions.catalog.closure import graph_calls, graph_bounds
 from stratbox.actions.model.graph import control_parts
-from stratbox.actions.plan.models import CanonicalValueRef, TemplateInput, ValueRef
+from stratbox.actions.model.references import CanonicalValueRef
+from stratbox.actions.plan.models import TemplateInput, ValueRef
 
 
 def _expressions(value):
@@ -77,7 +78,7 @@ def validate_catalog(actions, errors, domains=None):
                 raise StratboxValueError('definition.command_composition')
             continue
         if body is not None:
-            deferred[definition.id] = _validate_body(body, actions, definition, errors,
+            deferred[definition.id] = validate_graph_body(body, actions, definition, errors,
                 domain_parameters=domain_parameters)
     # A normal authoring graph cannot recursively invoke itself. Recipes may
     # unroll a finite representation recursion whose explicit depth bound is
@@ -156,8 +157,9 @@ def _possible_types(consumer, producer):
         for a in _types(consumer) for b in _types(producer))
 
 
-def _validate_body(body, actions, definition, errors, *, input_names=None, parameter_names=None,
-                   input_contracts=None, resolved=False, domain_parameters=None, parameter_contracts_for=None):
+def validate_graph_body(body, actions, definition, errors, *, input_names=None, parameter_names=None,
+                        input_contracts=None, resolved=False, domain_parameters=None, parameter_contracts_for=None):
+    """Check declared or resolved wiring before lowering it to a physical plan."""
     if not isinstance(body, GraphBody):
         raise StratboxTypeError('recipe.graph_required')
     input_names = set(definition.inputs) | set(definition.entrances) if input_names is None else set(input_names)
@@ -275,7 +277,7 @@ def _validate_body(body, actions, definition, errors, *, input_names=None, param
                 raise StratboxValueError('graph.control_invalid')
             nested_definition = replace(definition, outputs={step.state_output: PortContract('inference_state')},
                 acceptance=type(definition.acceptance)(), data_stages={})
-            deferred.extend(_validate_body(step.body, actions, nested_definition, errors,
+            deferred.extend(validate_graph_body(step.body, actions, nested_definition, errors,
                 input_names=input_names | set(step.inputs) | {step.state_input}, parameter_names=parameter_names,
                 input_contracts=input_contracts, resolved=True, domain_parameters=domain_parameters,
                 parameter_contracts_for=parameter_contracts_for))

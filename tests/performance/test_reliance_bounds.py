@@ -3,7 +3,7 @@
 from dataclasses import replace
 
 from stratbox.actions.model import MethodRef
-from stratbox.actions.plan import CanonicalValueRef
+from stratbox.actions.model.references import CanonicalValueRef
 from stratbox.sdk import StrategyBox
 from tests.integration.standard_routes.test_lifecycle_science import TARGET, scientific_domain, source
 from tests.integration.standard_routes.test_required_qualification_reliance import strict_action

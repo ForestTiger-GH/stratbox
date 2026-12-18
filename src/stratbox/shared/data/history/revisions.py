@@ -9,7 +9,7 @@ from stratbox.shared.data.history.ledger import _expectations
 from stratbox.shared.data.history.ledger import _observation_payload
 from stratbox.shared.data.history.ledger import _result
 from stratbox.shared.data.history.ledger import _union_ledgers
-from stratbox.shared.data.history.ledger import stable_semantics
+from stratbox.shared.data.history.view import stable_semantics
 from stratbox.shared.data.history.membership import HistoryMembership
 from stratbox.shared.data.history.models import RevisionDecision
 from stratbox.shared.data.history.policy import revision_policy

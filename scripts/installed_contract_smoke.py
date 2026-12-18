@@ -183,6 +183,10 @@ def qualify(package_root):
                 csv.require()
                 assert csv.output('physical').material.identity == exported.output('csv').identity
 
+    from stratbox.sdk.analytical.catalog import _TASKS, resolve_task
+    jobs = {task: resolve_task(task).__module__ for task in _TASKS}
+    if jobs != dict(_TASKS) or len(jobs) != 8:
+        raise RuntimeError('Installed analytical task routes are incomplete')
     matrices = installed_type_and_carrier_matrix()
     profile = installed_profile_recovery()
     native_payloads = installed_native_payload_matrix()
@@ -195,7 +199,7 @@ def qualify(package_root):
         'catalog_identity': snapshot.identity, 'resolved_locators': len(resolved),
         'locators': resolved, 'routes': ['portable_exact_decimal', 'dbf_csv_preservation',
             'csv_physical_evidence'], 'portable_and_carrier_matrix': matrices,
-        'operating_profile': profile, 'native_payloads': native_payloads, 'status': 'passed'}
+        'operating_profile': profile, 'analytical_tasks': jobs, 'native_payloads': native_payloads, 'status': 'passed'}
 
 
 if __name__ == '__main__':

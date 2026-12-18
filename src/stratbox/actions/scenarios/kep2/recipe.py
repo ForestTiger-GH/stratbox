@@ -3,7 +3,7 @@
 from dataclasses import replace
 
 from stratbox.actions.model import Call, CollectCall, GraphBody, InputRef, OutputRef
-from stratbox.actions.plan.models import CanonicalValueRef
+from stratbox.actions.model.references import CanonicalValueRef
 from stratbox.shared.data.expectations import ExpectationSet
 from stratbox.shared.errors import StratboxValueError
 

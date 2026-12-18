@@ -323,7 +323,9 @@ def model_inputs(inputs, settings, context):
         from dataclasses import fields
         if any(isinstance(getattr(value, item.name), SourcePayload) for item in fields(value)):
             raise StratboxValueError("sors.interpreted_inputs_required")
-        value = parse_source_inputs(value, config.as_of_date, config.publication_step)
+        meanings = settings.get("source_meanings") if isinstance(settings, Mapping) else None
+        value = parse_source_inputs(value, config.as_of_date, config.publication_step,
+                                    **({"bindings": meanings} if meanings is not None else {}))
     if not isinstance(value, SorsSourceBundle):
         raise StratboxTypeError("sors.source_bundle_required")
     if retained_uses:

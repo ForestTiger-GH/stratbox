@@ -5,8 +5,8 @@ from datetime import date
 
 from openpyxl import load_workbook
 
-from stratbox.actions.products.regional_mart.catalog import sheets_for, targets_for
-from stratbox.actions.products.regional_mart.profile import BOOK_NAMES
+from stratbox.actions.products.regional_mart.periods.catalog import sheets_for, targets_for
+from stratbox.actions.products.regional_mart.contracts import BOOK_NAMES
 from stratbox.domains.cbr.common.publications import ESCROW_INDEX, SORS_INDEX
 from stratbox.domains.cbr.domain import DOMAIN
 from stratbox.domains.fns.common.access import LEGAL_INDEX, SME_DATA, SME_INDEX

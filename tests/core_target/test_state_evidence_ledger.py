@@ -282,3 +282,46 @@ os._exit(72)
             assert len(tuple(journal.evidence.acceptance_records(journal.journal.read()[0])))==2
             assert journal.collect_objects()['objects_deleted']==0
         journal.validate_integrity()
+
+
+def test_checkpoint_and_active_reader_share_exact_pages_proofs_and_integrity(tmp_path):
+    with StateEvidenceStore.open(tmp_path / 'active') as store:
+        first = commit(store, 'parent')
+        parent, = store.evidence.acceptance_records(first)
+        ref = parent['accepted_use_ref']
+        group = store.acceptance.commit_acceptance(
+            commit_id='children', run_id='run',
+            records=tuple(member(f'child-{index}', dependency_uses=(ref,)) for index in range(3)))
+        first_page = store.evidence.acceptance_page(group, limit=1)
+        edges = store.evidence.dependencies(ref, reverse=True, limit=1)
+        report = store.validate_integrity()
+        store.export_checkpoint(tmp_path / 'backup')
+        with StateEvidenceStore.checkpoint_view(tmp_path / 'backup') as saved:
+            assert saved.validate_integrity() == report
+            for source in (store, saved):
+                assert source.evidence.accepted_record(ref)['value_identity'] == 'same-content'
+                assert source.evidence.acceptance_page(group, limit=1) == first_page
+                assert source.evidence.dependencies(ref, reverse=True, limit=1) == edges
+                page = source.evidence.acceptance_page(group, limit=1, cursor=first_page['next_cursor'])
+                assert page['offset'] == 1 and page['entries'][0]['accepted_value_id'] == 'child-1'
+                with pytest.raises(ValueError, match='page_limit'):
+                    source.evidence.acceptance_page(group, max_bytes=1)
+                with pytest.raises(ValueError, match='page_limit'):
+                    source.evidence.dependencies(ref, reverse=True, max_bytes=1)
+
+
+def test_partial_mark_restarts_after_a_new_group_and_preserves_every_live_member():
+    with StateEvidenceStore.memory() as store:
+        first = commit(store, 'before')
+        assert not store.collect_objects(max_scan=1)['scan_complete']
+        second = commit(store, 'after')
+        for _ in range(100):
+            step = store.collect_objects(max_scan=1)
+            assert step['objects_deleted'] == 0
+            if step['scan_complete']:
+                break
+        assert step['scan_complete']
+        for fact, identity in ((first, 'before'), (second, 'after')):
+            record, = store.evidence.acceptance_records(fact)
+            assert record['accepted_value_id'] == identity
+        assert store.validate_integrity()['tail'] == 2

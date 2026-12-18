@@ -2,7 +2,7 @@
 
 from stratbox.actions.commands._contracts import C, DATASET, P
 from stratbox.actions.commands.regional_mart._contracts import NO_TARGET, PRODUCT, RUNTIME, WORKBOOK_ERROR
-from stratbox.actions.products.regional_mart.profile import ROLES
+from stratbox.actions.products.regional_mart.contracts import ROLES
 from stratbox.shared.errors import ErrorRef
 
 DEFINITION = C('command.regional_mart.verify', {'dataset': DATASET,

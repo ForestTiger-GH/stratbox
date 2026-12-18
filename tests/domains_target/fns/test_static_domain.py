@@ -215,3 +215,29 @@ def test_stock_change_never_promotes_unknown_event_accumulation_to_stock():
     unresolved = replace(history, rows=tuple({**row, "measure_kind": "count"} for row in history.rows))
     with pytest.raises(ExecutionFailure, match="measure_kind_mismatch"):
         calculate_change({"observations": unresolved}, STOCK_CHANGE.settings, context())
+
+
+def test_sme_independent_six_way_check_survives_absent_subtotals():
+    from stratbox.domains.fns.methods.validation.sme import reconcile
+
+    source = fixture(count=1)[0]
+    del source['cnt_ul_total'], source['cnt_ip_total']
+    components = {key: 1 for key in SME_RULES.counters if not key.endswith('total')}
+    source.update(components, cnt_total=999)
+    with pytest.raises(ValueError, match='counter_total_inconsistent'):
+        sme_value(payload=encoded([source]))
+    checks = {item.identity: item for item in reconcile({**components, 'cnt_total': 999})}
+    total = checks['total_from_six']
+    assert (total.status, total.candidate, total.published, total.basis) == ('conflict', 6, 999, 'direct_six')
+    assert all(origin == 'published' for _, _, origin in total.operands)
+    assert checks['cnt_ul_total'].candidate == checks['cnt_ip_total'].candidate == 3
+    source['cnt_total'] = 6
+    dataset = sme_value(payload=encoded([source]))
+    assert {row['metric'] for row in dataset.rows} == set(components) | {'cnt_total'}
+    assert dataset.assessment.status == 'partial'
+    components['cnt_ip_micro'] = 0
+    assert reconcile({**components, 'cnt_total': 5})[-1].status == 'verified'
+    del components['cnt_ip_micro']
+    assert reconcile(components)[-1].status == 'unverified'
+    hidden = reconcile(components, protected={'cnt_ip_micro'})
+    assert hidden[-1].status == 'unverified' and hidden[-1].candidate is None
