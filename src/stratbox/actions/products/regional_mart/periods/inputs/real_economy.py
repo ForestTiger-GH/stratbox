@@ -14,6 +14,9 @@ from stratbox.domains.cbr.common.escrow import (
 from stratbox.domains.cbr.methods.tables.project_finance.historical import HISTORICAL_INDICATORS
 from stratbox.domains.fns.common.mappings import MEASURE_ORDER, PREFIXES, epoch, mapping
 from stratbox.domains.fns.common.semantics import COUNTER_ALIASES, COUNTERS
+from stratbox.domains.rosstat.common.population.editions import CHANNELS
+from stratbox.domains.rosstat.common.population.records import SCHEMAS, rows as population_rows
+from stratbox.domains.rosstat.methods.population.values import territory
 from stratbox.domains.rosstat.methods.interpretation.population import POPULATION_EDITIONS
 from stratbox.shared.reference.geography import resolve_region
 from stratbox.domains.fns.methods.validation.sme import require_consistent
@@ -266,6 +269,38 @@ def _escrow(source, sink, rows):
               method=basis if indicator in REVEALED_INDICATORS else 'direct')
 
 
+def _population_records(source, sink):
+    day = date(int(source.issue), 1, 1)
+    data = source.data()
+    header = csv.DictReader(StringIO(data.decode("utf-8"), newline=""), strict=True)
+    target = next(header, {}).get("publication_id", "").removesuffix(".publications")
+    if target not in CHANNELS:
+        raise ValueError("Unrecognized regional population release.")
+    totals = {}
+    for item in population_rows(data, "regions", target, source.issue,
+                                source_hash=source.source_sha256 or None):
+        match = territory(item["source_label"], source.issue, regional=item["source_table"] == "regions")
+        if not match or match.row_id != item["region_id"] or match.perimeter_id != item["perimeter"]:
+            raise ValueError("Unconfirmed population perimeter.")
+        proof = json.loads(item["cell_evidence"])["total"]
+        location = item["source_sheet"] + "!" + proof["cell"]
+        if item["member_path"]:
+            location = item["member_path"] + "#" + location
+        row = dict(value_status=item["total_status"], value=item["total"], unit="person",
+                   raw_token=proof.get("token"), evidence_ref=location)
+        if "component_mismatch" in json.loads(item["quality_flags"]):
+            row.update(value_status="unparsed", value=None)
+        previous = totals.get(match.row_id)
+        if previous:
+            if (previous["value_status"], previous["value"]) != (row["value_status"], row["value"]):
+                sink.warn(f'Conflicting population totals at {match.row_id} in {source.issue}.')
+                row.update(value_status="unparsed", value=None)
+            row["evidence_ref"] = previous["evidence_ref"] + " = " + location
+        totals[match.row_id] = row
+    for row_id, row in totals.items():
+        _emit(sink, row, "population.permanent", row_id, day - timedelta(days=1), day)
+
+
 def _population(source, sink, rows):
     year = int(source.issue)
     if year not in POPULATION_EDITIONS:
@@ -334,6 +369,8 @@ def extract(source, sink):
     """Accept an original, an ordinary source-observations.v1 record or a Tabularium FNS CSV."""
     try:
         wide = False
+        if source.target == POPULATION and source.schema == SCHEMAS["regions"]:
+            return _population_records(source, sink)
         if source.schema == 'source-observations.v1':
             rows = _records(source, sink)
         elif source.target in (SME, LEGAL) and source.name.casefold().endswith('.csv'):

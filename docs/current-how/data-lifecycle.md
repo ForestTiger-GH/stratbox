@@ -271,7 +271,7 @@ dispute or incomplete proof prevents positive use when that package is checked.
 A scope outside the change still has its own assessment. Historical inspection
 can still read the stored body and its claims. A later source issue or method
 revision can affect freshness independently of reliance on the pinned version.
-[Canonical package verification](../../src/stratbox/core/storage/evidence/reliance.py)
+[Canonical package verification](https://github.com/ForestTiger-GH/stratbox/blob/39380804a4ac96987df7286991da20940c437794/src/stratbox/core/storage/evidence/reliance.py)
 
 Each consuming command captures the cut as it selects its execution route.
 The method and logical acceptance have their own recheck boundaries, and a
@@ -384,7 +384,7 @@ coverage and operational notebook timing retain their separately stated scope.
 The original multi-issue Colab runs and optional real SORS inputs require their
 actual retained material for an equivalent scientific claim.
 
-The runnable [offline lifecycle example](../../examples/data_lifecycle.py)
+The runnable [offline lifecycle example](https://github.com/ForestTiger-GH/stratbox/blob/39380804a4ac96987df7286991da20940c437794/examples/data_lifecycle.py)
 combines catalog calendar lookup, independent partial/open coverage, ordinary
 portable actions and exact accepted evidence. Its explicit unknown currentness
 shows that representation acceptance supplies no scientific publisher claim.

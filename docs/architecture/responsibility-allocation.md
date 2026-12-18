@@ -4,6 +4,10 @@ The standard layer defines what a command means, which values it consumes and pr
 
 Applications own UI, schedules, deployment, credentials and destination configuration. They submit the same prepared plan through the SDK. Optional providers implement neutral contracts and are selected independently of source identity.
 
+For a planned shared deployment, the [host and client responsibilities under PD-SB-HOST-2026-10-12-01](../what/strategy-box/host-deployment-commitment.md)
+place shared execution and state on the host. A local DataSpace continues to
+own its own files and task receipts today.
+
 A successful computation, accepted output, confirmed write and channel delivery are different facts. Runtime contracts preserve each distinction through composition and recovery.
 
 The action layer owns request/intent semantics and validated plan structure.

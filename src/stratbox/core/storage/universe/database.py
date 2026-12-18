@@ -162,9 +162,12 @@ def _insert(db, key, review, observations):
                    ((key, source, metric, *definition)
                     for (source, metric), definition in review.measures.items()))
     # The path column is the immutable catalog address used in both row keys.
-    for ref, ordinal, row in observations:
+    for ref, ordinal, row, restriction in observations:
         target = ref.metadata["target"]
-        fact, restriction = review.project(target, row)
+        if restriction:
+            fact = None
+        else:
+            fact, restriction = review.project(target, row)
         db.execute("INSERT INTO source_observation VALUES (?,?,?,?,?,?,?)",
                    (key, ref.key, ordinal, target, ref.sha256, encode(row).decode(), restriction))
         if fact:

@@ -6,4 +6,4 @@ Use `StrategyBox.sources.list(domain_id='cbr')` to discover records. Invoke `sce
 
 Statistical workbooks, reporting forms, service networks, corporate lending and escrow retain their own physical and semantic admission rules. The source-neutral flow does not impose a universal workbook geometry. Calculations consume validated observations; views and products use separate targets.
 
-See [statistics](cbr-statistical-workbooks.md), [forms](cbr-reporting-forms.md), [service networks](cbr-service-network.md), [corporate lending](cbr-corporate-lending.md), [escrow](cbr-escrow.md), and the generic [offline route example](../../examples/source_route.py).
+See [statistics](cbr-statistical-workbooks.md), [forms](cbr-reporting-forms.md), [service networks](cbr-service-network.md), [corporate lending](cbr-corporate-lending.md), [escrow](cbr-escrow.md), and the generic [offline route example](https://github.com/ForestTiger-GH/stratbox/blob/39380804a4ac96987df7286991da20940c437794/examples/source_route.py).

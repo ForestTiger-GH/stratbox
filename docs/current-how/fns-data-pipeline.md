@@ -1,7 +1,7 @@
 # FNS: standard commands and source-specific evidence
 
 The static entry point is
-[`domains/fns/domain.py`](../../src/stratbox/domains/fns/domain.py). It declares two
+[`domains/fns/domain.py`](https://github.com/ForestTiger-GH/stratbox/blob/39380804a4ac96987df7286991da20940c437794/src/stratbox/domains/fns/domain.py). It declares two
 continuing source records: `fns.sme` and `fns.1yur`. Each record supplies narrow
 settings and methods for standard commands. Operations, scenarios, scheduling,
 provider selection and execution belong to the common layers.

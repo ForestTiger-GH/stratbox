@@ -11,8 +11,9 @@ from stratbox.actions.products.regional_mart.contracts import BOOK_NAMES, INDEX_
 from stratbox.sdk import DataSpace
 from tests.domains_target.fns.fixtures import FORM_EPOCHS, encoded, fixture, form_workbook
 from tests.integration.notebook_tasks.test_dbf_exports import archive_bytes
+from tests.integration.space.test_population_records import january
 from tests.integration.standard_routes.test_regional_economy import (
-    industrial_archive, population_workbook, project_finance_workbook,
+    industrial_archive, project_finance_workbook,
 )
 
 
@@ -31,7 +32,7 @@ def test_local_regional_edition_admits_manual_originals_without_prior_series_run
     materials = {
         'fns.1yur': (f'{day}.zip', legal),
         'fns.sme': ('statistics.json', encoded(counters)),
-        POPULATION: ('BUL_MO_2024.xlsx', population_workbook()),
+        POPULATION: ('BUL_MO_2024.xlsx', january(2024)),
         INDUSTRY: ('info-stat-06-2026.zip', industrial_archive()),
         ESCROW: ('01082026.xlsx', project_finance_workbook()),
     }
@@ -40,7 +41,8 @@ def test_local_regional_edition_admits_manual_originals_without_prior_series_run
             (space.incoming(target) / filename).write_bytes(payload)
         result = space.run('regional_mart', profile='ru-macro', prepare='local', as_of='2026-12-17')
         assert result.outcome == 'partial'
-        assert len(result.original_refs) == 5
+        assert len(result.original_refs) == 4
+        assert [ref.member for ref in result.records_refs] == ["regions/part-0001.csv"]
         paths = {path.name: path for path in result.files()}
         assert paths.keys() == set(BOOK_NAMES.values())
         assert all(path.is_relative_to(tmp_path / 'wiki') for path in paths.values())

@@ -1,7 +1,7 @@
 # Frank RG command specifications
 
 The public entry point is the immutable `DOMAIN` in
-[domain.py](../../src/stratbox/domains/frank_rg/domain.py). It is a static catalog
+[domain.py](https://github.com/ForestTiger-GH/stratbox/blob/39380804a4ac96987df7286991da20940c437794/src/stratbox/domains/frank_rg/domain.py). It is a static catalog
 of source-specific command specifications. The common actions catalog
 defines executable commands, operations, scenarios and cascades.
 

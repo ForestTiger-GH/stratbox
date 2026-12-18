@@ -191,6 +191,12 @@ def source(box, target, route, issue, supplied, filename, fmt, observed_at, *, l
         if not remote and suffix:
             raise ValueError("The filename conflicts with the inspected carrier.")
         name = fallback
+    if route.asset_id in ("population_workbook", "population_operational"):
+        from stratbox.domains.rosstat.common.population.editions import candidate
+        if native := candidate(name):
+            if native[0] != target or issue and native[1] != issue:
+                raise ValueError("intake.issue_conflict")
+            issue = native[1]
     if route.slot.startswith("form-0409"):
         from stratbox.sdk.space.intake.recognition import FORM_FILE
         match = FORM_FILE.fullmatch(name)

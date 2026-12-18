@@ -4,7 +4,7 @@ The domain handles caller-delivered workbooks. A filesystem inventory or supplie
 bytes is the acquisition boundary. Automatic retrieval from a Frank RG website
 is outside the declared source method.
 
-The single catalog is [domain.py](../../src/stratbox/domains/frank_rg/domain.py).
+The single catalog is [domain.py](https://github.com/ForestTiger-GH/stratbox/blob/39380804a4ac96987df7286991da20940c437794/src/stratbox/domains/frank_rg/domain.py).
 Its immutable maps contain fourteen continuing series, one shared delivered-file
 publication channel, shared naming rules, and explicit scientific obligations.
 Series records directly bind standard command IDs to a method, typed settings and

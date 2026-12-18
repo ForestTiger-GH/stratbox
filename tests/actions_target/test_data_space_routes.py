@@ -15,8 +15,14 @@ def test_standard_series_feeds_and_product_placements_are_complete():
     assert len(routes.by_prefix) == 26
     series = {s for d in snapshot.domains.domains.values() for s in d.series}
     feeds = {f for d in snapshot.domains.domains.values() for f in d.common.get('publications', {})}
-    assert len(series) == 97
-    assert len(feeds) == 6
+    assert len(series) == 98
+    assert len(feeds) == 7
+    bulletin = routes.resolve('rosstat.population_municipalities')
+    operational = routes.resolve('rosstat.population_operational')
+    assert bulletin.prefix == operational.prefix
+    assert (bulletin.slot, operational.slot) == ('population-workbook', 'population-operational')
+    assert set(bulletin.formats) == {'xlsx', 'zip', 'rar'}
+    assert operational.formats == ('xlsx',)
     assert {route.target for route in routes.entries} == series | feeds
     assert {routes.resolve(target).target for target in series} == series
     assert set(routes.products) == {product.id for product in snapshot.domains.products()}

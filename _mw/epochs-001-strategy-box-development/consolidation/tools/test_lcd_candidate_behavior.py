@@ -1315,17 +1315,17 @@ def probe_curated_machine_admission() -> dict:
         compile_definition(ref, name, d)
     status = d["AdmissionStatus"]
     definition = d["OperationDefinition"](
-        "bank.report", "schema-v1", "Bank report",
+        "bank.report", "Bank report",
         "safe-input-schema", "safe-output-schema",
         "compute", True, "machine_allowed")
     class Catalog:
         approved = True
         allow_machine = True
-        def get_approved(self, operation_id, contract_revision):
-            if not self.approved or operation_id != "bank.report" or contract_revision != "schema-v1":
+        def get_approved(self, operation_id):
+            if not self.approved or operation_id != "bank.report":
                 return None
             return definition if self.allow_machine else d["OperationDefinition"](
-                "bank.report", "schema-v1", "Bank report",
+                "bank.report", "Bank report",
                 "safe-input-schema", "safe-output-schema",
                 "compute", False, "hidden")
         def list_authorized(self, trusted_actor):
@@ -1339,7 +1339,7 @@ def probe_curated_machine_admission() -> dict:
             return {"period": params["period"]}
     class Bindings:
         available = True
-        def is_available(self, operation_id, contract_revision):
+        def is_available(self, operation_id):
             return self.available
     class Policy:
         allow = True
@@ -1370,7 +1370,7 @@ def probe_curated_machine_admission() -> dict:
         Catalog(), Schema(), Bindings(), Policy(), Application())
     gateway = d["MachineGateway"](catalog, schema, bindings, policy, app)
     invoke = d["MachineInvocation"]("stable-intent-key", "bank.report",
-                                     "schema-v1", {"period": "2026-07"})
+                                     {"period": "2026-07"})
     result = gateway.invoke("trusted-host-principal", invoke)
     assert result.accepted and result.status is status.ACCEPTED
     assert result.run_ref == "run-1" and len(app.calls) == 1
@@ -1381,7 +1381,7 @@ def probe_curated_machine_admission() -> dict:
     assert gateway.invoke("trusted-host-principal", invoke).status is status.REJECTED
     catalog.allow_machine = True
     altered = d["MachineInvocation"](
-        "stable-intent-key", "bank.report", "schema-v1",
+        "stable-intent-key", "bank.report",
         {"period": "2026-07", "handler": "os.system"})
     assert gateway.invoke("trusted-host-principal", altered).safe_code == "PARAMETER_SCHEMA_INVALID"
     bindings.available = False

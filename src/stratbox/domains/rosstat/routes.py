@@ -1,7 +1,7 @@
 """Bind each reviewed consumer to a specific asset of a Rosstat release."""
 from stratbox.shared.data.space.routes import AssetBinding, SourceCollection
 from stratbox.domains.rosstat.common.publications import (
-    RUSSIA, REGIONS, KEP2_PUBLICATION, POPULATION_PUBLICATION,
+    RUSSIA, REGIONS, KEP2_PUBLICATION, POPULATION_PUBLICATION, OPERATIONAL_PUBLICATION,
 )
 
 _SLOTS = {
@@ -25,6 +25,9 @@ def _family(code, publication, consumer=None):
                                   (consumer,) if consumer and asset == primary else ())
                      for asset in sorted(assets))
     numbered = AssetBinding(publication.id, 'annex_', 'annex-', partition, digits=-3)
+    if publication is POPULATION_PUBLICATION:
+        bindings += (AssetBinding(OPERATIONAL_PUBLICATION.id, 'population_operational',
+            'population-operational', 'year', ('rosstat.population_operational',)),)
     return SourceCollection('russia/authorities/rosstat/' + code, (*bindings, numbered))
 
 

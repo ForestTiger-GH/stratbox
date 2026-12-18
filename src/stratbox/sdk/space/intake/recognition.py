@@ -176,6 +176,9 @@ FORM_FILE = re.compile(r'([0-9]{3})-([0-9]{4})([0-9]{2})([0-9]{2})\.(rar|zip|dbf
 
 
 def native_issue(route, name):
+    if route.asset_id in ('population_workbook', 'population_operational'):
+        from stratbox.domains.rosstat.common.population.editions import native
+        return native(route, name)
     rule = {
         'cbr.corporate_lending.debt_0105a': (r'01_05_A_Debt_corp_([0-9]{8})[.]xlsx', '%Y%m%d'),
         'cbr.corporate_lending.issuance_0104a': (r'01_04_A_New_loans_corp_([0-9]{8})[.]xlsx', '%Y%m%d'),
@@ -191,8 +194,6 @@ def native_issue(route, name):
             (r'osn-([0-9]{1,2}-[0-9]{4})[.]pdf', '%m-%Y', '%Y-%m'),
         ('rosstat.socioeconomic_regions', 'regional_archive'):
             (r'info-stat-([0-9]{1,2}-[0-9]{4})[.](?:zip|rar)', '%m-%Y', '%Y-%m'),
-        ('rosstat.population_municipalities.publications', 'population_workbook'):
-            (r'BUL_MO_([0-9]{4})[.]xlsx', '%Y', '%Y'),
     }.get((route.publication_id, route.asset_id))
     if rosstat and (match := re.fullmatch(rosstat[0], name, re.I)):
         return datetime.strptime(match[1], rosstat[1]).strftime(rosstat[2])
@@ -228,6 +229,8 @@ def identify(route, item, data, requested=None, *, attachment=None):
     suffix = item.path.suffix[1:].lower()
     target = route.target
     inferred = native_issue(route, name)
+    if route.asset_id in ('population_workbook', 'population_operational') and not inferred:
+        return None
     if target == 'fns.sme':
         inferred = sme_date(data)
     elif route.slot.startswith('form-0409'):

@@ -1,19 +1,21 @@
 # Rosstat command specifications
 
-The single [domain.py](../../src/stratbox/domains/rosstat/domain.py) exposes
+The single `domain.py` exposes
 immutable `common`, `series`, `calculations` and `products` maps.
 
 | Directory | Actual owner |
 | --- | --- |
-| `common/publications.py` | Four publication declarations, official landing URLs and shared issue/asset rules |
+| `common/publications.py` | Five publication declarations, official landing URLs and shared issue/asset rules |
 | `common/kep2.py` | Eleven-indicator dictionary |
-| `series/` | Three continuing numerical source declarations with direct standard-command bindings |
-| `methods/publications.py` | Official request preparation, bounded index recognition, issue/asset selection, evidence assessment |
-| `methods/materials.py` | Native outer-envelope qualification |
-| `methods/tables.py` | Existing physical evidence selection, scientific method dispatch, validation, native-semantic placement |
-| `methods/kep2.py` and `methods/editions.py` | Reviewed numerical rules and source-specific evidence |
-| `methods/documents.py` | Exact-original explicit document-region semantics for caller-reviewed material |
-| `methods/products.py` | Monthly KEP2 view and XLSX rendering |
+| `series/` | Four continuing numerical source declarations with direct standard-command bindings |
+| `common/population/` | Reviewed editions, CSV schemas, physical row keys, release selection and projection rules |
+| `methods/population/` | Workbook roles, headings, cell evidence, control totals and paired CSV encoding |
+| `methods/publications/` | Official request preparation, bounded index recognition, issue/asset selection, evidence assessment |
+| `methods/identification/` | Native outer-envelope qualification |
+| `methods/tables/` | Existing physical evidence selection, scientific method dispatch, validation, native-semantic placement |
+| `methods/interpretation/` | Reviewed numerical rules and source-specific evidence |
+| `methods/tables/documents.py` | Exact-original explicit document-region semantics for caller-reviewed material |
+| `methods/views/` and `methods/rendering/` | Monthly KEP2 view and XLSX rendering |
 
 A `CommandSpec` gives the method reference, frozen settings and explicit
 applicability. Methods implement `(inputs, settings, context) -> named outputs`.
@@ -42,8 +44,9 @@ counters are absent.
 Scientific obligations are explicit in `DOMAIN.common["scientific_obligations"]`:
 real national PDF table mappings, the remaining regional archive table census,
 reviewed cross-edition geography, and additional historical layouts.
-The available reviewed population editions are 2022/2023/2024; reviewed regional
-industrial layouts cover June/August 2026.
+The paired population route covers 2019–2024 bulletins and 2020–2025 estimates.
+The single-dataset population method covers the 2022–2024 workbooks.
+Reviewed regional industrial layouts cover June and August 2026.
 
 Use [publication evidence](rosstat-publications.md) for discovery and
 [the data route](rosstat-data-route.md) for extraction and products.

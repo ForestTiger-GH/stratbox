@@ -93,7 +93,7 @@ recorded source/wheel build identity. Preserve the result JSON and archive
 digest; generated package and temporary installation directories are disposable.
 
 The cross-revision profile fixture has its own
-[reproduction procedure](../../../scripts/qualification_fixtures/wave_ii/README.md).
+[reproduction procedure](https://github.com/ForestTiger-GH/stratbox/blob/39380804a4ac96987df7286991da20940c437794/scripts/qualification_fixtures/wave_ii/README.md).
 Use a fresh profile directory for each repeat. Preserve only the sanitized
 result and reproduction scripts in the public evidence package.
 

@@ -111,7 +111,7 @@ iteration, resource claim and failure. Mapping and source receipts are attached
 as actual command evidence. Scientific ledger rows remain part of the data;
 invocation events and notification delivery belong to the common runtime.
 
-The executable [example](../../examples/cbr_sors_restoration.py) accepts an
+The executable [example](https://github.com/ForestTiger-GH/stratbox/blob/39380804a4ac96987df7286991da20940c437794/examples/cbr_sors_restoration.py) accepts an
 explicit JSON mapping of role names to local original paths, or a retained input
 value. It uses the standard SDK path for source interpretation, calculation,
 retention, optional crosswalk and workbook rendering.

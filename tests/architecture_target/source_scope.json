@@ -95,6 +95,7 @@
   ],
   "rosstat": [
     "rosstat.population_municipalities",
+    "rosstat.population_operational",
     "rosstat.short_term_indicators",
     "rosstat.socioeconomic_regions",
     "rosstat.socioeconomic_russia"

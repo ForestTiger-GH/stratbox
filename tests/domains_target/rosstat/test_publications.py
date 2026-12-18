@@ -39,9 +39,11 @@ def index(source_id, text):
     ("rosstat.socioeconomic_russia", "osn-08-2026.pdf", "2026-08", "report"),
     ("rosstat.socioeconomic_regions", "info-stat-06-2026.zip", "2026-06", "regional_archive"),
     ("rosstat.short_term_indicators.publications", "2026-08.xlsx", "2026-08", "main_workbook"),
+    ("rosstat.population_municipalities.publications", "BUL_MO_2020.zip", "2020", "population_workbook"),
+    ("rosstat.population_operational.publications", "Chisl_MO_01-01-2025.xlsx", "2025", "population_operational"),
     ("rosstat.population_municipalities.publications", "BUL_MO_2024.xlsx", "2024", "population_workbook"),
 ))
-def test_four_publication_channels_preserve_distinct_issue_and_asset_rules(source_id, filename, issue, asset):
+def test_publication_channels_preserve_distinct_issue_and_asset_rules(source_id, filename, issue, asset):
     listing = index(source_id, f'<a href="/storage/mediabank/{filename}">Publication</a>')
     entry, = listing.entries
     assert (entry.source_id, entry.issue_id, entry.asset_id) == (source_id, issue, asset)
@@ -162,3 +164,15 @@ def test_explicit_document_regions_are_required_before_cell_interpretation():
     assert "explicit_supplied_document_semantics" in dataset.assessment.qualifications
     with pytest.raises(ValueError, match="review_evidence_required"):
         _documents_extract({"physical": physical}, replace(rules, material_identity=Material(b"different").identity), context())
+
+def test_population_index_keeps_january_issues_and_channels_separate():
+    page = """
+        <a href="/storage/mediabank/BUL_MO_2024.xlsx">2024</a>
+        <a href="/storage/mediabank/Chisl_MO_01-01-2024.xlsx">2023</a>
+        <a href="/storage/mediabank/unrelated-2024.xlsx">Other population data</a>
+        <a href="/storage/mediabank/body.xlsx">Численность постоянного населения Российской Федерации
+        по муниципальным образованиям на 1 января 2025 года</a>"""
+    bulletin, = index("rosstat.population_municipalities.publications", page).entries
+    operative, = index("rosstat.population_operational.publications", page).entries
+    assert (bulletin.issue_id, bulletin.asset_id) == ("2024", "population_workbook")
+    assert (operative.issue_id, operative.asset_id) == ("2025", "population_operational")

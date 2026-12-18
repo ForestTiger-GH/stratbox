@@ -102,4 +102,10 @@ def reopen(space, task, run_id, *, preview=False):
     if roles:
         doc['space_roles'] = {ref.relative_path: roles[item['relative_path']]
                               for ref, item in zip(refs, original['members']) if item['relative_path'] in roles}
-    return SpaceResult(space.store, path, doc, refs)
+    assessment = None
+    if task == "scenario.series.refresh" and any(
+            ref.role == "records" and ref.metadata.get("tables")
+            and ref.metadata.get("publication_channel") in {"bulletin", "operational"} for ref in refs):
+        from stratbox.sdk.space.acquisition.population import pair_assessment
+        assessment = pair_assessment(tuple(r for r in refs if r.role == "records"))
+    return SpaceResult(space.store, path, doc, refs, assessment=assessment)

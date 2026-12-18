@@ -4,6 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from hashlib import sha256
 
+from stratbox.domains.rosstat.common.population.editions import CHANNELS as POPULATION_CHANNELS
 from stratbox.sdk.space.intake.offices import select_capture
 from stratbox.sdk.space.acquisition.sources import OFFICES
 
@@ -102,6 +103,12 @@ def inspect_inputs(requirement, access):
             rows = tuple(r for r in rows if r.metadata.get('schema') == 'cbr.bank-offices.wide.v1'
                          and r.member.startswith('offices/'))
         derived = _edition(rows, route, issue)
+    if target in POPULATION_CHANNELS and requirement.interpret and not requirement.options.get('force'):
+        from stratbox.sdk.space.acquisition.population import qualified
+        records = access.inventory(route.prefix, 'records')
+        pair = _edition(records, route, issue or (original.metadata['issue'] if original else None))
+        if qualified(pair) and (not original or original.sha256 == pair[0].metadata.get('source_sha256')):
+            derived = pair
     newer = False
     if original and derived:
         head = derived[0]

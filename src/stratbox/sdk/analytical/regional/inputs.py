@@ -10,18 +10,22 @@ from stratbox.actions.products.regional_mart.periods.evidence import Source
 from stratbox.actions.products.regional_mart.contracts import PREPARED_SCHEMA
 from stratbox.domains.cbr.common.escrow import escrow_issue_slot, record_method
 from stratbox.domains.cbr.series.regional_finance import FINANCIAL_TABLES
-from stratbox.domains.rosstat.methods.interpretation.population import POPULATION_EDITIONS
+from stratbox.domains.rosstat.common.population.editions import CHANNELS, LAYOUTS, OPERATIONAL
+from stratbox.domains.rosstat.common.population.records import MEMBERS, SCHEMAS, table_metadata
 from stratbox.domains.rosstat.methods.interpretation.regional_industry import INDUSTRY_EDITIONS
 
 from stratbox.sdk.space.intake.recognition import native_issue
 
-_REVIEWED = {INDUSTRY: INDUSTRY_EDITIONS, POPULATION: frozenset(map(str, POPULATION_EDITIONS))}
+_REVIEWED = {INDUSTRY: INDUSTRY_EDITIONS, **{
+    key: frozenset(issue for target, issue in LAYOUTS if target == key) for key in CHANNELS}}
 
-_SCHEMAS = {'source-observations.v1', 'regional-archive.v1', PREPARED_SCHEMA}
+_SCHEMAS = {'source-observations.v1', 'regional-archive.v1', PREPARED_SCHEMA, SCHEMAS['regions']}
 
 
 def _target(ref):
     meta = ref.metadata
+    if meta.get('target') in CHANNELS:
+        return POPULATION
     if ref.role == 'originals':
         return {('rosstat.socioeconomic_regions', 'regional_archive'): INDUSTRY,
                 ('rosstat.population_municipalities.publications', 'population_workbook'): POPULATION}.get(
@@ -33,6 +37,8 @@ def _description(ref):
     meta = ref.metadata
     target, issue = _target(ref), meta['issue'] or 'rolling'
     schema = meta.get('schema_id') or meta.get('schema', '')
+    if target == POPULATION and ref.role == 'records' and meta.get('tables'):
+        schema = table_metadata(ref)['schema']
     name = meta.get('source_name') or meta.get('filename') or Path(ref.member).name
     if ref.role == 'originals':
         name = meta.get('member_filenames', {}).get(ref.member, name)
@@ -52,7 +58,7 @@ def _in_calendar(target, issue, cutoff):
     """Apply the same issue bounds before opening archives, scheduling or pinning inputs."""
     if target == INDUSTRY:
         return '2019-12' <= issue < cutoff.isoformat()[:7]
-    if target == POPULATION:
+    if target in CHANNELS:
         return 2020 <= int(issue) <= cutoff.year
     day = date.fromisoformat(issue)
     if target == ESCROW:
@@ -72,6 +78,8 @@ def _reviewed_inputs(route, items, cutoff):
     admitted, unsupported = [], set()
     for item in items:
         issue = native_issue(route, item.path.name)
+        if target in CHANNELS and not issue:
+            continue
         if not issue and re.fullmatch(patterns[route.partition], item.path.stem):
             issue = item.path.stem
         issue = issue or item.declared or (item.year if route.partition == 'year' else None)
@@ -89,7 +97,11 @@ def _eligible(ref, targets, cutoff, *, as_of=None):
     if ref.role not in {'originals', 'records'} or _target(ref) not in targets:
         return False
     if ref.role == 'records':
-        if (ref.metadata.get('schema_id') or ref.metadata.get('schema')) not in _SCHEMAS:
+        if ref.metadata.get('target') in CHANNELS and ref.metadata.get('tables'):
+            if ref.member != MEMBERS['regions']:
+                return False
+            table_metadata(ref)
+        elif (ref.metadata.get('schema_id') or ref.metadata.get('schema')) not in _SCHEMAS:
             return False
         if not ref.member.endswith('.csv'):
             return False
@@ -121,13 +133,34 @@ def validate_pinned(refs, targets, cutoff, as_of):
                          'Start an unpinned run to interpret the original with current rules.')
 
 
-def _select(space, targets, cutoff, pinned, as_of):
+def regional_population(space, cutoff, *, preview=False, warnings=None, bulletin_years=()):
+    """Select by whole release, checking only the regional body on warm reads."""
+    selected = []
+    for choice in space.select_population():
+        if not _in_calendar(POPULATION, choice.issue, cutoff):
+            continue
+        if choice.target == OPERATIONAL and choice.issue in bulletin_years:
+            continue
+        if choice.regions_ref:
+            selected.append(choice.regions_ref)
+        elif preview and choice.restriction == "records_required" and choice.original:
+            selected.append(choice.original)
+        elif choice.restriction and warnings is not None:
+            warnings.append(f'{POPULATION} {choice.issue}: {choice.restriction}.')
+        elif choice.restriction == 'revision_conflict':
+            raise ValueError(f'Conflicting population revisions for {choice.issue}.')
+    return selected
+
+
+def _select(space, targets, cutoff, pinned, as_of, bulletin_years=()):
     if pinned:
         refs = space.store.load_snapshot(pinned)
         validate_pinned(refs, targets, cutoff, as_of)
         return refs
-    refs = [ref for target in targets for role in ('originals', 'records')
+    refs = [ref for target in targets if target != POPULATION for role in ('originals', 'records')
             for ref in space.inventory(target, role=role) if _eligible(ref, targets, cutoff, as_of=as_of)]
+    if POPULATION in targets:
+        refs.extend(regional_population(space, cutoff, bulletin_years=bulletin_years))
     return _current(space, refs)
 
 
@@ -190,8 +223,8 @@ def _current(space, refs, *, warnings=None):
     return tuple(selected)
 
 
-def sources(space, targets, cutoff, pinned, *, as_of=None):
-    refs = _select(space, targets, cutoff, pinned, as_of)
+def sources(space, targets, cutoff, pinned, *, as_of=None, bulletin_years=()):
+    refs = _select(space, targets, cutoff, pinned, as_of, bulletin_years)
     # Missing inputs can remain in the catalog after an unsuccessful
     # acquisition. Do not mix the surviving parts of an incomplete delivery
     # with a different build, and never relax a pinned selection.

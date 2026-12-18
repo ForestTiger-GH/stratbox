@@ -217,7 +217,7 @@ The dated Machine Interfaces and Action Catalog study distinguishes domain Opera
 | --- | --- | --- | --- |
 | `SB-SRC-0559/MACHINE-01` | An importable Python helper is not automatically a stable remotely callable subject-matter Operation. | `HELPER_NOT_REMOTE_API` | L129 (`#L129`) |
 | `SB-SRC-0559/MACHINE-02` | OperationDefinition describes a subject-matter request/result/effects contract rather than a UI button or MCP message. | `DOMAIN_OPERATION_ID` | L130 (`#L130`) |
-| `SB-SRC-0559/MACHINE-03` | ActionDefinition may outlive or have multiple implementations; installed code and caller permission are separate predicates. | `CAPABILITY_NOT_BINDING` | L131 (`#L131`) |
+| `SB-SRC-0559/MACHINE-03` | CapabilityDefinition may outlive or have multiple implementations; installed code and caller permission are separate predicates. | `CAPABILITY_NOT_BINDING` | L131 (`#L131`) |
 | `SB-SRC-0559/MACHINE-04` | ToolProjection is one authorized protocol-specific view of an underlying semantic capability, not a new business algorithm. | `PROTOCOL_PROJECTION` | L132 (`#L132`) |
 | `SB-SRC-0559/MACHINE-05` | ExecutionPlan refers to one version-resolved request with bound resources and policy, not an AI's unaccepted textual plan. | `PLAN_ADMISSION` | L134 (`#L134`) |
 | `SB-SRC-0559/MACHINE-06` | A single enabled=True flag cannot encode capability existence, installed binding, data readiness and caller authorization. | `FALSE_READY_FLAG` | L145 (`#L145`) |

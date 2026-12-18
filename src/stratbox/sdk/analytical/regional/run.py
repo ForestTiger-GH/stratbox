@@ -91,13 +91,15 @@ def selection(settings, options, cutoff, as_of):
     return targets
 
 
-def _intake(space, targets, options, cutoff, as_of, progress, observe, failures):
+def _intake(space, targets, options, cutoff, as_of, progress, observe, failures, bulletin_years):
     notices = []
     if space.mode != 'rebuild':
         scans = {}
         auto_import(space, folder=options.get('archive_folder'), targets=targets,
                     cutoff=cutoff, checkpoint=progress.check)
-        for target in targets:
+        from stratbox.domains.rosstat.common.population.editions import BULLETIN, OPERATIONAL
+        source_targets = (*targets, OPERATIONAL) if BULLETIN in targets else targets
+        for target in source_targets:
             progress.check()
             route = space.routes.resolve(target)
             prefix = route.prefix
@@ -105,6 +107,8 @@ def _intake(space, targets, options, cutoff, as_of, progress, observe, failures)
                 scans[prefix] = space._scan_collection(prefix)
             items, skipped = _reviewed_inputs(route, scans[prefix], issue_limit(target, cutoff, as_of))
             if skipped:
+                if target == BULLETIN:
+                    bulletin_years.update(skipped)
                 notices.append(_unreviewed(target, skipped))
             space._admit(target, inspected=items)
     elif options.get('archive_folder') is not None:
@@ -112,7 +116,12 @@ def _intake(space, targets, options, cutoff, as_of, progress, observe, failures)
     policy = options.get('prepare', 'missing')
     notices.extend(prepare(space, cutoff=cutoff, targets=targets, refresh=policy == 'refresh',
                            checkpoint=progress.check, observe=observe, local=policy == 'local',
-                           failures=failures, as_of=as_of, network_targets=options.get('network_targets')))
+                           failures=failures, as_of=as_of, network_targets=options.get('network_targets'),
+                           bulletin_years=bulletin_years))
+    from stratbox.domains.rosstat.common.population.editions import BULLETIN
+    if BULLETIN in targets:
+        from stratbox.sdk.analytical.regional.population import ensure_records
+        ensure_records(space, cutoff, notices, progress.check, bulletin_years=bulletin_years)
     return [s.replace(str(space.root), '<DATA_ROOT>') for s in notices]
 
 
@@ -228,12 +237,20 @@ def run(space, options, observe, progress):
                  'unselected' if target not in (options.get('network_targets') or targets) else 'enabled')
         for target in targets}
     failures = previous.get('failed_targets', {})
+    bulletin_years = set()
     notices = previous['notices'] if pinned else _intake(
-        space, targets, options, selection_cutoff, as_of, progress, observe, failures)
+        space, targets, options, selection_cutoff, as_of, progress, observe, failures, bulletin_years)
     space.store.create_document(f'_registry/dictionaries/geography/{digest}/regional.json', registry_bytes())
     options = {k: v for k, v in options.items() if k != 'archive_folder'}
-    refs, selected = sources(space, targets, selection_cutoff, pinned, as_of=as_of)
+    refs, selected = sources(space, targets, selection_cutoff, pinned, as_of=as_of,
+                             bulletin_years=bulletin_years)
     metadata = {**settings, 'notices': notices, 'policy': policy}
+    if not pinned:
+        from stratbox.domains.rosstat.common.population.editions import BULLETIN
+        if BULLETIN in targets:
+            keys = {ref.key for ref in refs}
+            metadata["population_selection"] = [choice.evidence() for choice in space.select_population()
+                if choice.regions_ref and choice.regions_ref.key in keys]
     if failures:
         metadata['failed_targets'] = failures
     snapshot = pinned or space.store.snapshot(refs, metadata=metadata)

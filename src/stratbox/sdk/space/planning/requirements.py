@@ -5,6 +5,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
 
+from stratbox.domains.rosstat.common.population.editions import CHANNELS as POPULATION_CHANNELS
 from stratbox.sdk.space.intake.recognition import issue_key
 from stratbox.sdk.space.intake.offices import requested_capture
 from stratbox.sdk.space.acquisition.sources import OFFICES
@@ -69,6 +70,9 @@ def normalize_series(task, options, routes):
     if spec.interpret and purpose is None and 'dbf-to-csv' in dict(route.purposes):
         purpose = 'dbf-to-csv'
     selected = route.for_purpose(purpose)
+    if route.target in POPULATION_CHANNELS and spec.interpret:
+        if any(options.get(key) for key in ('align', 'product', 'parameters', 'view_parameters', 'product_format')):
+            raise ValueError("Population refresh requires a complete release with both tables.")
     if route.target == OFFICES:
         instant = requested_capture(options)
         if instant:

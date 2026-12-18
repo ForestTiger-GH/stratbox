@@ -50,6 +50,11 @@ class PublicationAccess:
             if not re.fullmatch('[a-z0-9]{1,12}', ext):
                 raise ValueError('A carrier extension is required.')
             if role == 'originals':
+                if route.asset_id in ('population_workbook', 'population_operational') and filename:
+                    from stratbox.domains.rosstat.common.population.editions import candidate
+                    declared = candidate(filename)
+                    if declared and declared != (route.publication_id.removesuffix('.publications'), day):
+                        raise ValueError('intake.issue_conflict')
                 if ext == 'htm' and 'html' in route.formats:
                     ext = 'html'
                 if route.formats and ext not in route.formats:

@@ -220,7 +220,10 @@ def test_denominators_follow_each_frequency_geography_and_supported_edition(tmp_
             assert coverage[metric]['satisfied'] == applied
             assert coverage[metric]['latest'] == last
             assert coverage[metric]['source_date'] == '2026-11-30'
-            assert coverage['population.permanent']['required'] == 87 * 3
+            # Every December from 2019 through 2025 is in scope. January
+            # 2026 remains a visible gap when no reviewed body is available.
+            assert [day.year for day in matrix.axes[role] if day.month == 12] == list(range(2019, 2026))
+            assert coverage['population.permanent']['required'] == 87 * 7
             assert coverage['fns.1yur.all.bankruptcy_proceedings']['required'] < (
                 coverage['fns.1yur.all.not_ceased']['required'])
         # Monthly releases require all component months of each aggregate.
