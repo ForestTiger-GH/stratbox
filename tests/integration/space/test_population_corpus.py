@@ -106,3 +106,47 @@ def test_publisher_corpus(tmp_path):
         assert {r.key for r in refresh.records_refs} == {r.key for r in current.records_refs}
         assert not space.store.list("readables")
         print("Population corpus verified", len(live), len(bound), facts.rows, facts.facts, facts.unmapped)
+
+
+@pytest.mark.parametrize("year,digest,subjects,totals", [
+    ("2012", "83d9a6a0026235542e03a570927891af3e0bb0e54df0433d5b30d4b001521ecd", 84, 25896),
+    ("2013", "37791d3230211395628d7e8cb92b42ecc84e847f6b8d0794646062827b587218", 85, 25764),
+    ("2014", "37ab79dfc4e880d1d5c132cba5bd51f419d6d0918f469da90dcb71042bdd2cba", 85, 25521),
+    ("2015", "ba73d81709f45613d36b6e4a24754b0c0482abd3e79f57d2e0e00f4825ab6531", 87, 25670),
+    ("2016", "80f0c44b09ba4ab244d5cf2e75a1f602dd2bbcc6819a0cc789f0406a54f51d3b", 87, 25148),
+    ("2017", "53405c960a0875b4ef8057543bab1a2b6f060d13d54fd32c99354c3ac92b7909", 87, 25034),
+    ("2018", "18d7be8b1de957a8d5ab46e1dde7245221ede8e54b4521e6388d4dd5ffcb501e", 87, 24655),
+])
+def test_early_bulletins(year, digest, subjects, totals):
+    from stratbox.domains.rosstat.common.population.records import MEMBERS
+    from stratbox.sdk import StrategyBox
+    from stratbox.shared.data.materials.carriers import Material
+
+    directory = os.getenv("STRATBOX_POPULATION_FIXTURES")
+    if not directory:
+        pytest.skip("Set STRATBOX_POPULATION_FIXTURES to the checked local corpus")
+    path = Path(directory) / f"BUL_MO_{year}.zip"
+    data = path.read_bytes()
+    assert sha256(data).hexdigest() == digest
+    with StrategyBox(providers={"http": None}, provider_discovery=False) as box:
+        with box.invoke("operation.rosstat.population.extract", target=BULLETIN,
+                        inputs={"material": Material(data, source_id=BULLETIN)},
+                        parameters={"format": "zip", "issue_id": year}) as result:
+            result.require()
+            meta = result.output("metadata")
+            tables = meta["tables"]
+            assert tables[MEMBERS["municipalities"]]["nonempty_totals"] == totals
+            regions = list(rows(result.output("regions"), "regions", BULLETIN, year,
+                                source_hash=digest, metadata=tables[MEMBERS["regions"]]))
+            assert len(regions) == subjects
+            assert len({r["region_id"] for r in regions}) == subjects
+            if year == "2012":
+                assert all(r["source_table"] == "municipalities" for r in regions)
+            else:
+                assert list(meta["national_deltas"].values()) == [0] * (6 if year == "2018" else 3)
+                assert all(r["source_table"] == "regions" for r in regions)
+            if year != "2018":
+                assert all(not r["average_total"] and not r["average_start"] for r in regions)
+            if year == "2014":
+                moscow = next(r for r in regions if r["region_id"] == "sb-ru:moscow-oblast@subject")
+                assert (moscow["total"], moscow["rural"]) == ("7133620", "1315943")

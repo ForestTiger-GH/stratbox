@@ -56,7 +56,7 @@ def encode(inputs, settings, context):
     subjects = {}
     if edition.regional:
         subjects, metadata["controls"], metadata["national_deltas"] = regional_rows(
-            sheets[edition.regional], origin(edition.regional, "regions"), edition, writers["regions"])
+            sheets, origin(edition.regional, "regions"), edition, writers["regions"])
     metadata["regional_differences"] = municipal_rows(sheets[edition.sheet],
         origin(edition.sheet, "municipalities"), edition, writers["municipalities"],
         writers["regions"], subjects, context.checkpoint)

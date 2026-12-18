@@ -72,10 +72,11 @@ def bind(material, fmt, edition, context):
         if edition.regional:
             regions = books[0]
             legacy = _xls(regions.data, context.budget, context.checkpoint)
-            matches = [s for s in legacy if s.name == edition.regional]
-            require(len(matches) == 1, "rosstat.population_table_missing")
-            sheets[edition.regional] = matches[0]
-            origins[edition.regional] = regions
+            for name in edition.balance_sheets or (edition.regional,):
+                matches = [s for s in legacy if s.name == name]
+                require(len(matches) == 1, "rosstat.population_table_missing")
+                sheets[name] = matches[0]
+                origins[name] = regions
     else:
         related = (edition.regional, "Титул") if edition.regional else ()
         sheets = _xlsx(material, edition.sheet, related, context)
@@ -93,7 +94,14 @@ def headers(sheets, edition, issue):
     if edition.regional and not edition.members:
         require("Титул" in sheets, "rosstat.population_title_missing")
         require(issue in clean(sheets["Титул"].cell(14, 2)), "rosstat.population_issue_date_mismatch")
-    if edition.regional:
+    if edition.balance_sheets:
+        labels = ("все население", "городское население", "сельское население")
+        for name, label in zip(edition.balance_sheets, labels):
+            header = _header(sheets[name], edition.start)
+            require(header.get((6, 1)) == label and header.get((6, 7)) == "на 1 января")
+            require(header.get((7, 7), "").startswith(issue + " "), "rosstat.population_issue_date_mismatch")
+            require(header.get((8, 7)) == "человек", "rosstat.population_units_unreviewed")
+    elif edition.regional:
         header = _header(sheets[edition.regional], edition.start)
         require("1 января " + issue in header.get((4, 2), "") and
                 "в среднем за " + str(int(issue) - 1) in header.get((4, 5), ""),

@@ -48,6 +48,8 @@ def territory(label, issue, *, regional=False):
             role = "inclusive"
         else:
             return None
+    if regional and name == "Архангельская область включая Ненецкий автономный округ":
+        name = "sb-ru:arkhangelsk@with-nao"
     if regional and issue == "2018":
         name = _REGIONAL_2018.get(name, name)
     if not regional and issue in {"2014", "2015"}:
@@ -110,14 +112,17 @@ def component(cell, coordinate):
     return proof
 
 
-def record(origin, cells, number, label, kind, match, first_column, *, annual=False):
+def record(origin, cells, number, label, kind, match, first_column, *, annual=False, balance_sheets=()):
     row = dict(origin, source_row=number, source_label=label, row_kind=kind,
                region_id=match.row_id if match else "", perimeter=match.perimeter_id if match else "")
     row["row_id"] = row_key(row)
     emissions = COMPONENTS + (MEANS if annual else ()) if kind != "section" else ()
     evidence, flags = {}, set()
     for column, key in enumerate(emissions, first_column):
-        item = component(cells.get(column), chr(column + 64) + str(number))
+        address = "G" if balance_sheets else chr(column + 64)
+        item = component(cells.get(column), address + str(number))
+        if balance_sheets:
+            item["sheet"] = balance_sheets[column - first_column]
         evidence[key] = item
         row[key], row[key + "_status"] = item["value"], item["status"]
         if item.get("reason"):
@@ -134,17 +139,33 @@ def record(origin, cells, number, label, kind, match, first_column, *, annual=Fa
     return dict(row, cell_evidence=canonical(evidence), quality_flags=canonical(sorted(flags)))
 
 
-def regional_rows(sheet, origin, edition, writer):
+def _regional_source(sheets, edition):
+    if not edition.balance_sheets:
+        yield from source_rows(sheets[edition.regional], edition.start)
+        return
+    tables = [dict(source_rows(sheets[name], edition.start)) for name in edition.balance_sheets]
+    positions = [{n for n, cells in table.items() if value(cells.get(7)).strip()} for table in tables]
+    require(positions[0] == positions[1] == positions[2], "rosstat.population_selection_incomplete")
+    for number in sorted(positions[0]):
+        rows = [table[number] for table in tables]
+        require(len({value(row.get(1)).strip() for row in rows}) == 1,
+                "rosstat.population_selection_incomplete")
+        yield number, {1: rows[0][1], 2: rows[0][7], 3: rows[1][7], 4: rows[2][7]}
+
+
+def regional_rows(sheets, origin, edition, writer):
     controls, subjects = [], {}
-    for number, cells in source_rows(sheet, edition.start):
+    for number, cells in _regional_source(sheets, edition):
         label = value(cells.get(1))
         if not any(value(cells.get(col)).strip() for col in range(2, 8)):
             continue
         key = label.casefold().replace("p", "р").strip(" *")
         kind = ("country" if key == "российская федерация" else
+                "country_subset" if key == "российская федерация без крымского федерального округа" else
                 "district_total" if "федеральный округ" in key else "subject")
         match = territory(label, origin["issue_id"], regional=True) if kind == "subject" else None
-        row = record(origin, cells, number, label, kind, match, 2, annual=True)
+        row = record(origin, cells, number, label, kind, match, 2, annual=edition.annual,
+                     balance_sheets=edition.balance_sheets)
         if kind != "subject":
             controls.append(row)
         else:
@@ -153,10 +174,12 @@ def regional_rows(sheet, origin, edition, writer):
             writer.add(row)
     independent = [r for r in subjects.values() if not r["perimeter"].startswith("with-")]
     countries = [r for r in controls if r["row_kind"] == "country"]
-    require(len(subjects) == 87 and len(independent) == 85 and len(controls) == 9
+    expected_controls = {"2015": 11, "2016": 10}.get(origin["issue_id"], 9)
+    require(len(subjects) == edition.subject_rows and len(independent) == edition.subject_rows - 2
+            and len(controls) == expected_controls
             and len(countries) == 1, "rosstat.population_selection_incomplete")
     totals = {}
-    for key in COMPONENTS + MEANS:
+    for key in COMPONENTS + (MEANS if edition.annual else ()):
         if countries[0][key] and all(r[key] for r in independent):
             delta = sum(int(r[key]) for r in independent) - int(countries[0][key])
             totals[key] = delta
@@ -172,7 +195,7 @@ def municipal_rows(sheet, origin, edition, writer, regional_writer, subjects, ch
     start = 3 if edition.codes else 2
     region = parent = section = ""
     parent_code = ""
-    seen, differences = set(), []
+    seen, differences = {}, []
     for number, cells in source_rows(sheet, edition.first):
         if number % 128 == 0:
             checkpoint()
@@ -187,8 +210,15 @@ def municipal_rows(sheet, origin, edition, writer, regional_writer, subjects, ch
         kind = "subject" if match else municipal_kind(label, empty)
         row = record(origin, cells, number, label, kind, match, start)
         if match:
-            require(match.row_id not in seen, "rosstat.population_selection_incomplete")
-            seen.add(match.row_id)
+            # Both 2023 releases repeat the Nenets block. Preserve every source
+            # row. A repeated header may supply the same regional stock only once.
+            signature = tuple((row[k], row[k + "_status"]) for k in COMPONENTS)
+            repeated = match.row_id in seen
+            if repeated:
+                require(seen[match.row_id] == signature and
+                        all(status == "reported" for _, status in signature),
+                        "rosstat.population_selection_incomplete")
+            seen[match.row_id] = signature
             if edition.regional:
                 reference = subjects.get(match.row_id)
                 changed = [key for key in COMPONENTS if not reference or
@@ -196,7 +226,7 @@ def municipal_rows(sheet, origin, edition, writer, regional_writer, subjects, ch
                 if changed:
                     differences.append(dict(region=match.row_id, regions=reference and reference["source_row"],
                                             municipalities=number, fields=changed))
-            else:
+            elif not repeated:
                 regional_writer.add(row)
             region, parent, parent_code, section = number, "", "", ""
         if kind == "section":
@@ -211,6 +241,7 @@ def municipal_rows(sheet, origin, edition, writer, regional_writer, subjects, ch
         writer.add(dict(row, code_system="TERSON-MO" if edition.codes else "", source_code=code,
                         region_source_row="" if match else region,
                         parent_source_row=parent if nested else "", section_label=section))
-    require(len(seen) == edition.subject_rows and (not subjects or seen == set(subjects)),
+    require(len(seen) == edition.subject_rows - len(edition.regional_only)
+            and (not subjects or set(seen) == set(subjects).difference(edition.regional_only)),
             "rosstat.population_selection_incomplete")
     return differences

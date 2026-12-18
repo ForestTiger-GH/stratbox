@@ -1,4 +1,4 @@
 """Strategy Box core library."""
 
 __all__ = ["__version__"]
-__version__ = "26.1218.2103"
+__version__ = "26.1219.0010"

@@ -43,7 +43,7 @@ def row_key(row):
 def fields(role, edition, kind):
     if kind == "section":
         return ()
-    return COMPONENTS + (MEANS if role == "regions" and edition.regional else ())
+    return COMPONENTS + (MEANS if role == "regions" and edition.annual else ())
 
 
 class RecordWriter:
@@ -82,7 +82,7 @@ class RecordWriter:
             row_count=self.count, observation_count=self.observations, nonempty_totals=self.totals,
             status_counts=dict(self.statuses), row_kinds=dict(self.kinds), findings=dict(self.findings),
             examples=self.examples, quality="partial" if self.findings else "complete",
-            coverage="complete", average_available=self.role == "regions" and bool(self.edition.regional),
+            coverage="complete", average_available=self.role == "regions" and self.edition.annual,
             sha256=sha256(data).hexdigest(), size=len(data))
 
 
@@ -151,7 +151,7 @@ def rows(data, role, target, issue, *, source_hash=None, metadata=None):
                     raise ValueError("population.unexpected_code")
             else:
                 year = int(issue) - 1
-                expected = (f"{year}-01-01", f"{year}-12-31") if edition.regional else ("", "")
+                expected = (f"{year}-01-01", f"{year}-12-31") if edition.annual else ("", "")
                 if (row["average_start"], row["average_end"]) != expected:
                     raise ValueError("population.invalid_interval")
             keys = fields(role, edition, row["row_kind"])
@@ -165,7 +165,10 @@ def rows(data, role, target, issue, *, source_hash=None, metadata=None):
                     if value or status:
                         raise ValueError("population.unexpected_value")
                     continue
-                address = chr(64 + start + offset) + str(number)
+                balance = physical == "regions" and edition.balance_sheets
+                address = ("G" if balance else chr(64 + start + offset)) + str(number)
+                if balance and evidence[key].get("sheet") != balance[offset]:
+                    raise ValueError("population.invalid_evidence")
                 if (status not in STATUSES or (status == "reported") != bool(value)
                         or value and not re.fullmatch(r"0|[1-9][0-9]*", value)
                         or evidence[key]["cell"] != address or evidence[key]["status"] != status
@@ -182,7 +185,8 @@ def rows(data, role, target, issue, *, source_hash=None, metadata=None):
             count += 1
             observations += len(keys)
             yield row
-    if len(subjects) != edition.subject_rows or role == "regions" and count != edition.subject_rows:
+    expected_rows = edition.subject_rows - (len(edition.regional_only) if role == "municipalities" else 0)
+    if len(subjects) != expected_rows or (role == "regions" and count != expected_rows):
         raise ValueError("population.regional_coverage_invalid")
     if not count or metadata and (count != metadata["row_count"] or observations != metadata["observation_count"]):
         raise ValueError("population.record_count_invalid")
@@ -195,6 +199,7 @@ def observations(row, role, target):
     subject = row["row_kind"] == "subject"
     edition = LAYOUTS[target, row["issue_id"]]
     for key in fields(role, edition, row["row_kind"]):
+        sheet = evidence[key].get("sheet", row["source_sheet"])
         mean = key in MEANS
         field = key.removeprefix("average_")
         reason = ""
@@ -213,9 +218,9 @@ def observations(row, role, target):
             unit="person", scale="1", measure_kind="count", perimeter=row["perimeter"],
             value_status=row[key + "_status"], value=row[key] or None, source_row=row["source_row"],
             source_label=row["source_label"], source_code=row.get("source_code", ""),
-            source_sheet=row["source_sheet"], member_path=row["member_path"], row_id=row["row_id"],
-            source_locator=row["source_sheet"] + "!" + evidence[key]["cell"],
-            evidence_ref=(row["member_sha256"] or row["source_sha256"]) + "#" + evidence[key]["cell"],
+            source_sheet=sheet, member_path=row["member_path"], row_id=row["row_id"],
+            source_locator=sheet + "!" + evidence[key]["cell"],
+            evidence_ref=(row["member_sha256"] or row["source_sha256"]) + "#" + (sheet + "!" if edition.balance_sheets and role == "regions" else "") + evidence[key]["cell"],
             source_sha256=row["source_sha256"], cell_evidence=evidence[key],
             publication_channel=row["publication_channel"], release_status=row["release_status"],
             census_basis=row["census_basis"], quality_flags=flags, projection_restriction=reason)

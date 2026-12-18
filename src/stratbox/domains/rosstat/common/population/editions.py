@@ -20,23 +20,41 @@ class Edition:
     start: int = 0
     members: tuple[str, ...] = ()
     subject_rows: int = 87
+    balance_sheets: tuple[str, ...] = ()
+    regional_only: tuple[str, ...] = ()
+
+    @property
+    def annual(self):
+        return bool(self.regional and not self.balance_sheets)
 
 
-# Early regional summaries are rounded to thousands. The municipal sheet
-# includes the original subject totals in persons. Keep its actual perimeters.
+def _balance(sheet, codes, regional_member, municipal_member, subjects, municipal_subjects):
+    # Closing stocks are reported in persons in column G of each matching sheet.
+    names = ("Табл. 4 Все население", "Табл. 4 Городское население", "Табл. 4 Сельское население")
+    extra = ("sb-ru:arkhangelsk@without-nao",) if subjects > municipal_subjects else ()
+    return Edition(sheet, 8, codes, names[0], 9, (regional_member, municipal_member),
+                   subjects, names, extra)
+
+
+# The 2012 municipal sheet also has Tyumen excluding its autonomous areas.
 LAYOUTS = {
     (BULLETIN, "2012"): Edition("Табл. 35", 8, False,
         members=("mun_obr2012/МуницОбр2012/Tabl-35-12.xls",), subject_rows=84),
-    (BULLETIN, "2013"): Edition("Табл.33", 8, False,
-        members=("mun_obr2013/Gorod2013-Sity/Tabl-33-13.xls",), subject_rows=84),
-    (BULLETIN, "2014"): Edition("Табл.33", 8, False,
-        members=("mun_obr2014/Gorod2014-Site/Табл-33-14.xls",), subject_rows=84),
-    (BULLETIN, "2015"): Edition("Табл.34", 8, False,
-        members=("mun_obr2015/Gorod2015_Site/Tabl-34-15.xls",), subject_rows=86),
-    (BULLETIN, "2016"): Edition("Табл.36", 8, True,
-        members=("mun_obr2016/Gorog2016_Site/Tabl-36-16.xls",), subject_rows=86),
-    (BULLETIN, "2017"): Edition("Табл.36", 8, True,
-        members=("mun_obr2017/Gorod2017_Site/Tabl-36-17.xls",), subject_rows=87),
+    (BULLETIN, "2013"): _balance("Табл.33", False,
+        "mun_obr2013/Gorod2013-Sity/Tabl-04-12.xls",
+        "mun_obr2013/Gorod2013-Sity/Tabl-33-13.xls", 85, 84),
+    (BULLETIN, "2014"): _balance("Табл.33", False,
+        "mun_obr2014/Gorod2014-Site/Tabl-04-14.xls",
+        "mun_obr2014/Gorod2014-Site/Табл-33-14.xls", 85, 84),
+    (BULLETIN, "2015"): _balance("Табл.34", False,
+        "mun_obr2015/Gorod2015_Site/Tabl-04-15.xls",
+        "mun_obr2015/Gorod2015_Site/Tabl-34-15.xls", 87, 86),
+    (BULLETIN, "2016"): _balance("Табл.36", True,
+        "mun_obr2016/Gorog2016_Site/Tabl-04-16.xls",
+        "mun_obr2016/Gorog2016_Site/Tabl-36-16.xls", 87, 86),
+    (BULLETIN, "2017"): _balance("Табл.36", True,
+        "mun_obr2017/Gorod2017_Site/Tabl-04-17.xls",
+        "mun_obr2017/Gorod2017_Site/Tabl-36-17.xls", 87, 87),
     (BULLETIN, "2018"): Edition("Табл.26", 8, True, "Табл. 1", 7,
         ("mun_obr2018/Tabl-01-18.xls", "mun_obr2018/Tabl-26-18.xlsx")),
     (BULLETIN, "2019"): Edition("Табл.26", 8, True, "Табл. 1", 7,
