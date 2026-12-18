@@ -76,3 +76,29 @@ def test_regional_snapshot_never_opens_municipalities_on_warm_read(tmp_path, mon
         refs, bound = sources(space, (BULLETIN,), cutoff, None)
         assert len(refs) == 2 and {s.issue for s in bound} == {"2024", "2025"}
         assert all(s.target == BULLETIN and s.data() for s in bound)
+
+
+def test_estimate_cannot_replace_an_unqualified_bulletin(tmp_path):
+    with DataSpace.open(tmp_path, mode="offline") as space:
+        space.capture(OPERATIONAL, "2025", january(), filename="Chisl_MO_01-01-2025.xlsx")
+        cutoff = date(2026, 1, 1)
+        notices = []
+        ensure_records(space, cutoff, notices, lambda: None, bulletin_years={"2025"})
+        assert notices and not space.inventory(OPERATIONAL, role="records")
+        space.run(REFRESH, target=OPERATIONAL, issue="2025")
+        assert sources(space, (BULLETIN,), cutoff, None, bulletin_years={"2025"}) == ((), [])
+        assert len(sources(space, (BULLETIN,), cutoff, None)[0]) == 1
+
+
+def test_repeated_operational_subject_is_evidence_in_one_projection(tmp_path):
+    with DataSpace.open(tmp_path, mode="offline") as space:
+        space.capture(OPERATIONAL, "2025", january(), filename="Chisl_MO_01-01-2025.xlsx")
+        pair = space.run(REFRESH, target=OPERATIONAL, issue="2025")
+        u = space.universe
+        snap = u.integrate(pair.records_refs, **u.population_model())
+        assert snap.facts == 87 * 3 and snap.rows == (87 + 90) * 3
+        evidence = list(u.observations(snap.snapshot_id))
+        assert sum(row["restriction"] == "subject_owned_by_regions" for row in evidence) == 87 * 3
+        proof = list(u.evidence(snap.snapshot_id, next(u.facts(snap.snapshot_id))["fact_id"]))
+        assert len(proof) == 1 and proof[0]["key"] == pair.table("regions").key
+        assert proof[0]["observation"]["period"] == "2025-01-01"

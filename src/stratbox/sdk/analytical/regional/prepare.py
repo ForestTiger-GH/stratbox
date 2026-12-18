@@ -68,7 +68,8 @@ def _note_failure(failures, target, exc):
     group[code] = group.get(code, 0) + 1
 
 
-def _history(space, box, route, cutoff, retained, refresh, pool, checkpoint, warnings, failures):
+def _history(space, box, route, cutoff, retained, refresh, pool, checkpoint, warnings, failures,
+             bulletin_years=None):
     target = route.target
     required = _issues(target, cutoff, retained)
     wanted = required if refresh else required - retained
@@ -90,6 +91,8 @@ def _history(space, box, route, cutoff, retained, refresh, pool, checkpoint, war
                     formats[entry.issue_id].add(entry.format)
             if discover:
                 published = _issues(target, cutoff, formats)
+                if target == BULLETIN and bulletin_years is not None:
+                    bulletin_years.update(published)
                 unsupported = published - _REVIEWED[target]
                 if unsupported:
                     warnings.append(_unreviewed(target, unsupported))
@@ -99,6 +102,7 @@ def _history(space, box, route, cutoff, retained, refresh, pool, checkpoint, war
                     retained = {r.metadata["issue"] for r in space.inventory(target)}
                 if target == OPERATIONAL:
                     required -= {r.metadata["issue"] for r in space.inventory(BULLETIN)}
+                    required.difference_update(bulletin_years or ())
                 wanted = required if refresh else required - retained
             else:
                 absent = required - retained - formats.keys()
@@ -170,10 +174,12 @@ def _retained(space, target, cutoff, warnings):
 
 
 def prepare(space, *, cutoff: date, targets: tuple[str, ...], refresh: bool = False,
-            checkpoint=None, observe=None, local=False, failures=None, as_of=None, network_targets=None) -> list[str]:
+            checkpoint=None, observe=None, local=False, failures=None, as_of=None, network_targets=None, bulletin_years=None) -> list[str]:
     """Keep accepted deliveries. Discard a failed coordinator before the next independent source."""
     warnings, pool = [], space._index_pool if getattr(space, '_execution_depth', 0) else IndexPool()
     failures = {} if failures is None else failures
+    if bulletin_years is None:
+        bulletin_years = set()
     refresh = refresh or space.mode == 'refresh'
     check = checkpoint if checkpoint is not None else lambda: None
     check()
@@ -199,11 +205,11 @@ def prepare(space, *, cutoff: date, targets: tuple[str, ...], refresh: bool = Fa
                     box = session.enter_context(space.box(observer=observe))
                 if target in _DATED:
                     _history(space, box if online else None, route, limit, retained,
-                             refresh, pool, check, warnings, failures)
+                             refresh, pool, check, warnings, failures, bulletin_years)
                     if target == BULLETIN and online and limit.year >= 2020:
                         retained_op = {r.metadata['issue'] for r in space.inventory(OPERATIONAL)}
                         _history(space, box, space.routes.resolve(OPERATIONAL), limit, retained_op,
-                                 refresh, pool, check, warnings, failures)
+                                 refresh, pool, check, warnings, failures, bulletin_years)
                     continue
                 if policy.needs_remote(bool(retained)):
                     _obtain(space, box, route, None, force=True)

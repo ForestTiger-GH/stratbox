@@ -87,7 +87,8 @@ and no explicit inapplicability evidence leaves the monthly request incomplete.
 ## Population records
 
 The unit of refresh is one release. `operation.rosstat.population.extract`
-takes a source material and its issue, returning `regions` and
+takes a source material with its issue ID. The common inspection and source
+identification commands precede the population encoder. It returns `regions` and
 `municipalities` as UTF-8 CSV bytes, plus `metadata` and `assessment`.
 `scenario.series.refresh` retains the exact original, verifies the two members
 and publishes them in one records build. The result exposes separate references
@@ -167,7 +168,9 @@ Receipt time (`known_at`) and publisher time (`published_by`) are separate
 cutoffs. A date denotes the end of that UTC day. Datetimes must include
 a time zone. Unknown chronology can block selection. A bulletin outranks
 the operational estimate. An unresolved bulletin keeps the reason visible
-even when an estimate exists. Different unranked digests within one channel
+even when an estimate exists. If a reviewed listing announces a bulletin
+and acquisition fails, regional preparation withholds the estimate for
+that year and explains the gap. Different unranked digests within one channel
 give `revision_conflict`. Use `revisions={"2023": sha256_hex}` for an explicit
 selection or replay a saved pin. The two references always share a release.
 

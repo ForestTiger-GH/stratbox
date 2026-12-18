@@ -1,7 +1,8 @@
 """Interpret one physical publication, qualify both roles, then release the CSV pair."""
 from collections.abc import Mapping
 
-from stratbox.core.materials.access import physical_material
+from stratbox.core.materials.access import bounded_material_bytes, physical_material
+from stratbox.shared.data.materials.carriers import Material
 from stratbox.domains.rosstat.common.population.editions import (
     ASSETS, CHANNELS, COLLECTION, LAYOUTS, candidate, carrier_name,
 )
@@ -15,6 +16,9 @@ def encode(inputs, settings, context):
     target = getattr(settings, "source_id", None)
     require(target in CHANNELS, "rosstat.population_series_mismatch")
     carrier = physical_material(inputs["material"])
+    if not isinstance(carrier, Material):
+        data = bounded_material_bytes(inputs["material"], context, max_bytes=256 * 1024**2)
+        carrier = Material(data, source_id=carrier.source_id, metadata=carrier.metadata)
     incoming = inputs.get("issue") or {}
     if not isinstance(incoming, Mapping):
         incoming = {"issue_id": incoming}

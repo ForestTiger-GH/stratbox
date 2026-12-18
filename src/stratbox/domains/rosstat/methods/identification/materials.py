@@ -24,6 +24,12 @@ def identify(inputs, settings, context):
         raise StratboxValueError("rosstat.material_source_conflict")
     expected = asset.format if asset is not None else context.parameters.get("format", material.metadata.get("format"))
     allowed = getattr(settings, "formats", frozenset({"xlsx"}))
+    if getattr(settings, "kind", None) == "population":
+        from stratbox.domains.rosstat.common.population.editions import ASSETS, BULLETIN
+        if settings.source_id == BULLETIN:
+            allowed = frozenset({"rar", "xlsx", "zip"})
+        if material.metadata.get("asset_id", ASSETS[settings.source_id]) != ASSETS[settings.source_id]:
+            raise StratboxValueError("rosstat.material_asset_mismatch")
     if expected and expected not in allowed:
         raise StratboxValueError("rosstat.original_envelope_mismatch")
     inspection = inputs.get("inspection")

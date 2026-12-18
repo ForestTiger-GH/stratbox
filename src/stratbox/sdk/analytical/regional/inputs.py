@@ -133,11 +133,13 @@ def validate_pinned(refs, targets, cutoff, as_of):
                          'Start an unpinned run to interpret the original with current rules.')
 
 
-def regional_population(space, cutoff, *, preview=False, warnings=None):
+def regional_population(space, cutoff, *, preview=False, warnings=None, bulletin_years=()):
     """Select by whole release, checking only the regional body on warm reads."""
     selected = []
     for choice in space.select_population():
         if not _in_calendar(POPULATION, choice.issue, cutoff):
+            continue
+        if choice.target == OPERATIONAL and choice.issue in bulletin_years:
             continue
         if choice.regions_ref:
             selected.append(choice.regions_ref)
@@ -150,7 +152,7 @@ def regional_population(space, cutoff, *, preview=False, warnings=None):
     return selected
 
 
-def _select(space, targets, cutoff, pinned, as_of):
+def _select(space, targets, cutoff, pinned, as_of, bulletin_years=()):
     if pinned:
         refs = space.store.load_snapshot(pinned)
         validate_pinned(refs, targets, cutoff, as_of)
@@ -158,7 +160,7 @@ def _select(space, targets, cutoff, pinned, as_of):
     refs = [ref for target in targets if target != POPULATION for role in ('originals', 'records')
             for ref in space.inventory(target, role=role) if _eligible(ref, targets, cutoff, as_of=as_of)]
     if POPULATION in targets:
-        refs.extend(regional_population(space, cutoff))
+        refs.extend(regional_population(space, cutoff, bulletin_years=bulletin_years))
     return _current(space, refs)
 
 
@@ -221,8 +223,8 @@ def _current(space, refs, *, warnings=None):
     return tuple(selected)
 
 
-def sources(space, targets, cutoff, pinned, *, as_of=None):
-    refs = _select(space, targets, cutoff, pinned, as_of)
+def sources(space, targets, cutoff, pinned, *, as_of=None, bulletin_years=()):
+    refs = _select(space, targets, cutoff, pinned, as_of, bulletin_years)
     # Missing inputs can remain in the catalog after an unsuccessful
     # acquisition. Do not mix the surviving parts of an incomplete delivery
     # with a different build, and never relax a pinned selection.

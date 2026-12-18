@@ -38,18 +38,6 @@ def _spots(space, ref, *addresses):
 
 def test_publisher_corpus(tmp_path):
     directory = os.getenv("STRATBOX_POPULATION_FIXTURES")
-    # Temporary verification on one public acceptance runner. Validate each body before parsing.
-    import sys
-    if not directory and os.environ.get("GITHUB_ACTIONS") and sys.version_info[:2] == (3, 12):
-        from urllib.request import urlopen
-        directory = tmp_path / "corpus"
-        directory.mkdir()
-        root = "https://raw.githubusercontent.com/ForestTiger-GH/tabularium/17edfbabcf0991e71a3f1c2e1726e03ef877b238/data/originals/russia/authorities/rosstat/population-municipalities/"
-        for filename, digest, *_ in CORPUS:
-            with urlopen(root + filename, timeout=30) as response:
-                data = response.read(4000000)
-            assert sha256(data).hexdigest() == digest
-            (directory / filename).write_bytes(data)
     if not directory:
         pytest.skip("Set STRATBOX_POPULATION_FIXTURES to the checked local corpus")
     source = Path(directory)
