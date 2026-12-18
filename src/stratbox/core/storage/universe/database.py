@@ -162,9 +162,8 @@ def _insert(db, key, review, observations):
                    ((key, source, metric, *definition)
                     for (source, metric), definition in review.measures.items()))
     # The path column is the immutable catalog address used in both row keys.
-    for ref, ordinal, row in observations:
+    for ref, ordinal, row, restriction in observations:
         target = ref.metadata["target"]
-        restriction = row.get("projection_restriction")
         if restriction:
             fact = None
         else:

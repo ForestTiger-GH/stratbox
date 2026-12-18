@@ -13,7 +13,7 @@ DEFINITION = C(
      "metadata": P("metadata", Mapping), "assessment": P("assessment", Assessment)},
     handler="stratbox.domains.rosstat.methods.population.extract:encode",
     specialize=True, resource="parse", optional_providers=("archive_reader",),
-    parameters=parameter_contracts(("format", "issue_id")),
+    parameters=parameter_contracts(("format", "issue_id", "source_id")),
     source_binding=SourceBindingPolicy(asserted_inputs=("material",)),
     data_stages={}, action_stage="extract",
     summary="Qualify a January release and preserve both population record tables.",

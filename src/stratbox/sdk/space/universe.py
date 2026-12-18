@@ -151,7 +151,11 @@ class Universe:
                 total += 1
                 if total > max_rows:
                     raise ValueError("universe.row_limit")
-                yield item, count, row
+                # Only a qualified adapter can withhold semantic projection.
+                # A column supplied by an arbitrary CSV is ordinary source data.
+                restriction = (row.get("projection_restriction", "") if item.metadata.get("tables")
+                               and item.metadata.get("publication_channel") in {"bulletin", "operational"} else "")
+                yield item, count, row, restriction
             if count == 0:
                 raise ValueError("universe.empty_table")
             if item.metadata.get("schema") == "source-observations.v1" and count != item.metadata.get("row_count"):

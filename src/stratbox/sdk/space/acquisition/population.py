@@ -19,7 +19,7 @@ def publish(space, box, route, item, outputs):
     if item is not None:
         result = invoke(box, "operation.rosstat.population.extract",
             {"material": item.material, "issue": {"issue_id": item.issue, "source_name": item.filename}},
-            route.target)
+            route.target, format=item.format)
         metadata = thaw(result["metadata"])
         metadata["member_sha256"] = {name: info["sha256"] for name, info in metadata["tables"].items()}
         if item.parent is None or item.parent.sha256 != metadata["source_sha256"]:
@@ -33,9 +33,12 @@ def publish(space, box, route, item, outputs):
             asset_id=route.asset_id, parent=item.parent, metadata=metadata,
             basis=("rosstat.population.extract", metadata["layout_id"]))
     refs = outputs["records_refs"]
+    return dict(outputs, dataset=None, assessment=pair_assessment(refs))
+
+
+def pair_assessment(refs):
     if not qualified(refs):
         raise ValueError("population.incomplete_pair")
     findings = tuple(refs[0].metadata.get("findings", ()))
-    assessment = Assessment("partial" if findings else "complete", findings,
-                            expected=tuple(MEMBERS), observed=tuple(MEMBERS))
-    return dict(outputs, dataset=None, assessment=assessment)
+    return Assessment("partial" if findings else "complete", findings,
+                      expected=tuple(MEMBERS), observed=tuple(MEMBERS))

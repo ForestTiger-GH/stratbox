@@ -47,7 +47,17 @@ def test_publisher_corpus(tmp_path):
             target, issue = candidate(name)
             assert sha256((source / name).read_bytes()).hexdigest() == digest
             space.import_originals(space.plan_import(target, source, paths=[name]))
-            result = space.run("scenario.series.refresh", target=target, issue=issue)
+            try:
+                result = space.run("scenario.series.refresh", target=target, issue=issue)
+            except Exception:
+                from types import SimpleNamespace
+                from stratbox.shared.data.materials.carriers import Material
+                from stratbox.domains.rosstat.methods.population.extract import encode
+                encode({"material": Material((source / name).read_bytes(), source_id=target),
+                        "issue": {"issue_id": issue, "source_name": name}},
+                       SimpleNamespace(source_id=target, publication_id=target + ".publications"),
+                       SimpleNamespace(parameters={}, budget=None, checkpoint=lambda: None))
+                raise
             regions = result.table("regions")
             details = table_metadata(result.table("municipalities"))
             assert details["nonempty_totals"] == count, name
