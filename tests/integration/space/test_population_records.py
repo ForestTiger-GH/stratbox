@@ -172,3 +172,24 @@ def test_bad_header_does_not_publish_a_half_pair(tmp_path):
             space.run(REFRESH, target=OPERATIONAL, issue="2025",
                       filename="Chisl_MO_01-01-2025.xlsx", material=Material(january(broken=True)))
         assert not space.inventory(OPERATIONAL, role="records")
+
+def test_population_action_without_space():
+    from stratbox.sdk import StrategyBox
+    with StrategyBox() as box:
+        with box.invoke("operation.rosstat.population.extract", target=OPERATIONAL,
+                        inputs={"material": Material(january(), source_id=OPERATIONAL)},
+                        parameters={"format": "xlsx", "issue_id": "2025"}) as result:
+            result.require()
+            assert result.output("regions").startswith(b"publication_channel,")
+            assert result.output("municipalities").startswith(b"publication_channel,")
+
+@pytest.fixture(autouse=True)
+def trace_contract_errors(monkeypatch):
+    from stratbox.shared.errors import StratboxValueError
+    import traceback
+    origin = StratboxValueError.__init__
+    def inspect_error(self, *args, **kwargs):
+        if args and args[0] == "parameter.unknown":
+            traceback.print_stack(limit=12)
+        return origin(self, *args, **kwargs)
+    monkeypatch.setattr(StratboxValueError, "__init__", inspect_error)

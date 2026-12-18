@@ -19,7 +19,7 @@ def publish(space, box, route, item, outputs):
     if item is not None:
         result = invoke(box, "operation.rosstat.population.extract",
             {"material": item.material, "issue": {"issue_id": item.issue, "source_name": item.filename}},
-            route.target, format=item.format)
+            route.target)
         metadata = thaw(result["metadata"])
         metadata["member_sha256"] = {name: info["sha256"] for name, info in metadata["tables"].items()}
         if item.parent is None or item.parent.sha256 != metadata["source_sha256"]:
