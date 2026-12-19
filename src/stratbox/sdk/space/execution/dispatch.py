@@ -6,9 +6,9 @@ from stratbox.sdk.space.results.receipts import receipt
 
 
 class ManagedExecution:
-    def _execute(self, plan, *, observe=None, progress=None):
+    def _execute(self, plan, *, observe=None, progress=None, witness=''):
         self._plan(plan, {})
-        run = ManagedRun(self, plan, progress or new_progress(plan.task), observe)
+        run = ManagedRun(self, plan, progress or new_progress(plan.task), observe, witness=witness)
         if self._execution_depth:
             raise RuntimeError('A nested task must borrow the active managed run.')
         self._publisher_access = self._index_pool.begin(plan, preview=False)
@@ -29,8 +29,13 @@ class ManagedExecution:
         task, args = run.plan.task, thaw(run.plan.arguments)
         if task != 'sources_batch':
             run.check_cancelled()
-        if task == 'universe.integrate':
-            return self.universe.integrate(**args)
+        from stratbox.sdk.space.planning.goals import OPERATIONS
+        if run.plan.goals:
+            from stratbox.sdk.space.execution.goals import execute_goals
+            return execute_goals(self, run)
+        if task in OPERATIONS:
+            from stratbox.sdk.space.execution.operations import execute_operation
+            return execute_operation(self, run)
         if task == 'sources_batch':
             from stratbox.sdk.space.execution.batch import execute
             return execute(self, run)

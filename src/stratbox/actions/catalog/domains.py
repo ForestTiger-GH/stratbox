@@ -6,7 +6,8 @@ from importlib import import_module
 from functools import lru_cache
 from types import MappingProxyType
 from stratbox.actions.model import DomainSpec, PublicationSpec, freeze
-from stratbox.actions.model.domains import ProductSpec
+from stratbox.actions.model.domains import CalculationSpec, ProductSpec
+from stratbox.actions.catalog.neutral import CALCULATIONS, calculation_scope
 from stratbox.actions.products.regional_mart.pilot.definition import REGIONAL_MART
 
 DOMAINS = freeze({
@@ -22,17 +23,21 @@ class DomainCatalog:
     domains: Mapping[str, DomainSpec]
     neutral_products: Mapping[str, ProductSpec] = field(default_factory=dict)
 
+    neutral_calculations: Mapping[str, CalculationSpec] = field(default_factory=dict)
+
     def __post_init__(self):
+        object.__setattr__(self, 'neutral_calculations', freeze(self.neutral_calculations))
         object.__setattr__(self, 'domains', freeze(self.domains))
         object.__setattr__(self, 'neutral_products', freeze(self.neutral_products))
         self._validate()
 
     @classmethod
-    def _from_standard_definitions(cls, domains, neutral_products):
+    def _from_standard_definitions(cls, domains, neutral_products, neutral_calculations=()):
         """Collect definitions already frozen by the standard domain owners."""
         catalog = object.__new__(cls)
         object.__setattr__(catalog, 'domains', MappingProxyType(dict(domains)))
         object.__setattr__(catalog, 'neutral_products', MappingProxyType(dict(neutral_products)))
+        object.__setattr__(catalog, 'neutral_calculations', MappingProxyType(dict(neutral_calculations)))
         catalog._validate()
         return catalog
 
@@ -42,6 +47,12 @@ class DomainCatalog:
         if any(not isinstance(v, ProductSpec) or key != v.id for key, v in self.neutral_products.items()):
             raise StratboxValueError('catalog.domain_identity')
         seen = set(self.neutral_products)
+        for key, record in self.neutral_calculations.items():
+            if not isinstance(record, CalculationSpec) or key != record.id:
+                raise StratboxValueError('catalog.domain_identity')
+            if key in seen:
+                raise StratboxValueError('catalog.duplicate_target', context={'subject': key})
+            seen.add(key)
         for domain in self.domains.values():
             publications = domain.common.get('publications', {})
             if (not isinstance(publications, Mapping) or any(not isinstance(value, PublicationSpec) or key != value.id
@@ -54,6 +65,8 @@ class DomainCatalog:
 
     def get(self, identifier, *, kind=None):
         matches = []
+        if kind in {None, 'calculation'} and identifier in self.neutral_calculations:
+            matches.append(self.neutral_calculations[identifier])
         if kind in {None, 'product'} and identifier in self.neutral_products:
             matches.append(self.neutral_products[identifier])
         for domain in self.domains.values():
@@ -68,6 +81,11 @@ class DomainCatalog:
             raise StratboxValueError(ErrorRef('catalog.target_unknown') if not matches
                 else ErrorRef('catalog.target_ambiguous'),context={'subject':identifier})
         return matches[0]
+
+    def calculation_scopes(self):
+        yield from self.domains.values()
+        if self.neutral_calculations:
+            yield calculation_scope(self.neutral_calculations)
 
     def products(self, domain_id=None):
         if domain_id is None:
@@ -88,4 +106,5 @@ def _load_domains(selected):
         if name not in DOMAINS: raise StratboxValueError('catalog.unknown_domain', context={"subject": name})
         module, attr = DOMAINS[name].split(':')
         values[name] = getattr(import_module(module), attr)
-    return DomainCatalog._from_standard_definitions(values, {REGIONAL_MART.id: REGIONAL_MART})
+    neutral = CALCULATIONS if {'cbr', 'rosstat'} <= values.keys() else {}
+    return DomainCatalog._from_standard_definitions(values, {REGIONAL_MART.id: REGIONAL_MART}, neutral)

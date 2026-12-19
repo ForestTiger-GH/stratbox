@@ -1,2 +1,2 @@
 from stratbox.actions.route.stages import STAGES
-from stratbox.actions.route.transitions import TRANSITIONS
+from stratbox.actions.route.transitions import transitions

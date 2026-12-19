@@ -1,17 +1,13 @@
 """Reopen a complete managed DBF conversion for domain interpretation."""
 
 from collections import defaultdict
-import csv
 from pathlib import PurePosixPath
-from io import StringIO
 import json
 
-from stratbox.core.formats.dbf_lossless import DBFTable, validate_table
 from stratbox.shared.data.codecs.identity import fingerprint
-from stratbox.shared.data.dbf import DBFField, DBFRecord, DBFPreservationPolicy, DbfEvidence
+from stratbox.shared.data.dbf import DBFPreservationPolicy
 from stratbox.shared.data.space.layout import relative_path
 from stratbox.shared.data.materials.carriers import Material
-from stratbox.shared.identity import ByteIdentity
 from stratbox.sdk.space.acquisition.sources import Source, invoke
 
 
@@ -33,6 +29,10 @@ def dbf_inventory(space, *, access=None):
 def _pairs(refs):
     files = {ref.member: ref for ref in refs}
     names = sorted(name for name in files if name.endswith(".csv"))
+    if (len(files) != len(refs) or len({(r.space_id, r.prefix, r.revision, r.build, r.basis, r.parent_path)
+                                           for r in refs}) != 1
+            or any(r.role != 'readables' or r.metadata.get('schema') != 'dbf-csv.v1' for r in refs)):
+        raise ValueError('DBF conversion members must belong to one verified build.')
     if not names or files.keys() != set(names) | {name + ".preservation.json" for name in names}:
         raise ValueError("Every readable DBF requires one CSV and one preservation sidecar.")
     return [(files[name], files[name + ".preservation.json"]) for name in names]
@@ -121,69 +121,42 @@ def verified_readables(space, code, issue, policy=None, *, source_sha256=None, i
     return verify_edition(space, selected, policy, dry_run=dry_run)
 
 
-def readable_physical(space, route, refs):
-    """Reconstruct physical evidence only when downstream interpretation needs rows."""
-    try:
-        return tuple(_physical(space, route, ref, companion) for ref, companion in _pairs(refs))
-    except (AttributeError, KeyError, TypeError, csv.Error) as exc:
-        raise ValueError("Malformed DBF preservation evidence.") from exc
+def analytical_fit(space, refs):
+    """A verified delivery can still have lost physical records required for replay."""
+    if not refs:
+        return False
+    for _, companion in _pairs(refs):
+        evidence = json.loads(space.store.read(companion, fallback=True))
+        if (evidence['counts']['physical_records'] != evidence['counts']['exported_records']
+                or evidence['preservation']['record_order'] != 'physical'):
+            return False
+    return True
 
 
-def _table(data, evidence):
-    """Check declared lexical preservation, including deleted rows and physical ordinals."""
-    layout, counts = evidence["header"], evidence["counts"]
-    encoding = evidence["encoding"]
-    total = layout["record_count"]
-    deleted = evidence["deleted_record_ordinals"]
-    if (layout["integrity"] != "complete_original_verified" or encoding["errors"] != "strict"
-            or total != counts["physical_records"] or total != counts["exported_records"]
-            or total != evidence["csv"]["records"] or total > 5_000_000
-            or counts["fields"] * total > 50_000_000
-            or deleted != sorted(set(deleted)) or len(deleted) != counts["deleted_records"]
-            or any(type(i) is not int or i < 1 or i > total for i in deleted)):
-        raise ValueError("A complete DBF conversion including deleted records is required.")
-    fields = tuple(DBFField(f["name"], f["type"], f["length"], f["decimals"], f["offset"])
-                   for f in evidence["fields"])
-    rows = csv.reader(StringIO(data.decode("utf-8"), newline=""), strict=True)
-    if len(fields) != counts["fields"] or next(rows, []) != [field.name for field in fields]:
-        raise ValueError("DBF evidence and CSV columns disagree.")
-    deleted = set(deleted)
-    records = tuple(DBFRecord(i, i in deleted, tuple(row)) for i, row in enumerate(rows, 1))
-    if len(records) != total:
-        raise ValueError("DBF evidence and CSV row counts disagree.")
-    table = DBFTable(ByteIdentity(**evidence["source"]), layout["version"],
-                     bytes.fromhex(layout["raw_date_hex"]), layout["header_length"], layout["record_length"],
-                     layout["language_driver"], encoding["effective"], encoding["basis"], fields, records,
-                     layout["eof_marker"])
-    validate_table(table)
-    return table
-
-
-def _physical(space, route, ref, companion):
-    """CSV owns the observed rows. The sidecar identifies its physical DBF ancestor."""
-    data = space.read(ref)
-    evidence = json.loads(space.read(companion))
-    scope = evidence["encoding"]["scope"]
-    context = evidence["source_context"]
-    native = dict(context["metadata"]["value"]["mapping"])
-    ancestor = native.get("parent") or evidence["source"]["sha256"]
-    issue = ref.metadata["issue"]
-    if (ancestor != ref.metadata["source_sha256"] or scope["source_id"] != context["source_id"]
-            or evidence["csv"]["sha256"] != ref.sha256 or evidence["csv"]["size"] != ref.size
-            or scope["issue_id"] != issue or scope["asset_id"] != route.asset_id
-            or scope["source_id"] not in {route.target, route.publication_id}):
-        raise ValueError("DBF preservation evidence belongs to another table.")
-    table = _table(data, evidence)
-    material = Material(data, "text/csv", route.target, charset="utf-8",
-                        metadata={"representation": "dbf_csv", "issue_id": issue,
-                                  "asset_id": route.asset_id, "member": ref.member},
-                        lineage=(table.source_identity, ByteIdentity(companion.sha256, companion.size)))
-    return DbfEvidence.from_decoded(material, table.fields, table.records, encoding=table.encoding)
+def readable_physical(space, route, refs, *, box):
+    """Reconstruct qualified physical evidence only on explicit downstream demand."""
+    pairs = _pairs(refs)
+    if not space.store.check_members(refs):
+        raise ValueError("DBF preservation evidence belongs to another table or an incomplete inventory.")
+    physical = []
+    for ref, companion in pairs:
+        info = ref.metadata
+        if info['asset_id'] != route.asset_id:
+            raise ValueError('DBF preservation evidence belongs to another table.')
+        claim = dict(target=route.target, publication_id=route.publication_id, asset_id=route.asset_id,
+                     issue=info['issue'], source_sha256=info['source_sha256'], member=ref.member,
+                     csv_sha256=ref.sha256, companion_sha256=companion.sha256)
+        result = invoke(box, 'operation.readables.restore_dbf', {
+            'csv': Material(space.read(ref), 'text/csv', route.target),
+            'companion': Material(space.read(companion), 'application/json', route.target),
+            'claim': claim})
+        physical.append(result['physical'])
+    return tuple(physical)
 
 
 def readable_dataset(space, box, route, refs, parameters):
     """Use the same geometry, interpretation and validation actions as a physical DBF."""
-    physical = readable_physical(space, route, refs)
+    physical = readable_physical(space, route, refs, box=box)
     first = _pairs(refs)[0][0]
     issue = first.metadata["issue"]
     source = Source(physical[0].material, issue, first.metadata.get("filename", first.member),

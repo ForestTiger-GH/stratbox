@@ -337,7 +337,7 @@ class StrategyBox:
                     raise StratboxValueError('catalog.domain_identity')
                 values[domain.id] = domain
             selected = catalog_snapshot(actions=base.actions.with_definitions(*actions),
-                domains=DomainCatalog(values, base.domains.neutral_products), errors=base.errors.with_definitions(errors))
+                domains=DomainCatalog(values, base.domains.neutral_products, base.domains.neutral_calculations), errors=base.errors.with_definitions(errors))
             return self._select_snapshot(selected)
 
     def _intent_snapshot(self, intent):
@@ -556,7 +556,13 @@ class StrategyBox:
             outcome=getattr(result, 'outcome', getattr(result, 'status', None)),
             omitted_count=getattr(result, 'diagnostics_omitted_count', 0), max_bytes=max_bytes)
 
-    def discover(self, *, kind=None, query=None, offset=0, limit=100, snapshot=None):
+    def discover(self, *, kind=None, query=None, offset=0, limit=100, snapshot=None,
+                 function=None, input_role=None, output_role=None, target=None, use=None,
+                 availability='defined', method=None, max_bytes=None):
+        """Filter whole alternatives; policy and inventory are outside the static catalog."""
+        from stratbox.sdk.machine import action_view
+        from collections import defaultdict
+        import json
         selected_snapshot = self._select_snapshot(snapshot)
         if kind not in {None, 'command', 'operation', 'scenario', 'cascade'}:
             raise StratboxValueError('sdk.kind_invalid')
@@ -564,12 +570,31 @@ class StrategyBox:
             raise StratboxValueError('sdk.page_invalid')
         if query is not None and not isinstance(query, str):
             raise StratboxTypeError('sdk.query_invalid')
+        if max_bytes is not None and (type(max_bytes) is not int or max_bytes < 512):
+            raise StratboxValueError('machine.invalid_projection_limit')
+        grouped = None
+        if availability != 'defined' or any(value is not None for value in
+                (function, input_role, output_role, target, use, method)):
+            grouped = defaultdict(list)
+            for variant in selected_snapshot.transitions.find(function=function, input_role=input_role,
+                    output_role=output_role, target=target, use=use, availability=availability, method=method):
+                grouped[variant.operation].append(variant)
         selected = [definition for _, definition in sorted(selected_snapshot.actions.definitions.items())
                     if (kind is None or definition.kind == kind)
+                    and (grouped is None or definition.id in grouped)
                     and (query is None or query.casefold() in (definition.id + ' ' + definition.summary).casefold())]
-        stop = min(offset + limit, len(selected))
-        return CatalogPage(tuple(self.describe(value.id, snapshot=selected_snapshot)
-            for value in selected[offset:stop]), offset, len(selected), stop if stop < len(selected) else None)
+        entries, remaining = [], max_bytes - 160 if max_bytes else None
+        for item in selected[offset:offset + limit]:
+            if remaining is not None and remaining < 352:
+                break
+            entry = action_view(item, snapshot=selected_snapshot, target=target,
+                variants=grouped[item.id] if grouped is not None else None,
+                max_bytes=remaining if remaining is not None else 262144)
+            if remaining is not None:
+                remaining -= len(json.dumps(entry, separators=(',', ':'), ensure_ascii=True).encode()) + 1
+            entries.append(entry)
+        stop = offset + len(entries)
+        return CatalogPage(tuple(entries), offset, len(selected), stop if stop < len(selected) else None)
 
     def close(self, *, wait=True, cancel=False):
         with self._lock:

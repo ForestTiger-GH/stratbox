@@ -49,6 +49,9 @@ def validate_catalog(actions, errors, domains=None):
     static_edges, deferred = {}, {}
     domain_parameters = {} if domains is not None else None
     if domains is not None:
+        for calculation in domains.neutral_calculations.values():
+            for identifier, specification in calculation.commands.items():
+                domain_parameters.setdefault(identifier, set()).update(specification.parameters)
         for domain in domains.domains.values():
             records = (*domain.series.values(), *domain.calculations.values(), *domain.products.values(),
                 *domain.common.get('publications', {}).values())
@@ -276,7 +279,8 @@ def validate_graph_body(body, actions, definition, errors, *, input_names=None, 
             if step.state_input in step.inputs or step.state_output not in step.body.outputs:
                 raise StratboxValueError('graph.control_invalid')
             nested_definition = replace(definition, outputs={step.state_output: PortContract('inference_state')},
-                acceptance=type(definition.acceptance)(), data_stages={})
+                acceptance=type(definition.acceptance)(), data_stages={},
+                **({'function': None, 'transitions': ()} if definition.kind == 'operation' else {}))
             deferred.extend(validate_graph_body(step.body, actions, nested_definition, errors,
                 input_names=input_names | set(step.inputs) | {step.state_input}, parameter_names=parameter_names,
                 input_contracts=input_contracts, resolved=True, domain_parameters=domain_parameters,
@@ -368,7 +372,9 @@ def validate_domains(actions, domains, errors):
                 or any(profile.renderer_id not in admitted_methods for profile in product.product_contract.profiles)
                 or any(set(rule.producer_ids) - admitted_methods for rule in product.product_contract.member_rules)):
             raise StratboxValueError('product.definition_unavailable')
-    for domain in domains.domains.values():
+    from stratbox.actions.catalog.neutral import calculation_scope
+    neutral = (calculation_scope(domains.neutral_calculations),) if domains.neutral_calculations else ()
+    for domain in (*domains.domains.values(), *neutral):
         records = (*domain.series.values(), *domain.calculations.values(), *domain.products.values(),
                    *domain.common.get('publications', {}).values())
         for record in records:

@@ -50,6 +50,8 @@ class InventoryAccess:
     def inventory(self, prefix, role):
         if (prefix, role) not in self.inventories:
             files = self.space.store.list(role, prefix)
+            if len(files) > 100000:
+                raise ValueError('space.inventory_limit')
             order = self.space.store.delivery_order(files)
             self.inventories[prefix, role] = tuple(sorted(
                 files, key=lambda ref: (order.get(ref.key, 0), ref.revision, ref.build)))
@@ -103,11 +105,12 @@ def inspect_inputs(requirement, access):
             rows = tuple(r for r in rows if r.metadata.get('schema') == 'cbr.bank-offices.wide.v1'
                          and r.member.startswith('offices/'))
         derived = _edition(rows, route, issue)
-    if target in POPULATION_CHANNELS and requirement.interpret and not requirement.options.get('force'):
-        from stratbox.sdk.space.acquisition.population import qualified
+    if (target in POPULATION_CHANNELS and requirement.interpret and space.mode != 'rebuild'
+            and not requirement.options.get('force') and not requirement.options.get('_execute')):
+        from stratbox.sdk.space.acquisition.population import eligible_pair
         records = access.inventory(route.prefix, 'records')
         pair = _edition(records, route, issue or (original.metadata['issue'] if original else None))
-        if qualified(pair) and (not original or original.sha256 == pair[0].metadata.get('source_sha256')):
+        if eligible_pair(pair) and (not original or original.sha256 == pair[0].metadata.get('source_sha256')):
             derived = pair
     newer = False
     if original and derived:
@@ -134,6 +137,10 @@ def inspect_inputs(requirement, access):
         from stratbox.sdk.space.acquisition.dbf import verify_edition
         if not original or newer or original.sha256 == derived[0].metadata.get('source_sha256'):
             derived = verify_edition(space, derived, requirement.options.get('policy'), dry_run=True, states=states)
+    if derived and role == 'readables' and requirement.interpret:
+        from stratbox.sdk.space.acquisition.dbf import analytical_fit
+        if not any(states[r.key] in {'missing', 'conflict'} for r in derived) and not analytical_fit(space, derived):
+            derived = ()
     if candidates and (not derived or 'missing' in states.values()):
         return InventoryView(candidates=candidates)
     return InventoryView((), original, derived, tuple(states.items()), newer, bool(candidates))

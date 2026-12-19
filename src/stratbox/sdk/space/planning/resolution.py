@@ -1,10 +1,10 @@
 """Pure source choices. Execution gets the same answer as a review of the same inventory."""
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from stratbox.domains.rosstat.common.population.editions import CHANNELS as POPULATION_CHANNELS
-from stratbox.sdk.space.planning.inventory import InventoryAccess, inspect_inputs
+from stratbox.sdk.space.planning.inventory import InventoryAccess, inspect_inputs, _edition
 from stratbox.sdk.space.planning.requirements import requirements_for
 from stratbox.sdk.space.acquisition.sources import OFFICES, as_text
 
@@ -51,16 +51,21 @@ class Resolution:
     derived: tuple = ()
     restore: tuple = ()
     follow_up: str | None = None
+    records: tuple = ()
 
     @property
     def members(self):
-        return self.derived + ((self.original,) if self.original is not None else ())
+        return self.records + self.derived + ((self.original,) if self.original is not None else ())
 
 
 def resolve(requirement, view, policy):
     route = requirement.route
     if requirement.supplied:
         return Resolution(requirement, 'admit', 'Supplied material.')
+    # A live-only page cannot deliver a capture at a caller-selected instant.
+    historical = route.partition == 'capture' and requirement.issue is not None
+    if historical:
+        policy = Policy(False, False, False)
     if view.candidates:
         # Ordinary original delivery may be followed by an explicit publisher check.
         check = route.entry_role == 'originals' and policy.needs_remote(True)
@@ -95,6 +100,9 @@ def resolve(requirement, view, policy):
         return Resolution(requirement, 'fetch', 'Publisher must identify the latest release.')
     action = availability(tuple(states[ref.key] for ref in selected),
                           compute=(requirement.interpret and not (derived and route.target in POPULATION_CHANNELS)) or not ready, policy=policy)
+    if historical and action == 'missing':
+        return Resolution(requirement, 'historical_input_required',
+                          'An exact capture requires the dated delivery or a verified local occurrence.')
     if action in {'fetch', 'revalidate', 'missing'}:
         return Resolution(requirement, action, 'Publisher check.' if policy.online else 'No usable local input.')
     if derived and route.target == OFFICES:
@@ -109,4 +117,45 @@ def resolve(requirement, view, policy):
 def resolve_series(task, options, access: InventoryAccess):
     req = requirements_for(task, options, access.space.routes)
     policy = Policy.for_source(access.space, req.route.target, force=options.get('force', False))
-    return resolve(req, inspect_inputs(req, access), policy)
+    if options.get('_local'):
+        policy = Policy(False, False, False)
+    if options.get('force') and not policy.online and not req.supplied:
+        return Resolution(req, 'policy_blocked', 'A fresh observation is outside the network policy.')
+    if options.get('force') and req.route.partition == 'capture' and req.issue is not None and not req.supplied:
+        return Resolution(req, 'policy_blocked', 'A live capture cannot replace a historical instant.')
+    view = inspect_inputs(req, access)
+    if options.get('_execute') and task == 'operation.dbf.export_csv':
+        view = replace(view, derived=())
+    choice = resolve(req, view, policy)
+    return _reuse_records(choice, access)
+
+
+def _reuse_records(choice, access):
+    """Reuse a source dataset only on its exact currently selected delivery."""
+    req = choice.requirement
+    target = req.route.target
+    if (choice.action not in {'compute', 'restore', 'reuse'} or not req.interpret
+            or target == OFFICES or target in POPULATION_CHANNELS or req.options.get('_execute')
+            or access.space.mode == 'rebuild' or not choice.members):
+        return choice
+    from stratbox.sdk.space.acquisition.records import record_eligible
+    parents = choice.derived or (choice.original,)
+    head = parents[0]
+    rows = _edition(access.inventory(req.route.prefix, 'records'), req.route, head.metadata['issue'])
+    if len(rows) != 1:
+        return choice
+    ref, = rows
+    if (ref.parent_path not in {parent.key for parent in parents}
+            or ref.metadata.get('source_sha256') != head.metadata.get('source_sha256', head.sha256)
+            or ref.metadata.get('schema') != 'source-observations.v1'
+            or not record_eligible(access.space, ref, target, req.options.get('parameters') or {})):
+        return choice
+    state = access.space.store.probe(ref)
+    if state == 'conflict':
+        return replace(choice, action='conflict', reason='Record member changed.', records=rows)
+    if state == 'missing':
+        return choice
+    restores = choice.restore + ((ref,) if state == 'restorable' else ())
+    action = 'restore' if restores else 'compute' if req.options.get('product') else 'reuse'
+    return replace(choice, action=action, records=rows, restore=restores,
+                   reason='Verified source observations and interpretation basis.')

@@ -414,6 +414,8 @@ def validate_catalog_binding(plan, snapshot, *, _iteration=None):
             definition = _iteration
         else:
             definition = snapshot.actions.get(scope.action_id)
+        from stratbox.actions.preparation.transitions import verify_claim
+        verify_claim(scope, definition, snapshot, tasks)
         parent = scopes.get(scope.parent_id)
         if parent is None:
             _own_condition(scope.condition, (), scope.scope_id)

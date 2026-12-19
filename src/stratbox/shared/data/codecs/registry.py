@@ -147,7 +147,11 @@ def standard_type_registry():
     from stratbox.shared.data.lifecycle import (BasisQuery, BasisUseRecord, BasisPage,
         ChangeObservation, ChangeQuery, ChangeRecord, ChangePage, CurrentnessRequest,
         CurrentnessAssessment, ImpactRequest, ImpactMember, ImpactAssessment)
-    lifecycle_types = (*qualification_types(), *basis_types(), *product_lifecycle_types(), ProcessingRoute,
+    from stratbox.shared.data.space.goals import GoalSpec, ScopeSpec, RunPolicy
+    from stratbox.shared.data.space.source_profiles import SourceProfile
+    from stratbox.shared.data.space.pins import MemberPin
+    from stratbox.shared.data.space.universe import UniversePin, SliceQuery, UniverseSlice
+    lifecycle_types = (GoalSpec, ScopeSpec, RunPolicy, SourceProfile, MemberPin, UniversePin, SliceQuery, UniverseSlice, *qualification_types(), *basis_types(), *product_lifecycle_types(), ProcessingRoute,
         RevisionChronology, RevisionRule, PublicationObservation, QualificationPage,
         MemberKey, AlternativeGroup, ExpectationSet, CoverageCounts, CoverageEvaluation,
         CoverageObservation, FulfillmentRecord,

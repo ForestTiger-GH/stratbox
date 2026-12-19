@@ -8,7 +8,7 @@ from typing import Literal
 
 _VALUE_STATUSES = frozenset({
     "reported", "blank", "dash", "missing", "not_applicable",
-    "withheld", "derived", "reconstructed",
+    "withheld", "unparsed", "derived", "reconstructed",
 })
 
 ValueStatus = Literal[
@@ -18,6 +18,7 @@ ValueStatus = Literal[
     "missing",
     "not_applicable",
     "withheld",
+    "unparsed",
     "derived",
     "reconstructed",
 ]

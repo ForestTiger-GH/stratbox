@@ -18,50 +18,18 @@ def analytical_task_catalog() -> tuple[dict, ...]:
     from stratbox.actions.products.regional_mart.contracts import DEFAULT_PROFILE, PERIOD_PROFILES, PROFILE_ID
     from stratbox.actions.products.regional_mart.pilot.profile import SHEETS
     from stratbox.actions.products.regional_mart.periods.catalog import sheets_for, targets_for
-    return (
-        {
-            'id': 'cbr_originals', 'kind': 'analytical_task',
-            'modes': ['update', 'offline', 'refresh', 'rebuild'],
-            'parameters': {
-                'source_ids': {'type': 'string_list', 'default': None},
-                'allow_partial': {'type': 'boolean', 'default': True},
-            },
-        },
-        {
-            'id': 'escrow_history', 'kind': 'analytical_task',
-            'modes': ['update', 'offline', 'refresh', 'rebuild'],
-            'parameters': {
-                'date_from': {'type': 'date', 'default': None},
-                'date_to': {'type': 'date', 'default': None},
-                'issues': {'type': 'string_list', 'default': []},
-                'regions_mode': {'type': 'string', 'default': 'latest', 'choices': ['latest', 'custom']},
-                'custom_regions': {'type': 'string_list', 'default': []},
-                'original_inputs': {'type': 'local_originals', 'default': None},
-                'source_inputs': {'type': 'local_index', 'default': None},
-                'output_format': {'type': 'string', 'default': 'zip', 'choices': ['xlsx', 'zip']},
-                'include_originals_in_zip': {'type': 'boolean', 'default': True},
-                'allow_partial': {'type': 'boolean', 'default': True},
-            },
-        },
-        {
-            'id': 'regional_mart', 'kind': 'analytical_task', 'modes': ['offline'],
-            'action': {'id': 'scenario.regional_mart.build', 'profile': PROFILE_ID,
-                       'inputs': [sheet.series_id for sheet in SHEETS],
-                       'qualification': 'declared_territory_month_coordinates'},
-            'managed': {'entry': 'DataSpace.run', 'default_profile': DEFAULT_PROFILE,
-                        'modes': ['update', 'offline', 'refresh', 'rebuild'],
-                        'profiles': {key: {'inputs': list(targets_for(sheets_for(key))),
-                                           'qualification': 'required_positions_sources_and_acquisition'}
-                                     for key in PERIOD_PROFILES}},
-            'parameters': {
-                'data_root': {'type': 'local_catalog', 'default': None, 'required': True},
-                'date_from': {'type': 'date', 'default': None, 'required': True},
-                'date_to': {'type': 'date', 'default': None, 'required': True},
-                'geography': {'type': 'string_list', 'default': ['iso3166-1-alpha2:RU']},
-                'allow_partial': {'type': 'boolean', 'default': False},
-            },
-        },
-    )
+    from stratbox.sdk.analytical.catalog import TASKS
+    catalog = {name: spec.descriptor() for name, spec in TASKS.items()}
+    regional = catalog['regional_mart']
+    regional.update(modes=['offline'], action={
+        'id': 'scenario.regional_mart.build', 'profile': PROFILE_ID,
+        'inputs': [sheet.series_id for sheet in SHEETS],
+        'qualification': 'declared_territory_month_coordinates'})
+    regional['managed'].update(default_profile=DEFAULT_PROFILE, profiles={
+        key: {'inputs': list(targets_for(sheets_for(key))),
+              'qualification': 'required_positions_sources_and_acquisition'}
+        for key in PERIOD_PROFILES})
+    return tuple(catalog.values())
 
 
 def _analytical_logical(logical, revision):

@@ -288,6 +288,20 @@ def calculate_flow(inputs, settings, parameters):
 
 
 def calculate_ratio(inputs, settings, parameters):
+    """Use a declared numerical context for ratios requiring deterministic replay."""
+    profile = field_value(settings, 'arithmetic_profile')
+    if profile is None:
+        return _ratio(inputs, settings)
+    if profile != 'formula_decimal':
+        raise ExecutionFailure('calculation.semantic_profile_invalid')
+    spec = FORMULA_ARITHMETIC_PROFILE
+    with localcontext(Context(prec=spec.precision, rounding=spec.rounding,
+            Emin=spec.emin, Emax=spec.emax, capitals=1, clamp=spec.clamp, flags=[],
+            traps=[InvalidOperation, DivisionByZero, Overflow])):
+        return _ratio(inputs, settings)
+
+
+def _ratio(inputs, settings):
     numerator, denominator = inputs["numerator"], inputs["denominator"]
     relation = field_value(settings, 'relation_signature')
     if relation is not None and not isinstance(relation, RatioSignature):
@@ -304,6 +318,10 @@ def calculate_ratio(inputs, settings, parameters):
         if key in right:
             raise ExecutionFailure("ratio.ambiguous_denominator")
         right[key] = row
+    if field_value(settings, 'require_matched_grain', False):
+        left = tuple(_grain_key(row, group) for row in _rows(numerator))
+        if not left or len(left) != len(set(left)) or set(left) != set(right):
+            raise ExecutionFailure('ratio.incompatible_inputs')
     result, applicability = [], []
     for row in _rows(numerator):
         matching = right.get(_grain_key(row,group))

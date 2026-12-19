@@ -96,7 +96,9 @@ def resolve_recipe(definition, values, parameters, record, catalog=None, *,
     _preserve_obligations(definition, resolved, values, catalog)
     from stratbox.actions.catalog.validation import validate_graph_body
     from stratbox.actions.preparation.binding import preserve_port_contract
-    checked = replace(resolved,
+    authored = ({'function': definition.function, 'transitions': definition.transitions}
+                if definition.kind == 'operation' else {})
+    checked = replace(resolved, **authored,
         inputs={name: preserve_port_contract(definition.inputs[name], port) for name, port in resolved.inputs.items()},
         outputs={name: preserve_port_contract(definition.outputs[name], resolved.outputs[name]) for name in resolved.body.outputs},
         parameters=definition.parameters, direct_errors=definition.direct_errors,

@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 from urllib.parse import unquote, urlsplit
 
+from stratbox.shared.data.space.source_profiles import source_profile
 from stratbox.actions.model.targets import FeedTarget
 from stratbox.shared.data.materials.acquisition import FetchEvidence
 from stratbox.shared.data.materials.attribution import resolve_material_semantics
@@ -155,7 +156,7 @@ def _download(box, target, issue, route, fmt, *, listing=None, pool=None):
     discovery = {field: entry.metadata[field] for field in
                  ("document_id", "modified_on", "published_on", "index_identity") if entry.metadata.get(field)}
     # A POST endpoint has no per-issue filename. Preserve each JSON response.
-    filename = selected_issue + ".json" if target == "fns.sme" else asset_filename(entry)
+    filename = selected_issue + ".json" if source_profile(route).family == "sme" else asset_filename(entry)
     return material, selected_issue, filename, discovery
 
 
@@ -173,6 +174,9 @@ def source(box, target, route, issue, supplied, filename, fmt, observed_at, *, l
     if semantic.source_id not in {None, target} and semantic.metadata.get("asset_id") != route.asset_id:
         raise ValueError("Supplied feed material belongs to another asset.")
     claimed = as_text(semantic.metadata.get("issue_id"))
+    if route.partition == "capture" and claimed:
+        claimed = utc_instant(claimed).isoformat()
+        issue = utc_instant(issue).isoformat() if issue else issue
     if issue and claimed and claimed != issue:
         raise ValueError("Supplied issue contradicts the material.")
     issue = issue or claimed
@@ -180,7 +184,7 @@ def source(box, target, route, issue, supplied, filename, fmt, observed_at, *, l
     if inspected.status != "recognized" or fmt and fmt.lower() != inspected.format:
         raise ValueError(f"Unverified source carrier for {target}: {inspected.status}/{inspected.format}.")
     fmt = inspected.format
-    if fmt not in route.formats and not (target == OFFICES and fmt == "csv"):
+    if fmt not in route.formats and not (source_profile(route).family == "capture" and fmt == "csv"):
         raise ValueError(f"Inadmissible source format for {target}: {fmt}.")
     fallback = f"{route.slot}.{fmt}"
     name = relative_path(str(filename or semantic.metadata.get("filename") or fallback))
@@ -216,7 +220,7 @@ def source(box, target, route, issue, supplied, filename, fmt, observed_at, *, l
                        observed_at=utc_instant(evidence.observed_at).isoformat())
     elif observed_at is not None:
         receipt.update(observed_at=utc_instant(observed_at).isoformat())
-    if target == "fns.sme":
+    if source_profile(route).family == "sme":
         from stratbox.sdk.space.intake.recognition import sme_date
         day = sme_date(carrier.data)
         if issue and issue != day:
@@ -225,7 +229,9 @@ def source(box, target, route, issue, supplied, filename, fmt, observed_at, *, l
     if route.partition == "capture":
         if not remote and issue and observed_at and utc_instant(issue) != utc_instant(observed_at):
             raise ValueError("The office issue and observation time disagree.")
-        instant = receipt.get("observed_at") or issue or datetime.now(timezone.utc)
+        instant = receipt.get("observed_at") or issue
+        if not instant:
+            raise ValueError("A manual bank office capture requires observed_at or a UTC timestamp.")
         issue = utc_instant(instant).isoformat()
         receipt.update(observed_at=issue)
     if not issue and route.partition != "rolling":

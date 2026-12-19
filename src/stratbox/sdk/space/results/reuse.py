@@ -16,21 +16,17 @@ from stratbox.sdk._requests import request_digest
 from stratbox.sdk.analytical.forms.calendar import form_now
 from stratbox.sdk.analytical.history.snapshot import index_snapshot, observed_complete, open_targets
 
-_CLOSED_PRODUCTS = {'banking_forms', 'escrow_history', 'industry_apk', 'kep2'}
+from stratbox.sdk.analytical.catalog import TASKS
 
 
 def product_scope(task, options):
     """Provide one short standard view and a stable, disjoint view per custom profile."""
-    if task not in _CLOSED_PRODUCTS:
+    spec = TASKS[task]
+    if not spec.reusable:
         return 'selection-' + request_digest(logical(options))[:20]
-    from inspect import signature
-    from stratbox.sdk.analytical.catalog import resolve_task
-    run = resolve_task(task)
-    params = signature(run).parameters
-    omitted = {'allow_partial', 'window', 'save_originals', 'probe_missing_selected_forms',
-               'max_history_rows', 'zip_output', 'format_preference', 'output_format'}
+    defaults = spec.defaults
     custom = {k: v for k, v in options.items()
-              if k not in omitted and (k not in params or logical(v) != logical(params[k].default))}
+              if k in spec.content_fields and logical(v) != logical(defaults[k])}
     if not custom:
         return 'default'
     labels = [str(options[k]) for k in ('issue', 'date_from', 'date_to') if options.get(k)]
@@ -43,27 +39,23 @@ def product_scope(task, options):
 
 
 def _prefixes(space, task, args):
-    if task == 'banking_forms':
-        targets = ('cbr.reporting_forms.f101',)
-    elif task == 'kep2':
-        targets = ('rosstat.short_term_indicators',)
-    elif task == 'escrow_history':
-        targets = ('cbr.project_finance.escrow',)
-    else:
+    targets = TASKS[task].targets
+    if not targets:
         from stratbox.sdk.analytical.history.naming import SOURCES
         targets = [SOURCES[f] for f in args.get('series', SOURCES)]
     return sorted({space.routes.resolve(t).prefix for t in targets})
 
 
 def _key(space, task, request):
-    if task not in _CLOSED_PRODUCTS:
+    spec = TASKS[task]
+    if not spec.reusable:
         return
     if task == 'banking_forms' and not request.get('date_to'):
         # The effective calendar and the observed cut-off both advance daily.
         request = dict(request, observed_through=form_now().date().isoformat())
     if task in {'industry_apk', 'escrow_history'} and (request.get('source_inputs') or request.get('accepted_issues')):
         return
-    return request_digest([task, request, space.routes.digest, space._catalog.identity,
+    return request_digest([task, spec.product, spec.coverage, request, space.routes.digest, space._catalog.identity,
                            space._naming.descriptor(), space.extracted_naming])
 
 
@@ -257,7 +249,7 @@ def reuse_result(space, task, previous, request, progress, *, reads=0, started=N
         raise TaskCancelled('Cancelled before reusing a product.')
     source = previous.manifest
     meta = {k: source[k] for k in ('coverage', 'outcome', 'artifacts', 'products', 'scope', 'settings',
-             'metrics', 'warnings', 'dates', 'input_snapshot', 'missing', 'rejected', 'reuse_basis') if k in source}
+             'metrics', 'warnings', 'dates', 'task_contract', 'input_snapshot', 'missing', 'rejected', 'reuse_basis') if k in source}
     if started is not None and 'elapsed_seconds' in meta.get('metrics', {}):
         meta['metrics'] = dict(meta['metrics'], elapsed_seconds=round(monotonic() - started, 6))
     units = {'stages': {'reused': len(previous.product_refs)}}

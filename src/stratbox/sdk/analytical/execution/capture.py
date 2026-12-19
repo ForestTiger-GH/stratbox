@@ -1,12 +1,7 @@
 """Publish typed analytical outputs through the enclosing data space."""
 from __future__ import annotations
 
-import csv
-from pathlib import Path
-from tempfile import TemporaryDirectory
-
 from stratbox.core.materials.access import physical_material
-from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.materials.carriers import ImmutableMaterialRef, Material
 
 from stratbox.sdk.analytical._retained import _unavailable_reason
@@ -69,6 +64,7 @@ class AnalyticalCapture:
     def _records_hit(self, target, issue, asset_id, digest, identity, parent, metadata):
         """Keep exact, verified source observations without serializing every row again."""
         from stratbox.sdk._requests import logical
+        from stratbox.sdk.space.acquisition.writer import record_method
         if self.space.mode in {'rebuild', 'refresh'}:
             return
         route = self.space.routes.resolve(target, asset_id)
@@ -83,7 +79,8 @@ class AnalyticalCapture:
         if prior is None or prior.parent_path != getattr(parent, 'key', None):
             return
         meta = prior.metadata
-        if (meta.get('schema') != 'source-observations.v1' or meta['target'] != target
+        if (meta.get('method_identity') != record_method(self.space, route)
+                or meta.get('schema') != 'source-observations.v1' or meta['target'] != target
                 or meta.get('identity') != identity or meta.get('source_sha256') != digest
                 or any(logical(meta.get(k)) != logical(v) for k, v in (metadata or {}).items())):
             return
@@ -106,33 +103,18 @@ class AnalyticalCapture:
     def records(self, target, issue, dataset, accepted, *, source_sha256, parent=None,
                 asset_id=None, metadata=None, empty_columns=()):
         """Serialize one source's rows, prior to history, alignment and calculation."""
-        from stratbox.sdk.space.acquisition.tables import _field, record_rows, record_schema, record_table
-
+        from stratbox.sdk.space.acquisition.writer import write_records
         if dataset.source_id != target or dataset.issue_id != issue:
             raise ValueError('Source records must identify the selected series and issue.')
         previous = self._records_hit(target, issue, asset_id, source_sha256, accepted.value_identity, parent, metadata)
         if previous is not None:
             return (previous,)
-        rows = record_rows(dataset)
-        if not rows and not empty_columns:
+        if (not dataset.rows and not empty_columns
+                and dataset.semantics.get('interpretation') != 'corporate_model_input'):
             return ()
-        table = record_table(target)
-        columns = sorted({key for row in rows for key in row} if rows else empty_columns)
-        source_name = getattr(parent, 'metadata', {}).get('filename')
-        # Both freshly accepted and hydrated datasets already carry the canonical
-        # fingerprint. Re-encoding a large history here would scan every cell again.
-        meta = record_schema(dataset, source_name, source_sha256, columns, identity=accepted.value_identity,
-                             row_count=len(rows))
-        meta.update(metadata or {})
-        with TemporaryDirectory(dir=self.context.workspace, prefix='records-') as directory:
-            part = Path(directory) / 'part-0001.csv'
-            with part.open('w', encoding='utf-8', newline='') as stream:
-                writer = csv.writer(stream, lineterminator='\n')
-                writer.writerow(columns)
-                for index, row in enumerate(rows):
-                    if not index % 4096 and self.context._progress is not None:
-                        self.context._progress.check()
-                    writer.writerow(_field(row.get(key)) for key in columns)
-            return self._capture(target, issue, None, role='records', asset_id=asset_id, parent=parent,
-                members={f'{table}/part-0001.csv': part},
-                metadata=meta, basis=fingerprint((meta['schema'], meta['identity'])))
+        route = self.space.routes.resolve(target, asset_id)
+        return write_records(self.space, self._capture, route, issue, dataset,
+                             source_sha256=source_sha256, parent=parent, accepted=accepted,
+                             source_name=getattr(parent, 'metadata', {}).get('filename'),
+                             metadata=metadata, empty_columns=empty_columns,
+                             workspace=self.context.workspace, progress=self.context._progress)

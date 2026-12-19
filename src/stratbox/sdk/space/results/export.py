@@ -1,261 +1,331 @@
-"""Read-only selection and lifetime-bounded ZIP delivery of published space members."""
-
+"""Scoped host leases for verified files and verified temporary ZIPs."""
 from __future__ import annotations
 
-from collections import Counter
-from contextlib import contextmanager
-from dataclasses import dataclass
+from contextlib import contextmanager, nullcontext
+from dataclasses import asdict, dataclass
+from hashlib import sha256
 from io import BytesIO
-from itertools import islice
-import json
-from pathlib import Path, PurePosixPath
-from tempfile import TemporaryDirectory
+from math import isfinite
+from threading import RLock, Timer
+from time import monotonic
+from uuid import uuid4
 
-from stratbox.core.formats.archives.members import ArchiveError, safe_member_name
-from stratbox.core.formats.archives.store import ArchiveEntry, ArchiveWriteLimits, encode_zip
-from stratbox.shared.data.space.layout import DATA_ROLES, relative_path
-from stratbox.shared.data.space.refs import FileRef
-from stratbox.shared.identity import ByteIdentity
+from stratbox.core.formats.archives.members import ArchiveError
+from stratbox.core.formats.archives.store import ArchiveWriteLimits, encode_zip
+from stratbox.core.storage.space.files import _open_source
+from stratbox.shared.identity import ByteIdentity, canonical_manifest_bytes
+from .scratch import Scratch
+from .selection import (MAX_BYTES, MAX_MEMBERS, Folder, FrozenSelection, archive_entries,
+                        folder, resolve_selection)
 
-
-def _published(path: str) -> PurePosixPath:
-    if not safe_member_name(relative_path(path)):
-        raise ValueError('A canonical space-relative path is required.')
-    parts = PurePosixPath(path).parts
-    if parts[0] not in DATA_ROLES or any(part.startswith('.') for part in parts):
-        raise ValueError('Only published source and product files may be selected.')
-    return PurePosixPath(path)
+_CHUNK = 1024 * 1024
 
 
 @dataclass(frozen=True, slots=True)
-class Folder:
-    """Frozen visible membership. Use the complete relative paths as selection IDs."""
+class OfferDescriptor:
+    offer_id: str
+    selection_digest: str
+    package_digest: str
+    mode: str
+    count: int
+    input_bytes: int
+    output_bytes: int
+    status: str = 'ready'
 
-    space_id: str
-    path: str
-    members: tuple[FileRef, ...]
+
+def _copy(source, target, identity, checkpoint):
+    digest, size = sha256(), 0
+    while True:
+        checkpoint()
+        block = source.read(min(_CHUNK, identity.size - size + 1))
+        if not block:
+            break
+        size += len(block)
+        if size > identity.size or (target is not None and target.write(block) != len(block)):
+            raise ArchiveError('archive.source_changed')
+        digest.update(block)
+    if ByteIdentity(digest.hexdigest(), size) != identity:
+        raise ArchiveError('archive.source_changed')
+
+
+class TransferSession:
+    """One-use capability for a single authorized selection and a single packaging policy."""
+    provider_id = 'space.transfer'
+
+    def __init__(self, selection, auxiliary, store, scratch, mode, compression, limits, output_limit,
+                 checkpoint, progress, gate):
+        self._gate = gate
+        self.scope_id = uuid4().hex
+        self.selection, self.auxiliary, self.store = selection, auxiliary, store
+        self.scratch, self.mode, self.compression = scratch, mode, compression
+        self.limits, self.output_limit = limits, output_limit
+        self.checkpoint, self.progress = checkpoint, progress
+        self.error = self.descriptor = self.payloads = None
+        self._lock, self._used = RLock(), False
+
+    def _open(self, ref):
+        if ref is None:
+            return BytesIO(self.auxiliary)
+        return self.store.open_stream(ref, fallback=True)
+
+    def _stage(self):
+        entries = self.selection.entries
+        if self.mode == 'zip':
+            with (self.scratch.path / 'selection.zip').open('x+b') as sink:
+                evidence = encode_zip(entries, sink, open_member=self._open, compression=self.compression,
+                    limits=self.limits, max_output_bytes=self.output_limit, checkpoint=self.checkpoint,
+                    progress=self.progress)
+            return (('selection.zip', evidence.identity),)
+        if self.selection.size > self.output_limit:
+            raise ArchiveError('archive.output_limit')
+        if self.progress is not None:
+            self.progress(0)
+        for index, entry in enumerate(entries, 1):
+            self.checkpoint()
+            path = self.scratch.path / entry.name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with self._open(entry.source) as stream, path.open('xb') as output:
+                _copy(stream, output, entry.identity, self.checkpoint)
+            with _open_source(path) as (source, _):
+                _copy(source, None, entry.identity, self.checkpoint)
+            if self.progress is not None:
+                self.progress(index)
+        return tuple((item.name, item.identity) for item in entries)
+
+    def prepare(self, selection_digest, mode):
+        with self._lock:
+            if self._used or selection_digest != self.selection.digest or mode != self.mode:
+                raise ValueError('Unbound transfer selection or repeated preparation.')
+            self._used = True
+        try:
+            with self._gate:
+                self.checkpoint()
+                self.payloads = self._stage()
+                self.checkpoint()
+            policy = [selection_digest, mode, self.compression if mode == 'zip' else None,
+                      [(name, unit.sha256, unit.size) for name, unit in self.payloads]]
+            self.descriptor = OfferDescriptor(self.scope_id, selection_digest,
+                sha256(canonical_manifest_bytes(policy)).hexdigest(), mode, len(self.selection.entries),
+                self.selection.size, sum(unit.size for _, unit in self.payloads))
+            return asdict(self.descriptor)
+        except BaseException as exc:
+            self.error = exc
+            raise
+
+
+def _prepare(space, provider):
+    """Keep live resources on the host side of the operation boundary."""
+    digest = provider.selection.digest
+    if not hasattr(space, '_new_box'):
+        # The standalone store API accepts a minimal holder without a managed run owner.
+        return provider.prepare(digest, provider.mode)
+    with space._new_box(extra_providers={'transfer': provider}) as box:
+        handle = box.submit('operation.delivery.' + provider.mode, inputs={'selection': digest})
+        result = None
+        try:
+            result = handle.result()
+            result.require()
+            descriptor = dict(result.output('offer'))
+            if provider.descriptor is None or descriptor != asdict(provider.descriptor):
+                raise ValueError('Unbound transfer descriptor.')
+            return descriptor
+        except BaseException:
+            if provider.error is not None:
+                raise provider.error
+            raise
+        finally:
+            if result is not None:
+                result.close()
+
+
+class Download:
+    """A host capability, independent of the action result and of the source writer."""
+
+    def __init__(self, provider, root, deadline, checkpoint):
+        self.descriptor = provider.descriptor
+        self.selection = provider.selection
+        self._payloads = dict(provider.payloads)
+        self._scratch = provider.scratch
+        self._root, self._deadline, self._checkpoint = root, deadline, checkpoint
+        self._lock, self._streams, self._consumed = RLock(), set(), set()
+        self._state, self._closed = 'offered', False
+        self.paths = tuple(self._scratch.path / name for name in self._payloads)
+        self._timer = Timer(max(0, deadline - monotonic()), self._finish, args=('expired',))
+        self._timer.daemon = True
+        self._timer.start()
 
     @property
-    def size(self) -> int:
-        return sum(ref.size for ref in self.members)
+    def members(self):
+        return self.selection.members
 
-    def select(self, member_ids) -> Folder:
-        if isinstance(member_ids, (str, bytes)):
-            raise ValueError('Supply a collection of relative member paths.')
-        allowed = {ref.relative_path: ref for ref in self.members}
-        chosen = []
-        for key in member_ids:
-            if not isinstance(key, str) or key not in allowed:
-                raise ValueError('Duplicate or unavailable member in this selection.')
-            chosen.append(allowed.pop(key))
-        if not chosen:
-            raise ValueError('Select at least one member.')
-        return Folder(self.space_id, self.path, tuple(chosen))
+    @property
+    def sources(self):
+        return self.selection.sources
 
+    @property
+    def size(self):
+        return self.descriptor.output_bytes
 
-@dataclass(frozen=True, slots=True)
-class Download:
-    """The host must finish reading path before the export context exits."""
+    @property
+    def path(self):
+        if len(self.paths) != 1:
+            raise ValueError('Use paths for a multi-file offer.')
+        return self.paths[0]
 
-    path: Path
-    sha256: str
-    size: int
-    members: tuple[str, ...]
-    sources: tuple[FileRef, ...]
+    @property
+    def sha256(self):
+        if len(self.paths) != 1:
+            raise ValueError('Use identities for a multi-file offer.')
+        return next(iter(self._payloads.values())).sha256
 
+    @property
+    def identities(self):
+        return dict(self._payloads)
 
-def folder(space, path: str) -> Folder:
-    """Freeze the currently visible files under a folder from the catalog."""
-    base = _published(path)
-    role = base.parts[0]
-    # Restrict the catalog query to a source collection or product before
-    # applying the complete revision, build and optional member directory.
-    prefix = '/'.join(base.parts[1:(2 if role == 'wiki' else 5)]) or None
-    # A regional directory represents one specific release, never a mixture
-    # of the full, partial and separately requested profiles.
-    regional = role == 'wiki' and prefix == 'regional-mart'
-    members = tuple(ref for ref in space.store.list(role=role, prefix=prefix)
-                    if not ref.relative_path.startswith('.')
-                    and base in _published(ref.relative_path).parents
-                    and (not regional or PurePosixPath(ref.relative_path).parent == base)
-                    and space.store.is_current(ref))
-    return Folder(space.store.space_id, path, members)
+    @property
+    def state(self):
+        return self._state
 
+    @property
+    def closed(self):
+        return self._closed
 
-def _selection(space, selection, recursive, limit):
-    if isinstance(selection, str):
-        selection = folder(space, selection)
-    if isinstance(selection, Folder):
-        if selection.space_id != space.store.space_id:
-            raise ValueError('Selection belongs to a different space.')
-        base = _published(selection.path)
-        refs = (ref for ref in selection.members
-                if recursive or _published(ref.relative_path).parent == base)
-    else:
-        if not recursive:
-            raise ValueError('A shallow export requires a folder.')
-        base = None
-        refs = iter(selection)
-    selected = tuple(islice(refs, limit + 1))
-    if not selected or len(selected) > limit:
-        raise ArchiveError('archive.selection_invalid')
-    checked = []
-    for requested in selected:
-        if not isinstance(requested, FileRef) or requested.space_id != space.store.space_id:
-            raise ValueError('Expected a published file from the active space.')
-        path = _published(requested.relative_path)
-        if base is not None and base not in path.parents:
-            raise ValueError('The requested member lies outside the folder.')
-        actual = space.store.member(requested.key)
-        if actual != requested:
-            raise ValueError('The saved selection differs from the published member.')
-        checked.append(actual)
-    return archive_entries(checked, base)
+    @property
+    def consumed(self):
+        return tuple(name for name in self._payloads if name in self._consumed)
 
+    def _check(self):
+        if self._closed or monotonic() >= self._deadline:
+            raise ValueError('The download lease has ended.')
+        self._checkpoint()
 
-def archive_entries(refs, base=None):
-    """Use the same member paths for a frozen collection report and its later ZIP."""
-    checked = [(_published(ref.relative_path), ref) for ref in refs]
-    if not checked:
-        return ()
-    if base is None:
-        base = checked[0][0].parent
-        for path, _ in checked:
-            while base not in path.parents:
-                base = base.parent
-    # An explicit selection can include earlier revisions of a public name.
-    # Only those collisions need issue, slot and revision directories in the ZIP.
-    counts = Counter(path.as_posix().casefold() for path, _ in checked)
-    entries = []
-    for path, ref in checked:
-        name = path.relative_to(base)
-        if counts[path.as_posix().casefold()] > 1:
-            scope = (part for part in PurePosixPath(ref.prefix).parts[4:] if part != 'rolling')
-            version = (ref.revision, ref.build) if ref.build else (ref.revision,)
-            name = name.parent.joinpath(*scope, *version, name.name)
-        entries.append(ArchiveEntry(ref, name.as_posix(), ByteIdentity(ref.sha256, ref.size)))
-    return tuple(sorted(entries, key=lambda entry: entry.name))
+    def chunks(self, name=None):
+        """Observe full, hash-checked consumption separately from host acknowledgement."""
+        if name is None and len(self.paths) == 1:
+            name = next(iter(self._payloads))
+        identity = self._payloads[name]
+        path = self._scratch.path / name
+        digest, total = sha256(), 0
+        with self._lock:
+            self._check()
+            if path.resolve(strict=True) != path:
+                raise ValueError('A staged path changed.')
+            stream = path.open('rb')
+            self._streams.add(stream)
+        try:
+            while True:
+                with self._lock:
+                    self._check()
+                    block = stream.read(min(_CHUNK, identity.size - total + 1))
+                if not block:
+                    break
+                total += len(block)
+                if total > identity.size:
+                    raise ValueError('A staged file changed.')
+                digest.update(block)
+                yield block
+            if ByteIdentity(digest.hexdigest(), total) != identity:
+                raise ValueError('A staged file changed.')
+            with self._lock:
+                self._check()
+                self._consumed.add(name)
+                if len(self._consumed) == len(self._payloads):
+                    self._state = 'consumed'
+        finally:
+            with self._lock:
+                stream.close()
+                self._streams.discard(stream)
 
+    def plan_send(self, destination, **options):
+        from .handoff import plan_send
+        return plan_send(self, destination, **options)
 
-def _collection_entries(entries, report):
-    """Keep the original ZIP names even when a later layout migration changed public paths."""
-    doc = json.loads(report)
-    delivered = {row['source_id']: row for row in doc['sources'] if row['status'] == 'processed'}
-    if len(entries) != doc['processed'] or set(delivered) != {item.source.metadata['target'] for item in entries}:
-        raise ValueError('The selected files differ from the CBR collection report.')
-    frozen = []
-    for entry in entries:
-        row = delivered[entry.source.metadata['target']]
-        if entry.identity != ByteIdentity(row['sha256'], row['bytes']):
-            raise ValueError('The selected workbook differs from the CBR collection report.')
-        frozen.append(ArchiveEntry(entry.source, row['member_name'], entry.identity))
-    return tuple(sorted(frozen, key=lambda entry: entry.name))
+    def send(self, destination, **options):
+        """Request a durable, explicitly acknowledged handoff to an authorized provider."""
+        from .handoff import send
+        self._check()
+        return send(self, destination, **options)
 
+    def _finish(self, reason):
+        with self._lock:
+            if self._closed:
+                return
+            self._closed = True
+            if reason != 'closed':
+                self._state = reason
+            self._timer.cancel()
+            try:
+                for stream in self._streams:
+                    stream.close()
+            finally:
+                self._scratch.close()
 
-def _regional(space, selection, include_coverage):
-    from stratbox.sdk.space.contracts import SpaceResult
-    from stratbox.sdk.space.results.receipts import reopen
-    from stratbox.actions.products.regional_mart.contracts import BOOK_NAMES
+    def close(self):
+        self._finish('closed')
 
-    if isinstance(selection, SpaceResult):
-        if selection.store is not space.store:
-            raise ValueError('Reopen the regional run in the current data space before exporting.')
-        run = reopen(space, 'regional_mart', selection.run_id, preview=True)
-        if run.outcome not in {'partial', 'succeeded'}:
-            raise ValueError('The selected run has no confirmed regional edition.')
-        refs = run.product_refs
-    elif isinstance(selection, str):
-        refs = folder(space, selection).members
-    elif isinstance(selection, Folder):
-        if selection.space_id != space.store.space_id:
-            raise ValueError('Selection belongs to a different space.')
-        base = _published(selection.path)
-        refs = selection.members
-        if any(_published(ref.relative_path).parent != base for ref in refs):
-            raise ValueError('The requested member lies outside the folder.')
-    else:
-        refs = selection
-    books = tuple(r for r in refs if r.member in BOOK_NAMES.values())
-    if (len(books) != 3 or {r.member for r in books} != set(BOOK_NAMES.values())
-            or len({(r.prefix, r.build) for r in refs}) != 1):
-        raise ValueError('Select one complete set of three regional workbooks.')
-    first = books[0]
-    edition = tuple(r for r in space.store.list('wiki', first.prefix)
-                    if r.prefix == first.prefix and r.build == first.build)
-    if len(set(refs)) != len(refs) or not set(refs) <= set(edition) or not space.store.check_members(edition):
-        raise ValueError('Unverified regional edition.')
-    if first.prefix.split('/')[-1].removesuffix('-partial') in {'ru-core', 'ru-macro'}:
-        from stratbox.actions.products.regional_mart.periods.publication import check_edition
-        check_edition(space.store, edition)
-    extra = None
-    if include_coverage:
-        coverage = next((r for r in edition if r.member == 'coverage.json'), None)
-        if coverage is None:
-            raise ValueError('This edition has no coverage report.')
-        extra = ArchiveEntry(coverage, coverage.member, ByteIdentity(coverage.sha256, coverage.size))
-    return books, extra
+    def cancel(self):
+        self._finish('cancelled')
 
 
 @contextmanager
-def export_zip(space, selection, *, recursive=True, compression='deflated', include_coverage=False,
-               max_members=10_000, max_bytes=16 * 1024**3, max_output_bytes=16 * 1024**3,
-               checkpoint=lambda: None, progress=None):
-    """Offer a verified download until context exit. No file is added to the catalog."""
-    if type(recursive) is not bool:
-        raise ValueError('recursive must be a boolean.')
-    limits = ArchiveWriteLimits(members=max_members, input_bytes=max_bytes)
-    checkpoint()
+def offer(space, selection, *, operation='operation.delivery.files', compression='deflated',
+          max_members=MAX_MEMBERS, max_bytes=MAX_BYTES, max_output_bytes=MAX_BYTES,
+          max_scratch_bytes=MAX_BYTES, scratch=None, lifetime=3600, checkpoint=lambda: None,
+          progress=None, **options):
+    """Stage verified bytes under the writer gate, then release the gate before exposure."""
+    if operation not in ('operation.delivery.files', 'operation.delivery.zip'):
+        raise ValueError('Expected operation.delivery.files or operation.delivery.zip.')
+    mode = operation.rsplit('.', 1)[1]
+    if (type(lifetime) not in (int, float) or not isfinite(lifetime) or not 0 < lifetime <= 86400
+            or any(type(amount) is not int or not 0 < amount <= MAX_BYTES
+                   for amount in (max_output_bytes, max_scratch_bytes))):
+        raise ArchiveError('archive.selection_invalid')
+    deadline = monotonic() + lifetime
+
+    def check():
+        checkpoint()
+        if getattr(space, '_closing', False):
+            raise InterruptedError('The data space is closing.')
+        if monotonic() >= deadline:
+            raise TimeoutError('Transfer preparation timed out.')
+
+    lease = external = None
+    try:
+        with getattr(space, '_gate', nullcontext()):
+            check()
+            frozen, auxiliary = resolve_selection(space, selection, max_members=max_members,
+                max_bytes=max_bytes, checkpoint=check, **options)
+            root = space.store.root
+            external = Scratch.allocate(root, frozen.space_id, scratch, lifetime)
+            provider = TransferSession(frozen, auxiliary, space.store, external, mode, compression,
+                ArchiveWriteLimits(members=max_members, input_bytes=max_bytes),
+                min(max_output_bytes, max_scratch_bytes), check, progress, getattr(space, '_gate', nullcontext()))
+        _prepare(space, provider)
+        check()
+        lease = Download(provider, root, deadline, checkpoint)
+        try:
+            yield lease
+        except BaseException:
+            lease._finish('interrupted')
+            raise
+    finally:
+        if lease is not None:
+            lease.close()
+        elif external is not None:
+            external.close()
+
+
+def _collection_profile(selection, options):
     from stratbox.sdk.space.contracts import SpaceResult
-    report = extra = None
-    if type(include_coverage) is not bool:
-        raise ValueError('include_coverage must be a boolean.')
-    # A full frozen folder, an exact edition and a run are equivalent.
-    # An explicit subset of visible books still uses the normal selector.
-    regional = ((isinstance(selection, SpaceResult) and selection.manifest['task']['name'] == 'regional_mart')
-                or (isinstance(selection, str) and selection.split('/')[:2] == ['wiki', 'regional-mart'])
-                or (isinstance(selection, Folder) and len(selection.members) >= 3
-                    and selection.path.split('/')[:2] == ['wiki', 'regional-mart'])
-                or (isinstance(selection, (tuple, list)) and len(selection) >= 3
-                    and all(isinstance(r, FileRef) and r.role == 'wiki'
-                            and r.prefix.startswith('regional-mart/') for r in selection)))
-    if regional:
-        selection, extra = _regional(space, selection, include_coverage)
-        recursive = True
-    elif include_coverage:
-        raise ValueError('Select a regional run or its directory for the coverage report.')
-    task = selection.manifest['task']['name'] if isinstance(selection, SpaceResult) else None
-    if task in {'dbf_csv', 'cbr_originals'}:
-        label, name = (('DBF', 'dbf_collection_report.json') if task == 'dbf_csv'
-                       else ('CBR', 'collection_report.json'))
-        if selection.store is not space.store:
-            raise ValueError(f'Reopen the {label} run in the current data space before exporting.')
-        run = space.open_result(task, selection.run_id)
-        selection = run.readable_refs if task == 'dbf_csv' else run.original_refs
-        if run.outcome not in {'partial', 'succeeded'} or not selection:
-            raise ValueError(f'The selected {label} run has no confirmed export.')
-        paths = [p for p in run.reports() if p.name == name]
-        if len(paths) != 1 or paths[0].stat().st_size > 64 * 1024**2:
-            raise ValueError(f'The verified {label} collection report is unavailable.')
-        record, = (r for r in run.manifest['artifacts'] if r['role'] == 'report' and r['name'] == name)
-        report = paths[0].read_bytes()
-        if ByteIdentity.of(report) != ByteIdentity(record['sha256'], record['size']):
-            raise ValueError(f'The {label} collection report changed during export.')
-    entries = _selection(space, selection, recursive, limits.members)
-    if task == 'cbr_originals':
-        entries = _collection_entries(entries, report)
-    if extra is not None:
-        entries = (*entries, extra)
-    if report is not None:
-        entries = (*entries, ArchiveEntry(None, name, ByteIdentity.of(report)))
+    if (isinstance(selection, SpaceResult) and 'mode' not in options and 'goal' not in options
+            and selection.manifest['task']['name'] in ('dbf_csv', 'cbr_originals')):
+        options['mode'] = 'replay'
+    return options
 
-    def open_member(ref):
-        return BytesIO(report) if ref is None else space.store.open_stream(ref)
 
-    with TemporaryDirectory(prefix='stratbox-download-') as scratch:
-        path = Path(scratch) / 'selection.zip'
-        with path.open('x+b') as sink:
-            evidence = encode_zip(entries, sink,
-                open_member=open_member, compression=compression,
-                limits=limits, max_output_bytes=max_output_bytes, checkpoint=checkpoint, progress=progress)
-        yield Download(path, evidence.identity.sha256, evidence.identity.size,
-                       tuple(entry.name for entry in entries), tuple(entry.source for entry in entries if entry.source is not None))
+def export_zip(space, selection, **options):
+    return offer(space, selection, operation='operation.delivery.zip', **_collection_profile(selection, options))
+
+
+def export_files(space, selection, **options):
+    return offer(space, selection, operation='operation.delivery.files', **_collection_profile(selection, options))

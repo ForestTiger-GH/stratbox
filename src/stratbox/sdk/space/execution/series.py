@@ -37,6 +37,10 @@ def _obtain(space, box, route, issue, *, material=None, filename=None, format=No
     network = material is None and space.network_allowed(target)
     cached = None
     if resolution is not None:
+        if resolution.action in {'policy_blocked', 'historical_input_required', 'unsupported'}:
+            raise FileNotFoundError(resolution.action + ': ' + resolution.reason)
+        if resolution.action == 'missing':
+            raise FileNotFoundError(f"{target} {as_text(issue)}: supply a file in {space.incoming(target, create=False)}")
         if resolution.action == 'conflict':
             from stratbox.sdk.space.acquisition.failures import InputConflict
             raise InputConflict(resolution.reason)
@@ -67,6 +71,10 @@ def _obtain(space, box, route, issue, *, material=None, filename=None, format=No
         item = source(box, target, route, as_text(issue), material, filename, format, observed_at, listing=listing,
                       pool=space._index_pool if space._execution_depth else None)
     if cached is None and (role == "originals" or retain_original):
+        from stratbox.sdk.space.session import current_run
+        run = current_run(space)
+        if run is not None:
+            run.check_cancelled()
         cached, = space.capture(target, item.issue, item.material.data, asset_id=route.asset_id,
                                 filename=item.filename, metadata=item.evidence, role="originals")
         # Downstream use is contingent on successful, verified publication.
@@ -74,7 +82,9 @@ def _obtain(space, box, route, issue, *, material=None, filename=None, format=No
         item = replace(item, parent=cached)
     outputs = {"original_refs": (cached,) if cached else ()}
     if role == "readables":
-        outputs["readable_refs"] = dbf_readables(box, space, route, item, policy)
+        from stratbox.sdk.space.execution.staged import stage_conversions
+        with stage_conversions(space):
+            outputs["readable_refs"] = dbf_readables(box, space, route, item, policy)
     elif role == "records" and target == OFFICES:
         raw, receipt = office_rows(box, item, captured_on, official_as_of)
         outputs["records_refs"] = space.capture(target, item.issue, None, role="records",
@@ -106,7 +116,7 @@ def _interpret(space, box, route, item, outputs, parameters):
         item, dataset = readable_dataset(space, box, route, outputs["readable_refs"], parameters)
     else:
         dataset = _extract(box, route, item, parameters)
-    outputs["records_refs"] = records(space, route.target, route, item, dataset)
+    outputs["records_refs"] = records(space, route.target, route, item, dataset, parameters=parameters)
     return dataset
 
 
@@ -116,7 +126,11 @@ def acquire(space, target, issue=None, *, asset_id=None, representation=None, **
     with space.box() as box:
         refs, item = _obtain(space, box, route, issue, **options)
         if route.entry_role == "records" and "records_refs" not in refs:
-            _interpret(space, box, route, item, refs, {})
+            if target in POPULATION_CHANNELS:
+                from stratbox.sdk.space.acquisition.population import publish
+                refs = publish(space, box, route, item, refs)
+            else:
+                _interpret(space, box, route, item, refs, {})
         key = {"originals": "original_refs", "records": "records_refs",
                "readables": "readable_refs"}[route.entry_role]
         if options.get("retain_original") and key != "original_refs":
@@ -125,7 +139,8 @@ def acquire(space, target, issue=None, *, asset_id=None, representation=None, **
 
 
 def refresh(space, target, issue=None, *, asset_id=None, product=None, scope=None,
-            representation=None, align=False, parameters=None, product_format=None, view_parameters=None, **options):
+            representation=None, align=False, parameters=None, product_format=None, view_parameters=None,
+            _accepted=None, **options):
     """Publish native observations and optionally align, render and publish a scoped product."""
     route = options["resolution"].requirement.route
     if product is True:
@@ -142,11 +157,26 @@ def refresh(space, target, issue=None, *, asset_id=None, product=None, scope=Non
             if product_format is not None and product_format != profile.format:
                 raise ValueError("Incompatible product format.")
             product_format = profile.format
-        outputs, item = _obtain(space, box, route, issue, **options)
-        if route.target in POPULATION_CHANNELS:
-            from stratbox.sdk.space.acquisition.population import publish
-            return publish(space, box, route, item, outputs)
-        dataset = _interpret(space, box, route, item, outputs, parameters or {})
+        resolution = options["resolution"]
+        if resolution.records:
+            from stratbox.sdk.space.acquisition.records import records_dataset
+            for ref in resolution.restore:
+                space.store.restore(ref)
+            for ref in resolution.members:
+                space.store.verify(ref)
+            outputs = {"original_refs": (resolution.original,) if resolution.original else (),
+                       "records_refs": resolution.records}
+            if resolution.derived:
+                outputs["readable_refs"] = resolution.derived
+            dataset = records_dataset(space, resolution.records[0], box=box)
+        else:
+            outputs, item = _obtain(space, box, route, issue, **options)
+            if _accepted is not None:
+                _accepted.extend(ref for key, group in outputs.items() if key.endswith("_refs") for ref in group)
+            if route.target in POPULATION_CHANNELS:
+                from stratbox.sdk.space.acquisition.population import publish
+                return publish(space, box, route, item, outputs)
+            dataset = _interpret(space, box, route, item, outputs, parameters or {})
         if align or product:
             dataset = invoke(box, "command.observations.align", {"dataset": dataset}, target)["dataset"]
         if product:

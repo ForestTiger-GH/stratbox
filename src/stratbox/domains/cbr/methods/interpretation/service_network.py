@@ -41,8 +41,12 @@ def interpret(inputs, settings, context):
     qualifications = set(tables.assessment.qualifications)
     if settings.kind == "bank_offices" and official is None:
         qualifications.add("capture_date_is_not_official_as_of")
-    assessment = Assessment("partial" if excluded else tables.assessment.status,
-        (*tables.assessment.findings, *(str(item) for item in excluded)),
+    losses = sum(row["value_status"] == "unparsed" for row in rows)
+    findings = (*tables.assessment.findings, *(str(item) for item in excluded))
+    if losses:
+        findings += (f"office.unparsed_counts:{losses}",)
+    assessment = Assessment("partial" if excluded or losses else tables.assessment.status,
+        findings,
         qualifications=frozenset(qualifications))
     semantics = {"source": settings.kind, "measure_kind": "count",
         "source_scope": dict(tables.metadata), "excluded_fields": tuple(excluded)}

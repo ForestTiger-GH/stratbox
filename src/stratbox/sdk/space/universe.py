@@ -2,29 +2,21 @@
 
 from __future__ import annotations
 
-import csv
+from hashlib import sha256
 from datetime import date
 from decimal import Decimal
-from io import BytesIO, TextIOWrapper
 from itertools import islice
 from pathlib import Path
 from typing import Mapping
 
 from stratbox.core.storage import universe as storage
 from stratbox.shared.data.space.refs import FileRef
-
-
-def _csv_rows(data):
-    with TextIOWrapper(BytesIO(data), encoding="utf-8-sig", newline="") as stream:
-        parsed = csv.reader(stream, strict=True)
-        fields = next(parsed, ())
-        if (not fields or len(set(fields)) != len(fields)
-                or any(not name.strip() for name in fields)):
-            raise ValueError("universe.header_invalid")
-        for record in parsed:
-            if len(record) != len(fields):
-                raise ValueError("universe.record_invalid")
-            yield dict(zip(fields, record))
+from stratbox.shared.data.space.layout import LAYOUT_VERSION
+from stratbox.shared.identity import canonical_manifest_bytes
+from stratbox.core.storage.universe import database, queries
+from stratbox.core.storage.universe.staging import Budget, Limits, Stage
+from stratbox.core.storage.universe.registry import digest
+from stratbox.shared.data.space.universe import SliceQuery, UniversePin, UniverseSlice
 
 
 def _literal(value):
@@ -57,6 +49,30 @@ def _members(refs, max_file_bytes):
     if len({item.key for item in group}) != len(group):
         raise ValueError("universe.duplicate_input")
     return tuple(sorted(group, key=lambda item: item.key))
+
+
+def _expected(items):
+    result = []
+    allowed = {"entity", "measure", "period_start", "period_end", "period_kind", "perimeter"}
+    for item in items:
+        if (len(result) >= 10000 or not isinstance(item, Mapping)
+                or set(item) - allowed or not {"entity", "measure"} <= set(item)
+                or any(not isinstance(v, str) or not v or len(v) > 1024 for v in item.values())):
+            raise ValueError("universe.expected_invalid")
+        for key in ("period_start", "period_end"):
+            if key in item and date.fromisoformat(item[key]).isoformat() != item[key]:
+                raise ValueError("universe.expected_invalid")
+        if item.get("period_start", "") > item.get("period_end", "9999-12-31"):
+            raise ValueError("universe.expected_invalid")
+        result.append(dict(item))
+    if len(set(map(digest, result))) != len(result):
+        raise ValueError("universe.duplicate_expected")
+    return sorted(result, key=digest)
+
+
+def _receipt_id(store, members, basis):
+    return sha256(canonical_manifest_bytes(dict(version=LAYOUT_VERSION, space_id=store.space_id,
+                  metadata=basis, members=[m.to_dict() for m in members]))).hexdigest()
 
 
 class Universe:
@@ -124,53 +140,24 @@ class Universe:
         from stratbox.sdk.space.population import population_model
         return population_model(self)
 
-    def _rows(self, ref):
-        data = self._store.read(ref)
-        if ref.metadata.get("tables") and ref.metadata.get("publication_channel") in {"bulletin", "operational"}:
-            from stratbox.domains.rosstat.common.population.records import rows, observations, table_metadata
-            metadata = table_metadata(ref)
-            role, target = ref.member.partition("/")[0], ref.metadata["target"]
-            for row in rows(data, role, target, ref.metadata["issue"], metadata=metadata,
-                            source_hash=ref.metadata["source_sha256"]):
-                yield from observations(row, role, target)
-        elif ref.metadata["target"] == "cbr.service_network.bank_offices":
-            from stratbox.sdk.space.acquisition.tables import office_dataset
-            from stratbox.sdk.client import StrategyBox
-            with (self._box or StrategyBox)() as box:
-                dataset = office_dataset(box, data, dict(ref.metadata))
-                for row in dataset.rows:
-                    yield _literal(row)
-        else:
-            yield from _csv_rows(data)
-
-    def _observations(self, members, max_rows):
-        total = 0
-        for item in members:
-            count = 0
-            for count, row in enumerate(self._rows(item), 1):
-                total += 1
-                if total > max_rows:
-                    raise ValueError("universe.row_limit")
-                # Only a qualified adapter can withhold semantic projection.
-                # A column supplied by an arbitrary CSV is ordinary source data.
-                restriction = (row.get("projection_restriction", "") if item.metadata.get("tables")
-                               and item.metadata.get("publication_channel") in {"bulletin", "operational"} else "")
-                yield item, count, row, restriction
-            if count == 0:
-                raise ValueError("universe.empty_table")
-            if item.metadata.get("schema") == "source-observations.v1" and count != item.metadata.get("row_count"):
-                raise ValueError("universe.observation_count_mismatch")
+    def _read(self, item, profile, max_rows):
+        from stratbox.sdk.space.acquisition.contributions import contributions
+        for row, blocked in contributions(self._store, item, profile, max_rows, self._box):
+            yield _literal(row), blocked
 
     def integrate(self, refs, *, model=None, mappings=(), dictionaries=(), strict=False,
-                  max_file_bytes=128 * 1024**2, max_rows=5_000_000) -> storage.IntegrationSnapshot:
-        """Commit a complete integration snapshot. Strict mode blocks gaps and conflicts."""
-        if (type(strict) is not bool or type(max_file_bytes) is not int or max_file_bytes <= 0
-                or type(max_rows) is not int or max_rows <= 0):
+                  max_file_bytes=128 * 1024**2, max_rows=5_000_000, scope="source-observations",
+                  expected=(), min_facts=0, checkpoint=None, _reconcile=False, _previous=None, **bounds):
+        """Freeze approved rows. Verify every input and policy even on a cache hit."""
+        if (type(strict) is not bool or type(min_facts) is not int or min_facts < 0
+                or not isinstance(scope, str) or not 1 <= len(scope) <= 1024):
             raise ValueError("universe.invalid_policy")
+        limits = Limits(max_rows=max_rows, max_file_bytes=max_file_bytes, **bounds)
+        budget = Budget(limits, checkpoint)
+        budget.check()
         members = _members(refs, max_file_bytes)
         mapping_ids, dictionary_ids = sorted(mappings), sorted(dictionaries)
-        incomplete = [ref.key for ref in members
-                      if ref.metadata.get("coverage", "complete") != "complete"]
+        incomplete = [ref.key for ref in members if ref.metadata.get("coverage", "complete") != "complete"]
         if strict and incomplete:
             raise ValueError("universe.partial_inputs")
         load = storage.edition
@@ -182,23 +169,85 @@ class Universe:
             )
         except (KeyError, AttributeError, TypeError) as error:
             raise ValueError("universe.invalid_review") from error
-        basis = {"engine": "universe/economy/1", "model": model, "incomplete_inputs": incomplete,
-                 "mappings": mapping_ids, "dictionaries": dictionary_ids}
-        population = [ref for ref in members if ref.metadata.get("tables")
-                      and ref.metadata.get("publication_channel") in {"bulletin", "operational"}]
-        if population:
-            basis["population"] = {"projection": "published-counts-by-role",
-                "inputs": [(r.key, r.metadata["publication_channel"], r.metadata["source_sha256"],
-                            r.metadata["tables"][r.member]["schema"]) for r in population]}
-        inputs = self._store.snapshot(members, metadata=basis)
-        # Multiple revisions can share one public filename. Keep their labels in
-        # the frozen integration so evidence never consults today's visible CSV.
-        paths = {ref.key: ref.relative_path for ref in members if ref.key != ref.relative_path}
-        integration = {**basis, "input_snapshot_id": inputs}
-        if paths:
-            integration["record_paths"] = paths
-        return storage.integrate(self._store, integration, review, self._observations(members, max_rows),
-                                 strict=strict)
+        from stratbox.sdk.space.acquisition.contributions import member_proofs
+        readers = member_proofs(self._store, members, budget, migration=_previous is not None)
+        basis = dict(engine="universe/economy/2", kind="integration", scope=scope,
+                     space_id=self._store.space_id, model=model, mappings=mapping_ids,
+                     dictionaries=dictionary_ids, incomplete_inputs=incomplete, readers=readers,
+                     projection="source-measurements/2", expected=_expected(expected))
+        if _previous is not None:
+            basis["migration"] = _previous
+        inputs = _receipt_id(self._store, members, basis)
+        try:
+            self._store.inspect_snapshot(inputs)
+        except KeyError:
+            if _reconcile:
+                return None
+            if self._store.snapshot(members, metadata=basis) != inputs:
+                raise ValueError("universe.input_snapshot_changed")
+        paths = {m.key: m.relative_path for m in members if m.key != m.relative_path}
+        integration = {**basis, "input_snapshot_id": inputs, "record_paths": paths}
+        admit = database.integration_policy(budget, strict, min_facts, _previous)
+        prior = database.lookup(self._store, integration, admit, budget.check)
+        if prior or _reconcile:
+            return prior
+        with Stage(members, budget) as staged:
+            staged.prepare(lambda item, schema: self._read(item, schema, max_rows), [r[1] for r in readers])
+            budget.check()
+            return storage.integrate(self._store, integration, review, staged, strict=strict, min_facts=min_facts)
+
+    def upgrade_snapshot(self, snapshot_id, *, strict=False, checkpoint=None, **bounds):
+        """Rebuild from exact pinned records and keep the verified original untouched."""
+        from stratbox.core.storage.universe import migration
+        if set(bounds) - Limits.__dataclass_fields__.keys():
+            raise ValueError("universe.invalid_policy")
+        basis, previous = migration.inspect(self._store, snapshot_id, checkpoint)
+        members = self._store.inspect_snapshot(basis["input_snapshot_id"])
+        result = self.integrate(members, model=basis["model"], mappings=basis["mappings"],
+                                dictionaries=basis["dictionaries"], strict=strict, checkpoint=checkpoint,
+                                _previous=previous, **bounds)
+        migration.record(self._store, previous, result)
+        return result
+
+    def execute(self, operation, **options):
+        """Provider boundary. Callers hold the selected space grant."""
+        methods = {"operation.universe.integrate": self.integrate, "operation.universe.slice": self.slice,
+                   "operation.universe.derive": self.derive}
+        if operation not in methods or any(key.startswith("_") for key in options):
+            raise ValueError("universe.operation_invalid")
+        return methods[operation](**options)
+
+    def reconcile(self, operation, **options):
+        """Return a known committed result or absence, without running a new writer."""
+        if any(key.startswith("_") for key in options):
+            raise ValueError("universe.operation_invalid")
+        if operation == "operation.universe.integrate":
+            return self.integrate(**options, _reconcile=True)
+        if operation == "operation.universe.derive":
+            return self.derive(**options, _reconcile=True)
+        if operation == "operation.universe.slice":
+            return self.slice(**options)
+        raise ValueError("universe.operation_invalid")
+
+    def slice(self, snapshot_id, query=None, *, cursor="", content_sha256=None, checkpoint=None) -> UniverseSlice:
+        return queries.page(self._store, snapshot_id, query, cursor=cursor, content_sha256=content_sha256,
+                            checkpoint=checkpoint)
+
+    def iter_slice(self, snapshot_id, query=None, *, content_sha256=None, checkpoint=None):
+        return queries.stream(self._store, snapshot_id, query, content_sha256=content_sha256,
+                              checkpoint=checkpoint)
+
+    def export_query(self, snapshot_id, query=None, *, columns=None, max_bytes=64 * 1024**2, checkpoint=None):
+        return queries.export(self._store, snapshot_id, query, columns=columns, max_bytes=max_bytes,
+                              checkpoint=checkpoint)
+
+    def derive(self, snapshot_id, dataset, *, method="regional.stationary_offices_per_100k", gaps=(),
+               parameters=None, references=(), cutoff="", scenario="", strict=False,
+               checkpoint=None, _reconcile=False):
+        from stratbox.sdk.space.derivations import derive
+        return derive(self._store, snapshot_id, dataset, method=method, gaps=gaps, parameters=parameters,
+                      references=references, cutoff=cutoff, scenario=scenario, strict=strict,
+                      checkpoint=checkpoint, reconcile=_reconcile)
 
     def snapshot(self, snapshot_id: str) -> storage.IntegrationSnapshot:
         return storage.snapshot(self._store, snapshot_id)

@@ -8,6 +8,7 @@ from stratbox.actions.products.regional_mart.contracts import PREPARED_SCHEMA
 from stratbox.actions.products.regional_mart.pilot.profile import SHEETS
 from stratbox.shared.data.prepared_inputs.models import InputSnapshot
 from stratbox.shared.identity import canonical_manifest_bytes
+from stratbox.sdk.space.acquisition.records import regional_profile
 
 _NATIVE = {
     ('cbr.project_finance.escrow', 'xlsx'): 'cbr-escrow-xlsx-v1',
@@ -30,7 +31,7 @@ def _inputs(space, snapshot_id):
         if not spec:
             continue
         fmt = Path(ref.member).suffix[1:].lower()
-        schema = ref.metadata.get('schema_id', ref.metadata.get('schema'))
+        schema = regional_profile(ref) if ref.role == 'records' else None
         if ref.role == 'originals':
             schema = _NATIVE.get((target, fmt))
         elif ref.role != 'records' or fmt != 'csv' or schema != PREPARED_SCHEMA:

@@ -2,6 +2,15 @@
 from stratbox.shared.errors.contracts import ContextField, ErrorCategory, ErrorDefinition, RetryAdvice
 
 DEFINITIONS = (
+    ErrorDefinition('definition.invalid_transition', ErrorCategory.CATALOG, 'Invalid operation alternative',
+        'A transition contradicts the declared ports, roles or co-production requirements.',
+        'stratbox.actions.model.transitions'),
+    ErrorDefinition('definition.transition_binding', ErrorCategory.CATALOG, 'Invalid transition binding',
+        'Supply one compatible set of inputs and evidence for the selected operation and target.',
+        'stratbox.actions.catalog.transitions', context_schema={'subject': ContextField('reference')}),
+    ErrorDefinition('definition.transition_unavailable', ErrorCategory.CATALOG, 'Unavailable operation alternative',
+        'The selected body or target does not establish the requested transition. Review the selected inputs and variant.',
+        'stratbox.actions.preparation.transitions', context_schema={'subject': ContextField('reference')}),
     ErrorDefinition('definition.invalid_action_stage', ErrorCategory.CATALOG,
         'Invalid action stage',
         'The declared action stage is outside the supported execution-stage vocabulary. Action grouping and output data stages have separate contracts.',

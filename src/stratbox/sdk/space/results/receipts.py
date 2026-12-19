@@ -7,6 +7,7 @@ from stratbox.shared.data.space.layout import relative_path
 from stratbox.sdk._requests import logical, request_digest
 from stratbox.sdk.analytical.execution.run_state import read_json, write_json
 from stratbox.sdk.space.contracts import SpaceResult, _reports, _report_digest
+from stratbox.sdk.space.results.uses import bind_outputs, check_outputs, result_digest
 from stratbox.sdk.space.results.lineage import _action_path, _action_rows, _validate_keys
 
 
@@ -21,9 +22,14 @@ def _lineage_digest(doc):
 
 
 def receipt(space, task, refs, *, manifest=None, roles=None, dataset=None, assessment=None,
-            children=(), run_id=None, outcome='succeeded', request=None):
+            children=(), run_id=None, outcome='succeeded', request=None, values=None):
     """Only exact, verified members appear in the reopenable run receipt."""
-    refs = tuple({r.key: r for r in refs}.values())
+    ordered = tuple(refs)
+    members = {}
+    for ref in ordered:
+        if members.setdefault(ref.key, ref) != ref or ref.space_id != space.store.space_id:
+            raise ValueError('Conflicting or foreign member.')
+    refs = tuple(members.values())
     doc = dict(manifest or {})
     access = getattr(space, '_publisher_access', None)
     if access is not None and (summary := access.summary()):
@@ -43,6 +49,8 @@ def receipt(space, task, refs, *, manifest=None, roles=None, dataset=None, asses
     doc['space_members'] = [r.key for r in refs]
     if request is not None:
         doc['space_request'] = logical(request)
+    doc['catalog_identity'] = space._catalog.identity
+    bind_outputs(doc, refs, children)
     meta = {'task': task, 'routes': space.routes.digest, 'roles': doc['space_roles'],
             'outcome': doc['outcome']['execution']}
     if 'reuse_basis' in doc:
@@ -60,24 +68,76 @@ def receipt(space, task, refs, *, manifest=None, roles=None, dataset=None, asses
             lineage['actions'] = rows
         doc['space_lineage'] = lineage
         meta['lineage'] = _lineage_digest(doc)
+    meta['result_digest'] = result_digest(doc)
     doc['space_snapshot'] = space.store.snapshot(refs, metadata=meta)
     path = _manifest(space.store, task, info['run_id'])
-    write_json(path, doc)
-    return SpaceResult(space.store, path, doc, refs, dataset, assessment, tuple(children))
+    _write_result(space.store, path, doc)
+    return SpaceResult(space.store, path, doc, refs, dataset, assessment, tuple(children), values)
+
+
+_PAGE_ROWS = 512
+_PAGE_LIMIT = 16384
+
+
+def _page(store, task, run_id, index):
+    _validate_keys(task, run_id)
+    return store.checked(f'.stratbox/runs/{task}/{run_id}/uses-{index:05}.json')
+
+
+def _write_result(store, path, doc):
+    rows = doc['output_uses']
+    if len(rows) <= _PAGE_ROWS:
+        write_json(path, doc)
+        return
+    if len(rows) > _PAGE_ROWS * _PAGE_LIMIT:
+        raise ValueError('Too many managed output uses.')
+    entry = dict(doc)
+    entry.pop('output_uses')
+    pages = []
+    for i, start in enumerate(range(0, len(rows), _PAGE_ROWS)):
+        page = rows[start:start + _PAGE_ROWS]
+        write_json(_page(store, doc['task']['name'], doc['task']['run_id'], i), page)
+        pages.append([len(page), request_digest(page)])
+    entry['output_pages'] = pages
+    write_json(path, entry)
+
+
+def _read_result(store, path, task, run_id):
+    doc = read_json(path)
+    if 'output_pages' in doc:
+        pages = doc.pop('output_pages')
+        if not isinstance(pages, list) or not 1 <= len(pages) <= _PAGE_LIMIT or 'output_uses' in doc:
+            raise ValueError('Invalid output manifest.')
+        rows = []
+        for i, (count, digest) in enumerate(pages):
+            source = _page(store, task, run_id, i)
+            if source.is_symlink() or source.stat().st_size > 64 * 1024**2:
+                raise ValueError('Invalid output page.')
+            part = read_json(source)
+            if (not isinstance(part, list) or not 1 <= len(part) <= _PAGE_ROWS or len(part) != count
+                    or request_digest(part) != digest):
+                raise ValueError('Corrupt output page.')
+            rows.extend(part)
+        doc['output_uses'] = rows
+    if 'output_uses' not in doc:
+        raise ValueError('Historical receipt. Inspect it with the migration audit before reusing data.')
+    return doc
 
 
 def reopen(space, task, run_id, *, preview=False):
     path = _manifest(space.store, task, run_id)
-    doc = read_json(path)
+    doc = _read_result(space.store, path, task, run_id)
     if (doc['task']['name'] != task or doc['task']['run_id'] != run_id
             or doc['space_id'] != space.store.space_id):
         raise ValueError('Run does not belong to this space.')
     snapshot = doc['space_snapshot']
-    refs = (space.store.inspect_snapshot if preview else space.store.load_snapshot)(snapshot)
+    refs = space.store.inspect_snapshot(snapshot)
     original = space.store.snapshot_info(snapshot)
     metadata = original['metadata']
     expected = {'task': task, 'routes': doc['routes_digest'], 'roles': doc['space_roles'],
                 'outcome': doc['outcome']['execution']}
+    check_outputs(doc, refs, original)
+    expected['result_digest'] = metadata['result_digest']
     if 'reuse_basis' in metadata:
         expected['reuse_basis'] = request_digest(doc['reuse_basis'])
     if 'reports' in metadata:
@@ -87,6 +147,9 @@ def reopen(space, task, run_id, *, preview=False):
     if metadata != expected or doc['space_members'] != [r.key for r in refs]:
         raise ValueError('Run differs from its verified inventory.')
     _action_rows(space.store, doc)
+    if not preview:
+        for ref in refs:
+            space.store.verify(ref)
     if task == 'regional_mart':
         products = tuple(ref for ref in refs if ref.role == 'wiki')
         if products and products[0].prefix.split('/')[-1].removesuffix('-partial') in {'ru-core', 'ru-macro'}:
@@ -108,4 +171,13 @@ def reopen(space, task, run_id, *, preview=False):
             and ref.metadata.get("publication_channel") in {"bulletin", "operational"} for ref in refs):
         from stratbox.sdk.space.acquisition.population import pair_assessment
         assessment = pair_assessment(tuple(r for r in refs if r.role == "records"))
-    return SpaceResult(space.store, path, doc, refs, assessment=assessment)
+    values = None
+    proof = doc.get('value_proof', {})
+    if 'snapshot' in proof:
+        stored = proof['snapshot']
+        if not preview:
+            actual = space.universe.snapshot(stored['snapshot_id'])
+            if logical(actual.to_dict()) != stored:
+                raise ValueError('Universe receipt no longer matches the committed snapshot.')
+        values = {'snapshot': stored}
+    return SpaceResult(space.store, path, doc, refs, assessment=assessment, values=values)

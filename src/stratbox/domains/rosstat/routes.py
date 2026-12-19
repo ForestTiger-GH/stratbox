@@ -1,4 +1,5 @@
 """Bind each reviewed consumer to a specific asset of a Rosstat release."""
+from stratbox.shared.data.space.source_profiles import SourceProfile
 from stratbox.shared.data.space.routes import AssetBinding, SourceCollection
 from stratbox.domains.rosstat.common.publications import (
     RUSSIA, REGIONS, KEP2_PUBLICATION, POPULATION_PUBLICATION, OPERATIONAL_PUBLICATION,
@@ -28,7 +29,13 @@ def _family(code, publication, consumer=None):
     if publication is POPULATION_PUBLICATION:
         bindings += (AssetBinding(OPERATIONAL_PUBLICATION.id, 'population_operational',
             'population-operational', 'year', ('rosstat.population_operational',)),)
-    return SourceCollection('russia/authorities/rosstat/' + code, (*bindings, numbered))
+    profiles = {
+        'socioeconomic-russia': SourceProfile('national_pdf', reader=None, calculable=False),
+        'socioeconomic-regions': SourceProfile('regional_industry'),
+        'short-term-indicators': SourceProfile('kep2', table='indicators'),
+        'population-municipalities': SourceProfile('population', 'rosstat.population.regions.v1', 'regions'),
+    }
+    return SourceCollection('russia/authorities/rosstat/' + code, (*bindings, numbered), profiles[code])
 
 
 COLLECTIONS = (

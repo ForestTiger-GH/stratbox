@@ -1,1 +1,0 @@
-"""Explicit action family declarations."""

@@ -6,7 +6,7 @@ from pathlib import Path
 from stratbox.shared.data.selection import IssueQuery
 from stratbox.shared.errors import StratboxError
 
-from stratbox.sdk.space.acquisition.dbf import dbf_inventory, verified_readables
+from stratbox.sdk.space.acquisition.dbf import analytical_fit, dbf_inventory, verified_readables
 from stratbox.sdk.analytical.history.replay import history_dependencies, reference_key
 from stratbox.sdk.analytical.forms.calendar import form_calendar, window_complete
 from stratbox.sdk.analytical.forms.reporting_forms_originals import FEED, local_publications, select_originals, source_key
@@ -47,6 +47,20 @@ def _digest(ref):
     return ref.metadata.get('source_sha256', ref.sha256)
 
 
+def _accepted_record(space, ref, choices):
+    from stratbox.sdk.space.acquisition.writer import record_method
+    from stratbox.shared.data.space.observation_csv import SCHEMA, WRITER, empty_selection
+    meta = ref.metadata
+    subjects = tuple(sorted((choice.namespace, choice.subject_id) for choice in choices))
+    return (meta.get('schema') == SCHEMA and meta.get('writer') == WRITER
+            and meta.get('table_sha256') == ref.sha256 and meta.get('dataset_identity')
+            and meta.get('identity') == meta.get('forms_accepted', {}).get('value_identity')
+            and tuple(sorted(tuple(v) for v in meta.get('subjects', ()))) == subjects
+            and (meta.get('row_count', 0) > 0 or empty_selection(meta))
+            and meta.get('method_identity') == record_method(space, space.routes.resolve(meta['target']))
+            and space.store.check_members((ref,)))
+
+
 def _record_heads(space, sources):
     prefix = space.routes.resolve('cbr.reporting_forms.f101').prefix
     records = tuple(ref for ref in space.store.list('records', prefix) if ref.metadata.get('forms_signature'))
@@ -77,7 +91,7 @@ def preview_records(space, box, options, codes, *, snapshot=None):
             digest = _digest(heads[code, day])
             signature = reference_key(box.build_identity, versions, rows_basis(code, day, digest, subjects[code]))
             ref = candidates.get(signature)
-            if ref is not None and _digest(ref) == digest:
+            if ref is not None and _digest(ref) == digest and _accepted_record(space, ref, subjects[code]):
                 found[code, day] = ref
     return found
 
@@ -109,7 +123,7 @@ class FormInventory:
             return None
         signature = self.signature(rows_basis(*coordinate, digest, choices))
         ref = self.records.get(coordinate, {}).get(signature)
-        if ref is None or _digest(ref) != digest:
+        if ref is None or _digest(ref) != digest or not _accepted_record(self.space, ref, choices):
             return None
         state = self.space.store.probe(ref)
         if state == 'conflict':
@@ -135,6 +149,8 @@ class FormInventory:
         if not item.record or self.context.mode == 'rebuild':
             item.readables = verified_readables(self.space, *coordinate, source_sha256=digest,
                                                  inventory=self.sources)
+            if item.readables and not analytical_fit(self.space, item.readables):
+                item.readables = ()
         return item
 
 

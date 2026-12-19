@@ -6,9 +6,9 @@ from stratbox.shared.errors import ErrorRef
 from dataclasses import replace
 from stratbox.actions.model import Call, GraphBody, InputRef, MethodRef, OutputRef, ScenarioDefinition
 from stratbox.actions.commands._contracts import P, DATASET, READABLE, PHYSICAL
-from stratbox.actions.operations.dataset.ingest import DEFINITION as INGEST
-from stratbox.actions.operations.dataset.retain import DEFINITION as RETAIN
-from stratbox.actions.operations.series.extract_workbook import DEFINITION as OPERATION_SERIES_EXTRACT_WORKBOOK
+from stratbox.actions.operations.processing.dataset.ingest import DEFINITION as INGEST
+from stratbox.actions.operations.processing.dataset.retain import DEFINITION as RETAIN
+from stratbox.actions.operations.records.extraction.workbook import DEFINITION as OPERATION_SERIES_EXTRACT_WORKBOOK
 
 DEFINITION = ScenarioDefinition(
     'scenario.series.refresh',

@@ -1,6 +1,8 @@
 """Compile placement from the same immutable publisher records that own methods."""
 from __future__ import annotations
 
+from dataclasses import replace
+
 from stratbox.shared.data.space.routes import Route, RouteIndex
 
 
@@ -65,8 +67,11 @@ def compile_routes(catalog) -> RouteIndex:
                         raise ValueError(f'Conflicting publication binding for {target}')
                     formats = tuple(sorted(record.descriptor.formats))
                     aliases = ('main',) if target != owner and asset.asset_id != 'main' else ()
+                    profile = asset.profile or collection.profile
+                    if profile and target in feeds:
+                        profile = replace(profile, reader=None, calculable=False, requires=())
                     route = Route(target, prefix, asset.slot, asset.partition, asset.asset_id,
-                                  owner, asset.entry_role, formats, asset.purposes, aliases, asset.digits)
+                                  owner, asset.entry_role, formats, asset.purposes, aliases, asset.digits, profile)
                     (numbered if asset.digits else entries).append(route)
                     covered.add(target)
         missing = sources.keys() - covered

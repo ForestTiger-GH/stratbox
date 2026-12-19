@@ -67,7 +67,7 @@ def test_scope_and_tasks_share_one_closed_operand_for_qualified_component():
     assert condition.source.scope_use == OutputGuard('root/source', 'value')
     assert condition.source.guards == (condition.source.scope_use, OutputGuard('root/source/inner', 'value'))
     assert task.deps == ('root/source/inner/emit',)
-    assert plan.schema_epoch == PLAN_SCHEMA_EPOCH == 5
+    assert plan.schema_epoch == PLAN_SCHEMA_EPOCH == 6
 
 
 @pytest.mark.parametrize('change', [

@@ -1,11 +1,31 @@
 """scenario.analysis.prepare: authored scenario contract."""
 from stratbox.actions.model.alternatives import alternative_ports
-from stratbox.actions.operations._manifest import DEFINITIONS as _ALTERNATIVES
+from stratbox.actions.operations._manifest import DEFINITIONS as _OPERATIONS
 from stratbox.actions.model import SourceBindingPolicy
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.shared.errors import ErrorRef
 from stratbox.actions.model import Call, GraphBody, InputRef, MethodRef, OutputRef, ScenarioDefinition
 from stratbox.actions.commands._contracts import P
+
+_ALLOWED = frozenset((
+    'operation.calculate.change',
+    'operation.calculate.flow',
+    'operation.calculate.formula',
+    'operation.calculate.index',
+    'operation.calculate.ratio',
+    'operation.calculation.apply_table',
+    'operation.constraints.restore',
+    'operation.observations.align',
+    'operation.observations.history',
+    'operation.observations.merge',
+    'operation.observations.validate',
+    'operation.product.build',
+    'operation.product.member',
+    'operation.product.retain',
+    'operation.timeseries.adjust',
+    'operation.timeseries.aggregate',
+))
+_ALTERNATIVES = tuple(item for item in _OPERATIONS if item.id in _ALLOWED)
 
 DEFINITION = ScenarioDefinition(
     'scenario.analysis.prepare',
@@ -23,45 +43,7 @@ DEFINITION = ScenarioDefinition(
     summary='Prepare the declared analysis and its requested retained products.',
     description='Prepare the declared analysis and its requested retained products.',
     parameters=parameter_contracts(('calculation', 'formation', 'product_target')),
-    possible_calls=frozenset(
-        (
-            'operation.archive.retain',
-            'operation.calculate.change',
-            'operation.calculate.flow',
-            'operation.calculate.formula',
-            'operation.calculate.index',
-            'operation.calculate.ratio',
-            'operation.calculation.apply_table',
-            'operation.constraints.restore',
-            'operation.dataset.ingest',
-            'operation.dataset.retain',
-            'operation.dbf.export_csv',
-            'operation.material.acquire',
-            'operation.material.acquire_file',
-            'operation.material.acquire_http',
-            'operation.material.receive',
-            'operation.observations.align',
-            'operation.observations.history',
-            'operation.observations.merge',
-            'operation.observations.validate',
-            'operation.product.retain',
-            'operation.product.build',
-            'operation.product.member',
-            'operation.delivery.deliver',
-            'operation.release.publish',
-            'operation.series.acquire',
-            'operation.series.extract_any',
-            'operation.series.extract_archive',
-            'operation.series.extract_document',
-            'operation.series.extract_structured',
-            'operation.series.extract_structured.csv',
-            'operation.series.extract_structured.dbf',
-            'operation.series.extract_structured.json',
-            'operation.series.extract_workbook',
-            'operation.source.check',
-            'operation.timeseries.adjust',
-        ),
-    ),
+    possible_calls=_ALLOWED,
     source_binding=SourceBindingPolicy(
         asserted_inputs=('material', 'physical', 'tables'),
         identified_inputs=('dataset', 'view'),

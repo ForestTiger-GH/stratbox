@@ -12,18 +12,19 @@ from stratbox.sdk.space.acquisition.sources import OFFICES
 
 
 @dataclass(frozen=True)
-class SeriesAction:
+class ManagedBinding:
     interpret: bool
     purpose: str | None = None
 
 
 SERIES_ACTIONS = MappingProxyType({
-    'operation.series.acquire': SeriesAction(False),
-    'operation.material.acquire': SeriesAction(False),
-    'operation.material.receive': SeriesAction(False),
-    'operation.dbf.export_csv': SeriesAction(False, 'dbf-to-csv'),
-    'scenario.series.refresh': SeriesAction(True),
-    'operation.series.extract_any': SeriesAction(True),
+    'operation.series.acquire': ManagedBinding(False),
+    'operation.material.acquire': ManagedBinding(False),
+    'operation.material.receive': ManagedBinding(False),
+    'operation.dbf.export_csv': ManagedBinding(False, 'dbf-to-csv'),
+    'scenario.series.refresh': ManagedBinding(True),
+    'operation.series.extract_any': ManagedBinding(True),
+    'operation.rosstat.population.extract': ManagedBinding(True),
 })
 _ACQUIRE = frozenset(name for name, spec in SERIES_ACTIONS.items() if not spec.interpret)
 _REFRESH = frozenset(name for name, spec in SERIES_ACTIONS.items() if spec.interpret)
@@ -70,11 +71,21 @@ def normalize_series(task, options, routes):
     if spec.interpret and purpose is None and 'dbf-to-csv' in dict(route.purposes):
         purpose = 'dbf-to-csv'
     selected = route.for_purpose(purpose)
-    if route.target in POPULATION_CHANNELS and spec.interpret:
+    if task == 'operation.rosstat.population.extract' and route.target not in POPULATION_CHANNELS:
+        raise ValueError('population.channel_required')
+    if route.target in POPULATION_CHANNELS and (spec.interpret or selected.entry_role == 'records'):
+        if task == 'operation.series.extract_any':
+            raise ValueError('population.paired_method_required')
+        if options.get('retain_original') is False:
+            raise ValueError('population.original_required')
+        options['retain_original'] = True
+        selected = route.for_purpose('originals') if spec.interpret else selected
         if any(options.get(key) for key in ('align', 'product', 'parameters', 'view_parameters', 'product_format')):
             raise ValueError("Population refresh requires a complete release with both tables.")
     if route.target == OFFICES:
         instant = requested_capture(options)
+        if options.get('material') is not None and not instant:
+            raise ValueError('A supplied capture requires observed_at or a dated issue.')
         if instant:
             options['issue'] = instant
             if 'observed_at' in options:

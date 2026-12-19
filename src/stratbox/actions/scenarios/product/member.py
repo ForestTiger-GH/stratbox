@@ -1,6 +1,6 @@
 """Require exact member formation as an independently diagnosable scenario."""
 from stratbox.actions.model import Call, GraphBody, InputRef, OutputRef, ScenarioDefinition
-from stratbox.actions.operations.product.member import DEFINITION as MEMBER
+from stratbox.actions.operations.wiki.product.member import DEFINITION as MEMBER
 
 DEFINITION = ScenarioDefinition(
     'scenario.product.member', inputs=MEMBER.inputs, outputs=MEMBER.outputs,

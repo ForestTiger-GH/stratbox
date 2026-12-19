@@ -201,6 +201,13 @@ class ScopeAcceptance:
                 output_role=scope.output_contracts[name].role or
                     ('diagnostic' if uses and all(use.role == 'diagnostic' for use in uses) else 'data'))
             metadata.update(action_stage=scope.action_stage)
+            if scope.transition is not None:
+                transition = scope.transition
+                metadata.update(transition_id=transition.case, transition_digest=transition.digest,
+                                operation_function=transition.function.value)
+                position = transition.position(name)
+                if position is not None:
+                    metadata['position'] = position.value
             if name in scope.data_stages:
                 metadata['data_stage'] = scope.data_stages[name]
             members.append(metadata)

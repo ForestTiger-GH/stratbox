@@ -9,7 +9,49 @@ from stratbox.sdk.space.intake.candidates import CandidateAccess
 from stratbox.sdk.space.execution.publication import PublicationAccess
 
 
-class SpaceAccess(CandidateAccess, PublicationAccess):
+class TransferAccess:
+    def folder(self, path):
+        from stratbox.sdk.space.results.selection import folder
+        with self._gate:
+            self._check()
+            return folder(self, path)
+
+    def freeze(self, selection, **options):
+        """Freeze an exact, folder, edition, replay or query selection by value."""
+        from stratbox.sdk.space.results.selection import freeze
+        with self._gate:
+            self._check()
+            return freeze(self, selection, **options)
+
+    def offer(self, selection, **options):
+        """Open an independent, bounded host lease for files or a temporary ZIP."""
+        from stratbox.sdk.space.results.export import offer
+        self._check()
+        return offer(self, selection, **options)
+
+    def export_files(self, selection, **options):
+        from stratbox.sdk.space.results.export import export_files
+        self._check()
+        return export_files(self, selection, **options)
+
+    def export_zip(self, selection, **options):
+        from stratbox.sdk.space.results.export import export_zip
+        self._check()
+        return export_zip(self, selection, **options)
+
+    def reconcile_transfer(self, destination, **options):
+        from stratbox.sdk.space.results.handoff import reconcile
+        self._check()
+        return reconcile(self, destination, **options)
+
+    def clean_transfers(self, *, scratch=None):
+        """Reclaim expired staging only after checking owner and lease locks."""
+        from stratbox.sdk.space.results.scratch import sweep
+        self._check()
+        return sweep(self.root, self.space_id, scratch=scratch)
+
+
+class SpaceAccess(CandidateAccess, PublicationAccess, TransferAccess):
     def incoming(self, target, issue=None, *, asset_id=None, create=True):
         """Prepare just this drop location, or preview it without creating directories."""
         self._check()
@@ -117,12 +159,13 @@ class SpaceAccess(CandidateAccess, PublicationAccess):
             self.store.path(ref)
         return refs
 
-    def folder(self, path):
-        from stratbox.sdk.space.results.export import folder
-        self._check()
-        return folder(self, path)
+    @classmethod
+    def read_only(cls, root, *, snapshot=None):
+        """Open an idle, consistent data space without writer bootstrap or repair."""
+        from stratbox.sdk.space.results.reader import TransferReader
+        return TransferReader(root, snapshot=snapshot)
 
-    def export_zip(self, selection, **options):
-        from stratbox.sdk.space.results.export import export_zip
+    def density_model(self, **options):
+        from stratbox.sdk.space.comparison import density_model
         self._check()
-        return export_zip(self, selection, **options)
+        return density_model(self, **options)

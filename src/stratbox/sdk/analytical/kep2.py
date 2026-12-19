@@ -242,7 +242,7 @@ def _deliver(context, reference, outputs, include_evidence, include_metadata):
 
 
 def run(context, *, source, issue=None, output_filename="rosstat_output.xlsx",
-        include_evidence=True, include_metadata=True, include_csv=False):
+        include_evidence=True, include_metadata=True, include_csv=False, formats=None, allow_partial=True):
     """Retain source and all frequencies, then render the selected monthly product."""
     path = Path(source).expanduser().resolve()
     if path.suffix.casefold() != ".xlsx":
@@ -257,11 +257,15 @@ def run(context, *, source, issue=None, output_filename="rosstat_output.xlsx",
     if any(type(value) is not bool for value in (include_evidence, include_metadata, include_csv)):
         raise TypeError("Output switches must be booleans.")
 
-    context.allow_partial = True
+    from stratbox.sdk.analytical.formats import requested_formats
+    if type(allow_partial) is not bool:
+        raise TypeError("allow_partial must be boolean.")
+    context.allow_partial = allow_partial
     context.expect(_GROUP, INDICATORS, source=SOURCE + ":" + issue, phase="extraction")
-    outputs = {"xlsx": output_filename}
-    if include_csv:
-        outputs["csv"] = Path(output_filename).with_suffix(".csv").name
+    requested = requested_formats(formats, include_csv)
+    outputs = {key: output_filename if key == 'xlsx' else Path(output_filename).with_suffix('.csv').name
+               for key in requested}
+    context.expect('requested_formats', requested, source=PRODUCT + ':' + issue, phase='rendering')
     for extension, name in outputs.items():
         context.require_product(extension, name)
 
@@ -294,6 +298,10 @@ def run(context, *, source, issue=None, output_filename="rosstat_output.xlsx",
                                 parent=parent, asset_id='main_workbook')
     counts, coverage = _record_coverage(context, dataset)
     reused_formats = _deliver(context, reference, outputs, include_evidence, include_metadata)
+    for extension in requested:
+        delivery = context.products[extension]['delivery']
+        context.record(extension, group='requested_formats',
+                       status='processed' if delivery == 'confirmed' else 'failed', detail=delivery)
 
     return {"issue": issue, "original_sha256": saved.identity.sha256, "original_effect_id": saved.effect_id,
         "observation_sha256": representation.identity.sha256, "observation_effect_id": representation.effect_id,
@@ -302,4 +310,4 @@ def run(context, *, source, issue=None, output_filename="rosstat_output.xlsx",
         "value_statuses": dict(Counter(row["value_status"] for row in dataset.rows)),
         "indicator_coverage": coverage,
         "qualification": dataset.assessment.status, "findings": dataset.assessment.findings,
-        "reused_formats": reused_formats, "reused_observations": reused, "observation_cache": cache}
+        "requested_formats": requested, "reused_formats": reused_formats, "reused_observations": reused, "observation_cache": cache}

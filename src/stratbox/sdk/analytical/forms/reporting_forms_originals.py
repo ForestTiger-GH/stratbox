@@ -14,7 +14,7 @@ from stratbox.shared.data.publications import PublicationAsset, PublicationListi
 from stratbox.shared.data.selection import publication_key
 
 from stratbox.sdk.space.intake.recognition import FORM_FILE as _ORIGINAL
-from stratbox.actions.operations.material.retain_local import RETAIN_FILE
+from stratbox.actions.operations.originals.material.retain_local import RETAIN_FILE
 from stratbox.sdk.analytical._publication_index import observed_publications
 
 

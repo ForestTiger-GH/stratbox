@@ -2,6 +2,7 @@
 from stratbox.shared.errors import StratboxTypeError, StratboxValueError
 from dataclasses import dataclass, field
 from collections.abc import Mapping
+from stratbox.actions.model.transitions import Function, Transition, validate_declarations
 from stratbox.actions.model.contracts import PortContract, AcceptanceContract, SemanticPredicate, SourceRequirement
 from stratbox.actions.model.graph import GraphBody, control_qualifications
 from stratbox.shared.data.qualifications import QualificationRequirement
@@ -126,6 +127,12 @@ class CommandDefinition(ActionDefinition):
 class OperationDefinition(ActionDefinition):
     body: GraphBody = field(default_factory=lambda: GraphBody(()))
     kind = 'operation'
+    function: Function | None = field(default=None, kw_only=True)
+    transitions: tuple[Transition, ...] = field(default=(), kw_only=True)
+
+    def __post_init__(self):
+        ActionDefinition.__post_init__(self)
+        validate_declarations(self)
 
 @dataclass(frozen=True, slots=True)
 class ScenarioDefinition(ActionDefinition):

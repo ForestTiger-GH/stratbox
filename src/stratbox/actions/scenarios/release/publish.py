@@ -1,6 +1,6 @@
 """Publish the exact qualified edition as one scenario obligation."""
 from stratbox.actions.model import Call, GraphBody, InputRef, OutputRef, ScenarioDefinition
-from stratbox.actions.operations.release.publish import DEFINITION as PUBLISH
+from stratbox.actions.operations.wiki.release.publish import DEFINITION as PUBLISH
 
 DEFINITION = ScenarioDefinition(
     'scenario.release.publish', inputs=PUBLISH.inputs, outputs=PUBLISH.outputs,

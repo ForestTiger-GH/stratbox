@@ -278,7 +278,32 @@ def _bounded_view(value, max_bytes):
     return project(value, max_items=20000, max_depth=24, max_text=2048, max_bytes=max_bytes)
 
 
-def action_view(definition, *, snapshot, target=None, offset=0, limit=100, max_bytes=262144):
+def _variant_view(entry):
+    case, binding = entry.transition, entry.binding
+    return {'case': case.id, 'identity': entry.digest, 'availability': entry.status,
+        'target': entry.target, 'method': binding.method if binding else None,
+        'inputs': case.needs, 'outputs': case.produces,
+        'together': case.together, 'obligations': case.obligations,
+        'checks': tuple(ref.rule_id for ref in case.guards), 'body_case': case.body_case,
+        'formats': binding.formats if binding else case.formats,
+        'requires_parent': binding.require_parent if binding else None,
+        'reader': binding.reader if binding else None, 'writer': binding.writer if binding else None,
+        'date_from': binding.date_from if binding else None, 'date_until': binding.date_until if binding else None,
+        'potential_effects': sorted(entry.effects), 'potential_providers': sorted(entry.providers),
+        'remaining': ('inventory', 'policy', 'preparation', 'accepted_evidence')}
+
+
+def _prepared_transition(claim, detail):
+    if claim is None:
+        return None
+    return {'case': claim.case, 'identity': claim.digest, 'function': claim.function.value,
+        'target': claim.target, 'method': claim.method, 'requested': detail(claim.requested),
+        'inputs': detail(claim.inputs), 'outputs': detail(claim.outputs),
+        'obligations': detail(claim.obligations)}
+
+
+def action_view(definition, *, snapshot, target=None, offset=0, limit=100, max_bytes=262144,
+                variants=None):
     """A deliberate public schema; no handler locator or arbitrary object walk."""
     _page_arguments(offset, limit)
     parameters = snapshot.parameters_for(definition.id, target)
@@ -339,6 +364,13 @@ def action_view(definition, *, snapshot, target=None, offset=0, limit=100, max_b
         'deferred_constraints': len(snapshot.deferred_constraints.get(definition.id, ())),
         'effects': len(derived.effects), 'required_providers': len(derived.required_providers),
         'optional_providers': len(derived.optional_providers)}
+    if definition.kind == 'operation':
+        if variants is None:
+            variants = snapshot.transitions.find(operation=definition.id, target=target)
+        counts['transitions'] = len(variants)
+        result['function'] = definition.function.value if definition.function else None
+        result['transitions'] = _entries(variants, offset=offset, limit=limit, transform=_variant_view)
+        result['transition_index'] = snapshot.transitions.digest
     if definition.kind == 'command':
         counts['access_requirements'] = len(definition.access_requirements)
         counts['evidence_requirements'] = len(definition.evidence_requirements)
@@ -380,7 +412,18 @@ def action_view(definition, *, snapshot, target=None, offset=0, limit=100, max_b
     result['detail_page'] = {'offset': offset, 'limit': limit, 'counts': counts,
         'next_offset': offset + limit if offset + limit < total else None,
         'truncated': offset + limit < total}
-    return _bounded_view(result, max_bytes)
+    view = _bounded_view(result, max_bytes)
+    if view.get('truncated') == 'bytes' or view.get('__truncated__') in {'items', 'bytes'}:
+        summary = {'detail_id': definition.fingerprint, 'id': definition.id,
+            'catalog_identity': snapshot.identity, 'kind': definition.kind,
+            'function': result.get('function'), 'detail_page': result['detail_page'],
+            'truncated': 'bytes'}
+        for key in ('detail_page', 'function', 'kind', 'catalog_identity', 'id'):
+            if len(json.dumps(summary, separators=(',', ':'), ensure_ascii=True).encode()) <= max_bytes:
+                break
+            summary.pop(key)
+        return summary
+    return view
 
 
 def select_template(plan, identity):
@@ -474,6 +517,7 @@ def plan_view(plan, *, offset=0, limit=100, detail_offset=0, detail_limit=25,
         'parent_id': scope.parent_id, 'outputs': detail(scope.outputs), 'required': scope.required,
         'target': scope.target if isinstance(scope.target, str) else getattr(scope.target, 'id', None),
         'action_stage': scope.action_stage, 'data_stages': dict(members(scope.data_stages)),
+        'transition': _prepared_transition(scope.transition, detail),
         'output_contracts': {name: _port_view(port) for name, port in members(scope.output_contracts)},
         'checks': detail(scope.required_checks), 'effects': detail(scope.required_effects),
         'required_tasks': detail(scope.required_tasks), 'required_scopes': detail(scope.required_scopes),

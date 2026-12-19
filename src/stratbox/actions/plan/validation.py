@@ -206,6 +206,14 @@ def validate_plan(plan, *, external_ports=None, external_scopes=None,
 
     scope_edges = {}
     for scope in scopes.values():
+        if scope.transition is not None:
+            from stratbox.actions.plan.models import PreparedTransition
+            claim = scope.transition
+            if (not isinstance(claim, PreparedTransition) or scope.kind != 'operation'
+                    or {port.port for port in claim.outputs} != set(scope.outputs)
+                    or set(claim.requested) - scope.outputs.keys()
+                    or len(set(claim.requested)) != len(claim.requested)):
+                raise StratboxValueError('plan.catalog_mismatch')
         if not isinstance(scope.diagnostic_contract, DiagnosticContract):
             raise StratboxValueError('diagnostic.invalid_contract', context={'contract_role': 'scope'})
         if set(scope.data_stages) - scope.outputs.keys():

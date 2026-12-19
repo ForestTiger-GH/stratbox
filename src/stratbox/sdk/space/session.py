@@ -4,7 +4,7 @@ from threading import RLock
 from stratbox.shared.identity import canonical_manifest_bytes
 from stratbox.sdk._requests import request_digest
 
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from contextvars import ContextVar
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -36,7 +36,11 @@ class ManagedRun:
     observe: object = None
     parent: ManagedRun | None = None
     ordinal: int | None = None
+    witness: str = ''
     _actions: list = field(default_factory=list, compare=False, repr=False)
+
+    _action_lock: object = field(default_factory=RLock, compare=False, repr=False)
+    _borrowed: list = field(default_factory=list, compare=False, repr=False)
 
     @property
     def run_id(self):
@@ -59,29 +63,64 @@ class ManagedRun:
         self.progress.check()
 
     @contextmanager
-    def open_box(self, observer=None):
+    def open_box(self, observer=None, *, extra_providers=None):
         self.check_cancelled()
-        with self.space._new_box(observer=self.observe if observer is None else observer) as box:
+        if self._borrowed and not extra_providers and observer is None:
+            yield self._borrowed[-1]
+            return
+        with self.space._new_box(observer=self.observe if observer is None else observer,
+                                 extra_providers=extra_providers) as box:
             box._managed_run = self
             try:
                 yield box
             finally:
                 del box._managed_run
 
-    def record_action(self, box, action, inputs, target, parameters):
-        """Register before waiting, settle even on error, and retain actual journal identities."""
+    @contextmanager
+    def segment_session(self):
+        """Share the scoped HTTP owner, command budgets and accepted value lifetime."""
+        with self.open_box() as box:
+            self._borrowed.append(box)
+            try:
+                yield box
+            finally:
+                self._borrowed.pop()
+
+    def record_prepared(self, box, plan, stage, consume):
+        """Reconcile the submitted handle even if progress or the consumer fails."""
         self.check_cancelled()
         stream = box.session.journal.checkpoint().stream_id
-        handle = box.submit(action, target=target, inputs=inputs, parameters=parameters)
-        self.progress.register(handle, action, 'acquisition')
-        row = dict(action=action, run_id=handle.run_id, stream_id=stream, retention='session', outcome='unknown')
-        self._actions.append(row)
+        handle = box.submit(plan)
+        row = dict(action=plan.action_id, run_id=handle.run_id, stream_id=stream, stage=stage,
+                   plan=plan.fingerprint, scope='root', retention='session', outcome='unknown')
         result = None
         try:
+            try:
+                with self._action_lock:
+                    self._actions.append(row)
+                self.progress.register(handle, plan.action_id, stage)
+            except BaseException:
+                with suppress(Exception):
+                    handle.cancel()
+                with suppress(Exception):
+                    result = handle.result()
+                    row['outcome'] = result.outcome
+                raise
             result = handle.result()
-            row['outcome'] = result.outcome
+            with self._action_lock:
+                row['outcome'] = result.outcome
             result.require()
-            return {key: result.output(key) for key in result.outputs}
+            try:
+                value = consume(result)
+                if hasattr(value, '__next__'):
+                    raise TypeError('A result consumer cannot return a borrowed iterator.')
+            except BaseException:
+                with self._action_lock:
+                    row['consumption'] = 'failed'
+                raise
+            with self._action_lock:
+                row['consumption'] = 'succeeded'
+            return value
         finally:
             try:
                 self.progress.settle(handle, result)
@@ -89,8 +128,17 @@ class ManagedRun:
                 if result is not None:
                     result.close()
 
+    def record_action(self, box, action, inputs, target, parameters):
+        self.check_cancelled()
+        plan = box.prepare(action, target=target, inputs=inputs, parameters=parameters)
+        stage = next((scope.action_stage for scope in plan.scopes
+                      if scope.scope_id == 'root' and scope.action_stage), 'acquisition')
+        return self.record_prepared(box, plan, stage, lambda result: {
+            name: result.output(name) for name in result.outputs})
+
     def lineage(self, manifest):
-        rows = list(self._actions)
+        with self._action_lock:
+            rows = [dict(row) for row in self._actions]
         transient = {row['run_id'] for row in rows}
         stream = manifest.get('journal', {}).get('stream_id')
         for run_id in sorted(self.progress.child_run_ids() - transient):
@@ -221,11 +269,15 @@ class SpaceSession:
         return self._new_box(observer=observer)
 
     @contextmanager
-    def _new_box(self, *, observer=None):
+    def _new_box(self, observer=None, *, extra_providers=None):
         from stratbox.sdk.client import StrategyBox
         self._check()
         providers = self._providers()
         try:
+            if extra_providers:
+                if 'http' in extra_providers:
+                    raise ValueError('A managed provider cannot override source policy.')
+                providers.update(extra_providers)
             with StrategyBox(snapshot=self._catalog, providers=providers, settings=self._settings,
                              provider_discovery=False, observer=observer) as box:
                 yield box

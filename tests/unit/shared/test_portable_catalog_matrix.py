@@ -359,7 +359,28 @@ def lifecycle_fixtures(samples):
     return {type(value).__semantic_type_id__: value for value in values}
 
 
+def space_fixtures():
+    from stratbox.shared.data.space.goals import GoalSpec, ScopeSpec, RunPolicy
+    from stratbox.shared.data.space.source_profiles import SourceProfile
+    from stratbox.shared.data.space.pins import MemberPin
+    from stratbox.shared.data.space.universe import SliceQuery, UniversePin, UniverseSlice
+
+    pin = UniversePin('space', 's' + 'a' * 32, 'b' * 64, 'c' * 64, 'integration', 'region')
+    query = SliceQuery(entities=('A',), statuses=('accepted',), page_size=10)
+    page = UniverseSlice(pin.snapshot_id, pin.content_sha256, {'scope': 'region'},
+                         ({'status': 'accepted'},), '', query, 'd' * 64, pin.space_id)
+    member = MemberPin('space', 'records/scope/r000001/b000001/table/part.csv',
+                       'records', 'source', '1' * 64, 17)
+    scope = ScopeSpec(('2024',))
+    goal = GoalSpec('regions', 'rosstat.population', 'records', scope, select=('regions',))
+    policy = RunPolicy('offline', 'offline', 'missing')
+    profile = SourceProfile('population', table='regions')
+    return {value.__semantic_type_id__: value for value in (
+        pin, query, page, member, scope, goal, policy, profile)}
+
+
 SAMPLES = standard_fixtures()
+SAMPLES.update(space_fixtures())
 LIFECYCLE_SAMPLES = lifecycle_fixtures(SAMPLES)
 SAMPLES.update(LIFECYCLE_SAMPLES)
 from product_lifecycle_fixtures import product_lifecycle_fixtures

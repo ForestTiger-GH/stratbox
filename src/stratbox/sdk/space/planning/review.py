@@ -28,6 +28,9 @@ class Decision:
     path: str
     reason: str = ''
     members: int = 0
+    goal_id: str = ''
+    operation: str = ''
+    variant: str = ''
 
 
 @dataclass(frozen=True)
@@ -35,6 +38,13 @@ class SpaceReview:
     plan: object
     items: tuple[Decision, ...]
     closed: bool
+    resolutions: tuple = ()
+
+    @property
+    def witness(self):
+        if self.plan.goals and len(self.resolutions) == 1:
+            return self.resolutions[0].witness
+        return None
 
     @property
     def counts(self):
@@ -43,7 +53,8 @@ class SpaceReview:
     @property
     def gaps(self):
         return tuple(i for i in self.items if i.action in {
-            'conflict', 'missing', 'incomplete', 'invalid', 'need_index', 'fetch', 'unchecked', 'unsupported'})
+            'conflict', 'missing', 'incomplete', 'invalid', 'need_index', 'fetch', 'unchecked', 'unsupported',
+            'policy_blocked', 'historical_input_required', 'unavailable_provider', 'unusable', 'budget_exhausted'})
 
     def summary(self):
         return dict(task=self.plan.task, coverage='closed' if self.closed else 'open',
@@ -79,6 +90,7 @@ class _Review:
         self.scan, self.inventory = self.access.scan, self.access.inventory
         self.closed = True
         self.items = []
+        self.resolutions = []
 
     def record(self, target, issue, action, role, path, reason=''):
         self.items.append(Decision(target, issue, action, role, path, reason))
@@ -405,15 +417,38 @@ class _Review:
 
     def visit(self, plan):
         task, args = plan.task, thaw(plan.arguments)
+        from stratbox.sdk.space.planning.goals import OPERATIONS
+        if plan.goals:
+            from stratbox.sdk.space.planning.objectives import resolve_goals
+            decision = resolve_goals(self.space, plan, access=self.access)
+            self.resolutions.append(decision)
+            for unit in decision.units:
+                path = unit.members[0].relative_path if unit.members else ''
+                if unit.source and unit.source.candidates:
+                    path = unit.source.candidates[-1].incoming.path.relative_to(self.space.root).as_posix()
+                if not unit.issue and unit.action in ('fetch', 'revalidate', 'need_index'):
+                    self.closed = False
+                self.items.append(Decision(unit.target, unit.issue, unit.action, unit.goal.output,
+                    path, unit.reason, len(unit.members), unit.goal.goal_id,
+                    unit.route.operation if unit.route else unit.task,
+                    unit.route.variant if unit.route else ''))
+            return
+        if task in OPERATIONS:
+            from stratbox.shared.data.space.refs import FileRef
+            refs = [ref for value in args.values() for ref in
+                    (value if isinstance(value, tuple) else (value,)) if isinstance(ref, FileRef)]
+            for ref in refs:
+                self.items.append(_known(self.space, ref.metadata.get('target', task),
+                                         ref.metadata.get('issue', ''), (ref,), 'compute'))
+            if not refs:
+                self.items.append(Decision(task, '', 'compute', 'value', '', 'Provider checks at admission.'))
+            return
         previous = ready(self.space, task, logical(args), preview=True)
         if previous is not None:
             self.items.append(_known(self.space, task, '', previous.product_refs, 'reuse', 'Matching published edition.'))
         elif task == 'sources_batch':
             for _, member in plan.children:
                 self.visit(member)
-        elif task == 'universe.integrate':
-            for ref in args['refs']:
-                self.items.append(_known(self.space, ref.metadata['target'], ref.metadata['issue'], (ref,), 'compute'))
         elif task in {'dbf_csv', 'banking_forms'}:
             self.forms(task, args)
         elif task == 'cbr_originals':
@@ -449,7 +484,7 @@ def review(space, plan, *, discover, providers):
         with ExitStack() as session:
             scan = _Review(space, session, discover, providers)
             scan.visit(plan)
-        return SpaceReview(plan, tuple(scan.items), scan.closed)
+        return SpaceReview(plan, tuple(scan.items), scan.closed, tuple(scan.resolutions))
     except BaseException:
         if discover:
             space._index_pool.close()

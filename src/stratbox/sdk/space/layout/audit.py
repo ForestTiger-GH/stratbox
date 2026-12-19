@@ -56,10 +56,10 @@ def _names(space, aliases, refs):
         return names
     if ref.role == "readables":
         return readable_names(route, issue, members)
-    from stratbox.sdk.space.acquisition.tables import record_table
+    from stratbox.shared.data.space.source_profiles import source_profile
     if route.partition == "capture" and meta.get("date_basis") == "archive":
         route = replace(route, partition="day")
-    return record_names(space.routes, route, issue, members, record_table(target))
+    return record_names(space.routes, route, issue, members, source_profile(route).table)
 
 
 def migration(space, *, apply, inventory=None):

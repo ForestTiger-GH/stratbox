@@ -4,7 +4,9 @@ from stratbox.actions.commands._contracts import P
 from stratbox.actions.commands._manifest import DEFINITIONS as COMMANDS
 from stratbox.shared.errors import ErrorRef
 
-DEFINITION = OperationDefinition(
+from stratbox.actions.operations._builders import operation
+
+DEFINITION = operation(
     'operation.processing.apply',
     inputs={'assessment': P('processing_assessment'), 'requests': P('processing_requests', tuple)},
     outputs={'results': P('processing_results', tuple), 'outcomes': P('unit_outcomes', tuple)},

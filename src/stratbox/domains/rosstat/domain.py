@@ -17,7 +17,7 @@ DOMAIN = assemble_domain(DomainSpec(
             "national_pdf_tables": "Reviewed numerical geometry and economic mappings remain required; text decoding supplies physical evidence only.",
             "regional_table_census": "Industrial production has reviewed scope; other archive tables require independent declarations.",
             "population_geography": "Source rows and TERSON-MO codes retain their original identities; canonical municipal crosswalks require independent evidence.",
-            "historical_layouts": "Reviewed support covers population bulletins 2019–2024 and operational tables 2020–2025 and regional industry June/August 2026 layouts.",
+            "historical_layouts": "Reviewed support covers population bulletins 2012–2024 and operational tables 2020–2025 and regional industry June/August 2026 layouts.",
         }},
     series={record.id: record for record in SERIES},
     calculations={record.id: record for record in CALCULATIONS},

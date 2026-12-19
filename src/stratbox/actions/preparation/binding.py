@@ -126,15 +126,14 @@ def bind_command(definition, record, target, parameters, values, *, diagnostic_c
         effective['source_id'] = resolved
     if specification is not None:
         source_id = getattr(owner, 'id', getattr(owner, 'series_id', record.id)) if isinstance(record, SeriesSpec) else None
-        if source_id is None:
-            for value in values.values():
-                source_id = getattr(value, 'source_id', None)
-                if source_id:
-                    break
+        sources = {getattr(value, 'source_id', None) for value in values.values()} - {None, ''}
+        if source_id is not None:
+            sources = {source_id}
         fmt = effective.get('format')
         if type(fmt).__name__ in {'ValueRef', 'TemplateInput'}:
             fmt = None
-        specification.applicability.assess({'source_id': source_id, 'format': fmt})
+        for identifier in sorted(sources) if sources else (None,):
+            specification.applicability.assess({'source_id': identifier, 'format': fmt})
         method, settings = specification.method, specification.settings
         reuse = specification.reuse or ReuseContract()
         if definition.reuse.mutation == 'exclusive':

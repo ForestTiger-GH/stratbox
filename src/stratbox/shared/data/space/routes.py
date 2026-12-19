@@ -7,6 +7,7 @@ import json
 import re
 from types import MappingProxyType
 from collections.abc import Mapping
+from stratbox.shared.data.space.source_profiles import SourceProfile
 
 
 from stratbox.shared.data.space.layout import LAYOUT_VERSION, SOURCE_ROLES, coordinate
@@ -44,8 +45,11 @@ class AssetBinding:
     entry_role: str = 'originals'
     purposes: tuple[tuple[str, str], ...] = ()
     digits: int = 0
+    profile: SourceProfile | None = None
 
     def __post_init__(self):
+        if self.profile is not None and not isinstance(self.profile, SourceProfile):
+            raise ValueError('Invalid asset profile')
         if not _identity(self.publication_id) or not _identity(self.asset_id):
             raise ValueError('Missing source or asset identity')
         if type(self.digits) is not int or abs(self.digits) > 4 or (self.digits and self.uses):
@@ -71,8 +75,11 @@ class SourceCollection:
     __semantic_type_id__ = 'space.source_collection'
     prefix: str
     assets: tuple[AssetBinding, ...]
+    profile: SourceProfile | None = None
 
     def __post_init__(self):
+        if self.profile is not None and not isinstance(self.profile, SourceProfile):
+            raise ValueError('Invalid collection profile')
         parts = self.prefix.split('/')
         if (len(parts) != 4 or parts[0] not in {'russia', 'world'} or
                 parts[1] not in {'authorities', 'corporate-disclosures', 'surveys'}):
@@ -101,6 +108,7 @@ class Route:
     purposes: tuple[tuple[str, str], ...] = ()
     aliases: tuple[str, ...] = ()
     digits: int = 0
+    profile: SourceProfile | None = field(default=None, compare=False)
 
     def for_asset(self, asset: str) -> Route | None:
         if not self.digits or not asset.startswith(self.asset_id):

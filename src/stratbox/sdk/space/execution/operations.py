@@ -1,0 +1,84 @@
+"""Managed command segments with request-bound Universe capabilities."""
+from __future__ import annotations
+
+from stratbox.sdk._requests import logical, request_digest
+from stratbox.sdk.space.results.receipts import receipt
+
+
+class UniverseAccess:
+    """One exact request. No general store or mutable SDK object crosses a command port."""
+
+    def __init__(self, space, operation, arguments, checkpoint):
+        self._universe = space.universe
+        self._operation = operation
+        self._arguments = arguments
+        self._checkpoint = checkpoint
+        self._scope = space.store.space_id
+        self.request = request_digest(logical([self._scope, space._catalog.identity, operation, arguments]))
+
+    def describe(self, request):
+        if request != self.request:
+            raise ValueError('Universe request binding changed.')
+        return {'request': request, 'operation': self._operation.removeprefix('operation.'),
+                'provider_scope': self._scope}
+
+    def _invoke(self, request, *, reconcile=False):
+        intent = self.describe(request)
+        if intent['operation'] not in {'universe.integrate', 'universe.derive'}:
+            raise ValueError('A read-only selection cannot commit model changes.')
+        method = self._universe.reconcile if reconcile else self._universe.execute
+        result = method(self._operation, checkpoint=self._checkpoint, **self._arguments)
+        if result is None and reconcile:
+            return None
+        snapshot = result.to_dict()
+        return dict(intent, status='confirmed', snapshot=snapshot,
+                    snapshot_id=snapshot['snapshot_id'], content_sha256=snapshot['content_sha256'])
+
+    def commit(self, request):
+        return self._invoke(request)
+
+    def reconcile(self, request):
+        return self._invoke(request, reconcile=True)
+
+    def slice(self, request):
+        if self.describe(request)['operation'] != 'universe.slice':
+            raise ValueError('A snapshot write cannot select an unrelated slice.')
+        return self._universe.execute(self._operation, checkpoint=self._checkpoint,
+                                      **self._arguments).to_dict()
+
+
+def execute_operation(space, run):
+    from stratbox.sdk.space.planning.requirements import thaw
+    from stratbox.shared.data.codecs.identity import fingerprint
+    args = thaw(run.plan.arguments)
+    task = run.plan.task
+    action = 'operation.universe.integrate' if task == 'universe.integrate' else task
+    is_model = action.startswith('operation.universe.')
+    providers = {}
+    if is_model:
+        access = UniverseAccess(space, action, args, run.check_cancelled)
+        providers['universe'] = access
+        inputs = {'request': access.request}
+    else:
+        inputs = dict(run.plan.arguments)
+    if action == 'regional.stationary_offices_per_100k':
+        from stratbox.sdk.space.comparison import stationary_offices_per_100k
+        outputs = stationary_offices_per_100k(space, run=run, **args)
+    else:
+        with run.open_box(extra_providers=providers) as box:
+            plan = box.prepare(action, inputs=inputs)
+            outputs = run.record_prepared(box, plan, 'processing',
+                lambda result: {name: result.output(name) for name in result.outputs})
+    proof = {'operation': action, 'request_digest': run.plan.digest,
+             'ports': {key: fingerprint(value) for key, value in outputs.items()}}
+    if is_model and 'snapshot' in outputs:
+        # Keep the original typed snapshot usable via primary() across restarts.
+        proof['snapshot'] = logical(outputs['snapshot'])
+    else:
+        proof['lifetime'] = 'session'
+    status = getattr(outputs.get('assessment'), 'status', 'complete')
+    return receipt(space, task, (), request=args, values=outputs, dataset=outputs.get('dataset'),
+                   assessment=outputs.get('assessment'),
+                   manifest={'value_proof': proof, 'outcome': {
+                       'execution': {'complete': 'succeeded', 'failed': 'failed'}.get(status, 'partial'),
+                       'coverage': status}})

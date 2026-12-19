@@ -22,9 +22,9 @@ from stratbox.sdk.analytical.execution.parallel import parallelism
 from stratbox.sdk.analytical.execution.measurements import phase
 from stratbox.sdk.analytical.forms.managed_dbf import select_managed
 from stratbox.sdk.analytical.forms.dbf_delivery import _DBF_MEMBERS, _MEMBERS, _member_key, _member_name, conversion_jobs, deliver_selected
-from stratbox.actions.operations.archive.retain_members import RETAIN_MEMBERS
+from stratbox.actions.operations.originals.archive.retain_members import RETAIN_MEMBERS
 from stratbox.sdk.analytical.forms.dbf_replay import export_path, inventory_path, remember_export, remember_members, reopen_export, reopen_members
-from stratbox.actions.operations.material.retain_local import RETAIN_FILE
+from stratbox.actions.operations.originals.material.retain_local import RETAIN_FILE
 from stratbox.sdk.analytical.execution.retention import retained_material
 from stratbox.sdk.analytical.forms.reporting_forms_originals import FEED as _FEED, FORMATS as _FORMATS, direct_asset, publisher_gap, receive_original, reopen_original, select_originals, source_key
 

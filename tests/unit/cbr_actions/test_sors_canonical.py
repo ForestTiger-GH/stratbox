@@ -7,7 +7,7 @@ import pytest
 from stratbox.actions.model import OperationDefinition, GraphBody, Call, InputRef, OutputRef, ParameterRef, PortContract
 from stratbox.actions.model.targets import CalculationTarget, ProductTarget
 from stratbox.actions.model.parameters import ParameterContract
-from stratbox.actions.operations.constraints.restore import DEFINITION as RESTORE
+from stratbox.actions.operations.calculations.constraints.restore import DEFINITION as RESTORE
 from stratbox.domains.cbr.calculations.sors import stages
 from stratbox.domains.cbr.calculations.sors.contracts import SorsRunConfig
 from stratbox.domains.cbr.calculations.sors.assembly import _identities

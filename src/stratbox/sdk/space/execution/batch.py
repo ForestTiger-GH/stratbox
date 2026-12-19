@@ -47,14 +47,14 @@ def validate(space, plan):
     if not plan.children or logical(plan.arguments) != logical(arguments(plan.children)):
         raise ValueError('space.binding_changed')
     for required, member in plan.children:
-        if type(required) is not bool or member.task in {TASK, 'universe.integrate'}:
+        if type(required) is not bool or member.task == TASK:
             raise ValueError('space.binding_changed')
         space._plan(member, {})
 
 
 def _verified_child(space, parent, row, member, *, preview):
     """Open one direct child only. A receipt can never redirect this call to another batch."""
-    if (member['action_id'] in {TASK, 'universe.integrate'} or row['task'] != member['action_id']
+    if (member['action_id'] == TASK or row['task'] != member['action_id']
             or row['run_id'] == parent.run_id):
         raise ValueError('Invalid batch child reference.')
     child = reopen(space, row['task'], row['run_id'], preview=preview)
@@ -155,7 +155,7 @@ def _child(space, run):
 
 
 def _outcome(children, failures, stopped=None):
-    useful = any(child.outcome in {'succeeded', 'partial'} and child.selection for child in children)
+    useful = any(child.outcome in {'succeeded', 'partial'} and (child.selection or child.manifest.get('value_proof') or child.dataset is not None) for child in children)
     statuses = {child.manifest['outcome'].get('coverage') for child in children}
     statuses.update(getattr(child.assessment, 'status', None) for child in children)
     if 'conflicted' in statuses:

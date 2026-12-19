@@ -209,7 +209,10 @@ def _publish(space, matrix, refs, matrix_inputs, folder, settings, options, prog
     totals['assessment'] = assessment.document()
     totals['publication'] = dict(staged=members is not None, committed=bool(products),
                                  readable=bool(products), recovered=recovered)
+    from stratbox.sdk.analytical.catalog import TASKS
+    spec = TASKS[PRODUCT_ID]
     manifest = dict(outcome=outcome, scope=scope, metrics=totals, settings=settings,
+                    task_contract={'output': spec.output, 'coverage': spec.coverage, 'product': spec.product},
                     warnings=list(matrix.warnings), rejected=matrix.rejected, input_snapshot=matrix.snapshot_id,
                     missing={t: space.incoming(t, create=False).relative_to(space.root).as_posix() for t in missing},
                     dates={role: [d.isoformat() for d in axis] for role, axis in matrix.axes.items()})

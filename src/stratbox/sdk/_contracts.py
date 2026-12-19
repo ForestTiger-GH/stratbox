@@ -6,6 +6,7 @@ from typing import Any, Protocol
 
 class CaptureSpace(Protocol):
     store: Any
+    _catalog: Any
     routes: Any
     mode: str
     reuse: str

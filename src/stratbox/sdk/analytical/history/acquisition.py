@@ -12,7 +12,7 @@ from stratbox.shared.data.space.refs import FileRef
 from stratbox.shared.errors.failures import ExecutionFailure
 from stratbox.shared.identity import ByteIdentity
 from stratbox.sdk.space.acquisition.sources import asset_filename
-from stratbox.actions.operations.material.retain_local import RETAIN_FILE
+from stratbox.actions.operations.originals.material.retain_local import RETAIN_FILE
 from stratbox.sdk.analytical.execution.retention import retained_material
 from stratbox.sdk.analytical.execution.measurements import phase
 from stratbox.sdk.analytical.execution.parallel import parallelism

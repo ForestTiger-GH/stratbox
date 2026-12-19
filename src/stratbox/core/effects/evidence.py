@@ -117,6 +117,14 @@ def _conflict(value, expected):
 
 def _payload_outcome(expected, value, source):
     intent = expected.intent
+    if expected.kind == 'transfer.handoff':
+        from stratbox.shared.data.space.transfer import matches_acknowledgement
+        if not matches_acknowledgement(intent, value):
+            return 'conflict', 'effect.evidence_payload_conflict', None
+    if expected.kind in {'universe.integrate', 'universe.derive'}:
+        from stratbox.shared.data.space.pins import matches_snapshot
+        if not matches_snapshot(expected.kind, intent, value):
+            return 'conflict', 'effect.evidence_payload_conflict', None
     if expected.kind == 'dataset.write':
         if (not isinstance(intent, Mapping) or not isinstance(value, SnapshotRef)
                 or (value.provider_id, value.provider_scope, value.identity) != (

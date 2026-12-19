@@ -10,11 +10,7 @@ from stratbox.sdk._requests import logical
 from stratbox.sdk.space.results.receipts import receipt
 from stratbox.sdk.analytical.workspace import AnalyticalWorkspace
 
-_PRODUCTS = {
-    'kep2': 'rosstat.kep2.monthly', 'banking_forms': 'cbr.forms.workbook',
-    'industry_apk': 'cbr.industries.workbook', 'escrow_history': 'cbr.escrow.history',
-    'regional_mart': 'regional_mart',
-}
+from stratbox.sdk.analytical.catalog import TASKS
 
 
 def _frank(space, directory, options):
@@ -29,42 +25,44 @@ def _history(space, tmp, task, options):
 
 def _inputs(space, task, tmp, options):
     from stratbox.sdk.space.intake.staging import _native_file
-    if task == 'regional_mart':
+    spec = TASKS[task]
+    if spec.recipe == 'regional':
         from stratbox.sdk.analytical.regional.pilot_inputs import prepare_mart
         return prepare_mart(space, tmp, options)
-    if task == 'kep2':
-        target = 'rosstat.short_term_indicators'
+    if spec.recipe == 'main_workbook':
+        target, = spec.targets
         if space.mode != 'rebuild':
             space.admit(target, issue=options.get('issue'))
         ref = space.resolve(target, issue=options.get('issue'))
         options.update(source=_native_file(space, ref, tmp), issue=ref.metadata['issue'])
         return (ref,)
-    if task == 'frank_rg':
+    if spec.recipe == 'delivered':
         _frank(space, tmp / 'reports', options)
-    if task in {'dbf_csv', 'banking_forms'}:
+    if spec.recipe == 'forms':
         from stratbox.sdk.analytical.forms.staging import _forms
         _forms(space, task, options, tmp)
-    if task in {'industry_apk', 'escrow_history'}:
+    if spec.recipe == 'history':
         return _history(space, tmp, task, options)
     return ()
 
 
 def _publish(space, task, result, selection, scope):
     members, roles, expected = {}, {}, {}
-    if result.outcome not in {'succeeded', 'partial'} or task not in _PRODUCTS:
+    spec = TASKS[task]
+    if result.outcome not in {'succeeded', 'partial'} or spec.product is None:
         return (), {}
     for item in result.manifest['artifacts']:
         if item['role'] not in {'result', 'workbook', 'metadata', 'marker'} or item['delivery'] != 'confirmed':
             continue
         name = item['name']
         path = result.output_dir / name
-        if (path.resolve() != path or not path.is_relative_to(result.output_dir)
+        if (name in members or path.resolve() != path or not path.is_relative_to(result.output_dir)
                 or path.stat().st_size != item['size']):
             raise ValueError('Unexpected analytical member.')
         members[name] = path
         roles[name] = item['role']
         expected[name] = item['sha256']
-    if task == 'regional_mart':
+    if spec.recipe == 'regional':
         marker = result.output_dir / 'complete.json'
         if marker.is_symlink() or marker.resolve() != marker or marker.stat().st_size > 8 * 1024**2:
             raise ValueError('Invalid regional delivery marker.')
@@ -79,14 +77,20 @@ def _publish(space, task, result, selection, scope):
         return (), {}
     if result.outcome == 'partial':
         scope += '-partial'
-    refs = space.publish_product(_PRODUCTS[task], scope, members, parents=selection,
-                                 metadata={'member_sha256': expected, 'status': result.outcome})
+    required = {p['name'] for p in result.manifest.get('products', ())
+                if p.get('required') and p.get('role') in {'result', 'workbook', 'metadata', 'marker'}}
+    if result.outcome == 'succeeded' and not required <= members.keys():
+        raise ValueError('Missing required analytical output.')
+    refs = space.publish_product(spec.product, scope, members, parents=selection,
+                                 metadata={'member_sha256': expected, 'status': result.outcome,
+                                           'member_roles': roles, 'required_members': sorted(required),
+                                           'coverage_profile': spec.coverage})
     return refs, {ref.relative_path: roles[ref.member] for ref in refs}
 
 
 def run_analytical(space, task, options, observe, progress):
     request = logical(options)
-    if task == 'regional_mart':
+    if TASKS[task].recipe == 'regional':
         from stratbox.actions.products.regional_mart.contracts import DEFAULT_PROFILE, regional_route
         if regional_route(options.get('profile', DEFAULT_PROFILE)) == 'periods':
             from stratbox.sdk.analytical.regional.run import run
@@ -112,7 +116,10 @@ def run_analytical(space, task, options, observe, progress):
                 result = workspace.run_with_progress(progress, observe, (), options)
             selection = tuple({r.key: r for r in (*inputs, *result.selection)}.values())
             products, roles = _publish(space, task, result, selection, scope)
-            manifest = stamp(space, task, request, dict(result.manifest))
+            spec = TASKS[task]
+            manifest = stamp(space, task, request,
+                             dict(result.manifest, task_contract={'output': spec.output,
+                                  'coverage': spec.coverage, 'product': spec.product}))
             managed = receipt(space, task, (*selection, *products), manifest=manifest,
                               roles=roles, request=request)
             remember(space, task, request, managed)

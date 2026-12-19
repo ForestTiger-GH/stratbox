@@ -1,4 +1,5 @@
 """Permanent slots for rolling attachments with independent discovery keys."""
+from stratbox.shared.data.space.source_profiles import SourceProfile
 from stratbox.shared.data.space.routes import AssetBinding, SourceCollection
 from stratbox.domains.minfin.common.publications import (
     FEDERAL_ASSETS, CONSOLIDATED_ASSETS, REGIONAL_ASSETS, FUND_ASSETS,
@@ -23,8 +24,10 @@ _SLOTS = {
 
 def _collection(name, attachments):
     return SourceCollection('russia/authorities/minfin/' + name, tuple(
-        AssetBinding(asset.source_id, asset.asset_id, _SLOTS[asset.asset_id], 'rolling')
-        for asset in attachments))
+        AssetBinding(asset.source_id, asset.asset_id, _SLOTS[asset.asset_id], 'rolling',
+                     profile=SourceProfile(name, requires=('fields', 'required_text'))
+                     if asset.format in {'doc', 'docx'} else None)
+        for asset in attachments), profile=SourceProfile(name))
 
 
 COLLECTIONS = (

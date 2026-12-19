@@ -4,11 +4,11 @@ from dataclasses import replace
 from types import MappingProxyType
 
 from stratbox.actions.commands._contracts import P
-from stratbox.actions.operations.product.representation_coverage import DEFINITION as COVERAGE
-from stratbox.actions.operations.product.prepare import DEFINITION as PREPARE
+from stratbox.actions.operations.wiki.product.coverage import DEFINITION as COVERAGE
+from stratbox.actions.operations.wiki.product.prepare import DEFINITION as PREPARE
 from stratbox.actions.model import FulfillmentRule, GraphBody, MethodRef, ScenarioDefinition
-from stratbox.actions.operations.artifact.materialize import DEFINITION as DELIVER
-from stratbox.actions.operations.product.retain import DEFINITION as RETAIN
+from stratbox.actions.operations.delivery.artifact.materialize import DEFINITION as DELIVER
+from stratbox.actions.operations.wiki.product.retain import DEFINITION as RETAIN
 from stratbox.shared.data.expectations import MemberKey
 from stratbox.shared.errors import ErrorRef
 

@@ -54,6 +54,11 @@ _FILE = ProviderAccess(mutations={name: frozenset({'storage.write'}) for name in
     reconcilable_methods=frozenset({'stage_content'}))
 _CONTRACTS = MappingProxyType({
     'filestore': _FILE,
+    'transfer': _access('prepare'),
+    'universe': _access('describe slice', {
+        'commit': frozenset({'universe.integrate', 'universe.derive'}),
+        'reconcile': frozenset({'universe.integrate', 'universe.derive'}),
+    }, replay=('reconcile',)),
     'archive_reader': _access('open'),
     'dataset_reader': _access('query storage_scope'),
     'dataset_writer': _access('query storage_scope', 'ingest', effect='dataset.write'),
@@ -641,6 +646,27 @@ class ScopedProvider(_Opaque):
         role, provider, contract = _get(self, '_role'), _get(self, '_provider'), _get(self, '_contract')
         if role == 'filestore':
             return _get(self, '_file_attribute')(name)
+        if role in {'transfer', 'universe'}:
+            check = _get(self, '_read_checks').get(name)
+            if check is None or name not in _get(self, '_declared_reads'):
+                raise AttributeError(name)
+            invoke = getattr(provider, name)
+            if name in contract.mutations:
+                if not contract.mutations[name] & (_get(self, '_declared_effects') or frozenset()):
+                    raise AttributeError(name)
+                invoke = _get(self, '_mutation')(name, invoke)
+
+            def bound(request, *args):
+                _get(self, '_checkpoint')()
+                check(request)
+                if role == 'transfer':
+                    if len(args) != 1 or args[0] not in {'files', 'zip'}:
+                        raise ExecutionFailure('provider.undeclared', context={'subject': name})
+                elif args:
+                    raise ExecutionFailure('provider.undeclared', context={'subject': name})
+                result = invoke(request, *args)
+                return result if name in contract.mutations else _detached(result)
+            return bound
         if role in {'dataset_reader', 'dataset_writer'} and name not in contract.mutations:
             return _get(self, '_dataset_attribute')(name)
         if role in CANONICAL_ACCESS_ROLES and name not in contract.mutations:

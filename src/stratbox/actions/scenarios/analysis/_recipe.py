@@ -21,6 +21,8 @@ def analysis(definition, values, parameters, record, catalog=None):
     method = parameters.get('calculation')
     steps = []
     if method:
+        if method not in definition.possible_calls:
+            raise StratboxValueError('analysis.operation_required')
         child = catalog.get(method)
         if child.kind != 'operation':
             raise StratboxValueError('analysis.operation_required')

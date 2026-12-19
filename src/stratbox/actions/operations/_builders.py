@@ -5,12 +5,20 @@ from stratbox.actions.model import *
 from stratbox.actions.commands._contracts import P, READABLE
 from stratbox.actions.commands.observations.validate import DEFINITION as VALIDATE
 
+from stratbox.actions.operations._transitions import declarations
+
+
+def operation(identifier, *, inputs, outputs, **metadata):
+    if 'transitions' not in metadata and 'function' not in metadata:
+        metadata.update(declarations(identifier, inputs, outputs))
+    return OperationDefinition(identifier, inputs=inputs, outputs=outputs, **metadata)
+
 
 def op(identifier, inputs, steps, outputs, *, parameters=None, checks=(), effects=(), entrances=None, contracts=None, recipe=None, **metadata):
     contracts = contracts or {}
     if set(outputs) - contracts.keys():
         raise StratboxValueError('definition.output_contract_required')
-    return OperationDefinition(identifier, inputs=inputs, outputs=(contracts if recipe else {name: contracts[name] for name in outputs}),
+    return operation(identifier, inputs=inputs, outputs=(contracts if recipe else {name: contracts[name] for name in outputs}),
         parameters=parameters or {}, recipe=recipe, entrances=entrances or {},
         body=GraphBody(tuple(steps), outputs, checks, effects), **metadata)
 

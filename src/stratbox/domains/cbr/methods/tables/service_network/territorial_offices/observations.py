@@ -32,8 +32,7 @@ def territorial_observations(data: bytes, as_of: date, *, unresolved=()) -> tupl
     fields = []
     excluded = list(header[2:column])
     for index, (heading, metric) in enumerate(zip(header[column + 1:], metrics), column + 1):
-        if (metric is None or heading in unresolved or duplicates[metric] != 1
-                or any(not _count_token(row[index]) for row in rows[1:])):
+        if metric is None or heading in unresolved or duplicates[metric] != 1:
             excluded.append(heading)
         else:
             fields.append((index, metric))
@@ -53,6 +52,8 @@ def territorial_observations(data: bytes, as_of: date, *, unresolved=()) -> tupl
             token = row[index]
             if token in _MISSING:
                 value, status = None, ("blank" if not token else "dash")
+            elif not _count_token(token):
+                value, status = None, "unparsed"
             else:
                 value, status = Decimal(token.replace(",", ".")), "reported"
             result.append(

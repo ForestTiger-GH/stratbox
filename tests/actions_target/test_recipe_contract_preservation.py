@@ -25,7 +25,7 @@ def definition(**changes):
         "operation.test.recipe_contract",
         inputs={"value": port}, outputs={"value": port},
         body=GraphBody((), {"value": InputRef("value")}),
-        recipe=MethodRef("stratbox.actions.operations.source._recipe:source"),
+        recipe=MethodRef("stratbox.actions.operations.external.source._recipe:source"),
     )
     return replace(value, **changes)
 

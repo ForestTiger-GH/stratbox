@@ -31,8 +31,8 @@ class PublicationAccess:
         if role != 'originals':
             info.pop('member_filenames', None)
         if role == 'records':
-            from stratbox.sdk.space.acquisition.tables import record_table
-            primary_table = record_table(target)
+            from stratbox.shared.data.space.source_profiles import source_profile
+            primary_table = source_profile(route).table
         if parent is not None:
             if parent.prefix != key or parent.metadata.get('issue') != day:
                 raise ValueError('Parent refers to a different source revision.')

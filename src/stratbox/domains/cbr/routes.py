@@ -1,4 +1,5 @@
 """CBR physical slots and explicit shared reporting-form ownership."""
+from stratbox.shared.data.space.source_profiles import SourceProfile
 from stratbox.shared.data.space.routes import AssetBinding, SourceCollection
 from stratbox.domains.cbr.series.reporting_forms.publications import PUBLICATIONS_SETTINGS
 
@@ -6,7 +7,9 @@ from stratbox.domains.cbr.series.reporting_forms.publications import PUBLICATION
 _FORM_PURPOSES = (('dbf-to-csv', 'readables'),)
 _FORMS = tuple(
     AssetBinding(PUBLICATIONS_SETTINGS.series_id, asset, asset, 'day',
-                 uses=(series,), purposes=_FORM_PURPOSES)
+                 uses=(series,), purposes=_FORM_PURPOSES,
+                 profile=SourceProfile('forms', table='form-observations',
+                                       calculable=not series.endswith(('134', '803'))))
     for asset, series in PUBLICATIONS_SETTINGS.memberships
 )
 # The publication feed also supplies forms without a numerical interpretation.
@@ -14,10 +17,11 @@ _OTHER_FORMS = AssetBinding(PUBLICATIONS_SETTINGS.series_id, 'form-0409', 'form-
                             purposes=_FORM_PURPOSES, digits=3)
 
 COLLECTIONS = (
-    SourceCollection('russia/authorities/cbr/reporting-forms', (*_FORMS, _OTHER_FORMS)),
+    SourceCollection('russia/authorities/cbr/reporting-forms', (*_FORMS, _OTHER_FORMS),
+                     profile=SourceProfile('forms', table='form-observations')),
     SourceCollection('russia/authorities/cbr/banking-sector-structure', (
         AssetBinding('cbr.banking_sector_structure.obs_table_20s', 'main', 'obs-table-20s', 'rolling'),
-    )),
+    ), profile=SourceProfile('banking_sector_structure')),
     SourceCollection('russia/authorities/cbr/corporate-lending', (
         AssetBinding('cbr.corporate_lending.corp_debt_a', 'main', 'corp-debt-a', 'rolling'),
         AssetBinding('cbr.corporate_lending.corp_debt_c', 'main', 'corp-debt-c', 'rolling'),
@@ -39,15 +43,15 @@ COLLECTIONS = (
         AssetBinding('cbr.corporate_lending.sme_new_loans_subj_f', 'main', 'sme-new-loans-subj-f', 'rolling'),
         AssetBinding('cbr.corporate_lending.sme_new_loans_subj_i', 'main', 'sme-new-loans-subj-i', 'rolling'),
         AssetBinding('cbr.corporate_lending.structure_by_benchmark_interest_rate_type', 'main', 'structure-by-benchmark-interest-rate-type', 'rolling'),
-    )),
+    ), profile=SourceProfile('corporate_lending')),
     SourceCollection('russia/authorities/cbr/exchange-rates', (
         AssetBinding('cbr.exchange_rates.exchange_rate', 'main', 'exchange-rate', 'rolling'),
-    )),
+    ), profile=SourceProfile('exchange_rates')),
     SourceCollection('russia/authorities/cbr/external-debt', (
         AssetBinding('cbr.external_debt.debt_cur-mat_new', 'main', 'debt-cur-mat-new', 'rolling'),
         AssetBinding('cbr.external_debt.debt_maturity', 'main', 'debt-maturity', 'rolling'),
         AssetBinding('cbr.external_debt.debt_new', 'main', 'debt-new', 'rolling'),
-    )),
+    ), profile=SourceProfile('external_debt')),
     SourceCollection('russia/authorities/cbr/funding', (
         AssetBinding('cbr.funding.budget_all', 'main', 'budget-all', 'rolling'),
         AssetBinding('cbr.funding.dep_corp', 'main', 'dep-corp', 'rolling'),
@@ -58,11 +62,11 @@ COLLECTIONS = (
         AssetBinding('cbr.funding.funds_all', 'main', 'funds-all', 'rolling'),
         AssetBinding('cbr.funding.funds_clients', 'main', 'funds-clients', 'rolling'),
         AssetBinding('cbr.funding.funds_org', 'main', 'funds-org', 'rolling'),
-    )),
+    ), profile=SourceProfile('funding')),
     SourceCollection('russia/authorities/cbr/household-finance', (
         AssetBinding('cbr.household_finance.households_bm', 'main', 'households-bm', 'rolling'),
         AssetBinding('cbr.household_finance.households_om', 'main', 'households-om', 'rolling'),
-    )),
+    ), profile=SourceProfile('household_finance')),
     SourceCollection('russia/authorities/cbr/household-lending', (
         AssetBinding('cbr.household_lending.mortgage_debt', 'main', 'mortgage-debt', 'rolling'),
         AssetBinding('cbr.household_lending.mortgage_debt_ind', 'main', 'mortgage-debt-ind', 'rolling'),
@@ -75,7 +79,7 @@ COLLECTIONS = (
         AssetBinding('cbr.household_lending.mortgage_scpa_new_loans', 'main', 'mortgage-scpa-new-loans', 'rolling'),
         AssetBinding('cbr.household_lending.mortgage_scpa_quantity', 'main', 'mortgage-scpa-quantity', 'rolling'),
         AssetBinding('cbr.household_lending.new_loans_ind', 'main', 'new-loans-ind', 'rolling'),
-    )),
+    ), profile=SourceProfile('household_lending')),
     SourceCollection('russia/authorities/cbr/monetary-statistics', (
         AssetBinding('cbr.monetary_statistics.annex_survey_dc', 'main', 'annex-survey-dc', 'rolling'),
         AssetBinding('cbr.monetary_statistics.balance_odc', 'main', 'balance-odc', 'rolling'),
@@ -83,15 +87,17 @@ COLLECTIONS = (
         AssetBinding('cbr.monetary_statistics.survey_cb', 'main', 'survey-cb', 'rolling'),
         AssetBinding('cbr.monetary_statistics.survey_dc_new', 'main', 'survey-dc-new', 'rolling'),
         AssetBinding('cbr.monetary_statistics.survey_odc', 'main', 'survey-odc', 'rolling'),
-    )),
+    ), profile=SourceProfile('monetary_statistics')),
     SourceCollection('russia/authorities/cbr/project-finance', (
         AssetBinding('cbr.project_finance.escrow', 'main', 'escrow', 'day'),
-    )),
+    ), profile=SourceProfile('escrow')),
     SourceCollection('russia/authorities/cbr/securities', (
         AssetBinding('cbr.securities.debt_securities', 'main', 'debt-securities', 'rolling'),
-    )),
+    ), profile=SourceProfile('securities')),
     SourceCollection('russia/authorities/cbr/service-network', (
-        AssetBinding('cbr.service_network.bank_offices', 'main', 'bank-offices', 'capture', entry_role='records'),
-        AssetBinding('cbr.service_network.territorial_offices', 'main', 'territorial-offices', 'day'),
-    )),
+        AssetBinding('cbr.service_network.bank_offices', 'main', 'bank-offices', 'capture', entry_role='records',
+                     profile=SourceProfile('capture', 'cbr.bank-offices.wide.v1', 'offices', temporal='live_only')),
+        AssetBinding('cbr.service_network.territorial_offices', 'main', 'territorial-offices', 'day',
+                     profile=SourceProfile('territorial')),
+    ), profile=SourceProfile('service_network')),
 )

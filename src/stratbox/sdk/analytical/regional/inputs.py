@@ -15,6 +15,7 @@ from stratbox.domains.rosstat.common.population.records import MEMBERS, SCHEMAS,
 from stratbox.domains.rosstat.methods.interpretation.regional_industry import INDUSTRY_EDITIONS
 
 from stratbox.sdk.space.intake.recognition import native_issue
+from stratbox.sdk.space.acquisition.records import regional_profile
 
 _REVIEWED = {INDUSTRY: INDUSTRY_EDITIONS, **{
     key: frozenset(issue for target, issue in LAYOUTS if target == key) for key in CHANNELS}}
@@ -101,7 +102,7 @@ def _eligible(ref, targets, cutoff, *, as_of=None):
             if ref.member != MEMBERS['regions']:
                 return False
             table_metadata(ref)
-        elif (ref.metadata.get('schema_id') or ref.metadata.get('schema')) not in _SCHEMAS:
+        elif regional_profile(ref) not in _SCHEMAS:
             return False
         if not ref.member.endswith('.csv'):
             return False

@@ -1,6 +1,5 @@
 """Bound facade for managed publication and analytical jobs."""
 from __future__ import annotations
-from pathlib import Path
 from threading import Thread
 from stratbox.sdk.space.session import SpaceSession, new_progress
 from stratbox.sdk.space.execution.dispatch import ManagedExecution
@@ -8,9 +7,9 @@ from stratbox.sdk.space.access import SpaceAccess
 from stratbox.sdk.space.intake.imports import SpaceImports
 from stratbox.sdk.space.planning.requirements import _ACQUIRE, _REFRESH, freeze, normalize_series
 from stratbox.sdk.space.contracts import SpacePlan
-from stratbox.sdk._requests import logical
+from stratbox.sdk.space.planning.goals import (GOAL_TASKS, FIXED_TASKS, EXPLICIT, OPERATIONS, DENSITY, normalize_goals,
+    normalize_operation, plan_digest)
 from stratbox.sdk.space.results.receipts import reopen
-from stratbox.sdk._requests import request_digest
 
 
 _PATHS = {'source', 'location', 'locator', 'index', 'input_dir', 'original_inputs', 'data_root',
@@ -84,42 +83,43 @@ class DataSpace(SpaceSession, SpaceAccess, SpaceImports, ManagedExecution):
 
     def prepare(self, task, /, **options):
         """Freeze logical intent without listing files, contacting publishers or reserving editions."""
-        from stratbox.sdk.analytical.catalog import _TASKS
+        from stratbox.sdk.analytical.catalog import TASKS, normalize_task
         self._check()
         if task == 'cascade.sources.refresh':
             raise ValueError('Use sources_batch for DataSpace. Invoke cascade.sources.refresh through StrategyBox.')
-        if task not in _TASKS and task not in _ACQUIRE | _REFRESH | {'sources_batch', 'universe.integrate'}:
+        if task in {'operation.delivery.files', 'operation.delivery.zip'}:
+            raise ValueError('Transfer requires a host scope. Use space.offer().')
+        if (task == 'build' and isinstance(options.get('target'), str)
+                and options.get('target') in {*TASKS, DENSITY, 'universe'}):
+            target = options.pop('target')
+            task = 'operation.universe.integrate' if target == 'universe' else target
+            expected = ('universe' if target == 'universe' else 'value' if target == DENSITY else
+                        TASKS[target].output)
+            if options.pop('output', expected) != expected:
+                raise ValueError('space.inapplicable_goal')
+        allowed = _ACQUIRE | _REFRESH | GOAL_TASKS | OPERATIONS | set(TASKS)
+        if task not in allowed and task != 'sources_batch':
             raise ValueError(f'Unknown managed action: {task}')
         wrong = _PATHS.intersection(options)
         if wrong:
             raise ValueError(f'Managed actions compute these addresses: {sorted(wrong)}')
-        if task in _ACQUIRE | _REFRESH:
+        goals, policy, children = (), None, ()
+        if task in GOAL_TASKS or task in FIXED_TASKS and EXPLICIT.intersection(options):
+            options, goals, policy = normalize_goals(self, task, options)
+        elif task in _ACQUIRE | _REFRESH:
             normalize_series(task, options, self.routes)
-        if task == 'dbf_csv' and ('default_text_encoding' in options or 'encoding_overrides' in options):
-            from stratbox.sdk.analytical.forms.exports import normalize_encoding
-            normalize_encoding(options)
-        if task == 'industry_apk':
-            from datetime import date
-            from stratbox.sdk.analytical.history.industry import validate_selection
-            dates = validate_selection(**options)
-            if options.get('issues') is not None:
-                options['issues'] = dates
-            for key in ('date_from', 'date_to'):
-                if options.get(key) is not None:
-                    options[key] = date.fromisoformat(str(options[key])).isoformat()
-        if task == 'regional_mart' and options.get('archive_folder') is not None:
-            options['archive_folder'] = str(Path(options['archive_folder']).absolute())
-        children = ()
+        elif task in OPERATIONS:
+            normalize_operation(self, task, options)
+        elif task in TASKS:
+            normalize_task(task, options, mode=self.mode, snapshot=self._catalog)
         if task == 'sources_batch':
             from stratbox.sdk.space.execution.batch import prepare, arguments
-            children = prepare(self, options, _ACQUIRE | _REFRESH | set(_TASKS))
+            children = prepare(self, options, allowed)
             options = arguments(children)
-        if task == 'universe.integrate':
-            for key in ('refs', 'mappings', 'dictionaries'):
-                if key in options:
-                    options[key] = tuple(options[key])
         options = freeze(options)
-        return SpacePlan(self._binding, task, options, request_digest(logical([task, options])), children)
+        digest = plan_digest(task, options, goals, policy)
+        return SpacePlan(self._binding, task, options, digest, children, goals=goals, policy=policy,
+                         catalog_identity=self._catalog.identity, placement_identity=self.routes.digest)
 
     def _plan(self, task, options):
         if isinstance(task, SpacePlan):
@@ -129,7 +129,13 @@ class DataSpace(SpaceSession, SpaceAccess, SpaceImports, ManagedExecution):
         else:
             plan = self.prepare(task, **options)
         self._check()
-        if plan.binding != self._binding or plan.digest != request_digest(logical([plan.task, plan.arguments])):
+        if (plan.binding != self._binding or plan.catalog_identity != self._catalog.identity
+                or plan.placement_identity != self.routes.digest
+                or not plan.goals and plan.task in GOAL_TASKS
+                or plan.goals and plan.task not in GOAL_TASKS | FIXED_TASKS.keys()
+                or plan.goals and (plan.policy.mode, plan.policy.network, plan.policy.reuse)
+                    != (self.mode, self.network, self.reuse)
+                or plan.digest != plan_digest(plan.task, plan.arguments, plan.goals, plan.policy)):
             raise ValueError('space.binding_changed')
         if plan.task == 'sources_batch':
             from stratbox.sdk.space.execution.batch import validate
@@ -158,10 +164,32 @@ class DataSpace(SpaceSession, SpaceAccess, SpaceImports, ManagedExecution):
             return review(self, self._plan(task, options), discover=discover,
                           providers={'regional_mart': review_regional})
 
+    def _executable(self, task, options):
+        from stratbox.sdk.space.planning.review import SpaceReview
+        witness = ''
+        if isinstance(task, SpaceReview):
+            if not task.witness:
+                raise ValueError('space.exact_goal_review_required')
+            witness, task = task.witness, task.plan
+        return self._plan(task, options), witness
+
     def run(self, task, /, *, observe=None, **options):
-        plan = self._plan(task, options)
+        plan, witness = self._executable(task, options)
         with self._gate:
-            return self._execute(plan, observe=observe)
+            return self._execute(plan, observe=observe, witness=witness)
+
+    def build(self, target=None, *, observe=None, **options):
+        """Resolve requested outputs under one session policy, then execute accepted units."""
+        if target is not None:
+            options['target'] = target
+        return self.run('build', observe=observe, **options)
+
+    def stationary_offices_per_100k(self, *, scope, offices=None, population=None,
+                                    correspondence=None, snapshot=None, observe=None):
+        """Compare two territorial selections, or consume one integrated snapshot."""
+        values = dict(scope=scope, offices=offices, population=population,
+                      correspondence=correspondence, snapshot=snapshot)
+        return self.run(DENSITY, observe=observe, **{k: v for k, v in values.items() if v is not None})
 
     def acquire(self, target, issue=None, **options):
         return self.run('operation.series.acquire', target=target, issue=issue, **options)
@@ -169,17 +197,15 @@ class DataSpace(SpaceSession, SpaceAccess, SpaceImports, ManagedExecution):
     def submit(self, task, /, *, observe=None, **options):
         """Use the analytical progress protocol while serializing top-level profile writers."""
         from stratbox.sdk.analytical.execution.progress import AnalyticalTaskHandle, TaskCancelled
-        plan = self._plan(task, options)
+        plan, witness = self._executable(task, options)
         task = plan.task
-        if task == 'universe.integrate':
-            raise ValueError('Universe integration is synchronous.')
         progress = new_progress(task)
         handle = AnalyticalTaskHandle(progress)
 
         def execute():
             try:
                 with self._gate:
-                    value = self._execute(plan, observe=observe, progress=progress)
+                    value = self._execute(plan, observe=observe, progress=progress, witness=witness)
                 handle._future.set_result(value)
             except BaseException as exc:
                 state = 'cancelled' if isinstance(exc, TaskCancelled) else getattr(exc, 'outcome', 'failed')

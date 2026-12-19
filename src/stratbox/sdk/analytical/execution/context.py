@@ -15,7 +15,7 @@ from stratbox.shared.data.product_lifecycle import DeliveryIntent, DeliveryMembe
 from stratbox.shared.errors import Diagnostic, StratboxError, diagnostic_view
 
 from stratbox.sdk.analytical.execution.measurements import PhaseTimings
-from stratbox.actions.operations.material.retain_local import RETAIN_BYTES
+from stratbox.actions.operations.originals.material.retain_local import RETAIN_BYTES
 from stratbox.sdk.analytical.execution.obligations import Obligations, record_key, unit_key
 from stratbox.sdk.analytical.execution.parallel import completed
 from stratbox.sdk.analytical.execution.capture import AnalyticalCapture

@@ -11,13 +11,14 @@ from stratbox.actions.model.invocation import ExecutionConstraints
 from stratbox.shared.errors import DiagnosticContract
 from stratbox.actions.model.binding import LogicalOutputPolicy
 from stratbox.actions.model.access import AccessRequirement, EvidenceRequirement, normalize_access_requirements, normalize_evidence_requirements
+from stratbox.actions.model.transitions import Function, Need, Produces, Obligation
 from stratbox.actions.model.fulfillment import FulfillmentRule, validate_fulfillment
 from stratbox.shared.data.expectations import ExpectationSet
 from stratbox.actions.model.reuse import validate_command_reuse
 from stratbox.shared.execution import DEFAULT_PARALLELISM
 
 
-PLAN_SCHEMA_EPOCH = 5
+PLAN_SCHEMA_EPOCH = 6
 
 
 def _freeze_controls(task):
@@ -35,6 +36,8 @@ class OutputGuard:
 class InputGuard:
     value: object
     contract: PortContract
+    owner: str | None = field(default=None, kw_only=True)
+    port: str | None = field(default=None, kw_only=True)
 
 @dataclass(frozen=True, slots=True)
 class ValueRef:
@@ -291,6 +294,32 @@ class PreparedFulfillmentRule:
 
 
 @dataclass(frozen=True, slots=True)
+class PreparedTransition:
+    """Selected port claims. Values remain in the sealed task and guard bindings."""
+    case: str
+    digest: str
+    function: Function
+    target: str | None
+    method: str | None
+    inputs: tuple[Need, ...]
+    outputs: tuple[Produces, ...]
+    obligations: tuple[Obligation, ...]
+    requested: tuple[str, ...]
+
+    def __post_init__(self):
+        for key in ('inputs', 'outputs', 'obligations', 'requested'):
+            object.__setattr__(self, key, tuple(getattr(self, key)))
+        if (not self.case or len(self.digest) != 64 or not isinstance(self.function, Function)
+                or any(not isinstance(need, Need) for need in self.inputs)
+                or any(not isinstance(output, Produces) for output in self.outputs)
+                or any(not isinstance(item, Obligation) for item in self.obligations)):
+            raise StratboxValueError('plan.catalog_mismatch')
+
+    def position(self, name):
+        return next((output.position for output in self.outputs if output.port == name), None)
+
+
+@dataclass(frozen=True, slots=True)
 class PreparedScope:
     scope_id: str
     action_id: str
@@ -310,6 +339,7 @@ class PreparedScope:
     data_stages: Mapping[str, str] = field(default_factory=dict, kw_only=True)
     target: object = field(default=None, kw_only=True)
     fulfillment: tuple[PreparedFulfillmentRule, ...] = field(default=(), kw_only=True)
+    transition: PreparedTransition | None = field(default=None, kw_only=True)
     fulfillment_guards: Mapping[str, tuple[OutputGuard, ...]] = field(default_factory=dict, kw_only=True)
 
     def fulfillment_ports(self, rule):

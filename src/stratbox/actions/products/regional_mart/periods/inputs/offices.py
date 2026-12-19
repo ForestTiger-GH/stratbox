@@ -13,7 +13,7 @@ from stratbox.domains.cbr.methods.tables.service_network.bank_offices.parser imp
 from stratbox.domains.cbr.methods.tables.service_network.bank_offices.representation import validate_csv_bytes
 from stratbox.domains.cbr.methods.tables.service_network.territorial_offices.parser import convert_xlsx
 from stratbox.domains.cbr.methods.tables.service_network.territorial_offices.representation import validate_csv
-from stratbox.shared.reference.geography.regional import ROWS, resolve_region
+from stratbox.shared.reference.geography.regional import ROWS
 from stratbox.shared.time.reporting_dates import reporting_date
 
 from ..catalog import BANK, BANK_NUMBERS, SECTOR
@@ -130,6 +130,9 @@ def _sector_records(source, data, sink):
         if row['value_status'] == 'reported':
             if count.value is None or _count(row['value'], count.coordinate, sink).value != count.value:
                 raise ValueError(f'Inconsistent reported count at line {records.line_num}.')
+        elif row['value_status'] == 'unparsed':
+            if row['value'] or count.status != 'parse_error':
+                raise ValueError(f'Inconsistent office parse error at line {records.line_num}.')
         elif row['value_status'] not in {'dash', 'blank'} or row['value'] or count.value is not None:
             raise ValueError(f'Inconsistent office status at line {records.line_num}.')
         counts[field] = count
@@ -139,20 +142,8 @@ def _sector_records(source, data, sink):
 
 
 def _roles(labels, day):
-    """Only the sector layout identifies a parent, its autonomous areas and its remainder."""
-    children = {'sb-ru:arkhangelsk': {'sb-ru:nenets'},
-                'sb-ru:tyumen': {'sb-ru:khanty-mansi', 'sb-ru:yamal-nenets'}}
-    matches = {label: resolve_region(label, source=SECTOR, as_of=day) for label in labels}
-    observed = {m.geo_id for m in matches.values() if m.row_id}
-    remainders = {m.geo_id for m in matches.values() if 'без ' in m.normalized_name
-                  and resolve_region(m.raw_name, source=SECTOR, as_of=day, role='exclusive').row_id}
-    for label, match in matches.items():
-        if match.geo_id not in children:
-            continue
-        if 'без ' in match.normalized_name:
-            yield label, 'exclusive'
-        elif match.geo_id in remainders and children[match.geo_id] <= observed:
-            yield label, 'inclusive'
+    from stratbox.shared.reference.geography.perimeters import territorial_roles
+    yield from territorial_roles(labels, day, source=SECTOR)
 
 
 def _reconcile(rows, sink, day):

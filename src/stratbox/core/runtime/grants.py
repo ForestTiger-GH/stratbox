@@ -94,6 +94,15 @@ def _file(grant, method, args, kwargs, provider, guarded):
 
 def permits(grant, role, method, args, kwargs, provider, selection=None, *, guarded=lambda grant, path: False):
     """Check exact public operation arguments before the provider is invoked."""
+    if role == 'universe':
+        intent = grant.intent
+        return (method == ('reconcile' if grant.reconciliation else 'commit')
+                and len(args) == 1 and not kwargs and isinstance(intent, Mapping)
+                and intent.get('request') == args[0] and intent.get('operation') == grant.kind
+                and grant.kind in {'universe.integrate', 'universe.derive'}
+                and intent.get('provider_scope') == grant.resource
+                and fingerprint(provider.describe(args[0])) == fingerprint(intent)
+                and grant.effect_id == fingerprint((grant.kind, intent)))
     if role == 'filestore':
         return _file(grant, method, args, kwargs, provider, guarded)
     if role == 'lifecycle':

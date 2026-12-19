@@ -4,6 +4,7 @@ from stratbox.shared.data.space.routes import SourceCollection, validate_token
 from dataclasses import dataclass, field, replace
 from datetime import date
 from collections.abc import Mapping
+from stratbox.actions.model.transitions import token, tokens
 from stratbox.actions.model.immutable import freeze
 from stratbox.actions.model.methods import MethodRef
 from stratbox.actions.model.parameters import ParameterContract
@@ -156,6 +157,35 @@ class PublicationDescriptor:
 
 
 @dataclass(frozen=True, slots=True)
+class TransitionBinding:
+    """A domain's refinement of one admissible operation and method."""
+    operation: str
+    case: str
+    method: str
+    formats: tuple[str, ...] = ()
+    uses: tuple[str, ...] = ()
+    reader: str | None = None
+    writer: str | None = None
+    require_parent: bool = False
+    date_from: date | None = None
+    date_until: date | None = None
+    require_layout: bool = False
+
+    def __post_init__(self):
+        for value in (self.operation, self.case, self.method):
+            token(value)
+        for value in (self.reader, self.writer):
+            if value is not None:
+                token(value)
+        if (type(self.require_parent) is not bool or type(self.require_layout) is not bool
+                or any(day is not None and type(day) is not date for day in (self.date_from, self.date_until))
+                or self.date_from and self.date_until and self.date_until < self.date_from):
+            raise StratboxValueError('definition.invalid_transition')
+        object.__setattr__(self, 'formats', tokens(self.formats))
+        object.__setattr__(self, 'uses', tokens(self.uses))
+
+
+@dataclass(frozen=True, slots=True)
 class PublicationSpec:
     id: str
     title: str = ''
@@ -172,6 +202,7 @@ class PublicationSpec:
     calendar_rule_ref: str | None = None
     revision_rule_ref: str | None = None
     lifecycle: DataLifecycleSpec | None = field(default=None, kw_only=True)
+    transition_bindings: tuple[TransitionBinding, ...] = field(default=(), kw_only=True)
 
     def __post_init__(self):
         _commands(self)
@@ -210,6 +241,10 @@ class ObservationSemantics:
 
 
 def _commands(record):
+    bindings = tuple(record.transition_bindings)
+    if any(not isinstance(item, TransitionBinding) for item in bindings):
+        raise StratboxValueError('definition.invalid_transition')
+    object.__setattr__(record, 'transition_bindings', bindings)
     commands = freeze(record.commands)
     if any(not key.startswith('command.') or not isinstance(value, CommandSpec) for key, value in commands.items()):
         raise StratboxTypeError('domain.invalid_commands')
@@ -228,6 +263,7 @@ class SeriesSpec:
     semantics: object
     commands: Mapping[str, CommandSpec]
     lifecycle: DataLifecycleSpec | None = field(default=None, kw_only=True)
+    transition_bindings: tuple[TransitionBinding, ...] = field(default=(), kw_only=True)
 
     def __post_init__(self):
         if not self.id:
@@ -256,6 +292,7 @@ class CalculationSpec:
     input_topology: str = 'independent_series'
     settings: object = None
     lifecycle: DataLifecycleSpec | None = field(default=None, kw_only=True)
+    transition_bindings: tuple[TransitionBinding, ...] = field(default=(), kw_only=True)
 
     def __post_init__(self):
         _commands(self)
@@ -273,6 +310,7 @@ class ProductSpec:
     settings: object = None
     semantics: object = None
     lifecycle: DataLifecycleSpec | None = field(default=None, kw_only=True)
+    transition_bindings: tuple[TransitionBinding, ...] = field(default=(), kw_only=True)
     product_contract: 'ProductContract' = field(kw_only=True)
     placement: str | None = field(default=None, kw_only=True)
 

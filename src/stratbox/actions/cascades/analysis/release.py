@@ -3,7 +3,7 @@ from dataclasses import replace
 from stratbox.actions.model import CascadeDefinition, GraphBody, MethodRef
 from stratbox.actions.commands._contracts import P
 from stratbox.actions.commands.release.assemble import DEFINITION as ASSEMBLE
-from stratbox.actions.operations.product.build import DEFINITION as BUILD
+from stratbox.actions.operations.wiki.product.build import DEFINITION as BUILD
 from stratbox.actions.scenarios.release.publish import DEFINITION as PUBLISH
 from stratbox.actions.scenarios._manifest import DEFINITIONS as SCENARIOS
 from stratbox.shared.errors import ErrorRef

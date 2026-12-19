@@ -239,6 +239,27 @@ class SpaceStore(PublicationTree):
         old = self._previous_alias(ref) if "key" in item else replace(ref, display_name=None)
         return old is not None and old.to_dict() == item
 
+    def inspect_member(self, ref: FileRef) -> FileRef:
+        """Authenticate a pinned key including its original, recorded display spelling."""
+        with self._mutex:
+            if not isinstance(ref, FileRef) or ref.space_id != self.space_id:
+                raise ValueError("Unconfirmed data-space reference")
+            current = self.member(ref.key)
+            if current != ref and not self._same_member(current, ref.to_dict()):
+                raise ValueError("Unconfirmed data-space reference")
+            return current
+
+    def edition_members(self, ref: FileRef) -> tuple[FileRef, ...]:
+        """Resolve the entire cohort without materializing its members."""
+        with self._mutex:
+            current = self.inspect_member(ref)
+            rows = self._db.execute(_SELECT + " WHERE m.edition=(SELECT edition FROM members WHERE path=?) "
+                                    "AND e.state='projected' ORDER BY m.path", (current.key,)).fetchall()
+            group = tuple(self._ref(row) for row in rows)
+            if not self.check_members(group):
+                raise ValueError("Unverified data-space edition")
+            return group
+
     def check_members(self, refs) -> bool:
         """Check a complete edition against the catalog and its original receipt."""
         with self._mutex:
@@ -704,3 +725,9 @@ class SpaceStore(PublicationTree):
             for ref in refs:
                 self.verify(ref)
             return refs
+
+
+def open_idle_catalog(path):
+    """Open only an existing idle inventory. Caller holds the ownership anchor."""
+    return sqlite3.connect(path.as_uri() + '?mode=ro&immutable=1',
+                           uri=True, check_same_thread=False)

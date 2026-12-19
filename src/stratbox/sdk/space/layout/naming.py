@@ -106,7 +106,7 @@ def record_names(routes, route, issue, members, primary_table):
     for member in members:
         name = PurePosixPath(relative_path(member))
         details = list(name.parts[:-1])
-        if details == [primary_table]:
+        if len(members) == 1 and details == [primary_table]:
             details = []
         if name.stem != "part-0001":
             details.append(name.stem)

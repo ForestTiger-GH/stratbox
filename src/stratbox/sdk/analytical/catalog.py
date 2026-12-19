@@ -1,18 +1,299 @@
-"""Lazy, finite analytical job routes shared by planning and execution."""
+"""One finite set of task contracts. Adapters are loaded only for execution."""
+from dataclasses import dataclass
+from datetime import date
 from importlib import import_module
+from pathlib import Path
 from types import MappingProxyType
 
-_TASKS = MappingProxyType({
-    'frank_rg': 'stratbox.sdk.analytical.frank_directory',
-    'cbr_originals': 'stratbox.sdk.analytical.originals',
-    'escrow_history': 'stratbox.sdk.analytical.history.escrow',
-    'industry_apk': 'stratbox.sdk.analytical.history.industry',
-    'kep2': 'stratbox.sdk.analytical.kep2',
-    'dbf_csv': 'stratbox.sdk.analytical.forms.exports',
-    'banking_forms': 'stratbox.sdk.analytical.forms.banking',
-    'regional_mart': 'stratbox.sdk.analytical.regional.pilot',
-})
+from stratbox.sdk.analytical.formats import requested_formats
+
+_MODES = ('update', 'offline', 'refresh', 'rebuild')
+_STAGED = frozenset({'source', 'index', 'input_dir', 'original_inputs', 'data_root', 'source_inputs',
+                     'originals_dir', 'space_form_files', 'space_form_conflicts', 'registered_reports',
+                     'rejected_reports', 'inventory_problem', 'profile_id'})
+_TRANSFER = frozenset({'zip_output', 'zip_compression', 'archive_filename', 'output_format',
+                       'include_originals_in_zip', 'include_report_in_zip'})
+_PRESENTATION = frozenset({'output_filename', 'output_basename', 'series_dir_name', 'include_year_dir'})
+_EXECUTION = frozenset({'allow_partial', 'window', 'save_originals', 'probe_missing_selected_forms',
+                        'max_history_rows', 'max_parallel', 'max_publications', 'max_dbf_members',
+                        'max_archive_bytes', 'show_catalog', 'format_preference'})
+
+
+@dataclass(frozen=True, slots=True)
+class Parameter:
+    name: str
+    kind: str
+    default: object = None
+    required: bool = False
+    choices: tuple[str, ...] = ()
+
+    @property
+    def scope(self):
+        if self.name in _TRANSFER:
+            return 'transfer'
+        if self.name in _PRESENTATION:
+            return 'presentation'
+        if self.name in _EXECUTION:
+            return 'execution'
+        return 'content'
+
+    def descriptor(self):
+        result = dict(type=self.kind, default=list(self.default) if isinstance(self.default, tuple) else self.default,
+                      scope=self.scope)
+        if self.required:
+            result['required'] = True
+        if self.choices:
+            result['choices'] = list(self.choices)
+        return result
+
+
+@dataclass(frozen=True, slots=True)
+class TaskSpec:
+    id: str
+    module: str
+    recipe: str
+    output: str
+    product: str | None
+    coverage: str
+    targets: tuple[str, ...]
+    optional_dependencies: tuple[str, ...]
+    parameters: tuple[Parameter, ...]
+    managed_only: tuple[Parameter, ...] = ()
+    forced: tuple[tuple[str, object], ...] = ()
+    modes: tuple[str, ...] = _MODES
+    reusable: bool = False
+
+    @property
+    def managed(self):
+        forced = dict(self.forced)
+        return tuple(p for p in self.parameters if p.name not in _STAGED and p.name not in forced) + self.managed_only
+
+    @property
+    def defaults(self):
+        return {p.name: p.default for p in self.managed}
+
+    @property
+    def content_fields(self):
+        return tuple(p.name for p in self.managed if p.scope == 'content')
+
+    def descriptor(self):
+        return dict(id=self.id, kind='analytical_task', modes=list(self.modes), recipe=self.recipe,
+                    output=self.output, product=self.product, coverage=self.coverage,
+                    optional_dependencies=list(self.optional_dependencies),
+                    parameters={p.name: p.descriptor() for p in self.parameters},
+                    managed=dict(entry='DataSpace.run', modes=list(self.modes), forced=dict(self.forced),
+                                 parameters={p.name: p.descriptor() for p in self.managed}))
+
+
+def _specs():
+    return (
+        TaskSpec('cbr_originals', 'stratbox.sdk.analytical.originals',
+                 'originals', 'originals', None, 'source_assets',
+                 (), (), (
+            Parameter('source_ids', 'string_list', None),
+            Parameter('allow_partial', 'boolean', True),
+            Parameter('archive_filename', 'string', 'CBR Collected Files.zip'),
+            Parameter('window', 'integer', None),
+        ),),
+        TaskSpec('frank_rg', 'stratbox.sdk.analytical.frank_directory',
+                 'delivered', 'originals', None, 'report_inventory',
+                 (), (), (
+            Parameter('input_dir', 'local_directory', '/content'),
+            Parameter('cleanup_mode', 'string', 'archive_only'),
+            Parameter('confirmation', 'string', None),
+            Parameter('zip_compression', 'string', 'stored'),
+            Parameter('include_report_in_zip', 'boolean', True),
+            Parameter('show_catalog', 'boolean', True),
+            Parameter('max_files', 'integer', 1000),
+            Parameter('max_archive_gib', 'number', 16),
+            Parameter('expected_families', 'string_list', None),
+            Parameter('allow_partial', 'boolean', True),
+            Parameter('max_member_bytes', 'integer', None),
+            Parameter('max_unpacked_bytes', 'integer', None),
+        ),),
+        TaskSpec('dbf_csv', 'stratbox.sdk.analytical.forms.exports',
+                 'forms', 'readables', None, 'form_issue_members',
+                 ('cbr.reporting_forms.publications',), ('rarfile',), (
+            Parameter('date_from', 'date', '2023-01-01'),
+            Parameter('date_to', 'date', '2028-01-01'),
+            Parameter('dates_override', 'string_list', None),
+            Parameter('form_codes', 'string_list', None),
+            Parameter('probe_missing_selected_forms', 'boolean', False),
+            Parameter('format_preference', 'string_list', ('rar', 'zip', 'dbf')),
+            Parameter('series_dir_name', 'string', 'regulatory-reporting'),
+            Parameter('include_year_dir', 'boolean', True),
+            Parameter('default_text_encoding', 'string', 'cp866'),
+            Parameter('encoding_overrides', 'encoding_map', None),
+            Parameter('strict', 'boolean', True),
+            Parameter('allow_partial', 'boolean', True),
+            Parameter('keep_source_archives', 'boolean', False),
+            Parameter('zip_compression', 'string', 'deflated'),
+            Parameter('originals_dir', 'local_directory', None),
+            Parameter('index', 'local_index', None),
+            Parameter('max_parallel', 'integer', None),
+            Parameter('max_publications', 'integer', 5000),
+            Parameter('max_dbf_members', 'integer', 20000),
+            Parameter('save_originals', 'boolean', False),
+            Parameter('save_dbf', 'boolean', False),
+            Parameter('max_archive_bytes', 'integer', 16 * 1024**3),
+        ),),
+        TaskSpec('banking_forms', 'stratbox.sdk.analytical.forms.banking',
+                 'forms', 'wiki', 'cbr.forms.workbook', 'form_issue_subjects',
+                 ('cbr.reporting_forms.f101',), ('rarfile', 'xlsxwriter',), (
+            Parameter('form_codes', 'string_list', ('101', '102', '123', '135', '802', '805')),
+            Parameter('date_from', 'date', '2024-01-01'),
+            Parameter('date_to', 'date', None),
+            Parameter('banks', 'subjects', None),
+            Parameter('banking_groups', 'subjects', None),
+            Parameter('subjects_by_form', 'subject_map', None),
+            Parameter('allow_partial', 'boolean', True),
+            Parameter('format_preference', 'string_list', ('rar', 'zip', 'dbf')),
+            Parameter('probe_missing_selected_forms', 'boolean', True),
+            Parameter('originals_dir', 'local_directory', None),
+            Parameter('max_history_rows', 'integer', 3_000_000),
+            Parameter('index', 'local_index', None),
+            Parameter('zip_output', 'boolean', True),
+            Parameter('save_originals', 'boolean', False),
+        ), forced=(('zip_output', False),), reusable=True,),
+        TaskSpec('industry_apk', 'stratbox.sdk.analytical.history.industry',
+                 'history', 'wiki', 'cbr.industries.workbook', 'source_periods',
+                 (), ('openpyxl', 'pandas', 'xlsxwriter',), (
+            Parameter('date_from', 'date', '2019-02-01'),
+            Parameter('date_to', 'date', None),
+            Parameter('series', 'string_list', ('debt', 'issuance')),
+            Parameter('industry_codes', 'string_list', ('apk', 'total')),
+            Parameter('include_metadata', 'boolean', False),
+            Parameter('geography_policy', 'string', 'latest'),
+            Parameter('geography_date', 'date', None),
+            Parameter('revision_policy', 'string', 'reject'),
+            Parameter('allow_missing_values', 'boolean', True),
+            Parameter('zip_output', 'boolean', True),
+            Parameter('archive_filename', 'string', 'CBR_Industries_APK_Total.zip'),
+            Parameter('max_history_rows', 'integer', 3_000_000),
+            Parameter('issues', 'date_map', None),
+            Parameter('original_inputs', 'local_originals', None),
+            Parameter('accepted_issues', 'accepted_issues', None),
+            Parameter('source_inputs', 'local_index', None),
+        ), forced=(('zip_output', False),), reusable=True,),
+        TaskSpec('escrow_history', 'stratbox.sdk.analytical.history.escrow',
+                 'history', 'wiki', 'cbr.escrow.history', 'source_layouts',
+                 ('cbr.project_finance.escrow',), ('openpyxl', 'xlsxwriter',), (
+            Parameter('date_from', 'date', None),
+            Parameter('date_to', 'date', None),
+            Parameter('regions_mode', 'string', 'latest', choices=('latest', 'custom')),
+            Parameter('custom_regions', 'string_list', ()),
+            Parameter('revision_policy', 'string', 'reject'),
+            Parameter('output_format', 'string', 'zip', choices=('xlsx', 'zip')),
+            Parameter('include_originals_in_zip', 'boolean', True),
+            Parameter('output_basename', 'string', 'Escrow Accounts'),
+            Parameter('allow_partial', 'boolean', True),
+            Parameter('issues', 'string_list', ()),
+            Parameter('original_inputs', 'local_originals', None),
+            Parameter('accepted_issues', 'accepted_issues', None),
+            Parameter('source_inputs', 'local_index', None),
+        ), forced=(('output_format', 'xlsx'),), reusable=True,),
+        TaskSpec('kep2', 'stratbox.sdk.analytical.kep2',
+                 'main_workbook', 'wiki', 'rosstat.kep2.monthly', 'indicator_formats',
+                 ('rosstat.short_term_indicators',), ('openpyxl', 'xlsxwriter',), (
+            Parameter('source', 'local_workbook', None, required=True),
+            Parameter('issue', 'string', None),
+            Parameter('output_filename', 'string', 'rosstat_output.xlsx'),
+            Parameter('include_evidence', 'boolean', True),
+            Parameter('include_metadata', 'boolean', True),
+            Parameter('include_csv', 'boolean', False),
+            Parameter('formats', 'string_list', None),
+            Parameter('allow_partial', 'boolean', True),
+        ), reusable=True,),
+        TaskSpec('regional_mart', 'stratbox.sdk.analytical.regional.pilot',
+                 'regional', 'wiki', 'regional_mart', 'regional_edition',
+                 (), ('xlsxwriter',), (
+            Parameter('data_root', 'local_catalog', None, required=True),
+            Parameter('date_from', 'date', None, required=True),
+            Parameter('date_to', 'date', None, required=True),
+            Parameter('snapshot_id', 'string', None),
+            Parameter('geography', 'string_list', ('iso3166-1-alpha2:RU',)),
+            Parameter('allow_partial', 'boolean', False),
+        ), managed_only=(
+            Parameter('profile', 'string', 'ru-macro'), Parameter('prepare', 'string', 'missing'),
+            Parameter('as_of', 'date'), Parameter('archive_folder', 'local_directory'),
+            Parameter('network_targets', 'string_list'),
+        ),),
+    )
+
+
+TASKS = MappingProxyType({spec.id: spec for spec in _specs()})
 
 
 def resolve_task(task):
-    return import_module(_TASKS[task]).run
+    return import_module(TASKS[task].module).run
+
+
+def managed_options(spec, options):
+    if spec.recipe == 'delivered' and options.get('cleanup_mode', 'archive_only') != 'archive_only':
+        raise ValueError('A managed selection cannot modify source deliveries.')
+    options.update(spec.forced)
+
+
+def normalize_task(task, options, *, mode=None, snapshot=None):
+    """Validate managed intent before discovery, delivery or staging."""
+    spec = TASKS[task]
+    if mode is not None and mode not in spec.modes:
+        raise ValueError('Invalid analytical mode.')
+    known = {p.name: p for p in (*spec.parameters, *spec.managed_only)}
+    unknown = set(options) - known.keys() - {'scope'}
+    if unknown or _STAGED.intersection(options):
+        raise ValueError(f'Unsupported managed parameters: {sorted(unknown | _STAGED.intersection(options))}')
+    if snapshot is not None and spec.product and spec.product not in snapshot.routes.products:
+        raise ValueError(f'Unknown managed product: {spec.product}')
+    for name in set(options) & known.keys():
+        param, value = known[name], options[name]
+        if value is None:
+            continue
+        if param.kind == 'boolean' and type(value) is not bool:
+            raise TypeError(f'{name} must be a boolean.')
+        if param.kind == 'integer' and (type(value) is not int or value < 1):
+            raise ValueError(f'{name} must be a positive integer.')
+        if param.kind == 'date':
+            options[name] = date.fromisoformat(str(value)).isoformat()
+        if param.choices and value not in param.choices:
+            raise ValueError(f'Invalid {name}.')
+    if spec.recipe == 'forms' and 'format_preference' in options:
+        formats = tuple(options['format_preference'])
+        if not formats or len(set(formats)) != len(formats) or set(formats) - {'rar', 'zip', 'dbf'}:
+            raise ValueError('Select ordered RAR, ZIP or DBF format preferences.')
+        options['format_preference'] = formats
+    if task == 'dbf_csv':
+        from stratbox.sdk.analytical.forms.exports import _asset_id, normalize_encoding
+        if 'default_text_encoding' in options or 'encoding_overrides' in options:
+            normalize_encoding(options)
+        if options.get('form_codes') is not None:
+            codes = tuple(dict.fromkeys(_asset_id(value)[-3:] for value in options['form_codes']))
+            if not codes:
+                raise ValueError('Specify at least one form, or discover all forms.')
+            options['form_codes'] = codes
+        if options.get('dates_override') is not None:
+            dates = tuple(sorted({date.fromisoformat(str(d)).isoformat() for d in options['dates_override']}))
+            if not dates or len(dates) * len(options.get('form_codes') or ()) > options.get('max_publications', 5000):
+                raise ValueError('Invalid DBF date or form selection size.')
+            options['dates_override'] = dates
+    if task == 'industry_apk':
+        from stratbox.sdk.analytical.history.industry import validate_selection
+        dates = validate_selection(**options)
+        if options.get('issues') is not None:
+            options['issues'] = dates
+    if task == 'banking_forms':
+        from stratbox.sdk.analytical.forms.selection import FORMS
+        codes = tuple(str(code) for code in options.get('form_codes', FORMS))
+        if not codes or len(set(codes)) != len(codes) or set(codes) - set(FORMS):
+            raise ValueError(f'Choose unique form codes from {FORMS}')
+        if 'form_codes' in options:
+            options['form_codes'] = codes
+        if any(options.get(key) is not None for key in ('banks', 'banking_groups', 'subjects_by_form')):
+            from stratbox.sdk.analytical.forms.selection import _choices_for_forms
+            _choices_for_forms(codes, options.get('banks'), options.get('banking_groups'), options.get('subjects_by_form'))
+    if spec.recipe == 'regional' and options.get('archive_folder') is not None:
+        options['archive_folder'] = str(Path(options['archive_folder']).absolute())
+    if spec.recipe == 'main_workbook' and options.get('formats') is not None:
+        options['formats'] = requested_formats(options['formats'], options.get('include_csv', False))
+    managed_options(spec, options)
+    return spec

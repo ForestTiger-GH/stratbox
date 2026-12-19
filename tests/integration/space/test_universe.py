@@ -212,11 +212,15 @@ def test_data_space_integrates_reopened_offline_inputs(tmp_path):
         refs = space.capture("fns.sme", "2026-11-10", role="records",
                              members={"counters/part-0001.csv": dataset.encode()})
         editions = space.universe.install_references()
-        selected = space.run("universe.integrate", refs=refs, dictionaries=tuple(editions.values()))
-        assert selected.rows == 1
-        assert selected.unmapped == 1
+        result = space.run("universe.integrate", refs=refs, dictionaries=tuple(editions.values()))
+        selected, = result.primary()
+        assert selected["rows"] == 1
+        assert selected["unmapped"] == 1
+        assert result.files() == ()
     with DataSpace.open(tmp_path, create=False, mode="offline") as reopened:
-        observation, = reopened.universe.observations(selected.snapshot_id)
+        saved, = reopened.open_result("universe.integrate", result.run_id).primary()
+        assert saved == selected
+        observation, = reopened.universe.observations(saved["snapshot_id"])
         assert observation["observation"]["subject"] == "007"
         assert observation["observation"]["raw_token"] == "007"
 

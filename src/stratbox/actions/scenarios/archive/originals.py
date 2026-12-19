@@ -7,8 +7,8 @@ from stratbox.actions.model import (
     Call, GraphBody, InputRef, MethodRef, OutputRef, ScenarioDefinition,
 )
 from stratbox.actions.model.parameter_profiles import parameter_contracts
-from stratbox.actions.operations.archive.retain import DEFINITION as RETAIN
-from stratbox.actions.operations.series.acquire import DEFINITION as ACQUIRE
+from stratbox.actions.operations.delivery.archive.retain import DEFINITION as RETAIN
+from stratbox.actions.operations.originals.series.acquire import DEFINITION as ACQUIRE
 
 
 DEFINITION = ScenarioDefinition(

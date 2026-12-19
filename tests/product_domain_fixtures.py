@@ -184,7 +184,7 @@ def sors_content(box):
     """
     import pandas as pd
     from stratbox.actions.model import InputRef, PortContract
-    from stratbox.actions.operations.constraints.restore import DEFINITION as RESTORE
+    from stratbox.actions.operations.calculations.constraints.restore import DEFINITION as RESTORE
     from stratbox.domains.cbr.calculations.sors import stages
     from stratbox.domains.cbr.calculations.sors.assembly import _identities
     from stratbox.domains.cbr.calculations.sors.contracts import SorsRunConfig

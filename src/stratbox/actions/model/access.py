@@ -22,6 +22,8 @@ PRODUCT_ACCESS_OPERATIONS = frozenset({
 })
 CANONICAL_ACCESS_ROLES = frozenset({'lifecycle', 'products'})
 _OPERATIONS = {
+    'transfer': frozenset({'prepare'}),
+    'universe': frozenset({'describe', 'commit', 'reconcile', 'slice'}),
     'filestore': FILESTORE_ACCESS_OPERATIONS,
     'http': HTTP_ACCESS_OPERATIONS,
     'dataset_reader': DATASET_ACCESS_OPERATIONS,
@@ -108,6 +110,10 @@ def normalize_access_requirements(requirements, roles, inputs, parameters) -> tu
         for name in requirement.input_names:
             if name not in inputs:
                 raise _invalid(name)
+        if role in {'transfer', 'universe'}:
+            port = inputs.get(requirement.input_name)
+            if port is None or not port.required or port.value_type is not str:
+                raise _invalid(operation)
         if role in CANONICAL_ACCESS_ROLES:
             _validate_canonical_ports(requirement, inputs)
         if role == 'http':

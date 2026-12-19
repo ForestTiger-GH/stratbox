@@ -151,6 +151,9 @@ class RuntimeActivation:
             offers['file_offer'] = FileOffer.snapshot(adapter)
         elif role == 'http':
             offers['http_offer'] = HttpOffer.snapshot(adapter)
+        elif role in {'transfer', 'universe'}:
+            operations = ('prepare',) if role == 'transfer' else ('describe', 'slice', 'commit', 'reconcile')
+            offers['read_offer'] = frozenset(name for name in operations if implemented_method(adapter, name))
         elif role in {'dataset_reader', 'dataset_writer'}:
             operations = {name for name in ('query', 'storage_scope') if implemented_method(adapter, name)}
             if isinstance(getattr_static(adapter, 'scope_id', None), str):

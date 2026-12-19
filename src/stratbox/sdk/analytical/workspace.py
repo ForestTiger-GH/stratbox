@@ -30,10 +30,9 @@ from stratbox.sdk._requests import request_digest
 from stratbox.sdk._requests import _json_value, _logical_request, _LOCAL_INPUTS
 from stratbox.sdk._artifacts import _path_matches
 from stratbox.sdk._contracts import TaskSelectionError
-from stratbox.sdk.analytical.catalog import _TASKS, resolve_task
+from stratbox.sdk.analytical.catalog import TASKS, managed_options, resolve_task
 from stratbox.sdk.analytical.results import AnalyticalResult
 
-_SOURCE_TASKS = frozenset({'frank_rg', 'cbr_originals', 'dbf_csv'})
 _MODES = frozenset({'update', 'rebuild', 'refresh', 'offline'})
 
 
@@ -148,12 +147,13 @@ class AnalyticalWorkspace:
             'max_accepted_uses': 500_000, 'max_acceptance_groups': 500_000,
         })
         self.providers = dict(providers or {})
-        self.providers.setdefault('archive_reader', RarArchiveReader())
-        if mode in {'offline', 'rebuild'}:
-            self.providers['http'] = _OfflineHttp()
+        if self.space is None:
+            self.providers.setdefault('archive_reader', RarArchiveReader())
+            if mode in {'offline', 'rebuild'}:
+                self.providers['http'] = _OfflineHttp()
 
     def _prepare(self, task):
-        if task not in _TASKS:
+        if task not in TASKS:
             raise ValueError(f'Unknown analytical task: {task}')
         run_id = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ') + '-' + uuid4().hex[:12]
         return TaskProgress(task, run_id)
@@ -182,19 +182,15 @@ class AnalyticalWorkspace:
     def _profile(self, workspace, locations, observer=None):
         return LocalProfile(workspace / 'profile', artifact_root=workspace / 'retained',
                             file_locations=locations, providers=self.providers, observer=observer,
-                            settings=self.settings, limits=self.limits)
+                            settings=self.settings, limits=self.limits,
+                            snapshot=self.space._catalog if self.space is not None else None,
+                            provider_discovery=self.space is None)
 
     def run_with_progress(self, progress, observe, file_locations, options):
         try:
             task, run_id = progress.task, progress.run_id
             if self.space is not None:
-                # The space exports confirmed selections separately on demand.
-                if task in {'banking_forms', 'industry_apk'}:
-                    options['zip_output'] = False
-                if task == 'escrow_history':
-                    options['output_format'] = 'xlsx'
-                if task == 'frank_rg' and options.get('cleanup_mode', 'archive_only') != 'archive_only':
-                    raise ValueError('A managed selection cannot modify source deliveries.')
+                managed_options(TASKS[task], options)
             workspace, output = self.directory / task, self.output_root / task / run_id
             request = {'mode': self.mode, 'parallelism': self.parallelism, 'parameters': options}
             run = {'name': task, 'stratbox_version': __version__, 'build_identity': None, 'run_id': run_id}
@@ -206,7 +202,7 @@ class AnalyticalWorkspace:
             state.directory.mkdir(parents=True, exist_ok=False)
             with held_anchor(state.directory / 'run.lock'):
                 state.update()
-                if self.space is not None and task in {'dbf_csv', 'banking_forms'}:
+                if self.space is not None and TASKS[task].recipe == 'forms':
                     files = options.get('space_form_files')
                     if files is None and 'originals_dir' not in options:
                         if self.mode in {'offline', 'rebuild'} or not self.space.network_allowed(
@@ -294,7 +290,7 @@ class AnalyticalWorkspace:
             selection = context.capture.selection if context is not None and context.capture else ()
             outcome = finalize(coverage['groups'], products, failure=failed,
                                cancelled=cancelled, fulfillment=coverage.get('fulfillment'),
-                               selected=bool(selection) and task in _SOURCE_TASKS,
+                               selected=bool(selection) and TASKS[task].product is None,
                                allow_partial=context.allow_partial if context is not None else False)
             elapsed = round(monotonic() - progress.started, 6)
             timings = context.timings.snapshot() if context is not None else {}
@@ -330,7 +326,7 @@ class AnalyticalWorkspace:
 
     def open_result(self, task, run_id):
         """Reopen a run after verifying each effect and its current postcondition."""
-        if task not in _TASKS or not isinstance(run_id, str) or not re.fullmatch(
+        if task not in TASKS or not isinstance(run_id, str) or not re.fullmatch(
                 r'[0-9]{8}T[0-9]{6}Z-[0-9a-f]{12}', run_id):
             raise ValueError('Invalid analytical run identity.')
         workspace, output = self.directory / task, self.output_root / task / run_id
@@ -396,7 +392,7 @@ class AnalyticalWorkspace:
             outcome = finalize(groups, products,
                 failure=entry.get('route_failure') if entry['status'] == 'finalizing' else 'failed',
                 cancelled=entry.get('cancelled', False), allow_partial=entry.get('allow_partial', False),
-                fulfillment=entry.get('fulfillment'), selected=bool(selection) and task in _SOURCE_TASKS)
+                fulfillment=entry.get('fulfillment'), selected=bool(selection) and TASKS[task].product is None)
             manifest = {'schema_version': 3, 'task': entry['task'], 'request': entry['request'],
                         'request_sha256': entry['request_sha256'],
                         'normalized_request': entry['normalized_request'], 'outcome': outcome,
@@ -410,7 +406,7 @@ class AnalyticalWorkspace:
             manifest['outcome'] = finalize(manifest['coverage']['groups'], products,
                                            allow_partial=entry.get('allow_partial', False),
                                            fulfillment=manifest['coverage'].get('fulfillment'),
-                                           selected=bool(selection) and task in _SOURCE_TASKS)
+                                           selected=bool(selection) and TASKS[task].product is None)
         if (manifest['outcome']['execution'] not in {'cancelled', 'unknown'} and
                 any(p['required'] and p['delivery'] == 'invalid' for p in products)):
             manifest['outcome']['execution'] = 'failed'

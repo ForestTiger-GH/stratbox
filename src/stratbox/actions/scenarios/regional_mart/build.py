@@ -2,10 +2,10 @@
 
 from stratbox.actions.model import GraphBody, MethodRef, ScenarioDefinition
 from stratbox.actions.model.fulfillment import FulfillmentRule
-from stratbox.actions.operations.product.build import DEFINITION as BUILD_EDITION
-from stratbox.actions.operations.regional_mart.admit_inputs import DEFINITION as ADMIT_INPUTS
-from stratbox.actions.operations.regional_mart.assemble import DEFINITION as ASSEMBLE_MATRIX
-from stratbox.actions.operations.regional_mart.retain_bundle import DEFINITION as RETAIN_BUNDLE
+from stratbox.actions.operations.wiki.product.build import DEFINITION as BUILD_EDITION
+from stratbox.actions.operations.wiki.regional_mart.admit_inputs import DEFINITION as ADMIT_INPUTS
+from stratbox.actions.operations.wiki.regional_mart.assemble import DEFINITION as ASSEMBLE_MATRIX
+from stratbox.actions.operations.wiki.regional_mart.retain_bundle import DEFINITION as RETAIN_BUNDLE
 from stratbox.actions.products.regional_mart.contracts import ROLES
 
 _body = GraphBody((), {})

@@ -222,6 +222,8 @@ class Compiler:
             raise StratboxValueError('invocation.input_required', context={'subject': sorted(missing)[0]})
         parameter_contracts = self.snapshot.parameters_for(identifier, target)
         parameters = dict(normalize_parameters(parameter_contracts, parameters, reject_unknown=False))
+        from stratbox.actions.preparation.transitions import choose, claim_for, check_body
+        variant = choose(self.snapshot, definition, target, values.keys())
         definition=resolve_recipe(definition,_unwrap(values),_unwrap(parameters),record,self.catalog,
             parameter_names=set(parameter_contracts),
             parameter_contracts_for=lambda child, selected_target: self.recipe_parameter_contracts(
@@ -229,13 +231,18 @@ class Compiler:
         if selected is None: selected=tuple(definition.outputs)
         if not set(selected)<=definition.outputs.keys(): raise StratboxValueError('invocation.unknown_output')
         requested=tuple(selected)
+        if variant is not None:
+            check_body(variant, definition, _unwrap(values), requested, self.catalog.get(identifier))
         acceptance_outputs=set(definition.acceptance.coherent_outputs)
         for rule in definition.fulfillment:
             acceptance_outputs.update((rule.witness_port, *rule.controlled_ports))
         for predicate in definition.acceptance.predicates:
             first=predicate.path.split('.',1)[0]
             acceptance_outputs.update((first,) if first in definition.outputs else definition.outputs)
+        if variant is not None:
+            acceptance_outputs.update(variant.transition.closure(set(requested) | acceptance_outputs))
         selected=tuple(dict.fromkeys((*selected,*sorted(acceptance_outputs))))
+        claim = claim_for(variant, target, values.keys(), selected, requested) if variant else None
         if isinstance(definition,CommandDefinition):
             bound=self.bind(definition,target,_unwrap(parameters),_unwrap(values))
             if condition:
@@ -282,12 +289,14 @@ class Compiler:
             contracts[name] = preserve_port_contract(contracts[name], expected) if name in contracts else expected
             supplied[name] = values[name]
         self.validate_inputs(contracts,_unwrap(supplied))
-        input_guards=tuple(InputGuard(_unwrap(value),contracts[name]) for name,value in supplied.items())
+        input_guards=tuple(InputGuard(_unwrap(value), contracts[name],
+            owner=prefix if claim else None, port=name if claim else None)
+            for name,value in supplied.items())
         first_task=len(self.tasks)
         self.stack.append(identifier)
         try:
             outputs=self.graph(definition,values,parameters,target,selected,prefix,parent,required,
-                               inherited_condition=condition)
+                               inherited_condition=condition, transition=claim)
             for index in range(first_task,len(self.tasks)):
                 task=self.tasks[index]
                 self.tasks[index]=replace(task,
@@ -301,7 +310,7 @@ class Compiler:
             return guarded
         finally: self.stack.pop()
 
-    def graph(self, definition, values, parameters, target, selected, prefix, parent, required, *, inherited_condition=()):
+    def graph(self, definition, values, parameters, target, selected, prefix, parent, required, *, inherited_condition=(), transition=None):
         body=definition.body
         steps={step.step_id:step for step in body.steps}
         results={}
@@ -318,6 +327,8 @@ class Compiler:
         obligations=checks|effects|set(body.required_completions)
         analysis = analyze_graph(body, selected, cut, obligations=(
             *definition.acceptance.required_checks, *definition.acceptance.required_effects))
+        from stratbox.actions.preparation.transitions import check_cut
+        check_cut(definition, transition, steps, analysis.needed)
         results.update(cut)
         initial_tasks=len(self.tasks); initial_scopes=len(self.scopes)
         local_tasks, local_scopes = [], []
@@ -450,6 +461,7 @@ class Compiler:
             action_stage=definition.action_stage,
             data_stages={name: stage for name, stage in definition.data_stages.items() if name in selected}, target=target,
             fulfillment=self.fulfillment(definition, values),
+            transition=transition,
             fulfillment_guards={name: guards for name, guards in guarded_outputs.items() if guards}))
         return outputs
 

@@ -28,14 +28,14 @@ def test_cut_preserves_wire_identity_and_bounded_position():
 
 
 def test_all_analytical_tasks_resolve_from_the_same_catalog():
-    from stratbox.sdk.analytical.catalog import _TASKS, resolve_task
+    from stratbox.sdk.analytical.catalog import TASKS, resolve_task
     from stratbox.sdk.space.results.reuse import product_scope
 
-    assert isinstance(_TASKS, MappingProxyType)
-    assert set(_TASKS) == {"frank_rg", "cbr_originals", "dbf_csv", "banking_forms",
+    assert isinstance(TASKS, MappingProxyType)
+    assert set(TASKS) == {"frank_rg", "cbr_originals", "dbf_csv", "banking_forms",
                            "escrow_history", "industry_apk", "kep2", "regional_mart"}
-    for task, module in _TASKS.items():
-        assert resolve_task(task).__module__ == module
+    for task, spec in TASKS.items():
+        assert resolve_task(task).__module__ == spec.module
     assert product_scope("banking_forms", {}) == "default"
     assert product_scope("banking_forms", {"form_codes": ("101",)}) != "default"
     with pytest.raises(KeyError):
@@ -44,8 +44,8 @@ def test_all_analytical_tasks_resolve_from_the_same_catalog():
 
 def test_local_retention_requires_explicit_activation():
     from stratbox.actions.catalog import standard_action_catalog
-    from stratbox.actions.operations.archive.retain_members import RETAIN_MEMBERS
-    from stratbox.actions.operations.material.retain_local import RETAIN_BYTES, RETAIN_FILE
+    from stratbox.actions.operations.originals.archive.retain_members import RETAIN_MEMBERS
+    from stratbox.actions.operations.originals.material.retain_local import RETAIN_BYTES, RETAIN_FILE
 
     ids = {action.id for action in (RETAIN_BYTES, RETAIN_FILE, RETAIN_MEMBERS)}
     assert ids == {"operation.analytical.retain_file", "operation.analytical.receive_file",

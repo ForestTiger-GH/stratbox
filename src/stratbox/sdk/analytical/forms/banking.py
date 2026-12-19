@@ -18,7 +18,7 @@ from stratbox.sdk.analytical.forms.calendar import form_now
 from stratbox.sdk.analytical.forms.inputs import _retained_format, plan_forms, rows_basis
 from stratbox.sdk.analytical.forms.pipeline import advance_forms
 from stratbox.sdk.analytical.execution.measurements import phase
-from stratbox.actions.operations.material.retain_local import RETAIN_FILE
+from stratbox.actions.operations.originals.material.retain_local import RETAIN_FILE
 from stratbox.sdk.analytical.execution.retention import retained_material
 from stratbox.sdk.analytical.forms.reporting_forms_originals import FORMATS, direct_asset, publisher_gap, receive_original, reopen_original, source_key
 
@@ -184,7 +184,7 @@ def _extract(context, key, item, choices):
         space = context.capture.space
         route = space.routes.resolve(target)
         with phase(context, 'extraction'):
-            physical = readable_physical(space, route, item.readables)
+            physical = readable_physical(space, route, item.readables, box=context.box)
         for ref in item.readables:
             context.capture.select(ref)
         tables = yield from _request(context, key, 'extraction', 'command.table.extract',
@@ -225,7 +225,15 @@ def _source_rows(context, plan, key, choices, basis):
         accepted = AcceptedUseRef(**item.record.metadata['forms_accepted'])
         if accepted.value_identity != item.record.metadata['identity']:
             raise ValueError('The stored source row identity does not match the accepted selection.')
-        cached = context.box.evidence.value(accepted, max_bytes=256 * 1024**2), accepted
+        from stratbox.sdk.space.acquisition.records import records_dataset, read_records
+        if item.record.metadata.get('dataset_shell'):
+            dataset = records_dataset(context.capture.space, item.record, box=context.box)
+        else:
+            read_records(context.capture.space, item.record, box=context.box, limit=1)
+            dataset = context.box.evidence.value(accepted, max_bytes=256 * 1024**2)
+        if dataset.identity != item.record.metadata['dataset_identity']:
+            raise ValueError('The retained dataset is not the selected field table.')
+        cached = dataset, accepted
     issue['source_cache_hit'] = cached is not None
     if cached is None:
         dataset, accepted = yield from _extract(context, key, item, choices)

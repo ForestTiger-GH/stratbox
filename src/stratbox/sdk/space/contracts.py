@@ -17,6 +17,10 @@ class SpacePlan:
     arguments: Mapping
     digest: str
     children: tuple = ()
+    goals: tuple = ()
+    policy: object = None
+    catalog_identity: str = ''
+    placement_identity: str = ''
 
 
 @dataclass(frozen=True)
@@ -28,6 +32,7 @@ class SpaceResult:
     dataset: Any = None
     assessment: Any = None
     children: tuple = ()
+    values: Mapping | None = None
 
     @property
     def outcome(self):
@@ -79,20 +84,52 @@ class SpaceResult:
             return 'metadata'
         return self.manifest['space_roles'].get(ref.relative_path, ref.role)
 
+    def output_uses(self, goal=None, *, child=None, purpose=None):
+        """Return verified logical uses, retaining all repeated child assignments."""
+        from stratbox.sdk.space.results.uses import check_outputs
+        check_outputs(self.manifest, self.selection, self.store.snapshot_info(self.snapshot_id))
+        return tuple(dict(row) for row in self.manifest['output_uses']
+                     if (goal is None or row['goal_id'] == str(goal))
+                     and (child is None or row['child'][:1] == [child])
+                     and (purpose is None or row['purpose'] == purpose))
+
+    def members(self, *, position=None, goal=None, purpose=None, child=None):
+        """Project explicit membership, independently of public filenames."""
+        if goal is None and purpose is None and child is None:
+            return tuple(r for r in self.selection if position is None or r.role == position)
+        by_key = {r.key: r for r in self.selection}
+        keys = dict.fromkeys(row['key'] for row in self.output_uses(goal, child=child, purpose=purpose)
+                             if row['key'] is not None and (position is None or row['position'] == position))
+        return tuple(by_key[key] for key in keys)
+
+    def primary(self, goal=None, *, child=None):
+        if self.outcome not in {'succeeded', 'partial'}:
+            return ()
+        if 'value_proof' in self.manifest:
+            ports = self.output_uses(goal, child=child, purpose='primary')
+            if ports and not self.values:
+                raise ValueError('This result had session-only values. Its verified proof is retained.')
+            return tuple(self.values[row['port']] for row in ports)
+        return self.members(goal=goal, child=child, purpose='primary')
+
+    def evidence(self, goal=None):
+        return self.output_uses(goal, purpose='evidence')
+
+    def coverage(self, goal=None):
+        if 'goals' in self.manifest:
+            return tuple(dict(item) for item in self.manifest['goals']
+                         if goal is None or str(item['goal_id']) == str(goal))
+        return self.manifest.get('coverage', self.manifest['outcome'].get('coverage',
+                                 getattr(self.assessment, 'status', None)))
+
     def _file_refs(self, role):
-        primary = self.product_refs or self.readable_refs or self.records_refs or self.original_refs
         if role is None:
-            refs = self.selection
-        elif role == 'result':
+            return self.selection
+        if role == 'result':
             if self.outcome not in {'succeeded', 'partial'}:
                 return ()
-            if 'batch_result_keys' in self.manifest:
-                by_key = {r.key: r for r in self.selection}
-                return tuple(by_key[key] for key in self.manifest['batch_result_keys'])
-            refs = tuple(r for r in primary if self.member_role(r) not in {'metadata', 'marker'})
-        else:
-            refs = tuple(r for r in self.selection if r.role == role or self.member_role(r) == role)
-        return refs
+            return self.members(purpose='primary')
+        return tuple(r for r in self.selection if r.role == role or self.member_role(r) == role)
 
     def files(self, *, role='result'):
         if role == 'report':

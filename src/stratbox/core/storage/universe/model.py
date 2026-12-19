@@ -94,6 +94,7 @@ class Review:
                     raise ValueError("universe.mapping_overlap")
                 previous.append((start, end, entity))
         self.measures = {}
+        self.qualifiers = {}
         definitions = {}
         for item in model["measures"] if model is not None else ():
             target, metric = _text(item["target"]), _text(item["metric"])
@@ -104,6 +105,11 @@ class Review:
             if (Decimal(scale) <= 0 or (target, metric) in self.measures
                     or definitions.setdefault(measure, signature) != signature):
                 raise ValueError("universe.measure_conflict")
+            qualifiers = {name: _text(item[name]) for name in (
+                "methodology_identity", "definition_identity", "frequency", "basis",
+                "release_status", "reference_identity") if name in item}
+            self.qualifiers[target, metric] = (qualifiers, _text(item["comparison_identity"])
+                                               if "comparison_identity" in item else "")
             self.measures[target, metric] = (measure, *signature)
 
     def project(self, target, row):
@@ -129,6 +135,20 @@ class Review:
         if status != "reported":
             return None, "value_not_reported"
         value = _number(row.get("value"))
+        required, comparison = self.qualifiers[target, row["metric"]]
+        if any(row.get(name) != expected for name, expected in required.items()):
+            return None, "measurement_definition_mismatch"
+        dimensions = json.loads(_dimensions(row.get("dimensions")))
+        if "_qualification" in dimensions:
+            raise ValueError("universe.reserved_dimension")
+        # A reviewed equivalence can deliberately reconcile different publisher methods.
+        # Otherwise retain observed distinctions, including different bases at equal dates.
+        meanings = {k: row[k] for k in ("methodology_identity", "definition_identity", "frequency",
+                     "basis", "release_status", "reference_identity") if row.get(k)}
+        if comparison:
+            meanings = {"comparison_identity": comparison}
+        if meanings:
+            dimensions["_qualification"] = meanings
         fields = (entity, code, unit, quantity, scale, row["period_kind"], str(start), str(end),
-                  _text(row.get("perimeter")), _dimensions(row.get("dimensions")))
+                  _text(row.get("perimeter")), encode(dimensions).decode())
         return (digest(fields), *fields, value), ""

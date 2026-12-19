@@ -183,9 +183,9 @@ def qualify(package_root):
                 csv.require()
                 assert csv.output('physical').material.identity == exported.output('csv').identity
 
-    from stratbox.sdk.analytical.catalog import _TASKS, resolve_task
-    jobs = {task: resolve_task(task).__module__ for task in _TASKS}
-    if jobs != dict(_TASKS) or len(jobs) != 8:
+    from stratbox.sdk.analytical.catalog import TASKS, resolve_task
+    jobs = {task: resolve_task(task).__module__ for task in TASKS}
+    if jobs != {task: spec.module for task, spec in TASKS.items()} or len(jobs) != 8:
         raise RuntimeError('Installed analytical task routes are incomplete')
     matrices = installed_type_and_carrier_matrix()
     profile = installed_profile_recovery()

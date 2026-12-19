@@ -8,7 +8,7 @@ from pathlib import Path
 from stratbox.domains.rosstat.common.population.editions import CHANNELS, candidate
 from stratbox.domains.rosstat.common.population.records import MEMBERS
 from stratbox.domains.rosstat.common.population.selection import choose
-from stratbox.sdk.space.acquisition.population import qualified
+from stratbox.sdk.space.acquisition.population import qualified, eligible_pair
 from stratbox.sdk.space.intake.tree import _tree
 from stratbox.shared.data.space.refs import FileRef
 
@@ -59,7 +59,15 @@ def import_plans(space, directory):
                 ignored=tuple(ignored), unrecognized=tuple(unrecognized))
 
 
-def select_population(space, issues=None, *, known_at=None, published_by=None, revisions=None, pinned=None):
+def select_population(space, issues=None, *, known_at=None, published_by=None, revisions=None, pinned=None,
+                      channels=None, preview=False):
+    if channels is None:
+        channels = tuple(CHANNELS)
+    if isinstance(channels, str):
+        channels = (channels,)
+    channels = tuple(channels)
+    if not channels or not set(channels) <= set(CHANNELS) or len(channels) != len(set(channels)):
+        raise ValueError("population.invalid_channels")
     if pinned and (known_at is not None or published_by is not None or revisions):
         raise ValueError("population.pinned_selection_immutable")
     grouped = defaultdict(list)
@@ -68,13 +76,13 @@ def select_population(space, issues=None, *, known_at=None, published_by=None, r
         if saved.get("selection") != "population":
             raise ValueError("population.invalid_snapshot")
         decisions = {item["issue"]: item for item in saved["decisions"]}
-        refs = space.store.load_snapshot(pinned)
+        refs = (space.store.inspect_snapshot if preview else space.store.load_snapshot)(pinned)
         if len(refs) != 2 * len(decisions) or set(decisions) != {r.metadata["issue"] for r in refs}:
             raise ValueError("population.invalid_snapshot")
-        if any(r.metadata.get("target") not in CHANNELS or r.role != "records" for r in refs):
+        if any(r.metadata.get("target") not in channels or r.role != "records" for r in refs):
             raise ValueError("population.invalid_snapshot")
     else:
-        refs = tuple(r for target in CHANNELS for role in ("originals", "records")
+        refs = tuple(r for target in channels for role in ("originals", "records")
                      for r in space.inventory(target, role=role))
     for ref in refs:
         if ref.role == "originals" and not ref.member.startswith("source."):
@@ -103,7 +111,9 @@ def select_population(space, issues=None, *, known_at=None, published_by=None, r
                         and (pinned or original and original.revision == ref.revision)):
                     versions[ref.revision, ref.build].append(ref)
             latest = versions[max(versions)] if versions else ()
-            if qualified(latest):
+            if ((qualified if pinned else eligible_pair)(latest)
+                    and space.store.check_members(latest)
+                    and (pinned or latest[0].parent_path == original.key)):
                 members = {r.member: r for r in latest}
                 result = replace(result, original=original,
                     reason="pinned" if pinned else result.reason,
