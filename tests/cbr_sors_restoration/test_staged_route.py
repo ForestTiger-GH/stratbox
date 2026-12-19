@@ -73,14 +73,18 @@ def test_sdk_uses_standard_operation_for_crosswalk_and_product_commands():
 
 def test_sdk_executes_strict_kernel_with_actual_named_command_contracts():
     from stratbox.actions.operations.calculations.constraints.restore import DEFINITION as RESTORE
-    from stratbox.actions.model import GraphBody, InputRef, PortContract
+    from stratbox.actions.commands.constraints.build import DEFINITION as BUILD
+    from stratbox.actions.model import InputRef
     bundle = small_complete_bundle()
     config = SorsRunConfig('2026-06-01')
     # A bounded numerical fixture enters after publisher-specific admission.
     # Every subsequent command and both loops are the actual standard graph.
     built_step = replace(RESTORE.body.steps[1], inputs={'bundle': InputRef('bundle')})
+    transition, = RESTORE.transitions
+    source, = transition.needs
+    bundle_need = replace(source, port='bundle', kind=BUILD.inputs['bundle'].type_id, position=None)
     fixture_operation = replace(RESTORE, id='operation.test.sors.kernel',
-        inputs={'bundle': PortContract('model_inputs')},
+        inputs=BUILD.inputs, transitions=(replace(transition, needs=(bundle_need,)),),
         body=replace(RESTORE.body, steps=(built_step, *RESTORE.body.steps[2:])))
     admitted = stages.SorsModelInputs(bundle, config, _identities(bundle, config))
     with StrategyBox() as box:

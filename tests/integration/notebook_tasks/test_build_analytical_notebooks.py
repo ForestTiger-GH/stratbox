@@ -187,8 +187,12 @@ def _scenario(task, inputs):
         source_id = 'cbr.funding.dep_corp'
         with StrategyBox() as box:
             url = box.sources.source(source_id).publication.locator
-        providers['http'] = _PublicationHTTP()
-        providers['http'].resources[url] = (workbook_bytes('Original publisher workbook'),
+        from stratbox.core.runtime import CapabilityRequirement, ProviderBinding
+
+        http = _PublicationHTTP()
+        providers['http'] = ProviderBinding('fixture', CapabilityRequirement('http'), 'ready', http,
+                                            scope_id='workbook-publisher')
+        http.resources[url] = (workbook_bytes('Original publisher workbook'),
             'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
         options = {'source_ids': (source_id,)}
     elif task == 'escrow_history':
@@ -605,7 +609,7 @@ def smoke_generated_notebook(tmp_path, task, *, installed_dist=None, client=None
     options, providers = _scenario(task, inputs)
     originals = {path.name: path.read_bytes() for path in inputs.iterdir()}
     if task == 'cbr_originals':
-        http = providers['http']
+        http = providers['http'].provider
         url, = http.resources
         originals['workbook'], media = http.resources[url]
     namespace, workspace, execute, results = _notebook(tmp_path, task, options, providers, installed_dist, client)
@@ -633,6 +637,7 @@ def smoke_generated_notebook(tmp_path, task, *, installed_dist=None, client=None
             row = result.manifest['coverage']['units'][options['source_ids'][0]]['detail']
             assert row['http_status'] == 304 and row['action'] == 'revalidate'
             assert result.original_refs == first and http.requests == [url, url]
+            assert http.request_headers[-1][1]['if-none-match'] == '"workbook-v1"'
         if task == 'escrow_history':
             source, = namespace['workspace'].inventory('cbr.project_finance.escrow', issue='2026-06-01')
             assert namespace['workspace'].read(source) == originals['01062026.xlsx']
