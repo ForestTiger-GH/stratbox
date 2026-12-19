@@ -1,34 +1,43 @@
-# Analytical notebooks
+# Stratbox analytical notebooks
 
-All eight clients pin [the same Stratbox revision](https://github.com/ForestTiger-GH/stratbox/commit/f34551c2e73af490e87064817b7bc48951f689e2). The notebooks contain no outputs. Open a fresh runtime, review Settings and execute the cells in order. Jupyter uses the installed package by default. Colab can install the pinned revision online. For offline installation, supply a matching wheel and its dependencies.
+Target core revision: `4c99a4f1d9c759f06ae823b4196d7957d47cc779`.
 
-| Task | Colab | Jupyter |
-| --- | --- | --- |
-| Regional workbooks | [Open in Colab](https://colab.research.google.com/github/ForestTiger-GH/stratbox/blob/main/examples/notebooks/Stratbox_Regional_Mart.ipynb) | [Stratbox_Regional_Mart.ipynb](Stratbox_Regional_Mart.ipynb) |
-| CBR escrow history | [Open in Colab](https://colab.research.google.com/github/ForestTiger-GH/stratbox/blob/main/examples/notebooks/Stratbox_CBR_Escrow_Colab.ipynb) | [Stratbox_CBR_Escrow_Colab.ipynb](Stratbox_CBR_Escrow_Colab.ipynb) |
-| CBR banking forms | [Open in Colab](https://colab.research.google.com/github/ForestTiger-GH/stratbox/blob/main/examples/notebooks/Stratbox_CBR_Forms_Semantics_Colab.ipynb) | [Stratbox_CBR_Forms_Semantics_Colab.ipynb](Stratbox_CBR_Forms_Semantics_Colab.ipynb) |
-| CBR DBF to CSV | [Open in Colab](https://colab.research.google.com/github/ForestTiger-GH/stratbox/blob/main/examples/notebooks/Stratbox_CBR_DBF_to_CSV_Colab.ipynb) | [Stratbox_CBR_DBF_to_CSV_Colab.ipynb](Stratbox_CBR_DBF_to_CSV_Colab.ipynb) |
-| CBR industries and agriculture | [Open in Colab](https://colab.research.google.com/github/ForestTiger-GH/stratbox/blob/main/examples/notebooks/Stratbox_CBR_Industries_APK_Regions_Colab.ipynb) | [Stratbox_CBR_Industries_APK_Regions_Colab.ipynb](Stratbox_CBR_Industries_APK_Regions_Colab.ipynb) |
-| CBR original workbooks | [Open in Colab](https://colab.research.google.com/github/ForestTiger-GH/stratbox/blob/main/examples/notebooks/Stratbox_CBR_File_Archiver_Colab.ipynb) | [Stratbox_CBR_File_Archiver_Colab.ipynb](Stratbox_CBR_File_Archiver_Colab.ipynb) |
-| Rosstat KEP2 | [Open in Colab](https://colab.research.google.com/github/ForestTiger-GH/stratbox/blob/main/examples/notebooks/Stratbox_Rosstat_KEP_Indices_Colab.ipynb) | [Stratbox_Rosstat_KEP_Indices_Colab.ipynb](Stratbox_Rosstat_KEP_Indices_Colab.ipynb) |
-| Frank RG reports | [Open in Colab](https://colab.research.google.com/github/ForestTiger-GH/stratbox/blob/main/examples/notebooks/Stratbox_Frank_RG_Colab.ipynb) | [Stratbox_Frank_RG_Colab.ipynb](Stratbox_Frank_RG_Colab.ipynb) |
+## [Regional mart](Stratbox_Regional_Mart.ipynb)
 
-## Share a data root
+Choose one data root. All notebooks verify package origin and code identity by default. For an installed distribution set LOCAL_WHEEL_RELEASE_RECORD to its matching release record. Only set STRICT_INSTALL=False for explicitly unverified development. Use HTTP_POLICY="routed_only" to require routed HTTP access. Online Colab installs the pinned core. Local wheels can supply offline installations. Use `NETWORK="cbr"` for Bank of Russia access, `"offline"` for local data only or `"registered"` for all supported publishers. Set `ARCHIVE_FOLDER` to an optional Tabularium checkout or a folder of historical CSVs. Use `NETWORK_TARGETS` to retry named sources while keeping all eligible local inputs. Set `COVERAGE_ZIP = True` for a verified three-book ZIP with coverage.json. Use `PREFLIGHT_ONLY` to review the plan without importing those files. Monthly, quarterly and annual books share a snapshot. Flows require complete periods. The final sheets cover SMEs. The last cell can rebuild the snapshot offline.
 
-The local wheel installer reads a sibling `release.json` when present. Check the printed version and origin in every session.
-A preview closes the root. Rerun Workspace before running a task. After processing and downloading, call `close_workspace()` before opening the same directory in another kernel. The regional notebook manages its own context.
+## Source and calculation notebooks
 
-## Check the result
+Open one notebook in Google Colab or local Jupyter, adjust Settings, and run the cells in order. `MAX_PARALLEL` defaults to 4, or 12 for the original workbook archiver. Reduce it on a constrained host. A preflight summary precedes execution. The notebook reports HTTP 403 responses separately from local skips. After repeated denials, check access before retrying or provide local data. Colab raises on failed runs after diagnostics. Partial deliveries remain available. The optional STRATBOX_DATA_ROOT environment variable sets a shared local root. Set `PREFLIGHT_ONLY = True` to skip processing and downloads. For source clients, `DISCOVER = True` allows publisher index requests during preflight. `REUSE = "missing"` fills gaps. Choose `"validate"` to check current publisher data. `FILE_PREVIEW_LIMIT` limits displayed paths without changing delivery or download selection. `EXTRACTED_NAMING = "dated"` distinguishes repeated extracted DBF filenames across dates. `SHOW_PROGRESS` enables live progress. `PROGRESS_DETAIL` accepts `compact`, `standard` or `detailed`. `PROGRESS_POLL_SECONDS` controls the display refresh interval.
 
-- Use `PREFLIGHT_ONLY = True` to inspect the plan. A preview cannot confirm publisher access or a successful build.
-- A 403 indicates an access refusal. A locally suspended request contributes to the separate skip count. Check access from the runtime before retrying. Keep the same data root to reuse verified inputs. Choose `NETWORK = "offline"` for local work.
-- For a regional retry set `NETWORK_TARGETS` to the required source identifiers. Local inputs remain available. `COVERAGE_ZIP = True` exports the verified books and coverage report together.
-- Check the coverage and verified files of every partial delivery. For the regional workbooks, inspect `result.manifest["rejected"]` for excluded originals.
-- The DBF client uses `strict=True` to protect conversion quality and `allow_partial=True` to keep verified pairs across gaps. Set `allow_partial=False` for a closed and complete selection.
-- Colab reports failed, cancelled and unresolved runs as errors after displaying diagnostics. The variable `result` remains available for inspection when a run receipt was created.
+Use `INSTALL_FROM_GIT = True` for a verified Git install. For a qualified local wheel, set `LOCAL_WHEEL` and `LOCAL_WHEEL_RELEASE_RECORD` to the matching wheel and release record. The record binds the revision, wheel SHA-256 and build identity. After changing the installed revision or wheel, start a fresh Python session and rerun Settings and Install.
 
-## Preserve results
+| Task | Notebook | Required inputs | Products | Mode details |
+| --- | --- | --- | --- | --- |
+| `frank_rg` | [Stratbox_Frank_RG_Colab.ipynb](Stratbox_Frank_RG_Colab.ipynb) | Registered source folders by report family | Selected original reports, selection report and optional CSV | All modes use local files. `expected_families=None` selects all 14 families. Supply a tuple of exact family IDs for a subset |
+| `cbr_originals` | [Stratbox_CBR_File_Archiver_Colab.ipynb](Stratbox_CBR_File_Archiver_Colab.ipynb) | Fixed catalog workbook URLs or retained copies. For one source, set `source_ids=("cbr.funding.dep_corp",)` | Original workbooks and collection report | Use validate to recheck available files. Offline and rebuild use local inputs |
+| `escrow_history` | [Stratbox_CBR_Escrow_Colab.ipynb](Stratbox_CBR_Escrow_Colab.ipynb) | Publisher, retained copies or local workbooks by issue. For example, select `issues=("2026-06-01",)` | Ten-sheet XLSX | Index discovery gives an observed inventory. Explicit issues give a fixed selection. Offline and rebuild use local or retained inputs |
+| `industry_apk` | [Stratbox_CBR_Industries_APK_Regions_Colab.ipynb](Stratbox_CBR_Industries_APK_Regions_Colab.ipynb) | Publisher, retained copies or local workbooks by series. Set dates per series in `issues` for a fixed comparison | APK and total debt and issuance books | Offline and rebuild use local or retained inputs |
+| `kep2` | [Stratbox_Rosstat_KEP_Indices_Colab.ipynb](Stratbox_Rosstat_KEP_Indices_Colab.ipynb) | Local KEP2 XLSX. Use YYYY-MM.xlsx or set `issue` for KEP2.xlsx | Monthly XLSX and optional CSV | Specify the issue for replay. Set `ORIGINAL_NAMING="month"` to publish the workbook as YYYY-MM.xlsx |
+| `dbf_csv` | [Stratbox_CBR_DBF_to_CSV_Colab.ipynb](Stratbox_CBR_DBF_to_CSV_Colab.ipynb) | Publisher index, retained copies or local RAR, ZIP or DBF files. Use the displayed source folder | Readable CSV files with preservation sidecars and a collection report | `dates_override=("2026-04-01",)` replaces the bounds and `form_codes=("101",)` selects one form. With index discovery, set `probe_missing_selected_forms=True` to check every selected form and date |
+| `banking_forms` | [Stratbox_CBR_Forms_Semantics_Colab.ipynb](Stratbox_CBR_Forms_Semantics_Colab.ipynb) | Publisher, retained copies or local form files. For `135-20261101.dbf`, set form `135` and both date bounds to `2026-11-01` | Form-specific XLSX books and forms report | Offline and rebuild use local or retained inputs. Use `subjects_by_form` for exact namespaced registrations. Export forms 134 and 803 through DBF to CSV |
 
-Colab runtime storage is temporary. Keep the [entire closed space](../../docs/current-how/notebook-task-routes.md#51-move-completed-state-between-sessions) including the hidden state and registries. A product download contains only the selected outputs. Choose an existing local data root in Settings or through the `STRATBOX_DATA_ROOT` environment variable.
+`update` follows the selected reuse policy. `refresh` requests originals again. `offline` and `rebuild` use explicit or retained originals without network access. For offline installation, point `LOCAL_WHEEL` to the trusted Stratbox wheel and put wheels for any missing dependencies beside it. This disables the public package index and automatic system installs. The data source policy is separate from package installation. A compressed RAR requires an external extractor. The banking notebooks test that capability and allow ZIP and direct DBF inputs when it is unavailable. The DBF client keeps verified CSV pairs across access gaps by default. Use `allow_partial=False` for closed, complete coverage. Keep `strict=True` to block invalid conversions. Use ISO dates for date filters. Discovery can leave the coverage denominator unknown.
 
-See [data reuse](../../docs/current-how/data-reuse.md) and [regional coverage](../../docs/current-how/regional-mart.md) for the selection rules. The generation script is [build_analytical_notebooks.py](../../scripts/build_analytical_notebooks.py).
+Set `OPEN_RUN_ID = None` for a new run, or enter a saved Run ID in Settings to reopen it. Opening uses the original task and data root. Results shows execution, coverage and delivery independently, with measured work and currently verified files. Use the displayed paths for manual download if a browser transfer fails.
+
+## One data root and optional downloads
+
+Colab uses `/content/stratbox`. Local Jupyter uses `stratbox-data` under the working directory. Workspace previews source folders under `originals/`. For a manual delivery, create the required folder if absent and put the files directly inside it before Run. Online deliveries create their own folders and keep publisher filenames by default.
+
+`ORIGINAL_NAMING="original"` keeps the supplied name. For dated publications, choose `year`, `month` or `day` for `YYYY`, `YYYY-MM` or `YYYY-MM-DD`. The `prefix-year`, `prefix-month` and `prefix-day` presets use a source-specific prefix. For example, `ORIGINAL_NAMING="prefix-month"` and `ORIGINAL_PREFIX="escrow"` publish `escrow-2022-07.xlsx`. Choose a precision that separates issues and use the default source-specific prefix when several series share one folder. Date presets require a publication date of the requested precision. For a per-source choice, set `ORIGINAL_NAMING = {"cbr.project_finance.escrow": "month"}`. Other sources keep their names. Manual uploads stay in place.
+
+The task routes publisher bytes to `originals/`, technical conversions to `readables/`, source-specific tables to `records/` and finished products to `wiki/`. Escrow records use `records/russia/authorities/cbr/project-finance/YYYY/YYYY-MM-DD.csv` regardless of the workbook naming preset. The `_registry/` folder holds registries. The `universe/` folder is for the integrated database. Colab storage is temporary.
+
+Set `DOWNLOAD_ZIP` to package the saved selection. For a folder, set `ZIP_FOLDER` to its relative path. Use `ZIP_MEMBER_IDS` for a subset of the full relative paths in that folder. Inspect `workspace.folder(ZIP_FOLDER).members` for eligible files and use each file’s `relative_path` as its selection ID. After the transfer finishes, call `download_session.close()`. Use `close_workspace()` before switching notebooks. Preview closes the root automatically.
+
+## Save and reopen a run in another session
+
+1. Wait for tasks and downloads to finish. Close the space with `workspace.close()`. Record the task, run ID, core revision and absolute `DATA_ROOT`.
+2. Save the complete closed data root including hidden state and registries to durable storage outside the space. Verify file checksums. A product download alone cannot restore the run.
+3. Restore the complete root in a fresh session and set `DATA_ROOT` to its location. Install the matching core, set `OPEN_RUN_ID` and run the cells in order. Compare the ID and the checksums of the verified products.
