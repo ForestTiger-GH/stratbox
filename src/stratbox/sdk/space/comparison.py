@@ -122,6 +122,16 @@ def _resolve_links(space, correspondence, items):
     return correspondence
 
 
+def _density_rows(items):
+    """Keep the denominator and all office evidence, preserving original ordinals.
+
+    The population release also contains unrelated breakdowns. Resolve territorial
+    links on the full cohort, then project only the series consumed by the ratio.
+    """
+    return tuple(item for item in items if item['source'] not in POPULATION
+                 or item['observation']['metric'] == 'population.total')
+
+
 def _selection(space, snapshot, correspondence, run):
     universe = space.universe
     first = universe.slice(snapshot)
@@ -156,7 +166,7 @@ def _selection(space, snapshot, correspondence, run):
         if len(candidates) == 1:
             correspondence, = candidates
     return dict(snapshot_id=first.snapshot_id, content_sha256=first.content_sha256,
-                model=first.basis['model'], complete=True, rows=tuple(rows),
+                model=first.basis['model'], complete=True, rows=_density_rows(rows),
                 correspondence=_resolve_links(space, correspondence, rows))
 
 
@@ -220,7 +230,7 @@ def stationary_offices_per_100k(space, *, scope, offices=None, population=None,
         else:
             left = _bounded(_records(space, offices, offices=True, box=box, run=run))
             right = _bounded(_records(space, population, offices=False, box=box, run=run))
-            inputs = {'scope': selected, 'offices': left, 'population': right,
+            inputs = {'scope': selected, 'offices': left, 'population': _density_rows(right),
                       'correspondence': _resolve_links(space, correspondence, (*left, *right))}
         prepared = invoke(box, 'operation.comparison.prepare', inputs)
         proof = prepared['proof']

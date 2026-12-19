@@ -60,7 +60,7 @@ def test_multiple_tables_and_parts_keep_distinct_logical_and_public_names(tmp_pa
         refs = space.capture(ESCROW, DAY, role="records", members=members)
         assert {ref.member: space.read(ref) for ref in refs} == members
         assert {file.name for file in (tmp_path / YEAR).iterdir()} == {
-            DAY + ".csv", DAY + "-part-0002.csv", DAY + "-coverage.csv"}
+            DAY + "-observations.csv", DAY + "-observations-part-0002.csv", DAY + "-coverage.csv"}
         assert space.read(ESCROW, role="records", member="coverage/part-0001.csv") == b"evidence"
 
 

@@ -109,7 +109,13 @@ def execution_measurements(service, settings):
         # Optional observations from a supplied provider cannot erase the
         # analytical outcome or prevent its manifest from being written.
         http_status = 'error'
+    # A cached preflight failure can settle the job before the child borrows
+    # HTTP. Record a zero-use lease without activating a provider for statistics.
+    from stratbox.core.runtime.bundle import BorrowedRole
     traffic = None
+    if isinstance(transport, BorrowedRole):
+        traffic = dict(peak_active=0, calls=0, responses=0, not_modified=0,
+                       response_bytes=0, wire_bytes=0, capacity=None)
     try:
         observe = getattr(transport, 'traffic', None)
         if callable(observe):

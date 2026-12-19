@@ -51,6 +51,8 @@ def test_stages_visible_before_completion_and_retained_in_terminal_view(tmp_path
 
 
 def test_companions_are_verified_once_and_reports_survive_failed_runs(tmp_path):
+    from stratbox.sdk.space.results.uses import bind_outputs, result_digest
+
     owner = tmp_path / '.stratbox' / 'deliveries' / 'dbf_csv' / 'previous'
     owner.mkdir(parents=True)
     file = owner / 'report.json'
@@ -60,9 +62,15 @@ def test_companions_are_verified_once_and_reports_survive_failed_runs(tmp_path):
     manifest = {'task': {'name': 'dbf_csv', 'run_id': 'current'}, 'reused_from': 'previous',
                 'artifacts': [artifact, {**artifact, 'name': '../report.json'}], 'space_roles': {},
                 'outcome': {'execution': 'succeeded'}}
-    refs = tuple(SimpleNamespace(role='readables', member=name, relative_path=name, key=name)
+    refs = tuple(SimpleNamespace(role='readables', member=name, relative_path=name, key='readables/' + name,
+                                 space_id='space', prefix='tables', revision=1, build=1, basis='fixture',
+                                 parent_path=None, sha256=sha256(name.encode()).hexdigest(), size=len(name))
                  for name in ('x.csv', 'x.csv.preservation.json'))
-    store = SimpleNamespace(checked=tmp_path.joinpath, path=Mock(side_effect=lambda ref: tmp_path / ref.member))
+    bind_outputs(manifest, refs, ())
+    manifest['space_snapshot'] = 'snapshot'
+    snapshots = {'snapshot': {'metadata': {'result_digest': result_digest(manifest)}}}
+    store = SimpleNamespace(checked=tmp_path.joinpath, path=Mock(side_effect=lambda ref: tmp_path / ref.member),
+                            snapshot_info=snapshots.__getitem__)
     result = SpaceResult(store, tmp_path / 'manifest.json', manifest, refs)
     all_files, primary = result.presentation()
     assert len(all_files) == store.path.call_count == 2

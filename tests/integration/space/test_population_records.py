@@ -335,7 +335,8 @@ def test_archived_subjects_in_persons_share_municipal_evidence():
             sheet.write(index, col, number)
     output = BytesIO()
     book.save(output)
-    material = Material(zip_bytes([(edition.members[0], output.getvalue())]), source_id=BULLETIN)
+    material = Material(zip_bytes([(edition.members[0], output.getvalue())]), source_id=BULLETIN,
+                        metadata={"issue_id": year})
     with StrategyBox() as box:
         with box.invoke("operation.rosstat.population.extract", target=BULLETIN,
                         inputs={"material": material},
@@ -361,7 +362,8 @@ def test_repeated_regional_header_requires_agreement(repeat_total):
     workbook.close()
     with StrategyBox() as box:
         with box.invoke("operation.rosstat.population.extract", target=OPERATIONAL,
-                        inputs={"material": Material(output.getvalue(), source_id=OPERATIONAL)},
+                        inputs={"material": Material(output.getvalue(), source_id=OPERATIONAL,
+                                                     metadata={"issue_id": "2025"})},
                         parameters={"format": "xlsx", "issue_id": "2025"}) as result:
             if repeat_total != 501:
                 with pytest.raises(ExecutionFailure):

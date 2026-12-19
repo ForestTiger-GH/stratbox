@@ -383,7 +383,8 @@ def test_local_wheel_uses_offline_dependencies_and_skips_system_install(tmp_path
     wheel.write_bytes(b'local wheel fixture')
     digest = sha256(wheel.read_bytes()).hexdigest()
     namespace.update(LOCAL_WHEEL=wheel, IN_COLAB=True)
-    record = dict(source_revision='a' * 40, sha256=digest, build_identity='test')
+    from stratbox.shared.build import implementation_identity
+    record = dict(source_revision='a' * 40, sha256=digest, build_identity=implementation_identity())
     (tmp_path / 'release.json').write_text(json.dumps(record))
     metadata_json = json.dumps({'archive_info': {'hashes': {'sha256': digest}}})
     dist = SimpleNamespace(version='1.0', read_text=lambda name: metadata_json)
@@ -404,7 +405,7 @@ def test_local_wheel_uses_offline_dependencies_and_skips_system_install(tmp_path
     assert namespace['INSTALL_VERIFIED'] and namespace['INSTALLATION']['revision_verified']
     assert namespace['release_record'] == record
     (tmp_path / 'release.json').write_text(json.dumps(dict(record, sha256='0' * 64)))
-    with pytest.raises(RuntimeError, match='wheel release record'):
+    with pytest.raises(RuntimeError, match='release record'):
         exec(install, namespace)
     assert commands == [pip, probe]
 
@@ -445,10 +446,16 @@ def test_jupyter_uses_its_installed_package_without_network(tmp_path, monkeypatc
         return SimpleNamespace(returncode=1)
 
     monkeypatch.setattr(subprocess, 'run', capture)
+    assert namespace['STRICT_INSTALL']
+    with pytest.raises(RuntimeError, match='Supply the release record'):
+        exec(install, namespace)
+    assert not namespace['INSTALL_VERIFIED'] and not commands
+    namespace['STRICT_INSTALL'] = False
     exec(install, namespace)
     assert len(commands) == 1 and '-c' in commands[0]  # Local RAR capability probe only.
     assert namespace['INSTALL_VERIFIED']
     assert namespace['INSTALLATION']['source_revision'] is None
+    assert not namespace['INSTALLATION']['revision_verified']
 
 
 def test_denied_collection_and_local_pause_are_reported_separately(cells, tmp_path, capsys):

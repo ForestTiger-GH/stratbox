@@ -80,7 +80,7 @@ def check_source(root: Path = PACKAGE) -> list[str]:
 
 
 def main() -> int:
-    sys.path.insert(0, str(SRC))
+    sys.path[:0] = [str(SRC), str(Path(__file__).resolve().parent)]
     errors = check_source()
     if not errors:
         for module in METADATA_MODULES:
