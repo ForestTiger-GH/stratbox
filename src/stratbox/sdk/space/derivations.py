@@ -222,3 +222,11 @@ def derive(store, snapshot_id, dataset, *, method, gaps, parameters, references,
         raise ValueError("universe.document_too_large")
     return derivations.retain(store, parent, basis, values, missing, strict=strict,
                               checkpoint=checkpoint, reconcile=reconcile)
+
+
+def inspect_derivation(space, snapshot_id):
+    snapshot = space.universe.snapshot(snapshot_id)
+    if (snapshot.kind != 'derivation' or snapshot.scope != _METHOD
+            or snapshot.coverage != 'complete' or not 1 <= snapshot.facts <= 10_000):
+        raise ValueError('space.complete_density_derivation_required')
+    return snapshot

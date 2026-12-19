@@ -35,7 +35,9 @@ def logical(value):
     if isinstance(value, bytes):
         return {'sha256': sha256(value).hexdigest(), 'size': len(value)}
     if hasattr(value, 'identity') and hasattr(value.identity, 'sha256'):
-        return {'sha256': value.identity.sha256, 'size': value.identity.size}
+        from stratbox.shared.data.codecs.identity import fingerprint
+        return {'sha256': value.identity.sha256, 'size': value.identity.size,
+                'semantic_identity': fingerprint(value)}
     if value is not None and not isinstance(value, (str, int, float, bool)):
         from stratbox.shared.data.codecs.identity import fingerprint
         return {'identity': fingerprint(value)}

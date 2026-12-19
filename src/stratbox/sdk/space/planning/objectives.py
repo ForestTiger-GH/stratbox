@@ -75,7 +75,7 @@ def _population(space, access, goal, options, issue, policy, selected):
                      and (not issue or (channel, issue) in LAYOUTS))
     if not channels:
         return Unit(goal, goal.target, issue, 'unsupported', 'population.unsupported_layout')
-    if selected is None or 'material' in options or options.get('force'):
+    if selected is None or options.get('material') is not None or options.get('force'):
         return channels[0], None, ()
     restriction = selected.restriction
     if restriction not in ('', 'missing', 'records_required'):
@@ -158,6 +158,15 @@ def _detached_record(access, goal, choice, policy):
         rows = _edition(access.inventory(req.route.prefix, role), req.route, req.issue)
         if rows and (rows[0].prefix, rows[0].revision) != (ref.prefix, ref.revision):
             return choice
+    from stratbox.shared.data.dbf import DBFPreservationPolicy
+    from stratbox.shared.data.codecs.identity import fingerprint
+    current = _edition(access.inventory(req.route.prefix, 'readables'), req.route, req.issue)
+    parent = next((item for item in current if item.key == ref.parent_path), None)
+    if (parent is None or parent.role != 'readables'
+            or parent.metadata.get('policy') != fingerprint(DBFPreservationPolicy())
+            or not parent.metadata.get('source_sha256')
+            or parent.metadata['source_sha256'] != ref.metadata.get('source_sha256')):
+        return choice
     state = access.space.store.probe(ref)
     if state == 'missing':
         return choice
@@ -177,7 +186,7 @@ def _unit(space, access, goal, options, issue, policy, selection):
     route = space.routes.resolve(target, args.get('asset_id'), purpose=args['representation'])
     profile = source_profile(route)
     if task in (EXTRACT, REFRESH):
-        if not profile.reader or profile.family == 'forms' and not profile.calculable:
+        if not profile.reader or goal.use == 'analytical' and not profile.calculable:
             return Unit(goal, target, issue, 'unsupported', 'space.no_record_method')
         parameters = args.get('parameters') or {}
         if any(not parameters.get(key) for key in profile.requires):

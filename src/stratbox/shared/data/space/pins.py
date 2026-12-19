@@ -35,7 +35,15 @@ def matches_snapshot(kind, intent, evidence):
     snapshot = evidence.get('snapshot')
     if not isinstance(snapshot, Mapping):
         return False
-    return (intent.get('operation') == kind and evidence.get('status') == 'confirmed'
+    from stratbox.shared.data.space.universe import UniversePin
+    try:
+        pin = UniversePin(*(snapshot[key] for key in ('space_id', 'snapshot_id', 'content_sha256',
+                                                      'basis_sha256', 'kind', 'scope')))
+    except (KeyError, TypeError, ValueError):
+        return False
+    expected = {'universe.integrate': 'integration', 'universe.derive': 'derivation'}
+    return (pin.kind == expected.get(kind) and pin.space_id == intent.get('provider_scope')
+            and intent.get('operation') == kind and evidence.get('status') == 'confirmed'
             and all(isinstance(intent.get(k), str) and intent[k] and intent[k] == evidence.get(k)
                     for k in ('provider_scope', 'request', 'operation'))
             and isinstance(snapshot.get('snapshot_id'), str)

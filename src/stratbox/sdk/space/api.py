@@ -7,7 +7,7 @@ from stratbox.sdk.space.access import SpaceAccess
 from stratbox.sdk.space.intake.imports import SpaceImports
 from stratbox.sdk.space.planning.requirements import _ACQUIRE, _REFRESH, freeze, normalize_series
 from stratbox.sdk.space.contracts import SpacePlan
-from stratbox.sdk.space.planning.goals import (GOAL_TASKS, FIXED_TASKS, EXPLICIT, OPERATIONS, DENSITY, normalize_goals,
+from stratbox.sdk.space.planning.goals import (GOAL_TASKS, FIXED_TASKS, EXPLICIT, OPERATIONS, DENSITY, TABLE_ID, normalize_goals,
     normalize_operation, plan_digest)
 from stratbox.sdk.space.results.receipts import reopen
 
@@ -90,11 +90,11 @@ class DataSpace(SpaceSession, SpaceAccess, SpaceImports, ManagedExecution):
         if task in {'operation.delivery.files', 'operation.delivery.zip'}:
             raise ValueError('Transfer requires a host scope. Use space.offer().')
         if (task == 'build' and isinstance(options.get('target'), str)
-                and options.get('target') in {*TASKS, DENSITY, 'universe'}):
+                and options.get('target') in {*TASKS, DENSITY, TABLE_ID, 'universe'}):
             target = options.pop('target')
             task = 'operation.universe.integrate' if target == 'universe' else target
             expected = ('universe' if target == 'universe' else 'value' if target == DENSITY else
-                        TASKS[target].output)
+                        'wiki' if target == TABLE_ID else TASKS[target].output)
             if options.pop('output', expected) != expected:
                 raise ValueError('space.inapplicable_goal')
         allowed = _ACQUIRE | _REFRESH | GOAL_TASKS | OPERATIONS | set(TASKS)

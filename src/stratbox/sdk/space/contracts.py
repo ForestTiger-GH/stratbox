@@ -105,10 +105,20 @@ class SpaceResult:
     def primary(self, goal=None, *, child=None):
         if self.outcome not in {'succeeded', 'partial'}:
             return ()
+        if self.manifest['task']['name'] == 'sources_batch' and child is not None:
+            branches = [c for c in self.children if c.manifest['space_lineage']['ordinal'] == child]
+            if branches:
+                return branches[0].primary(goal)
+            if any(row['key'] is None for row in self.output_uses(goal, child=child, purpose='primary')):
+                raise ValueError('Open this value with space.open_batch_child(run_id, ordinal).')
         if 'value_proof' in self.manifest:
             ports = self.output_uses(goal, child=child, purpose='primary')
             if ports and not self.values:
                 raise ValueError('This result had session-only values. Its verified proof is retained.')
+            from stratbox.shared.data.codecs.identity import fingerprint
+            if any(row['port'] not in self.values or fingerprint(self.values[row['port']]) != row['sha256']
+                   for row in ports):
+                raise ValueError('A returned value differs from its accepted output.')
             return tuple(self.values[row['port']] for row in ports)
         return self.members(goal=goal, child=child, purpose='primary')
 

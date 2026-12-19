@@ -17,6 +17,8 @@ def _commit(operation, inputs, context):
     receipt = context.effect(operation, effect_id, lambda: provider.commit(request),
                              reconcile=lambda previous: provider.reconcile(request),
                              resource=intent['provider_scope'], intent=intent)
+    if receipt.status == 'rejected':
+        raise ExecutionFailure('effect.rejected', context={'subject': operation})
     if receipt.status != 'confirmed':
         raise ExecutionFailure('dataset.unknown', outcome='unknown')
     return {'snapshot': receipt.value['snapshot']}

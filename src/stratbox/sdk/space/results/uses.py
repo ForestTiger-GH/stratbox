@@ -62,7 +62,11 @@ def _objective(task, request, refs):
         return 'readables'
     if task in {'operation.series.acquire', 'operation.material.acquire', 'operation.material.receive'}:
         # Managed normalization chooses a role for each source and purpose.
-        return request.get('representation') or (refs[-1].role if refs else 'originals')
+        if request.get('representation'):
+            return request['representation']
+        if len({ref.role for ref in refs}) > 1:
+            raise ValueError('Acquisition requires an explicit representation.')
+        return refs[0].role if refs else 'originals'
     from stratbox.sdk.analytical.catalog import TASKS
     if task in TASKS:
         return TASKS[task].output

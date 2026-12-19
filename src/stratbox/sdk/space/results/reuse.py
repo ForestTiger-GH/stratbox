@@ -47,7 +47,9 @@ def _prefixes(space, task, args):
 
 
 def _key(space, task, request):
-    spec = TASKS[task]
+    spec = TASKS.get(task)
+    if spec is None:
+        return None
     if not spec.reusable:
         return
     if task == 'banking_forms' and not request.get('date_to'):

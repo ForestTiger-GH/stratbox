@@ -54,7 +54,7 @@ def bind(snapshot, goal, task, profile, resolution, policy):
     capture = profile.family == 'capture' and requirement.interpret
     operation = EXTRACT if task == REFRESH else task
     case = {EXTRACT: 'tables' if capture or technical else 'material',
-            CONVERT: 'material', PAIR: 'material'}.get(operation)
+            CONVERT: 'material', PAIR: 'material', ACQUIRE: 'selection'}.get(operation)
     variants = _catalog(snapshot, operation, route.target, case)
     if goal.case:
         variants = tuple(v for v in variants if v.case == goal.case)

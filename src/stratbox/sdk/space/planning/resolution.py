@@ -127,6 +127,10 @@ def resolve_series(task, options, access: InventoryAccess):
     if options.get('_execute') and task == 'operation.dbf.export_csv':
         view = replace(view, derived=())
     choice = resolve(req, view, policy)
+    if options.get('_execute') and task == 'operation.series.acquire' and choice.action != 'conflict':
+        if not policy.online or req.supplied or view.candidates or req.route.partition == 'capture':
+            return Resolution(req, 'policy_blocked', 'Explicit acquisition requires a publisher selection.')
+        return Resolution(req, 'fetch', 'Execute the requested publisher acquisition.')
     return _reuse_records(choice, access)
 
 

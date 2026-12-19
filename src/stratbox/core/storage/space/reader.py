@@ -48,6 +48,14 @@ class CatalogReader:
             self.close()
             raise
 
+    def path(self, ref):
+        """Return a verified public path only when its projection already exists."""
+        with self._mutex:
+            current = self._require(ref)
+            if not self.is_current(current):
+                raise ValueError('Historical selection requires read() or offer().')
+            return self._verify_member(current)
+
     close = SpaceStore.close
     ensure_open = SpaceStore.ensure_open
     checked = LocalTree.checked

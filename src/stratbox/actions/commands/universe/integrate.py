@@ -29,5 +29,6 @@ DEFINITION = C(
         ErrorRef('provider.undeclared'),
         ErrorRef('effect.identity_conflict'),
         ErrorRef('dataset.unknown'),
+        ErrorRef('effect.rejected'),
     ),
 )

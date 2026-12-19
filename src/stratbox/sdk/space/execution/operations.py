@@ -14,6 +14,7 @@ class UniverseAccess:
         self._arguments = arguments
         self._checkpoint = checkpoint
         self._scope = space.store.space_id
+        self._verified = None
         self.request = request_digest(logical([self._scope, space._catalog.identity, operation, arguments]))
 
     def describe(self, request):
@@ -31,11 +32,33 @@ class UniverseAccess:
         if result is None and reconcile:
             return None
         snapshot = result.to_dict()
+        self._verified = logical(snapshot)
         return dict(intent, status='confirmed', snapshot=snapshot,
                     snapshot_id=snapshot['snapshot_id'], content_sha256=snapshot['content_sha256'])
 
+    def verify_returned(self, snapshot):
+        """A durable receipt can skip commit. Recheck its exact input policies and SQL evidence."""
+        if self._verified is None:
+            self._invoke(self.request, reconcile=True)
+        if self._verified is None or logical(snapshot) != self._verified:
+            raise ValueError('universe.snapshot_changed')
+
     def commit(self, request):
-        return self._invoke(request)
+        from stratbox.core.storage.filestore import MutationRejected
+        try:
+            return self._invoke(request)
+        except ValueError as exc:
+            # These admission checks run before SQL commit or roll back the transaction.
+            # Uncertain publication, storage and manifest failures must still reconcile.
+            if str(exc) in {'universe.partial_inputs', 'universe.invalid_policy',
+                            'universe.unresolved_inputs', 'universe.insufficient_facts',
+                            'universe.raw_row_limit', 'universe.row_limit', 'universe.field_limit',
+                            'universe.unmapped_limit', 'universe.stage_limit', 'universe.no_observations',
+                            'universe.derived_proof_mismatch', 'universe.derivation_unqualified',
+                            'universe.derived_parent_invalid', 'universe.derived_coverage_invalid',
+                            'universe.derived_coordinate_invalid', 'universe.derived_denominator_invalid'}:
+                raise MutationRejected(str(exc)) from exc
+            raise
 
     def reconcile(self, request):
         return self._invoke(request, reconcile=True)
@@ -52,6 +75,10 @@ def execute_operation(space, run):
     from stratbox.shared.data.codecs.identity import fingerprint
     args = thaw(run.plan.arguments)
     task = run.plan.task
+    from stratbox.actions.products.office_density import TABLE_ID
+    if task == TABLE_ID:
+        from stratbox.sdk.space.execution.density import publish
+        return publish(space, run, **args)
     action = 'operation.universe.integrate' if task == 'universe.integrate' else task
     is_model = action.startswith('operation.universe.')
     providers = {}
@@ -73,10 +100,13 @@ def execute_operation(space, run):
              'ports': {key: fingerprint(value) for key, value in outputs.items()}}
     if is_model and 'snapshot' in outputs:
         # Keep the original typed snapshot usable via primary() across restarts.
+        access.verify_returned(outputs['snapshot'])
         proof['snapshot'] = logical(outputs['snapshot'])
     else:
         proof['lifetime'] = 'session'
     status = getattr(outputs.get('assessment'), 'status', 'complete')
+    if 'snapshot' in proof:
+        status = proof['snapshot']['coverage']
     return receipt(space, task, (), request=args, values=outputs, dataset=outputs.get('dataset'),
                    assessment=outputs.get('assessment'),
                    manifest={'value_proof': proof, 'outcome': {

@@ -216,6 +216,8 @@ def test_data_space_integrates_reopened_offline_inputs(tmp_path):
         selected, = result.primary()
         assert selected["rows"] == 1
         assert selected["unmapped"] == 1
+        assert result.outcome == selected["coverage"] == "partial"
+        assert result.coverage() == "partial"
         assert result.files() == ()
     with DataSpace.open(tmp_path, create=False, mode="offline") as reopened:
         saved, = reopened.open_result("universe.integrate", result.run_id).primary()

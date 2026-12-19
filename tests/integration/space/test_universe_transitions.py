@@ -221,6 +221,12 @@ def test_qualified_regional_density_both_routes_and_immutable_derivations(tmp_pa
         u = space.universe
         settings = density_model(space, offices=offices, population=pop)
         primary = u.integrate([offices, pop], **settings)
+        queued = space.submit("operation.universe.slice", snapshot_id=primary.pin,
+                              query=SliceQuery(page_size=1)).result(timeout=30)
+        assert queued.primary()[0]["snapshot_id"] == primary.snapshot_id
+        for bad in ({"snapshot_id": primary.pin, "checkpoint": lambda: None}, {"cursor": "wrong"}):
+            with pytest.raises(ValueError):
+                space.prepare("operation.universe.slice", **bad)
         direct = stationary_offices_per_100k(space, scope=scope, offices=offices, population=pop)
         projected = stationary_offices_per_100k(space, scope=scope, snapshot=primary)
         assert direct["proof"]["scope_identity"] == projected["proof"]["scope_identity"]
@@ -230,6 +236,20 @@ def test_qualified_regional_density_both_routes_and_immutable_derivations(tmp_pa
         assert len(row["parent_fact_ids"]) == 4
         result = u.derive(primary.pin, dataset, gaps=projected["gaps"], strict=True)
         assert result.kind == "derivation" and result.facts == 1
+        managed = space.submit("operation.universe.derive", snapshot_id=primary.pin,
+                               dataset=dataset, strict=True).result(timeout=30)
+        assert managed.primary()[0] == result.to_dict()
+        target_id = "regional.stationary_offices_per_100k.table"
+        with pytest.raises(ValueError, match="complete_density_derivation_required"):
+            space.build(target_id, output="wiki", snapshot_id=primary.snapshot_id)
+        publication = space.build(target_id, output="wiki", snapshot_id=result.snapshot_id)
+        table, = publication.primary()
+        assert table.role == "wiki" and table.prefix.startswith("office-density/")
+        assert table.metadata["snapshot"]["content_sha256"] == result.content_sha256
+        assert b"2024-01-01" in space.read(table)
+        assert space.open_result(target_id, publication.run_id).primary() == (table,)
+        with space.offer(publication) as transfer:
+            assert b"".join(transfer.chunks()) == space.read(table)
         assert u.derive(primary, dataset) == result
         revised = u.derive(primary, dataset, parameters={"formula_revision": 2})
         assert revised.snapshot_id != result.snapshot_id

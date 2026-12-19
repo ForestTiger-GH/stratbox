@@ -417,7 +417,16 @@ class _Review:
 
     def visit(self, plan):
         task, args = plan.task, thaw(plan.arguments)
-        from stratbox.sdk.space.planning.goals import OPERATIONS
+        from stratbox.sdk.space.planning.goals import OPERATIONS, TABLE_ID
+        if task == TABLE_ID:
+            from stratbox.sdk.space.derivations import inspect_derivation
+            try:
+                inspect_derivation(self.space, args['snapshot_id'])
+            except _ERRORS as exc:
+                self.items.append(Decision(task, '', 'unusable', 'wiki', '', str(exc)[:240]))
+            else:
+                self.items.append(Decision(task, '', 'compute', 'wiki', '', 'Verified January snapshot.'))
+            return
         if plan.goals:
             from stratbox.sdk.space.planning.objectives import resolve_goals
             decision = resolve_goals(self.space, plan, access=self.access)

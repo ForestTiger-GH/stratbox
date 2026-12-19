@@ -9,6 +9,7 @@ from stratbox.actions.model import DomainSpec, PublicationSpec, freeze
 from stratbox.actions.model.domains import CalculationSpec, ProductSpec
 from stratbox.actions.catalog.neutral import CALCULATIONS, calculation_scope
 from stratbox.actions.products.regional_mart.pilot.definition import REGIONAL_MART
+from stratbox.actions.products.office_density import DENSITY_TABLE
 
 DOMAINS = freeze({
     'cbr': 'stratbox.domains.cbr.domain:DOMAIN',
@@ -107,4 +108,7 @@ def _load_domains(selected):
         module, attr = DOMAINS[name].split(':')
         values[name] = getattr(import_module(module), attr)
     neutral = CALCULATIONS if {'cbr', 'rosstat'} <= values.keys() else {}
-    return DomainCatalog._from_standard_definitions(values, {REGIONAL_MART.id: REGIONAL_MART}, neutral)
+    products = {REGIONAL_MART.id: REGIONAL_MART}
+    if neutral:
+        products[DENSITY_TABLE.id] = DENSITY_TABLE
+    return DomainCatalog._from_standard_definitions(values, products, neutral)

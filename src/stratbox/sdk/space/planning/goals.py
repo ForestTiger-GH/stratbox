@@ -5,6 +5,8 @@ from collections.abc import Mapping
 from dataclasses import asdict
 
 from stratbox.domains.rosstat.common.population.editions import CHANNELS, LAYOUTS
+from stratbox.actions.products.office_density import TABLE_ID
+from stratbox.shared.data.datasets.comparison import DENSITY_ID as DENSITY
 from stratbox.sdk._requests import logical, request_digest
 from stratbox.sdk.space.intake.recognition import issue_key, partition
 from stratbox.sdk.space.planning.requirements import normalize_series
@@ -17,8 +19,7 @@ REFRESH = 'scenario.series.refresh'
 CONVERT = 'operation.dbf.export_csv'
 ACQUIRE = 'operation.series.acquire'
 EXTRACT = 'operation.series.extract_any'
-DENSITY = 'regional.stationary_offices_per_100k'
-OPERATIONS = frozenset((DENSITY, 'universe.integrate', 'operation.universe.integrate',
+OPERATIONS = frozenset((TABLE_ID, DENSITY, 'universe.integrate', 'operation.universe.integrate',
     'operation.universe.slice', 'operation.universe.derive', 'operation.comparison.prepare',
     'operation.readables.restore_dbf', 'operation.records.open'))
 GOAL_TASKS = frozenset(('build', PAIR))
@@ -43,8 +44,35 @@ def bounded(values, *, scalar=False):
 
 def normalize_operation(space, task, options):
     """Distinguish named members, scalar references and ordered reference sets."""
+    if task == TABLE_ID:
+        if (set(options) != {'snapshot_id'} or TABLE_ID not in space.routes.products
+                or type(options['snapshot_id']) is not str or not options['snapshot_id']):
+            raise ValueError('space.density_snapshot_required')
+        return
     if task in {'universe.integrate', 'operation.universe.integrate'} and 'refs' not in options:
         raise ValueError('universe.record_set_required')
+    if task.startswith(('operation.universe.', 'universe.')):
+        from inspect import Parameter, signature
+        from stratbox.sdk.space.universe import Universe
+        from stratbox.core.storage.universe.staging import Limits
+        from stratbox.shared.data.space.universe import SliceQuery
+        name = task.rsplit('.', 1)[-1]
+        spec = signature(getattr(Universe, name))
+        allowed = {key for key, param in spec.parameters.items() if not key.startswith('_')
+                   and key not in {'self', 'checkpoint'} and param.kind != Parameter.VAR_KEYWORD}
+        if name == 'integrate':
+            allowed.update(Limits.__dataclass_fields__)
+            Limits(**{key: options[key] for key in Limits.__dataclass_fields__ if key in options})
+        if options.keys() - allowed:
+            raise ValueError('universe.invalid_policy')
+        try:
+            spec.bind(None, **options)
+        except TypeError as exc:
+            raise ValueError('universe.missing_input') from exc
+        if name == 'slice':
+            options['query'] = SliceQuery.parse(options.get('query')).to_dict()
+        if 'strict' in options and type(options['strict']) is not bool:
+            raise ValueError('universe.invalid_policy')
     if task in (DENSITY, 'operation.comparison.prepare'):
         scoped = options.get('scope')
         if not isinstance(scoped, Mapping) or not bounded(scoped.get('coordinates', ())):

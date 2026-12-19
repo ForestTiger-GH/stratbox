@@ -216,8 +216,11 @@ class SpaceSession:
 
             old_entries = tuple(map(prior_route, self.routes.entries))
             old_numbered = tuple(map(prior_route, self.routes.numbered))
-            if (not isinstance(known, list) or not known
-                    or replace(self.routes, entries=tuple(
+            # Only additive product placements may extend an existing layout.
+            products = latest.get('products', {}) if isinstance(latest, dict) else {}
+            if (not isinstance(known, list) or not known or not isinstance(products, dict)
+                    or any(self.routes.products.get(k) != v for k, v in products.items())
+                    or replace(self.routes, products=products, entries=tuple(
                         route for route in old_entries if route.descriptor() in known
                     ), numbered=old_numbered).manifest() != latest):
                 raise ValueError('space.routes_changed: migrate the declared routes before opening this space.')
