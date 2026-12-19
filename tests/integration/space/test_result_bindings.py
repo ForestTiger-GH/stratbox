@@ -81,3 +81,56 @@ def test_cutover_preserves_verified_members_and_refuses_a_stale_plan(tmp_path):
     for root in (source, target):
         with DataSpace.open(root, create=False, mode='offline') as space:
             assert space.open_result(REFRESH, prior.run_id).primary() == original
+
+
+def test_resume_interrupted_copy_checks_each_member_before_cutover(tmp_path, monkeypatch):
+    from stratbox.sdk.space import migration
+
+    source, target = tmp_path / 'old', tmp_path / 'candidate'
+    with DataSpace.open(source, mode='offline') as space:
+        one, = space.capture('fns.sme', '2026-01-10', b'one', filename='first.json')
+        saved = receipt(space, 'operation.series.acquire', (one,),
+                        request={'representation': 'originals'})
+    plan = plan_migration(source, target)
+    copy = migration._copy_file
+    attempts = []
+
+    def interrupted(path, destination, identity, temp):
+        attempts.append(path)
+        if len(attempts) == 2:
+            temp.write_bytes(b'partial')
+            raise InterruptedError('interrupted copy')
+        copy(path, destination, identity, temp)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(migration, '_copy_file', interrupted)
+        with pytest.raises(InterruptedError):
+            apply_migration(plan)
+    assert not target.exists()
+    assert plan_migration(source, target) == plan
+    assert apply_migration(plan)['results'] == 1
+    assert not list(tmp_path.glob('.stratbox-*'))
+    with DataSpace.read_only(target) as reader:
+        opened = reader.open_result('operation.series.acquire', saved.run_id)
+        assert opened.primary() == (one,)
+        assert reader.read(one) == b'one'
+
+
+def test_mixed_value_and_file_batch_preserves_occurrences(tmp_path):
+    from tests.integration.space.test_universe import HEADERS
+
+    with DataSpace.open(tmp_path, mode='offline') as space:
+        data = HEADERS + 'region,007,as_of,2026-11-10,all,total,count,stock,1,reported,7,007,A1\n'
+        members = space.capture('fns.sme', '2026-11-10', role='records',
+                                members={'counters/part-0001.csv': data.encode()})
+        child = {'action_id': 'operation.universe.integrate', 'refs': members, 'required': False}
+        form = {'action_id': 'build', 'target': FORM, 'issue': ISSUE, 'output': 'readables',
+                'material': form_archive(), 'filename': '101-20260401.zip'}
+        batch = space.run('sources_batch', members=(form, child))
+        assert batch.outcome == 'partial'
+        assert batch.primary(child=0)[0].role == 'readables'
+        snapshot, = batch.primary(child=1)
+        assert snapshot['coverage'] == 'partial'
+        assert space.open_batch_child(batch.run_id, 1).primary() == (snapshot,)
+        with pytest.raises(ValueError, match='open_batch_child'):
+            space.open_result('sources_batch', batch.run_id).primary(child=1)

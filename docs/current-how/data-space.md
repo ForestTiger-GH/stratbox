@@ -1,5 +1,7 @@
 # DataSpace operator guide
 
+See [Build, verify and deliver a data selection](operation-transitions.md) for goal planning, result roles, model snapshots, transient files and ZIP delivery.
+
 One resolved data root is the only storage address a managed call needs.
 The caller selects a series, time window, material purpose or product.
 The registered domain owns the collection and slot. The store allocates the
@@ -374,8 +376,9 @@ unknown effect separately before attempting further work.
 
 Use `StrategyBox` for the catalog action `cascade.sources.refresh`.
 That action compiles one graph. The managed batch can also coordinate
-independent analytical jobs. Earlier managed receipts remain addressable
-by their original task name.
+independent analytical jobs. Reopen verified managed receipts
+by their original task name and run ID. Earlier receipts without output-use proof
+remain available for audit. Select their qualified members explicitly or rebuild.
 
 ## Integrate records
 

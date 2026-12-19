@@ -1,5 +1,7 @@
 # Independent typed data stages
 
+See [Build, verify and deliver a data selection](operation-transitions.md) for goal planning, result roles, model snapshots, transient files and ZIP delivery.
+
 The standard route is a graph of available actions. Values flow through explicit
 ports; the file extension or the position of a function in a script does not
 establish the data's processing role.

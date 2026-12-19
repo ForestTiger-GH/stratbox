@@ -1,5 +1,7 @@
 # Current execution and scientific routes
 
+See [Build, verify and deliver a data selection](operation-transitions.md) for goal planning, result roles, model snapshots, transient files and ZIP delivery.
+
 Start with [Actions and fundamental contracts](actions-and-fundamental-contracts.md), [qualified data lifecycle](data-lifecycle.md), [typed diagnostics](typed-errors-and-diagnostics.md), the [current storage cutover](data-lifecycle.md#7-storage-transition-and-qualification), [standard commands and composition](executable-composition.md), [SDK execution and lifetime](action-session.md), [typed processing stages](standard-data-stages.md), and [admission and shared resources](core-execution-and-admission.md).
 
 Source interpretation is documented by domain: [CBR](cbr-data-pipeline.md), [FNS](fns-data-pipeline.md), [Minfin](minfin-data-route.md), [Frank RG](frank-rg-data-route.md), and [Rosstat](rosstat-data-route.md). [Scientific coverage](independent-domain-data-routes.md) distinguishes implemented rules from missing reviewed material.

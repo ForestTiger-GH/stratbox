@@ -7,6 +7,8 @@ continuing table series.
 
 ## One data root
 
+See [Build, verify and deliver a data selection](docs/current-how/operation-transitions.md) for goal planning, result roles, model snapshots, transient files and ZIP delivery.
+
 Use [DataSpace](docs/current-how/data-space.md) for managed source operations,
 analytical jobs and products. Opening an empty root creates the catalog and
 local control state. Data folders appear on demand. By default only
