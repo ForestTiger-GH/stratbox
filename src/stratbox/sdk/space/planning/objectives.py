@@ -42,7 +42,8 @@ class Unit:
         candidates = tuple((c.issue, c.incoming.stamp, c.digest) for c in
                            (self.source.candidates if self.source else ()))
         return (self.goal.goal_id, self.target, self.issue, self.action, self.work_key,
-                self.reason, self.members, self.alternatives, candidates, self.producer)
+                self.reason, self.members, self.alternatives, candidates, self.producer,
+                self.source.validation if self.source else None)
 
 
 @dataclass(frozen=True)
@@ -216,7 +217,7 @@ def _unit(space, access, goal, options, issue, policy, selection):
         action = 'compute'
     issue = args.get('issue') or (resolved.candidates[-1].issue if resolved.candidates else
             resolved.members[0].metadata.get('issue', '') if resolved.members else '')
-    identity = logical((task, args, route_choice.variant, resolved.members, goal.use, action,
+    identity = logical((task, args, route_choice.variant, resolved.members, resolved.validation, goal.use, action,
                         [(c.issue, c.incoming.stamp, c.digest) for c in resolved.candidates],
                         route_choice.projected))
     return Unit(goal, target, issue, action, resolved.reason, task, freeze(args), resolved,
@@ -236,7 +237,7 @@ def _share(space, units, policy):
             continue
         args = {k: v for k, v in unit.arguments.items() if k not in ('representation', 'retain_original')}
         identity = request_digest(logical((args, unit.target, unit.issue, unit.goal.use,
-             unit.source.members, unit.goal.scope.pinned, unit.goal.scope.known_at, unit.goal.scope.published_by,
+             unit.source.members, unit.source.validation, unit.goal.scope.pinned, unit.goal.scope.known_at, unit.goal.scope.published_by,
              [(c.issue, c.incoming.stamp, c.digest) for c in unit.source.candidates])))
         by_delivery.setdefault(identity, []).append(index)
     for indices in by_delivery.values():
@@ -294,5 +295,7 @@ def resolve_goals(space, plan, *, access=None, check=None):
                     unit = Unit(goal, goal.target, issue, _problem(exc), str(exc)[:240])
             units.append(unit)
     units = _share(space, units, plan.policy)
-    witness = request_digest(logical((plan.digest, [unit.signature() for unit in units])))
+    remote = any(u.source and (u.source.action in {'fetch', 'revalidate'} or u.source.follow_up) for u in units)
+    scope = space._access_digest() if remote else None
+    witness = request_digest(logical((plan.digest, [unit.signature() for unit in units], scope)))
     return ResolutionPlan(plan.digest, witness, tuple(units))

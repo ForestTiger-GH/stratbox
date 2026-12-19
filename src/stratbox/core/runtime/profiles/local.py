@@ -22,7 +22,7 @@ _PROFILE_ROLES = frozenset({
 class OperatingProfile:
     """Own local state independently of catalog discovery or SDK projection."""
     def __init__(self, directory, *, artifact_root, dataset_root=None, file_locations=(), limits=None,
-                 settings=None, providers=None, provider_discovery=True, payload_codecs=None,
+                 settings=None, providers=None, provider_discovery=None, provider_policy=None, payload_codecs=None,
                  build_identity=None, catalog_identity=None, error_catalog=None, observer=None):
         from stratbox.core.runtime.activation import RuntimeActivation
         from stratbox.core.runtime.configuration import RuntimeConfiguration
@@ -35,7 +35,8 @@ class OperatingProfile:
         from stratbox.core.runtime.source_projection import bind_source_state
         from stratbox.core.notifications.state import FileNotificationState
         self.directory, self.limits = Path(directory).resolve(), limits or PersistentLimits()
-        self.configuration = RuntimeConfiguration(settings, providers, provider_discovery, limits=self.limits)
+        self.configuration = RuntimeConfiguration(settings, providers, provider_discovery,
+                                                  provider_policy=provider_policy, limits=self.limits)
         if self.configuration.providers.keys() & _PROFILE_ROLES:
             raise StratboxValueError('profile.owned_provider_override')
         self._build_identity, self._build_lock = build_identity, RLock()

@@ -13,6 +13,18 @@ from time import time
 from uuid import uuid4
 
 from stratbox.core.storage.ownership_lock import held_anchor
+from stratbox.core.formats.archives.members import ArchiveError
+
+
+def journal_path(root, journal, *, scratch=None):
+    """Exclude disposable areas even during restart without a live lease."""
+    path = Path(journal).expanduser().resolve()
+    root = Path(root).resolve()
+    if (path.is_relative_to(root) or root.is_relative_to(path)
+            or any(re.fullmatch('stratbox-transfers-[a-f0-9]{32}', part.casefold()) for part in path.parts)
+            or scratch is not None and scratch.path.is_relative_to(path)):
+        raise ValueError('An independent operational journal is required.')
+    return path
 
 
 def _pool(root, space_id, scratch):
@@ -22,7 +34,9 @@ def _pool(root, space_id, scratch):
     if not base.is_dir():
         raise ValueError('An existing scratch directory is required.')
     path = base / ('stratbox-transfers-' + space_id)
-    if path.resolve().is_relative_to(Path(root).resolve()) or path.is_symlink():
+    if (path.resolve().is_relative_to(Path(root).resolve()) or path.is_symlink()
+            or Path(root).resolve().is_relative_to(path)
+            or any((parent / 'effects.sqlite').is_file() for parent in (base, *base.parents))):
         raise ValueError('Transfer scratch must be outside the data space.')
     path.mkdir(mode=0o700, exist_ok=True)
     info = path.stat()
@@ -103,6 +117,27 @@ class Scratch:
             except BaseException:
                 _remove(path, stack.pop_all())
                 raise
+
+    def verify(self, payloads, limit):
+        """Account for actual staged file lengths, including ZIP framing."""
+        expected = dict(payloads)
+        total = 0
+        for path in self.path.rglob('*'):
+            if path.is_symlink():
+                raise ArchiveError('archive.source_changed')
+            if path.is_dir():
+                continue
+            identity = expected.pop(path.relative_to(self.path).as_posix(), None)
+            info = path.stat()
+            total += info.st_size
+            if total > limit:
+                raise ArchiveError('archive.output_limit')
+            if (identity is None or not path.is_file() or info.st_nlink != 1
+                    or info.st_size != identity.size):
+                raise ArchiveError('archive.source_changed')
+        if expected:
+            raise ArchiveError('archive.source_changed')
+        return total
 
     def close(self):
         lock, self.lock = self.lock, None

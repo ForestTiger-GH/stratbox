@@ -39,6 +39,18 @@ class TransferAccess:
         self._check()
         return export_zip(self, selection, **options)
 
+    def transfer_plan(self, destination, **options):
+        """Read a verified, durable handoff plan by journal and attempt ID."""
+        from stratbox.sdk.space.results.handoff import load_plan
+        self._check()
+        return load_plan(self, destination, **options)
+
+    def resume_transfer(self, destination, **options):
+        """Reconcile first and send only proven outstanding members of a pinned plan."""
+        from stratbox.sdk.space.results.handoff import resume
+        self._check()
+        return resume(self, destination, **options)
+
     def reconcile_transfer(self, destination, **options):
         from stratbox.sdk.space.results.handoff import reconcile
         self._check()
@@ -129,6 +141,15 @@ class SpaceAccess(CandidateAccess, PublicationAccess, TransferAccess):
                 raise ValueError('A pinned reference cannot be reselected.')
             return self.store.read(ref_or_target)
         return self.store.read(self.resolve(ref_or_target, **selection))
+
+    def audit_observations(self, *, apply=False):
+        """Inspect missing publication proofs. Repair only from verified journal entries."""
+        from stratbox.sdk.space.acquisition.retention import audit
+        if type(apply) is not bool:
+            raise ValueError('apply must be a boolean.')
+        with self._gate:
+            self._check()
+            return audit(self, apply=apply)
 
     def audit_layout(self):
         """Read-only inventory of managed and unregistered files in the four public layers."""

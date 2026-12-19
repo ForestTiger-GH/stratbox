@@ -119,7 +119,8 @@ def execution_measurements(service, settings):
                     (key == 'wire_bytes' and values.get(key) is None)
                     or (type(values.get(key)) is int and values[key] >= 0) for key in keys):
                 traffic = {key: values.get(key) for key in keys}
-                for key in ('forbidden', 'origin_suspended'):
+                for key in ('forbidden', 'origin_suspended', 'accepted_304', 'rejected_304',
+                            'unconditional_retry', 'unchanged_200', 'changed_200'):
                     if type(values.get(key)) is int and values[key] > 0:
                         traffic[key] = values[key]
     except Exception:

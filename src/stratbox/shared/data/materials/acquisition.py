@@ -65,6 +65,35 @@ class FetchEvidence:
         object.__setattr__(self, "headers", immutable(self.headers))
 
 
+@dataclass(frozen=True, kw_only=True)
+class BoundFetchEvidence(FetchEvidence):
+    """Observation qualified against a selected route and a publisher coordinate.
+
+    The base record keeps its original portable schema. Such observations still
+    prove the original read, but cannot authorize a future conditional request.
+    """
+    __semantic_type_id__ = 'data.bound_fetch_evidence'
+    route_kind: str
+    route_policy_identity: str
+    effective_headers_identity: str
+    resource_identity: str
+    scope_identity: str | None = None
+
+    def __post_init__(self):
+        super().__post_init__()
+        if (self.route_kind not in {'direct', 'routed'}
+                or bool(self.route_id) != (self.route_kind == 'routed')
+                or not all((self.route_policy_identity, self.effective_headers_identity,
+                            self.resource_identity, self.actual_target_identity, self.logical_target_identity))):
+            raise StratboxValueError('http.retained_basis_required')
+
+
+def resource_identity(request):
+    """Bind the logical publication independently of file naming and observation time."""
+    return fingerprint((request.source_id, tuple(request.metadata.get(name) for name in (
+        'publisher_id', 'role', 'issue_id', 'asset_id', 'format'))))
+
+
 @dataclass(frozen=True)
 class ReadEvidence:
     __semantic_type_id__ = 'data.read_evidence'

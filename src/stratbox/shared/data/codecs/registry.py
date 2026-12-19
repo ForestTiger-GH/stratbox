@@ -111,7 +111,7 @@ def standard_type_registry():
     from stratbox.shared.data.history.policy import RevisionPolicy
     from stratbox.shared.data.journal import JournalFact, JournalPage, JournalCheckpoint
     from stratbox.shared.data.state_evidence import ObjectRef, AcceptedUseRef, AuthorityQuery, AuthorityDecision, DependencyEdge, DependencyPage
-    from stratbox.shared.data.materials.acquisition import RequestSpec, FetchEvidence, ReadEvidence, RetainedRepresentation
+    from stratbox.shared.data.materials.acquisition import RequestSpec, FetchEvidence, BoundFetchEvidence, ReadEvidence, RetainedRepresentation
     from stratbox.shared.data.materials.attribution import SourceClaim, IdentifiedMaterial
     from stratbox.shared.data.materials.carriers import Material, ImmutableMaterialRef
     from stratbox.shared.data.materials.effects import NamedEffectIntent, NamedMaterialReceipt
@@ -173,7 +173,7 @@ def standard_type_registry():
         RevisionPolicy,
         JournalFact, JournalPage, JournalCheckpoint,
         ObjectRef, AcceptedUseRef, AuthorityQuery, AuthorityDecision, DependencyEdge, DependencyPage,
-        RequestSpec, FetchEvidence, ReadEvidence, RetainedRepresentation,
+        RequestSpec, FetchEvidence, BoundFetchEvidence, ReadEvidence, RetainedRepresentation,
         SourceClaim, IdentifiedMaterial,
         Material, ImmutableMaterialRef,
         NamedEffectIntent, NamedMaterialReceipt,

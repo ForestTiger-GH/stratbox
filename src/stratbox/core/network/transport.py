@@ -17,7 +17,9 @@ from typing import BinaryIO, Callable
 from urllib.parse import unquote, urljoin, urlunsplit
 import zlib
 
-from stratbox import __version__
+from stratbox.core.network.validation import (
+    CONDITIONS, HttpRouteBinding, default_headers, describe_http_route, implemented_method, valid_condition,
+)
 from stratbox.core.limits import BudgetMeter
 from stratbox.shared.identity import ByteIdentity
 from stratbox.shared.execution import DEFAULT_PARALLELISM
@@ -283,11 +285,7 @@ def _read_body(read, headers, request, deadline, cancelled, write):
 def _follow(request, open_response, cancelled, assurance, sink=None):
     url = request.url
     deadline = monotonic() + request.deadline_seconds
-    headers = {
-        "accept-encoding": "identity",
-        "user-agent": f"Stratbox/{__version__}",
-        **request.headers,
-    }
+    headers = {**default_headers(), **request.headers}
     for hop in range(request.max_redirects + 1):
         if cancelled is not None and cancelled():
             return HttpFailure("cancelled", "admission")
@@ -329,7 +327,7 @@ def _follow(request, open_response, cancelled, assurance, sink=None):
             response = HttpResponse(
                 status, buffer.getvalue() if sink is None else b"", incoming, datetime.now(timezone.utc),
                 f"https://{public_https_parts(url).hostname}", assurance,
-                sha256(url.encode("utf-8")).hexdigest(), wire_size,
+                sha256(url.encode("utf-8")).hexdigest(), wire_size, redirected=bool(hop),
             )
             return response if sink is None else HttpStreamResponse(response, identity)
     raise AssertionError("Redirect limit exhausted")
@@ -370,6 +368,9 @@ class RequestsTransport:
         self._active_writes = self._peak_writes = 0
         self._completed_requests = 0
         self._request_seconds = 0.0
+
+    def describe_route(self, request):
+        return HttpRouteBinding.direct(request, policy=("tls_host", self._tls_options))
 
     def statistics(self):
         """Measure admitted network hops separately from queued exchanges.
@@ -577,8 +578,11 @@ class HttpsRoute:
     source_hosts: tuple[str, ...]
     gateway_base: str
     methods: frozenset[str] = frozenset({"GET"})
+    conditional_get: bool = False
 
     def __post_init__(self):
+        if type(self.conditional_get) is not bool or self.conditional_get and "GET" not in self.methods:
+            raise ValueError("Conditional validation requires GET")
         if not re.fullmatch(r"[A-Za-z0-9_.-]{1,80}", self.route_id):
             raise ValueError("Invalid route identifier")
         if isinstance(self.source_hosts, str) or isinstance(self.methods, str):
@@ -597,9 +601,14 @@ class HttpsRoute:
 
     def wire_request(self, request: HttpRequest) -> HttpRequest:
         source = public_https_parts(request.url)
+        conditions = request.headers.keys() & CONDITIONS
+        if conditions:
+            if (not self.conditional_get or request.method != "GET" or len(conditions) != 1
+                    or not all(valid_condition(k, request.headers[k]) for k in conditions)):
+                raise ValueError("Invalid conditional request")
         if (
             source.hostname not in self.source_hosts or request.method not in self.methods
-            or not request.permits(request.url) or not request.headers.keys() <= _GATEWAY_HEADERS
+            or not request.permits(request.url) or not request.headers.keys() <= _GATEWAY_HEADERS | conditions
         ):
             raise ValueError("Request is outside the configured route")
         gateway = public_https_parts(self.gateway_base)
@@ -615,7 +624,7 @@ class HttpsRoute:
         return ByteIdentity.of(canonical_manifest_bytes({
             "schema": "https-route.v1", "route_id": self.route_id,
             "source_hosts": sorted(self.source_hosts), "gateway_base": self.gateway_base,
-            "methods": sorted(self.methods),
+            "methods": sorted(self.methods), "conditional_get": self.conditional_get,
         })).sha256
 
     @property
@@ -629,6 +638,9 @@ class RoutedTransport:
     def __init__(self, backend: StreamingHttpTransport, routes: tuple[HttpsRoute, ...], *,
                  direct_hosts: frozenset[str] | None = None):
         self._backend = backend
+        self.supported_http_operations = frozenset(
+            operation for method, operation in (("exchange", "fetch_buffered"), ("exchange_into", "fetch_streamed"))
+            if implemented_method(backend, method))
         self._routes = {}
         ids = set()
         for route in routes:
@@ -640,6 +652,26 @@ class RoutedTransport:
             for host in direct_hosts:
                 HttpsEndpoint(host, "/")
         self._direct_hosts = None if direct_hosts is None else frozenset(direct_hosts)
+
+    @property
+    def policy_identity(self):
+        from stratbox.shared.identity import canonical_manifest_bytes
+        return sha256(canonical_manifest_bytes({
+            "routes": sorted({r.policy_identity for r in self._routes.values()}),
+            "direct_hosts": None if self._direct_hosts is None else sorted(self._direct_hosts),
+        })).hexdigest()
+
+    def describe_route(self, request):
+        route = self.route_for(request)
+        if route is None:
+            if (self._direct_hosts is not None
+                    and public_https_parts(request.url).hostname not in self._direct_hosts):
+                raise ValueError("Direct access is outside the configured routes")
+            return describe_http_route(self._backend, request)
+        wire = route.wire_request(request)
+        return HttpRouteBinding.for_wire(
+            request, wire, kind="routed", route_id=route.route_id,
+            policy_identity=route.policy_identity, conditional_get=route.conditional_get)
 
     @property
     def accounts_http_budget(self):
@@ -673,7 +705,7 @@ class RoutedTransport:
         if isinstance(result, HttpFailure):
             return result
         response = result.response if isinstance(result, HttpStreamResponse) else result
-        if not isinstance(response, HttpResponse) or response.route_id is not None or not self._wire_matches(wire, response):
+        if not isinstance(response, HttpResponse) or response.route_id is not None or response.redirected or not self._wire_matches(wire, response):
             return HttpFailure("destination_forbidden", "headers")
         qualified = replace(
             response, route_id=route.route_id, logical_target_sha256=sha256(request.url.encode()).hexdigest(),

@@ -9,18 +9,30 @@ from uuid import uuid4
 
 from stratbox.actions.model.immutable import fingerprint
 from stratbox.core.execution.contracts import ExecutionSettings
-from stratbox.core.runtime.capabilities import CapabilityRequirement, ProviderBinding
+from stratbox.core.runtime.bundle import BorrowedRole, LazyProvider
+from stratbox.core.runtime.capabilities import BindingError, CapabilityRequirement, ProviderBinding
+from stratbox.core.runtime.policy import TECHNICAL_ROLES, ProviderPolicy, normalize_policy
 from stratbox.shared.errors import StratboxValueError
 
 if TYPE_CHECKING:
     from stratbox.core.runtime.profiles.contracts import PersistentLimits
 
 
-TECHNICAL_ROLES = frozenset({'filestore', 'http', 'secrets', 'excel_styles'})
 SERVICE_ROLES = frozenset({'source_state', 'notification_state', 'lifecycle', 'products'})
 
 
-def describe_binding(role: str, value: object) -> str:
+def describe_binding(role: str, value: object, policy: ProviderPolicy | None = None) -> str:
+    if isinstance(value, (LazyProvider, BorrowedRole)):
+        if role == 'http' and policy is not None and policy.http == 'disabled':
+            return 'unavailable'
+        if isinstance(value, BorrowedRole):
+            return value.owner.describe_role(role) if value.role == role else 'capability_missing'
+        return 'deferred'
+    if policy is not None:
+        try:
+            policy.admit(role, value)
+        except BindingError as error:
+            return error.code.removeprefix('provider.')
     if value is None:
         return 'unavailable'
     if isinstance(value, ProviderBinding):
@@ -47,7 +59,8 @@ def _limit_metadata(limits):
 class RuntimeConfiguration:
     settings: ExecutionSettings | None = None
     providers: Mapping[str, object] | None = field(default=None, repr=False)
-    provider_discovery: bool = True
+    provider_discovery: bool | None = None
+    provider_policy: ProviderPolicy | None = field(default=None, kw_only=True)
     limits: PersistentLimits | None = field(default=None, kw_only=True)
     _explicit_tokens: Mapping[str, str] = field(init=False, repr=False)
 
@@ -55,8 +68,9 @@ class RuntimeConfiguration:
         settings = self.settings if self.settings is not None else ExecutionSettings()
         if not isinstance(settings, ExecutionSettings):
             raise StratboxValueError('execution.invalid_settings')
-        if type(self.provider_discovery) is not bool:
-            raise StratboxValueError('provider.configuration_invalid')
+        policy = normalize_policy(self.provider_policy, self.provider_discovery)
+        object.__setattr__(self, 'provider_policy', policy)
+        object.__setattr__(self, 'provider_discovery', policy.discovery)
         try:
             roles = {} if self.providers is None else dict(self.providers)
             for role in roles:
@@ -70,16 +84,20 @@ class RuntimeConfiguration:
         }))
 
     def describe_role(self, role: str) -> str:
+        if role == 'http' and self.provider_policy.http == 'disabled':
+            return 'unavailable'
         if role in self.providers:
-            return describe_binding(role, self.providers[role])
+            return describe_binding(role, self.providers[role], self.provider_policy)
         if role in SERVICE_ROLES:
             return 'ready'
         if role in TECHNICAL_ROLES:
-            return 'deferred' if self.provider_discovery else 'ready'
+            if self.provider_discovery:
+                return 'deferred'
+            return 'ready' if self.provider_policy.allows_default(role) else 'missing'
         return 'missing'
 
     def identity(self, kind: str) -> str:
         settings = {item.name: getattr(self.settings, item.name)
                     for item in fields(ExecutionSettings) if item.name != 'staging_directory'}
-        return fingerprint(('stratbox.runtime-configuration/1', kind, self.provider_discovery,
+        return fingerprint(('stratbox.runtime-configuration/2', kind, self.provider_policy.digest,
                             settings, _limit_metadata(self.limits), self._explicit_tokens))

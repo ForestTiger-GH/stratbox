@@ -138,7 +138,8 @@ def make_context(coordinator, run, task, inputs):
                 and (item.when is None or item.selected(command.settings, task.bound_parameters)))
             if selected.http_offer is not None:
                 view = BoundHTTPProvider(selected.adapter, selected.http_offer, requirements, authority_inputs,
-                    checkpoint=checkpoint, remaining=remaining, budget=budget)
+                    checkpoint=checkpoint, remaining=remaining, budget=budget,
+                    routed_only=selected.route == 'routed', scope_digest=selected.scope_digest)
             else:
                 canonical_reads = bind_canonical_reads(role, requirements, authority_inputs, accepted_input,
                     lambda material: subjects.admit_material(material, read_basis='retention_read' in evidence_names)

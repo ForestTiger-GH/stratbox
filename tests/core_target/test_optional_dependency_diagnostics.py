@@ -23,10 +23,10 @@ def check_dependency(error, module, extra):
     assert error.code == 'provider.optional_dependency_missing'
     assert error.module == module and error.extra == extra
     assert dict(standard_error_catalog().get(error.code).validate_context(error.context)) == {
-        'module': module, 'extra': extra}
+        'module': module, 'extra': extra, 'reason': 'import_failed'}
     occurrences = normalize_exception(error)
     assert occurrences[-1].code == error.code
-    assert dict(occurrences[-1].context) == {'module': module, 'extra': extra}
+    assert dict(occurrences[-1].context) == {'module': module, 'extra': extra, 'reason': 'import_failed'}
     assert occurrences[-1].omitted_context_fields == 0
     assert occurrences[-1].cause_refs
     assert 'Private' not in json.dumps([diagnostic_view(item) for item in occurrences])
@@ -79,7 +79,7 @@ def test_selected_document_backend_failure_is_typed_before_format_parsing(monkey
             assert result.outcome == 'failed' and not result.outputs
             failures = [item for item in result.diagnostics if item.code == 'provider.optional_dependency_missing']
             assert len(failures) == 1
-            assert dict(failures[0].context) == {'module': module, 'extra': extra}
+            assert dict(failures[0].context) == {'module': module, 'extra': extra, 'reason': 'import_failed'}
             assert failures[0].omitted_context_fields == 0
             assert 'diagnostic.contract_violation' not in result.diagnostic_codes
 
@@ -92,3 +92,27 @@ def test_missing_extra_discloses_only_a_bounded_logical_reference():
     assert occurrence.context['module'].startswith('sha256:')
     assert occurrence.omitted_context_fields == 0
     assert 'private' not in json.dumps(diagnostic_view(occurrence))
+
+
+@pytest.mark.parametrize('error,reason', [
+    (ModuleNotFoundError(name='fixture'), 'missing_module'),
+    (ModuleNotFoundError(name='nested'), 'missing_dependency'),
+    (ImportError('private'), 'import_failed'),
+    (OSError('private'), 'import_failed'),
+])
+def test_dependency_failure_is_distinguishable_without_import_details(monkeypatch, error, reason):
+    def broken(name):
+        raise error
+    monkeypatch.setattr(dependencies, 'import_module', broken)
+    with pytest.raises(dependencies.MissingExtra) as caught:
+        dependencies.require_extra('fixture.optional_backend', 'documents')
+    assert caught.value.reason == reason
+    record = diagnostic_view(normalize_exception(caught.value)[-1])
+    assert record['context']['reason'] == reason and 'private' not in json.dumps(record)
+
+
+def test_installed_incompatible_module_is_not_treated_as_absent():
+    from packaging.requirements import Requirement
+    with pytest.raises(dependencies.MissingExtra) as caught:
+        dependencies.require_extra('packaging', 'notebooks', requirement=Requirement('packaging<1'))
+    assert caught.value.reason == 'version_incompatible'

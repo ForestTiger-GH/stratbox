@@ -46,12 +46,18 @@ def _prefixes(space, task, args):
     return sorted({space.routes.resolve(t).prefix for t in targets})
 
 
-def _key(space, task, request):
+def _key(space, task, request, *, preview=False):
     spec = TASKS.get(task)
     if spec is None:
         return None
     if not spec.reusable:
         return
+    if task == 'banking_forms':
+        from stratbox.sdk.analytical.forms.appearance import appearance
+        selected = space._scope.peek('excel_styles') if preview else space._scope.resolve('excel_styles')
+        if selected is None:
+            return
+        request = dict(request, appearance=appearance(selected.adapter))
     if task == 'banking_forms' and not request.get('date_to'):
         # The effective calendar and the observed cut-off both advance daily.
         request = dict(request, observed_through=form_now().date().isoformat())
@@ -176,7 +182,7 @@ def ready(space, task, request, progress=None, *, preview=False, regional=None, 
         return
     if regional is None and space.reuse == 'validate' and space.network_allowed('cbr.') and task != 'kep2':
         return
-    key = regional or _key(space, task, request)
+    key = regional or _key(space, task, request, preview=preview)
     if not key:
         return
     targets = () if regional else open_targets(task, request)

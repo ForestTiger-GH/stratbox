@@ -3,7 +3,6 @@
 from contextlib import closing
 import csv
 from hashlib import sha256
-from importlib.metadata import distribution
 import json
 from pathlib import Path
 from shutil import copytree
@@ -112,7 +111,7 @@ def test_regional_client_import_build_and_replay(tmp_path, monkeypatch):
     exec(settings, env)
     assert env['NETWORK'] == 'cbr' and env['ARCHIVE_FOLDER'] is None
     root = tmp_path / 'data'
-    env.update(INSTALL_FROM_GIT=False, IN_COLAB=False, DATA_ROOT=root)
+    env.update(INSTALL_FROM_GIT=False, IN_COLAB=False, DATA_ROOT=root, STRICT_INSTALL=False)
     exec(install, env)
     events = []
 
@@ -182,21 +181,24 @@ def _scenario(task, inputs):
         options = {'input_dir': inputs, 'expected_families': (recognize(_FRANK_SELECTED)[0].source_id,),
                    'cleanup_mode': 'archive_only'}
     elif task == 'cbr_originals':
-        from tests.integration.notebook_tasks.http_fixture import ResourceHTTP
+        from tests.integration.notebook_tasks.test_analytical_archives import _PublicationHTTP
         from tests.integration.notebook_tasks.test_originals import workbook_bytes
 
         source_id = 'cbr.funding.dep_corp'
         with StrategyBox() as box:
             url = box.sources.source(source_id).publication.locator
-        providers['http'] = ResourceHTTP({url: (workbook_bytes('Original publisher workbook'),
-            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')})
+        providers['http'] = _PublicationHTTP()
+        providers['http'].resources[url] = (workbook_bytes('Original publisher workbook'),
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
         options = {'source_ids': (source_id,)}
     elif task == 'escrow_history':
         from tests.integration.notebook_tasks.test_escrow import _ten_measure_publication
 
-        original = inputs / '01062026.xlsx'
-        original.write_bytes(_ten_measure_publication())
-        options = {'issues': ('2026-06-01',), 'original_inputs': {'2026-06-01': original}}
+        issues = ('2026-05-01', '2026-06-01')
+        files = dict(zip(issues, (inputs / '01052026.xlsx', inputs / '01062026.xlsx')))
+        for original in files.values():
+            original.write_bytes(_ten_measure_publication())
+        options = {'issues': issues, 'original_inputs': files}
     elif task == 'industry_apk':
         from tests.integration.notebook_tasks.test_industry import originals
 
@@ -218,7 +220,8 @@ def _scenario(task, inputs):
     elif task == 'dbf_csv':
         from tests.integration.standard_routes.test_selective_form_exports_example import dbf_bytes
 
-        (inputs / '101-20260401.dbf').write_bytes(dbf_bytes(b'0001.20'))
+        with ZipFile(inputs / '101-20260401.zip', 'w') as archive:
+            archive.writestr('form.dbf', dbf_bytes(b'0001.20'))
         options = {'originals_dir': inputs, 'dates_override': ('2026-04-01',), 'form_codes': ('101',)}
     elif task == 'banking_forms':
         from tests.unit.macrobanks.cbr_forms.support import character_dbf
@@ -244,32 +247,43 @@ def _inspect_product(path):
         assert path.stat().st_size
 
 
-def _open_notebook(tmp_path, task, options, providers, installed_dist):
-    archive_path = tmp_path / 'notebooks.zip'
-    build(tmp_path / 'notebooks', revision=REVISION, archive=archive_path)
-    with ZipFile(archive_path) as bundle:
-        notebook = json.loads(bundle.read(CLIENTS[task]))
-    settings, _, workspace, execute, results = (''.join(cell['source'])
-        for cell in notebook['cells'] if cell['cell_type'] == 'code')
+def _client_cells(tmp_path, task, client):
+    if client:
+        raw = Path(client['path']).read_bytes()
+        assert sha256(raw).hexdigest() == client['sha256']
+    else:
+        path = REGIONAL_FILENAME if task == 'regional_mart' else CLIENTS[task]
+        build(tmp_path / 'notebooks', revision=REVISION)
+        raw = (tmp_path / 'notebooks' / path).read_bytes()
+    notebook = json.loads(raw)
+    assert notebook['metadata']['stratbox']['task'] == task
+    nbformat.validate(notebook)
+    return tuple(''.join(cell['source']) for cell in notebook['cells'] if cell['cell_type'] == 'code')
+
+
+def _open_notebook(tmp_path, task, options, providers, installed_dist, client=None):
+    settings, install, workspace, execute, results = _client_cells(tmp_path, task, client)
     namespace = {}
     exec(settings, namespace)
     namespace.update(DATA_ROOT=tmp_path / 'data',
         MAX_PARALLEL=1 if task == 'industry_apk' else 2,
         RUN_MODE='update' if providers else 'offline', IN_COLAB=False, AUTO_DOWNLOAD=False,
-        INSTALL_VERIFIED=True, INSTALLATION={}, installed_dist=installed_dist, release_record=None,
-        current_provenance=lambda: {})
+        INSTALL_FROM_GIT=False, PROVIDERS=providers, STRICT_INSTALL=bool(client and client['record']),
+        LOCAL_WHEEL_RELEASE_RECORD=client['record'] if client else None)
     # Local fixture locations are only used by this test to simulate manual
     # delivery. Neither runtime entrance receives a path option.
     namespace['OPTIONS'].update({key: value for key, value in options.items()
         if key not in ('input_dir', 'source', 'original_inputs', 'originals_dir', 'index')})
+    exec(install, namespace)
     exec(workspace, namespace)
-    namespace['workspace'].providers.update(providers)
+    if namespace['STRICT_INSTALL']:
+        assert namespace['INSTALLATION']['revision_verified']
     return namespace, workspace, execute, results
 
 
-def _notebook(tmp_path, task, options, providers, installed_dist=None):
+def _notebook(tmp_path, task, options, providers, installed_dist=None, client=None):
     namespace, workspace, execute, results = _open_notebook(
-        tmp_path, task, options, providers, installed_dist or distribution('stratbox'))
+        tmp_path, task, options, providers, installed_dist, client)
     space = namespace['workspace']
     if task == 'frank_rg':
         inbox = space.incoming(options['expected_families'][0])
@@ -510,7 +524,9 @@ def _inspect_dbf(result, paths, originals):
     assert rows == [['CODE', 'VALUE'], ['001', '0001.20'], ['002', '0002.30']]
     preservation = json.loads(evidence.read_text('utf-8'))
     assert [field['name'] for field in preservation['fields']] == ['CODE', 'VALUE']
-    assert preservation['source']['sha256'] == sha256(originals['101-20260401.dbf']).hexdigest()
+    from io import BytesIO
+    with ZipFile(BytesIO(originals['101-20260401.zip'])) as archive:
+        assert preservation['source']['sha256'] == sha256(archive.read('form.dbf')).hexdigest()
 
 
 def _inspect_kep2(result, paths):
@@ -555,9 +571,9 @@ def _inspect_route(task, result, paths, originals, options, providers):
     elif task == 'escrow_history':
         with closing(load_workbook(path, data_only=True)) as book:
             assert len(book.sheetnames) == 10 and book['КДКД']['B5'].value == 12.25
-        assert _group_evidence(result, 'publications')['coverage']['counts']['satisfied'] == 1
+        assert _group_evidence(result, 'publications')['coverage']['counts']['satisfied'] == 2
     elif task == 'cbr_originals':
-        (body, _), = providers['http'].resources.values()
+        body = originals['workbook']
         assert path == result.store.root / 'originals/russia/authorities/cbr/funding/02_05_Dep_corp.xlsx'
         assert path.read_bytes() == body
     elif task == 'frank_rg':
@@ -580,16 +596,28 @@ def test_generated_dbf_client_uses_exact_pairs_and_reuses_the_conversion(tmp_pat
     smoke_generated_notebook(tmp_path, 'dbf_csv', installed_dist=checkout_dist)
 
 
-def smoke_generated_notebook(tmp_path, task, *, installed_dist=None):
+def smoke_generated_notebook(tmp_path, task, *, installed_dist=None, client=None):
     """Run installed clients by default and allow checkout fixtures for focused regressions."""
+    if task == 'regional_mart':
+        return _regional_smoke(tmp_path, client)
     inputs = tmp_path / 'inputs'
     inputs.mkdir()
     options, providers = _scenario(task, inputs)
     originals = {path.name: path.read_bytes() for path in inputs.iterdir()}
-    namespace, workspace, execute, results = _notebook(tmp_path, task, options, providers, installed_dist)
+    if task == 'cbr_originals':
+        http = providers['http']
+        url, = http.resources
+        originals['workbook'], media = http.resources[url]
+    namespace, workspace, execute, results = _notebook(tmp_path, task, options, providers, installed_dist, client)
 
     outputs = []
     for run_index, show_progress in enumerate((True, False)):
+        if run_index and task == 'cbr_originals':
+            first = result.original_refs
+            http.statuses[url] = 304
+            http.resources[url] = b'', media
+            namespace.update(REUSE='validate')
+            exec(workspace, namespace)
         namespace['SHOW_PROGRESS'] = show_progress
         exec(execute, namespace)
         exec(results, namespace)
@@ -601,14 +629,17 @@ def smoke_generated_notebook(tmp_path, task, *, installed_dist=None):
         paths = result.downloads()
         assert paths and all(path.is_relative_to(namespace['DATA_ROOT']) for path in paths)
         assert not any(path.suffix == '.zip' for path in paths)
+        if task == 'cbr_originals' and run_index:
+            row = result.manifest['coverage']['units'][options['source_ids'][0]]['detail']
+            assert row['http_status'] == 304 and row['action'] == 'revalidate'
+            assert result.original_refs == first and http.requests == [url, url]
         if task == 'escrow_history':
             source, = namespace['workspace'].inventory('cbr.project_finance.escrow', issue='2026-06-01')
             assert namespace['workspace'].read(source) == originals['01062026.xlsx']
             base = 'russia/authorities/cbr/project-finance'
             assert source.relative_path == f'originals/{base}/01062026.xlsx'
-            record, = result.records_refs
-            assert record.relative_path == f'records/{base}/2026/2026-06-01.csv'
-            _assert_only_branch(namespace['DATA_ROOT'] / 'records', namespace['DATA_ROOT'] / record.relative_path)
+            assert {ref.relative_path for ref in result.records_refs} == {
+                f'records/{base}/2026/{day}.csv' for day in options['issues']}
         if task == 'frank_rg':
             inbox = namespace['workspace'].incoming(options['expected_families'][0])
             assert {file.name: file.read_bytes() for file in inbox.iterdir() if file.is_file()} == originals
@@ -633,7 +664,7 @@ def smoke_generated_notebook(tmp_path, task, *, installed_dist=None):
         _restore_snapshot(tmp_path, (namespace['DATA_ROOT'],))
         inputs.rename(tmp_path / 'inputs-away')
     initial_workspace = namespace['workspace']
-    namespace.update(OPEN_RUN_ID=run_id, OPTIONS={'not_a_task_parameter': object()})
+    namespace.update(OPEN_RUN_ID=run_id, OPTIONS={'not_a_task_parameter': object()}, DOWNLOAD_ZIP=True)
     exec(workspace, namespace)
     assert namespace['workspace'] is not initial_workspace
     new_workspace = namespace['workspace']
@@ -643,6 +674,20 @@ def smoke_generated_notebook(tmp_path, task, *, installed_dist=None):
         exec(results, namespace)
         reopened = namespace['result']
         assert reopened.manifest['task']['run_id'] == run_id
+        download = namespace['download']
+        with ZipFile(download.path) as archive:
+            assert archive.testzip() is None
+            assert len(archive.namelist()) == download.descriptor.count
+            assert sum(item.file_size for item in archive.infolist()) == download.descriptor.input_bytes
+            if task == 'dbf_csv':
+                assert 'dbf_collection_report.json' in archive.namelist()
+                archive.extractall(tmp_path / 'exchange')
+            elif task == 'cbr_originals':
+                assert 'collection_report.json' in archive.namelist()
+            else:
+                assert set(download.sources) == set(reopened.primary())
+        namespace['download_session'].close()
+        assert not download.path.exists()
         available, downloads = reopened.presentation()
         assert set(available) == set(available_before)
         assert set(downloads) == set(downloads_before)
@@ -659,10 +704,26 @@ def smoke_generated_notebook(tmp_path, task, *, installed_dist=None):
     assert new_workspace.store.list() == published
     new_workspace.close()
     if task == 'escrow_history':
-        _check_escrow_gap(tmp_path / 'gap')
+        _check_escrow_gap(tmp_path / 'gap', client)
+    if task == 'dbf_csv':
+        from stratbox.sdk import DataSpace
+        with DataSpace.open(tmp_path / 'receiver', mode='offline') as receiver:
+            moved = receiver.import_dbf_readables(tmp_path / 'exchange')
+            assert moved.outcome == 'succeeded' and len(moved.readable_refs) == 2
+            _inspect_dbf(result, moved.files(role='readables'), originals)
+    return _evidence(namespace, result, originals, downloads)
 
 
-def _check_escrow_gap(tmp_path):
+def _evidence(namespace, result, originals, downloads):
+    installation = namespace['INSTALLATION']
+    return {'outcome': result.outcome, 'run_id': result.run_id, 'reopened': True,
+            'inputs': sorted(originals), 'outputs': sorted(path.name for path in downloads),
+            'verified': installation['revision_verified'] and namespace['STRICT_INSTALL'],
+            'archive_sha256': installation.get('archive_sha256'),
+            'zip_members': namespace['download'].descriptor.count, 'runs': 2}
+
+
+def _check_escrow_gap(tmp_path, client):
     from stratbox.sdk.analytical.history.naming import SOURCE
     from stratbox.shared.data.materials.carriers import Material
     from tests.integration.notebook_tasks.test_escrow import _ten_measure_publication
@@ -675,7 +736,7 @@ def _check_escrow_gap(tmp_path):
                             for issue in (issues[0], issues[-1])},
         'output_format': 'xlsx',
     }
-    namespace, workspace, execute, results = _notebook(tmp_path, 'escrow_history', options, {})
+    namespace, workspace, execute, results = _notebook(tmp_path, 'escrow_history', options, {}, client=client)
     namespace['SHOW_PROGRESS'] = False
     namespace['OPTIONS']['allow_partial'] = False
     exec(execute, namespace)
@@ -720,24 +781,50 @@ def test_preview_releases_shared_root_even_on_failure(tmp_path, checkout_dist):
         assert other.root == namespace['DATA_ROOT']
 
 
-def test_release_packaging_regenerates_every_pin_from_checked_source(tmp_path):
-    from scripts.package_analytical_release import package
-    wheel = tmp_path / 'fixture.whl'
-    wheel.write_bytes(b'checked payload')
-    record = dict(filename=wheel.name, build_identity='abc', source_revision=REVISION,
-                  sha256=sha256(wheel.read_bytes()).hexdigest())
-    report = dict(result='passed', source_unchanged=True, source_commit=REVISION,
-                  source_build_identity='abc', release_wheel=record)
-    target = tmp_path / 'release.zip'
-    assert package(report, wheel, target) == sha256(target.read_bytes()).hexdigest()
-    with ZipFile(target) as bundle:
-        assert json.loads(bundle.read('local/release.json')) == record
-        assert bundle.read('local/fixture.whl') == wheel.read_bytes()
-        books = [name for name in bundle.namelist() if name.endswith('.ipynb')]
-        assert len(books) == 8
-        assert all(json.loads(bundle.read(name))['metadata']['stratbox']['revision'] == REVISION for name in books)
-    with pytest.raises(ValueError, match='qualified release report'):
-        package(dict(report, source_commit='f' * 40), wheel, target)
-    wheel.write_bytes(b'changed')
-    with pytest.raises(ValueError, match='Wheel bytes'):
-        package(report, wheel, target)
+def _regional_smoke(tmp_path, client):
+    from datetime import date
+    from stratbox.actions.products.regional_mart.contracts import BOOK_NAMES
+    from stratbox.sdk import DataSpace
+    from tests.integration.space.test_regional_archive import _SME, _write
+    from tests.integration.space.test_regional_manual import _cell
+
+    task = 'regional_mart'
+    settings, install, ingest, run, replay = _client_cells(tmp_path, task, client)
+    source = _write(tmp_path / 'history/2025-12-10_SME-REG.csv', _SME)
+    env = {}
+    exec(settings, env)
+    env.update(DATA_ROOT=tmp_path / 'data', NETWORK='offline', INSTALL_FROM_GIT=False, IN_COLAB=False,
+               STRICT_INSTALL=bool(client and client['record']), LOCAL_WHEEL_RELEASE_RECORD=client['record'] if client else None,
+               ARCHIVE_FOLDER=source.parent, AS_OF='2026-01-10', DATE_TO='2025-12-31',
+               COVERAGE_ZIP=True, REPLAY=True, PROFILE='ru-core')
+    exec(install, env)
+    exec(ingest, env)
+    exec(run, env)
+    result = env['result']
+    assert result.outcome == 'partial'
+    assert result.manifest['metrics']['values'] > 0
+    assert {path.name for path in env['books']} == set(BOOK_NAMES.values())
+    with env['download_session']:
+        with ZipFile(env['coverage_zip']) as archive:
+            assert set(archive.namelist()) == {*BOOK_NAMES.values(), 'coverage.json'}
+            coverage = json.loads(archive.read('coverage.json'))['coverage']
+            for role, name in BOOK_NAMES.items():
+                assert coverage[role]['fns.sme.cnt_total']['latest'] == env['DATE_TO']
+                book_path = next(path for path in env['books'] if path.name == name)
+                assert archive.read(name) == book_path.read_bytes()
+                with closing(load_workbook(book_path, read_only=True, data_only=True)) as book:
+                    assert _cell(book, 'МСП_Всего', 'sb-ru:belgorod@subject', date(2025, 12, 31)) == 6
+        assert env['download'].state == 'offered'
+        assert sha256(b''.join(env['download'].chunks())).hexdigest() == env['download'].sha256
+        assert env['download'].state == 'consumed'
+    assert not env['coverage_zip'].exists()
+    exec(replay, env)
+    assert env['replay_books'] == env['books']
+    with DataSpace.open(env['DATA_ROOT'], create=False, mode='offline') as space:
+        reopened = space.open_result(task, result.run_id)
+        assert reopened.downloads() == env['books'] and reopened.snapshot_id == result.snapshot_id
+    return _evidence(env, result, [source.name], env['books'])
+
+
+def test_managed_regional_notebook_reopens_real_books(tmp_path):
+    _regional_smoke(tmp_path, None)

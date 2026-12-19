@@ -5,17 +5,14 @@ from inspect import getattr_static
 from types import BuiltinFunctionType, FunctionType, MethodType
 from urllib.parse import unquote
 
-from stratbox.core.network.contracts import HttpRequest, HttpResponse, HttpStreamResponse, HttpsEndpoint, public_https_parts
+from stratbox.core.network.contracts import HttpFailure, HttpRequest, HttpResponse, HttpStreamResponse, HttpsEndpoint, public_https_parts
+from stratbox.core.network.validation import (
+    CONDITIONS, HttpRouteBinding, describe_http_route, implemented_method, valid_condition,
+)
 from stratbox.core.runtime.grants import read_request
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.materials.acquisition import RequestSpec, RetainedRepresentation
 from stratbox.shared.errors.failures import ExecutionFailure
-
-
-def implemented_method(adapter, name):
-    """Inspect an actual method without executing properties or adapter hooks."""
-    member = getattr_static(adapter, name, None)
-    return type(member) in (FunctionType, MethodType, BuiltinFunctionType)
 
 
 @dataclass(frozen=True, slots=True)
@@ -34,7 +31,19 @@ class HttpOffer:
         provider_type = type(adapter)
         stable = (getattr_static(provider_type, '__getattribute__') is object.__getattribute__
             and getattr_static(provider_type, '__getattr__', None) is None)
-        return cls(transport, implemented_method(adapter, 'exchange_into'), stable)
+        streamed = implemented_method(adapter, 'exchange_into')
+        # A wrapper may restrict the dispatch surface it implements. Never
+        # execute a property or an adapter hook during capability discovery.
+        offered = getattr_static(adapter, 'http_offer', None)
+        if isinstance(offered, cls):
+            transport = transport if offered.buffered == transport else None
+            streamed = streamed and offered.streamed is True
+            stable = stable and offered.stable_dispatch is True
+        supported = getattr_static(adapter, 'supported_http_operations', None)
+        if isinstance(supported, frozenset):
+            transport = transport if 'fetch_buffered' in supported else None
+            streamed = streamed and 'fetch_streamed' in supported
+        return cls(transport, streamed, stable)
 
     @property
     def operations(self):
@@ -50,11 +59,11 @@ class HttpOffer:
 
 def conditional_request(request, retained):
     headers = {key: value for key, value in request.headers.items()
-               if key.lower() not in {'if-none-match', 'if-modified-since'}}
-    if isinstance(retained, RetainedRepresentation):
-        if 'etag' in retained.validators:
+               if key.lower() not in CONDITIONS}
+    if request.method == 'GET' and isinstance(retained, RetainedRepresentation):
+        if valid_condition('if-none-match', retained.validators.get('etag')):
             headers['If-None-Match'] = retained.validators['etag']
-        elif 'last-modified' in retained.validators:
+        elif valid_condition('if-modified-since', retained.validators.get('last-modified')):
             headers['If-Modified-Since'] = retained.validators['last-modified']
     return replace(request, headers=headers)
 
@@ -71,41 +80,97 @@ def _exchange(request, remaining, budget):
         budget=budget)
 
 
-def http_operations(adapter, offer, requirements, inputs, *, checkpoint, remaining, budget):
-    """Return only the selected operations, each bound to its named request input."""
+def http_operations(adapter, offer, requirements, inputs, *, checkpoint, remaining, budget,
+                    routed_only=False, scope_digest=None):
+    """Bind a logical request, its permitted route and exactly one validated condition."""
+    routes = {}
+    resources = {}
+    retained = inputs.get('retained')
+
+    def observe(event):
+        checkpoint()
+        if event not in {'accepted_304', 'rejected_304', 'unconditional_retry', 'unchanged_200', 'changed_200'}:
+            raise ExecutionFailure('provider.undeclared', context={'subject': 'http.observe_validation'})
+        if implemented_method(adapter, 'observe_validation'):
+            adapter.observe_validation(event)
+
+    def describe(request):
+        checkpoint()
+        read_request((request,), {})
+        if not isinstance(request, RequestSpec) or (key := fingerprint(request)) not in resources:
+            raise ExecutionFailure('provider.undeclared', context={'subject': 'http.describe_route'})
+        original_key, legacy = resources[key]
+        try:
+            projected = _exchange(request, remaining, budget)
+            route = HttpRouteBinding.unknown(projected) if legacy else describe_http_route(adapter, projected)
+            if (routed_only and route.kind != 'routed'
+                    or projected.headers.keys() & CONDITIONS and not route.conditional_get
+                    or route != routes.setdefault(original_key, route)):
+                raise ValueError('HTTP route mismatch')
+        except ExecutionFailure:
+            raise
+        except (TypeError, ValueError):
+            raise ExecutionFailure('http.destination_forbidden',
+                context={'stage': 'admission', 'reason': 'destination_forbidden'}) from None
+        return route, scope_digest
+
     def bind(requirement):
         operation = requirement.operation
         original = inputs[requirement.input_name]
-        admitted = {fingerprint(original), fingerprint(conditional_request(original, None))}
-        retained = inputs.get('retained')
-        if isinstance(retained, RetainedRepresentation) and retained.assurance == 'provider_validated':
+        stripped = fingerprint(conditional_request(original, None))
+        admitted = {stripped}
+        legacy = operation == 'fetch_buffered' and offer.protocol == 'legacy'
+        if not legacy and isinstance(retained, RetainedRepresentation) and retained.assurance == 'provider_validated':
             admitted.add(fingerprint(conditional_request(original, retained)))
+        for key in admitted:
+            resources[key] = stripped, legacy
 
         def verify(request):
             checkpoint()
             read_request((request,), {})
             if not isinstance(request, RequestSpec) or fingerprint(request) not in admitted:
                 raise ExecutionFailure('provider.undeclared', context={'subject': 'http.' + operation})
+            return describe(request)[0]
+
+        def checked(request, route, result):
+            response = result.response if isinstance(result, HttpStreamResponse) else result
+            if isinstance(response, HttpFailure) or route.kind == 'unknown':
+                return result
+            if not isinstance(response, HttpResponse):
+                return HttpFailure('invalid_http', 'headers')
+            try:
+                # A mutable provider must still describe the admitted path
+                # after the read. The response itself must match it as well.
+                if route.matches(response) and describe(request)[0] == route:
+                    return result
+            except ExecutionFailure as exc:
+                if exc.code != 'http.destination_forbidden':
+                    raise
+            if response.status_code == 304:
+                observe('rejected_304')
+            return HttpFailure('destination_forbidden', 'headers')
 
         if operation == 'fetch_buffered':
             def buffered(request):
-                verify(request)
-                if offer.protocol == 'legacy':
-                    # Preserve the typed request accepted by small functional adapters.
-                    # Validate the endpoint even when the adapter lacks transport assurance.
-                    _exchange(request, remaining, budget)
+                route = verify(request)
+                if legacy:
                     send = adapter if offer.buffered == '__call__' else getattr(adapter, offer.buffered)
                     response = send(request)
                     if isinstance(response, HttpResponse):
                         response = replace(response, origin_assurance='provider_reported',
                             transport_assurance=None, route_id=None, logical_target_sha256=None)
                     return response
-                return getattr(adapter, offer.buffered)(_exchange(request, remaining, budget))
+                result = getattr(adapter, offer.buffered)(_exchange(request, remaining, budget))
+                return checked(request, route, result)
             return buffered
 
         def streamed(request, sink, *, cancelled):
-            verify(request)
-            return adapter.exchange_into(_exchange(request, remaining, budget), sink, cancelled=cancelled)
+            route = verify(request)
+            result = adapter.exchange_into(_exchange(request, remaining, budget), sink, cancelled=cancelled)
+            return checked(request, route, result)
         return streamed
 
-    return {item.operation: bind(item) for item in requirements if item.operation in offer.operations}
+    operations = {item.operation: bind(item) for item in requirements if item.operation in offer.operations}
+    if operations:
+        operations.update(describe_route=describe, observe_validation=observe)
+    return operations

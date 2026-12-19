@@ -52,12 +52,14 @@ class ManagedExecution:
         run = current_run(self)
         resolution = resolve_series(task, args, InventoryAccess(self))
         run.check_cancelled()
+        observations = []
+        manifest = {'source_observations': observations}
         if task in _ACQUIRE:
-            refs = series.acquire(self, resolution=resolution, **args)
+            refs = series.acquire(self, resolution=resolution, _observations=observations, **args)
             outcome = 'cancelled' if run.progress.close_admission() else 'succeeded'
-            return receipt(self, task, refs, request=args, outcome=outcome)
-        result = series.refresh(self, resolution=resolution, **args)
+            return receipt(self, task, refs, request=args, outcome=outcome, manifest=manifest)
+        result = series.refresh(self, resolution=resolution, _observations=observations, **args)
         refs = tuple(r for key, group in result.items() if key.endswith('_refs') for r in group)
         outcome = 'cancelled' if run.progress.close_admission() else 'succeeded'
-        return receipt(self, task, refs, request=args, outcome=outcome,
+        return receipt(self, task, refs, request=args, outcome=outcome, manifest=manifest,
                        dataset=result['dataset'], assessment=result['assessment'])

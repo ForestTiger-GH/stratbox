@@ -27,13 +27,17 @@ def test_explicit_rolling_originals_restart_uses_304_and_retained_archive(tmp_pa
     body = buffer.getvalue()
 
     class HTTP:
+        def describe_route(self, request):
+            from stratbox.core.network import HttpRouteBinding
+            return HttpRouteBinding.direct(request)
+
         def __init__(self, status):
             self.status, self.requests = status, []
         def exchange_into(self, request, sink, *, cancelled):
             self.requests.append(request)
             payload = body if self.status == 200 else b''
             sink.write(payload)
-            response = HttpResponse(self.status, b'', {'ETag': 'fixture-v1',
+            response = HttpResponse(self.status, b'', {'ETag': '"fixture-v1"',
                 'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'},
                 datetime.now(timezone.utc), 'https://www.cbr.ru/',
                 target_sha256=sha256(request.url.encode()).hexdigest(), wire_size=len(payload))
@@ -51,7 +55,7 @@ def test_explicit_rolling_originals_restart_uses_304_and_retained_archive(tmp_pa
                 assert box.session.staging.status()['objects'] == 0
         assert len(http.requests) == 1
         if status == 304:
-            assert http.requests[0].headers['if-none-match'] == 'fixture-v1'
+            assert http.requests[0].headers['if-none-match'] == '"fixture-v1"'
     assert not reports[0]['archive_reused'] and reports[1]['archive_reused']
     assert reports[0]['archive_identity'] == reports[1]['archive_identity']
     assert reports[1]['delivery_status'] == 'confirmed'

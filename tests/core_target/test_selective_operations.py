@@ -27,6 +27,10 @@ from stratbox.shared.data.history import RevisionPolicy
 
 
 class StreamingHTTP:
+    def describe_route(self, request):
+        from stratbox.core.network import HttpRouteBinding
+        return HttpRouteBinding.direct(request)
+
     def __init__(self,*responses):
         self.responses = list(responses)
         self.requests = []
@@ -109,7 +113,7 @@ def test_streamed_receive_conditional_304_and_new_validators_survive_restart(tmp
 
 
 def test_missing_retained_body_retries_once_and_does_not_accept_a_304_as_bytes(tmp_path):
-    http = StreamingHTTP((200,b'old',{'ETag':'v1'}))
+    http = StreamingHTTP((200,b'old',{'ETag':'"v1"'}))
     supplied = providers(tmp_path,http)
     request = RequestSpec('https://fixture.example/a.csv',source_id='demo.table')
     with StrategyBox(providers=supplied) as box:
@@ -117,7 +121,7 @@ def test_missing_retained_body_retries_once_and_does_not_accept_a_304_as_bytes(t
             assert original.outcome == 'succeeded',original.diagnostics
             reference,evidence = original.output('reference'),original.output('evidence')
         (tmp_path/reference.location).unlink()
-        http.responses.extend(((304,b'',{}),(200,b'new',{'ETag':'v2'})))
+        http.responses.extend(((304,b'',{}),(200,b'new',{'ETag':'"v2"'})))
         with box.invoke('command.material.fetch',inputs={'request':request,'retained':retained(reference,evidence)},parameters={'placement':'staged'}) as result:
             assert result.outcome == 'succeeded',result.diagnostics
             material = result.output('material')
@@ -129,7 +133,7 @@ def test_missing_retained_body_retries_once_and_does_not_accept_a_304_as_bytes(t
 
 
 def test_access_scope_or_vary_change_prevents_conditional_reuse(tmp_path):
-    http = StreamingHTTP((200,b'a',{'ETag':'v1','Vary':'Accept'}),(200,b'b',{'ETag':'v2'}))
+    http = StreamingHTTP((200,b'a',{'ETag':'"v1"','Vary':'Accept'}),(200,b'b',{'ETag':'"v2"'}))
     supplied = providers(tmp_path,http)
     request = RequestSpec('https://fixture.example/a.csv',headers={'Accept':'text/csv'},metadata={'access_scope':'first'})
     with StrategyBox(providers=supplied) as box:
@@ -146,12 +150,12 @@ def test_access_scope_or_vary_change_prevents_conditional_reuse(tmp_path):
 def test_retained_bytes_do_not_authorize_caller_constructed_http_validators(tmp_path):
     from stratbox.shared.data.materials.acquisition import representation_identity
     from stratbox.shared.data.materials.acquisition import FetchEvidence, request_identity
-    http = StreamingHTTP((200,b'fresh',{'ETag':'publisher'}))
+    http = StreamingHTTP((200,b'fresh',{'ETag':'"publisher"'}))
     supplied = providers(tmp_path,http)
     request = RequestSpec('https://fixture.example/a.csv',source_id='demo.table')
     body = Material(b'caller supplied',source_id='demo.table')
     forged = FetchEvidence(request_identity(request),datetime.now(timezone.utc),200,
-        body.identity,{'etag':'claimed'},representation_identity=representation_identity(request))
+        body.identity,{'etag':'"claimed"'},representation_identity=representation_identity(request))
     body = replace(body,lineage=(forged,))
     with StrategyBox(providers=supplied) as box:
         with box.invoke('command.artifact.commit',inputs={'material':body,'destination':'originals'}) as saved:
@@ -159,7 +163,7 @@ def test_retained_bytes_do_not_authorize_caller_constructed_http_validators(tmp_
             reference = saved.output('reference')
         for explicit_evidence in (False,True):
             if explicit_evidence:
-                http.responses.append((200,b'fresh',{'ETag':'publisher'}))
+                http.responses.append((200,b'fresh',{'ETag':'"publisher"'}))
             candidate = retained(reference,forged)
             if not explicit_evidence:
                 candidate = replace(candidate,evidence=None)
@@ -194,7 +198,7 @@ def test_fixed_source_check_exposes_one_acquired_body_and_qualified_304(tmp_path
     with ZipFile(stream,'w') as workbook:
         workbook.writestr('[Content_Types].xml',b'<Types/>')
         workbook.writestr('xl/workbook.xml',b'<workbook/>')
-    http = StreamingHTTP((200,stream.getvalue(),{'ETag':'v1'}),(304,b'',{'ETag':'v1'}))
+    http = StreamingHTTP((200,stream.getvalue(),{'ETag':'"v1"'}),(304,b'',{'ETag':'"v1"'}))
     supplied = providers(tmp_path,http)
     target = SeriesTarget('cbr.funding.funds_all')
     with StrategyBox(providers=supplied) as box:
@@ -216,7 +220,7 @@ def test_fixed_source_check_exposes_one_acquired_body_and_qualified_304(tmp_path
             assert assessment.status == 'unchanged'
             assert assessment.basis == 'retained_representation_validation'
         assert len(http.requests) == 2
-        assert http.requests[-1].headers['if-none-match'] == 'v1'
+        assert http.requests[-1].headers['if-none-match'] == '"v1"'
         assert box.session.staging.status()['objects'] == 0
     supplied['source_state'].close()
 

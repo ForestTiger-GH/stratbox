@@ -88,6 +88,10 @@ def test_feed_rebuild_restores_exact_qualified_archive_after_304(tmp_path):
     asset = 'https://www.cbr.ru/vfs/credit/forms/' + name
 
     class RecordedHTTP:
+        def describe_route(self, request):
+            from stratbox.core.network import HttpRouteBinding
+            return HttpRouteBinding.direct(request)
+
         def __init__(self):
             self.conditional = []
 

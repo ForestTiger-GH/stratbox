@@ -346,7 +346,9 @@ def _workbook(context, plan, code, subjects, models, workbooks, options):
         assessment, rows = history.assessment, len(history.rows)
         del history
         parameters = {'subject_selection': subjects[code], 'format': 'xlsx'}
-        basis = product_basis(PRODUCT, history_ref, parameters)
+        from stratbox.sdk.analytical.forms.appearance import appearance
+        style = appearance(context.box.session.resolve_provider('excel_styles'))
+        basis = product_basis(PRODUCT, history_ref, dict(parameters, appearance=style))
         reference = cached_product(context, basis)
         report['workbook_cache_hit'] = reference is not None
         context.stage(_WORKBOOKS, code, 'rendering')

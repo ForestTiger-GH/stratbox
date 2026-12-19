@@ -102,7 +102,8 @@ def run_analytical(space, task, options, observe, progress):
         return reused
     scope = options.pop('scope', None) or product_scope(task, options)
     providers = space._providers()
-    try:
+    observe = space._observer(observe)
+    with space._scope.lease():
         workspace = AnalyticalWorkspace(space.store.directory('.stratbox/jobs'),
             output_root=space.store.directory('.stratbox/deliveries'), mode=space.mode,
             settings=space._settings, limits=space._limits, providers=providers,
@@ -124,5 +125,3 @@ def run_analytical(space, task, options, observe, progress):
                               roles=roles, request=request)
             remember(space, task, request, managed)
             return managed
-    finally:
-        providers['http'].close()

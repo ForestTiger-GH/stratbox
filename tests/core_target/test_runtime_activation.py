@@ -60,7 +60,7 @@ def test_different_roles_wait_for_one_bundle_and_observe_the_same_outcome(monkey
         calls.append(True)
         entered.set()
         assert release.wait(5)
-        return Providers(adapter, adapter, None if bad else adapter)
+        return Providers(adapter, adapter, adapter, close='invalid' if bad else None)
 
     def resolve(role):
         started.wait(5)

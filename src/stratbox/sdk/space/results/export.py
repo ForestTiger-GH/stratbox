@@ -56,6 +56,7 @@ class TransferSession:
                  checkpoint, progress, gate):
         self._gate = gate
         self.scope_id = uuid4().hex
+        self.run_id = self.scope_id
         self.selection, self.auxiliary, self.store = selection, auxiliary, store
         self.scratch, self.mode, self.compression = scratch, mode, compression
         self.limits, self.output_limit = limits, output_limit
@@ -101,12 +102,15 @@ class TransferSession:
             with self._gate:
                 self.checkpoint()
                 self.payloads = self._stage()
+                size = self.scratch.verify(self.payloads, self.output_limit)
+                if self.mode == 'zip' and not 0 < size <= MAX_BYTES:
+                    raise ArchiveError('archive.output_limit')
                 self.checkpoint()
             policy = [selection_digest, mode, self.compression if mode == 'zip' else None,
                       [(name, unit.sha256, unit.size) for name, unit in self.payloads]]
             self.descriptor = OfferDescriptor(self.scope_id, selection_digest,
                 sha256(canonical_manifest_bytes(policy)).hexdigest(), mode, len(self.selection.entries),
-                self.selection.size, sum(unit.size for _, unit in self.payloads))
+                self.selection.size, size)
             return asdict(self.descriptor)
         except BaseException as exc:
             self.error = exc
@@ -121,6 +125,7 @@ def _prepare(space, provider):
         return provider.prepare(digest, provider.mode)
     with space._new_box(extra_providers={'transfer': provider}) as box:
         handle = box.submit('operation.delivery.' + provider.mode, inputs={'selection': digest})
+        provider.run_id = handle.run_id
         result = None
         try:
             result = handle.result()
@@ -143,6 +148,8 @@ class Download:
 
     def __init__(self, provider, root, deadline, checkpoint):
         self.descriptor = provider.descriptor
+        self.run_id = provider.run_id
+        self.compression = provider.compression if self.descriptor.mode == 'zip' else None
         self.selection = provider.selection
         self._payloads = dict(provider.payloads)
         self._scratch = provider.scratch

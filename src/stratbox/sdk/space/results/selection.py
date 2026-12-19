@@ -12,10 +12,9 @@ from stratbox.core.formats.archives.members import ArchiveError, safe_member_nam
 from stratbox.core.formats.archives.store import ArchiveEntry, validate_output_names
 from stratbox.shared.data.space.layout import DATA_ROLES, relative_path
 from stratbox.shared.data.space.refs import FileRef
+from stratbox.shared.data.space.transfer import MAX_BYTES, MAX_MEMBERS
 from stratbox.shared.identity import ByteIdentity, canonical_manifest_bytes
 
-MAX_MEMBERS = 10_000
-MAX_BYTES = 16 * 1024**3
 AUX_LIMIT = 64 * 1024**2
 
 

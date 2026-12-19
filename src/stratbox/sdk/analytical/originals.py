@@ -174,7 +174,16 @@ def _managed_results(context, planned, window):
             yield source_id, ref if verified is not None else None, row, result.diagnostics
     if pending:
         keys = tuple(SourceStateKey(target, '', 'main') for target in pending)
-        candidates = {} if context.mode == 'refresh' else retained_materials(context.box, keys)
+        from stratbox.sdk.space.acquisition.retention import reconcile, reusable
+        candidates = {}
+        if validate and context.mode != 'refresh':
+            for key, candidate in retained_materials(context.box, keys).items():
+                try:
+                    current = space.resolve(key.source_id)
+                except FileNotFoundError:
+                    continue
+                if reusable(candidate) and reconcile(space, current, key, candidate):
+                    candidates[key] = candidate
         for target, reference, row, diagnostics in _remote_results(context, pending, candidates, window):
             if target in manual:
                 row['manual'] = manual[target]
@@ -184,6 +193,11 @@ def _managed_results(context, planned, window):
                 try:
                     reference = context.capture.original(target, '', reference, name,
                         metadata={'publication_url': url, 'format': row['format']})
+                    key = SourceStateKey(target, '', 'main')
+                    confirmed = retained_materials(context.box, (key,)).get(key)
+                    if confirmed and confirmed.acquisition:
+                        row['observation'] = reconcile(space, reference, key, confirmed)
+                        row['observed_at'] = confirmed.acquisition.evidence.observed_at.isoformat()
                 except (ValueError, OSError, StratboxError) as error:
                     reference = None
                     row.update(status='failed', stage='publication', reason=str(error)[:512])

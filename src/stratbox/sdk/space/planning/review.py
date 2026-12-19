@@ -39,6 +39,8 @@ class SpaceReview:
     items: tuple[Decision, ...]
     closed: bool
     resolutions: tuple = ()
+    http_readiness: str = 'deferred'
+    access_digest: str = ''
 
     @property
     def witness(self):
@@ -493,7 +495,8 @@ def review(space, plan, *, discover, providers):
         with ExitStack() as session:
             scan = _Review(space, session, discover, providers)
             scan.visit(plan)
-        return SpaceReview(plan, tuple(scan.items), scan.closed, tuple(scan.resolutions))
+        return SpaceReview(plan, tuple(scan.items), scan.closed, tuple(scan.resolutions),
+                           space.describe_role('http'), space._access_digest())
     except BaseException:
         if discover:
             space._index_pool.close()

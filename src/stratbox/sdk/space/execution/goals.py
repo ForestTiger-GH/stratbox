@@ -58,7 +58,7 @@ class _Progress:
         return self.summary()
 
 
-def _produce(space, run, unit, accepted):
+def _produce(space, run, unit, accepted, observations):
     run.check_cancelled()
     source = unit.source
     if unit.route.projected:
@@ -78,6 +78,7 @@ def _produce(space, run, unit, accepted):
         return Produced(members, keys)
 
     arguments = thaw(unit.arguments)
+    arguments['_observations'] = observations
     if unit.task in _ACQUIRE:
         refs = series.acquire(space, resolution=source, **arguments)
         return Produced(refs, tuple(r.key for r in refs))
@@ -95,6 +96,9 @@ def _describe(unit, index):
         operation=operation, variant=method.variant if method else '', action=unit.action,
         status=unit.action, reason=unit.reason, primary_keys=[], group_keys=[],
         alternatives=logical(unit.alternatives))
+    if unit.source and unit.source.validation:
+        ref, pin = unit.source.validation
+        row.update(candidate=ref.key, candidate_sha256=ref.sha256, observation_pin=pin)
     if method:
         answer = method.answer
         row.update(joins=answer.joins, rejected=logical(answer.rejected), residual=logical(answer.residual))
@@ -166,10 +170,12 @@ def execute_goals(space, run):
                 if shared:
                     producer, produced = cached[key]
                     row['shared_from'] = producer
+                    row['source_observations'] = rows[producer].get('source_observations', [])
                 else:
                     accepted = []
                     try:
-                        produced = _produce(space, run, owner, accepted)
+                        row['source_observations'] = []
+                        produced = _produce(space, run, owner, accepted, row['source_observations'])
                     except (ValueError, KeyError, OSError, StratboxError) as exc:
                         if session_failed(exc) or getattr(exc, 'outcome', None) in ('cancelled', 'unknown'):
                             raise

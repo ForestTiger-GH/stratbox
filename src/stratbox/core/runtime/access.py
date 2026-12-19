@@ -752,9 +752,11 @@ class _CallableHTTP(ScopedProvider):
 class BoundHTTPProvider(_Opaque):
     __slots__ = ('_operations', '_declared', 'accounts_http_budget')
 
-    def __init__(self, adapter, offer, requirements, inputs, *, checkpoint, remaining, budget):
+    def __init__(self, adapter, offer, requirements, inputs, *, checkpoint, remaining, budget,
+                 routed_only=False, scope_digest=None):
         _set(self, '_operations', http_operations(adapter, offer, requirements, inputs,
-            checkpoint=checkpoint, remaining=remaining, budget=budget))
+            checkpoint=checkpoint, remaining=remaining, budget=budget,
+            routed_only=routed_only, scope_digest=scope_digest))
         _set(self, '_declared', frozenset(item.operation for item in requirements))
         _set(self, 'accounts_http_budget', getattr(adapter, 'accounts_http_budget', False) is True)
 

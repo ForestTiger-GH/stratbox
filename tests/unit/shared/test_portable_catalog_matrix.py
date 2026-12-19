@@ -24,7 +24,7 @@ from stratbox.shared.data.history.models import ValidationCertificate, Publicati
 from stratbox.shared.data.history.policy import RevisionPolicy
 from stratbox.shared.data.journal import JournalFact, JournalPage, JournalCheckpoint
 from stratbox.shared.data.state_evidence import ObjectRef, AcceptedUseRef, AuthorityQuery, AuthorityDecision, DependencyEdge, DependencyPage
-from stratbox.shared.data.materials.acquisition import RequestSpec, FetchEvidence, ReadEvidence, RetainedRepresentation, request_identity, representation_identity
+from stratbox.shared.data.materials.acquisition import RequestSpec, FetchEvidence, BoundFetchEvidence, ReadEvidence, RetainedRepresentation, request_identity, representation_identity
 from stratbox.shared.data.materials.attribution import SourceClaim, IdentifiedMaterial
 from stratbox.shared.data.materials.carriers import Material, ImmutableMaterialRef
 from stratbox.shared.data.materials.effects import NamedEffectIntent, NamedMaterialReceipt
@@ -210,7 +210,10 @@ def standard_fixtures():
         RevisionDecisions((decision,), limits),
         RevisionPolicy(expected_members=(expectation,), limits=limits),
         fact, JournalPage('fixture-stream', 0, 1, (fact,), 1), JournalCheckpoint('fixture-stream', 0, 0, 1, {'source-state': 1}),
-        request, fetch, read, RetainedRepresentation(material_ref, representation_identity(request), {'etag': 'fixture-1'}, NOW,
+        request, fetch, BoundFetchEvidence(request_identity(request), NOW, 200, identity,
+            logical_target_identity=identity.sha256, actual_target_identity=identity.sha256,
+            route_kind='direct', route_policy_identity=identity.sha256, resource_identity=identity.sha256,
+            effective_headers_identity=identity.sha256), read, RetainedRepresentation(material_ref, representation_identity(request), {'etag': 'fixture-1'}, NOW,
             request_identity=request_identity(request), evidence=fetch),
         claim, IdentifiedMaterial(material, claim, assessment=assessment, source_uses=(use,)), material, material_ref,
         NamedEffectIntent('copy', 'fixture-store', 'exports/value.json', identity, source=material_ref.location),

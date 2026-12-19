@@ -8,7 +8,7 @@ class LocalProfile:
 
     def __init__(self, directory, *, artifact_root, dataset_root=None, file_locations=(), limits=None,
                  settings=None, providers=None, catalog=None, domains=None, observer=None,
-                 errors=None, snapshot=None, provider_discovery=True):
+                 errors=None, snapshot=None, provider_discovery=None, provider_policy=None):
         from stratbox.actions.catalog.assembly import CatalogSnapshot, catalog_snapshot
         from stratbox.sdk.bootstrap import payload_codecs
         from stratbox.shared.errors import StratboxTypeError, StratboxValueError
@@ -20,7 +20,8 @@ class LocalProfile:
         selected = snapshot if snapshot is not None else catalog_snapshot(actions=catalog, domains=domains, errors=errors)
         self._runtime = OperatingProfile(directory, artifact_root=artifact_root,
             dataset_root=dataset_root, file_locations=file_locations, limits=limits, providers=providers,
-            settings=settings, provider_discovery=provider_discovery, observer=observer,
+            settings=settings, provider_discovery=provider_discovery, provider_policy=provider_policy,
+            observer=observer,
             catalog_identity=selected.identity,
             error_catalog=selected.errors, payload_codecs=payload_codecs(selected))
         try:
@@ -48,6 +49,10 @@ class LocalProfile:
     @property
     def limits(self):
         return self._runtime.limits
+
+    @property
+    def provider_policy(self):
+        return self._runtime.configuration.provider_policy
 
     @property
     def providers(self):

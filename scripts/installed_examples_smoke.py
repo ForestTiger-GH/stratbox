@@ -46,7 +46,14 @@ try:
             if 'tmp_path' in call:
                 target = pathlib.Path(call['tmp_path'])
                 target.mkdir(parents=True)
-                namespace[call['function']](target, **arguments)
+                result = namespace[call['function']](target, **arguments)
+                if call['function'] == 'smoke_generated_notebook':
+                    task = arguments['task']
+                    runs = metadata.setdefault('client_runs', {})
+                    if task in runs:
+                        raise ValueError('Duplicate client execution.')
+                    result['sha256'] = arguments['client']['sha256']
+                    runs[task] = result
             else:
                 namespace[call['function']](**arguments)
 finally:
@@ -137,7 +144,7 @@ def fixtures(repository: Path, root: Path) -> dict[str, Path]:
     return paths
 
 
-def qualify(runtime: Path, repository: Path) -> dict:
+def qualify(runtime: Path, repository: Path, *, notebooks=None, record=None) -> dict:
     runtime, repository = runtime.resolve(), repository.resolve()
     if not (runtime / 'stratbox/__init__.py').is_file():
         raise ValueError('INSTALLED_ROOT must contain the selected stratbox package')
@@ -149,6 +156,21 @@ def qualify(runtime: Path, repository: Path) -> dict:
     parent_stdout, parent_stderr = StringIO(), StringIO()
     with tempfile.TemporaryDirectory(prefix='stratbox-installed-examples-') as temporary:
         root = Path(temporary)
+        from scripts.release_qualification import clients, TASK_IDS
+        if notebooks is None:
+            from scripts.build_analytical_notebooks import build as generate
+            notebooks = root / 'notebooks'
+            revision = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=repository, text=True).strip()
+            generate(notebooks, revision=revision)
+        else:
+            notebooks = Path(notebooks).resolve()
+            if record is None:
+                raise ValueError('Expected the installed release record.')
+            revision = json.loads(record.read_text('utf-8'))['source_revision']
+        package, _ = clients(notebooks, revision)
+        selections = {task: {'path': str(notebooks / item['filename']), 'sha256': item['sha256'],
+                             'record': str(record.resolve()) if record else None}
+                      for task, item in package['clients'].items()}
         with redirect_stdout(parent_stdout), redirect_stderr(parent_stderr):
             supplied = fixtures(repository, root)
         scopes = [
@@ -230,9 +252,8 @@ def qualify(runtime: Path, repository: Path) -> dict:
                             ('test_escrow_task_reports_missing_requested_issue_without_promoting_full_history', True, {}),
                             ('test_date_object_late_entrance_runs_without_discovery_or_network', True, {}))),
                         ('generated_clients', 'test_build_analytical_notebooks.py', tuple(
-                            ('smoke_generated_notebook', True, {'task': task}) for task in (
-                                'frank_rg', 'cbr_originals', 'dbf_csv', 'kep2', 'industry_apk',
-                                'banking_forms', 'escrow_history'))),
+                            ('smoke_generated_notebook', True, {'task': task, 'client': selections[task]})
+                            for task in sorted(TASK_IDS))),
                     )],
                 'scope': 'Seven primitive entrances, complete reviewed application goals and all generated notebook clients through both installed analytical SDK entrances. Controlled inputs retain explicit scientific and historical limits.'},
         ])
@@ -263,7 +284,8 @@ def qualify(runtime: Path, repository: Path) -> dict:
                 'loaded_module_count': origins.get('loaded_module_count', 0),
                 'module_origins_sha256': sha256(origin_bytes).hexdigest(),
                 'build_identity': origins.get('build_identity'),
-                'origin_violations': origins.get('origin_violations', [])}
+                'origin_violations': origins.get('origin_violations', []),
+                'client_runs': origins.get('client_runs', {})}
             return result, stdout, stderr
 
         def run(spec: dict) -> dict:
@@ -321,6 +343,8 @@ def qualify(runtime: Path, repository: Path) -> dict:
 
         with ThreadPoolExecutor(max_workers=2) as pool:
             cases = list(pool.map(run, specifications))
+        client_runs = {task: row for item in cases for case in item['executions']
+                       for task, row in case['client_runs'].items()}
         observed = {Path(item['example']).name for item in cases}
         catalog = {path.name for path in (repository / 'examples').glob('*.py')}
         missing, extra = sorted(catalog - observed), sorted(observed - catalog)
@@ -328,7 +352,9 @@ def qualify(runtime: Path, repository: Path) -> dict:
         artifacts = {path.relative_to(root).as_posix(): digest(path)
             for path in root.rglob('*') if path.is_file() and not path.name.endswith('.modules.json')}
         return {'schema': 'stratbox.installed-example-qualification/1',
-            'status': 'passed' if not missing and not extra and all(case['status'] == 'passed' for case in cases) else 'failed',
+            'client_runs': client_runs,
+            'status': 'passed' if set(client_runs) == TASK_IDS and not missing and not extra and all(
+                case['status'] == 'passed' for case in cases) else 'failed',
             'started_at': started, 'finished_at': datetime.now(timezone.utc).isoformat(),
             'package_version': stratbox.__version__, 'build_identity': build,
             'runtime_root': str(runtime), 'repository_root': str(repository),
@@ -348,9 +374,11 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('installed_root', type=Path)
     parser.add_argument('repository', type=Path)
+    parser.add_argument('--notebooks', type=Path)
+    parser.add_argument('--record', type=Path)
     args = parser.parse_args()
     try:
-        report = qualify(args.installed_root, args.repository)
+        report = qualify(args.installed_root, args.repository, notebooks=args.notebooks, record=args.record)
     except Exception as error:
         report = {'schema': 'stratbox.installed-example-qualification/1', 'status': 'failed',
             'error_type': type(error).__name__, 'error': str(error), 'traceback': traceback.format_exc()}

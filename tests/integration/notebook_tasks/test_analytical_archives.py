@@ -123,6 +123,10 @@ def test_collector_accepts_encoded_publisher_path_and_marks_partial_and_offline(
 
 
 class _PublicationHTTP(ResourceHTTP):
+    def describe_route(self, request):
+        from stratbox.core.network import HttpRouteBinding
+        return HttpRouteBinding.direct(request)
+
     def __init__(self):
         super().__init__({})
         self.statuses, self.request_headers = {}, []
@@ -134,7 +138,7 @@ class _PublicationHTTP(ResourceHTTP):
     def _response(self, request, body, media, *, wire_size=None):
         response = super()._response(request, body, media, wire_size=wire_size)
         return replace(response, status_code=self.statuses.get(request.url, 200),
-                       headers={**response.headers, 'ETag': 'workbook-v1'})
+                       headers={**response.headers, 'ETag': '"workbook-v1"'})
 
 
 def test_collector_qualifies_envelopes_and_reopens_a_304_original(tmp_path):
@@ -181,7 +185,7 @@ def test_collector_qualifies_envelopes_and_reopens_a_304_original(tmp_path):
     assert retained['entrance'] == 'conditional_reuse' and retained['http_status'] == 304
     assert retained['effect_id'] == valid['effect_id'] and retained['sha256'] == valid['sha256']
     assert [headers.get('if-none-match') for url, headers in http.request_headers if url == urls[0]] == [
-        None, 'workbook-v1']
+        None, '"workbook-v1"']
 
 
 def test_collector_rejects_bad_explicit_ids_before_network_and_qualifies_duplicate_names(tmp_path):

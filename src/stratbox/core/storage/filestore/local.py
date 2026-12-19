@@ -45,6 +45,12 @@ class _LocalStage:
         self.store = store
         self.attempted = False
 
+    def commit_content(self, destination: Path) -> bool:
+        if self.destination.name != '.incoming' or destination.parent != self.destination.parent:
+            raise MutationRejected("Unexpected content location", code="storage.identity_mismatch")
+        self.destination = destination
+        return self.commit("immutable", None)
+
     def commit(self, mode: WriteMode, expected_revision: str | None) -> bool:
         if self.attempted:
             raise MutationRejected("Staged write already attempted")
@@ -106,8 +112,7 @@ class _ContentStage:
         if ByteIdentity(digest.hexdigest(), size) != identity:
             raise MutationRejected("Stream identity mismatch", code="storage.identity_mismatch")
         location = self.location(identity)
-        self._stage.destination = self._store.checked_file_path(location)
-        created = self._stage.commit("immutable", None)
+        created = self._stage.commit_content(self._store.checked_file_path(location))
         if not created and self._store.inspect_file(location).identity != identity:
             raise MutationRejected("Immutable content conflict", code="storage.immutable_conflict")
         return location

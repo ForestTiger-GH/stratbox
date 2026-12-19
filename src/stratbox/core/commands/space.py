@@ -3,6 +3,7 @@ from collections.abc import Mapping
 import re
 
 from stratbox.shared.data.codecs.identity import fingerprint
+from stratbox.shared.data.space.transfer import MAX_BYTES, MAX_MEMBERS
 from stratbox.shared.errors.failures import ExecutionFailure
 
 
@@ -55,8 +56,9 @@ def _offer(inputs, context, mode):
             or re.fullmatch('[a-f0-9]{64}', result['package_digest']) is None
             or any(type(result.get(key)) is not int or result[key] < 0
                    for key in ('count', 'input_bytes', 'output_bytes'))
-            or not 1 <= result['count'] <= 10_000
-            or result['input_bytes'] > 16 * 1024**3
+            or not 1 <= result['count'] <= MAX_MEMBERS
+            or result['input_bytes'] > MAX_BYTES
+            or mode == 'zip' and not 0 < result['output_bytes'] <= MAX_BYTES
             or mode == 'files' and result['input_bytes'] != result['output_bytes']):
         raise ExecutionFailure('effect.identity_conflict')
     return {'offer': result}

@@ -135,7 +135,8 @@ class StrategyBox:
     """Own one bounded multicall service with lazy providers and backend imports."""
     def __init__(self, *, settings=None, providers=None, catalog=None, domains=None,
                  observer=None, store=None, build_identity=None, admission_guard=None, errors=None, snapshot=None,
-                 snapshot_limit=64, snapshot_owner_limit=4096, provider_discovery=True, _profile=None):
+                 snapshot_limit=64, snapshot_owner_limit=4096, provider_discovery=None,
+                 provider_policy=None, _profile=None):
         from stratbox.sdk.bootstrap import default_catalog
         if snapshot is not None:
             from stratbox.actions.catalog.assembly import CatalogSnapshot
@@ -162,7 +163,8 @@ class StrategyBox:
         if _profile is None:
             from stratbox.core.runtime.configuration import RuntimeConfiguration
             from stratbox.core.runtime.session import SessionAttachment
-            self._configuration = RuntimeConfiguration(settings, providers, provider_discovery)
+            self._configuration = RuntimeConfiguration(settings, providers, provider_discovery,
+                                                       provider_policy=provider_policy)
             self._attachment = SessionAttachment(lambda: StratboxRuntimeError('sdk.closed'))
         else:
             self._configuration = _profile.configuration
@@ -187,6 +189,10 @@ class StrategyBox:
     @property
     def settings(self):
         return self._configuration.settings
+
+    @property
+    def provider_policy(self):
+        return self._configuration.provider_policy
 
     @property
     def providers(self):

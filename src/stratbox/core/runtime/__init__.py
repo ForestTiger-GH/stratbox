@@ -7,6 +7,9 @@ from importlib import import_module
 
 _SYMBOLS = {
     "Providers": "bundle", "RuntimeProviderError": "discovery",
+    "LazyProvider": "bundle", "ProviderPolicy": "policy",
+    "ProviderScope": "resolution", "ProviderStatus": "resolution",
+    "RuntimeConfiguration": "configuration", "SelectedProvider": "capabilities",
     "local_providers": "providers",
     "default_filestore": "providers", "default_secrets": "providers",
     "CapabilityRequirement": "capabilities", "ProviderBinding": "capabilities",

@@ -52,6 +52,8 @@ class Resolution:
     restore: tuple = ()
     follow_up: str | None = None
     records: tuple = ()
+    # A validation candidate grants no reuse and cannot satisfy an output.
+    validation: tuple | None = None
 
     @property
     def members(self):
@@ -96,15 +98,19 @@ def resolve(requirement, view, policy):
     if view.matches_candidate:
         policy = Policy(False, False, False)
     latest = policy.online and requirement.issue is None and route.partition != 'rolling'
+    validation = (view.validation if original and policy.online and policy.validate
+                  and not policy.refresh else None)
     if latest:
-        return Resolution(requirement, 'fetch', 'Publisher must identify the latest release.')
+        return Resolution(requirement, 'fetch', 'Publisher must identify the latest release.',
+                          validation=validation)
     action = availability(tuple(states[ref.key] for ref in selected),
                           compute=(requirement.interpret and not (derived and route.target in POPULATION_CHANNELS)) or not ready, policy=policy)
     if historical and action == 'missing':
         return Resolution(requirement, 'historical_input_required',
                           'An exact capture requires the dated delivery or a verified local occurrence.')
     if action in {'fetch', 'revalidate', 'missing'}:
-        return Resolution(requirement, action, 'Publisher check.' if policy.online else 'No usable local input.')
+        return Resolution(requirement, action, 'Publisher check.' if policy.online else 'No usable local input.',
+                          validation=validation if action == 'revalidate' else None)
     if derived and route.target == OFFICES:
         for field in ('captured_on', 'official_as_of'):
             value = requirement.options.get(field)
@@ -119,6 +125,8 @@ def resolve_series(task, options, access: InventoryAccess):
     policy = Policy.for_source(access.space, req.route.target, force=options.get('force', False))
     if options.get('_local'):
         policy = Policy(False, False, False)
+    if options.get('force') and req.supplied:
+        return Resolution(req, 'policy_blocked', 'A supplied material cannot prove a fresh publisher observation.')
     if options.get('force') and not policy.online and not req.supplied:
         return Resolution(req, 'policy_blocked', 'A fresh observation is outside the network policy.')
     if options.get('force') and req.route.partition == 'capture' and req.issue is not None and not req.supplied:
@@ -130,7 +138,8 @@ def resolve_series(task, options, access: InventoryAccess):
     if options.get('_execute') and task == 'operation.series.acquire' and choice.action != 'conflict':
         if not policy.online or req.supplied or view.candidates or req.route.partition == 'capture':
             return Resolution(req, 'policy_blocked', 'Explicit acquisition requires a publisher selection.')
-        return Resolution(req, 'fetch', 'Execute the requested publisher acquisition.')
+        return Resolution(req, 'fetch', 'Execute the requested publisher acquisition.',
+                          validation=choice.validation)
     return _reuse_records(choice, access)
 
 

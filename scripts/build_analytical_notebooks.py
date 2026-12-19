@@ -6,7 +6,15 @@ import json
 from pathlib import Path
 import re
 import textwrap
+import sys
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+
+
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
+
+from stratbox.sdk.analytical.catalog import EXTRA_MODULES, TASKS as SPECS
+from stratbox.shared.build import implementation_identity
 
 
 DEFAULT_PARALLELISM = 4
@@ -16,27 +24,26 @@ def _parallelism(task):
     return 12 if task == 'cbr_originals' else DEFAULT_PARALLELISM
 
 
-TASKS = {
+_CLIENT_TEXT = {
     'frank_rg': (
-        'Stratbox_Frank_RG_Colab.ipynb', 'Frank RG report selection', '', False,
+        'Stratbox_Frank_RG_Colab.ipynb', 'Frank RG report selection',
         'Open Workspace, create the displayed folders you need, copy the reports there and run the selection. '
         'The source files remain in place. ZIP delivery is optional.', '''
-        "expected_families": None,  # All 14 families, or a tuple of exact family IDs
-        "allow_partial": True,
-        "show_catalog": True,
-        "max_files": 1000,
+        expected_families  # All 14 families, or a tuple of exact family IDs
+        allow_partial
+        show_catalog
+        max_files
         '''),
     'cbr_originals': (
-        'Stratbox_CBR_File_Archiver_Colab.ipynb', 'Bank of Russia original workbooks', 'http', False,
+        'Stratbox_CBR_File_Archiver_Colab.ipynb', 'Bank of Russia original workbooks',
         'Save each workbook directly in its source folder. Keep `ORIGINAL_NAMING="original"` for undated sources. '
         'Folders are created on delivery. `source_ids=None` selects the catalog’s '
         'fixed workbook URLs. Coverage is measured against the selected set.', '''
-        "source_ids": None,  # For one catalog entry, use ("cbr.funding.dep_corp",)
-        "allow_partial": True,
+        source_ids  # For one catalog entry, use ("cbr.funding.dep_corp",)
+        allow_partial
         '''),
     'escrow_history': (
         'Stratbox_CBR_Escrow_Colab.ipynb', 'Bank of Russia escrow history',
-        'http,dataframe,excel,excel-legacy', False,
         'Export ten escrow measures across territories. Explicit `issues` define the requested dates '
         'within the inclusive bounds. With automatic index selection, the total inventory can remain '
         'open even with both bounds set. Offline runs can use supplied or retained issues without an index. '
@@ -44,79 +51,94 @@ TASKS = {
         'Escrow records use one CSV per issue, for example '
         '`records/russia/authorities/cbr/project-finance/2022/2022-07-01.csv`. '
         'To publish the source as `2022-07.xlsx`, choose `ORIGINAL_NAMING="month"`.', '''
-        "date_from": None,  # For example "2025-01-01"
-        "date_to": None,
-        "issues": (),  # Explicit publication dates, YYYY-MM-DD. For example ("2026-06-01",)
-        "regions_mode": "latest",  # latest or custom
-        "custom_regions": (),  # Exact, unique territory labels from the publications
-        "revision_policy": "reject",
-        "output_format": "xlsx",
-        "allow_partial": True,
+        date_from  # For example "2025-01-01"
+        date_to
+        issues  # Explicit publication dates, YYYY-MM-DD. For example ("2026-06-01",)
+        regions_mode  # latest or custom
+        custom_regions  # Exact, unique territory labels from the publications
+        revision_policy
+        output_format
+        allow_partial
         '''),
     'industry_apk': (
         'Stratbox_CBR_Industries_APK_Regions_Colab.ipynb', 'Bank of Russia industry and APK histories',
-        'http,dataframe,excel,excel-legacy', False,
         'Export debt and issuance workbooks. Each series has its own publication calendar and takes '
         'its own explicit issue dates within the inclusive bounds. A missing or empty issue list uses '
         'automatic discovery for that series. For a fixed two-series comparison, set both lists.', '''
-        "date_from": "2019-02-01",
-        "date_to": None,
-        "series": ("debt", "issuance"),
-        "issues": None,  # For example {"debt": ("2026-01-01",), "issuance": ("2026-08-01",)}
-        "industry_codes": ("apk", "total"),
-        "include_metadata": False,
-        "geography_policy": "latest",  # latest, strict or as_of
-        "geography_date": None,  # Required for as_of, YYYY-MM-DD
-        "revision_policy": "reject",
-        "allow_missing_values": True,
+        date_from
+        date_to
+        series
+        issues  # For example {"debt": ("2026-01-01",), "issuance": ("2026-08-01",)}
+        industry_codes
+        include_metadata
+        geography_policy  # latest, strict or as_of
+        geography_date  # Required for as_of, YYYY-MM-DD
+        revision_policy
+        allow_missing_values
         '''),
     'kep2': (
-        'Stratbox_Rosstat_KEP_Indices_Colab.ipynb', 'Rosstat KEP2 monthly indices', 'excel', False,
+        'Stratbox_Rosstat_KEP_Indices_Colab.ipynb', 'Rosstat KEP2 monthly indices',
         'Upload a KEP2 workbook into the folder shown in Workspace. A filename such as `2026-09.xlsx` supplies the issue month. '
         'Set `issue` explicitly for `KEP2.xlsx` or when replaying a retained original. '
         'Choose `ORIGINAL_NAMING="month"` to publish a dated copy.', '''
-        "issue": None,  # YYYY-MM, e.g. "2026-09". Specify the month for replay.
-        "include_evidence": True,
-        "include_metadata": True,
-        "include_csv": False,
+        issue  # YYYY-MM, e.g. "2026-09". Specify the month for replay.
+        include_evidence
+        include_metadata
+        include_csv
         '''),
     'dbf_csv': (
-        'Stratbox_CBR_DBF_to_CSV_Colab.ipynb', 'Bank of Russia DBF to CSV', 'http,rar', True,
+        'Stratbox_CBR_DBF_to_CSV_Colab.ipynb', 'Bank of Russia DBF to CSV',
         'Export technical CSV and field descriptions. `form_codes=None` selects discovered numeric forms. '
         'Use the displayed source folder for local files. '
         'A nonempty `dates_override` replaces both date bounds.', '''
-        "date_from": "2023-01-01",
-        "date_to": "2028-01-01",
-        "dates_override": None,  # For example ("2026-04-01",)
-        "form_codes": None,  # For example ("101",)
-        "probe_missing_selected_forms": False,  # Probe each explicit form and date when using the index.
-        "format_preference": ("rar", "zip", "dbf"),
-        "default_text_encoding": "cp866",
-        "encoding_overrides": {},  # Keys: (form, YYYY-MM-DD, DBF member name)
-        "strict": True,  # Block delivery for corrupt inputs or an invalid conversion.
-        "allow_partial": True,  # Keep verified exports if the publisher refuses other issues.
-        "save_originals": False,  # Also keep the incoming publisher files.
-        "save_dbf": False,  # Also keep the original DBF members.
+        date_from
+        date_to
+        dates_override  # For example ("2026-04-01",)
+        form_codes  # For example ("101",)
+        probe_missing_selected_forms  # Probe each explicit form and date when using the index.
+        format_preference
+        default_text_encoding
+        encoding_overrides  # Keys: (form, YYYY-MM-DD, DBF member name)
+        strict  # Block delivery for corrupt inputs or an invalid conversion.
+        allow_partial  # Keep verified exports if the publisher refuses other issues.
+        save_originals  # Also keep the incoming publisher files.
+        save_dbf  # Also keep the original DBF members.
         '''),
     'banking_forms': (
         'Stratbox_CBR_Forms_Semantics_Colab.ipynb', 'Bank of Russia banking form histories',
-        'http,dataframe,excel,dbf,rar', True,
         'Export analytical workbooks by form. Forms 101, 102, 123 and 135 use bank registrations. '
         'Form 802 uses banking group registrations. Form 805 accepts both namespaces, so a bank and a '
         'group with the same registration number remain distinct subjects.', '''
-        "form_codes": ("101", "102", "123", "135", "802", "805"),
-        "date_from": "2024-01-01",
-        "date_to": None,
-        "banks": None,  # For example ((1481, "Selected bank"),)
-        "banking_groups": None,  # Exact group IDs and display names, separate from bank IDs.
+        form_codes
+        date_from
+        date_to
+        banks  # For example ((1481, "Selected bank"),)
+        banking_groups  # Exact group IDs and display names, separate from bank IDs.
         # Map a selected form to (namespace, registration_id, display_label) triples.
         # For example {"135": [("cbr.bank.registration", 1481, "Selected bank")]}
-        "subjects_by_form": None,
-        "allow_partial": True,
-        "format_preference": ("rar", "zip", "dbf"),
-        "probe_missing_selected_forms": True,
-        "save_originals": False,  # Also keep the publisher files under originals/.
+        subjects_by_form
+        allow_partial
+        format_preference
+        probe_missing_selected_forms
+        save_originals  # Also keep the publisher files under originals/.
         '''),
+}
+
+def _options(task, fields):
+    defaults = SPECS[task].defaults | dict(SPECS[task].forced)
+    lines = []
+    for field in textwrap.dedent(fields).strip().splitlines():
+        name, marker, comment = field.partition('#')
+        name = name.strip()
+        line = f'"{name}": {defaults[name]!r},' if name else ''
+        lines.append(line + ('  ' if line and marker else '') + marker + comment)
+    return '\n'.join(lines)
+
+
+TASKS = {
+    key: (filename, title, ','.join(SPECS[key].extras), 'rar' in SPECS[key].extras,
+          description, _options(key, fields))
+    for key, (filename, title, description, fields) in _CLIENT_TEXT.items()
 }
 
 TASK_GUIDE = {
@@ -163,6 +185,10 @@ except ModuleNotFoundError:
     IN_COLAB = False
 
 TASK = {task!r}
+STRICT_INSTALL = True  # Set False only for an explicitly unverified development session.
+HTTP_POLICY = "auto"  # Use "routed_only" to forbid direct publisher requests.
+PROVIDER_DISCOVERY = True
+PROVIDERS = None  # Optional explicit adapters owned by the caller.
 REVISION = {revision!r}
 INSTALL_VERIFIED = False
 WORKSPACE_READY = False
@@ -212,9 +238,16 @@ import sys
 
 INSTALL_VERIFIED = False
 WORKSPACE_READY = False
-EXTRAS = {extras!r}
+EXPECTED_BUILD = {identity!r}
+EXTRA_MODULES = {modules!r}
+if type(STRICT_INSTALL) is not bool:
+    raise ValueError("Choose True or False for STRICT_INSTALL.")
+local = NETWORK == "offline" or RUN_MODE in ("offline", "rebuild") or HTTP_POLICY == "disabled"
+formats = globals().get("OPTIONS", {{}}).get("format_preference") if TASK != "regional_mart" else None
+selected_extras = ("notebooks", *{profiles!r}[local, formats is not None and "rar" not in formats])
+EXTRAS = ",".join(selected_extras)
 REPOSITORY = "https://github.com/ForestTiger-GH/stratbox.git"
-if REVISION != {revision!r}:
+if TASK != {task!r} or REVISION != {revision!r}:
     raise RuntimeError("Settings must use the source revision embedded in this notebook.")
 
 
@@ -223,6 +256,25 @@ def current_provenance():
         return json.loads(distribution("stratbox").read_text("direct_url.json") or "{{}}")
     except PackageNotFoundError:
         return {{}}
+
+
+def archive_sha256(provenance):
+    info = provenance.get("archive_info", {{}})
+    return info.get("hashes", {{}}).get("sha256") or info.get("hash", "").removeprefix("sha256=")
+
+
+def checked_record(digest):
+    if LOCAL_WHEEL_RELEASE_RECORD is None:
+        if STRICT_INSTALL:
+            raise RuntimeError("Supply the release record for this distribution before opening data.")
+        return None
+    record = json.loads(Path(LOCAL_WHEEL_RELEASE_RECORD).expanduser().read_text("utf-8"))
+    options = [record[k] for k in ("release_wheel", "release_sdist") if k in record] or [record]
+    for entry in options:
+        if (isinstance(entry, dict) and digest and entry.get("source_revision") == REVISION
+                and entry.get("sha256") == digest and entry.get("build_identity") == EXPECTED_BUILD):
+            return entry
+    raise RuntimeError("The release record does not match the notebook revision, build and archive bytes.")
 
 
 wheel_digest = None
@@ -244,13 +296,7 @@ else:
     target = f"{wheel.as_uri()}#sha256={wheel_digest}"
     if LOCAL_WHEEL_RELEASE_RECORD is None and (wheel.parent / "release.json").is_file():
         LOCAL_WHEEL_RELEASE_RECORD = wheel.parent / "release.json"
-    if LOCAL_WHEEL_RELEASE_RECORD is not None:
-        record = json.loads(Path(LOCAL_WHEEL_RELEASE_RECORD).expanduser().read_text("utf-8"))
-        release_record = record.get("release_wheel", record)
-        if (not isinstance(release_record, dict) or release_record.get("source_revision") != REVISION
-                or release_record.get("sha256") != wheel_digest
-                or not release_record.get("build_identity")):
-            raise RuntimeError("The wheel release record does not match the notebook revision and wheel bytes.")
+    release_record = checked_record(wheel_digest)
 
 
 def requested_installation(provenance):
@@ -298,7 +344,7 @@ INSTALL_VERIFIED = True
 RAR_SETUP = '''
 
 # Probe the Stratbox adapter with a genuinely compressed member in a fresh process.
-rar_check = [sys.executable, "-c", "from stratbox.core.formats.archives.members import "
+rar_check = [sys.executable, "-I", "-c", "from stratbox.core.formats.archives.members import "
              "RarArchiveReader; RarArchiveReader().verify_compressed_support()"]
 
 
@@ -311,7 +357,7 @@ def check_compressed_rar():
 
 rar_ready = check_compressed_rar()
 install_extractor = (IN_COLAB and INSTALL_FROM_GIT and LOCAL_WHEEL is None) if INSTALL_SYSTEM_RAR is None else INSTALL_SYSTEM_RAR
-if not rar_ready and install_extractor:
+if not rar_ready and install_extractor and LOCAL_WHEEL is None and not local:
     try:
         subprocess.run(["apt-get", "-qq", "update"], check=True, timeout=180)
         if subprocess.run(["apt-get", "-qq", "install", "-y", "unrar"], timeout=180).returncode:
@@ -320,6 +366,8 @@ if not rar_ready and install_extractor:
         print(f"System RAR setup did not complete: {error}")
     rar_ready = check_compressed_rar()
 INSTALLATION["compressed_rar_verified"] = rar_ready
+if not rar_ready and formats and set(formats) == {"rar"}:
+    raise RuntimeError("The selected RAR-only route requires a working extractor.")
 if not rar_ready:
     print("Compressed RAR requires a working extractor such as unrar or unar. "
           "ZIP and direct DBF inputs remain usable.")
@@ -340,15 +388,44 @@ if not hasattr(notebook_api, "publication_review"):
 
 if not hasattr(DataSpace, "audit_layout"):
     raise RuntimeError("Install the Stratbox data space update and restart the kernel.")
-expected_package = Path(installed_dist.locate_file("stratbox/__init__.py")).resolve()
-if Path(stratbox.__file__).resolve() != expected_package or stratbox.__version__ != installed_dist.version:
+from packaging.version import Version
+from packaging.requirements import Requirement
+from packaging.utils import canonicalize_name
+expected_package = Path(installed_dist.locate_file("stratbox/__init__.py")).resolve() if installed_dist else None
+if (STRICT_INSTALL and (expected_package != Path(stratbox.__file__).resolve()
+                        or Version(stratbox.__version__) != Version(installed_dist.version))):
     raise RuntimeError("Restart the Python session and remove any source checkout shadowing the installed package.")
 INSTALLATION["build_identity"] = implementation_identity()
+if STRICT_INSTALL and (not INSTALLATION.get("revision_verified") or expected_package is None
+                       or INSTALLATION["build_identity"] != EXPECTED_BUILD):
+    raise RuntimeError("Stratbox revision or build differs from the verified notebook. Restart with the matching package.")
 if release_record and INSTALLATION["build_identity"] != release_record["build_identity"]:
     raise RuntimeError("The imported Stratbox build identity does not match the wheel release record.")
+from stratbox.core.runtime import ProviderPolicy
+from stratbox.core.runtime.dependencies import require_extra
+requirements = [Requirement(row) for row in installed_dist.requires or ()] if installed_dist else []
+for extra in selected_extras:
+    checks = {canonicalize_name(row.name): row for row in requirements
+              if not row.marker or row.marker.evaluate({"extra": extra})}
+    for module in EXTRA_MODULES[extra]:
+        requirement = checks.get(canonicalize_name(module))
+        if STRICT_INSTALL and requirement is None:
+            raise RuntimeError(f"Distribution metadata omits {module} for {extra}.")
+        try:
+            require_extra(module, extra, requirement=requirement if STRICT_INSTALL else None)
+        except ImportError as error:
+            raise RuntimeError(f"Cannot use {extra} module {module} ({error.reason}).") from None
 LOADED_STRATBOX_PROVENANCE = current_provenance()
+if STRICT_INSTALL and LOADED_STRATBOX_PROVENANCE != installed_provenance:
+    raise RuntimeError("Installed Stratbox changed after verification. Restart the kernel.")
+
+
+def provider_policy(mode):
+    disabled = NETWORK == "offline" or mode in ("offline", "rebuild")
+    return ProviderPolicy(discovery=PROVIDER_DISCOVERY, http="disabled" if disabled else HTTP_POLICY)
+
 print("Stratbox installation:", INSTALLATION)
-if not INSTALLATION.get("revision_verified"):
+if not STRICT_INSTALL or not INSTALLATION.get("revision_verified"):
     print("Source revision unverified. For a reproducible installation use the bundled wheel and release.json.")
 '''
 
@@ -368,6 +445,7 @@ def close_workspace():
 
 
 workspace = DataSpace.open(DATA_ROOT, create=OPEN_RUN_ID is None, mode=RUN_MODE, parallelism=MAX_PARALLEL,
+                           provider_policy=provider_policy(RUN_MODE), providers=PROVIDERS,
                            network=NETWORK, reuse=REUSE, extracted_naming=EXTRACTED_NAMING,
                            original_naming=ORIGINAL_NAMING, original_prefix=ORIGINAL_PREFIX)
 print("Data root:", DATA_ROOT)
@@ -773,20 +851,18 @@ elif globals().get("DOWNLOAD_ZIP", False):
         raise ValueError("Select ZIP_FOLDER before choosing individual ZIP_MEMBER_IDS.")
     if ZIP_FOLDER is not None:
         selection = workspace.folder(ZIP_FOLDER)
+        if ZIP_MEMBER_IDS is not None:
+            selection = selection.select(member_ids=ZIP_MEMBER_IDS)
+        zip_mode = "folder"
     else:
-        selection = result.product_refs or result.readable_refs or result.records_refs or result.original_refs
-    if ZIP_MEMBER_IDS is not None:
-        selection = selection.select(member_ids=ZIP_MEMBER_IDS)
-    selected_members = selection.members if ZIP_FOLDER is not None else selection
-    print("Selected for ZIP:", len(selected_members), "files |", sum(ref.size for ref in selected_members), "bytes")
-    if ZIP_FOLDER is None and manifest.get("task", {}).get("name") in ("dbf_csv", "cbr_originals"):
         selection = result
-        print("Including the verified collection report for offline import.")
+        zip_mode = "replay" if manifest.get("task", {}).get("name") in ("dbf_csv", "cbr_originals") else "exact"
     if globals().get("download_session") is not None:
         download_session.close()
     # Colab reads asynchronously. Retain the temporary file until the host is done.
     with ExitStack() as pending:
-        download = pending.enter_context(workspace.export_zip(selection))
+        download = pending.enter_context(workspace.export_zip(selection, mode=zip_mode))
+        print("Selected for ZIP:", download.descriptor.count, "files |", download.descriptor.input_bytes, "bytes")
         print("Temporary ZIP:", len(download.members), "members |", download.size, "bytes |", download.sha256)
         show_file(download.path)
         download_session = pending.pop_all()
@@ -802,6 +878,7 @@ if (AUTO_DOWNLOAD or globals().get("DOWNLOAD_ZIP", False)) and IN_COLAB and down
         for path in downloads:
             try:
                 colab_files.download(str(path))
+                print("Offered to the browser. Receipt is unconfirmed.")
             except Exception as error:
                 print(f"Browser download failed ({type(error).__name__}). Run ID {run_id}. "
                       f"Open the file manually at {path}")
@@ -834,7 +911,7 @@ RAISE_ON_FAILURE = IN_COLAB  # Raise after diagnostics on failed, cancelled or u
 if IN_COLAB and DATA_ROOT == Path("/content/stratbox"):
     print("Temporary Colab storage. Preserve the entire closed DATA_ROOT including hidden files before disconnecting.")
 NETWORK = "cbr"  # cbr, offline, or registered for additional publishers
-PROFILE = "ru-macro"  # ru-macro or ru-core
+PROFILE = {profile!r}  # ru-macro or ru-core
 AS_OF = None  # Information cutoff, YYYY-MM-DD. Defaults to today in Moscow.
 DATE_TO = None  # Last closed month to display. Example: "2026-01-31".
 NETWORK_TARGETS = None  # Retry only listed targets, e.g. ["cbr.funding.funds_org"]. Preserve local inputs.
@@ -843,9 +920,15 @@ REUSE = "missing"  # Fill gaps or use "validate" for publisher checks.
 PREFLIGHT_ONLY = False  # Skip imports and execution. Inspect the local plan only.
 MAX_PARALLEL = {parallelism}
 ARCHIVE_FOLDER = None  # Optional dated CSV directory, Tabularium root or its data directory.
-ALLOW_PARTIAL = True  # Preserve earlier complete books if inputs are missing.
+ALLOW_PARTIAL = {allow_partial!r}  # Preserve earlier complete books if inputs are missing.
 AUTO_DOWNLOAD = False  # Colab only
 REPLAY = False
+STRICT_INSTALL = True  # Set False only for an explicitly unverified development session.
+HTTP_POLICY = "auto"  # Use "routed_only" to forbid direct publisher requests.
+PROVIDER_DISCOVERY = True
+TASK = "regional_mart"
+INSTALL_SYSTEM_RAR = None
+RUN_MODE = "offline" if NETWORK == "offline" else "update"
 REVISION = {revision!r}
 INSTALL_FROM_GIT = IN_COLAB and NETWORK != "offline"
 LOCAL_WHEEL = None  # Local wheel, with its dependencies in the same directory.
@@ -856,7 +939,7 @@ READY = False
 REGIONAL_IMPORT = '''
 if not READY:
     raise RuntimeError("Run the environment cell first.")
-with DataSpace.open(DATA_ROOT, mode="offline", network="offline") as space:
+with DataSpace.open(DATA_ROOT, mode="offline", network="offline", provider_policy=provider_policy("offline")) as space:
     for target in ("cbr.project_finance.escrow", "fns.1yur", "fns.sme", "rosstat.population_municipalities",
                    "rosstat.socioeconomic_regions.industrial_production"):
         print(target, space.incoming(target, create=False))
@@ -871,7 +954,8 @@ result = None
 books = ()
 mode = "offline" if NETWORK == "offline" else "update"
 print("Regional data root:", DATA_ROOT, "| Publisher policy:", NETWORK, "| Reuse:", REUSE, flush=True)
-with DataSpace.open(DATA_ROOT, mode=mode, network=NETWORK, reuse=REUSE, parallelism=MAX_PARALLEL) as space:
+with DataSpace.open(DATA_ROOT, mode=mode, network=NETWORK, reuse=REUSE, parallelism=MAX_PARALLEL,
+                    provider_policy=provider_policy(mode)) as space:
     inputs = {} if ARCHIVE_FOLDER is None else {"archive_folder": ARCHIVE_FOLDER}
     inputs.update({key: value for key, value in (("as_of", AS_OF), ("date_to", DATE_TO),
                    ("network_targets", NETWORK_TARGETS)) if value is not None})
@@ -900,14 +984,15 @@ with DataSpace.open(DATA_ROOT, mode=mode, network=NETWORK, reuse=REUSE, parallel
         result = space.run(plan)
         books = result.downloads()
         if COVERAGE_ZIP and books:
-            from tempfile import TemporaryDirectory
-            from shutil import copyfile
-            with space.export_zip(result, include_coverage=True) as download:
-                coverage_folder = TemporaryDirectory()
-                coverage_zip = Path(coverage_folder.name) / ("Regional_" + result.run_id + ".zip")
-                copyfile(download.path, coverage_zip)
+            from contextlib import ExitStack
+            if globals().get("download_session") is not None:
+                download_session.close()
+            with ExitStack() as pending:
+                download = pending.enter_context(space.export_zip(result, mode="edition", include_coverage=True))
+                coverage_zip = download.path
                 print("Verified books and coverage.json:", coverage_zip, "SHA256", download.sha256)
-                print("Call coverage_folder.cleanup() after downloading.")
+                print("Call download_session.close() after downloading.")
+                download_session = pending.pop_all()
 if result is not None:
     print("Outcome", result.outcome, "· Run", result.run_id)
     print("Run manifest:", result.manifest_path)
@@ -932,6 +1017,7 @@ if IN_COLAB and AUTO_DOWNLOAD and books:
     from google.colab import files
     for book in ((coverage_zip,) if COVERAGE_ZIP else books):
         files.download(str(book))
+        print("Offered to the browser. Receipt is unconfirmed.")
 if (result is not None and globals().get("RAISE_ON_FAILURE", False)
         and result.outcome in ("failed", "cancelled", "unknown")):
     raise RuntimeError(f"Stratbox {result.outcome} · {result.run_id} · {result.manifest_path}")
@@ -942,7 +1028,7 @@ replay_books = ()
 if REPLAY and not PREFLIGHT_ONLY:
     if result is None or not books:
         raise RuntimeError("Build an edition before replaying its snapshot.")
-    with DataSpace.open(DATA_ROOT, create=False, mode="offline", network="offline") as space:
+    with DataSpace.open(DATA_ROOT, create=False, mode="offline", network="offline", provider_policy=provider_policy("offline")) as space:
         replay = space.run("regional_mart", profile=PROFILE, snapshot_id=result.snapshot_id,
                            allow_partial=ALLOW_PARTIAL)
         replay_books = replay.downloads()
@@ -950,42 +1036,47 @@ if REPLAY and not PREFLIGHT_ONLY:
 '''
 
 
-def _source_setup(extras, revision, rar):
-    prelude = INSTALL_CONTEXT.format(extras=extras, revision=revision)
+def _source_setup(task, revision, identity):
+    spec = SPECS[task]
+    profiles = {(local, skip_rar): spec.installation_extras(
+        mode='offline' if local else 'update', formats=('zip', 'dbf') if skip_rar else None)
+        for local in (True, False) for skip_rar in (True, False)}
+    prelude = INSTALL_CONTEXT.format(task=task, profiles=profiles, revision=revision, identity=identity,
+                                    modules={key: EXTRA_MODULES[key] for key in ('notebooks', *spec.extras)})
     return (prelude + 'if LOCAL_WHEEL is not None or INSTALL_FROM_GIT:\n'
             + textwrap.indent(INSTALL_PACKAGE.strip(), '    ') + '''
 else:
     try:
         installed_dist = distribution("stratbox")
     except PackageNotFoundError as exc:
-        raise RuntimeError("Install Stratbox locally or set LOCAL_WHEEL and restart this kernel.") from exc
+        if STRICT_INSTALL:
+            raise RuntimeError("Install Stratbox locally or set LOCAL_WHEEL and restart this kernel.") from exc
+        installed_dist = None
     provenance = current_provenance()
     vcs = provenance.get("vcs_info", {})
+    git_verified = (provenance.get("url") == REPOSITORY and vcs.get("vcs") == "git"
+                    and vcs.get("commit_id") == REVISION)
+    archive_digest = archive_sha256(provenance)
+    if not git_verified:
+        release_record = checked_record(archive_digest)
+    verified = git_verified or bool(release_record)
     INSTALLATION = {
         "installation": "current environment",
-        "revision_verified": provenance.get("url") == REPOSITORY and vcs.get("commit_id") == REVISION,
-        "package_version": installed_dist.version,
+        "revision_verified": verified,
+        "package_version": installed_dist.version if installed_dist else None,
         "python_version": python_version(),
-        "source_revision": vcs.get("commit_id") if provenance.get("url") == REPOSITORY else None,
-        "wheel_sha256": provenance.get("archive_info", {}).get("hashes", {}).get("sha256"),
+        "source_revision": REVISION if verified else None,
+        "archive_sha256": archive_digest,
     }
     INSTALL_VERIFIED = True
-''' + (RAR_SETUP if rar else ''))
+installed_provenance = current_provenance()
+''' + ('if "rar" in selected_extras:\n' + textwrap.indent(RAR_SETUP.strip(), '    ') if 'rar' in spec.extras else ''))
 
 
-def _regional_sources(revision):
-    setup = (INSTALL_CONTEXT.format(extras='http,dataframe,excel,excel-legacy,rar', revision=revision)
-             + INSTALL_PACKAGE + CHECK_INSTALL)
-    environment = ('READY = False\nif LOCAL_WHEEL is not None or INSTALL_FROM_GIT:\n'
-                   + textwrap.indent(setup.strip(), '    ') + '''
-else:
-    import stratbox
-    from stratbox.sdk import DataSpace
-    from stratbox.shared.build import implementation_identity
-    print("Using the current environment", stratbox.__version__, stratbox.__file__, implementation_identity())
-    print("Source revision unverified. Notebook expects", REVISION)
-from stratbox.sdk import notebook as notebook_api
-if not hasattr(DataSpace, "preview_regional_archive") or not hasattr(notebook_api, "publication_review"):
+def _regional_sources(revision, identity):
+    environment = ('READY = False\n' + _source_setup('regional_mart', revision, identity)
+                   + '\n' + CHECK_INSTALL + '''
+if not hasattr(DataSpace, "preview_regional_archive"):
     raise RuntimeError("Install the regional edition of Stratbox and restart the kernel.")
 READY = True
 ''')
@@ -998,8 +1089,9 @@ READY = True
          '`/content/stratbox`, which is temporary. Choose `cbr` for Bank of Russia access only or '
          '`offline` for local data. Use `registered` only where other registered publishers are accessible. '
          'The first online run can download many dated publications. Excluded files are identified by name and issue.'),
-        ('code', REGIONAL_SETTINGS.format(revision=revision, parallelism=_parallelism('regional_mart'))),
-        ('markdown', '## 2. Check the environment\n\nJupyter uses its installed package by default. '
+        ('code', REGIONAL_SETTINGS.format(revision=revision, parallelism=_parallelism('regional_mart'),
+                                         **SPECS['regional_mart'].defaults)),
+        ('markdown', '## 2. Check the environment\n\nJupyter checks the installed package against the pinned revision and release record. '
          'For offline installation set `LOCAL_WHEEL` and place the required wheels beside it. '
          'Colab can install the pinned public revision. This requires Git and package index access.'),
         ('code', environment),
@@ -1052,6 +1144,9 @@ def build(output, *, revision, archive=None):
         raise ValueError('Supply the complete lowercase 40-character source commit.')
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
+    if set(SPECS) != set(TASKS) | {'regional_mart'}:
+        raise ValueError('Analytical client set differs from the installed task catalog.')
+    identity = implementation_identity()
     paths = []
     for task, (filename, title, extras, rar, description, options) in TASKS.items():
         options = textwrap.indent(textwrap.dedent(options).strip(), '    ')
@@ -1064,7 +1159,7 @@ def build(output, *, revision, archive=None):
             ('code', SETTINGS.format(task=task, revision=revision, options=options,
                                     parallelism=_parallelism(task), task_settings=task_settings)),
             ('markdown', '## 2. Install'),
-            ('code', _source_setup(extras, revision, rar)),
+            ('code', _source_setup(task, revision, identity)),
             ('markdown', '## 3. Workspace'),
             ('code', ENVIRONMENT),
             ('markdown', '## 4. Run or reopen'),
@@ -1073,13 +1168,16 @@ def build(output, *, revision, archive=None):
             ('code', RESULTS),
         )
         paths.append(_write_notebook(output / filename, task, revision, sources))
-    paths.append(_write_notebook(output / REGIONAL_FILENAME, 'regional_mart', revision, _regional_sources(revision)))
+    paths.append(_write_notebook(output / REGIONAL_FILENAME, 'regional_mart', revision, _regional_sources(revision, identity)))
     readme = output / 'README.md'
     readme.write_text(
         '# Stratbox analytical notebooks\n\n'
         f'Target core revision: `{revision}`.\n\n'
         f'## [Regional mart]({REGIONAL_FILENAME})\n\n'
-        'Choose one data root. All notebooks use the installed package by default in Jupyter. '
+        'Choose one data root. All notebooks verify package origin and code identity by default. '
+        'For an installed distribution set LOCAL_WHEEL_RELEASE_RECORD to its matching release record. '
+        'Only set STRICT_INSTALL=False for explicitly unverified development. '
+        'Use HTTP_POLICY="routed_only" to require routed HTTP access. '
         'Online Colab installs the pinned core. Local wheels can supply offline installations. '
         'Use `NETWORK="cbr"` for Bank of Russia access, `"offline"` for local data only '
         'or `"registered"` for all supported publishers. '

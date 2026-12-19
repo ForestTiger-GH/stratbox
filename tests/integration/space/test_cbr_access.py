@@ -31,6 +31,7 @@ class Publisher:
 def _direct(monkeypatch, provider):
     clock = [0.]
     monkeypatch.setattr(network, 'RequestsTransport', lambda **kwargs: provider)
+    monkeypatch.setattr('stratbox.core.network.transport.RequestsTransport', lambda **kwargs: provider)
     monkeypatch.setattr(network, 'monotonic', lambda: clock[0])
     monkeypatch.setattr(network, 'sleep', lambda delay: clock.__setitem__(0, clock[0] + delay))
     return network.SourceNetwork(None, 'update', 'cbr')

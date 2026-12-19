@@ -1,6 +1,6 @@
 """One managed request owns progress, child identities and borrowed source sessions."""
 from __future__ import annotations
-from threading import RLock
+from threading import Event, RLock, Thread, current_thread
 from stratbox.shared.identity import canonical_manifest_bytes
 from stratbox.sdk._requests import request_digest
 
@@ -13,6 +13,7 @@ from uuid import uuid4
 
 from stratbox.sdk.analytical.execution.progress import TaskProgress
 
+_OBSERVER = ContextVar('stratbox_managed_observer', default=None)
 _CURRENT = ContextVar('stratbox_managed_run', default=None)
 
 
@@ -92,7 +93,8 @@ class ManagedRun:
         stream = box.session.journal.checkpoint().stream_id
         handle = box.submit(plan)
         row = dict(action=plan.action_id, run_id=handle.run_id, stream_id=stream, stage=stage,
-                   plan=plan.fingerprint, scope='root', retention='session', outcome='unknown')
+                   plan=plan.fingerprint, scope='root', retention='profile' if getattr(box, '_space_acquisition', False) else 'session',
+                   outcome='unknown')
         result = None
         try:
             try:
@@ -154,7 +156,7 @@ class ManagedRun:
 
 class SpaceSession:
     def __init__(self, root, *, create=True, mode='update', network='cbr', providers=None,
-                 parallelism=None, settings=None, limits=None, snapshot=None,
+                 provider_policy=None, provider_discovery=None, parallelism=None, settings=None, limits=None, snapshot=None,
                  original_naming='original', original_prefix=None, extracted_naming='original', reuse='missing'):
         from stratbox.actions.catalog import catalog_snapshot
         from stratbox.core.storage.space import SpaceStore
@@ -174,7 +176,21 @@ class SpaceSession:
         self._index_pool = IndexPool()
         self._execution_depth = 0
         self._publisher_access = None
-        self.providers = dict(providers or {})
+        from stratbox.core.runtime import ProviderScope, RuntimeConfiguration
+        from stratbox.core.runtime.profiles.local import _PROFILE_ROLES
+        from stratbox.sdk.space.acquisition.network import registered_hosts
+        self._hosts = registered_hosts(self._catalog)
+        self._configuration = RuntimeConfiguration(settings, providers, provider_discovery,
+                                                   provider_policy=provider_policy, limits=limits)
+        reserved = _PROFILE_ROLES | {'universe', 'transfer'}
+        if reserved.intersection(self.providers) or reserved.intersection(
+                self.provider_policy.required_roles | self.provider_policy.selections.keys()
+                | self.provider_policy.guarantees.keys()):
+            raise ValueError('space.reserved_provider')
+        self._scope = ProviderScope(self._configuration)
+        self._policy_identity = self._configuration.identity('space')
+        self._drained = Event()
+        self._close_errors = ()
         self._settings, self._limits, self.parallelism = settings, limits, parallelism
         self._lock = RLock()
         self._active = set()
@@ -227,9 +243,32 @@ class SpaceSession:
         version = int(prior[-1].stem.split('-')[1]) + 1 if prior else 1
         self.store.create_document(f'_registry/routes/routes-{version:04d}.json', canonical_manifest_bytes(manifest))
 
+    @property
+    def providers(self):
+        return self._configuration.providers
+
+    @property
+    def provider_policy(self):
+        return self._configuration.provider_policy
+
+    def describe_role(self, role):
+        """Report readiness without loading a factory, contacting a host or reading a secret."""
+        self._check()
+        if role == 'http' and (self.mode in {'offline', 'rebuild'} or self.network == 'offline'):
+            return 'unavailable'
+        return self._scope.describe_role(role)
+
+    def _access_digest(self):
+        selected = self._scope.peek('http')
+        return request_digest([self._policy_identity, selected.route if selected else 'deferred',
+                               selected.scope_digest if selected else None])
+
     def _check(self):
-        if self._closed:
-            raise ValueError('The data space is closed.')
+        with self._lock:
+            if self._closed:
+                raise ValueError('The data space is closed.')
+            if self._closing and current_thread() not in self._active and current_run(self) is None:
+                raise ValueError('The data space is closing.')
 
     def __enter__(self):
         self._check()
@@ -238,30 +277,79 @@ class SpaceSession:
     def __exit__(self, *exc):
         self.close()
 
+    def _observer(self, callback):
+        if callback is None:
+            return None
+
+        def deliver(*args, **kwargs):
+            token = _OBSERVER.set(self)
+            try:
+                return callback(*args, **kwargs)
+            finally:
+                _OBSERVER.reset(token)
+        return deliver
+
     def close(self):
+        """Stop admission, let accepted work finish, then release each owner once."""
         with self._lock:
-            if self._closed:
-                return
+            defer = (_OBSERVER.get() is self or current_run(self) is not None
+                     or current_thread() in self._active)
+            first = not self._closing
             self._closing = True
             tasks = tuple(self._active)
-        for task in tasks:
-            task.join()
-        with self._gate:
-            if not self._closed:
-                self._index_pool.close()
-                self.store.close()
+        if first and defer:
+            Thread(target=self._drain, args=(tasks,), name='stratbox-space-close').start()
+            return
+        if first:
+            self._drain(tasks)
+        elif defer:
+            return
+        else:
+            self._drained.wait()
+        if self._close_errors:
+            raise RuntimeError('space.close_failed: ' + ', '.join(self._close_errors))
+
+    def _drain(self, tasks):
+        errors = []
+        try:
+            for task in tasks:
+                task.join()
+            with self._gate:
+                for name, release in (('indexes', self._index_pool.close),
+                                      ('providers', self._scope.close), ('store', self.store.close)):
+                    try:
+                        if release():
+                            errors.append(name)
+                    except BaseException:
+                        errors.append(name)
+        finally:
+            with self._lock:
+                self._close_errors = tuple(errors)
                 self._closed = True
+                self._drained.set()
 
     def network_allowed(self, target):
         self._check()
         return (self.mode not in {'offline', 'rebuild'} and self.network != 'offline'
+                and self.provider_policy.http != 'disabled'
+                and ('http' not in self.providers or self.providers['http'] is not None)
                 and (self.network == 'registered' or target.startswith('cbr.')))
 
     def _providers(self):
         from stratbox.sdk.space.acquisition.network import SourceNetwork
         from stratbox.core.formats.archives.members import RarArchiveReader
         result = dict(self.providers)
-        result['http'] = SourceNetwork(result.get('http'), self.mode, self.network, access=self._publisher_access)
+        access = self._publisher_access
+
+        def source(selected):
+            return SourceNetwork(selected.adapter, self.mode, self.network, access=access,
+                                 offer=selected.http_offer, route=selected.route,
+                                 strict=self.provider_policy.http == 'routed_only', hosts=self._hosts)
+
+        result['http'] = (self._scope.borrow('http', transform=source)
+                          if self.network_allowed('cbr.') else None)
+        for role in ('secrets', 'excel_styles'):
+            result[role] = self._scope.borrow(role)
         result.setdefault('archive_reader', RarArchiveReader())
         return result
 
@@ -275,19 +363,18 @@ class SpaceSession:
     def _new_box(self, observer=None, *, extra_providers=None):
         from stratbox.sdk.client import StrategyBox
         self._check()
-        providers = self._providers()
-        try:
+        with self._scope.lease():
+            providers = self._providers()
             if extra_providers:
-                if 'http' in extra_providers:
+                if set(extra_providers) - {'universe', 'transfer', 'filestore'}:
                     raise ValueError('A managed provider cannot override source policy.')
                 providers.update(extra_providers)
             with StrategyBox(snapshot=self._catalog, providers=providers, settings=self._settings,
-                             provider_discovery=False, observer=observer) as box:
+                             provider_discovery=False, observer=self._observer(observer)) as box:
                 yield box
-        finally:
-            providers['http'].close()
 
     @property
     def _binding(self):
         return request_digest([self.space_id, self._generation, self.routes.digest, self._catalog.identity,
-                               self.mode, self.network, self.reuse, self.extracted_naming, self._naming.descriptor()])
+                               self._policy_identity, self.mode, self.network, self.reuse,
+                               self.extracted_naming, self._naming.descriptor()])

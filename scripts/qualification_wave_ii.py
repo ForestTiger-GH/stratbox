@@ -188,7 +188,7 @@ def boundary_reason(module, target):
         if (target.partition('.')[0] not in sys.stdlib_module_names
                 and target not in BACKEND_CONTRACT_IMPORTS and not internal_backend_import):
             return 'execution backend imports outside its call contract'
-    if _matches(target, (RUNTIME_DISCOVERY,)) and module not in {RUNTIME_DISCOVERY, RUNTIME_ACTIVATION}:
+    if _matches(target, (RUNTIME_DISCOVERY,)) and module not in {RUNTIME_DISCOVERY, RUNTIME_ACTIVATION, RUNTIME + '.resolution'}:
         return 'provider discovery imported outside runtime activation'
     if _matches(module, (ADMISSION,)) and (
             _matches(target, ADMISSION_PROVIDER_CONSTRUCTORS) or

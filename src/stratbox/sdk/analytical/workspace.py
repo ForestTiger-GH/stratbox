@@ -14,7 +14,7 @@ from uuid import uuid4
 from stratbox import __version__
 from stratbox.core.execution.contracts import ExecutionSettings
 from stratbox.core.formats.archives.members import RarArchiveReader
-from stratbox.core.network.contracts import HttpFailure
+from stratbox.core.runtime.configuration import RuntimeConfiguration
 from stratbox.core.storage.ownership_lock import held_anchor
 from stratbox.sdk.formatting import format_diagnostic
 from stratbox.sdk.profile import LocalProfile, PersistentLimits
@@ -55,14 +55,6 @@ def _index_locations(value):
                 yield item
             elif isinstance(item, Mapping):
                 yield from _index_locations(item)
-
-
-class _OfflineHttp:
-    def exchange(self, request, **options):
-        return HttpFailure('capability_missing', 'admission')
-
-    def exchange_into(self, request, sink, **options):
-        return self.exchange(request, **options)
 
 
 def _exception(error, *, catalog):
@@ -130,7 +122,7 @@ class AnalyticalWorkspace:
     """Open a local profile per task and deliver each run into a new directory."""
 
     def __init__(self, directory, *, output_root, mode='update', limits=None, settings=None,
-                 providers=None, parallelism=None, space=None):
+                 providers=None, parallelism=None, space=None, provider_discovery=None, provider_policy=None):
         if mode not in _MODES:
             raise ValueError(f'Choose a run mode from {", ".join(sorted(_MODES))}.')
         self.directory = Path(directory).expanduser().resolve()
@@ -146,11 +138,19 @@ class AnalyticalWorkspace:
             'max_objects_bytes': 4 * 1024**3, 'max_ledger_bytes': 4 * 1024**3,
             'max_accepted_uses': 500_000, 'max_acceptance_groups': 500_000,
         })
-        self.providers = dict(providers or {})
+        roles = dict(providers or {})
         if self.space is None:
-            self.providers.setdefault('archive_reader', RarArchiveReader())
+            roles.setdefault('archive_reader', RarArchiveReader())
             if mode in {'offline', 'rebuild'}:
-                self.providers['http'] = _OfflineHttp()
+                roles['http'] = None
+        else:
+            if provider_discovery is not None and provider_discovery is not False:
+                from stratbox.shared.errors import StratboxValueError
+                raise StratboxValueError('provider.configuration_invalid')
+            provider_discovery = False
+        configuration = RuntimeConfiguration(self.settings, roles, provider_discovery, provider_policy=provider_policy)
+        self.providers = configuration.providers
+        self.provider_policy = configuration.provider_policy
 
     def _prepare(self, task):
         if task not in TASKS:
@@ -184,7 +184,7 @@ class AnalyticalWorkspace:
                             file_locations=locations, providers=self.providers, observer=observer,
                             settings=self.settings, limits=self.limits,
                             snapshot=self.space._catalog if self.space is not None else None,
-                            provider_discovery=self.space is None)
+                            provider_policy=self.provider_policy)
 
     def run_with_progress(self, progress, observe, file_locations, options):
         try:

@@ -22,9 +22,10 @@ class DataSpace(SpaceSession, SpaceAccess, SpaceImports, ManagedExecution):
 
     @classmethod
     def open(cls, root, *, create=True, mode='update', network='cbr', providers=None,
-             parallelism=None, settings=None, limits=None, snapshot=None,
+             provider_policy=None, provider_discovery=None, parallelism=None, settings=None, limits=None, snapshot=None,
              original_naming='original', original_prefix=None, extracted_naming='original', reuse='missing'):
         return cls(root, create=create, mode=mode, network=network, providers=providers,
+                   provider_policy=provider_policy, provider_discovery=provider_discovery,
                    parallelism=parallelism, settings=settings, limits=limits, snapshot=snapshot,
                    original_naming=original_naming, original_prefix=original_prefix, extracted_naming=extracted_naming, reuse=reuse)
 
@@ -221,7 +222,11 @@ class DataSpace(SpaceSession, SpaceAccess, SpaceImports, ManagedExecution):
             if self._closing:
                 raise ValueError('The data space is closing.')
             self._active.add(worker)
-            worker.start()
+            try:
+                worker.start()
+            except BaseException:
+                self._active.discard(worker)
+                raise
         return handle
 
     def open_result(self, task, run_id):

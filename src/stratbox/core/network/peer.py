@@ -60,6 +60,10 @@ class PeerBoundTransport:
         self._context = tls_context if tls_context is not None else ssl.create_default_context()
         self._verify_context()
 
+    def describe_route(self, request):
+        from stratbox.core.network.validation import HttpRouteBinding
+        return HttpRouteBinding.direct(request, policy="peer_bound")
+
     def _verify_context(self) -> None:
         if not self._context.check_hostname or self._context.verify_mode != ssl.CERT_REQUIRED:
             raise ValueError("TLS certificate and hostname verification are required")

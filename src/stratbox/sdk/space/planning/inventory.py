@@ -30,6 +30,7 @@ class InventoryView:
     states: tuple = ()
     newer_derived: bool = False
     matches_candidate: bool = False
+    validation: tuple | None = None
 
 
 class InventoryAccess:
@@ -143,4 +144,9 @@ def inspect_inputs(requirement, access):
             derived = ()
     if candidates and (not derived or 'missing' in states.values()):
         return InventoryView(candidates=candidates)
-    return InventoryView((), original, derived, tuple(states.items()), newer, bool(candidates))
+    validation = None
+    if (original and states[original.key] in {'ready', 'restorable'} and space.reuse == 'validate'
+            and space.mode == 'update' and not candidates and space.network_allowed(target)):
+        from stratbox.sdk.space.acquisition.retention import validation_pin
+        validation = validation_pin(space, original)
+    return InventoryView((), original, derived, tuple(states.items()), newer, bool(candidates), validation)

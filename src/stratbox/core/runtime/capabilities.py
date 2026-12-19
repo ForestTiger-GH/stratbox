@@ -28,6 +28,9 @@ class CapabilityRequirement:
 
     def __post_init__(self):
         _identifier(self.role)
+        if isinstance(self.guarantees, (str, bytes)):
+            raise ValueError("Expected a collection of capability identifiers")
+        object.__setattr__(self, 'guarantees', frozenset(self.guarantees))
         for name in self.guarantees:
             _identifier(name)
 
@@ -64,6 +67,8 @@ class ProviderBinding:
 
     def __post_init__(self):
         _identifier(self.provider_id)
+        if not isinstance(self.capability, CapabilityRequirement):
+            raise ValueError("Expected a capability declaration")
         if self.scope_id is not None:
             _identifier(self.scope_id)
         if self.readiness not in {"not_configured", "unavailable", "degraded", "ready"}:
@@ -85,13 +90,20 @@ class ProviderReference:
 
 @dataclass(frozen=True, slots=True)
 class SelectedProvider:
-    adapter: object
+    adapter: object = field(repr=False)
     binding: ProviderBinding | None
     reference: ProviderReference
     ownership: str
     file_offer: FileOffer | None = None
     http_offer: HttpOffer | None = None
     read_offer: frozenset[str] | None = None
+    route: Literal["direct", "routed"] | None = None
+    scope_digest: str | None = None
+
+    @property
+    def readiness(self) -> Readiness:
+        return self.binding.readiness if self.binding is not None else 'ready'
+
 
     @property
     def operations(self):

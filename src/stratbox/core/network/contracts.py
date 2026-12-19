@@ -188,8 +188,11 @@ class HttpResponse:
     transport_assurance: Literal["provider_reported", "tls_host", "peer_bound"] | None = None
     shared_work_id: str | None = None
     shared_reused: bool = False
+    redirected: bool = False
 
     def __post_init__(self) -> None:
+        if type(self.redirected) is not bool or self.redirected and self.route_id is not None:
+            raise ValueError("Invalid redirect evidence")
         if (type(self.shared_reused) is not bool or (self.shared_reused and self.shared_work_id is None)
                 or (self.shared_work_id is not None and not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}", self.shared_work_id))):
             raise ValueError("Invalid shared HTTP identity")
@@ -220,6 +223,9 @@ class HttpResponse:
             or "?" in self.effective_locator_safe
         ):
             raise ValueError("Safe HTTP locator contains request details")
+        keys = [name.lower() for name in self.headers if name.lower() in _RESPONSE_HEADERS]
+        if len(set(keys)) != len(keys):
+            raise ValueError("Duplicate HTTP response field")
         headers = {
             key.lower(): value
             for key, value in self.headers.items()

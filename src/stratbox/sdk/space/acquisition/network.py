@@ -11,6 +11,22 @@ from stratbox.core.network import HttpFailure, HttpResponse, HttpStreamResponse,
 from stratbox.shared.errors import StratboxError
 
 
+def registered_hosts(snapshot):
+    """Compile the publisher set from the same immutable catalog as the plan."""
+    from stratbox.actions.catalog.selection import source_records
+    hosts = set()
+    for _, source in source_records(snapshot.domains).values():
+        for spec in (source, getattr(source, 'publication', None), getattr(source, 'settings', None)):
+            for name in ('locator', 'landing_url', 'index_url', 'data_url'):
+                value = getattr(spec, name, None)
+                if isinstance(value, str) and value.startswith('https://'):
+                    hosts.add(urlsplit(value).hostname)
+    for pair in ({'cbr.ru', 'www.cbr.ru'}, {'rosstat.gov.ru', 'www.rosstat.gov.ru'}):
+        if hosts & pair:
+            hosts.update(pair)
+    return frozenset(hosts)
+
+
 class PublisherAccess:
     """One bounded window per HTTPS origin, shared only by a running data-space plan.
 
@@ -83,15 +99,27 @@ class PublisherAccess:
 class SourceNetwork:
     """Restrict publisher access and count exchanges for one provider lease."""
 
-    def __init__(self, provider, mode, policy, *, capacity=12, access=None):
+    def __init__(self, provider, mode, policy, *, capacity=12, access=None, offer=None,
+                 route=None, strict=False, hosts=None):
         if type(capacity) is not int or capacity < 1:
             raise ValueError('HTTP capacity must be a positive integer.')
         self._access = access if access is not None else PublisherAccess()
         self._owned = provider is None
-        if self._owned and policy == 'cbr':
+        self._strict = strict
+        self._direct = self._owned or route == 'direct'
+        self._hosts = hosts
+        self._validation = {}
+        if self._direct and policy == 'cbr':
             capacity = min(2, capacity)
         self._denied = self._paused = 0
         self._provider = provider if provider is not None else RequestsTransport(per_origin=capacity)
+        from stratbox.core.runtime.http_access import HttpOffer
+        actual = HttpOffer.snapshot(self._provider)
+        offer = offer or actual
+        self.http_offer = HttpOffer('exchange' if actual.buffered == offer.buffered == 'exchange' else None,
+                                    actual.streamed and offer.streamed,
+                                    actual.stable_dispatch and offer.stable_dispatch)
+        self.supports_streaming = self.http_offer.streamed
         self._mode, self._policy = mode, policy
         self._capacity = capacity
         self._slots = BoundedSemaphore(capacity)
@@ -113,15 +141,33 @@ class SourceNetwork:
             return {'capacity': self._capacity, 'peak_active': self._peak, 'calls': self._calls,
                     'responses': self._responses, 'not_modified': self._validated,
                     'response_bytes': self._response_bytes, 'wire_bytes': self._wire_bytes,
+                    **self._validation,
                     **({'forbidden': self._denied} if self._denied else {}),
                     **({'origin_suspended': self._paused} if self._paused else {})}
+
+    def describe_route(self, request):
+        from stratbox.core.network import describe_http_route
+        if not self._permit(request):
+            raise ValueError('http.destination_forbidden')
+        route = describe_http_route(self._provider, request)
+        if self._strict and route.kind != 'routed':
+            raise ValueError('http.destination_forbidden')
+        return route
+
+    def observe_validation(self, event):
+        if event not in {'accepted_304', 'rejected_304', 'unconditional_retry', 'unchanged_200', 'changed_200'}:
+            raise ValueError('Unknown validation event.')
+        with self._lock:
+            self._validation[event] = self._validation.get(event, 0) + 1
 
     def _permit(self, request):
         if self._mode in ('offline', 'rebuild') or self._policy == 'offline':
             return False
-        if self._policy == 'registered':
+        if self._hosts is not None and not request.permits(request.url):
+            return False
+        if self._policy == 'registered' and self._hosts is None:
             return True
-        hosts = {'www.cbr.ru', 'cbr.ru'}
+        hosts = self._hosts if self._policy == 'registered' else {'www.cbr.ru', 'cbr.ru'}
         return (urlsplit(request.url).hostname in hosts and
                 all(endpoint.host in hosts for endpoint in request.endpoints))
 
@@ -144,6 +190,11 @@ class SourceNetwork:
     def _send(self, request, method, *args, **kwargs):
         if not self._permit(request):
             return HttpFailure('destination_forbidden', 'admission')
+        if self._strict:
+            try:
+                self.describe_route(request)
+            except ValueError:
+                return HttpFailure('destination_forbidden', 'admission')
         if not callable(method):
             return HttpFailure('capability_missing', 'admission')
         cancelled = kwargs.get('cancelled')
@@ -166,7 +217,7 @@ class SourceNetwork:
             host = urlsplit(request.url).hostname
             if host == 'cbr.ru':
                 host = 'www.cbr.ru'  # The source catalogue uses both names for the same publisher.
-            if self._owned and host == 'www.cbr.ru':
+            if self._direct and host == 'www.cbr.ru':
                 refusal = self._access.pace(host, deadline, cancelled)
                 if refusal is not None:
                     return refusal
@@ -205,6 +256,8 @@ class SourceNetwork:
         return self._send(request, getattr(self._provider, 'exchange', None), **kwargs)
 
     def exchange_into(self, request, sink, *, cancelled):
+        if not self.supports_streaming:
+            return HttpFailure('capability_missing', 'admission')
         return self._send(request, getattr(self._provider, 'exchange_into', None), sink, cancelled=cancelled)
 
     def close(self):

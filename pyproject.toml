@@ -11,6 +11,7 @@ requires-python = ">=3.10"
 dependencies = []
 
 [project.optional-dependencies]
+notebooks = ["packaging>=23"]
 http = ["requests>=2.32", "urllib3>=2.2"]
 dataframe = ["numpy>=1.24", "pandas>=2.0"]
 excel = ["openpyxl>=3.1", "XlsxWriter>=3.2"]
@@ -26,7 +27,7 @@ test = [
   "pytest>=8.0",
   "nbformat>=5.10",
   "scipy>=1.10",
-  "stratbox[http,dataframe,excel,excel-legacy,excel-binary,dbf,rar,pdf,documents,sors-restoration]",
+  "stratbox[notebooks,http,dataframe,excel,excel-legacy,excel-binary,dbf,rar,pdf,documents,sors-restoration]",
 ]
 
 [tool.setuptools]

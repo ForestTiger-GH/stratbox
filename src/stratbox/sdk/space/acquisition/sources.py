@@ -9,14 +9,14 @@ from stratbox.shared.data.space.source_profiles import source_profile
 from stratbox.actions.model.targets import FeedTarget
 from stratbox.shared.data.materials.acquisition import FetchEvidence
 from stratbox.shared.data.materials.attribution import resolve_material_semantics
-from stratbox.shared.data.materials.carriers import Material
+from stratbox.shared.data.materials.carriers import Material, ImmutableMaterialRef
 from stratbox.shared.data.selection import IssueQuery
 from stratbox.shared.data.space.layout import relative_path
 
 
 @dataclass(frozen=True)
 class Source:
-    material: Material
+    material: Material | ImmutableMaterialRef
     issue: str
     filename: str
     format: str
@@ -99,7 +99,7 @@ def original(space, target, ref, asset_id):
     return Source(material, issue, name, fmt, dict(info), ref)
 
 
-def _download(box, target, issue, route, fmt, *, listing=None, pool=None):
+def _download(box, target, issue, route, fmt, *, listing=None, pool=None, transfer=None):
     """Collect exactly one selected asset. A fixed endpoint already returned its body."""
     spec = box.sources.descriptor(target)
     is_feed = spec.target_kind == "feed"
@@ -123,7 +123,11 @@ def _download(box, target, issue, route, fmt, *, listing=None, pool=None):
         query = IssueQuery(mode=mode, issues=(issue,) if issue else (), asset_ids=assets,
                            date_axis="issue_order" if mode == "latest" and period_issue else "issue_id",
                            formats=(fmt,) if fmt else ())
-    if listing is None and pool is not None and spec.delivery_mode != "fixed_url":
+    if transfer is not None and spec.delivery_mode == "fixed_url":
+        binding = transfer.binding(target, '', 'main', fmt)
+        checked = invoke(box, 'operation.source.check', dict(query=query, **binding), key,
+                         placement=transfer.placement())
+    elif listing is None and pool is not None and spec.delivery_mode != "fixed_url":
         checked = pool.check_action(box, key, query, invoke)
     elif listing is None:
         checked = invoke(box, "operation.source.check", {"query": query}, key)
@@ -145,8 +149,17 @@ def _download(box, target, issue, route, fmt, *, listing=None, pool=None):
         raise ValueError("Ambiguous selection. Specify a single issue, asset and format.")
     entry, = selection.entries
     material = checked.get("material")
+    observation = checked.get('acquisition_evidence')
     if material is None:
-        acquired = invoke(box, "operation.series.acquire", {"selection": selection}, key)
+        inputs, options = {'selection': selection}, {}
+        if transfer is not None:
+            from stratbox.actions.operations._transfer import transfer_key
+            binding = transfer.binding(entry.source_id, entry.issue_id, entry.asset_id, entry.format)
+            inputs['transfers'] = {transfer_key(entry): binding}
+            options['placement'] = transfer.placement()
+        acquired = invoke(box, "operation.series.acquire", inputs, key, **options)
+        if transfer is not None:
+            observation, = acquired['observations']
         material, = acquired["materials"]
     selected_issue = entry.issue_id
     if issue and issue != selected_issue:
@@ -157,17 +170,21 @@ def _download(box, target, issue, route, fmt, *, listing=None, pool=None):
                  ("document_id", "modified_on", "published_on", "index_identity") if entry.metadata.get(field)}
     # A POST endpoint has no per-issue filename. Preserve each JSON response.
     filename = selected_issue + ".json" if source_profile(route).family == "sme" else asset_filename(entry)
-    return material, selected_issue, filename, discovery
+    discovery['listing_check'] = ('not_applicable' if spec.delivery_mode == 'fixed_url'
+                                  else 'provided' if listing is not None else 'observed')
+    return material, selected_issue, filename, discovery, observation
 
 
-def source(box, target, route, issue, supplied, filename, fmt, observed_at, *, listing=None, pool=None):
+def source(box, target, route, issue, supplied, filename, fmt, observed_at, *, listing=None, pool=None,
+           transfer=None, decode=True):
     """Separate exact publisher identity from storage coordinates and transport metadata."""
     remote = supplied is None
     if remote:
-        supplied, issue, filename, discovery = _download(box, target, issue, route, fmt, listing=listing, pool=pool)
+        supplied, issue, filename, discovery, observation = _download(
+            box, target, issue, route, fmt, listing=listing, pool=pool, transfer=transfer)
     semantic = resolve_material_semantics(supplied)
     carrier = semantic.carrier
-    if not isinstance(carrier, Material):
+    if not isinstance(carrier, Material) and not (remote and transfer and isinstance(carrier, ImmutableMaterialRef)):
         raise TypeError("Only bounded source bytes or a buffered material are admitted.")
     if semantic.source_id not in {None, target, route.publication_id}:
         raise ValueError("Supplied material belongs to another source.")
@@ -212,14 +229,20 @@ def source(box, target, route, issue, supplied, filename, fmt, observed_at, *, l
     receipt = {"source_sha256": carrier.identity.sha256, "source_size": carrier.identity.size,
                "format": fmt, "media_type": carrier.media_type, "charset": carrier.charset,
                "origin": "network" if remote else "supplied"}
-    evidence = next((fact for fact in carrier.lineage if isinstance(fact, FetchEvidence)), None)
     if remote:
+        evidence = observation or next((fact for fact in reversed(carrier.lineage)
+                                        if isinstance(fact, FetchEvidence)), None)
         if evidence is None or evidence.material_identity != carrier.identity:
             raise ValueError("The acquisition receipt does not identify this body.")
-        receipt.update(discovery, request_identity=evidence.request_identity,
+        if transfer is not None:
+            transfer.verify(carrier, evidence)
+        receipt.update(discovery, request_identity=evidence.request_identity, http_status=evidence.status_code,
                        observed_at=utc_instant(evidence.observed_at).isoformat())
     elif observed_at is not None:
         receipt.update(observed_at=utc_instant(observed_at).isoformat())
+    if isinstance(carrier, ImmutableMaterialRef) and (decode or source_profile(route).family == 'sme'):
+        carrier = invoke(box, 'command.material.read', {'location': carrier},
+                         placement='buffered', max_bytes=128 * 1024**2)['material']
     if source_profile(route).family == "sme":
         from stratbox.sdk.space.intake.recognition import sme_date
         day = sme_date(carrier.data)
@@ -237,7 +260,8 @@ def source(box, target, route, issue, supplied, filename, fmt, observed_at, *, l
     if not issue and route.partition != "rolling":
         raise ValueError(f"A qualified publication issue is required for {target}.")
     metadata = {"issue_id": issue, "asset_id": route.asset_id, "filename": str(name)}
-    value = Material(carrier.data, carrier.media_type, target, charset=carrier.charset, metadata=metadata)
+    value = (Material(carrier.data, carrier.media_type, target, charset=carrier.charset, metadata=metadata)
+             if isinstance(carrier, Material) else carrier)
     return Source(value, issue, str(name), fmt, receipt)
 
 

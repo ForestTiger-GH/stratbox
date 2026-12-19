@@ -101,7 +101,7 @@ _GROUPS = {
 _E, _O, _T, _R, _U, _W = Position
 _WITNESSES = frozenset(('assessment', 'physical_assessment', 'summary', 'metadata', 'receipts',
     'receipt', 'delivery_receipt', 'proof', 'decisions', 'gaps', 'evidence', 'outcomes',
-    'inventory', 'report', 'inspection', 'coverage', 'diagnostics'))
+    'inventory', 'report', 'inspection', 'coverage', 'diagnostics', 'acquisition_evidence', 'observations'))
 
 
 def _cases(name, inputs):
@@ -118,7 +118,8 @@ def _cases(name, inputs):
             yield key, selected | {key}, {key}
     elif name == 'series.acquire':
         yield 'selection', {'selection'}, {'selection'}
-        yield 'request', keys - {'selection'}, set()
+        yield 'transfers', {'selection', 'transfers'}, {'selection', 'transfers'}
+        yield 'request', keys - {'selection', 'transfers'}, set()
     elif name == 'comparison.prepare':
         yield 'records', keys - {'slice'}, {'offices', 'population', 'correspondence', 'scope'}
         yield 'universe', {'slice', 'scope'}, {'slice', 'scope'}
@@ -252,8 +253,11 @@ def declarations(identifier, inputs, outputs):
         needs = tuple(_need(name, key, port, mandatory) for key, port in inputs.items() if key in selected)
         produces = tuple(_produce(name, key, port) for key, port in outputs.items()
                          if not (name == 'product.retain' and case == 'reference' and key == 'product'))
+        calls = _REQUIRED.get(name, ())
+        if name == 'series.acquire' and case == 'transfers':
+            calls = ('command.request.prepare', 'command.material.inspect', 'command.material.identify')
         alternatives.append(Transition(case, needs, produces,
             together=(group,) if group else (), body_case=case,
-            obligations=tuple(_obligations(name, produces)), required_calls=_REQUIRED.get(name, ()),
+            obligations=tuple(_obligations(name, produces)), required_calls=calls,
             formats=_FORMATS.get(name, ()), selector=_selector(name)))
     return {'function': Function(_FUNCTION[name]), 'transitions': tuple(alternatives)}

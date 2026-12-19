@@ -10,7 +10,11 @@ from stratbox.shared.identity import ByteIdentity
 
 
 class FixtureHTTP:
-    def __init__(self, status, body=b'', *, etag='issue-v1'):
+    def describe_route(self, request):
+        from stratbox.core.network import HttpRouteBinding
+        return HttpRouteBinding.direct(request)
+
+    def __init__(self, status, body=b'', *, etag='"issue-v1"'):
         self.status, self.body, self.requests = status, body, []
         self.etag = etag
 
@@ -54,20 +58,20 @@ def test_retained_original_reopens_after_restart_and_uses_exact_validators(tmp_p
             assert entry.reference.identity == original.identity
             assert entry.reference.metadata['filename'] == '2026-11.csv'
             assert profile.box.evidence.summary(entry.accepted_use).data_stage == 'raw'
-            assert entry.baseline.validators == {'etag': 'issue-v1'}
+            assert entry.baseline.validators == {'etag': '"issue-v1"'}
             matched, evidence = _receive(profile.box, key.issue_id, baseline=entry.baseline)
             assert matched.effect_id == original.effect_id
             assert evidence.status_code == 304
-            assert http.requests[0].headers['if-none-match'] == 'issue-v1'
+            assert http.requests[0].headers['if-none-match'] == '"issue-v1"'
 
-    http = FixtureHTTP(200, contents, etag='issue-v2')
+    http = FixtureHTTP(200, contents, etag='"issue-v2"')
     with LocalProfile(**options, providers={'http': http}) as profile:
         entry = retained_materials(profile.box, (key,))[key]
         same, evidence = _receive(profile.box, key.issue_id, baseline=entry.baseline)
-        assert http.requests[0].headers['if-none-match'] == 'issue-v1'
+        assert http.requests[0].headers['if-none-match'] == '"issue-v1"'
         assert same.identity == original.identity
         assert evidence.status_code == 200 and retained_materials(profile.box, (key,))[key].baseline.validators == {
-            'etag': 'issue-v2'}
+            'etag': '"issue-v2"'}
 
     with LocalProfile(**options, providers={'http': FixtureHTTP(200, b'key,value\na,2\n')}) as profile:
         revised, _ = _receive(profile.box, key.issue_id)

@@ -22,6 +22,10 @@ from stratbox.shared.identity import ByteIdentity
 
 
 class StreamingHTTP:
+    def describe_route(self, request):
+        from stratbox.core.network import HttpRouteBinding
+        return HttpRouteBinding.direct(request)
+
     def __init__(self):
         self.responses, self.requests = [], []
 
@@ -51,7 +55,7 @@ def acquisition(tmp_path):
 
 def first_receive(box, http, request):
     body = b'key,value\na,1\n'
-    http.responses.append((200, body, {'ETag': 'same-edition', 'Content-Type': 'text/csv'}))
+    http.responses.append((200, body, {'ETag': '"same-edition"', 'Content-Type': 'text/csv'}))
     with box.invoke('command.material.receive', inputs={
             'request': request, 'destination': 'originals'}) as received:
         assert received.outcome == 'succeeded', received.diagnostics
@@ -63,11 +67,11 @@ def conditional_fetch(box, http, request, reference, evidence, evidence_use):
     retained = RetainedRepresentation(reference, evidence.representation_identity,
         {'etag': evidence.headers['etag']}, evidence.observed_at, (),
         evidence.request_identity, evidence=evidence, evidence_use=evidence_use)
-    http.responses.append((304, b'', {'ETag': 'same-edition'}))
+    http.responses.append((304, b'', {'ETag': '"same-edition"'}))
     with box.invoke('command.material.fetch', inputs={'request': request, 'retained': retained},
             parameters={'placement': 'staged'}) as fetched:
         assert fetched.outcome == 'succeeded', fetched.diagnostics
-        assert fetched.output('request').headers['If-None-Match'] == 'same-edition'
+        assert fetched.output('request').headers['If-None-Match'] == '"same-edition"'
         return fetched.output('material'), fetched.output('evidence')
 
 
@@ -115,7 +119,7 @@ def test_qualified_304_restores_compacted_request_metadata_without_changing_phys
     assert fresh.observation_id == 'second-poll' and fresh != evidence
     expected = replace(original, source_uses=(current_use,), assessment=current_assessment)
     assert processing_input_identity(current) == processing_input_identity(expected)
-    assert len(http.requests) == 2 and http.requests[-1].headers['if-none-match'] == 'same-edition'
+    assert len(http.requests) == 2 and http.requests[-1].headers['if-none-match'] == '"same-edition"'
     assert box.session.staging.status()['objects'] == 0
 
 
@@ -157,15 +161,15 @@ def test_304_retries_without_validators_if_retained_bytes_change_in_flight(acqui
 
     monkeypatch.setattr(StreamingHTTP, 'exchange_into', observe)
     fresh_body = b'key,value\na,2\n'
-    http.responses.extend(((304, b'', {'ETag': 'same-edition'}),
-        (200, fresh_body, {'ETag': 'new-edition', 'Content-Type': 'text/csv'})))
+    http.responses.extend(((304, b'', {'ETag': '"same-edition"'}),
+        (200, fresh_body, {'ETag': '"new-edition"', 'Content-Type': 'text/csv'})))
     with box.invoke('command.material.fetch', inputs={'request': request, 'retained': retained},
             parameters={'placement': 'staged'}) as result:
         result.require()
         assert result.output('material').identity == ByteIdentity.of(fresh_body)
         assert result.output('evidence').status_code == 200
     assert len(http.requests) == 3
-    assert http.requests[-2].headers['if-none-match'] == 'same-edition'
+    assert http.requests[-2].headers['if-none-match'] == '"same-edition"'
     assert 'if-none-match' not in http.requests[-1].headers
 
 
@@ -213,9 +217,24 @@ def test_retained_equal_bytes_keep_distinct_logical_work_contexts(acquisition, c
     else:
         compact = replace(compact, source_uses=(SourceUse(SourceCoordinate(request.source_id,
             issue_id='2026-11', material_identity=original.identity), 'material', 'declared'),))
-    current, fresh = conditional_fetch(box, http, changed_request, compact, evidence, evidence_use)
+    if change in ('source', 'issue'):
+        # Another resource at the same address needs a fresh body, even if
+        # the response ultimately has the same physical identity.
+        retained = RetainedRepresentation(compact, evidence.representation_identity,
+            {'etag': evidence.headers['etag']}, evidence.observed_at, request_identity=evidence.request_identity,
+            evidence=evidence, evidence_use=evidence_use)
+        http.responses.append((200, b'key,value\na,1\n', {'ETag': '"same-edition"', 'Content-Type': 'text/csv'}))
+        with box.invoke('command.material.receive', inputs={
+                'request': changed_request, 'destination': 'originals', 'retained': retained}) as received:
+            received.require()
+            current, fresh = received.output('reference'), received.output('evidence')
+        assert 'if-none-match' not in http.requests[-1].headers
+        assert fresh.status_code == 200 and fresh.resource_identity != evidence.resource_identity
+    else:
+        current, fresh = conditional_fetch(box, http, changed_request, compact, evidence, evidence_use)
+        assert fresh.status_code == 304
     assert physical_seal(current) == physical_seal(original)
-    assert fresh.status_code == 304 and fresh.material_identity == original.identity
+    assert fresh.material_identity == original.identity
     assert processing_input_identity(current) != processing_input_identity(original)
     if change == 'source':
         assert current.source_id == changed_request.source_id

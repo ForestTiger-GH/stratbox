@@ -22,6 +22,10 @@ from stratbox.shared.identity import ByteIdentity
 
 
 class ConditionalHTTP:
+    def describe_route(self, request):
+        from stratbox.core.network import HttpRouteBinding
+        return HttpRouteBinding.direct(request)
+
     def __init__(self):
         self.requests = []
         self.body = b'key,value\na,1\n'
@@ -31,7 +35,7 @@ class ConditionalHTTP:
         body = b'' if conditional else self.body
         sink.write(body)
         response = HttpResponse(304 if conditional else 200, b'',
-            {'ETag': 'revision-one', 'Content-Type': 'text/csv'}, datetime.now(timezone.utc),
+            {'ETag': '"revision-one"', 'Content-Type': 'text/csv'}, datetime.now(timezone.utc),
             'https://fixture.example/', target_sha256=sha256(request.url.encode()).hexdigest(), wire_size=len(body))
         return HttpStreamResponse(response, ByteIdentity.of(body))
 
@@ -51,7 +55,7 @@ def test_304_reuse_fulfills_a_new_destination_through_the_same_commit_path(tmp_p
         assert first.outcome == 'succeeded', first.diagnostics
         reference, evidence = first.output('reference'), first.output('evidence')
         retained = RetainedRepresentation(reference, evidence.representation_identity,
-            {'etag': 'revision-one'}, evidence.observed_at, (), evidence.request_identity, evidence=evidence)
+            {'etag': '"revision-one"'}, evidence.observed_at, (), evidence.request_identity, evidence=evidence)
         second = box.invoke(command, inputs={**inputs, 'destination': 'second', 'retained': retained})
         assert second.outcome == 'succeeded', second.diagnostics
         current = second.output('reference')

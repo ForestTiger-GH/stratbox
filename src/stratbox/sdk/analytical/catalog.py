@@ -5,7 +5,14 @@ from importlib import import_module
 from pathlib import Path
 from types import MappingProxyType
 
+from stratbox.actions.products.regional_mart.contracts import DEFAULT_PROFILE, PERIOD_PROFILES, PROFILE_ID
 from stratbox.sdk.analytical.formats import requested_formats
+
+EXTRA_MODULES = MappingProxyType({
+    'http': ('requests', 'urllib3'), 'dataframe': ('numpy', 'pandas'),
+    'excel': ('openpyxl', 'xlsxwriter'), 'excel-legacy': ('xlrd', 'olefile'),
+    'dbf': ('dbfread',), 'rar': ('rarfile',), 'notebooks': ('packaging',),
+})
 
 _MODES = ('update', 'offline', 'refresh', 'rebuild')
 _STAGED = frozenset({'source', 'index', 'input_dir', 'original_inputs', 'data_root', 'source_inputs',
@@ -56,7 +63,7 @@ class TaskSpec:
     product: str | None
     coverage: str
     targets: tuple[str, ...]
-    optional_dependencies: tuple[str, ...]
+    extras: tuple[str, ...]
     parameters: tuple[Parameter, ...]
     managed_only: tuple[Parameter, ...] = ()
     forced: tuple[tuple[str, object], ...] = ()
@@ -64,9 +71,33 @@ class TaskSpec:
     reusable: bool = False
 
     @property
-    def managed(self):
+    def optional_dependencies(self):
+        return tuple(module for extra in self.extras for module in EXTRA_MODULES[extra])
+
+    def installation_extras(self, *, mode='update', network='cbr', formats=None, profile=None):
+        """Project the selectable source and output capabilities onto package extras."""
+        if mode not in self.modes or network not in {'registered', 'offline', 'cbr'}:
+            raise ValueError('Unknown mode or network policy.')
+        if self.recipe == 'regional' and profile == PROFILE_ID:
+            return ('excel',)
+        return tuple(extra for extra in self.extras
+                     if not (extra == 'http' and (mode in {'offline', 'rebuild'} or network == 'offline'))
+                     and not (extra == 'rar' and formats is not None and 'rar' not in formats))
+
+    def managed_parameters(self, profile=None):
+        if self.recipe == 'regional':
+            if profile == PROFILE_ID:
+                return (Parameter('profile', 'string', PROFILE_ID, choices=(PROFILE_ID,)),
+                        *(p for p in self.parameters if p.name not in _STAGED))
+            if profile is not None and profile not in PERIOD_PROFILES:
+                raise ValueError('Unknown regional profile.')
+            return self.managed_only
         forced = dict(self.forced)
         return tuple(p for p in self.parameters if p.name not in _STAGED and p.name not in forced) + self.managed_only
+
+    @property
+    def managed(self):
+        return self.managed_parameters()
 
     @property
     def defaults(self):
@@ -80,6 +111,8 @@ class TaskSpec:
         return dict(id=self.id, kind='analytical_task', modes=list(self.modes), recipe=self.recipe,
                     output=self.output, product=self.product, coverage=self.coverage,
                     optional_dependencies=list(self.optional_dependencies),
+                    installation_extras=list(self.extras),
+                    local_extras=list(self.installation_extras(mode='offline')),
                     parameters={p.name: p.descriptor() for p in self.parameters},
                     managed=dict(entry='DataSpace.run', modes=list(self.modes), forced=dict(self.forced),
                                  parameters={p.name: p.descriptor() for p in self.managed}))
@@ -89,7 +122,7 @@ def _specs():
     return (
         TaskSpec('cbr_originals', 'stratbox.sdk.analytical.originals',
                  'originals', 'originals', None, 'source_assets',
-                 (), (), (
+                 (), ('http',), (
             Parameter('source_ids', 'string_list', None),
             Parameter('allow_partial', 'boolean', True),
             Parameter('archive_filename', 'string', 'CBR Collected Files.zip'),
@@ -113,7 +146,7 @@ def _specs():
         ),),
         TaskSpec('dbf_csv', 'stratbox.sdk.analytical.forms.exports',
                  'forms', 'readables', None, 'form_issue_members',
-                 ('cbr.reporting_forms.publications',), ('rarfile',), (
+                 ('cbr.reporting_forms.publications',), ('http', 'rar'), (
             Parameter('date_from', 'date', '2023-01-01'),
             Parameter('date_to', 'date', '2028-01-01'),
             Parameter('dates_override', 'string_list', None),
@@ -139,7 +172,7 @@ def _specs():
         ),),
         TaskSpec('banking_forms', 'stratbox.sdk.analytical.forms.banking',
                  'forms', 'wiki', 'cbr.forms.workbook', 'form_issue_subjects',
-                 ('cbr.reporting_forms.f101',), ('rarfile', 'xlsxwriter',), (
+                 ('cbr.reporting_forms.f101',), ('http', 'dataframe', 'excel', 'dbf', 'rar'), (
             Parameter('form_codes', 'string_list', ('101', '102', '123', '135', '802', '805')),
             Parameter('date_from', 'date', '2024-01-01'),
             Parameter('date_to', 'date', None),
@@ -157,7 +190,7 @@ def _specs():
         ), forced=(('zip_output', False),), reusable=True,),
         TaskSpec('industry_apk', 'stratbox.sdk.analytical.history.industry',
                  'history', 'wiki', 'cbr.industries.workbook', 'source_periods',
-                 (), ('openpyxl', 'pandas', 'xlsxwriter',), (
+                 (), ('http', 'dataframe', 'excel', 'excel-legacy'), (
             Parameter('date_from', 'date', '2019-02-01'),
             Parameter('date_to', 'date', None),
             Parameter('series', 'string_list', ('debt', 'issuance')),
@@ -177,7 +210,7 @@ def _specs():
         ), forced=(('zip_output', False),), reusable=True,),
         TaskSpec('escrow_history', 'stratbox.sdk.analytical.history.escrow',
                  'history', 'wiki', 'cbr.escrow.history', 'source_layouts',
-                 ('cbr.project_finance.escrow',), ('openpyxl', 'xlsxwriter',), (
+                 ('cbr.project_finance.escrow',), ('http', 'dataframe', 'excel', 'excel-legacy'), (
             Parameter('date_from', 'date', None),
             Parameter('date_to', 'date', None),
             Parameter('regions_mode', 'string', 'latest', choices=('latest', 'custom')),
@@ -194,7 +227,7 @@ def _specs():
         ), forced=(('output_format', 'xlsx'),), reusable=True,),
         TaskSpec('kep2', 'stratbox.sdk.analytical.kep2',
                  'main_workbook', 'wiki', 'rosstat.kep2.monthly', 'indicator_formats',
-                 ('rosstat.short_term_indicators',), ('openpyxl', 'xlsxwriter',), (
+                 ('rosstat.short_term_indicators',), ('excel',), (
             Parameter('source', 'local_workbook', None, required=True),
             Parameter('issue', 'string', None),
             Parameter('output_filename', 'string', 'rosstat_output.xlsx'),
@@ -206,7 +239,7 @@ def _specs():
         ), reusable=True,),
         TaskSpec('regional_mart', 'stratbox.sdk.analytical.regional.pilot',
                  'regional', 'wiki', 'regional_mart', 'regional_edition',
-                 (), ('xlsxwriter',), (
+                 (), ('http', 'dataframe', 'excel', 'excel-legacy', 'rar'), (
             Parameter('data_root', 'local_catalog', None, required=True),
             Parameter('date_from', 'date', None, required=True),
             Parameter('date_to', 'date', None, required=True),
@@ -214,7 +247,10 @@ def _specs():
             Parameter('geography', 'string_list', ('iso3166-1-alpha2:RU',)),
             Parameter('allow_partial', 'boolean', False),
         ), managed_only=(
-            Parameter('profile', 'string', 'ru-macro'), Parameter('prepare', 'string', 'missing'),
+            Parameter('profile', 'string', DEFAULT_PROFILE, choices=PERIOD_PROFILES),
+            Parameter('prepare', 'string', 'missing', choices=('missing', 'refresh', 'local')),
+            Parameter('date_from', 'date'), Parameter('date_to', 'date'),
+            Parameter('snapshot_id', 'string'), Parameter('allow_partial', 'boolean', True),
             Parameter('as_of', 'date'), Parameter('archive_folder', 'local_directory'),
             Parameter('network_targets', 'string_list'),
         ),),
@@ -239,7 +275,14 @@ def normalize_task(task, options, *, mode=None, snapshot=None):
     spec = TASKS[task]
     if mode is not None and mode not in spec.modes:
         raise ValueError('Invalid analytical mode.')
-    known = {p.name: p for p in (*spec.parameters, *spec.managed_only)}
+    if spec.recipe == 'regional':
+        known = {p.name: p for p in spec.managed_parameters(options.get('profile'))}
+        if 'scope' in options and options.get('profile') != PROFILE_ID:
+            raise ValueError('The regional calendar determines its publication scope.')
+        if any(p.required and options.get(p.name) is None for p in known.values()):
+            raise ValueError('Both pilot dates are required.')
+    else:
+        known = {p.name: p for p in (*spec.parameters, *spec.managed_only)}
     unknown = set(options) - known.keys() - {'scope'}
     if unknown or _STAGED.intersection(options):
         raise ValueError(f'Unsupported managed parameters: {sorted(unknown | _STAGED.intersection(options))}')
@@ -250,6 +293,8 @@ def normalize_task(task, options, *, mode=None, snapshot=None):
         if value is None:
             continue
         if param.kind == 'boolean' and type(value) is not bool:
+            if spec.recipe == 'regional':
+                raise ValueError(f'{name} must be a boolean.')
             raise TypeError(f'{name} must be a boolean.')
         if param.kind == 'integer' and (type(value) is not int or value < 1):
             raise ValueError(f'{name} must be a positive integer.')

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from contextlib import nullcontext
 from datetime import date
 
 from stratbox.domains.rosstat.common.population.editions import CHANNELS as POPULATION_CHANNELS
@@ -25,7 +26,7 @@ def _admit(space, resolution):
 
 def _obtain(space, box, route, issue, *, material=None, filename=None, format=None,
             observed_at=None, captured_on=None, official_as_of=None, policy=None, force=False,
-            retain_original=False, listing=None, resolution=None):
+            retain_original=False, listing=None, resolution=None, _observations=None):
     """Reuse a confirmed input or receive exactly one body and publish its declared outputs."""
     target, role = route.target, route.entry_role
     if role == "readables" and "dbf-to-csv" not in dict(route.purposes):
@@ -36,6 +37,13 @@ def _obtain(space, box, route, issue, *, material=None, filename=None, format=No
         raise ValueError("A DBF preservation policy requires a DBF conversion.")
     network = material is None and space.network_allowed(target)
     cached = None
+    pin = resolution.validation if resolution is not None else None
+    report = dict(target=target, issue=as_text(issue), asset_id=route.asset_id,
+                  listing_check='not_checked', body_check='not_checked')
+    if pin:
+        report.update(candidate=pin[0].key, candidate_sha256=pin[0].sha256, observation_pin=pin[1])
+    if _observations is not None:
+        _observations.append(report)
     if resolution is not None:
         if resolution.action in {'policy_blocked', 'historical_input_required', 'unsupported'}:
             raise FileNotFoundError(resolution.action + ': ' + resolution.reason)
@@ -68,18 +76,34 @@ def _obtain(space, box, route, issue, *, material=None, filename=None, format=No
     else:
         if material is None and not network:
             raise FileNotFoundError(f"{target} {as_text(issue)}: supply a file in {space.incoming(target, create=False)}")
-        item = source(box, target, route, as_text(issue), material, filename, format, observed_at, listing=listing,
-                      pool=space._index_pool if space._execution_depth else None)
-    if cached is None and (role == "originals" or retain_original):
+        from stratbox.sdk.space.acquisition.retention import Transfer, owner
         from stratbox.sdk.space.session import current_run
-        run = current_run(space)
-        if run is not None:
-            run.check_cancelled()
-        cached, = space.capture(target, item.issue, item.material.data, asset_id=route.asset_id,
-                                filename=item.filename, metadata=item.evidence, role="originals")
-        # Downstream use is contingent on successful, verified publication.
-        space.store.verify(cached)
-        item = replace(item, parent=cached)
+        retain = role == 'originals' or retain_original
+        durable = material is None and (retain or pin is not None)
+        with owner(space) if durable else nullcontext(box) as selected:
+            transfer = Transfer(space, selected, retain, pin) if durable else None
+            decode = role != 'originals' or bool(resolution and resolution.requirement.interpret)
+            item = source(selected, target, route, as_text(issue), material, filename, format, observed_at,
+                          listing=listing, pool=space._index_pool if space._execution_depth else None,
+                          transfer=transfer, decode=decode)
+            report['issue'] = item.issue
+            if material is None:
+                status = item.evidence['http_status']
+                check = ('validated' if status == 304 else 'unchanged' if pin and
+                         pin[0].sha256 == item.material.identity.sha256 else 'changed' if pin else 'read')
+                report.update(listing_check=item.evidence['listing_check'], body_check=check, http_status=status,
+                              observed_at=item.evidence['observed_at'], sha256=item.material.identity.sha256)
+            if retain:
+                run = current_run(space)
+                if run is not None:
+                    run.check_cancelled()
+                payload = transfer.path if transfer and transfer.path else item.material.data
+                cached, = space.capture(target, item.issue, payload, asset_id=route.asset_id,
+                                        filename=item.filename, metadata=item.evidence, role="originals")
+                space.store.verify(cached)
+                item = replace(item, parent=cached)
+            if transfer and (digest := transfer.publish(cached or (pin[0] if pin else None))):
+                report['observation'] = digest
     outputs = {"original_refs": (cached,) if cached else ()}
     if role == "readables":
         from stratbox.sdk.space.execution.staged import stage_conversions

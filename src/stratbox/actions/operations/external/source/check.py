@@ -22,6 +22,7 @@ DEFINITION = op(
         'location': P('location', required=False),
         'material': replace(READABLE, required=False),
         'retained': COMMAND_MATERIAL_FETCH.inputs['retained'],
+        'destination': P('destination', required=False),
     },
     (
         Call(
@@ -57,15 +58,18 @@ DEFINITION = op(
         },
         'evidence': PortContract('evidence', alternatives=frozenset({'material', 'listing', 'inventory'})),
         'material': replace(READABLE, required=False),
+        'acquisition_evidence': COMMAND_MATERIAL_FETCH.outputs['evidence'],
         'listing': P('listing', required=False),
         'report': P('selection_report', required=False),
     },
     summary='Observe a declared source and qualify the selected publication scope.',
     description='Observe a declared source and qualify the selected publication scope.',
-    parameters=parameter_contracts(()),
+    parameters=parameter_contracts(('placement',)),
     possible_calls=frozenset(
         (
             'command.issue.select',
+            'command.artifact.commit',
+            'command.material.receive',
             'command.material.fetch',
             'command.material.identify',
             'command.material.inspect',
