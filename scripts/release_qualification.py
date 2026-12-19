@@ -57,4 +57,3 @@ def verify_runs(report):
                 or row['archive_sha256'] != artifact['sha256'] or not row['verified']
                 or row['runs'] < 2 or not row['zip_members'] for task, row in runs.items()):
             raise ValueError('Incomplete notebook execution or mismatched installation evidence.')
-

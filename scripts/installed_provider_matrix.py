@@ -77,4 +77,3 @@ def qualify(runtime):
 
 if __name__ == '__main__':
     print(json.dumps(qualify(Path(sys.argv[1]).resolve()), sort_keys=True))
-

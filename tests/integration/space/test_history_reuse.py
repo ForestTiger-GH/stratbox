@@ -46,14 +46,16 @@ def test_archiver_validation_confirms_304_and_ignores_unrelated_workbook(tmp_pat
     target = 'cbr.funding.dep_corp'
     url = _url(target)
     http = _PublicationHTTP()
+    from stratbox.core.runtime import CapabilityRequirement, ProviderBinding
+    scoped = ProviderBinding("publisher", CapabilityRequirement("http"), "ready", http, scope_id="fixed")
     http.resources[url] = workbook_bytes('published'), _MEDIA
-    with DataSpace.open(tmp_path, providers={'http': http}) as space:
+    with DataSpace.open(tmp_path, providers={'http': scoped}) as space:
         (space.incoming(target) / 'unknown.xlsx').write_bytes(workbook_bytes('unrelated'))
         first = space.run('cbr_originals', source_ids=(target,))
         assert first.outcome == 'succeeded' and http.requests == [url]
     http.statuses[url] = 304
     http.resources[url] = b'', _MEDIA
-    with DataSpace.open(tmp_path, providers={'http': http}, reuse='validate') as space:
+    with DataSpace.open(tmp_path, providers={'http': scoped}, reuse='validate') as space:
         again = space.run('cbr_originals', source_ids=(target,))
         row = again.manifest['coverage']['units'][target]['detail']
         assert row['action'] == 'revalidate' and row['http_status'] == 304

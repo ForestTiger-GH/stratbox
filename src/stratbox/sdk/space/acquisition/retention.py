@@ -149,11 +149,18 @@ class Transfer:
         if reason:
             raise ValueError(reason)
         found = retained_materials(self.box, (self.key,)).get(self.key)
-        if (not found or not same_physical_reference(found.reference, carrier) or not found.acquisition
-                or fingerprint(found.acquisition.evidence) != fingerprint(evidence)):
+        if not found or not same_physical_reference(found.reference, carrier):
+            raise ValueError('Unconfirmed acquisition material.')
+        if found.acquisition is None:
+            # Fresh bodies without an independent observation (e.g. a read-only
+            # form POST) can be retained using their accepted physical seal.
+            # They cannot authorize conditional reuse or issue an observation pin.
+            if evidence.status_code != 200 or evidence not in found.reference.lineage:
+                raise ValueError('Unconfirmed acquisition observation.')
+        elif fingerprint(found.acquisition.evidence) != fingerprint(evidence):
             raise ValueError('Unconfirmed acquisition observation.')
         self.path = store.checked_file_path(carrier.location)
-        self.proof = found
+        self.proof = found if found.acquisition is not None else None
 
     def publish(self, ref):
         """Called only after capture and physical verification of the confirmed member."""

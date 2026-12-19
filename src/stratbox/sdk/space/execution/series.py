@@ -188,10 +188,10 @@ def refresh(space, target, issue=None, *, asset_id=None, product=None, scope=Non
                 space.store.restore(ref)
             for ref in resolution.members:
                 space.store.verify(ref)
-            outputs = {"original_refs": (resolution.original,) if resolution.original else (),
-                       "records_refs": resolution.records}
+            outputs = {"original_refs": (resolution.original,) if resolution.original else ()}
             if resolution.derived:
                 outputs["readable_refs"] = resolution.derived
+            outputs["records_refs"] = resolution.records
             dataset = records_dataset(space, resolution.records[0], box=box)
         else:
             outputs, item = _obtain(space, box, route, issue, **options)
