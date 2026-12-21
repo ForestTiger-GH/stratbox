@@ -42,6 +42,7 @@ def runtime(cells, tmp_path, monkeypatch):
     handle = Mock(run_id=RUN_ID)
     handle.result.return_value = expected
     workspace = Mock()
+    workspace.routes.entries = ()
     workspace.submit.return_value = handle
     workspace.run.return_value = expected
     from stratbox.sdk import notebook, notebook_tasks
