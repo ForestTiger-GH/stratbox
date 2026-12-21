@@ -5,7 +5,7 @@ from collections import Counter
 from math import isfinite
 
 from stratbox.core.runtime import ProviderPolicy
-from stratbox.sdk.space import DataSpace
+from stratbox.sdk.space import DataSpace, SharedRoot
 
 
 def policy(state, mode):
@@ -15,7 +15,7 @@ def policy(state, mode):
 
 
 def open_workspace(state):
-    TASK, DATA_ROOT, OPTIONS = state["TASK"], state["DATA_ROOT"], state["OPTIONS"]
+    TASK, DATA_ROOT, OPTIONS = state["TASK"], state.get("_ACTIVE_ROOT", state["DATA_ROOT"]), state["OPTIONS"]
     OPEN_RUN_ID, REUSE = state["OPEN_RUN_ID"], state["REUSE"]
     RUN_MODE = "offline" if OPEN_RUN_ID is not None else state["RUN_MODE"]
     NETWORK = "offline" if OPEN_RUN_ID is not None else state["NETWORK"]
@@ -27,6 +27,8 @@ def open_workspace(state):
                                original_naming=state["ORIGINAL_NAMING"], original_prefix=state["ORIGINAL_PREFIX"])
     state["workspace"] = workspace
     print("Data root:", DATA_ROOT)
+    if isinstance(DATA_ROOT, SharedRoot):
+        print("Directory verified · imported", DATA_ROOT.imported, "· write access checked on publication")
     print("Mode:", RUN_MODE, "| Publisher policy:", NETWORK, "| Reuse:", REUSE)
     if OPEN_RUN_ID is None and RUN_MODE != "rebuild":
         manual_targets = {
@@ -46,7 +48,10 @@ def open_workspace(state):
             if not manual_targets:
                 print("Manual input folders are listed by source in preflight.items. Set PREFLIGHT_ONLY = True to preview.")
         for directory in sorted({workspace.incoming(target, create=prepare_upload and not PREFLIGHT_ONLY) for target in manual_targets}):
-            print("Source folder:", directory)
+            if isinstance(DATA_ROOT, SharedRoot):
+                print("Local intake folder:", directory.relative_to(workspace.root))
+            else:
+                print("Source folder:", directory)
         if TASK == "escrow_history":
             print("For manual input use DDMMYYYY.xlsx or DDMMYYYY.html, e.g. 01062026.xlsx or 01102020.html.")
         elif TASK == "industry_apk":
@@ -94,6 +99,8 @@ def run_task(state):
     if OPEN_RUN_ID is not None:
         try:
             result = workspace.open_result(TASK, OPEN_RUN_ID)
+            if isinstance(getattr(workspace, "location", None), SharedRoot) and not PREFLIGHT_ONLY:
+                workspace.location.publish(workspace, result)
         except Exception as error:
             print(f"Could not reopen {TASK} run {OPEN_RUN_ID!r}: {error}")
             raise
@@ -139,7 +146,7 @@ def run_task(state):
 
 
 def review_regional(state):
-    DATA_ROOT, ARCHIVE_FOLDER = state["DATA_ROOT"], state["ARCHIVE_FOLDER"]
+    DATA_ROOT, ARCHIVE_FOLDER = state.get("_ACTIVE_ROOT", state["DATA_ROOT"]), state["ARCHIVE_FOLDER"]
     if state.get("OPEN_RUN_ID") is not None:
         return
     with DataSpace.open(DATA_ROOT, mode="offline", network="offline", provider_policy=policy(state, "offline")) as space:
@@ -151,7 +158,7 @@ def review_regional(state):
 
 
 def run_regional(state):
-    NETWORK, REUSE, DATA_ROOT = state["NETWORK"], state["REUSE"], state["DATA_ROOT"]
+    NETWORK, REUSE, DATA_ROOT = state["NETWORK"], state["REUSE"], state.get("_ACTIVE_ROOT", state["DATA_ROOT"])
     ARCHIVE_FOLDER, PROFILE = state["ARCHIVE_FOLDER"], state["PROFILE"]
     MAX_PARALLEL, ALLOW_PARTIAL = state["MAX_PARALLEL"], state["ALLOW_PARTIAL"]
     AS_OF, DATE_TO, NETWORK_TARGETS = state["AS_OF"], state["DATE_TO"], state["NETWORK_TARGETS"]
@@ -169,6 +176,8 @@ def run_regional(state):
                         providers=state.get("PROVIDERS") if opening is None else None) as space:
         if opening is not None:
             result = space.open_result("regional_mart", opening)
+            if isinstance(getattr(space, "location", None), SharedRoot) and not PREFLIGHT_ONLY:
+                space.location.publish(space, result)
         else:
             inputs = {} if ARCHIVE_FOLDER is None else {"archive_folder": ARCHIVE_FOLDER}
             inputs.update({key: value for key, value in (("as_of", AS_OF), ("date_to", DATE_TO),
@@ -251,7 +260,7 @@ def run_regional(state):
 
 
 def replay_regional(state):
-    DATA_ROOT, PROFILE, ALLOW_PARTIAL = state["DATA_ROOT"], state["PROFILE"], state["ALLOW_PARTIAL"]
+    DATA_ROOT, PROFILE, ALLOW_PARTIAL = state.get("_ACTIVE_ROOT", state["DATA_ROOT"]), state["PROFILE"], state["ALLOW_PARTIAL"]
     result, books = state.get("result"), state.get("books", ())
     REPLAY, PREFLIGHT_ONLY = state["REPLAY"], state["PREFLIGHT_ONLY"]
     replay_books = ()

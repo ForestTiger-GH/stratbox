@@ -62,12 +62,36 @@ def _installed_build(revision, provisioned):
                 revision_verified=pinned, source_revision=revision if pinned else None)
 
 
+def _location(state):
+    from stratbox.sdk.space import HostRoot, SharedRoot
+
+    raw = state["DATA_ROOT"]
+    if isinstance(raw, (HostRoot, SharedRoot)):
+        return raw
+    if not isinstance(raw, (str, Path)) or not str(raw).strip():
+        raise ValueError("DATA_ROOT is required.")
+    resolve = state.get("DATA_ROOT_RESOLVER")
+    if resolve is not None:
+        # Never pass an opaque directory address through pathlib. Reuse the
+        # reviewed adapter only while all user choices and the provider match.
+        key = (str(raw), resolve, repr(state.get("DATA_ROOT_OPTIONS")))
+        if key != state.get("_LOCATION_KEY"):
+            location = resolve(raw, **state.get("DATA_ROOT_OPTIONS", {}))
+            if not isinstance(location, (SharedRoot, HostRoot)):
+                raise TypeError("Expected an explicit data location.")
+            state.update(_LOCATION_KEY=key, _RESOLVED_ROOT=location)
+        return state["_RESOLVED_ROOT"]
+    if state.get("HOST_DIRECTORY") or state.get("IN_COLAB") and str(raw) == "/content":
+        return HostRoot(Path(raw).expanduser())
+    return Path(raw).expanduser().resolve()
+
+
 @dataclass(frozen=True)
 class NotebookRequest:
     """Immutable choices that affect resources, distinct from display controls."""
 
     task: str
-    root: Path
+    root: object
     network: str
     mode: str
     policy: str
@@ -82,7 +106,7 @@ class NotebookRequest:
     def read(cls, state):
         adapters = state.get("PROVIDERS")
         roles = tuple(sorted((k, id(v)) for k, v in adapters.items())) if isinstance(adapters, Mapping) else ()
-        return cls(state["TASK"], Path(state["DATA_ROOT"]).expanduser().resolve(),
+        return cls(state["TASK"], _location(state),
                    state["NETWORK"], state["RUN_MODE"], state["HTTP_POLICY"],
                    state["PROVIDER_DISCOVERY"], (id(adapters), roles),
                    state["REUSE"], state["MAX_PARALLEL"],
@@ -190,7 +214,10 @@ class NotebookClient:
             state["INSTALLATION"].update(extras=extras, versions=versions)
             self.selection = _selection(state)
             self.checked = self.request
-        state["DATA_ROOT"] = self.request.root
+        state["_ACTIVE_ROOT"] = self.request.root
+        if isinstance(self.request.root, Path):
+            state["DATA_ROOT"] = self.request.root
+        state["PUBLICATION"] = None
         try:
             if self.regional:
                 review_regional(state)
@@ -225,8 +252,20 @@ class NotebookClient:
                 self.close(state)
                 self.phase = "previewed"
             else:
+                report = getattr(self.request.root, "last", None)
+                if report is not None and report.run_id == getattr(state.get("result"), "run_id", None):
+                    state["PUBLICATION"] = report
+                    print("Directory:", report.status, "·", report.confirmed, "/", report.total,
+                          "· written", report.written, "· matched", report.matched,
+                          "· versioned", report.versions, flush=True)
                 self.phase = "completed"
-        except BaseException:
+        except BaseException as error:
+            report = getattr(error, "report", None)
+            if report is not None:
+                state["PUBLICATION"] = report
+                print("Directory:", report.status, "· confirmed", report.confirmed, "/", report.total,
+                      "· step", report.step, "· file", report.ordinal, "· uncertain", report.uncertain,
+                      "· not started", report.pending, "· run", report.run_id, flush=True)
             self.phase = "failed"
             handle = state.get("task_handle")
             if handle is None or handle.done():

@@ -205,7 +205,7 @@ def _request(space, selection, mode, recursive, goal, include_coverage, query, c
     from stratbox.sdk.space.contracts import SpaceResult
     if type(recursive) is not bool or type(include_coverage) is not bool:
         raise ValueError('recursive and include_coverage must be booleans.')
-    if mode not in (None, 'exact', 'folder', 'edition', 'replay', 'query'):
+    if mode not in (None, 'exact', 'tree', 'folder', 'edition', 'replay', 'query'):
         raise ValueError('Unknown transfer selection mode.')
     if isinstance(selection, FrozenSelection):
         if (space.store.space_id != selection.space_id or mode not in (None, selection.mode)
@@ -390,7 +390,13 @@ def _collect(space, request, limit):
         if report is not None and set(refs) != set(closed):
             raise ValueError('Incomplete DBF replay inventory.')
         refs = closed
-    entries = archive_entries(refs, base)
+    if mode == 'tree':
+        # The full space path is a storage coordinate, unlike a compact ZIP name.
+        # Reject case collisions before any recipient mutation.
+        entries = tuple(ArchiveEntry(ref, _published(ref.relative_path).as_posix(),
+                                     ByteIdentity(ref.sha256, ref.size)) for ref in refs)
+    else:
+        entries = archive_entries(refs, base)
     if request.run and request.mode == "exact":
         by_key = {entry.source.key: entry for entry in entries}
         entries = tuple(by_key[ref.key] for ref in refs)

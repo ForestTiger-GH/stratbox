@@ -174,10 +174,18 @@ class DataSpace(SpaceSession, SpaceAccess, SpaceImports, ManagedExecution):
             witness, task = task.witness, task.plan
         return self._plan(task, options), witness
 
+    def _complete(self, result):
+        if (self.location is not None and result.outcome in ("succeeded", "partial")
+                and any(not ref.relative_path.startswith(".stratbox/") and
+                        (result.outcome == "succeeded" or ref.role != "wiki") for ref in result.selection)):
+            self.location.publish(self, result)
+        return result
+
     def run(self, task, /, *, observe=None, **options):
         plan, witness = self._executable(task, options)
         with self._gate:
-            return self._execute(plan, observe=observe, witness=witness)
+            result = self._execute(plan, observe=observe, witness=witness)
+        return self._complete(result)
 
     def build(self, target=None, *, observe=None, **options):
         """Resolve requested outputs under one session policy, then execute accepted units."""
@@ -207,6 +215,7 @@ class DataSpace(SpaceSession, SpaceAccess, SpaceImports, ManagedExecution):
             try:
                 with self._gate:
                     value = self._execute(plan, observe=observe, progress=progress, witness=witness)
+                value = self._complete(value)
                 handle._future.set_result(value)
             except BaseException as exc:
                 state = 'cancelled' if isinstance(exc, TaskCancelled) else getattr(exc, 'outcome', 'failed')

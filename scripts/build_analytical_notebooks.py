@@ -183,8 +183,13 @@ import sys
 TASK = {task!r}
 REVISION = {revision!r}
 IN_COLAB = ("google.colab" in sys.modules or "google.colab._kernel" in sys.modules)
+DATA_ROOT_RESOLVER = None
+DATA_ROOT_OPTIONS = {{}}
+HOST_DIRECTORY = environ.get("STRATBOX_HOST_DIRECTORY") == "1"
+if HOST_DIRECTORY and not environ.get("STRATBOX_DATA_ROOT", "").strip():
+    raise RuntimeError("The host must supply an existing data directory.")
 DATA_ROOT = Path(environ.get("STRATBOX_DATA_ROOT") or (
-    "/content/stratbox" if IN_COLAB else Path.home() / "stratbox-data")).expanduser()
+    "/content" if IN_COLAB else Path.home() / "stratbox-data")).expanduser()
 NETWORK = "offline" if environ.get("STRATBOX_HOST_POLICY") == "offline" else "cbr"
 RUN_MODE = "offline" if NETWORK == "offline" else "update"
 REUSE = "missing"  # Choose "validate" for publisher checks.
@@ -197,8 +202,8 @@ HTTP_POLICY = "auto"
 PROVIDER_DISCOVERY = True
 PROVIDERS = None
 INSTALL_VERIFIED = WORKSPACE_READY = False
-if IN_COLAB and DATA_ROOT == Path("/content/stratbox"):
-    print("Temporary storage. Save your complete closed data root before leaving Colab.")
+if IN_COLAB and DATA_ROOT == Path("/content"):
+    print("Temporary Colab storage. Export your selected results before leaving this runtime.")
 '''
 
 SETTINGS = COMMON_SETTINGS + '''
@@ -290,7 +295,7 @@ def _start():
         if len(fields) != 3 or not all(f.isdecimal() and len(f) <= 8 for f in fields):
             raise RuntimeError("Unrecognized Stratbox installation. " + choose)
         version = tuple(map(int, fields))
-        if version < (26, 1221, 1430):
+        if version < (26, 1221, 2053):
             raise RuntimeError(f"Stratbox {dist.version} is too old for this notebook. " + choose)
         copies = {(d.version, str(Path(d.locate_file("")).resolve()))
                   for d in metadata.distributions(name="stratbox")}
@@ -377,7 +382,7 @@ def _regional_sources(revision):
          'Stocks use closing dates. Missing components leave a blank. The last 30 sheets cover SMEs. '
          'The standard profiles exclude mortgage breakdowns and bank offices.'),
         ('markdown', '## 1. Choose a data root\n\nUse persistent storage in Jupyter. Colab defaults to '
-         '`/content/stratbox`, which is temporary. Choose `cbr` for Bank of Russia access only or '
+         '`/content`, which is temporary. Choose `cbr` for Bank of Russia access only or '
          '`offline` for local data. Use `registered` only where other registered publishers are accessible. '
          'The first online run can download many dated publications. Excluded files are identified by name and issue.'),
         ('code', REGIONAL_SETTINGS.format(task='regional_mart', revision=revision, parallelism=_parallelism('regional_mart'),
@@ -501,7 +506,7 @@ def build(output, *, revision, archive=None):
         'independently, with measured work and currently verified files. Use the displayed paths for '
         'manual download if a browser transfer fails.\n\n'
         '## One data root and optional downloads\n\n'
-        'Colab uses `/content/stratbox`. Local Jupyter uses `stratbox-data` under the home directory. '
+        'Colab uses `/content`. Local Jupyter uses `stratbox-data` under the home directory. '
         'Workspace previews source folders under `originals/`. For a manual delivery, create the required '
         'folder if absent and put the files directly inside it before Run. Online deliveries create their '
         'own folders and keep publisher filenames by default.\n\n'

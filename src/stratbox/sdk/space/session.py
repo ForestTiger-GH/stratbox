@@ -197,12 +197,22 @@ class SpaceSession:
         self._active = set()
         self._closing = self._closed = False
         self._gate = RLock()
-        self.store = SpaceStore(root, create=create, input_directories=('originals', 'regional-archive'))
+        from .location import HostRoot, SharedRoot
+        self.location = root if isinstance(root, SharedRoot) else None
+        hosted = isinstance(root, HostRoot)
+        if self.location is not None:
+            root = self.location.prepare()
+        elif hosted:
+            root = root.path
+        self.store = SpaceStore(root, create=create, input_directories=('originals', 'regional-archive'),
+                                hosted=hosted)
         try:
             self.root = self.store.root
             self.space_id = self.store.space_id
             self._generation = uuid4().hex
             self._install_routes()
+            if self.location is not None and create:
+                self.location.refresh(self)
         except BaseException:
             self.store.close()
             raise
@@ -384,4 +394,5 @@ class SpaceSession:
     def _binding(self):
         return request_digest([self.space_id, self._generation, self.routes.digest, self._catalog.identity,
                                self._policy_identity, self.mode, self.network, self.reuse,
+                               self.location.identity if self.location is not None else None,
                                self.extracted_naming, self._naming.descriptor()])
