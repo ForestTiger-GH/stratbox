@@ -1,10 +1,10 @@
 # Stratbox analytical notebooks
 
-Target core revision: `1fdc2e86a35746d2ba7042c70fc8ec457e6afce0`.
+Target core revision: `9d6c8e3639e33319b5f9148280f8454a0858e13b`.
 
 ## [Regional mart](Stratbox_Regional_Mart.ipynb)
 
-Share one clean notebook per task. Select a prepared Python 3.11+ kernel in Jupyter. No package installation runs in Jupyter. A fresh hosted Colab runtime can install the pinned public revision once. Offline and reopen modes always use the selected installation. Use `NETWORK="cbr"` for Bank of Russia access, `"offline"` for local data only or `"registered"` for all supported publishers. Set `ARCHIVE_FOLDER` to an optional Tabularium checkout or a folder of historical CSVs. Use `NETWORK_TARGETS` to retry named sources while keeping all eligible local inputs. Set `COVERAGE_ZIP = True` for a verified three-book ZIP with coverage.json. Use `PREFLIGHT_ONLY` to review the plan without importing those files. Monthly, quarterly and annual books share a snapshot. Flows require complete periods. The final sheets cover SMEs. The last cell can rebuild the snapshot offline.
+Share one clean notebook per task. In Jupyter select Kernel > Change Kernel > Strategy Box or a prepared Python 3.11+ kernel, then Run All. If the kernel is missing or outdated, run the environment setup once. Restarting alone keeps the installed packages. No package installation runs in Jupyter. A fresh hosted Colab runtime can install the pinned public revision once. Offline and reopen modes always use the selected installation. Use `NETWORK="cbr"` for Bank of Russia access, `"offline"` for local data only or `"registered"` for all supported publishers. Set `ARCHIVE_FOLDER` to an optional Tabularium checkout or a folder of historical CSVs. Use `NETWORK_TARGETS` to retry named sources while keeping all eligible local inputs. Set `COVERAGE_ZIP = True` for a verified three-book ZIP with coverage.json. Use `PREFLIGHT_ONLY` to review the plan without importing those files. Monthly, quarterly and annual books share a snapshot. Flows require complete periods. The final sheets cover SMEs. The last cell can rebuild the snapshot offline.
 
 ## Source and calculation notebooks
 
