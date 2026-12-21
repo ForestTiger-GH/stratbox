@@ -1,6 +1,6 @@
 # Stratbox analytical notebooks
 
-Target core revision: `9d6c8e3639e33319b5f9148280f8454a0858e13b`.
+Target core revision: `0a0a2221beb101f61cd0d88dd2c71c8e427d636d`.
 
 ## [Regional mart](Stratbox_Regional_Mart.ipynb)
 
@@ -26,7 +26,7 @@ Set `OPEN_RUN_ID = None` for a new run, or enter a saved Run ID in Settings to r
 
 ## One data root and optional downloads
 
-Colab uses `/content/stratbox`. Local Jupyter uses `stratbox-data` under the home directory. Workspace previews source folders under `originals/`. For a manual delivery, create the required folder if absent and put the files directly inside it before Run. Online deliveries create their own folders and keep publisher filenames by default.
+Colab uses `/content`. Local Jupyter uses `stratbox-data` under the home directory. Workspace previews source folders under `originals/`. For a manual delivery, create the required folder if absent and put the files directly inside it before Run. Online deliveries create their own folders and keep publisher filenames by default.
 
 `ORIGINAL_NAMING="original"` keeps the supplied name. For dated publications, choose `year`, `month` or `day` for `YYYY`, `YYYY-MM` or `YYYY-MM-DD`. The `prefix-year`, `prefix-month` and `prefix-day` presets use a source-specific prefix. For example, `ORIGINAL_NAMING="prefix-month"` and `ORIGINAL_PREFIX="escrow"` publish `escrow-2022-07.xlsx`. Choose a precision that separates issues and use the default source-specific prefix when several series share one folder. Date presets require a publication date of the requested precision. For a per-source choice, set `ORIGINAL_NAMING = {"cbr.project_finance.escrow": "month"}`. Other sources keep their names. Manual uploads stay in place.
 
