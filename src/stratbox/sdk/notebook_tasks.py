@@ -1,0 +1,266 @@
+"""Execution adapters for ordinary and regional notebook requests."""
+from __future__ import annotations
+
+from collections import Counter
+from math import isfinite
+
+from stratbox.core.runtime import ProviderPolicy
+from stratbox.sdk.space import DataSpace
+
+
+def policy(state, mode):
+    disabled = state["NETWORK"] == "offline" or mode in ("offline", "rebuild") or state.get("OPEN_RUN_ID") is not None
+    return ProviderPolicy(discovery=state["PROVIDER_DISCOVERY"],
+                          http="disabled" if disabled else state["HTTP_POLICY"])
+
+
+def open_workspace(state):
+    TASK, DATA_ROOT, OPTIONS = state["TASK"], state["DATA_ROOT"], state["OPTIONS"]
+    OPEN_RUN_ID, REUSE = state["OPEN_RUN_ID"], state["REUSE"]
+    RUN_MODE = "offline" if OPEN_RUN_ID is not None else state["RUN_MODE"]
+    NETWORK = "offline" if OPEN_RUN_ID is not None else state["NETWORK"]
+    PREFLIGHT_ONLY = state["PREFLIGHT_ONLY"]
+    workspace = DataSpace.open(DATA_ROOT, create=OPEN_RUN_ID is None, mode=RUN_MODE,
+                               parallelism=state["MAX_PARALLEL"], provider_policy=policy(state, RUN_MODE),
+                               providers=state.get("PROVIDERS") if OPEN_RUN_ID is None else None,
+                               network=NETWORK, reuse=REUSE, extracted_naming=state["EXTRACTED_NAMING"],
+                               original_naming=state["ORIGINAL_NAMING"], original_prefix=state["ORIGINAL_PREFIX"])
+    state["workspace"] = workspace
+    print("Data root:", DATA_ROOT)
+    print("Mode:", RUN_MODE, "| Publisher policy:", NETWORK, "| Reuse:", REUSE)
+    if OPEN_RUN_ID is None and RUN_MODE != "rebuild":
+        manual_targets = {
+            "kep2": ("rosstat.short_term_indicators",),
+            "escrow_history": ("cbr.project_finance.escrow",),
+            "industry_apk": ("cbr.corporate_lending.debt_0105a", "cbr.corporate_lending.issuance_0104a"),
+            "dbf_csv": ("cbr.reporting_forms.f101",),
+            "banking_forms": ("cbr.reporting_forms.f101",),
+        }.get(TASK, ())
+        prepare_upload = TASK == "kep2"
+        if TASK == "frank_rg":
+            prepare_upload = bool(OPTIONS.get("expected_families"))
+            manual_targets = OPTIONS.get("expected_families") or tuple(
+                route.target for route in workspace.routes.entries if route.target.startswith("frg."))
+        elif TASK == "cbr_originals":
+            manual_targets = OPTIONS.get("source_ids") or ()
+            if not manual_targets:
+                print("Manual input folders are listed by source in preflight.items. Set PREFLIGHT_ONLY = True to preview.")
+        for directory in sorted({workspace.incoming(target, create=prepare_upload and not PREFLIGHT_ONLY) for target in manual_targets}):
+            print("Source folder:", directory)
+        if TASK == "escrow_history":
+            print("For manual input use DDMMYYYY.xlsx or DDMMYYYY.html, e.g. 01062026.xlsx or 01102020.html.")
+        elif TASK == "industry_apk":
+            print("For manual input use the publisher filenames 01_05_A_Debt_corp_YYYYMMDD.xlsx and "
+                  "01_04_A_New_loans_corp_YYYYMMDD.xlsx.")
+        elif TASK in ("dbf_csv", "banking_forms"):
+            print("Use FORM-YYYYMMDD files, e.g. 101-20260401.dbf, .zip or .rar.")
+        elif TASK == "kep2":
+            print("Use YYYY-MM.xlsx, e.g. 2026-09.xlsx, or set issue explicitly for KEP2.xlsx.")
+
+
+def run_task(state):
+    from stratbox.sdk.notebook import display_analytical_progress
+
+    workspace, TASK, OPTIONS = state["workspace"], state["TASK"], state["OPTIONS"]
+    OPEN_RUN_ID = state.get("OPEN_RUN_ID")
+    PREFLIGHT_ONLY, DISCOVER = state["PREFLIGHT_ONLY"], state["DISCOVER"]
+    SHOW_PROGRESS, FILE_PREVIEW_LIMIT = state["SHOW_PROGRESS"], state["FILE_PREVIEW_LIMIT"]
+    PROGRESS_DETAIL, PROGRESS_POLL_SECONDS = state["PROGRESS_DETAIL"], state["PROGRESS_POLL_SECONDS"]
+    result = None
+    task_handle = None
+    preflight = None
+    if OPEN_RUN_ID is None:
+        try:
+            if TASK == "banking_forms":
+                from stratbox.sdk.analytical.forms.banking import selected_subjects
+                subjects = selected_subjects(**OPTIONS)
+                print("Selected registrations per form and namespace:",
+                      {code: dict(Counter(row[0] for row in rows)) for code, rows in subjects.items()})
+            plan = workspace.prepare(TASK, **OPTIONS)
+            preflight = workspace.preflight(plan, discover=True) if DISCOVER else workspace.preflight(plan)
+            state["preflight"] = preflight
+            print("Preflight:", preflight.summary(), flush=True)
+            if PREFLIGHT_ONLY:
+                preview_items = getattr(preflight, "items", ())
+                if isinstance(preview_items, (tuple, list)):
+                    for item in preview_items[:FILE_PREVIEW_LIMIT]:
+                        print(item.target, item.issue, item.action, item.path, item.reason)
+                    print("Full review: preflight.items | Gaps: preflight.gaps")
+        finally:
+            if PREFLIGHT_ONLY:
+                workspace.close()
+                state["WORKSPACE_READY"] = False
+
+    if OPEN_RUN_ID is not None:
+        try:
+            result = workspace.open_result(TASK, OPEN_RUN_ID)
+        except Exception as error:
+            print(f"Could not reopen {TASK} run {OPEN_RUN_ID!r}: {error}")
+            raise
+        print(f"Reopened run {result.manifest['task']['run_id']}. Manifest: {result.manifest_path}")
+    elif PREFLIGHT_ONLY:
+        print("Preflight only. Data root closed. Set PREFLIGHT_ONLY = False and rerun Workspace and Run to execute.")
+    elif SHOW_PROGRESS:
+        if not isinstance(PROGRESS_DETAIL, str) or PROGRESS_DETAIL not in ("compact", "standard", "detailed"):
+            raise ValueError("PROGRESS_DETAIL must be compact, standard or detailed.")
+        try:
+            valid_poll_interval = (type(PROGRESS_POLL_SECONDS) in (int, float)
+                                   and PROGRESS_POLL_SECONDS > 0 and isfinite(PROGRESS_POLL_SECONDS))
+        except OverflowError:
+            valid_poll_interval = False
+        if not valid_poll_interval:
+            raise ValueError("PROGRESS_POLL_SECONDS must be a finite positive number.")
+
+        def show_run_progress(handle):
+            try:
+                display_analytical_progress(handle, detail=PROGRESS_DETAIL, poll_interval=PROGRESS_POLL_SECONDS)
+            except Exception as error:
+                print(f"Progress display stopped ({type(error).__name__}). Waiting for the task result.")
+
+        task_handle = state["task_handle"] = workspace.submit(plan)
+        try:
+            print(f"Run ID: {task_handle.run_id}")
+            show_run_progress(task_handle)
+            result = task_handle.result()
+        except KeyboardInterrupt:
+            task_handle.cancel()
+            print("Cancellation requested. Wait for active calls to close. "
+                  "Resume waiting with result = task_handle.result().")
+            show_run_progress(task_handle)
+            result = task_handle.result()
+    else:
+        result = workspace.run(plan)
+
+    state["result"] = result
+    if result is not None:
+        status = (result.manifest.get("outcome") or {}).get("execution")
+        if status in ("failed", "cancelled", "unknown", "partial"):
+            print("STRATBOX", status.upper(), "· Check Results for diagnostics and verified files.")
+
+
+def review_regional(state):
+    DATA_ROOT, ARCHIVE_FOLDER = state["DATA_ROOT"], state["ARCHIVE_FOLDER"]
+    if state.get("OPEN_RUN_ID") is not None:
+        return
+    with DataSpace.open(DATA_ROOT, mode="offline", network="offline", provider_policy=policy(state, "offline")) as space:
+        for target in ("cbr.project_finance.escrow", "fns.1yur", "fns.sme", "rosstat.population_municipalities",
+                       "rosstat.socioeconomic_regions.industrial_production"):
+            print(target, space.incoming(target, create=False))
+        if ARCHIVE_FOLDER is not None:
+            print("Historical records to review with the plan:", ARCHIVE_FOLDER)
+
+
+def run_regional(state):
+    NETWORK, REUSE, DATA_ROOT = state["NETWORK"], state["REUSE"], state["DATA_ROOT"]
+    ARCHIVE_FOLDER, PROFILE = state["ARCHIVE_FOLDER"], state["PROFILE"]
+    MAX_PARALLEL, ALLOW_PARTIAL = state["MAX_PARALLEL"], state["ALLOW_PARTIAL"]
+    AS_OF, DATE_TO, NETWORK_TARGETS = state["AS_OF"], state["DATE_TO"], state["NETWORK_TARGETS"]
+    COVERAGE_ZIP, PREFLIGHT_ONLY = state["COVERAGE_ZIP"], state["PREFLIGHT_ONLY"]
+    IN_COLAB, AUTO_DOWNLOAD = state["IN_COLAB"], state["AUTO_DOWNLOAD"]
+    opening = state.get("OPEN_RUN_ID")
+    if opening is not None:
+        NETWORK = "offline"
+    result = None
+    books = ()
+    mode = "offline" if NETWORK == "offline" or opening is not None else state["RUN_MODE"]
+    print("Regional data root:", DATA_ROOT, "| Publisher policy:", NETWORK, "| Reuse:", REUSE, flush=True)
+    with DataSpace.open(DATA_ROOT, create=opening is None, mode=mode, network=NETWORK, reuse=REUSE,
+                        parallelism=MAX_PARALLEL, provider_policy=policy(state, mode),
+                        providers=state.get("PROVIDERS") if opening is None else None) as space:
+        if opening is not None:
+            result = space.open_result("regional_mart", opening)
+        else:
+            inputs = {} if ARCHIVE_FOLDER is None else {"archive_folder": ARCHIVE_FOLDER}
+            inputs.update({key: value for key, value in (("as_of", AS_OF), ("date_to", DATE_TO),
+                           ("network_targets", NETWORK_TARGETS)) if value is not None})
+            plan = space.prepare("regional_mart", profile=PROFILE, prepare="missing",
+                                 allow_partial=ALLOW_PARTIAL, **inputs)
+            preflight = space.preflight(plan)
+            print("Preflight:", preflight.summary(), flush=True)
+            state["preflight"] = preflight
+            for publisher in sorted({i.target.partition(".")[0] for i in preflight.items}):
+                rows = [i for i in preflight.items if i.target.partition(".")[0] == publisher]
+                print(publisher.upper(), "| targets", len({i.target for i in rows}),
+                      "| decisions", dict(Counter(i.action for i in rows)))
+            if NETWORK == "cbr":
+                print("FNS and Rosstat use local inputs only under this policy.")
+            if ARCHIVE_FOLDER is not None:
+                archive = [item for item in preflight.items
+                           if item.role == "records" and item.target in {"fns.1yur", "fns.sme"}]
+                print("FNS records:", dict(Counter(item.action for item in archive)))
+                for reason in dict.fromkeys(item.reason for item in archive if item.reason):
+                    print(reason)
+            if PREFLIGHT_ONLY:
+                for item in getattr(preflight, "gaps", ())[:12]:
+                    print(item.target, item.issue, item.action, item.path)
+                print("Full review: preflight.items | Gaps: preflight.gaps")
+            if not PREFLIGHT_ONLY:
+                result = space.run(plan)
+        if result is not None:
+            state["result"] = result
+            books = result.downloads()
+            if IN_COLAB and AUTO_DOWNLOAD and books and not COVERAGE_ZIP:
+                from stratbox.sdk.notebook_output import offer_files
+                offer_paths = offer_files(state, space, result)
+            if COVERAGE_ZIP and books:
+                from contextlib import ExitStack
+                with ExitStack() as pending:
+                    download = pending.enter_context(space.export_zip(result, mode="edition", include_coverage=True))
+                    coverage_zip = download.path
+                    print("Verified books and coverage.json:", coverage_zip, "SHA256", download.sha256)
+                    print("Call download_session.close() after downloading.")
+                    download_session = pending.pop_all()
+                    state.update(download_session=download_session, download=download, coverage_zip=coverage_zip)
+    state["books"] = books
+    if result is not None:
+        print("Outcome", result.outcome, "· Run", result.run_id)
+        print("Run manifest:", result.manifest_path)
+        from stratbox.sdk.notebook import publication_review
+        for line in publication_review(result.manifest):
+            print(line)
+        for warning in result.manifest.get("warnings", ()):
+            print(warning)
+        if books:
+            print("Result snapshot", result.snapshot_id)
+            print("Input snapshot", result.manifest.get("input_snapshot"))
+            print("Use books for the saved paths. Reopen the run inside DataSpace for additional verified reads.")
+            if not COVERAGE_ZIP:
+                print("Set COVERAGE_ZIP = True and rerun to export the verified books with coverage.json.")
+            for book in books:
+                print(book)
+        else:
+            print("No books delivered. Inspect the inputs and the run manifest.")
+    else:
+        print("Preflight only. No archive import or edition requested.")
+    if IN_COLAB and AUTO_DOWNLOAD and books:
+        try:
+            from google.colab import files
+        except ImportError:
+            print("Browser downloads are unavailable. Use the verified paths or reopen the run.")
+            files = None
+        paths = (coverage_zip,) if COVERAGE_ZIP else offer_paths
+        for book in (paths if files else ()):
+            try:
+                files.download(str(book))
+                print("Offered to the browser. Receipt is unconfirmed.")
+            except Exception as error:
+                print(f"Browser download failed ({type(error).__name__}). Reopen run {result.run_id}.")
+    if (result is not None and state.get("RAISE_ON_FAILURE", False)
+            and result.outcome in ("failed", "cancelled", "unknown")):
+        raise RuntimeError(f"Stratbox {result.outcome} · {result.run_id} · {result.manifest_path}")
+
+
+def replay_regional(state):
+    DATA_ROOT, PROFILE, ALLOW_PARTIAL = state["DATA_ROOT"], state["PROFILE"], state["ALLOW_PARTIAL"]
+    result, books = state.get("result"), state.get("books", ())
+    REPLAY, PREFLIGHT_ONLY = state["REPLAY"], state["PREFLIGHT_ONLY"]
+    replay_books = ()
+    if REPLAY and not PREFLIGHT_ONLY:
+        if result is None or not books:
+            raise RuntimeError("Build an edition before replaying its snapshot.")
+        with DataSpace.open(DATA_ROOT, create=False, mode="offline", network="offline", provider_policy=policy(state, "offline")) as space:
+            replay = space.run("regional_mart", profile=PROFILE, snapshot_id=result.snapshot_id,
+                               allow_partial=ALLOW_PARTIAL)
+            replay_books = replay.downloads()
+            print(replay.outcome, *replay_books, sep="\n")
+    state["replay_books"] = replay_books

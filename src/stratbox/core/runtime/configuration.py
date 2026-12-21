@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass, field, fields
+from contextlib import contextmanager
+from contextvars import ContextVar
+from dataclasses import dataclass, field, fields, replace
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 from uuid import uuid4
@@ -11,13 +13,14 @@ from stratbox.actions.model.immutable import fingerprint
 from stratbox.core.execution.contracts import ExecutionSettings
 from stratbox.core.runtime.bundle import BorrowedRole, LazyProvider
 from stratbox.core.runtime.capabilities import BindingError, CapabilityRequirement, ProviderBinding
-from stratbox.core.runtime.policy import TECHNICAL_ROLES, ProviderPolicy, normalize_policy
+from stratbox.core.runtime.policy import TECHNICAL_ROLES, HostPolicy, ProviderPolicy, normalize_policy
 from stratbox.shared.errors import StratboxValueError
 
 if TYPE_CHECKING:
     from stratbox.core.runtime.profiles.contracts import PersistentLimits
 
 
+_PARENT_POLICY = ContextVar('stratbox_parent_policy', default=None)
 SERVICE_ROLES = frozenset({'source_state', 'notification_state', 'lifecycle', 'products'})
 
 
@@ -61,6 +64,8 @@ class RuntimeConfiguration:
     providers: Mapping[str, object] | None = field(default=None, repr=False)
     provider_discovery: bool | None = None
     provider_policy: ProviderPolicy | None = field(default=None, kw_only=True)
+    local_only: bool = field(default=False, kw_only=True)
+    host_policy: HostPolicy = field(init=False)
     limits: PersistentLimits | None = field(default=None, kw_only=True)
     _explicit_tokens: Mapping[str, str] = field(init=False, repr=False)
 
@@ -68,7 +73,19 @@ class RuntimeConfiguration:
         settings = self.settings if self.settings is not None else ExecutionSettings()
         if not isinstance(settings, ExecutionSettings):
             raise StratboxValueError('execution.invalid_settings')
+        if type(self.local_only) is not bool:
+            raise StratboxValueError('provider.configuration_invalid')
         policy = normalize_policy(self.provider_policy, self.provider_discovery)
+        inherited = _PARENT_POLICY.get()
+        if inherited is None:
+            host = HostPolicy.from_environment()
+            policy = host.apply(policy)
+        else:
+            host, parent = inherited
+            policy = policy.restricted_by(parent)
+        if self.local_only and policy.http != 'disabled':
+            policy = replace(policy, http='disabled')
+        object.__setattr__(self, 'host_policy', host)
         object.__setattr__(self, 'provider_policy', policy)
         object.__setattr__(self, 'provider_discovery', policy.discovery)
         try:
@@ -77,11 +94,23 @@ class RuntimeConfiguration:
                 CapabilityRequirement(role)
         except (TypeError, ValueError):
             raise StratboxValueError('provider.configuration_invalid') from None
+        if policy.http == 'disabled' and 'http' in roles:
+            # Even passive consumers must not inspect a disabled adapter.
+            roles['http'] = None
         object.__setattr__(self, 'settings', settings)
         object.__setattr__(self, 'providers', MappingProxyType(roles))
         object.__setattr__(self, '_explicit_tokens', MappingProxyType({
             role: uuid4().hex for role in roles
         }))
+
+    @contextmanager
+    def _child_configuration(self):
+        """Pass frozen restrictions through a child constructor only."""
+        token = _PARENT_POLICY.set((self.host_policy, self.provider_policy))
+        try:
+            yield
+        finally:
+            _PARENT_POLICY.reset(token)
 
     def describe_role(self, role: str) -> str:
         if role == 'http' and self.provider_policy.http == 'disabled':
@@ -99,5 +128,6 @@ class RuntimeConfiguration:
     def identity(self, kind: str) -> str:
         settings = {item.name: getattr(self.settings, item.name)
                     for item in fields(ExecutionSettings) if item.name != 'staging_directory'}
-        return fingerprint(('stratbox.runtime-configuration/2', kind, self.provider_policy.digest,
+        return fingerprint(('stratbox.runtime-configuration/2', kind, self.host_policy.digest,
+                            self.provider_policy.digest,
                             settings, _limit_metadata(self.limits), self._explicit_tokens))

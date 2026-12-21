@@ -238,15 +238,17 @@ The builder and the installed core may come from different revisions. Generated
 notebooks have five code cells with empty outputs. The archive is deterministic
 for an identical core pin and builder.
 
-All eight clients use the current environment in Jupyter and offer a local
-wheel installation. Online Colab installs the pinned revision by default.
+Jupyter imports the installed Stratbox distribution. A hosted Colab kernel
+can provision a missing package from the fixed revision for online work.
+The installed client interface, active module and selected features
+are checked before the data root opens.
 The regional client calls `space.run("regional_mart", ...)` synchronously and
 shows the run ID, warnings and verified workbook paths. A separate optional
 cell replays the snapshot offline. See the
 [regional task example](notebook-task-routes.md#11-regional-workbooks).
 
 `DATA_ROOT` defaults to `/content/stratbox` in Colab or `stratbox-data`
-under the local working directory. Workspace shows the manual source folders.
+under the home directory. Workspace shows the manual source folders.
 Put local files there before running the task. The SDK routes network inputs
 and all published outputs inside the same space. For source names, selectors,
 temporary ZIP downloads and recovery, see
@@ -267,16 +269,13 @@ To qualify the builder and both installed distributions, run
 `python scripts/local_release_check.py --report /tmp/stratbox-release-check.json`
 in a local test environment. The `generated_clients` smoke executes the seven
 source and calculation clients against an installed wheel and an installed source distribution. It
-supplies verified installation state and controlled inputs. For the Install
-cell itself, use a fresh kernel. It verifies the Git repository and full commit
-through the installed distribution's provenance. With `LOCAL_WHEEL`, the cell
-verifies the wheel hash and installs from the local wheel directory with
-package indexes disabled. Put trusted dependency wheels in that directory
-and provide any required system RAR extractor in advance. Installation and
-`RUN_MODE` are independent. A `LOCAL_WHEEL_RELEASE_RECORD` from qualification on the
-exact pinned core checkout also binds the core SHA and build identity. Use a
-fresh kernel after changing the build. Colab browser transfer and system RAR
-extraction have separate environment checks.
+supplies controlled inputs. The forwarded-client check uses unchanged files
+in separate directories and real Python kernels before installing the test
+extra. The host can set `STRATBOX_PREVIEW_ONLY=1` for preflight and
+`STRATBOX_HOST_POLICY=offline` to disable acquisition. The qualification
+harness checks exact archive identity outside the client. A hosted Colab
+run, browser receipt and compressed RAR capability each require separate
+evidence.
 
 Local concurrency qualification is exercised by
 `tests/core_target/test_parallelism_profile.py`,

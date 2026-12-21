@@ -1,0 +1,262 @@
+"""One admission and lifecycle for portable analytical clients."""
+from __future__ import annotations
+
+from collections.abc import Mapping
+from dataclasses import dataclass
+from importlib.metadata import PackageNotFoundError, distribution
+from os import environ
+from pathlib import Path
+import json
+import sys
+
+import stratbox
+from stratbox.core.runtime import HostPolicy
+from stratbox.core.runtime.dependencies import MissingExtra
+from stratbox.shared.build import implementation_identity
+from stratbox.sdk.notebook_output import clear_transfer, present_result
+from stratbox.sdk.notebook_requirements import check_rar, check_requirements, installation_extras
+from stratbox.sdk.notebook_tasks import open_workspace, review_regional, run_task, run_regional, replay_regional
+
+CLIENT_INTERFACE = 1
+_LOADED_BUILD = None
+
+
+def _installed_build(revision, provisioned):
+    global _LOADED_BUILD
+    origin = Path(stratbox.__file__).resolve()
+    development = (environ.get("STRATBOX_DEVELOPMENT") == "1"
+                   and origin.parent.parent.name == "src"
+                   and (origin.parents[2] / "pyproject.toml").is_file())
+    try:
+        dist = distribution("stratbox")
+    except PackageNotFoundError:
+        if not development:
+            raise RuntimeError("Stratbox is missing from this interpreter. Select the prepared kernel.") from None
+        dist = None
+    if dist is not None:
+        expected = Path(dist.locate_file("stratbox/__init__.py")).resolve()
+        from packaging.version import Version
+        if (not development and origin != expected) or Version(stratbox.__version__) != Version(dist.version):
+            raise RuntimeError("Stratbox import and distribution disagree. Remove the shadow and restart Python.")
+    provenance = {}
+    if dist and not development:
+        try:
+            provenance = json.loads(dist.read_text("direct_url.json") or "{}")
+        except (ValueError, OSError):
+            raise RuntimeError("Unreadable distribution origin. Repair the kernel installation.") from None
+    if not isinstance(provenance, dict):
+        raise RuntimeError("Invalid Stratbox origin metadata.")
+    vcs = provenance.get("vcs_info") or {}
+    pinned = (provenance.get("url") == "https://github.com/ForestTiger-GH/stratbox.git"
+              and vcs.get("vcs") == "git" and vcs.get("commit_id") == revision)
+    if provisioned and not pinned:
+        raise RuntimeError("Hosted installation differs from the requested source. Start a clean runtime.")
+    identity = implementation_identity()
+    if _LOADED_BUILD is not None and _LOADED_BUILD != (origin, identity):
+        raise RuntimeError("Installed Stratbox changed during this session. Restart Python.")
+    if environ.get("STRATBOX_APPROVED_BUILD", identity) != identity:
+        raise RuntimeError("This kernel does not contain its approved Stratbox build.")
+    _LOADED_BUILD = origin, identity
+    return dict(package_version=stratbox.__version__, python_version=sys.version.split()[0],
+                build_identity=identity, installation="checkout" if development else "installed",
+                revision_verified=pinned, source_revision=revision if pinned else None)
+
+
+@dataclass(frozen=True)
+class NotebookRequest:
+    """Immutable choices that affect resources, distinct from display controls."""
+
+    task: str
+    root: Path
+    network: str
+    mode: str
+    policy: str
+    discovery: bool
+    provider_identity: tuple
+    reuse: str
+    parallelism: int
+    naming: tuple
+    opening: bool
+
+    @classmethod
+    def read(cls, state):
+        adapters = state.get("PROVIDERS")
+        roles = tuple(sorted((k, id(v)) for k, v in adapters.items())) if isinstance(adapters, Mapping) else ()
+        return cls(state["TASK"], Path(state["DATA_ROOT"]).expanduser().resolve(),
+                   state["NETWORK"], state["RUN_MODE"], state["HTTP_POLICY"],
+                   state["PROVIDER_DISCOVERY"], (id(adapters), roles),
+                   state["REUSE"], state["MAX_PARALLEL"],
+                   tuple(repr(state.get(k)) for k in ("ORIGINAL_NAMING", "ORIGINAL_PREFIX", "EXTRACTED_NAMING")),
+                   state.get("OPEN_RUN_ID") is not None)
+
+
+def _require_idle(state):
+    handle = state.get("task_handle")
+    if handle is not None and not handle.done():
+        raise RuntimeError("The previous run is still closing. Wait for task_handle.result().")
+
+
+def _reset(state):
+    _require_idle(state)
+    clear_transfer(state)
+    state.update(result=None, task_handle=None, preflight=None, books=(), replay_books=(), run_id=None)
+
+
+def _validate(state, request):
+    options = state.get("OPTIONS", {})
+    local = (request.mode in {"offline", "rebuild"} or request.network == "offline"
+             or request.policy == "disabled" or HostPolicy.from_environment().mode == "offline")
+    extras = installation_extras(request.task, local=local, profile=state.get("PROFILE"),
+                                 options=options, reopen=request.opening)
+    formats = options.get("format_preference") if not request.opening else None
+    mandatory = bool(formats) and set(formats) == {"rar"}
+    try:
+        versions = check_requirements([item for item in extras if item != "rar" or mandatory])
+        if "rar" in extras:
+            if check_rar():
+                versions.update(check_requirements(("rar",)))
+            elif mandatory:
+                raise RuntimeError("RAR-only selection needs a working compressed RAR reader.")
+            else:
+                print("Compressed RAR is unavailable. ZIP and direct DBF remain usable.")
+    except MissingExtra as error:
+        raise RuntimeError(f"Cannot use {error.module} for {error.extra} ({error.detail}). "
+                           "Select a compatible kernel or ask its owner to update this dependency.") from None
+    return extras, versions
+
+
+def _environment():
+    return tuple(environ.get(name) for name in
+                 ("STRATBOX_HOST_POLICY", "STRATBOX_APPROVED_BUILD", "STRATBOX_DATA_ROOT"))
+
+
+def _selection(state):
+    return repr(tuple(state.get(k) for k in ("OPTIONS", "PROFILE", "ARCHIVE_FOLDER", "ALLOW_PARTIAL",
+                                             "NETWORK_TARGETS", "AS_OF", "DATE_TO", "OPEN_RUN_ID")))
+
+
+class NotebookClient:
+    """Hold only attempt-specific state, leaving SDK planning and receipts authoritative."""
+
+    def __init__(self, state, *, task, interface, revision, provisioned=False):
+        if interface != CLIENT_INTERFACE or state["TASK"] != task:
+            raise RuntimeError("Choose a supported notebook and kernel for this task.")
+        self.task = task
+        self.regional = task == "regional_mart"
+        self.environment = _environment()
+        self.phase = "checking"
+        self.request = None
+        self.checked = NotebookRequest.read(state)
+        self.selection = _selection(state)
+        _reset(state)
+        info = _installed_build(revision, provisioned)
+        info["extras"], info["versions"] = _validate(state, NotebookRequest.read(state))
+        info["host_policy"] = HostPolicy.from_environment().mode
+        state.update(INSTALLATION=info, WORKSPACE_READY=False, INSTALL_VERIFIED=True)
+        self.phase = "ready"
+        print(f"Stratbox {info['package_version']} | Python {info['python_version']} | "
+              f"Host policy: {info['host_policy']} | {', '.join(info['extras'])}")
+
+    def _check(self, state):
+        _require_idle(state)
+        try:
+            if self.environment != _environment() or self.task != state["TASK"]:
+                raise RuntimeError("The environment or task changed. Run all cells in the selected kernel again.")
+            if not state.get("INSTALL_VERIFIED"):
+                raise RuntimeError("Run the environment check before opening data.")
+            return NotebookRequest.read(state)
+        except BaseException:
+            self.phase = "failed"
+            self.close(state)
+            _reset(state)
+            raise
+
+    def close(self, state, *, transfers=True):
+        _require_idle(state)
+        if transfers:
+            clear_transfer(state)
+        if state.get("workspace") is not None:
+            state["workspace"].close()
+        state["WORKSPACE_READY"] = False
+
+    def review(self, state):
+        requested = self._check(state)
+        self.close(state)
+        _reset(state)
+        self.phase = "checking"
+        self.request = requested
+        if self.request != self.checked or self.selection != _selection(state):
+            extras, versions = _validate(state, self.request)
+            state["INSTALLATION"].update(extras=extras, versions=versions)
+            self.selection = _selection(state)
+            self.checked = self.request
+        state["DATA_ROOT"] = self.request.root
+        try:
+            if self.regional:
+                review_regional(state)
+            else:
+                open_workspace(state)
+        except BaseException:
+            self.close(state)
+            raise
+        state["WORKSPACE_READY"] = True
+        self.phase = "reviewed"
+
+    def run_or_reopen(self, state):
+        requested = self._check(state)
+        _reset(state)
+        if (not state["WORKSPACE_READY"] or requested != self.request
+                or self.phase not in {"reviewed", "completed"}):
+            self.close(state)
+            self.phase = "failed"
+            raise RuntimeError("Review the current settings in Workspace before starting the task.")
+        self.phase = "running"
+        try:
+            # Newly supplied local issues must be validated before any work.
+            if _selection(state) != self.selection:
+                extras, versions = _validate(state, self.request)
+                state["INSTALLATION"].update(extras=extras, versions=versions)
+                self.selection = _selection(state)
+            if self.regional:
+                run_regional(state)
+            else:
+                run_task(state)
+            if state["PREFLIGHT_ONLY"] and state["result"] is None:
+                self.close(state)
+                self.phase = "previewed"
+            else:
+                self.phase = "completed"
+        except BaseException:
+            self.phase = "failed"
+            handle = state.get("task_handle")
+            if handle is None or handle.done():
+                self.close(state, transfers=False)
+            raise
+
+    def present(self, state):
+        requested = self._check(state)
+        if self.phase == "previewed":
+            print("Preflight only. No run output was requested.")
+            return
+        if self.phase != "completed" or state.get("result") is None:
+            print("No completed result. See the first diagnostic above.")
+            return
+        if self.request != requested or self.selection != _selection(state):
+            self.close(state)
+            raise RuntimeError("Inputs changed. Run the task again before displaying results.")
+        if self.regional:
+            replay_regional(state)
+            return
+        if not state["WORKSPACE_READY"]:
+            # Repeat a browser offer against the immutable run ID, never a new calculation.
+            from stratbox.sdk.space import DataSpace
+            with DataSpace.open(self.request.root, create=False, mode="offline", network="offline") as space:
+                state["workspace"] = space
+                state["result"] = space.open_result(self.task, state["result"].run_id)
+                present_result(state)
+            return
+        try:
+            present_result(state)
+        finally:
+            if not state.get("KEEP_OPEN", False):
+                self.close(state, transfers=False)

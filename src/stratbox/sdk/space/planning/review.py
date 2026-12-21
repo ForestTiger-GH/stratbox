@@ -60,7 +60,7 @@ class SpaceReview:
 
     def summary(self):
         return dict(task=self.plan.task, coverage='closed' if self.closed else 'open',
-                    decisions=len(self.items), actions=self.counts)
+                    decisions=len(self.items), actions=self.counts, http_readiness=self.http_readiness)
 
 
 def _problem(exc):

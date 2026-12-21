@@ -301,6 +301,12 @@ class ProviderScope:
             raise _failure('provider.capability_missing', role, 'selection')
         owner = resources.enter_context(loan.owner.lease())
         source = owner.resolve(role)
+        # A child may impose a tighter policy. Authorize the underlying offer
+        # before exposing the adapter to a wrapper or inspecting the wrapper.
+        try:
+            self.configuration.provider_policy.admit(role, source.binding or source.adapter)
+        except BindingError as error:
+            raise _failure(error.code, role, 'selection') from None
         adapter = loan.transform(source) if loan.transform is not None else source.adapter
         if adapter is None:
             raise _failure('provider.unavailable', role, 'selection')

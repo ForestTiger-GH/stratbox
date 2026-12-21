@@ -181,7 +181,8 @@ class SpaceSession:
         from stratbox.sdk.space.acquisition.network import registered_hosts
         self._hosts = registered_hosts(self._catalog)
         self._configuration = RuntimeConfiguration(settings, providers, provider_discovery,
-                                                   provider_policy=provider_policy, limits=limits)
+            provider_policy=provider_policy, limits=limits,
+            local_only=mode in {'offline', 'rebuild'} or network == 'offline')
         reserved = _PROFILE_ROLES | {'universe', 'transfer'}
         if reserved.intersection(self.providers) or reserved.intersection(
                 self.provider_policy.required_roles | self.provider_policy.selections.keys()
@@ -246,6 +247,10 @@ class SpaceSession:
     @property
     def providers(self):
         return self._configuration.providers
+
+    @property
+    def host_policy(self):
+        return self._configuration.host_policy
 
     @property
     def provider_policy(self):
@@ -369,8 +374,10 @@ class SpaceSession:
                 if set(extra_providers) - {'universe', 'transfer', 'filestore'}:
                     raise ValueError('A managed provider cannot override source policy.')
                 providers.update(extra_providers)
-            with StrategyBox(snapshot=self._catalog, providers=providers, settings=self._settings,
-                             provider_discovery=False, observer=self._observer(observer)) as box:
+            with self._configuration._child_configuration():
+                child = StrategyBox(snapshot=self._catalog, providers=providers, settings=self._settings,
+                                    provider_discovery=False, observer=self._observer(observer))
+            with child as box:
                 yield box
 
     @property

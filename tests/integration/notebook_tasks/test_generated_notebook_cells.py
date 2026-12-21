@@ -14,8 +14,15 @@ from stratbox.sdk.analytical import AnalyticalWorkspace, frank_directory
 from stratbox.sdk.analytical.results import AnalyticalResult
 from stratbox.shared.data.materials.carriers import Material
 
+from stratbox.sdk.notebook_output import present_result
+
 
 RUN_ID = '20261211T180000Z-0123456789ab'
+
+
+@pytest.fixture(autouse=True)
+def source_checkout(monkeypatch):
+    monkeypatch.setenv("STRATBOX_DEVELOPMENT", "1")
 
 
 @pytest.fixture(scope='module')
@@ -28,7 +35,7 @@ def cells(tmp_path_factory):
 
 
 @pytest.fixture
-def runtime(cells, tmp_path):
+def runtime(cells, tmp_path, monkeypatch):
     namespace = {}
     exec(cells['settings'], namespace)
     expected = AnalyticalResult(tmp_path, {'task': {'run_id': RUN_ID}})
@@ -37,7 +44,13 @@ def runtime(cells, tmp_path):
     workspace = Mock()
     workspace.submit.return_value = handle
     workspace.run.return_value = expected
-    namespace.update(WORKSPACE_READY=True, workspace=workspace, display_analytical_progress=Mock())
+    from stratbox.sdk import notebook, notebook_tasks
+    namespace.update(DATA_ROOT=tmp_path / 'root', KEEP_OPEN=True, display_analytical_progress=Mock())
+    monkeypatch.setattr(notebook_tasks.DataSpace, 'open', lambda *args, **kwargs: workspace)
+    monkeypatch.setattr(notebook, 'display_analytical_progress', namespace['display_analytical_progress'])
+    workspace.incoming.return_value = tmp_path
+    exec(cells['install'], namespace)
+    exec(cells['workspace'], namespace)
     return namespace, workspace, handle, expected
 
 
@@ -141,12 +154,14 @@ def test_cancel_keeps_one_run_and_preserves_handle_for_retrieval(cells, runtime,
     workspace.open_result.assert_not_called()
 
 
-def test_failed_workspace_setup_clears_previous_ready_flag(cells, runtime):
+def test_failed_workspace_setup_clears_previous_ready_flag(cells, runtime, capsys):
     namespace, _, _, _ = runtime
-    namespace['INSTALL_VERIFIED'] = False
-    with pytest.raises(RuntimeError, match='Run Install successfully'):
-        exec(cells['workspace'], namespace)
-    assert namespace['WORKSPACE_READY'] is False
+    namespace.update(INSTALL_VERIFIED=False, WORKSPACE_READY=False, result=None)
+    exec(cells['workspace'], namespace)
+    exec(cells['run'], namespace)
+    exec(cells['results'], namespace)
+    assert 'Skipped.' in capsys.readouterr().out
+    assert namespace['result'] is None and not namespace['WORKSPACE_READY']
 
 
 def _manifest(*, execution='partial', coverage='partial', **fields):
@@ -166,7 +181,7 @@ def _artifact(path, role, *, required=True):
 
 
 def _show_results(cells, result, *, in_colab=False, auto_download=True):
-    exec(cells['results'], {'result': result, 'Path': Path, 'IN_COLAB': in_colab,
+    present_result({'result': result, 'Path': Path, 'IN_COLAB': in_colab,
                            'AUTO_DOWNLOAD': auto_download})
 
 
@@ -347,15 +362,15 @@ def test_temporary_download_can_select_a_managed_folder_subset(cells, tmp_path):
         result = receipt(workspace, 'escrow_history', refs,
                          manifest={'outcome': {'execution': 'succeeded', 'coverage': 'complete'}})
         namespace.update(workspace=workspace, result=result, IN_COLAB=False)
-        exec(cells['results'], namespace)
+        present_result(namespace)
         assert 'download' not in namespace
         namespace['DOWNLOAD_ZIP'] = True
-        exec(cells['results'], namespace)
+        present_result(namespace)
         full = namespace['download'].path
         with ZipFile(full) as bundle:
             assert bundle.namelist() == ['a.csv', 'b.csv']
         namespace.update(ZIP_FOLDER='wiki', ZIP_MEMBER_IDS=[refs[0].relative_path])
-        exec(cells['results'], namespace)
+        present_result(namespace)
         assert not full.exists()
         selected = namespace['download'].path
         try:
@@ -369,45 +384,27 @@ def test_temporary_download_can_select_a_managed_folder_subset(cells, tmp_path):
         assert workspace.store.list() == refs
 
 
-def test_local_wheel_uses_offline_dependencies_and_skips_system_install(tmp_path, monkeypatch):
+@pytest.mark.parametrize("policy", ["auto", "offline", "routed_only"])
+def test_forwarded_file_never_provisions_managed_kernel(cells, tmp_path, monkeypatch, policy):
     from importlib import metadata
     import subprocess
 
-    client = next(path for path in build(tmp_path / 'clients', revision='a' * 40)
-                  if 'DBF_to_CSV' in path.name)
-    settings, install, *_ = (''.join(cell['source']) for cell in json.loads(client.read_text('utf-8'))['cells']
-                             if cell['cell_type'] == 'code')
-    namespace = {}
-    exec(settings, namespace)
-    wheel = tmp_path / 'stratbox-1.0-py3-none-any.whl'
-    wheel.write_bytes(b'local wheel fixture')
-    digest = sha256(wheel.read_bytes()).hexdigest()
-    namespace.update(LOCAL_WHEEL=wheel, IN_COLAB=True)
-    from stratbox.shared.build import implementation_identity
-    record = dict(source_revision='a' * 40, sha256=digest, build_identity=implementation_identity())
-    (tmp_path / 'release.json').write_text(json.dumps(record))
-    metadata_json = json.dumps({'archive_info': {'hashes': {'sha256': digest}}})
-    dist = SimpleNamespace(version='1.0', read_text=lambda name: metadata_json)
-    monkeypatch.setattr(metadata, 'distribution', lambda package: dist)
-    commands = []
-
-    def capture(command, **options):
-        commands.append(command)
-        return SimpleNamespace(returncode=1 if '-c' in command else 0)
-
-    monkeypatch.setattr(subprocess, 'run', capture)
-    exec(install, namespace)
-    pip, probe = commands
-    assert '--no-index' in pip and '--only-binary=:all:' in pip
-    assert pip[pip.index('--find-links') + 1] == str(wheel.parent)
-    assert pip[-1].endswith(wheel.as_uri() + '#sha256=' + digest)
-    assert '-c' in probe and not namespace['INSTALLATION']['compressed_rar_verified']
-    assert namespace['INSTALL_VERIFIED'] and namespace['INSTALLATION']['revision_verified']
-    assert namespace['release_record'] == record
-    (tmp_path / 'release.json').write_text(json.dumps(dict(record, sha256='0' * 64)))
-    with pytest.raises(RuntimeError, match='release record'):
-        exec(install, namespace)
-    assert commands == [pip, probe]
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("STRATBOX_DEVELOPMENT")
+    monkeypatch.setenv("STRATBOX_HOST_POLICY", policy)
+    monkeypatch.setenv("COLAB_RELEASE_TAG", "test")
+    monkeypatch.setitem(sys.modules, "google.colab._kernel", ModuleType("google.colab._kernel"))
+    monkeypatch.setattr(metadata, "distribution", Mock(side_effect=metadata.PackageNotFoundError))
+    install = Mock(side_effect=AssertionError("unexpected installer"))
+    monkeypatch.setattr(subprocess, "run", install)
+    ns = {"result": object(), "run_id": "old"}
+    exec(cells["settings"], ns)
+    with pytest.raises(RuntimeError, match="prepared Python"):
+        exec(cells["install"], ns)
+    assert ns["client"] is ns["result"] is ns["run_id"] is None
+    assert not ns["INSTALL_VERIFIED"] and not ns["WORKSPACE_READY"]
+    assert not list(tmp_path.iterdir())
+    install.assert_not_called()
 
 
 @pytest.mark.parametrize('discover', [False, True])
@@ -426,36 +423,32 @@ def test_preflight_only_never_executes_or_offers_stale_results(cells, runtime, c
     assert "'missing': 1" in capsys.readouterr().out
 
 
-def test_jupyter_uses_its_installed_package_without_network(tmp_path, monkeypatch):
-    from importlib import metadata
+def test_jupyter_uses_its_installed_package_without_network(cells, tmp_path, monkeypatch):
     import subprocess
+    import stratbox
+    from importlib import metadata
+    from stratbox.sdk import notebook_client
 
-    client = next(path for path in build(tmp_path / 'clients', revision='a' * 40)
-                  if 'DBF_to_CSV' in path.name)
-    settings, install, *_ = (''.join(cell['source']) for cell in json.loads(client.read_text('utf-8'))['cells']
-                             if cell['cell_type'] == 'code')
-    namespace = {}
-    exec(settings, namespace)
-    assert namespace['INSTALL_FROM_GIT'] is False
-    dist = SimpleNamespace(version='1.0', read_text=lambda name: None)
-    monkeypatch.setattr(metadata, 'distribution', lambda package: dist)
-    commands = []
-
-    def capture(command, **options):
-        commands.append(command)
-        return SimpleNamespace(returncode=1)
-
-    monkeypatch.setattr(subprocess, 'run', capture)
-    assert namespace['STRICT_INSTALL']
-    with pytest.raises(RuntimeError, match='Supply the release record'):
-        exec(install, namespace)
-    assert not namespace['INSTALL_VERIFIED'] and not commands
-    namespace['STRICT_INSTALL'] = False
-    exec(install, namespace)
-    assert len(commands) == 1 and '-c' in commands[0]  # Local RAR capability probe only.
-    assert namespace['INSTALL_VERIFIED']
-    assert namespace['INSTALLATION']['source_revision'] is None
-    assert not namespace['INSTALLATION']['revision_verified']
+    root = Path(stratbox.__file__).resolve().parents[1]
+    dist = SimpleNamespace(version=stratbox.__version__, read_text=lambda name: None,
+                           locate_file=root.joinpath)
+    monkeypatch.delenv("STRATBOX_DEVELOPMENT")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(notebook_client, "distribution", lambda name: dist)
+    monkeypatch.setattr(metadata, "distribution", lambda name: dist)
+    monkeypatch.setattr(notebook_client, "check_requirements", lambda extras: {})
+    monkeypatch.setattr(notebook_client, "check_rar", lambda: True)
+    installer = Mock(side_effect=AssertionError("unexpected installer"))
+    monkeypatch.setattr(subprocess, "run", installer)
+    ns = {}
+    exec(cells["settings"], ns)
+    exec(cells["install"], ns)
+    exec(cells["install"], ns)
+    assert ns["INSTALL_VERIFIED"]
+    assert ns["INSTALLATION"]["source_revision"] is None
+    assert not ns["INSTALLATION"]["revision_verified"]
+    assert not list(tmp_path.iterdir())
+    installer.assert_not_called()
 
 
 def test_denied_collection_and_local_pause_are_reported_separately(cells, tmp_path, capsys):
@@ -517,3 +510,79 @@ def test_notebook_root_override_does_not_create_files(cells, tmp_path, monkeypat
     namespace = {}
     exec(cells['settings'], namespace)
     assert namespace['DATA_ROOT'] == root and not root.exists()
+
+
+@pytest.mark.parametrize("overrides", [{"OPEN_RUN_ID": "saved"}, {"NETWORK": "offline"},
+                                      {"RUN_MODE": "rebuild"}, {"RUN_MODE": "offline"},
+                                      {"HTTP_POLICY": "routed_only"}])
+def test_hosted_local_request_does_not_provision(cells, tmp_path, monkeypatch, overrides):
+    from importlib import metadata, util
+    import subprocess
+
+    monkeypatch.delenv("STRATBOX_DEVELOPMENT")
+    monkeypatch.setitem(sys.modules, "google.colab._kernel", ModuleType("google.colab._kernel"))
+    monkeypatch.setenv("COLAB_RELEASE_TAG", "hosted")
+    monkeypatch.setattr(metadata, "distribution", Mock(side_effect=metadata.PackageNotFoundError))
+    monkeypatch.setattr(util, "find_spec", lambda name: None)
+    installer = Mock(side_effect=AssertionError("unexpected installer"))
+    monkeypatch.setattr(subprocess, "run", installer)
+    ns = {}
+    exec(cells['settings'], ns)
+    ns.update(overrides)
+    with pytest.raises(RuntimeError, match="prepared Python"):
+        exec(cells['install'], ns)
+    installer.assert_not_called()
+
+
+def test_hosted_provisions_pinned_source_once(cells, tmp_path, monkeypatch):
+    from importlib import metadata, util
+    import subprocess
+    import stratbox
+    from stratbox.sdk import notebook
+
+    monkeypatch.delenv("STRATBOX_DEVELOPMENT")
+    monkeypatch.delenv("STRATBOX_HOST_POLICY", raising=False)
+    monkeypatch.delenv("STRATBOX_APPROVED_BUILD", raising=False)
+    monkeypatch.setitem(sys.modules, "google.colab._kernel", ModuleType("google.colab._kernel"))
+    monkeypatch.setenv("COLAB_RELEASE_TAG", "hosted")
+    original_is_dir = Path.is_dir
+    monkeypatch.setattr(Path, "is_dir", lambda p: str(p) == "/content" or original_is_dir(p))
+    installed = SimpleNamespace(locate_file=Path(stratbox.__file__).resolve().parents[1].joinpath)
+    monkeypatch.setattr(metadata, "distribution", Mock(side_effect=[
+        metadata.PackageNotFoundError, installed, installed]))
+    monkeypatch.setattr(util, "find_spec", Mock(side_effect=[
+        None, SimpleNamespace(origin=stratbox.__file__), SimpleNamespace(origin=stratbox.__file__)]))
+    monkeypatch.setattr(metadata, "packages_distributions", lambda: {})
+    installer = Mock()
+    monkeypatch.setattr(subprocess, "run", installer)
+    admit = Mock()
+    monkeypatch.setattr(notebook, "open_client", admit)
+    ns = {}
+    for _ in range(2):
+        exec(cells["settings"], ns)
+        exec(cells["install"], ns)
+    installer.assert_called_once()
+    cmd = installer.call_args.args[0]
+    assert cmd[:4] == [sys.executable, "-m", "pip", "install"]
+    assert cmd[-1].endswith("stratbox.git@" + "a" * 40)
+    assert [entry.kwargs["provisioned"] for entry in admit.call_args_list] == [True, False]
+
+
+def test_changed_host_disposes_the_old_attempt(cells, runtime, monkeypatch):
+    state, space, _, _ = runtime
+    monkeypatch.setenv("STRATBOX_HOST_POLICY", "offline")
+    with pytest.raises(RuntimeError, match="environment or task"):
+        exec(cells["run"], state)
+    assert not state["WORKSPACE_READY"] and state["result"] is None
+    space.close.assert_called_once()
+
+
+def test_provider_change_requires_a_new_workspace(cells, runtime):
+    state, space, _, _ = runtime
+    state["PROVIDERS"] = {}
+    exec(cells["workspace"], state)
+    state["PROVIDERS"]["http"] = None
+    with pytest.raises(RuntimeError, match="Review"):
+        exec(cells["run"], state)
+    space.submit.assert_not_called()
+    assert state["result"] is None and not state["WORKSPACE_READY"]

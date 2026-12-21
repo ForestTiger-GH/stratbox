@@ -52,7 +52,22 @@ try:
                     runs = metadata.setdefault('client_runs', {})
                     if task in runs:
                         raise ValueError('Duplicate client execution.')
-                    result['sha256'] = arguments['client']['sha256']
+                    from importlib.metadata import distribution
+                    client = arguments['client']
+                    result['sha256'] = client['sha256']
+                    result['archive_sha256'] = None
+                    if client['record']:
+                        record = json.loads(pathlib.Path(client['record']).read_text('utf-8'))
+                        info = json.loads(distribution('stratbox').read_text('direct_url.json') or '{}')
+                        archive = info.get('archive_info', {})
+                        digest = (archive.get('hashes', {}).get('sha256')
+                                  or archive.get('hash', '').removeprefix('sha256='))
+                        if (not digest or record['sha256'] != digest
+                                or result['build_identity'] != record['build_identity']
+                                or result['build_identity'] != metadata['build_identity']
+                                or record['source_revision'] != client['revision']):
+                            raise ValueError('Installed archive, build or source does not match release evidence.')
+                        result['archive_sha256'] = digest
                     runs[task] = result
             else:
                 namespace[call['function']](**arguments)
@@ -169,7 +184,7 @@ def qualify(runtime: Path, repository: Path, *, notebooks=None, record=None) -> 
             revision = json.loads(record.read_text('utf-8'))['source_revision']
         package, _ = clients(notebooks, revision)
         selections = {task: {'path': str(notebooks / item['filename']), 'sha256': item['sha256'],
-                             'record': str(record.resolve()) if record else None}
+                             'revision': revision, 'record': str(record.resolve()) if record else None}
                       for task, item in package['clients'].items()}
         with redirect_stdout(parent_stdout), redirect_stderr(parent_stderr):
             supplied = fixtures(repository, root)

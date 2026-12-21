@@ -74,14 +74,34 @@ class TaskSpec:
     def optional_dependencies(self):
         return tuple(module for extra in self.extras for module in EXTRA_MODULES[extra])
 
-    def installation_extras(self, *, mode='update', network='cbr', formats=None, profile=None):
+    def installation_extras(self, *, mode='update', network='cbr', formats=None, profile=None,
+                            options=None, reopen=False):
         """Project the selectable source and output capabilities onto package extras."""
         if mode not in self.modes or network not in {'registered', 'offline', 'cbr'}:
             raise ValueError('Unknown mode or network policy.')
-        if self.recipe == 'regional' and profile == PROFILE_ID:
-            return ('excel',)
+        if type(reopen) is not bool:
+            raise TypeError('reopen must be a boolean.')
+        if reopen:
+            return ()
+        options = {} if options is None else options
+        local = mode in {'offline', 'rebuild'} or network == 'offline'
+        if self.recipe == 'regional':
+            selected = options.get('profile')
+            if profile is not None and selected is not None and profile != selected:
+                raise ValueError('Conflicting regional profiles.')
+            profile = selected if profile is None else profile
+            self.managed_parameters(profile)
+            if profile == PROFILE_ID:
+                return ('excel',)
+            local = local or options.get('prepare') == 'local' or options.get('snapshot_id') is not None
+        if self.recipe == 'forms':
+            local = local or options.get('originals_dir') is not None
+            if formats is None:
+                formats = options.get('format_preference')
+            if formats is not None:
+                formats = _form_formats(formats)
         return tuple(extra for extra in self.extras
-                     if not (extra == 'http' and (mode in {'offline', 'rebuild'} or network == 'offline'))
+                     if not (extra == 'http' and local)
                      and not (extra == 'rar' and formats is not None and 'rar' not in formats))
 
     def managed_parameters(self, profile=None):
@@ -270,6 +290,13 @@ def managed_options(spec, options):
     options.update(spec.forced)
 
 
+def _form_formats(formats):
+    selected = tuple(formats)
+    if not selected or len(set(selected)) != len(selected) or set(selected) - {'rar', 'zip', 'dbf'}:
+        raise ValueError('Select ordered RAR, ZIP or DBF format preferences.')
+    return selected
+
+
 def normalize_task(task, options, *, mode=None, snapshot=None):
     """Validate managed intent before discovery, delivery or staging."""
     spec = TASKS[task]
@@ -303,10 +330,7 @@ def normalize_task(task, options, *, mode=None, snapshot=None):
         if param.choices and value not in param.choices:
             raise ValueError(f'Invalid {name}.')
     if spec.recipe == 'forms' and 'format_preference' in options:
-        formats = tuple(options['format_preference'])
-        if not formats or len(set(formats)) != len(formats) or set(formats) - {'rar', 'zip', 'dbf'}:
-            raise ValueError('Select ordered RAR, ZIP or DBF format preferences.')
-        options['format_preference'] = formats
+        options['format_preference'] = _form_formats(options['format_preference'])
     if task == 'dbf_csv':
         from stratbox.sdk.analytical.forms.exports import _asset_id, normalize_encoding
         if 'default_text_encoding' in options or 'encoding_overrides' in options:

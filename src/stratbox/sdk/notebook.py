@@ -229,3 +229,10 @@ def _regional_review(metrics):
                f"covered {book['satisfied']} of {book['required']} | supplementary {book['supplementary']}")
     if metrics.get('values') and not metrics.get('satisfied'):
         yield 'Supplementary values only. No planned observations were supplied.'
+
+
+def open_client(state, *, task, interface, revision, provisioned=False):
+    """Admit an installed notebook client without provisioning packages."""
+    from stratbox.sdk.notebook_client import NotebookClient
+    return NotebookClient(state, task=task, interface=interface, revision=revision,
+                          provisioned=provisioned)

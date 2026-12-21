@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from collections import Counter
 from collections.abc import Mapping
+from contextlib import nullcontext
 from datetime import datetime, timezone
 from pathlib import Path
 import re
@@ -141,16 +142,17 @@ class AnalyticalWorkspace:
         roles = dict(providers or {})
         if self.space is None:
             roles.setdefault('archive_reader', RarArchiveReader())
-            if mode in {'offline', 'rebuild'}:
-                roles['http'] = None
         else:
             if provider_discovery is not None and provider_discovery is not False:
                 from stratbox.shared.errors import StratboxValueError
                 raise StratboxValueError('provider.configuration_invalid')
             provider_discovery = False
-        configuration = RuntimeConfiguration(self.settings, roles, provider_discovery, provider_policy=provider_policy)
-        self.providers = configuration.providers
-        self.provider_policy = configuration.provider_policy
+        parent = self.space._configuration._child_configuration() if self.space is not None else nullcontext()
+        with parent:
+            self._configuration = RuntimeConfiguration(self.settings, roles, provider_discovery,
+                provider_policy=provider_policy, local_only=mode in {'offline', 'rebuild'})
+        self.providers = self._configuration.providers
+        self.provider_policy = self._configuration.provider_policy
 
     def _prepare(self, task):
         if task not in TASKS:
@@ -180,11 +182,12 @@ class AnalyticalWorkspace:
         return handle
 
     def _profile(self, workspace, locations, observer=None):
-        return LocalProfile(workspace / 'profile', artifact_root=workspace / 'retained',
-                            file_locations=locations, providers=self.providers, observer=observer,
-                            settings=self.settings, limits=self.limits,
-                            snapshot=self.space._catalog if self.space is not None else None,
-                            provider_policy=self.provider_policy)
+        with self._configuration._child_configuration():
+            return LocalProfile(workspace / 'profile', artifact_root=workspace / 'retained',
+                                file_locations=locations, providers=self.providers, observer=observer,
+                                settings=self.settings, limits=self.limits,
+                                snapshot=self.space._catalog if self.space is not None else None,
+                                provider_policy=self.provider_policy)
 
     def run_with_progress(self, progress, observe, file_locations, options):
         try:

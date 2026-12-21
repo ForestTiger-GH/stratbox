@@ -1,10 +1,13 @@
 """Same-byte client checks for the installed examples and release archive."""
 from __future__ import annotations
 
+from email.parser import BytesParser
 from hashlib import sha256
 import json
 from pathlib import Path
 import re
+from tarfile import open as open_tar
+from zipfile import ZipFile
 
 
 GENERATOR = Path(__file__).with_name('build_analytical_notebooks.py')
@@ -26,7 +29,8 @@ def clients(directory, revision):
         raw = path.read_bytes()
         notebook = json.loads(raw)
         task = notebook['metadata']['stratbox']['task']
-        if (task in found or task not in TASK_IDS or not re.fullmatch('[0-9a-f]{40}', revision)
+        if ('\\' in path.name or ':' in path.name or any(ord(char) < 32 for char in path.name)
+                or task in found or task not in TASK_IDS or not re.fullmatch('[0-9a-f]{40}', revision)
                 or notebook['metadata']['stratbox']['revision'] != revision):
             raise ValueError('Duplicate task, unexpected notebook or inconsistent source revision.')
         code = [cell for cell in notebook['cells'] if cell['cell_type'] == 'code']
@@ -38,13 +42,17 @@ def clients(directory, revision):
         entries[path.name] = raw
     if set(found) != TASK_IDS:
         raise ValueError('Expected all eight analytical clients.')
-    entries['README.md'] = (root / 'README.md').read_bytes()
+    readme = root / 'README.md'
+    if readme.is_symlink() or not readme.is_file():
+        raise ValueError('Expected the generated client guide.')
     return {'generator_sha256': digest(GENERATOR), 'clients': found,
-            'readme_sha256': sha256(entries['README.md']).hexdigest()}, entries
+            'readme_sha256': digest(readme)}, entries
 
 
 def verify_runs(report):
     """Require independent readback evidence from both installation entrances."""
+    if report.get('mode') == 'qualification':
+        verify_kernel_runs(report)
     for prefix in ('', 'sdist_'):
         catalog = report[prefix + 'installed_example_catalog']
         if catalog['status'] != 'passed' or catalog['build_identity'] != report['source_build_identity']:
@@ -57,3 +65,62 @@ def verify_runs(report):
                 or row['archive_sha256'] != artifact['sha256'] or not row['verified']
                 or row['runs'] < 2 or not row['zip_members'] for task, row in runs.items()):
             raise ValueError('Incomplete notebook execution or mismatched installation evidence.')
+
+
+def check_artifacts(wheel, sdist, version):
+    """Check the actual metadata and interpreter compatibility of both artifacts."""
+    from packaging.tags import sys_tags
+    from packaging.utils import parse_wheel_filename
+
+    project, release, _, tags = parse_wheel_filename(wheel.name)
+    if project != 'stratbox' or str(release) != version or tags.isdisjoint(sys_tags()):
+        raise ValueError('The release wheel does not match the project, version or runtime.')
+    with ZipFile(wheel) as archive:
+        wheel_info, = (name for name in archive.namelist() if name.endswith('.dist-info/METADATA'))
+        package = archive.read(wheel_info)
+    with open_tar(sdist, 'r:gz') as archive:
+        info, = (item for item in archive if item.name.count('/') == 1
+                 and item.name.endswith('/PKG-INFO') and item.isfile())
+        source = archive.extractfile(info).read()
+    for payload in (package, source):
+        fields = BytesParser().parsebytes(payload, headersonly=True)
+        if (fields['Name'] != 'stratbox' or fields['Version'] != version
+                or fields['Requires-Python'] != '>=3.11'
+                or 'kernel-test' not in fields.get_all('Provides-Extra', [])):
+            raise ValueError('Release metadata differs from the Python or kernel dependency contract.')
+
+
+def verify_kernel_runs(report):
+    """Distinguish direct archive proof from a named install of the same build."""
+    expected = report['notebooks']['clients']
+    profiles = report['kernel_profiles']
+    evidence = report['kernel_runs']
+    named = {'name_' + task: task for task in TASK_IDS}
+    if set(expected) != TASK_IDS or set(profiles) != TASK_IDS or set(evidence) != {'wheel', 'sdist', *named}:
+        raise ValueError('Expected two full and eight minimal kernel results.')
+    steps = [step['name'] for step in report['steps'] if step['exit_code'] == 0]
+    for key, run in evidence.items():
+        minimal = key in named
+        task_ids = {named[key]} if minimal else TASK_IDS
+        stage = '' if key == 'wheel' else key + '_'
+        proof = None if minimal else report['release_' + key]['sha256']
+        extras = profiles[named[key]] if minimal else report[stage + 'dependencies']['extras']
+        order = [stage + action for action in ('venv', 'install_clients', 'client_pip_check', 'kernel_preview')]
+        if not minimal:
+            order.append(stage + 'install_tests')
+        if (not set(order).issubset(steps) or sorted(order, key=steps.index) != order
+                or run['installation'] != ('name' if minimal else key)
+                or run['installed_archive_sha256'] != proof or run['direct_url'] is not (not minimal)
+                or run['build_identity'] != report['source_build_identity']
+                or run['package_version'] != report['package_version']
+                or run['python'] != report['python'] or not run['platform']
+                or not run['ipykernel'] or not run['jupyter_client']
+                or 'notebooks' not in extras or 'test' in extras or run['extras'] != extras
+                or run['before_tests'] is not True or run['scope'] != 'offline_preview'
+                or set(run['clients']) != task_ids):
+            raise ValueError('Missing or inconsistent installed kernel evidence: ' + key)
+        for task, row in run['clients'].items():
+            if (row['sha256'] != expected[task]['sha256'] or row['cells'] != 5
+                    or row['unchanged'] is not True or row['runs'] != 2 or row['phase'] != 'previewed'
+                    or row['blocked_attempts'] != 0):
+                raise ValueError('Incomplete forwarded notebook evidence: ' + task)

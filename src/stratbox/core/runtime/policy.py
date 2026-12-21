@@ -2,7 +2,8 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
+from os import environ
 from types import MappingProxyType
 from typing import Literal
 
@@ -52,6 +53,28 @@ class ProviderPolicy:
         object.__setattr__(self, 'selections', MappingProxyType(selections))
         object.__setattr__(self, 'digest', fingerprint(('stratbox.provider-policy/1', self)))
 
+    def restricted_by(self, parent: ProviderPolicy) -> ProviderPolicy:
+        """Combine independent requirements without weakening either side."""
+        if self == parent:
+            return self
+        modes = ('auto', 'routed_only', 'disabled')
+        http = max(self.http, parent.http, key=modes.index)
+        guarantees = dict(parent.guarantees)
+        for role, names in self.guarantees.items():
+            guarantees[role] = guarantees.get(role, frozenset()) | names
+        selections = dict(parent.selections)
+        for role, choice in self.selections.items():
+            prior = selections.get(role)
+            if prior is not None:
+                if ((prior.provider_id and choice.provider_id and prior.provider_id != choice.provider_id)
+                        or (prior.scope_id and choice.scope_id and prior.scope_id != choice.scope_id)):
+                    raise StratboxValueError('provider.binding_conflict')
+                choice = ProviderSelection(prior.provider_id or choice.provider_id, prior.scope_id or choice.scope_id)
+            selections[role] = choice
+        return ProviderPolicy(discovery=self.discovery and parent.discovery, http=http,
+            required_roles=self.required_roles | parent.required_roles, guarantees=guarantees,
+            selections=selections)
+
     def requirement(self, role: str) -> CapabilityRequirement:
         names = self.guarantees.get(role, frozenset())
         if role == 'http' and self.http == 'routed_only':
@@ -89,3 +112,33 @@ def normalize_policy(policy: ProviderPolicy | None, discovery: bool | None) -> P
     if not isinstance(policy, ProviderPolicy) or (discovery is not None and discovery != policy.discovery):
         raise StratboxValueError('provider.configuration_invalid')
     return policy
+
+
+@dataclass(frozen=True, slots=True)
+class HostPolicy:
+    """Launcher restrictions, independent of installed provider factories.
+
+    Capture this once per root session. Offline hosts permit local work and
+    explicit local adapters while disabling HTTP and automatic discovery.
+    """
+
+    mode: Literal['auto', 'routed_only', 'offline'] = 'auto'
+    digest: str = field(init=False, compare=False)
+
+    def __post_init__(self):
+        if type(self.mode) is not str or self.mode not in {'auto', 'routed_only', 'offline'}:
+            raise StratboxValueError('provider.configuration_invalid')
+        object.__setattr__(self, 'digest', fingerprint(('stratbox.host-policy/1', self.mode)))
+
+    @classmethod
+    def from_environment(cls) -> HostPolicy:
+        return cls(environ.get('STRATBOX_HOST_POLICY', 'auto'))
+
+    def apply(self, policy: ProviderPolicy | None = None) -> ProviderPolicy:
+        """Return the most restrictive HTTP mode while preserving role requirements."""
+        policy = normalize_policy(policy, None)
+        if self.mode == 'offline':
+            return replace(policy, http='disabled', discovery=False)
+        if self.mode == 'routed_only' and policy.http == 'auto':
+            return replace(policy, http='routed_only')
+        return policy

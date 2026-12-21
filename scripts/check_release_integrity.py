@@ -6,6 +6,11 @@ from importlib import resources
 from pathlib import Path
 import sys
 
+if sys.version_info < (3, 11):
+    raise SystemExit('Release validation requires Python 3.11 or newer.')
+
+import tomllib
+
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / 'src'
 sys.path.insert(0, str(SRC))
@@ -70,6 +75,7 @@ RETIRED_MODULES = (
 )
 REQUIRED = (
     'README.md', 'pyproject.toml', 'src/stratbox/py.typed',
+    'scripts/installed_notebook_kernel.py', 'scripts/release_qualification.py',
     'src/stratbox/actions/model/domains.py',
     'src/stratbox/actions/model/methods.py',
     'src/stratbox/actions/preparation/__init__.py',
@@ -95,6 +101,11 @@ def retired_module_references(tree):
 
 def main() -> int:
     errors = []
+    project = tomllib.loads((ROOT / 'pyproject.toml').read_text('utf-8'))['project']
+    if project.get('requires-python') != '>=3.11':
+        errors.append('Expected the Python 3.11 distribution floor.')
+    if not project.get('optional-dependencies', {}).get('kernel-test'):
+        errors.append('Missing the isolated kernel qualification dependencies.')
     errors.extend('Retired path remains: ' + name for name in RETIRED if (ROOT / name).exists())
     errors.extend('Required path missing: ' + name for name in REQUIRED if not (ROOT / name).is_file())
     for domain in (SRC / 'stratbox/domains').iterdir():

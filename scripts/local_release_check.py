@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if not __package__:
     sys.path.insert(0, str(ROOT))
 
-from scripts.release_qualification import clients, digest, verify_runs
+from scripts.release_qualification import check_artifacts, clients, digest, verify_runs
 
 
 PACKAGE_INPUTS = ('src/stratbox', 'README.md', 'pyproject.toml', 'MANIFEST.in',
@@ -80,7 +80,64 @@ def _artifact(path, identity, revision):
             'source_revision': revision, 'build_identity': identity}
 
 
-def _installed(run, stage, distribution, directory, source_build, extras, wheelhouse, clean):
+def _environment(run, stage, directory, wheelhouse):
+    environment = directory / 'environment'
+    run(stage + 'venv', [sys.executable, '-I', '-m', 'venv', str(environment)], directory)
+    python = str(environment / ('Scripts/python.exe' if sys.platform == 'win32' else 'bin/python'))
+    pip = [python, '-I', '-m', 'pip', '--isolated', '--disable-pip-version-check']
+    install = [*pip, 'install', '--no-cache-dir', '--no-compile']
+    if wheelhouse:
+        install.extend(['--no-index', '--find-links', str(wheelhouse)])
+    return python, pip, install
+
+
+def _preview(run, report, stage, installation, work, python, notebooks, extras, *, task=None):
+    selected = report['notebooks']['clients']
+    if task:
+        selected = {task: selected[task]}
+    request = work / 'preview.json'
+    request.write_text(json.dumps({
+        'clients': selected, 'version': report['package_version'],
+        'build_identity': report['source_build_identity'], 'installation': installation,
+        'artifact_sha256': None if task else report['release_' + installation]['sha256'],
+        'extras': extras,
+    }), encoding='utf-8')
+    result = run(stage + 'kernel_preview', [python, '-I', '-B',
+        str(ROOT / 'scripts/installed_notebook_kernel.py'), str(notebooks), str(request)],
+        work, capture=True)
+    report['kernel_runs'][stage.rstrip('_') if task else installation] = json.loads(result)
+
+
+def _named_clients(run, report, directory, wheel, notebooks, extras, wheelhouse, specs):
+    """Populate a private index-free wheel set. Resolve each named profile in a new site."""
+    pool = directory / 'candidates'
+    pool.mkdir()
+    command = [sys.executable, '-I', '-m', 'pip', '--isolated', '--disable-pip-version-check',
+               'wheel', '--wheel-dir', str(pool), '--no-cache-dir']
+    if wheelhouse:
+        command.extend(['--no-index', '--find-links', str(wheelhouse)])
+    run('kernel_wheels', [*command, f'stratbox[kernel-test,{extras}] @ {wheel.as_uri()}'], directory)
+    candidate, = pool.glob('stratbox-*.whl')
+    if candidate.name != wheel.name or digest(candidate) != digest(wheel):
+        raise RuntimeError('Name-based installation requires the unmodified candidate wheel.')
+    report['kernel_profiles'] = {}
+    for task, spec in sorted(specs.items()):
+        required = spec.installation_extras(mode='offline', network='offline',
+            formats=spec.defaults.get('format_preference'), profile=spec.defaults.get('profile'))
+        profile = sorted({'notebooks', *required})
+        report['kernel_profiles'][task] = profile
+        stage = 'name_' + task + '_'
+        with tempfile.TemporaryDirectory(dir=directory) as work:
+            work = Path(work)
+            python, pip, install = _environment(run, stage, work, pool)
+            requirement = f"stratbox[kernel-test,{','.join(profile)}]=={report['package_version']}"
+            run(stage + 'install_clients', [*install, '--only-binary=:all:', requirement], work)
+            run(stage + 'client_pip_check', [*pip, 'check'], work)
+            _preview(run, report, stage, 'name', work, python, notebooks, profile, task=task)
+
+
+def _installed(run, stage, distribution, directory, source_build, extras, wheelhouse, clean,
+               *, report, notebooks, qualify):
     """Use a separate site for each distribution. Test dependencies follow client dependencies."""
     if not clean:
         installed = directory / 'installed'
@@ -89,17 +146,15 @@ def _installed(run, stage, distribution, directory, source_build, extras, wheelh
             str(distribution)], directory)
         return sys.executable, installed, None
 
-    environment = directory / 'environment'
-    run(stage + 'venv', [sys.executable, '-I', '-m', 'venv', str(environment)], directory)
-    python = str(environment / ('Scripts/python.exe' if sys.platform == 'win32' else 'bin/python'))
-    pip = [python, '-I', '-m', 'pip', '--isolated', '--disable-pip-version-check']
-    install = [*pip, 'install', '--no-cache-dir', '--no-compile']
-    if wheelhouse:
-        install.extend(['--no-index', '--find-links', str(wheelhouse)])
-    run(stage + 'install_clients', [*install, f'stratbox[{extras}] @ {distribution.as_uri()}'], directory)
+    python, pip, install = _environment(run, stage, directory, wheelhouse)
+    selected = 'kernel-test,' + extras if qualify else extras
+    run(stage + 'install_clients', [*install, f'stratbox[{selected}] @ {distribution.as_uri()}'], directory)
     dependencies = json.loads(run(stage + 'dependencies',
         [python, '-I', '-B', '-c', DEPENDENCIES, source_build, extras], directory, capture=True))
     run(stage + 'client_pip_check', [*pip, 'check'], directory)
+    if qualify:
+        _preview(run, report, stage, 'sdist' if stage else 'wheel', directory,
+                 python, notebooks, extras.split(','))
     run(stage + 'install_tests', [*install, f'stratbox[test] @ {distribution.as_uri()}'], directory)
     run(stage + 'pip_check', [*pip, 'check'], directory)
     installed = Path(run(stage + 'location', [python, '-I', '-c',
@@ -109,6 +164,8 @@ def _installed(run, stage, distribution, directory, source_build, extras, wheelh
 
 def check(report_path: Path, *, full_pytest=True, wheel_directory: Path | None = None,
           wheelhouse: Path | None = None):
+    if sys.version_info < (3, 11):
+        raise RuntimeError('Release checks require Python 3.11 or newer.')
     source = ROOT / 'src'
     sys.path.insert(0, str(source))
     import stratbox
@@ -154,6 +211,7 @@ def check(report_path: Path, *, full_pytest=True, wheel_directory: Path | None =
             run('build', [sys.executable, '-I', '-B', '-m', 'build', '--no-isolation', '--outdir', str(dist)])
             wheel, = dist.glob('*.whl')
             sdist, = dist.glob('*.tar.gz')
+            check_artifacts(wheel, sdist, stratbox.__version__)
             for artifact in (wheel, sdist):
                 run('archive:' + artifact.name,
                     [sys.executable, '-I', 'scripts/inspect_reference_wheel.py', str(artifact)])
@@ -162,12 +220,22 @@ def check(report_path: Path, *, full_pytest=True, wheel_directory: Path | None =
             notebooks = directory / 'notebooks'
             build(notebooks, revision=source_commit)
             report['notebooks'], _ = clients(notebooks, source_commit)
+            if full_pytest:
+                report['kernel_runs'] = {}
+                report['qualification_scope'] = {
+                    'forwarding': 'Local IPython, offline preview, named minimal and direct complete installs.',
+                    'execution': 'Controlled example fixtures on installed wheel and source distribution.',
+                    'excluded': ['hosted provisioning', 'live publishers', 'browser file receipt'],
+                }
+                with tempfile.TemporaryDirectory(dir=directory) as named:
+                    _named_clients(run, report, Path(named), wheel, notebooks, extras, wheelhouse, SPECS)
             for stage, artifact, key in (('', wheel, 'release_wheel'), ('sdist_', sdist, 'release_sdist')):
                 report[key] = _artifact(artifact, source_build, source_commit if clean else None)
                 with tempfile.TemporaryDirectory(dir=directory) as work:
                     work = Path(work)
                     python, site, dependencies = _installed(run, stage, artifact, work, source_build, extras,
-                                                            wheelhouse, full_pytest or bool(wheelhouse))
+                                                            wheelhouse, full_pytest or bool(wheelhouse),
+                                                            report=report, notebooks=notebooks, qualify=full_pytest)
                     if dependencies:
                         report[stage + 'dependencies'] = dependencies
                     run(stage + 'installed_metadata', [python, '-I', '-S', '-B', '-c', METADATA,

@@ -5,6 +5,13 @@ numerical data. The same command contracts serve notebooks, applications and
 machine clients. Domain records supply the methods and exact rules for each
 continuing table series.
 
+## One notebook per task
+
+Use Python 3.11 or newer. [Prepare a kernel](docs/how/install-and-run-core.md)
+once and share a single [clean notebook](examples/notebooks/). In Jupyter select
+the prepared kernel and run all cells. Online hosted Colab can provision a missing
+public package once. Choose a durable data root to keep results across sessions.
+
 ## One data root
 
 See [Build, verify and deliver a data selection](docs/current-how/operation-transitions.md) for goal planning, result roles, model snapshots, transient files and ZIP delivery.

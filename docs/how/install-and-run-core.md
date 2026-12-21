@@ -1,12 +1,37 @@
 # Install and invoke Stratbox
 
-Stratbox requires Python 3.10 or later. Install the package into the interpreter that runs the caller. In a notebook, use `%pip` in the target kernel. The base package imports domain and standard command metadata without optional numerical or workbook engines.
+Stratbox requires Python 3.11 or later. Install the package into the interpreter that runs the caller. Register the prepared interpreter with Jupyter before distributing notebooks. The base package imports domain and standard command metadata without optional numerical or workbook engines.
 
 ```sh
 python -m pip install 'stratbox[http,dataframe,excel]'
 ```
 
-Select extras for the actual work: `http` supplies Requests transport; `dataframe` supplies pandas/numpy; `excel`, `excel-legacy` and `excel-binary` supply workbook engines; `dbf`, `rar`, `pdf` and `documents` supply additional formats. `sors-restoration` supplies the coupled numerical solver dependencies. A provider satisfying a neutral interface can replace a built-in environment service.
+Select extras for the actual work. `http` supplies Requests transport; `dataframe` supplies pandas/numpy; `excel`, `excel-legacy` and `excel-binary` supply workbook engines; `dbf`, `rar`, `pdf` and `documents` supply additional formats. `sors-restoration` supplies the coupled numerical solver dependencies. A provider satisfying a neutral interface can replace a built-in environment service.
+
+## A prepared Jupyter kernel
+
+Install from an approved index or build a dedicated environment from the checked-out project.
+For all eight clients run these commands once in that environment.
+
+```sh
+python -m pip install '.[notebooks,http,dataframe,excel,excel-legacy,dbf,rar]' ipykernel
+python -m pip check
+python -m ipykernel install --user --name stratbox --display-name "Stratbox (Python 3.11+)"
+```
+
+Install a working extractor if compressed RAR inputs are required. Open one clean notebook,
+select the kernel, set a persistent data root and use Run All. A normal installation
+by name requires no adjacent files. Download [individual clients](../../examples/notebooks)
+without forwarding a saved execution history.
+
+A launcher can set `STRATBOX_HOST_POLICY` to `offline`, `routed_only` or `auto`.
+An explicit value also disables hosted provisioning. The interpreter owner can bind
+`STRATBOX_APPROVED_BUILD` to the exact value of
+`stratbox.shared.build.implementation_identity()` established during qualification.
+An unapproved build stops before the data root opens. The launcher owns these settings.
+Use platform controls for restrictions on arbitrary Python programs.
+
+## Invoke a scenario
 
 ```python
 from pathlib import Path

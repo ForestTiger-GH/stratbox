@@ -32,6 +32,11 @@ _FRANK_OLDER = 'FRG. Экспресс-мониторинг рынка. Выда�
 _RECORD_KEY = ('run_id', 'scope_id', 'rule_id', 'phase', 'basis_identity', 'expectation_identity')
 
 
+@pytest.fixture(autouse=True)
+def source_checkout(monkeypatch):
+    monkeypatch.setenv("STRATBOX_DEVELOPMENT", "1")
+
+
 def test_build_produces_seven_task_clients_and_regional_client(tmp_path):
     first, second = tmp_path / 'first.zip', tmp_path / 'second.zip'
     build(tmp_path / 'first', revision=REVISION, archive=first)
@@ -70,7 +75,8 @@ def test_build_produces_seven_task_clients_and_regional_client(tmp_path):
             assert settings['PREFLIGHT_ONLY'] is settings['DISCOVER'] is False
             assert settings['REUSE'] == 'missing' and settings['NETWORK'] == 'cbr'
             assert 0 < settings['FILE_PREVIEW_LIMIT'] < 20
-            assert ('verify_compressed_support' in cells[1].source) == rar
+            assert all(token not in cell.source for cell in cells
+                       for token in ("LOCAL_WHEEL", "release.json", "apt-get", "STRICT_INSTALL"))
             assert REVISION in cells[1].source
             assert not {'zip_output', 'max_archive_gib'} & settings['OPTIONS'].keys()
             assert 'DATA_ROOT' in settings and not {'WORK_DIR', 'OUTPUT_DIR'} & settings.keys()
@@ -81,12 +87,9 @@ def test_build_produces_seven_task_clients_and_regional_client(tmp_path):
                 assert settings['OPTIONS']['allow_partial'] is True
             assert settings['ORIGINAL_NAMING'] == 'original'
             assert settings['ORIGINAL_PREFIX'] is None
-            assert 'original_naming=ORIGINAL_NAMING' in cells[2].source
-            assert 'original_prefix=ORIGINAL_PREFIX' in cells[2].source
-            assert 'DataSpace.open(DATA_ROOT' in cells[2].source
-            assert 'workspace.export_zip' in cells[4].source
-            assert 'display_analytical_progress' in cells[2].source
-            assert all(f'workspace.{method}' in cells[3].source for method in ('submit', 'run', 'open_result'))
+            assert "client.review" in cells[2].source
+            assert "client.run_or_reopen" in cells[3].source
+            assert "client.present" in cells[4].source
 
 
 def test_build_rejects_mutable_revision(tmp_path):
@@ -111,7 +114,7 @@ def test_regional_client_import_build_and_replay(tmp_path, monkeypatch):
     exec(settings, env)
     assert env['NETWORK'] == 'cbr' and env['ARCHIVE_FOLDER'] is None
     root = tmp_path / 'data'
-    env.update(INSTALL_FROM_GIT=False, IN_COLAB=False, DATA_ROOT=root, STRICT_INSTALL=False)
+    env.update(IN_COLAB=False, DATA_ROOT=root)
     exec(install, env)
     events = []
 
@@ -136,12 +139,11 @@ def test_regional_client_import_build_and_replay(tmp_path, monkeypatch):
     exec(run, env)
     exec(replay, env)
     assert not events and 'imported' not in env and env['result'] is None
-    env['PREFLIGHT_ONLY'] = False
-    exec(ingest, env)
-    assert 'imported' not in env
     assert any(item.target == 'fns.sme' and item.issue == '2024-03-10'
                and item.action == 'admit' for item in env['preflight'].items)
     assert not (root / 'records').exists()
+    env['PREFLIGHT_ONLY'] = False
+    exec(ingest, env)
     exec(run, env)
     exec(replay, env)
     assert env['books'] == ('M.xlsx', 'Q.xlsx', 'Y.xlsx')
@@ -272,16 +274,14 @@ def _open_notebook(tmp_path, task, options, providers, installed_dist, client=No
     namespace.update(DATA_ROOT=tmp_path / 'data',
         MAX_PARALLEL=1 if task == 'industry_apk' else 2,
         RUN_MODE='update' if providers else 'offline', IN_COLAB=False, AUTO_DOWNLOAD=False,
-        INSTALL_FROM_GIT=False, PROVIDERS=providers, STRICT_INSTALL=bool(client and client['record']),
-        LOCAL_WHEEL_RELEASE_RECORD=client['record'] if client else None)
+        PROVIDERS=providers, KEEP_OPEN=True)
     # Local fixture locations are only used by this test to simulate manual
     # delivery. Neither runtime entrance receives a path option.
     namespace['OPTIONS'].update({key: value for key, value in options.items()
         if key not in ('input_dir', 'source', 'original_inputs', 'originals_dir', 'index')})
     exec(install, namespace)
     exec(workspace, namespace)
-    if namespace['STRICT_INSTALL']:
-        assert namespace['INSTALLATION']['revision_verified']
+    assert namespace["INSTALL_VERIFIED"] and namespace["INSTALLATION"]["build_identity"]
     return namespace, workspace, execute, results
 
 
@@ -699,14 +699,16 @@ def smoke_generated_notebook(tmp_path, task, *, installed_dist=None, client=None
         assert {path: sha256(path.read_bytes()).digest() for path in available} == digests
         if task == 'escrow_history':
             assert _group_evidence(reopened, 'publications') == _group_evidence(result, 'publications')
+        evidence = _evidence(namespace, result, originals, downloads)
+        assert new_workspace.store.list() == published
         if task == 'kep2':
             for invalid, error in (('../invalid', ValueError), ('20000101T000000Z-000000000000', FileNotFoundError)):
-                namespace.update(OPEN_RUN_ID=invalid, result=reopened)
+                namespace.update(OPEN_RUN_ID=invalid)
+                exec(workspace, namespace)
                 with pytest.raises(error):
                     exec(execute, namespace)
                 assert namespace['result'] is None
     assert set(runs.iterdir()) == run_directories
-    assert new_workspace.store.list() == published
     new_workspace.close()
     if task == 'escrow_history':
         _check_escrow_gap(tmp_path / 'gap', client)
@@ -716,15 +718,15 @@ def smoke_generated_notebook(tmp_path, task, *, installed_dist=None, client=None
             moved = receiver.import_dbf_readables(tmp_path / 'exchange')
             assert moved.outcome == 'succeeded' and len(moved.readable_refs) == 2
             _inspect_dbf(result, moved.files(role='readables'), originals)
-    return _evidence(namespace, result, originals, downloads)
+    return evidence
 
 
 def _evidence(namespace, result, originals, downloads):
     installation = namespace['INSTALLATION']
     return {'outcome': result.outcome, 'run_id': result.run_id, 'reopened': True,
             'inputs': sorted(originals), 'outputs': sorted(path.name for path in downloads),
-            'verified': installation['revision_verified'] and namespace['STRICT_INSTALL'],
-            'archive_sha256': installation.get('archive_sha256'),
+            'verified': namespace['INSTALL_VERIFIED'],
+            'build_identity': installation['build_identity'],
             'zip_members': namespace['download'].descriptor.count, 'runs': 2}
 
 
@@ -798,8 +800,7 @@ def _regional_smoke(tmp_path, client):
     source = _write(tmp_path / 'history/2025-12-10_SME-REG.csv', _SME)
     env = {}
     exec(settings, env)
-    env.update(DATA_ROOT=tmp_path / 'data', NETWORK='offline', INSTALL_FROM_GIT=False, IN_COLAB=False,
-               STRICT_INSTALL=bool(client and client['record']), LOCAL_WHEEL_RELEASE_RECORD=client['record'] if client else None,
+    env.update(DATA_ROOT=tmp_path / 'data', NETWORK='offline', IN_COLAB=False,
                ARCHIVE_FOLDER=source.parent, AS_OF='2026-01-10', DATE_TO='2025-12-31',
                COVERAGE_ZIP=True, REPLAY=True, PROFILE='ru-core')
     exec(install, env)
@@ -833,3 +834,30 @@ def _regional_smoke(tmp_path, client):
 
 def test_managed_regional_notebook_reopens_real_books(tmp_path):
     _regional_smoke(tmp_path, None)
+
+
+def test_default_close_then_reoffer_without_rebuilding(tmp_path, checkout_dist):
+    from stratbox.sdk import DataSpace
+    from tests.integration.notebook_tasks.http_fixture import ResourceHTTP
+    from tests.integration.notebook_tasks.test_originals import workbook_bytes
+
+    url = 'https://www.cbr.ru/vfs/statistics/BankSector/Mortgage/02_02_Mortgage.xlsx'
+    body = workbook_bytes("One publication")
+    http = ResourceHTTP({url: (body, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')})
+    ns, _, run, present = _open_notebook(tmp_path, 'cbr_originals',
+        {'source_ids': ('cbr.household_lending.mortgage_full',)}, {'http': http}, checkout_dist)
+    ns.update(KEEP_OPEN=False, SHOW_PROGRESS=False)
+    exec(run, ns)
+    exec(present, ns)
+    first_id = ns['run_id']
+    assert not ns['WORKSPACE_READY']
+    with DataSpace.open(ns['DATA_ROOT'], mode='offline', create=False):
+        pass
+    ns.update(DOWNLOAD_ZIP=True)
+    with patch.object(DataSpace, 'submit', side_effect=AssertionError('unexpected submission')):
+        exec(present, ns)
+    assert ns['run_id'] == first_id and http.requests == [url]
+    with ns['download_session']:
+        with ZipFile(ns['download'].path) as archive:
+            assert any(archive.read(path) == body for path in archive.namelist())
+    assert not ns['download'].path.exists()

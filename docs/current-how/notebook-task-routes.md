@@ -22,7 +22,7 @@ selected scope.
 
 Use `stratbox.sdk.DataSpace` with a single data root. A generated notebook
 sets `DATA_ROOT` to `/content/stratbox` in Colab and to `stratbox-data` under
-the current directory in local Jupyter. Its Workspace cell opens the catalog.
+the home directory in local Jupyter. Its Workspace cell opens the catalog.
 Data folders appear as the selected task writes files or prepares a manual
 upload. A printed source path can be a preview. To create just one directory
 for an upload, use `workspace.incoming(target)`. To view the same path without
@@ -373,15 +373,19 @@ python scripts/package_analytical_release.py --report /path/to/check.json \
   --wheel /path/to/dist/qualified.whl --archive /path/to/new-release.zip
 ```
 
-Substitute the wheel filename recorded in the report. The packager verifies
-the digest, regenerates all clients for that revision, compiles their cells
-and reads the archive back. A later commit that only publishes clients can
-have a different Git identifier. Keep the matching `local/release.json`
-beside the wheel. The notebooks load that record automatically when a local
-wheel is selected. Use an existing installation only after reviewing its
-printed version and origin.
 
-A preflight-only run closes its root after the preview. Rerun Workspace
-before execution. After a normal run finish downloads, then call
-`close_workspace()` before opening the same root from a second kernel.
-The regional client closes its own root using a context manager.
+Use the wheel filename recorded in the report. The output ZIP contains only
+the eight portable clients. The adjacent release record and checksums are
+for the operator. Publish the exact client bytes that passed qualification.
+An ordinary index installation can lack direct URL metadata. Interface
+compatibility determines admission. Exact archive hashes are checked
+independently when qualifying the release.
+
+Preview releases the root automatically. In normal use the last cell
+offers the verified output and releases the root. Repeating Results
+reopens the saved selection without acquisition. For interactive inspection
+set `KEEP_OPEN=True` and call `close_workspace()` when finished.
+A temporary ZIP has a separate lifetime. Close `download_session` after
+the browser has finished reading. The next attempt retires the previous offer.
+The regional client always closes the root after the run. Set `OPEN_RUN_ID`
+for a saved edition and `REPLAY` only for an intentional offline recomputation.
