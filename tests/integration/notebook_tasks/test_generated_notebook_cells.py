@@ -548,7 +548,7 @@ def test_hosted_provisions_pinned_source_once(cells, tmp_path, monkeypatch):
     monkeypatch.setenv("COLAB_RELEASE_TAG", "hosted")
     original_is_dir = Path.is_dir
     monkeypatch.setattr(Path, "is_dir", lambda p: str(p) == "/content" or original_is_dir(p))
-    installed = SimpleNamespace(locate_file=Path(stratbox.__file__).resolve().parents[1].joinpath)
+    installed = SimpleNamespace(version=stratbox.__version__, locate_file=Path(stratbox.__file__).resolve().parents[1].joinpath)
     monkeypatch.setattr(metadata, "distribution", Mock(side_effect=[
         metadata.PackageNotFoundError, installed, installed]))
     monkeypatch.setattr(util, "find_spec", Mock(side_effect=[
@@ -587,3 +587,42 @@ def test_provider_change_requires_a_new_workspace(cells, runtime):
         exec(cells["run"], state)
     space.submit.assert_not_called()
     assert state["result"] is None and not state["WORKSPACE_READY"]
+
+
+@pytest.mark.parametrize("condition, message", [
+    ("old", "0.2.1 is too old"),
+    ("duplicate", "Multiple Stratbox"),
+    ("stale", "changed in memory"),
+    ("shadow", "hides Stratbox"),
+    ("incomplete", "Incomplete Stratbox"),
+])
+def test_jupyter_environment_errors_precede_import(cells, tmp_path, monkeypatch, condition, message):
+    from importlib import metadata, util
+    import subprocess
+    import stratbox
+
+    monkeypatch.delenv("STRATBOX_DEVELOPMENT")
+    root = Path(stratbox.__file__).resolve().parents[1]
+    dist = SimpleNamespace(version=stratbox.__version__, locate_file=root.joinpath)
+    copies = [dist]
+    if condition == "old":
+        dist.version = "0.2.1"
+    if condition == "duplicate":
+        copies.append(SimpleNamespace(version="0.2.1", locate_file=tmp_path.joinpath))
+    if condition == "stale":
+        monkeypatch.delattr(stratbox, "__version__")
+    if condition == "shadow":
+        monkeypatch.setattr(util, "find_spec", lambda name: SimpleNamespace(origin=tmp_path / "stratbox.py"))
+    if condition == "incomplete":
+        original = Path.is_file
+        monkeypatch.setattr(Path, "is_file", lambda p: p.name != "notebook.py" and original(p))
+    monkeypatch.setattr(metadata, "distribution", lambda name: dist)
+    monkeypatch.setattr(metadata, "distributions", lambda **kwargs: copies)
+    install = Mock(side_effect=AssertionError("unexpected installer"))
+    monkeypatch.setattr(subprocess, "run", install)
+    ns = {}
+    exec(cells["settings"], ns)
+    with pytest.raises(RuntimeError, match=message):
+        exec(cells["install"], ns)
+    install.assert_not_called()
+    assert ns["client"] is None and not ns["INSTALL_VERIFIED"] and ns["result"] is None

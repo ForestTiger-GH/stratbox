@@ -242,6 +242,10 @@ def _start():
         raise RuntimeError("Select Python 3.11 or newer, then run all cells.")
     if TASK != @TASK@ or REVISION != @PIN@:
         raise RuntimeError("Run Settings from this notebook first.")
+    choose = ("In Jupyter select Kernel > Change Kernel > Strategy Box (or your prepared Python "
+              "3.11+ kernel), then Run All. If missing, run the environment setup first.")
+    if IN_COLAB and "STRATBOX_HOST_POLICY" not in environ:
+        choose = "In hosted Colab disconnect and delete the runtime, reconnect, then Run All."
     hosted = (IN_COLAB and "google.colab._kernel" in sys.modules and Path("/content").is_dir()
               and bool(environ.get("COLAB_RELEASE_TAG") or environ.get("COLAB_BACKEND_VERSION"))
               and "STRATBOX_HOST_POLICY" not in environ and "STRATBOX_APPROVED_BUILD" not in environ)
@@ -254,7 +258,7 @@ def _start():
         dist = None
     if dist is None and environ.get("STRATBOX_DEVELOPMENT") != "1":
         if not (hosted and online) or util.find_spec("stratbox") is not None:
-            raise RuntimeError("Stratbox is missing or shadowed. Select a prepared Python 3.11+ kernel and run all cells.")
+            raise RuntimeError("Stratbox is missing or shadowed. Select a prepared Python kernel. " + choose)
         extras = @EXTRAS@
         if TASK == "regional_mart" and PROFILE == "regional-mart-pilot-1":
             extras = @PILOT@
@@ -281,14 +285,43 @@ def _start():
         dist = metadata.distribution("stratbox")
         provisioned = True
     if dist is not None and environ.get("STRATBOX_DEVELOPMENT") != "1":
-        spec = util.find_spec("stratbox")
+        # A saved notebook targets an interface generation, not one exact patch.
+        fields = str(dist.version).split(".")
+        if len(fields) != 3 or not all(f.isdecimal() and len(f) <= 8 for f in fields):
+            raise RuntimeError("Unrecognized Stratbox installation. " + choose)
+        version = tuple(map(int, fields))
+        if version < (26, 1221, 1430):
+            raise RuntimeError(f"Stratbox {dist.version} is too old for this notebook. " + choose)
+        copies = {(d.version, str(Path(d.locate_file("")).resolve()))
+                  for d in metadata.distributions(name="stratbox")}
+        if len(copies) > 1:
+            raise RuntimeError("Multiple Stratbox installations in this interpreter. " + choose)
         expected = Path(dist.locate_file("stratbox/__init__.py")).resolve()
+        if "stratbox" in sys.modules:
+            loaded = sys.modules["stratbox"]
+            path = getattr(loaded, "__file__", None)
+            cached = str(getattr(loaded, "__version__", "")).split(".")
+            same = (len(cached) == 3 and all(f.isdecimal() and len(f) <= 8 for f in cached)
+                    and tuple(map(int, cached)) == version)
+            if not path or Path(path).resolve() != expected or not same:
+                raise RuntimeError("Stratbox changed in memory. Restart the kernel and Run All.")
+        spec = util.find_spec("stratbox")
         if not spec or not spec.origin or Path(spec.origin).resolve() != expected:
-            raise RuntimeError("Another module hides Stratbox. Select the prepared kernel and restart Python.")
+            raise RuntimeError("Another module hides Stratbox. Rename the local shadow. " + choose)
+        if not (expected.parent / "sdk" / "notebook.py").is_file():
+            raise RuntimeError("Incomplete Stratbox installation. Run the environment setup again. " + choose)
     try:
-        from stratbox.sdk.notebook import open_client
+        from stratbox.sdk import notebook as interface
+    except ModuleNotFoundError as error:
+        missing = str(error.name or "").split(".")[0]
+        if not missing.isidentifier():
+            missing = "unknown"
+        raise RuntimeError(f"Required module missing ({missing}). Run the environment setup again. " + choose) from None
     except ImportError:
-        raise RuntimeError("This kernel lacks notebook interface 1. Select the updated Stratbox kernel.") from None
+        raise RuntimeError("Notebook import failed. Repair the kernel dependencies. " + choose) from None
+    open_client = getattr(interface, "open_client", None)
+    if not callable(open_client):
+        raise RuntimeError("This build lacks notebook interface 1. " + choose)
     return open_client(globals(), task=TASK, interface=1, revision=REVISION, provisioned=provisioned)
 
 
@@ -306,7 +339,7 @@ def close_workspace():
     client.close(globals())
 '''
 
-CHECK = '## 2. Check the kernel\n\nUse Python 3.11+ with Stratbox installed in Jupyter. Only a clean hosted Colab runtime can install the pinned public source automatically. Offline runs and saved runs use the active installation.'
+CHECK = '## 2. Check the kernel\n\nIn Jupyter, choose **Kernel > Change Kernel > Strategy Box** or a prepared Python 3.11+ kernel and **Run All**. For a missing or outdated kernel, run the environment setup once. Only a clean hosted Colab runtime can install the pinned public source automatically. Offline runs and saved runs use the active installation.'
 
 WORKSPACE = '''
 if globals().get("client") is not None and globals().get("INSTALL_VERIFIED"):
@@ -426,7 +459,7 @@ def build(output, *, revision, archive=None):
         '# Stratbox analytical notebooks\n\n'
         f'Target core revision: `{revision}`.\n\n'
         f'## [Regional mart]({REGIONAL_FILENAME})\n\n'
-        'Share one clean notebook per task. Select a prepared Python 3.11+ kernel in Jupyter. '
+        'Share one clean notebook per task. In Jupyter select Kernel > Change Kernel > Strategy Box or a prepared Python 3.11+ kernel, then Run All. If the kernel is missing or outdated, run the environment setup once. Restarting alone keeps the installed packages. '
         'No package installation runs in Jupyter. A fresh hosted Colab runtime can install the pinned '
         'public revision once. Offline and reopen modes always use the selected installation. '
         'Use `NETWORK="cbr"` for Bank of Russia access, `"offline"` for local data only '
