@@ -211,7 +211,7 @@ class SpaceSession:
             self.space_id = self.store.space_id
             self._generation = uuid4().hex
             self._install_routes()
-            if self.location is not None and create:
+            if self.location is not None and create and self.location.intake:
                 self.location.refresh(self)
         except BaseException:
             self.store.close()

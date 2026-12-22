@@ -14,7 +14,7 @@ from .results.shared_directory import (
     observed, visible,
     DirectoryReceiver, Publication, PublicationError, diagnostic, digest,
 )
-from .results.shared_index import describe, listing, read_release, restore, seal
+from .results.shared_index import describe, listing, preview, read_release, restore, seal
 from .results.transfer_journal import TransferJournal
 
 
@@ -35,17 +35,61 @@ class HostRoot:
         return str(self.path)
 
 
+def _allowed_roles(roles):
+    if isinstance(roles, (str, bytes, dict)):
+        raise ValueError("directory.invalid_roles")
+    try:
+        allowed = frozenset(roles)
+    except TypeError:
+        raise ValueError("directory.invalid_roles") from None
+    if not allowed or not allowed.issubset(DATA_ROLES):
+        raise ValueError("directory.invalid_roles")
+    return allowed
+
+
+def _complete_editions(store, refs):
+    """Check all public companions once per edition. Never widen a selection."""
+    keys = {ref.key for ref in refs}
+    checked = set()
+    for ref in refs:
+        if ref.key in checked:
+            continue
+        for member in store.edition_members(ref):
+            if member.relative_path.startswith(".stratbox/"):
+                # Private product evidence stays local even in a full release.
+                if store.probe(member) not in ("ready", "restorable"):
+                    raise ValueError("directory.invalid_evidence")
+            elif member.key not in keys:
+                return False
+            checked.add(member.key)
+    return True
+
+
 class SharedRoot:
     """Revalidate the selected resource on each use.
 
     connect() returns a context manager for a rooted adapter with a stable
     opaque scope_id, check_root, stat, listdir, open_read, ensure_parent and
     write_new. write_new is forbidden to overwrite a competing object.
+
+    publication="manual" requires an explicit publish call. "never" also
+    forbids that call. roles limits both paths. intake=False skips automatic
+    restoration on open. partial="sources" allows unsealed source groups
+    from partial runs, while "never" keeps every partial result local.
     """
 
-    def __init__(self, connect, *, state, conflict="version", emit=None):
+    def __init__(self, connect, *, state, conflict="version", emit=None,
+                 publication="auto", roles=None, intake=True, partial="sources"):
         if conflict not in ("stop", "version"):
             raise ValueError("directory.invalid_conflict_policy")
+        if publication not in ("auto", "manual", "never"):
+            raise ValueError("directory.invalid_publication_policy")
+        if partial not in ("sources", "never"):
+            raise ValueError("directory.invalid_partial_policy")
+        if type(intake) is not bool:
+            raise ValueError("directory.invalid_intake_policy")
+        self._roles = _allowed_roles(DATA_ROLES if roles is None else roles)
+        self._publication, self._intake, self._partial = publication, intake, partial
         self.connect, self.conflict, self.emit = connect, conflict, emit
         self.last = None
         self.imported = 0
@@ -55,6 +99,22 @@ class SharedRoot:
             self.identity = self._identity(directory)
         self.cache = self.state / self.identity / "data"
         self.journal = self.state / self.identity / "journal"
+
+    @property
+    def publication(self):
+        return self._publication
+
+    @property
+    def roles(self):
+        return self._roles
+
+    @property
+    def intake(self):
+        return self._intake
+
+    @property
+    def partial(self):
+        return self._partial
 
     @staticmethod
     def _identity(directory):
@@ -76,6 +136,7 @@ class SharedRoot:
         if self.cache.resolve() != self.cache or self.journal.resolve() != self.journal:
             raise ValueError("directory.invalid_state")
         self.cache.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        self.imported = 0
         return self.cache
 
     def refresh(self, space):
@@ -152,34 +213,56 @@ class SharedRoot:
         os.replace(out.name, self.journal / (report.attempt + ".json"))
 
     def publish(self, space, result, *, roles=None, primary=False):
-        """One durable attempt for an exact set of source revisions and scope."""
+        """Publish the exact selection. Callers may only narrow the root's roles."""
+        if self.publication == "never":
+            raise PermissionError("directory.publication_forbidden")
+        if type(primary) is not bool:
+            raise ValueError("directory.invalid_primary")
+        wanted = self.roles if roles is None else _allowed_roles(roles)
+        if not wanted <= self.roles:
+            raise PermissionError("directory.roles_forbidden")
+        if result.outcome == "partial" and self.partial == "never":
+            raise PermissionError("directory.partial_forbidden")
+        with self._publishing:
+            return self._select(space, result, wanted, primary, automatic=False)
+
+    def _after_run(self, space, result):
+        if self.publication == "auto" and result.outcome in ("succeeded", "partial"):
+            # Staging takes the space gate on a worker. Completion must run
+            # outside that gate and serialize only the publication itself.
+            with self._publishing:
+                return self._select(space, result, self.roles, False, automatic=True)
+
+    def _select(self, space, result, wanted, primary, *, automatic):
         if result.store is not space.store or result.outcome not in ("succeeded", "partial"):
             raise ValueError("directory.unconfirmed_run")
-        wanted = set(DATA_ROLES if roles is None else roles)
-        if not wanted or not wanted.issubset(DATA_ROLES):
-            raise ValueError("directory.invalid_roles")
+        self.last = None
         selected = result.primary() if primary else result.selection
         refs = tuple(r for r in selected if getattr(r, "role", None) in wanted
-                     and not r.relative_path.startswith(".stratbox/"))
-        if result.outcome == "partial":
-            # Never displace the last complete report with an incomplete one.
-            refs = tuple(r for r in refs if r.role != "wiki")
-        if not refs:
-            raise ValueError("directory.no_public_files")
-        # Staging reacquires the space gate on a worker thread.
-        # Serialize writers here, without holding that gate during handoff.
-        with self._publishing:
+                     and not r.relative_path.startswith(".stratbox/")
+                     and (result.outcome == "succeeded" or r.role != "wiki"))
+        if result.outcome == "partial" and self.partial == "never":
+            reason = "directory.partial_forbidden"
+        elif not refs:
+            reason = "directory.no_public_files"
+        elif not _complete_editions(space.store, refs):
+            reason = "directory.incomplete_edition"
+        else:
             return self._publish(space, result, refs)
+        if not automatic:
+            raise ValueError(reason)
+        # This is a local decision, without a transfer attempt or a remote
+        # side effect. Keep the successful computation available to its caller.
+        self.last = Publication(result.run_id, "", "skipped", len(refs), 0, 0, 0, 0,
+                                "selection", 0, 0, {"code": reason})
+        return self.last
 
     def _publish(self, space, result, refs):
         check_members([visible(r.relative_path) for r in refs])
-        keys = {r.key for r in refs}
-        for ref in refs:
-            if ref.role != "wiki" and any(m.key not in keys for m in space.store.edition_members(ref)):
-                raise ValueError("directory.incomplete_edition")
+        if result.outcome == "succeeded":
+            preview(space, refs)
         frozen = space.freeze(refs, mode="tree")
         attempt = digest([space.space_id, self.identity, self.conflict, frozen.digest])
-        self.last = None
         receiver = None
         confirmed, step, status, uncertain = 0, "root", "failed", 0
 

@@ -183,17 +183,15 @@ import sys
 TASK = {task!r}
 REVISION = {revision!r}
 IN_COLAB = ("google.colab" in sys.modules or "google.colab._kernel" in sys.modules)
-DATA_ROOT_RESOLVER = None
-DATA_ROOT_OPTIONS = {{}}
+SHARED_DIRECTORY = ''  # Raw directory address. Leave empty for the host default.
 HOST_DIRECTORY = environ.get("STRATBOX_HOST_DIRECTORY") == "1"
-if HOST_DIRECTORY and not environ.get("STRATBOX_DATA_ROOT", "").strip():
-    raise RuntimeError("The host must supply an existing data directory.")
 DATA_ROOT = Path(environ.get("STRATBOX_DATA_ROOT") or (
-    "/content" if IN_COLAB else Path.home() / "stratbox-data")).expanduser()
+    "/content" if IN_COLAB else Path.home() / "stratbox-data"))
 NETWORK = "offline" if environ.get("STRATBOX_HOST_POLICY") == "offline" else "cbr"
 RUN_MODE = "offline" if NETWORK == "offline" else "update"
 REUSE = "missing"  # Choose "validate" for publisher checks.
 OPEN_RUN_ID = None  # Reopen saved results without installation or acquisition.
+RESUME_PUBLICATION = False  # Explicitly publish this saved run to the shared directory.
 PREFLIGHT_ONLY = environ.get("STRATBOX_PREVIEW_ONLY") == "1"
 MAX_PARALLEL = {parallelism}
 AUTO_DOWNLOAD = False  # Offer individual files to a Colab browser.
@@ -255,7 +253,7 @@ def _start():
               and bool(environ.get("COLAB_RELEASE_TAG") or environ.get("COLAB_BACKEND_VERSION"))
               and "STRATBOX_HOST_POLICY" not in environ and "STRATBOX_APPROVED_BUILD" not in environ)
     online = (NETWORK in ("registered", "cbr") and RUN_MODE in ("update", "refresh")
-              and HTTP_POLICY == "auto" and OPEN_RUN_ID is None)
+              and HTTP_POLICY == "auto" and OPEN_RUN_ID is None and not SHARED_DIRECTORY and not RESUME_PUBLICATION)
     provisioned = False
     try:
         dist = metadata.distribution("stratbox")
@@ -295,7 +293,7 @@ def _start():
         if len(fields) != 3 or not all(f.isdecimal() and len(f) <= 8 for f in fields):
             raise RuntimeError("Unrecognized Stratbox installation. " + choose)
         version = tuple(map(int, fields))
-        if version < (26, 1221, 2053):
+        if version < (26, 1222, 1145):
             raise RuntimeError(f"Stratbox {dist.version} is too old for this notebook. " + choose)
         copies = {(d.version, str(Path(d.locate_file("")).resolve()))
                   for d in metadata.distributions(name="stratbox")}
@@ -325,7 +323,7 @@ def _start():
     except ImportError:
         raise RuntimeError("Notebook import failed. Repair the kernel dependencies. " + choose) from None
     open_client = getattr(interface, "open_client", None)
-    if not callable(open_client):
+    if not callable(open_client) or not callable(getattr(interface, "install_location_resolver", None)):
         raise RuntimeError("This build lacks notebook interface 1. " + choose)
     return open_client(globals(), task=TASK, interface=1, revision=REVISION, provisioned=provisioned)
 
@@ -505,7 +503,18 @@ def build(output, *, revision, archive=None):
         'Opening uses the original task and data root. Results shows execution, coverage and delivery '
         'independently, with measured work and currently verified files. Use the displayed paths for '
         'manual download if a browser transfer fails.\n\n'
+        'Opening verifies a saved run without publishing it or starting a replay. '
+        'To publish a saved run, set `RESUME_PUBLICATION = True` with its exact `OPEN_RUN_ID` and review the workspace again. '
+        'The shared location must allow publication. '
+        '`PREFLIGHT_ONLY = True` skips publication and downloads. '
+        'Reset both run settings before starting a new calculation.\n\n'
         '## One data root and optional downloads\n\n'
+        'A prepared host can bind a shared directory before the kernel starts. '
+        "In that case leave `SHARED_DIRECTORY = ''` to use the configured address, or supply an approved raw string. "
+        'This setting takes priority over `DATA_ROOT`. '
+        'A nonempty address requires the host binding. '
+        'Keep access details out of the notebook. '
+        'Use the same host scope and private state to reopen a saved run.\n\n'
         'Colab uses `/content`. Local Jupyter uses `stratbox-data` under the home directory. '
         'Workspace previews source folders under `originals/`. For a manual delivery, create the required '
         'folder if absent and put the files directly inside it before Run. Online deliveries create their '
@@ -530,7 +539,7 @@ def build(output, *, revision, archive=None):
         'Use `KEEP_OPEN=True` to inspect `workspace.folder(ZIP_FOLDER).members` interactively. '
         'After the transfer finishes, call `download_session.close()`. Use `close_workspace()` '
         'after an interactive run. The default releases the root automatically.\n\n'
-        '## Save and reopen a run in another session\n\n'
+        '## Save and reopen a local run in another session\n\n'
         '1. Wait for tasks and downloads to finish. Close any interactive workspace. '
         'Record the task, run ID, core revision and absolute `DATA_ROOT`.\n'
         '2. Save the complete closed data root including hidden state and registries to durable storage '

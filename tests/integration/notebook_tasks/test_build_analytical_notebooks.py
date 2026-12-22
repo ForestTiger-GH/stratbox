@@ -73,6 +73,8 @@ def test_build_produces_seven_task_clients_and_regional_client(tmp_path):
             assert (settings['TASK'], settings['REVISION'], settings['MAX_PARALLEL']) == (
                 task, REVISION, expected_parallelism)
             assert settings['PREFLIGHT_ONLY'] is settings['DISCOVER'] is False
+            assert settings['SHARED_DIRECTORY'] == '' and settings['RESUME_PUBLICATION'] is False
+            assert not {'DATA_ROOT_RESOLVER', 'DATA_ROOT_OPTIONS'} & settings.keys()
             assert settings['REUSE'] == 'missing' and settings['NETWORK'] == 'cbr'
             assert 0 < settings['FILE_PREVIEW_LIMIT'] < 20
             assert all(token not in cell.source for cell in cells
@@ -113,6 +115,8 @@ def test_regional_client_import_build_and_replay(tmp_path, monkeypatch):
     env = {}
     exec(settings, env)
     assert env['NETWORK'] == 'cbr' and env['ARCHIVE_FOLDER'] is None
+    assert env['SHARED_DIRECTORY'] == '' and env['RESUME_PUBLICATION'] is False
+    assert not {'DATA_ROOT_RESOLVER', 'DATA_ROOT_OPTIONS'} & env.keys()
     root = tmp_path / 'data'
     env.update(IN_COLAB=False, DATA_ROOT=root)
     exec(install, env)

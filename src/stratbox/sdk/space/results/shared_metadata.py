@@ -1,0 +1,252 @@
+"""Portable interpretation evidence for shared source editions.
+
+A receipt from the writer's execution journal never grants access in the
+receiving space. Its own readers still check the method, schema and payload.
+"""
+from __future__ import annotations
+
+from datetime import date, datetime, timedelta, timezone
+import json
+import re
+
+from stratbox.shared.data.assessment import ASSESSMENT_STATUSES
+from stratbox.shared.data.codecs.identity import fingerprint
+from stratbox.shared.data.space.observation_csv import MAX_COLUMNS, MAX_ROWS, SCHEMA, WRITER
+from stratbox.shared.identity import canonical_manifest_bytes
+
+
+LEGACY_FIELDS = frozenset("""
+target issue issue_id publication_id asset_id table tables schema source_sha256
+slot source_id edition_id extension source_name filename original_names record_names member_filenames format partition
+method method_id method_version parser_version source_revision interpretation
+publication_channel naming_method as_of release_date publication_date
+dataset_id unit period date_basis encoding columns delimiter row_count
+""".split())
+_COMMON = LEGACY_FIELDS | {
+    "received_at", "published_on", "source_date", "source_size", "schema_id", "media_type", "charset"}
+_OBSERVATIONS = frozenset("""
+writer types table_sha256 coverage dataset_identity method_identity dataset_shell
+observation_count null_encoding identity period_selection selection_status forms_signature
+""".split())
+_CAPTURE = frozenset("observed_at captured_on official_as_of table_sha256 value_count".split())
+_PAIR = frozenset("layout_id method_identity reader_identity findings".split())
+_DBF = frozenset("policy include_deleted dbf_inventory".split())
+_NAMES = {"record_names", "original_names", "member_filenames"}
+_TABLE_FIELDS = frozenset("""
+schema columns row_count observation_count nonempty_totals status_counts row_kinds findings
+examples quality coverage average_available sha256 size
+""".split())
+_LISTS = {"columns", "period_selection", "findings"}
+_SHELL_TYPES = frozenset("""
+data.source_dataset data.source_coordinate data.source_use data.assessment
+data.processing_finding data.coverage_coordinate data.coverage_assessment
+data.validation_certificate identity.byte_identity
+""".split())
+_PRIVATE = re.compile(
+    r"(?:^|[^a-z0-9])(?:password|passwd|secret|credential[s]?|auth(?:orization)?|"
+    r"access_token|token|api_key|cookie|headers?|private_key|local_path|run_id|space_id|"
+    r"session_id|provider_scope|request_url)(?:$|[^a-z0-9])", re.I)
+_HEX = re.compile("[0-9a-f]{64}")
+_TAGS = frozenset("missing null bool decimal int float text date datetime json".split())
+
+
+def portable(value, *, shell=False, depth=0):
+    if depth > 80:
+        return False
+    if isinstance(value, dict):
+        if shell and ("type" in value and value["type"] not in _SHELL_TYPES
+                      or value.keys() & {"bytes", "ndarray", "numpy_scalar", "dataframe"}):
+            return False
+        return all(portable(k, shell=shell, depth=depth + 1)
+                   and portable(v, shell=shell, depth=depth + 1) for k, v in value.items())
+    if isinstance(value, list):
+        return all(portable(v, shell=shell, depth=depth + 1) for v in value)
+    if isinstance(value, str):
+        return (value.isprintable() and not value.startswith("/") and "\\" not in value
+                and ":/" not in value and ".." not in value.split("/")
+                and (not shell or not _PRIVATE.search(value)))
+    return value is None or type(value) in (bool, int)
+
+
+def _shell(value, meta):
+    """Only a bounded, rowless typed dataset can authorize reconstruction."""
+    from stratbox.shared.data.codecs.portable import restore_tree
+    from stratbox.shared.data.datasets.models import SourceDataset
+    from stratbox.shared.errors.exceptions import StratboxError
+
+    if type(value) is not str or len(value.encode()) > 1024**2:
+        return False
+    try:
+        tree = json.loads(value)
+        if (not portable(tree, shell=True)
+                or json.dumps(tree, separators=(",", ":"), ensure_ascii=False, allow_nan=False) != value):
+            return False
+        item = restore_tree(tree, max_nodes=100_000, max_depth=64)
+        return (type(item) is SourceDataset and not item.rows and item.native is None
+                and item.history_membership is None and item.source_id == meta["target"]
+                and (not meta.get("issue") or item.issue_id == meta["issue"])
+                and item.assessment.status == meta["coverage"])
+    except (ValueError, KeyError, TypeError, AttributeError, RecursionError, OverflowError, StratboxError):
+        return False
+
+
+def _field(key, part, meta):
+    if key == "dataset_shell":
+        return _shell(part, meta)
+    if not portable(part):
+        return False
+    if key in _NAMES:
+        return isinstance(part, dict) and all(type(v) is str for v in part.values())
+    if key == "tables":
+        return (meta.get("publication_channel") in ("bulletin", "operational")
+                and isinstance(part, dict) and all(isinstance(t, dict) and set(t) <= _TABLE_FIELDS
+                                                   and portable(t, shell=True) for t in part.values()))
+    if key == "types":
+        return isinstance(part, dict)
+    if key in _LISTS:
+        return isinstance(part, list) and all(type(v) is str for v in part)
+    return part is None or type(part) in (str, bool, int)
+
+
+def project(role, metadata):
+    """Export a closed profile, including restrictions that prevent improper reuse."""
+    meta = json.loads(canonical_manifest_bytes(metadata))
+    allowed = _COMMON
+    if role == "originals":
+        allowed |= {"observed_at", "captured_on", "official_as_of"}
+    elif role == "records":
+        if meta.get("schema") == SCHEMA:
+            allowed |= _OBSERVATIONS
+        elif meta.get("schema") == "cbr.bank-offices.wide.v1":
+            allowed |= _CAPTURE
+        elif meta.get("publication_channel") in ("bulletin", "operational"):
+            allowed |= _PAIR
+    elif role == "readables" and meta.get("schema") == "dbf-csv.v1":
+        allowed |= _DBF
+    result = {}
+    for key in allowed & meta.keys():
+        part = meta[key]
+        if _field(key, part, meta):
+            result[key] = part
+        elif (key in ("forms_signature", "period_selection", "findings")
+              or key == "tables" and meta.get("publication_channel") in ("bulletin", "operational")) and part:
+            # Never turn a slice into the complete series or omit quality restrictions.
+            raise ValueError("directory.invalid_evidence")
+    return result
+
+
+def _require(ok):
+    if not ok:
+        raise ValueError("directory.invalid_evidence")
+
+
+def _hash(value):
+    return type(value) is str and _HEX.fullmatch(value) is not None
+
+
+def _observations(meta, members):
+    _require(len(members) == 1 and meta["writer"] == WRITER
+             and meta["coverage"] in ASSESSMENT_STATUSES
+             and meta["null_encoding"] == "typed-empty" and meta["encoding"] == "utf-8"
+             and meta["table_sha256"] == members[0]["sha256"]
+             and _hash(meta["dataset_identity"]) and _hash(meta["method_identity"]))
+    cols, types, count = meta["columns"], meta["types"], meta["row_count"]
+    _require(isinstance(cols, list) and 0 < len(cols) <= MAX_COLUMNS
+             and all(type(name) is str and name.strip() for name in cols)
+             and len(set(cols)) == len(cols) and isinstance(types, dict) and set(cols) == types.keys()
+             and type(count) is int and 0 <= count <= MAX_ROWS
+             and count == meta["observation_count"] and (count or meta.get("forms_signature")))
+    # A filtered table must remain filtered, even if a provider has a local
+    # execution receipt. A remote receipt cannot be used to open that journal.
+    for runs in types.values():
+        _require(isinstance(runs, list))
+        total = 0
+        for tag, size in runs:
+            _require(tag in _TAGS and type(size) is int and size > 0)
+            total += size
+        _require(total == count)
+
+
+def _offices(meta, members):
+    instant = datetime.fromisoformat(meta["observed_at"])
+    _require(len(members) == 1 and meta["table_sha256"] == members[0]["sha256"]
+             and instant.utcoffset() is not None and datetime.fromisoformat(meta["issue"]) == instant
+             and instant.astimezone(timezone(timedelta(hours=3))).date() == date.fromisoformat(meta["captured_on"])
+             and type(meta["row_count"]) is int and meta["row_count"] >= 0)
+    if meta.get("official_as_of"):
+        date.fromisoformat(meta["official_as_of"])
+
+
+def _population(meta, members):
+    from stratbox.domains.rosstat.common.population.records import MEMBERS, SCHEMAS, COLUMNS
+
+    _require(_hash(meta["method_identity"]) and bool(meta["reader_identity"])
+             and meta["layout_id"] == meta["publication_channel"] + "-" + meta["issue"]
+             and {i["name"] for i in members} == set(meta["tables"]) == set(MEMBERS.values()))
+    for item in members:
+        role = item["name"].partition("/")[0]
+        table = meta["tables"][item["name"]]
+        _require(type(table["row_count"]) is int and table["row_count"] > 0
+                 and type(table["observation_count"]) is int and table["observation_count"] > 0
+                 and table["schema"] == SCHEMAS[role] and tuple(table["columns"]) == COLUMNS[role]
+                 and table["coverage"] == "complete" and table["size"] == item["size"]
+                 and table["sha256"] == item["sha256"])
+
+
+def _dbf(meta, members):
+    inventory = {item["name"]: item["sha256"] for item in members}
+    names = {name for name in inventory if name.endswith(".csv")}
+    _require(names and set(inventory) == names | {name + ".preservation.json" for name in names}
+             and _hash(meta["policy"]) and meta["dbf_inventory"] == fingerprint(inventory))
+
+
+def validate(group):
+    role, meta, members = group["role"], group["metadata"], group["members"]
+    _require(project(role, meta) == meta)
+    schema = meta.get("schema")
+    if "source_sha256" in meta:
+        _require(_hash(meta["source_sha256"]))
+    if role != "wiki" and meta.get("received_at"):
+        _require(datetime.fromisoformat(meta["received_at"]).utcoffset() is not None)
+    if role == "originals":
+        for item in members:
+            if "source_sha256" in meta and item["name"].startswith("source."):
+                _require(meta["source_sha256"] == item["sha256"])
+        return
+    if role == "wiki":
+        return
+    if schema and meta.get("schema_id"):
+        _require(schema == meta["schema_id"])
+    if schema == SCHEMA:
+        _require(role == "records")
+        _observations(meta, members)
+    elif schema == "cbr.bank-offices.wide.v1":
+        _require(role == "records")
+        _offices(meta, members)
+    elif schema == "dbf-csv.v1":
+        _require(role == "readables")
+        _dbf(meta, members)
+    elif meta.get("publication_channel") in ("bulletin", "operational") and role == "records":
+        _require(group["parent"] and group["parent"]["role"] == "originals")
+        _population(meta, members)
+    else:
+        return
+    _require(_hash(meta["source_sha256"]) and bool(meta["target"])
+             and type(meta["issue"]) is str and meta["issue"] == meta["issue_id"]
+             and group["prefix"].endswith("/" + meta["slot"]) and bool(meta["asset_id"]))
+
+
+def check_routes(space, groups):
+    """Apply the receiver's current routing rules before storing any source files."""
+    from stratbox.sdk.space.intake.recognition import partition
+
+    for group in groups:
+        meta = group["metadata"]
+        if group["role"] not in ("records", "readables") or (
+                meta.get("schema") not in (SCHEMA, "cbr.bank-offices.wide.v1", "dbf-csv.v1")
+                and "layout_id" not in meta):
+            continue
+        route = space.routes.resolve(meta["target"], meta["asset_id"])
+        expected = "/".join((route.prefix, partition(route, meta["issue"]), route.slot))
+        _require(group["prefix"] == expected and meta["publication_id"] == route.publication_id
+                 and meta["asset_id"] == route.asset_id)

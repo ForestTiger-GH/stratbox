@@ -1,20 +1,45 @@
 """Bound facade for managed publication and analytical jobs."""
 from __future__ import annotations
+from sqlite3 import ProgrammingError
+from stat import S_ISREG
 from threading import Thread
+
+from stratbox.shared.errors import StratboxError
+from stratbox.sdk._requests import logical
 from stratbox.sdk.space.session import SpaceSession, new_progress
 from stratbox.sdk.space.execution.dispatch import ManagedExecution
 from stratbox.sdk.space.access import SpaceAccess
 from stratbox.sdk.space.intake.imports import SpaceImports
 from stratbox.sdk.space.planning.requirements import _ACQUIRE, _REFRESH, freeze, normalize_series
-from stratbox.sdk.space.contracts import SpacePlan
+from stratbox.sdk.space.contracts import SpacePlan, SpaceResult
 from stratbox.sdk.space.planning.goals import (GOAL_TASKS, FIXED_TASKS, EXPLICIT, OPERATIONS, DENSITY, TABLE_ID, normalize_goals,
     normalize_operation, plan_digest)
+from stratbox.sdk.space.results.lineage import _validate_keys
 from stratbox.sdk.space.results.receipts import reopen
 
 
 _PATHS = {'source', 'location', 'locator', 'index', 'input_dir', 'original_inputs', 'data_root',
           'source_inputs', 'file_locations', 'originals_dir', 'output_root', 'member_destination',
           'destination', 'named_destination', 'product_destination', 'space_form_files', 'space_form_conflicts'}
+
+
+def _receipt_order(store, task):
+    """Sort local receipts without following links or creating a task directory."""
+    _validate_keys(task, 'history')
+    prefix = f'.stratbox/runs/{task}'
+    folder = store.checked(prefix)
+    if not folder.exists():
+        return ()
+    entries = []
+    for child in folder.iterdir():
+        try:
+            _validate_keys(task, child.name)
+            info = store.checked(f'{prefix}/{child.name}/manifest.json').lstat()
+            if S_ISREG(info.st_mode):
+                entries.append((info.st_mtime_ns, child.name))
+        except (OSError, ValueError, StratboxError):
+            continue
+    return sorted(entries, reverse=True)
 
 
 class DataSpace(SpaceSession, SpaceAccess, SpaceImports, ManagedExecution):
@@ -175,10 +200,8 @@ class DataSpace(SpaceSession, SpaceAccess, SpaceImports, ManagedExecution):
         return self._plan(task, options), witness
 
     def _complete(self, result):
-        if (self.location is not None and result.outcome in ("succeeded", "partial")
-                and any(not ref.relative_path.startswith(".stratbox/") and
-                        (result.outcome == "succeeded" or ref.role != "wiki") for ref in result.selection)):
-            self.location.publish(self, result)
+        if self.location is not None:
+            self.location._after_run(self, result)
         return result
 
     def run(self, task, /, *, observe=None, **options):
@@ -237,6 +260,38 @@ class DataSpace(SpaceSession, SpaceAccess, SpaceImports, ManagedExecution):
                 self._active.discard(worker)
                 raise
         return handle
+
+    def saved_runs(self, task, *, limit=10) -> tuple[SpaceResult, ...]:
+        """Return verified successful runs, newest local receipt first.
+
+        Ties use descending run IDs. Unreadable or inconsistent receipts do
+        not count toward the limit. Inspection never repairs a projection,
+        invokes a publisher or sends a result to a shared directory.
+        """
+        if type(limit) is not int or limit < 1:
+            raise ValueError('Expected a positive integer history limit.')
+        with self._gate:
+            self._check()
+            found = []
+            for _, run_id in _receipt_order(self.store, task):
+                try:
+                    result = reopen(self, task, run_id, preview=True)
+                    if result.outcome != 'succeeded' or self.store.check_receipts(result.selection):
+                        continue
+                    if any(self.store.probe(ref) not in ('ready', 'restorable') for ref in result.selection):
+                        continue
+                    if result.values and 'snapshot' in result.values:
+                        stored = result.values['snapshot']
+                        actual = self.universe.snapshot(stored['snapshot_id'])
+                        if logical(actual.to_dict()) != stored:
+                            continue
+                except (OSError, ValueError, TypeError, LookupError, AttributeError,
+                        ArithmeticError, RecursionError, ProgrammingError, StratboxError):
+                    continue
+                found.append(result)
+                if len(found) == limit:
+                    break
+            return tuple(found)
 
     def open_result(self, task, run_id):
         self._check()

@@ -13,6 +13,7 @@ from stratbox.core.execution.results import RunHandle
 from stratbox.core.execution.state.snapshots import ProgressGroup
 from stratbox.sdk.formatting import format_analytical_progress, format_progress, format_progress_view
 from stratbox.sdk.machine import progress_view
+from stratbox.sdk.notebook_client import install_location_resolver as install_location_resolver
 
 
 def _seconds(value: int | float, name: str) -> float:

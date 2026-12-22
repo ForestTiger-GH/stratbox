@@ -114,7 +114,10 @@ def resume(space, plan, run_id, *, observe=None):
             for ref in child.selection:
                 if space.store.probe(ref) == 'conflict':
                     raise InputConflict(f'Changed prior batch member: {ref.relative_path}')
-        return space.run(plan, observe=observe)
+        result = space._execute(plan, observe=observe)
+    # The transfer worker needs the gate to stage the confirmed members.
+    # Preserve the receipt-to-execution lock, then release it before handoff.
+    return space._complete(result)
 
 
 def _member_failure(catalog, code):

@@ -21,7 +21,7 @@ selected scope.
 ## 1. Source and calculation tasks
 
 Use `stratbox.sdk.DataSpace` with a single data root. A generated notebook
-sets `DATA_ROOT` to `/content/stratbox` in Colab and to `stratbox-data` under
+sets `DATA_ROOT` to `/content` in Colab and to `stratbox-data` under
 the home directory in local Jupyter. Its Workspace cell opens the catalog.
 Data folders appear as the selected task writes files or prepares a manual
 upload. A printed source path can be a preview. To create just one directory
@@ -29,6 +29,16 @@ for an upload, use `workspace.incoming(target)`. To view the same path without
 creating it, use `workspace.incoming(target, create=False)`. Place the files
 there before running the next cell. The SDK resolves both reads and writes
 from the selected domain, source, issue and representation.
+
+For a shared directory, the host calls
+`stratbox.sdk.notebook.install_location_resolver(resolve)` once before starting
+the kernel. The callable takes the original `SHARED_DIRECTORY` string and
+returns a `SharedRoot`. An empty string selects the host default. The binding
+takes priority over local paths. A nonempty address without a binding stops
+the client before it opens a local directory. Keep credentials and policy in
+the host. Each client reuses one resolved location for the reviewed address.
+Rerun Workspace after changing the address. Restart the kernel to change the
+resolver.
 
 Run this example once to see the manual destination. Supply the form
 at that location and repeat the example to convert it offline.
@@ -336,8 +346,12 @@ using a partial result.
 Save `result.run_id` as returned. To reopen a completed run, set
 `OPEN_RUN_ID` in Settings and run the cells in order. In Python, use
 `space.open_result(task, run_id)`. Opening checks the space, the request's
-saved selection and the pinned files. It does not submit a new computation.
-Set `OPEN_RUN_ID = None` for a fresh run.
+saved selection and the pinned files. Opening a saved run skips calculation,
+regional replay and publication. To publish the verified result to an allowed
+shared directory, set `RESUME_PUBLICATION = True` with that exact
+`OPEN_RUN_ID` and rerun Workspace before Run. `PREFLIGHT_ONLY = True`
+verifies the saved run without publishing or exporting it. To start a new
+calculation, set `OPEN_RUN_ID = None` and `RESUME_PUBLICATION = False`.
 
 | Mode | Input and computation policy |
 | --- | --- |
@@ -387,5 +401,5 @@ reopens the saved selection without acquisition. For interactive inspection
 set `KEEP_OPEN=True` and call `close_workspace()` when finished.
 A temporary ZIP has a separate lifetime. Close `download_session` after
 the browser has finished reading. The next attempt retires the previous offer.
-The regional client always closes the root after the run. Set `OPEN_RUN_ID`
-for a saved edition and `REPLAY` only for an intentional offline recomputation.
+The regional client always closes the root after the run. Use `OPEN_RUN_ID`
+for a saved edition. Use `REPLAY` only after a new run to recompute its snapshot offline.

@@ -14,8 +14,35 @@ def policy(state, mode):
                           http="disabled" if disabled else state["HTTP_POLICY"])
 
 
-def open_workspace(state):
-    TASK, DATA_ROOT, OPTIONS = state["TASK"], state.get("_ACTIVE_ROOT", state["DATA_ROOT"]), state["OPTIONS"]
+def publication_request(state):
+    """Validate opt-in before opening a location or preparing a new run."""
+    run_id = state.get("OPEN_RUN_ID")
+    resume = state.get("RESUME_PUBLICATION", False)
+    if type(resume) is not bool:
+        raise TypeError("RESUME_PUBLICATION must be True or False.")
+    if run_id is not None and (type(run_id) is not str or not run_id.strip() or run_id != run_id.strip()):
+        raise ValueError("OPEN_RUN_ID must be an exact saved run ID or None.")
+    if resume and run_id is None:
+        raise ValueError("RESUME_PUBLICATION requires an explicit OPEN_RUN_ID.")
+    return run_id, resume
+
+
+def _reopen(space, task, run_id, *, resume, preview):
+    result = space.open_result(task, run_id)
+    if result.run_id != run_id:
+        raise ValueError("The saved result does not match OPEN_RUN_ID.")
+    if preview:
+        print("Verified saved run", run_id, "· preview only. No publication or download.")
+        return None
+    if resume:
+        if not isinstance(space.location, SharedRoot):
+            raise ValueError("RESUME_PUBLICATION requires a shared directory.")
+        space.location.publish(space, result)
+    return result
+
+
+def open_workspace(state, *, root):
+    TASK, DATA_ROOT, OPTIONS = state["TASK"], root, state["OPTIONS"]
     OPEN_RUN_ID, REUSE = state["OPEN_RUN_ID"], state["REUSE"]
     RUN_MODE = "offline" if OPEN_RUN_ID is not None else state["RUN_MODE"]
     NETWORK = "offline" if OPEN_RUN_ID is not None else state["NETWORK"]
@@ -67,7 +94,7 @@ def run_task(state):
     from stratbox.sdk.notebook import display_analytical_progress
 
     workspace, TASK, OPTIONS = state["workspace"], state["TASK"], state["OPTIONS"]
-    OPEN_RUN_ID = state.get("OPEN_RUN_ID")
+    OPEN_RUN_ID, resume = publication_request(state)
     PREFLIGHT_ONLY, DISCOVER = state["PREFLIGHT_ONLY"], state["DISCOVER"]
     SHOW_PROGRESS, FILE_PREVIEW_LIMIT = state["SHOW_PROGRESS"], state["FILE_PREVIEW_LIMIT"]
     PROGRESS_DETAIL, PROGRESS_POLL_SECONDS = state["PROGRESS_DETAIL"], state["PROGRESS_POLL_SECONDS"]
@@ -97,14 +124,9 @@ def run_task(state):
                 state["WORKSPACE_READY"] = False
 
     if OPEN_RUN_ID is not None:
-        try:
-            result = workspace.open_result(TASK, OPEN_RUN_ID)
-            if isinstance(getattr(workspace, "location", None), SharedRoot) and not PREFLIGHT_ONLY:
-                workspace.location.publish(workspace, result)
-        except Exception as error:
-            print(f"Could not reopen {TASK} run {OPEN_RUN_ID!r}: {error}")
-            raise
-        print(f"Reopened run {result.manifest['task']['run_id']}. Manifest: {result.manifest_path}")
+        result = _reopen(workspace, TASK, OPEN_RUN_ID, resume=resume, preview=PREFLIGHT_ONLY)
+        if result is not None:
+            print(f"Reopened run {result.run_id}. Manifest: {result.manifest_path}")
     elif PREFLIGHT_ONLY:
         print("Preflight only. Data root closed. Set PREFLIGHT_ONLY = False and rerun Workspace and Run to execute.")
     elif SHOW_PROGRESS:
@@ -145,8 +167,8 @@ def run_task(state):
             print("STRATBOX", status.upper(), "· Check Results for diagnostics and verified files.")
 
 
-def review_regional(state):
-    DATA_ROOT, ARCHIVE_FOLDER = state.get("_ACTIVE_ROOT", state["DATA_ROOT"]), state["ARCHIVE_FOLDER"]
+def review_regional(state, *, root):
+    DATA_ROOT, ARCHIVE_FOLDER = root, state["ARCHIVE_FOLDER"]
     if state.get("OPEN_RUN_ID") is not None:
         return
     with DataSpace.open(DATA_ROOT, mode="offline", network="offline", provider_policy=policy(state, "offline")) as space:
@@ -157,14 +179,14 @@ def review_regional(state):
             print("Historical records to review with the plan:", ARCHIVE_FOLDER)
 
 
-def run_regional(state):
-    NETWORK, REUSE, DATA_ROOT = state["NETWORK"], state["REUSE"], state.get("_ACTIVE_ROOT", state["DATA_ROOT"])
+def run_regional(state, *, root):
+    NETWORK, REUSE, DATA_ROOT = state["NETWORK"], state["REUSE"], root
     ARCHIVE_FOLDER, PROFILE = state["ARCHIVE_FOLDER"], state["PROFILE"]
     MAX_PARALLEL, ALLOW_PARTIAL = state["MAX_PARALLEL"], state["ALLOW_PARTIAL"]
     AS_OF, DATE_TO, NETWORK_TARGETS = state["AS_OF"], state["DATE_TO"], state["NETWORK_TARGETS"]
     COVERAGE_ZIP, PREFLIGHT_ONLY = state["COVERAGE_ZIP"], state["PREFLIGHT_ONLY"]
     IN_COLAB, AUTO_DOWNLOAD = state["IN_COLAB"], state["AUTO_DOWNLOAD"]
-    opening = state.get("OPEN_RUN_ID")
+    opening, resume = publication_request(state)
     if opening is not None:
         NETWORK = "offline"
     result = None
@@ -175,9 +197,7 @@ def run_regional(state):
                         parallelism=MAX_PARALLEL, provider_policy=policy(state, mode),
                         providers=state.get("PROVIDERS") if opening is None else None) as space:
         if opening is not None:
-            result = space.open_result("regional_mart", opening)
-            if isinstance(getattr(space, "location", None), SharedRoot) and not PREFLIGHT_ONLY:
-                space.location.publish(space, result)
+            result = _reopen(space, "regional_mart", opening, resume=resume, preview=PREFLIGHT_ONLY)
         else:
             inputs = {} if ARCHIVE_FOLDER is None else {"archive_folder": ARCHIVE_FOLDER}
             inputs.update({key: value for key, value in (("as_of", AS_OF), ("date_to", DATE_TO),
@@ -259,12 +279,14 @@ def run_regional(state):
         raise RuntimeError(f"Stratbox {result.outcome} · {result.run_id} · {result.manifest_path}")
 
 
-def replay_regional(state):
-    DATA_ROOT, PROFILE, ALLOW_PARTIAL = state.get("_ACTIVE_ROOT", state["DATA_ROOT"]), state["PROFILE"], state["ALLOW_PARTIAL"]
+def replay_regional(state, *, root):
+    DATA_ROOT, PROFILE, ALLOW_PARTIAL = root, state["PROFILE"], state["ALLOW_PARTIAL"]
     result, books = state.get("result"), state.get("books", ())
     REPLAY, PREFLIGHT_ONLY = state["REPLAY"], state["PREFLIGHT_ONLY"]
     replay_books = ()
-    if REPLAY and not PREFLIGHT_ONLY:
+    if REPLAY and state.get("OPEN_RUN_ID") is not None:
+        print("Replay skipped for a saved run. Clear OPEN_RUN_ID and RESUME_PUBLICATION to start a new calculation.")
+    elif REPLAY and not PREFLIGHT_ONLY:
         if result is None or not books:
             raise RuntimeError("Build an edition before replaying its snapshot.")
         with DataSpace.open(DATA_ROOT, create=False, mode="offline", network="offline", provider_policy=policy(state, "offline")) as space:

@@ -24,7 +24,11 @@ Open one notebook in Google Colab or local Jupyter, adjust Settings, and run the
 
 Set `OPEN_RUN_ID = None` for a new run, or enter a saved Run ID in Settings to reopen it. Opening uses the original task and data root. Results shows execution, coverage and delivery independently, with measured work and currently verified files. Use the displayed paths for manual download if a browser transfer fails.
 
+Opening verifies a saved run without publishing it or starting a replay. To publish a saved run, set `RESUME_PUBLICATION = True` with its exact `OPEN_RUN_ID` and review the workspace again. The shared location must allow publication. `PREFLIGHT_ONLY = True` skips publication and downloads. Reset both run settings before starting a new calculation.
+
 ## One data root and optional downloads
+
+A prepared host can bind a shared directory before the kernel starts. In that case leave `SHARED_DIRECTORY = ''` to use the configured address, or supply an approved raw string. This setting takes priority over `DATA_ROOT`. A nonempty address requires the host binding. Keep access details out of the notebook. Use the same host scope and private state to reopen a saved run.
 
 Colab uses `/content`. Local Jupyter uses `stratbox-data` under the home directory. Workspace previews source folders under `originals/`. For a manual delivery, create the required folder if absent and put the files directly inside it before Run. Online deliveries create their own folders and keep publisher filenames by default.
 
@@ -34,7 +38,7 @@ The task routes publisher bytes to `originals/`, technical conversions to `reada
 
 Set `DOWNLOAD_ZIP` to package the saved selection. For a folder, set `ZIP_FOLDER` to its relative path. Use `ZIP_MEMBER_IDS` for a subset of the full relative paths in that folder. Use `KEEP_OPEN=True` to inspect `workspace.folder(ZIP_FOLDER).members` interactively. After the transfer finishes, call `download_session.close()`. Use `close_workspace()` after an interactive run. The default releases the root automatically.
 
-## Save and reopen a run in another session
+## Save and reopen a local run in another session
 
 1. Wait for tasks and downloads to finish. Close any interactive workspace. Record the task, run ID, core revision and absolute `DATA_ROOT`.
 2. Save the complete closed data root including hidden state and registries to durable storage outside the space. Verify file checksums. A product download alone cannot restore the run.

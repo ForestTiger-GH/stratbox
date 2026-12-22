@@ -513,7 +513,8 @@ def test_notebook_root_override_does_not_create_files(cells, tmp_path, monkeypat
     assert namespace['DATA_ROOT'] == root and not root.exists()
 
 
-@pytest.mark.parametrize("overrides", [{"OPEN_RUN_ID": "saved"}, {"NETWORK": "offline"},
+@pytest.mark.parametrize("overrides", [{"OPEN_RUN_ID": "saved"}, {"SHARED_DIRECTORY": "approved"},
+                                      {"RESUME_PUBLICATION": True}, {"NETWORK": "offline"},
                                       {"RUN_MODE": "rebuild"}, {"RUN_MODE": "offline"},
                                       {"HTTP_POLICY": "routed_only"}])
 def test_hosted_local_request_does_not_provision(cells, tmp_path, monkeypatch, overrides):
@@ -591,6 +592,7 @@ def test_provider_change_requires_a_new_workspace(cells, runtime):
 
 @pytest.mark.parametrize("condition, message", [
     ("old", "0.2.1 is too old"),
+    ("before_explicit_reopen", "26.1221.2053 is too old"),
     ("duplicate", "Multiple Stratbox"),
     ("stale", "changed in memory"),
     ("shadow", "hides Stratbox"),
@@ -607,6 +609,8 @@ def test_jupyter_environment_errors_precede_import(cells, tmp_path, monkeypatch,
     copies = [dist]
     if condition == "old":
         dist.version = "0.2.1"
+    if condition == "before_explicit_reopen":
+        dist.version = "26.1221.2053"
     if condition == "duplicate":
         copies.append(SimpleNamespace(version="0.2.1", locate_file=tmp_path.joinpath))
     if condition == "stale":
