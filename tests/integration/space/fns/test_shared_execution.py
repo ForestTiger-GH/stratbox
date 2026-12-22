@@ -4,11 +4,12 @@ from threading import Barrier
 import pytest
 
 from stratbox.sdk import DataSpace, Goal, Ref, Request
-from .fixtures import LEGAL, LEGAL_DAY, SME, SME_DAY, Counters, Publisher, sme_json
+from .fixtures import LEGAL, LEGAL_DAY, SME, SME_DAY, Counters, Publisher
+from .qualified_fixture import complete_sme
 
 
 def test_transient_branch_and_failed_sibling_leave_independent_uses(tmp_path):
-    mask = dict(target=SME, issue=SME_DAY, profile='R3', inputs={'material': sme_json()})
+    mask = dict(target=SME, issue=SME_DAY, profile='R3', inputs={'material': complete_sme()})
     request = Request((
         Goal('one', result='records', **mask),
         Goal('copy', result='records', **mask),
@@ -34,7 +35,7 @@ def test_transient_branch_and_failed_sibling_leave_independent_uses(tmp_path):
 
 
 def test_shared_r_and_o_warm_replay_and_inventory_witness(tmp_path):
-    args = dict(target=SME, issue=SME_DAY, inputs={'material': sme_json()})
+    args = dict(target=SME, issue=SME_DAY, inputs={'material': complete_sme()})
     request = Request((Goal('original', result='originals', retain=('originals',), **args),
                        Goal('r', result='records', profile='R3', retain=('records',), **args)))
     offline = Request((Goal('native', target=SME, issue=SME_DAY, result='records', profile='R3'),),

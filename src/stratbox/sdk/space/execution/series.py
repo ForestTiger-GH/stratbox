@@ -270,7 +270,7 @@ def refresh(space, target, issue=None, *, asset_id=None, product=None, scope=Non
         if product:
             record = box.domains.get(product, kind="product")
             contract = record.product_contract
-            statistical = bool(record.settings.get("view_profiles"))
+            statistical = bool((record.settings or {}).get("view_profiles"))
             if (not contract or len(contract.profiles) != 1
                     or not any(target in rule.target_ids for rule in contract.member_rules)):
                 raise ValueError(f"{product} requires another input or a composite task.")
@@ -316,11 +316,18 @@ def refresh(space, target, issue=None, *, asset_id=None, product=None, scope=Non
                     raise parsed.parse_error
             dataset = _interpret(space, box, route, item, outputs, parameters or {},
                                  parsed=parsed.dataset if parsed else None)
+        assessment, issue_id = dataset.assessment, dataset.issue_id
         if align or (product and not statistical):
-            dataset = invoke(box, "command.observations.align", {"dataset": dataset}, target)["dataset"]
+            action = ("operation.observations.align" if getattr(
+                box.domains.get(target, kind="series"), "statistical_service", None)
+                else "command.observations.align")
+            aligned = invoke(box, action, {"dataset": dataset}, target)
+            dataset = aligned["dataset"]
+            assessment = aligned.get("assessment", assessment)
         if product:
             if statistical:
-                params = {"view_profile": "native", **(view_parameters or {}), "format": product_format}
+                params = {"view_profile": "aligned" if align else "native",
+                          **(view_parameters or {}), "format": product_format}
                 rendered = invoke(box, "operation.product.render", {"dataset": dataset}, product,
                                   **params)["representation"]
             else:
@@ -329,10 +336,10 @@ def refresh(space, target, issue=None, *, asset_id=None, product=None, scope=Non
                                   format=product_format)["product"]
             if rendered.media_type.split(";")[0] != profile.media_type.split(";")[0]:
                 raise ValueError("Unexpected product media type.")
-            scope = scope or "issue-" + fingerprint((target, dataset.issue_id, view_parameters or {}))[:16]
+            scope = scope or "issue-" + fingerprint((target, issue_id, view_parameters or {}))[:16]
             outputs["product_refs"] = space.publish_product(
                 product, scope, {"table." + product_format: rendered.data}, parents=outputs["records_refs"],
-                metadata={"source": target, "issue": dataset.issue_id, "scope": scope,
+                metadata={"source": target, "issue": issue_id, "scope": scope,
                           "coverage": rendered.assessment.status, "media_type": rendered.media_type,
                           "view_parameters": fingerprint(view_parameters or {})})
-        return {**outputs, "dataset": dataset, "assessment": dataset.assessment}
+        return {**outputs, "dataset": dataset, "assessment": assessment}

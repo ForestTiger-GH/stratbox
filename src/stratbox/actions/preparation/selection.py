@@ -1,6 +1,7 @@
 """Close statistical requests against services explicitly registered by their owners."""
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import date
 from importlib import import_module
@@ -31,8 +32,9 @@ def service(catalog, series):
 
 
 def product_for(catalog, series):
-    names = [name for name in catalog.routes.products
-             if catalog.domains.get(name, kind='product').settings.get('default_for') == series]
+    names = [record.id for record in catalog.domains.products()
+             if record.id in catalog.routes.products and isinstance(record.settings, Mapping)
+             and record.settings.get('default_for') == series]
     if len(names) != 1:
         raise ValueError('goals.unique_product_required')
     return names[0]
