@@ -22,6 +22,7 @@ from stratbox.shared.data.processing import SourceStateQuery, SourceStateReadBud
 from stratbox.sdk.readiness import PreflightReport, ReadinessCheck
 from stratbox.sdk.profile import LocalProfile, PersistentLimits, MaintenancePolicy
 from stratbox.sdk.formatting import format_diagnostic, format_progress, format_result
+from stratbox.actions.preparation.goals import Goal, Members, Ref, Request
 from stratbox.actions.preparation.requests import InvocationRequest
 from stratbox.actions.preparation.intent import ActionIntent
 from stratbox.actions.model.invocation import ExecutionConstraints
@@ -31,6 +32,7 @@ from stratbox.actions.model import (
 )
 
 __all__ = (
+    'Goal', 'Members', 'Ref', 'Request',
     'TimeSeries', 'PeriodConversion', 'PeriodValue', 'Frequency', 'PeriodRule',
     'DataSpace', 'SpacePlan', 'SpaceResult', 'Decision', 'SpaceReview',
     'AcceptancePage', 'EvidenceSummary', 'ForecastWorkspace',
