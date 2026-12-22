@@ -3,7 +3,7 @@ from datetime import date
 
 from stratbox.domains.fns.common.calendars import day
 from stratbox.domains.fns.common.indicators import COUNTERS, LEGAL, SME, MEMBERS, SYNONYMS
-from stratbox.domains.fns.common.mappings import CATEGORY, PREFIXES, MEASURE_ORDER, epoch, mapping
+from stratbox.domains.fns.common.mappings import CATEGORY, PARTITIONS, PREFIXES, MEASURE_ORDER, epoch, mapping
 from stratbox.shared.data.harmonisation.specs import ExtractionSpec, FieldBinding
 from stratbox.shared.errors import StratboxValueError
 
@@ -100,7 +100,7 @@ def plan_fields(series, issue, members=(), profile=None):
             else:
                 gaps.append(key)
     requested = {available[key][0] for key in selected}
-    controls, checks = set(), []
+    controls, checks, parser_controls = set(), [], set()
     if series == SME:
         for check, group in CHECKS.items():
             if set(group) <= names.keys() and (set(group) <= requested or
@@ -109,9 +109,19 @@ def plan_fields(series, issue, members=(), profile=None):
                 checks.append(check)
                 controls.update(names[key] for key in group)
     elif selected:
-        checks.append('country')
+        checks.extend(('country', 'orientation'))
+        # These auxiliary sheets are needed only at the physical workbook entrance.
+        # A compact R1 replay can reuse the resulting evidence without the sheets.
+        partition = PARTITIONS[epoch(day(issue))]
+        for role in selected:
+            prefix, kind = role.split('_')
+            if kind in partition and day(issue) != date(2019, 6, 1):
+                parser_controls.update(prefix + '_' + item for item in partition)
+        if parser_controls:
+            checks.append('partition')
     return dict(fields=tuple(key for key in available if key in selected),
                 controls=tuple(key for key in available if key in controls - selected),
+                parser_controls=tuple(sorted(parser_controls - selected)),
                 gaps=tuple(dict.fromkeys(gaps)), checks=tuple(checks),
                 profiles=tuple(p for p in profiles(series) if not gaps and
                                selected | controls <= columns(series, issue, p).keys()))

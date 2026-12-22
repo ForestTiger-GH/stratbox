@@ -78,7 +78,9 @@ def _build(series, issue, edition, rows, profile, selection, *, origin, method, 
         gaps = tuple(gap for gap in gaps if gap.get('level', 0) == 0)
         diagnostics = tuple(item for item in diagnostics if item.get('level', 0) == 0)
     if series == LEGAL:
-        diagnostics = tuple(item for item in diagnostics if item.get('field') in requested)
+        diagnostics = tuple(item for item in diagnostics if item.get('field') in requested or
+                            item.get('code') == 'partition' and any(
+                                term[0] in requested for term in item.get('operands', ())))
     else:
         diagnostics = tuple(item for item in diagnostics if item.get('code') in plan['checks'])
     protected = set(protected)

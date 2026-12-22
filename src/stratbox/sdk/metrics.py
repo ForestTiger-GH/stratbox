@@ -98,7 +98,7 @@ class Metrics:
             service = services[series]
             issue = service.candidate(series, aligned_date)
             plan = service.plan_fields(series, issue, codes) if issue else dict(
-                gaps=('calendar_unavailable',), fields=(), controls=(), checks=(), profiles=())
+                gaps=('calendar_unavailable',), fields=(), controls=(), parser_controls=(), checks=(), profiles=())
             result.append(dict(target=series, issue=issue.isoformat() if issue else None,
                                members=tuple(codes), **plan))
         return tuple(result)

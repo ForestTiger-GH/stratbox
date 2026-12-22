@@ -45,7 +45,11 @@ must still supply the evidence for that issue.
 
 The M04 check reads M02, M05 and M06 as supporting values. Its output can
 still contain only M04. A request for one legal kind restricts selected
-fields while preserving mandatory geometry and orientation checks. A regional
+fields while preserving mandatory geometry and orientation checks.
+`parser_controls` lists extra workbook roles for checking the partition
+when the reviewed release supplies them. The diagnostic includes the operand
+roles and numbers, so an R1 consumer can inspect it without the workbook.
+A regional
 predicate is applied after extraction of required fields and controls. It
 does not imply physical row skipping in an arbitrary workbook.
 

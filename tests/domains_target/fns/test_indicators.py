@@ -19,6 +19,8 @@ def test_catalog_members_and_dated_controls():
         assert metrics.resolve('Y2', at='2023-01-01').scope['fields'] == ('c09_1000',)
         assert metrics.resolve('Y2', at='2023-02-01').scope['fields'] == ('c08_1000',)
         assert metrics.resolve('Y3').id != metrics.resolve('Y2').id
+        assert metrics.resolve('Y2', at='2023-02-01').scope['parser_controls'] == ('c08_1100', 'c08_1200')
+        assert metrics.resolve('Y1', at='2013-05-01').scope['parser_controls'] == ('c01_1020', 'c01_1040')
         with pytest.raises(ValueError):
             metrics.resolve('bankruptcy')
         with pytest.raises(ValueError):

@@ -56,6 +56,8 @@ def _comparable(table, deps, use):
         for record in table.semantics.get('controls', ()):
             if record.get('status') == 'conflict':
                 affected.add((record.get('subject'), record.get('field')))
+                if record.get('code') == 'partition':
+                    affected.update((record.get('subject'), term[0]) for term in record['operands'])
     observed = set(table.coverage.observed)
     alternatives = set(table.semantics.get('revision_alternatives', ()))
     for i, row in enumerate(table.rows):
