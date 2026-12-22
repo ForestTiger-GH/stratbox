@@ -6,7 +6,7 @@ import pytest
 from stratbox.domains.fns.calculations.register_subtotals import subtotal
 from stratbox.domains.fns.common.record_profiles import PROFILES
 from stratbox.domains.fns.methods.records import project, read_wide
-from stratbox.sdk import StrategyBox
+from stratbox.sdk import DataSpace, StrategyBox
 from stratbox.sdk.space.acquisition.sources import invoke
 from stratbox.shared.data.space.statistical_csv import encode_group, verify_group
 from .test_record_profiles import fixture
@@ -67,3 +67,20 @@ def test_direct_operations_and_commands():
             aligned = invoke(box, prefix + '.observations.align', {'dataset': dated['dataset']}, source.series)
             assert aligned['dataset'].properties[-1] == 'comparable'
             assert 'assessment' in aligned
+
+
+def test_calculated_records_reopen_in_a_new_offline_session(tmp_path):
+    calculated = subtotal(_data('R4'), 'M02')
+    scope = calculated.coverage.scope
+    with DataSpace.open(tmp_path, mode='offline') as space:
+        saved = space.retain_records(dataset=calculated, profile='RD', selection=scope)
+        ref, = saved['references']
+        assert not space.inventory(calculated.series, role='originals')
+    with DataSpace.open(tmp_path, mode='offline', create=False) as fresh:
+        selected = fresh.resolve(calculated.series, 'records', calculated.issue, profile='RD', selection=scope)
+        assert selected == ref
+        replay = fresh.open_records(selected, profile='RD', selection=scope)['dataset']
+        assert replay.identity == calculated.identity and replay.parents == calculated.parents
+        assert replay.rows[0]['value_status'] == 'derived'
+        with pytest.raises(ValueError):
+            fresh.open_records(selected, profile='R5', selection=scope)

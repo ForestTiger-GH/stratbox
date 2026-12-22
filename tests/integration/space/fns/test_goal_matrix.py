@@ -107,3 +107,54 @@ def test_rejected_asset_blocks_only_dependent_deliveries(tmp_path):
             assert result.goal('micro').accepted('dataset')
             assert not result.product_refs
             assert not any(a['action'] == 'operation.delivery.zip' for a in result.actions())
+
+
+def test_separate_and_joined_execution_have_identical_facts_and_less_work(tmp_path, record_property):
+    """Report observed calls and traced Python allocations on the same cold inputs."""
+    import tracemalloc
+
+    def measured(name, goals):
+        counts = Counters()
+        plan = Request(goals, network='registered', read_from=('external',),
+                       forbid=('originals', 'readables', 'records', 'wiki'))
+        facts = {}
+        owns_trace = not tracemalloc.is_tracing()
+        if owns_trace:
+            tracemalloc.start()
+        try:
+            with DataSpace.open(tmp_path / name, network='registered',
+                                providers={'http': publisher(counts)}) as space:
+                with space.run(plan) as result:
+                    assert result.outcome == 'succeeded', result.coverage()
+                    for goal in goals:
+                        table = result.goal(goal.key).output('dataset')
+                        facts[goal.key] = (table.series, table.issue, table.edition,
+                                           table.rows, table.additions, table.coverage)
+                    work = result.manifest['work']
+                    assert work['retained_bytes'] == work['scratch_bytes'] == 0
+                    assert not result.selection
+                    counts.calls['extract'] = sum(
+                        entry['action'] == 'operation.series.extract_any' for entry in result.actions())
+                    assert counts.calls['extract'] == work['admitted']['extract']
+                    record_property(name + '_peak_actions', work['peak_actions'])
+                assert not space.store.list()
+        finally:
+            if owns_trace:
+                _, peak = tracemalloc.get_traced_memory()
+                tracemalloc.stop()
+                record_property(name + '_peak_python_bytes', peak)
+        for key in ('index', 'asset', 'extract'):
+            record_property(name + '_' + key, counts.calls[key])
+        return facts, counts.calls
+
+    goals = (*request().goals[:2],
+             Goal('register', target=SME, issue=SME_DAY, profile='R3', result='records'))
+    separate, total = {}, Counter()
+    for goal in goals:
+        values, counts = measured(goal.key, (goal,))
+        separate.update(values)
+        total.update(counts)
+    joined, counts = measured('combined', goals)
+    assert joined == separate
+    for key in ('index', 'asset', 'extract'):
+        assert (total[key], counts[key]) == (3, 2)
