@@ -44,7 +44,9 @@ and an existing absolute `STRATBOX_DATA_ROOT`. A named resource with limited
 operations cannot authorize a directory. See [host admission](examples/SHARED_DATA.md).
 
 After any startup failure, execute step 6 in the same kernel. Its report
-includes all available ownership and permission findings for the selected file. A successful
+includes the available permission findings and checks for the selected packages.
+Resolve the reported causes first. Blocked checks depend on those packages.
+After updating a package, restart the kernel and repeat steps 1–3. A successful
 access check does not create a remote file. Only a verified receipt confirms delivery.
 
 Preview with `PREFLIGHT_ONLY = True`. Check the publication status, run ID and

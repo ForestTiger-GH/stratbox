@@ -12,12 +12,13 @@ import sys
 
 import stratbox
 from stratbox.core.runtime import HostPolicy
-from stratbox.core.runtime.dependencies import MissingExtra
+from stratbox.core.runtime.dependencies import MissingExtra, require_extra
 from stratbox.shared.build import implementation_identity
 from stratbox.sdk.launch_settings import LaunchError
 from stratbox.sdk.binding import ObjectGrant, RootRequest
 from stratbox.sdk.notebook_output import clear_transfer, present_result
-from stratbox.sdk.notebook_requirements import check_rar, check_requirements, installation_extras
+from stratbox.sdk.notebook_diagnostics import record_requirements
+from stratbox.sdk.notebook_requirements import DependencyCheck, inspect_requirements, installation_extras
 from stratbox.sdk.notebook_tasks import (
     open_workspace, publication_request, replay_regional, review_regional, run_regional, run_task,
 )
@@ -42,6 +43,7 @@ def _installed_build(revision, provisioned, sources=None):
         except PackageNotFoundError:
             raise RuntimeError("No matching Stratbox source or installed distribution.") from None
         expected = Path(dist.locate_file("stratbox/__init__.py")).resolve()
+        require_extra("packaging", "notebooks", distribution_name="packaging")
         from packaging.version import Version
         if origin != expected or Version(stratbox.__version__) != Version(dist.version):
             raise RuntimeError("Stratbox import and distribution disagree. Restart this kernel.")
@@ -203,19 +205,8 @@ def _validate(state, request):
                                  options=options, reopen=request.opening)
     formats = options.get("format_preference") if not request.opening else None
     mandatory = bool(formats) and set(formats) == {"rar"}
-    try:
-        versions = check_requirements([item for item in extras if item != "rar" or mandatory])
-        if "rar" in extras:
-            if check_rar():
-                versions.update(check_requirements(("rar",)))
-            elif mandatory:
-                raise LaunchError("RUNTIME_DEPENDENCY_MISSING", "RAR-only selection needs a working compressed RAR reader.")
-            else:
-                print("Compressed RAR is unavailable. ZIP and direct DBF remain usable.")
-    except MissingExtra as error:
-        raise LaunchError("RUNTIME_DEPENDENCY_MISSING", f"Cannot use {error.module} for {error.extra}. "
-                           "Select a compatible kernel or ask its owner to update this dependency.") from None
-    return extras, versions
+    checks = inspect_requirements(extras, rar_required=mandatory)
+    return extras, record_requirements(state, checks)
 
 
 def _environment():
@@ -267,11 +258,19 @@ class NotebookClient:
         self._workspace = None
         _reset(state)
         self._sources = _sources
-        if _sources is None:
-            info = _installed_build(revision, provisioned)
-        else:
-            info = _installed_build(revision, provisioned, _sources)
         startup = state.setdefault("STARTUP", {})
+        state.update(INSTALL_VERIFIED=False, INSTALLATION={}, DEPENDENCY_CHECKS=())
+        for key in ("Ошибок библиотек", "Проверка пакетов"):
+            startup.pop(key, None)
+        try:
+            if _sources is None:
+                info = _installed_build(revision, provisioned)
+            else:
+                info = _installed_build(revision, provisioned, _sources)
+        except MissingExtra as error:
+            name = "stratbox" if error.module == "stratbox" else "packaging"
+            record_requirements(state, (DependencyCheck("notebooks", name, name).failure(error),))
+            raise
         startup.update({"Stratbox": info["package_version"], "Этап": "Пространство данных"})
         self.checked = NotebookRequest.read(state, self._locations)
         self._shared = isinstance(getattr(self.checked, "root", None), SharedRoot)
@@ -284,7 +283,7 @@ class NotebookClient:
         self._scope = getattr(getattr(self.checked, "root", None), "identity", None)
         info["extras"], info["versions"] = _validate(state, self.checked)
         info["host_policy"] = HostPolicy.from_environment().mode
-        startup.update({"Библиотеки": "проверены для выбранного режима", "Этап": "Готовность"})
+        startup["Этап"] = "Готовность"
         state.update(INSTALLATION=info, WORKSPACE_READY=False, INSTALL_VERIFIED=True)
         self.phase = "ready"
         if _sources is not None:
@@ -447,7 +446,6 @@ class NotebookClient:
                 state["INSTALLATION"].update(extras=extras, versions=versions)
                 self.selection = _selection(state)
                 self.checked = self.request
-                report["Библиотеки"] = "проверены"
             if isinstance(self.request.root, Path):
                 state["DATA_ROOT"] = self.request.root
             if isinstance(self.request.root, SharedRoot):

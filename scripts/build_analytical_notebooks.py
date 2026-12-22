@@ -676,8 +676,8 @@ def _start():
             sys.modules.pop("stratbox", None)
             raise
     version = getattr(sys.modules["stratbox"], "__version__", "")
-    if not re.fullmatch(r"\d+\.\d+\.\d+", version) or tuple(map(int, version.split("."))) < (26, 1222, 1851):
-        raise LaunchError("SOURCE_INCOMPATIBLE", "Требуется Stratbox 26.1222.1851 или новее. Проверьте выбранную ветку и сессию.")
+    if not re.fullmatch(r"\d+\.\d+\.\d+", version) or tuple(map(int, version.split("."))) < (26, 1222, 2010):
+        raise LaunchError("SOURCE_INCOMPATIBLE", "Требуется Stratbox 26.1222.2010 или новее. Проверьте выбранную ветку и сессию.")
     STARTUP["Stratbox"] = version
     if hosted or launch != "shared":
         for label in (*_FILE_CHECKS, "Параметры Git", "Доступ Git", "Расширение"):
@@ -696,6 +696,7 @@ INSTALL_VERIFIED = WORKSPACE_READY = False
 result = task_handle = preflight = run_id = PUBLICATION = None
 books = replay_books = PUBLISHED_PATHS = ()
 INSTALLATION = {}
+DEPENDENCY_CHECKS = ()
 try:
     client = _start()
 except Exception as failure:
@@ -748,7 +749,7 @@ def close_workspace():
     client.close(globals())
 '''.replace('@READER@', _READER)
 
-CHECK = "## 2. Загрузка и проверка\n\nЕсли запуск остановился, выполните ячейку 6 в том же ядре. Она покажет этап и доступные результаты проверки прав. Для личного `~/keys/stratbox.env` задайте `0600`. В общем режиме Jupyter папка `keys` должна принадлежать вам и исключать общую запись. Для стандартного пути предполагается изоляция HOME площадкой. Явная политика площадки имеет приоритет. В Jupyter нажмите **Выполнить всё**. Для каждого блокнота используйте отдельную сессию Python 3.11+. При старте проверяются версии в Git. Библиотеки берутся из текущего Python. Когда в работающей сессии доступно обновление, перезапустите только эту сессию. Для проверки без публикации задайте `PREFLIGHT_ONLY = True`. После расчёта проверьте статус отправки и `PUBLISHED_PATHS`.\n\nВ Colab используется тот же чистый шаблон. При первом онлайн-запуске загружается закреплённая открытая версия. Содержимое `/content` временное."
+CHECK = "## 2. Загрузка и проверка\n\nЕсли запуск остановился, выполните ячейку 6 в том же ядре. Она покажет этап, результаты проверки прав и совместимость библиотек для выбранного режима. Если библиотека уже обновлена, перезапустите ядро и повторите шаги 1–3. Для личного `~/keys/stratbox.env` задайте `0600`. В общем режиме Jupyter папка `keys` должна принадлежать вам и исключать общую запись. Для стандартного пути предполагается изоляция HOME площадкой. Явная политика площадки имеет приоритет. В Jupyter нажмите **Выполнить всё**. Для каждого блокнота используйте отдельную сессию Python 3.11+. При старте проверяются версии в Git. Библиотеки берутся из текущего Python. Когда в работающей сессии доступно обновление, перезапустите только эту сессию. Для проверки без публикации задайте `PREFLIGHT_ONLY = True`. После расчёта проверьте статус отправки и `PUBLISHED_PATHS`.\n\nВ Colab используется тот же чистый шаблон. При первом онлайн-запуске загружается закреплённая открытая версия. Содержимое `/content` временное."
 
 WORKSPACE = '''
 if globals().get("client") is not None and globals().get("INSTALL_VERIFIED"):
@@ -772,7 +773,7 @@ else:
 '''
 
 
-DIAGNOSTIC_TITLE = "## 6. Диагностика (по желанию)\n\nВыполните после остановки на любом шаге в том же ядре. Уровень 1 обозначает папку файла. HOME отмечен отдельно. Здесь выводятся сохранённые результаты проверки без путей и значений настроек. Файлы повторно не читаются, соединения не открываются."
+DIAGNOSTIC_TITLE = "## 6. Диагностика (по желанию)\n\nВыполните после остановки на любом шаге в том же ядре. Для библиотек показаны проверенные версии, ограничения и причины отказа. Заблокированные проверки зависят от другой библиотеки. Уровень 1 обозначает папку файла. HOME отмечен отдельно. Здесь выводятся сохранённые результаты проверки без путей и значений настроек. Файлы повторно не читаются, соединения не открываются."
 
 DIAGNOSTICS = '''
 def show_diagnostics():
@@ -781,12 +782,16 @@ def show_diagnostics():
     if not report:
         print("Python", sys.version.split()[0], "· выполните ячейки 1 и 2.")
         return
-    first = ("Этап", "Готовность", "Блокирующих нарушений", report.get("Этап"))
+    first = ("Этап", "Готовность", "Блокирующих нарушений", report.get("Этап"),
+             "Ошибок библиотек", "Проверка пакетов")
     actions = [key for key in report if key.startswith("Действие ")]
     rest = sorted(report, key=lambda key: report[key] == "не проверено")
     for check in dict.fromkeys((*first, *actions, *rest)):
         if check in report:
-            print(f"{check:22}  {report[check]}")
+            lines = str(report[check]).splitlines() or [""]
+            print(f"{check:22}  {lines[0]}")
+            for line in lines[1:]:
+                print(" " * 24 + line)
 
 
 show_diagnostics()
@@ -892,7 +897,7 @@ def build(output, *, revision, archive=None):
         '## Source and calculation notebooks\n\n'
         'Open one notebook in Google Colab or local Jupyter, adjust Settings, and run the cells in order. '
         '`MAX_PARALLEL` defaults to 4, or 12 for the original workbook archiver. '
-        'Reduce it on a constrained host. A preflight summary precedes execution. Step 6 shows all available permission checks and the last startup and publication status, including failures in steps 2 and 3. Shared Jupyter treats HOME and its ancestors as host infrastructure only for the personal ~/keys/stratbox.env route without a managed policy. Protect the file with mode 0600. Run it in the same kernel. It opens no files or connections. '
+        'Reduce it on a constrained host. A preflight summary precedes execution. Step 6 displays the saved permission checks, package versions, active constraints and startup and publication status. Resolve the reported failures first. After changing packages restart the kernel and repeat steps 1–3. Shared Jupyter treats HOME and its ancestors as host infrastructure only for the personal ~/keys/stratbox.env route without a managed policy. Protect the file with mode 0600. Run it in the same kernel. It opens no files or connections. '
         'The notebook reports HTTP 403 responses separately from local skips. '
         'After repeated denials, check access before retrying or provide local data. '
         'Colab raises on failed runs after diagnostics. Partial deliveries remain available. '
