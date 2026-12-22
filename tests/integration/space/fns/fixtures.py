@@ -15,7 +15,7 @@ LEGAL = 'fns.1yur'
 SME_DAY = '2026-11-10'
 LEGAL_DAY = '2026-11-01'
 LEGAL_URL = 'https://www.nalog.gov.ru/files/docs/gosreg/release.zip'
-SME_PAGE = b'<select><option value="10.11.2026">November</option></select>'
+SME_PAGE = b'<select id="statDate"><option value="10.11.2026">November</option></select>'
 LEGAL_PAGE = (
     f'<li>регистрации юридических лиц 01.11.2026 <a href="{LEGAL_URL}">ZIP</a></li>'
 ).encode()

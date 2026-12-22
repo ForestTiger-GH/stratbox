@@ -66,6 +66,20 @@ METHODS_PUBLICATIONS_PREPARE_REQUEST = (
 )
 
 METHODS_PUBLICATIONS_SCAN_LEGAL = (
+    ErrorRef('request.invalid'),
+    ErrorRef('request.ambiguous_body'),
+    ErrorRef('selection.invalid_tokens'),
+    ErrorRef('selection.calendar_date_required'),
+    ErrorRef('selection.conflicting_query_alias'),
+    ErrorRef('selection.coverage_intent_invalid'),
+    ErrorRef('selection.invalid_date'),
+    ErrorRef('selection.date_axis_invalid'),
+    ErrorRef('selection.date_range_invalid'),
+    ErrorRef('selection.date_range_required'),
+    ErrorRef('selection.invalid_limit'),
+    ErrorRef('selection.typed_query_required'),
+    ErrorRef('selection.issue_mode_invalid'),
+    ErrorRef('selection.unknown_query_field'),
     ErrorRef('codec.cyclic_value'),
     ErrorRef('codec.invalid_limits'),
     ErrorRef('codec.structure_limit'),

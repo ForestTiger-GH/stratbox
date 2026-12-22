@@ -50,7 +50,7 @@ def _resources(targets):
     assets = {
         SORS_INDEX: _link('https://www.cbr.ru/statistics/test'),
         ESCROW_INDEX: _link(escrow), escrow: (project_finance_workbook(), 'application/octet-stream'),
-        SME_INDEX: (b'<option value="10.11.2026">November</option>', 'text/html'),
+        SME_INDEX: (b'<select id="statDate"><option value="10.11.2026">November</option></select>', 'text/html'),
         SME_DATA: (encoded(fixture(count=2)), 'application/json'),
         LEGAL_INDEX: (legal_index.encode(), 'text/html'),
         legal: (archive_bytes({'report_I.xlsx': form_workbook(indicators, kinds)}), 'application/zip'),

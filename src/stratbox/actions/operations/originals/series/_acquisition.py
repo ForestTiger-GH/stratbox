@@ -8,6 +8,9 @@ from stratbox.shared.errors import StratboxValueError
 def _selected(definition, values, parameters):
     """Bind the selected entries by exact coordinates, never by validator position."""
     entries = getattr(values.get('selection'), 'entries', ())
+    # Even explicitly bound transports require complete occurrence evidence.
+    if not getattr(getattr(values.get('selection'), 'assessment', None), 'complete', False):
+        raise StratboxValueError('source.selection_incomplete')
     transfers = values['transfers']
     keys = tuple(transfer_key(entry) for entry in entries)
     if (not keys or len(keys) > 10 or len(set(keys)) != len(keys) or set(transfers) != set(keys)):

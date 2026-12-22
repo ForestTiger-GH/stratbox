@@ -18,6 +18,20 @@ def assess(inputs, settings, context):
         if source is not None and source not in {settings.source_id, settings.source_id + ".index"}:
             raise StratboxValueError("fns.source_comparison_conflict")
     from stratbox.core.processing.availability import retained_validation_assessment
+    if isinstance(evidence, materials) and inputs.get("query") is not None:
+        from stratbox.shared.data.selection import issue_query
+        query = issue_query(inputs["query"])
+        claim = getattr(evidence, "claim", None)
+        metadata = getattr(evidence, "metadata", {})
+        issue = getattr(claim, "issue_id", None) or metadata.get("issue_id")
+        asset = getattr(claim, "asset_id", None) or metadata.get("asset_id")
+        if ((query.source_ids and settings.source_id not in query.source_ids)
+                or (query.issues and issue and issue not in query.issues)
+                or (query.asset_ids and asset and asset not in query.asset_ids)):
+            raise StratboxValueError("fns.source_comparison_conflict")
+        if query.issues and not issue or query.asset_ids and not asset:
+            return {"assessment": UpdateAssessment("unknown", "unqualified_occurrence",
+                ("fns.occurrence_coordinate_missing",))}
     retained = retained_validation_assessment(inputs, context)
     if retained is not None:
         return retained
@@ -41,7 +55,8 @@ def assess(inputs, settings, context):
         candidate = fingerprint((scope, selected))
         prior = fingerprint((scope, previous)) if previous is not None else None
         status = "first_seen" if prior is None else "unknown" if prior == candidate else "changed"
-        if not coverage.complete or previous_coverage is not None and not previous_coverage.complete:
+        if (not coverage.complete or previous_coverage is not None and not previous_coverage.complete
+                or getattr(evidence, "next_pages", ()) or getattr(baseline, "next_pages", ())):
             status = "unknown"
         return {"assessment": UpdateAssessment(status, "observed_publication_listing",
             ("fns.index_does_not_establish_asset_bytes",), predecessor=prior, candidate=candidate,
@@ -51,7 +66,9 @@ def assess(inputs, settings, context):
         def coordinates(value):
             if isinstance(value, IdentifiedMaterial):
                 return value.claim.source_id, value.claim.issue_id, value.claim.asset_id
-            return value.source_id or settings.source_id, str(value.metadata.get("issue_id", "")), str(value.metadata.get("asset_id", "main"))
+            default = "statistics" if settings.method == "POST" else "main"
+            return (value.source_id or settings.source_id, str(value.metadata.get("issue_id", "")),
+                    str(value.metadata.get("asset_id", default)))
         candidate = evidence.identity.sha256
         previous = baseline.identity.sha256 if isinstance(baseline, materials) else None
         if isinstance(baseline, materials) and coordinates(evidence) != coordinates(baseline):

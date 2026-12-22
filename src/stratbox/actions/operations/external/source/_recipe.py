@@ -5,7 +5,7 @@ from pathlib import PurePosixPath
 from urllib.parse import urlsplit
 from stratbox.shared.data.assessment import Assessment, UpdateAssessment
 from stratbox.shared.data.publications import PublicationAsset, PublicationListing
-from stratbox.actions.model import Call, GraphBody, InputRef, OutputRef
+from stratbox.actions.model import Call, GraphBody, InputRef, MapCall, OutputRef
 from stratbox.actions.commands._contracts import P, READABLE
 from stratbox.actions.operations._transfer import transfer
 from stratbox.actions.commands.material.fetch import DEFINITION as COMMAND_MATERIAL_FETCH
@@ -50,6 +50,38 @@ def _direct(definition, values, parameters, publication, descriptor):
         outputs['acquisition_evidence'] = evidence
     return replace(definition, outputs={**definition.outputs, 'evidence': READABLE, 'material': READABLE, 'listing': P('listing', PublicationListing), 'report': P('selection_report', required=False)}, body=GraphBody(tuple(steps), outputs, required_completions=('assess', 'identify', 'select'), required_effects=(effect,) if effect else ()))
 
+def _content(definition, values, parameters):
+    """Compare one observation. Its identified carrier is reusable by save and extraction."""
+    steps = []
+    effect = None
+    if 'material' in values:
+        material = InputRef('material')
+        evidence = None
+    else:
+        steps.append(Call('request', 'command.request.prepare', {
+            'locator': InputRef('locator'), 'query': InputRef('query')}, {'role': 'asset'}))
+        carrier, request, evidence, effect = transfer(
+            steps, '', OutputRef('request', 'request'), retained=InputRef('retained'),
+            destination=InputRef('destination') if 'destination' in values else None,
+            streamed=parameters.get('placement') == 'staged')
+        steps.extend((
+            Call('inspect', 'command.material.inspect', {'material': carrier}),
+            Call('identify', 'command.material.identify', {
+                'asset': InputRef('locator'), 'material': carrier, 'request': request,
+                'evidence': evidence, 'inspection': OutputRef('inspect', 'inspection')})))
+        material = OutputRef('identify', 'material')
+    args = {'evidence': material, 'baseline': InputRef('baseline'), 'query': InputRef('query')}
+    outputs = {'assessment': OutputRef('assess', 'assessment'), 'evidence': material,
+               'material': material}
+    if evidence is not None:
+        args['acquisition_evidence'] = evidence
+        outputs['acquisition_evidence'] = evidence
+    steps.append(Call('assess', 'command.source.assess', args))
+    return replace(definition, outputs={**definition.outputs, 'material': READABLE, 'evidence': READABLE},
+        body=GraphBody(tuple(steps), outputs, required_completions=('assess',),
+                       required_effects=(effect,) if effect else ()))
+
+
 def source(definition, values, parameters, record, catalog=None):
 
     definition = replace(definition, inputs={**definition.inputs, 'index': P('index', required=False), 'listing': P('listing', required=False), 'location': P('location', required=False), 'material': replace(READABLE, required=False), 'retained': COMMAND_MATERIAL_FETCH.inputs['retained']})
@@ -57,6 +89,9 @@ def source(definition, values, parameters, record, catalog=None):
     descriptor = getattr(publication, 'descriptor', None)
     if descriptor is not None and descriptor.delivery_mode == 'fixed_url' and (not {'index', 'listing', 'location'} & values.keys()):
         return _direct(definition, values, parameters, publication, descriptor)
+    if not {'listing', 'index', 'location'} & values.keys() and (
+            'material' in values or isinstance(values.get('locator'), PublicationAsset)):
+        return _content(definition, values, parameters)
     steps = []
     if 'listing' in values:
         listing = InputRef('listing')
@@ -70,8 +105,21 @@ def source(definition, values, parameters, record, catalog=None):
         else:
             steps.extend((Call('request', 'command.request.prepare', {'locator': InputRef('locator'), 'query': InputRef('query')}, {'role': 'index'}), Call('fetch', 'command.material.fetch', {'request': OutputRef('request', 'request')}, {'placement': 'buffered'})))
             index = OutputRef('fetch', 'material')
-        steps.append(Call('scan', 'command.publication.scan', {'index': index}))
+        budget = getattr(getattr(publication, 'settings', None), 'discovery_page_limit', 0)
+        scan = {'index': index}
+        if budget:
+            scan['query'] = InputRef('query')
+        steps.append(Call('scan', 'command.publication.scan', scan))
         listing = OutputRef('scan', 'listing')
+        if budget and 'index' not in values and 'location' not in values:
+            # One bounded layer. Next-page candidates never trigger recursive fetches.
+            steps.append(MapCall('cards', 'command.material.fetch',
+                OutputRef('scan', 'listing', path='next_pages'), item_input='request',
+                parameters={'placement': 'buffered'}, max_items=budget, window=4,
+                completion='eligible_subset', output_port='material'))
+            steps.append(Call('merge', 'command.publication.scan', {
+                **scan, 'prior': listing, 'pages': OutputRef('cards', 'items')}))
+            listing = OutputRef('merge', 'listing')
         evidence = index
     steps.extend((Call('select', 'command.issue.select', {'listing': listing, 'query': InputRef('query')}), Call('assess', 'command.source.assess', {'evidence': listing, 'baseline': InputRef('baseline'), 'query': InputRef('query')})))
     return replace(definition, outputs={**definition.outputs, 'evidence': P('listing' if 'listing' in values else 'inventory' if 'location' in values else 'material'), 'listing': P('listing', PublicationListing), 'report': P('selection_report', required=False)}, body=GraphBody(tuple(steps), {'assessment': OutputRef('assess', 'assessment'), 'evidence': evidence, 'listing': listing, 'selection': OutputRef('select', 'selection'), 'report': OutputRef('select', 'report')}, required_completions=('assess',)))

@@ -10,6 +10,9 @@ from stratbox.actions.commands._contracts import ASSESSMENT, C, P, PortContract
 DEFINITION = C(
     'command.publication.scan',
     {
+        'query': P('query', required=False),
+        'prior': P('listing', PublicationListing, required=False),
+        'pages': P('result_collection', tuple, required=False),
         'index': PortContract(
             'index',
             (Material, IdentifiedMaterial, tuple),

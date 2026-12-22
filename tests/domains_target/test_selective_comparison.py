@@ -32,7 +32,7 @@ def context(**parameters):
 
 def test_fns_typed_issue_request_preserves_read_only_post_body_in_identity():
     first = _fns_prepare_request({"query": IssueQuery(mode="exact", issues=("2026-11-10",))}, SME_PUBLICATION, context())["request"]
-    later = _fns_prepare_request({"query": IssueQuery(mode="exact", issues=("2026-11-11",))}, SME_PUBLICATION, context())["request"]
+    later = _fns_prepare_request({"query": IssueQuery(mode="exact", issues=("2026-12-10",))}, SME_PUBLICATION, context())["request"]
     assert first.read_only and first.method == "POST" and first.form == {"statDate": "10.11.2026"}
     assert first.url == later.url and request_identity(first) != request_identity(later)
     index = _fns_prepare_request({"query": IssueQuery(mode="exact", issues=("2026-11-10",))}, SME_PUBLICATION, context(role="index"))["request"]

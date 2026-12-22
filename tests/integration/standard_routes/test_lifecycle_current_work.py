@@ -40,7 +40,7 @@ class SourceHTTP:
         if request.method == 'POST':
             assert request.read_only and request.form == {'statDate':'10.11.2026'}
             return Material(self.data, 'application/json', SOURCE, metadata={'issue_id':DAY})
-        return Material(b'<select><option value="10.11.2026">10.11.2026</option></select>',
+        return Material(b'<select id="statDate"><option value="10.11.2026">10.11.2026</option></select>',
             'text/html', 'fns.sme.index')
 
 

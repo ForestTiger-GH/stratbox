@@ -29,7 +29,7 @@ DEFINITION = op(
             'request',
             'command.request.prepare',
             {'locator': InputRef('locator'), 'query': InputRef('query')},
-            {'mode': 'index'},
+            {'role': 'index'},
         ),
         Call('fetch', 'command.material.fetch', {'request': OutputRef('request', 'request')}),
         Call('scan', 'command.publication.scan', {'index': OutputRef('fetch', 'material')}),
@@ -41,7 +41,7 @@ DEFINITION = op(
         Call(
             'assess',
             'command.source.assess',
-            {'evidence': OutputRef('scan', 'listing'), 'baseline': InputRef('baseline')},
+            {'evidence': OutputRef('scan', 'listing'), 'baseline': InputRef('baseline'), 'query': InputRef('query')},
         ),
     ),
     {
@@ -54,7 +54,7 @@ DEFINITION = op(
         **{
             'assessment': COMMAND_SOURCE_ASSESS.outputs['assessment'],
             'evidence': COMMAND_MATERIAL_FETCH.outputs['material'],
-            'selection': COMMAND_ISSUE_SELECT.outputs['selection'],
+            'selection': replace(COMMAND_ISSUE_SELECT.outputs['selection'], required=False),
         },
         'evidence': PortContract('evidence', alternatives=frozenset({'material', 'listing', 'inventory'})),
         'material': replace(READABLE, required=False),
@@ -84,6 +84,6 @@ DEFINITION = op(
         identified_inputs=('dataset', 'view'),
         specialization_inputs=('dataset', 'view'),
     ),
-    recipe_bounds={'graph_nodes': 64},
+    recipe_bounds={'graph_nodes': 64, 'map_items': 20, 'map_window': 4},
     direct_errors=(),
 )

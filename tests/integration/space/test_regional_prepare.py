@@ -119,7 +119,7 @@ def test_registered_profile_uses_only_reviewed_fns_and_rosstat_sources(tmp_path)
     population = assets + 'BUL_MO_2024.xlsx'
     industry = assets + 'info-stat-06-2026.zip'
     http = ResourceHTTP({
-        SME_INDEX: (b'<option value="10.11.2026">November</option>', 'text/html'),
+        SME_INDEX: (b'<select id="statDate"><option value="10.11.2026">November</option></select>', 'text/html'),
         SME_DATA: (encoded(fixture(count=2)), 'application/json'),
         LEGAL_INDEX: (legal_index.encode(), 'text/html'), legal: _body(),
         population_index: _index(population, assets + 'BUL_MO_2025.xlsx'), population: _body(),

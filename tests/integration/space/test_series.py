@@ -205,7 +205,7 @@ def test_sme_network_policy_and_content_date_validation(tmp_path):
     from stratbox.domains.fns.common.access import SME_DATA, SME_INDEX
     day = "2026-11-10"
     data = encoded(fixture(count=2))
-    index = b'<select><option value="10.11.2026">10.11.2026</option></select>'
+    index = b'<select id="statDate"><option value="10.11.2026">10.11.2026</option></select>'
     http = ResourceHTTP({SME_INDEX: (index, "text/html"), SME_DATA: (data, "application/json")})
     with DataSpace.open(tmp_path, providers={"http": http}) as space:
         with pytest.raises(FileNotFoundError):
