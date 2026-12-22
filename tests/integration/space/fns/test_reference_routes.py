@@ -7,7 +7,6 @@ from stratbox.sdk import DataSpace, StrategyBox
 from stratbox.sdk.analytical.regional.archive import _fns
 from stratbox.sdk.space.acquisition.records import record_eligible
 from stratbox.sdk.space.acquisition.sources import invoke
-from stratbox.sdk.space.planning.goals import normalize_goals, series_request
 from stratbox.shared.data.materials.carriers import Material
 
 from .fixtures import (
@@ -88,13 +87,12 @@ def test_detached_regional_csv_has_insufficient_native_evidence(tmp_path, target
         assert space.preflight('build', target=target, issue=day, output='records').counts == {'missing': 1}
 
 
-def test_managed_wiki_currently_requires_record_writes(tmp_path, monkeypatch):
-    # Reverse this legacy constraint when transient Wiki becomes a managed goal.
-    counts = Counters()
-    counts.observe(monkeypatch)
+def test_managed_wiki_with_records_forbidden_uses_a_transient_producer(tmp_path):
     with DataSpace.open(tmp_path, mode='offline') as space:
-        _, goals, policy = normalize_goals(space, 'build', {
-            'target': SME, 'issue': SME_DAY, 'output': 'wiki', 'forbid': ('records',)})
-        with pytest.raises(ValueError, match='space.retention_conflict'):
-            series_request(space, goals[0], {}, SME, SME_DAY, policy)
-    assert counts.calls['commit'] == 0
+        bound = space.preflight('build', target=SME, issue=SME_DAY, output='wiki',
+                                material=sme_json(), forbid=('records', 'originals'))
+        graph, = bound.resolutions
+        stages = [step.kind for step in graph.steps]
+        assert 'save_product' in stages and 'extract' in stages
+        assert 'save_records' not in stages and 'save_original' not in stages
+        assert not space.store.list()

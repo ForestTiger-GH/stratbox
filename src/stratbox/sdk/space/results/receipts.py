@@ -180,4 +180,8 @@ def reopen(space, task, run_id, *, preview=False):
             if logical(actual.to_dict()) != stored:
                 raise ValueError('Universe receipt no longer matches the committed snapshot.')
         values = {'snapshot': stored}
-    return SpaceResult(space.store, path, doc, refs, assessment=assessment, values=values)
+    result = SpaceResult(space.store, path, doc, refs, assessment=assessment, values=values)
+    if task == 'statistical.goals':
+        from .leases import NamedResult
+        return NamedResult(result)
+    return result

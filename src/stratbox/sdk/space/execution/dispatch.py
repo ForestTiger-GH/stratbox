@@ -27,6 +27,9 @@ class ManagedExecution:
     def _dispatch(self, run):
         from stratbox.sdk.space.planning.requirements import thaw
         task, args = run.plan.task, thaw(run.plan.arguments)
+        if task == 'statistical.goals':
+            from stratbox.sdk.space.execution.named import execute
+            return execute(self, run)
         if task != 'sources_batch':
             run.check_cancelled()
         from stratbox.sdk.space.planning.goals import OPERATIONS

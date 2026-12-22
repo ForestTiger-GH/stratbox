@@ -129,6 +129,11 @@ class DataSpace(SpaceSession, SpaceAccess, SpaceImports, ManagedExecution):
                         'wiki' if target == TABLE_ID else TASKS[target].output)
             if options.pop('output', expected) != expected:
                 raise ValueError('space.inapplicable_goal')
+        if task == 'build':
+            from stratbox.sdk.space.planning.named import from_build
+            named = from_build(self, options)
+            if named is not None:
+                return named
         allowed = _ACQUIRE | _REFRESH | GOAL_TASKS | OPERATIONS | set(TASKS)
         if task not in allowed and task != 'sources_batch':
             raise ValueError(f'Unknown managed action: {task}')
@@ -242,6 +247,8 @@ class DataSpace(SpaceSession, SpaceAccess, SpaceImports, ManagedExecution):
         plan, witness = self._executable(task, options)
         task = plan.task
         progress = new_progress(task)
+        if plan.task == 'statistical.goals':
+            progress.name_goals(g.key for g in plan.arguments['request'].goals)
         handle = AnalyticalTaskHandle(progress)
 
         def execute():

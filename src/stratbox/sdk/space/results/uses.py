@@ -91,9 +91,9 @@ def _goal_uses(doc, goal, refs, by_key, origin):
     for ref in refs:
         if ref.key in chosen or related is not None and ref.key not in related:
             continue
-        if goal.get('target') and ref.metadata.get('target') not in {None, goal['target']}:
+        if related is None and goal.get('target') and ref.metadata.get('target') not in {None, goal['target']}:
             continue
-        if goal.get('issue') and str(ref.metadata.get('issue')) != str(goal['issue']):
+        if related is None and goal.get('issue') and str(ref.metadata.get('issue')) != str(goal['issue']):
             continue
         ordered.append(ref)
     for ref in ordered:
@@ -137,6 +137,14 @@ def build_uses(doc, refs, children):
             # One goal may cover many issues. The ordered unit identifies each occurrence.
             if goal.get('ordinal', index) != index or not goal['goal_id']:
                 raise ValueError('Invalid goal occurrence.')
+            if task == 'statistical.goals':
+                for port, identity in goal['ports'].items():
+                    purpose = 'diagnostic' if port in {'assessment', 'diagnostics'} else 'primary'
+                    yield asdict(OutputUse(goal['goal_id'], (), goal['operation'], goal['variant'],
+                        doc['task']['run_id'], str(index), port, None, purpose,
+                        None, identity, origin, doc['witness']))
+                yield from _goal_uses(doc, goal, refs, by_key, origin)
+                continue
             if goal.get('status', 'verified') != 'verified':
                 if goal.get('primary_keys'):
                     raise ValueError('Unverified primary result.')

@@ -132,3 +132,45 @@ def inspect(space, plan):
                               goal.action or '', case))
     return SpaceReview(plan, tuple(items), not any(r.rejection for r in graph.routes), (graph,),
                        access_digest=space._access_digest())
+
+
+def from_build(space, options):
+    """Adapt dated registered source builds requiring transient positions or typed products."""
+    from stratbox.actions.preparation.goals import Goal
+    from stratbox.actions.preparation.selection import product_for
+    from .goals import bounded
+    target = options.get('target')
+    if not isinstance(target, str) or not options.get('issue'):
+        return None
+    if options.get('output') != 'wiki' and not options.get('aligned_date') and not (
+            options.get('profile') and 'record_scope' not in options):
+        return None
+    try:
+        record = space._catalog.domains.get(target, kind='series')
+    except (StratboxError, ValueError):
+        return None
+    if not getattr(record, 'statistical_service', None):
+        return None
+    if options.keys() - {'target', 'issue', 'output', 'goal_id', 'product', 'profile', 'retain', 'forbid',
+                         'format', 'filename', 'material', 'scope', 'view_parameters', 'product_format',
+                         'records_only', 'known_at', 'select', 'aligned_date', 'retain_original'}:
+        return None
+    result = options.get('output', 'records')
+    if result == 'wiki' and options.get('product', True) not in (True, product_for(space._catalog, target)):
+        raise ValueError('space.inapplicable_goal')
+    retained = bounded(options.get('retain', ()), scalar=True)
+    if options.get('retain_original'):
+        retained += ('originals',)
+    retained = tuple(dict.fromkeys((*retained, result)))
+    arguments = {key: options[key] for key in ('material', 'format', 'filename') if key in options}
+    params = dict(options.get('view_parameters') or {})
+    if options.get('product_format'):
+        params['format'] = options['product_format']
+    if options.get('records_only') and arguments:
+        raise ValueError('space.inapplicable_record_entrance')
+    goal = Goal(options.get('goal_id', 'goal-0'), result=result, target=target, issue=options['issue'],
+                aligned_date=options.get('aligned_date'), profile=options.get('profile'), scope=options.get('scope'),
+                inputs=arguments, parameters=params, select=options.get('select'), retain=retained,
+                read_from=('records',) if options.get('records_only') else None)
+    return intent(space, Request((goal,), known_at=options.get('known_at'), network=space.network,
+                                 forbid=bounded(options.get('forbid', ()), scalar=True)))

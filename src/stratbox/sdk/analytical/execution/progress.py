@@ -65,6 +65,10 @@ class AnalyticalTaskHandle:
         """Read a branch of a child run or a recently settled compact child summary."""
         return self._progress.run_progress(run_id, parent_id, offset=offset, limit=limit)
 
+    def cancel_goal(self, key):
+        """Withdraw a single named demand, preserving work needed by other consumers."""
+        return self._progress.cancel_goal(key)
+
     def cancel(self):
         return self._progress.cancel()
 
@@ -119,6 +123,25 @@ class TaskProgress:
         self._cancel = self._closed = False
         self._context = self._final = self._last = None
         self._last_meaning = None
+
+    def name_goals(self, keys):
+        with self._lock:
+            self._goal_keys = frozenset(keys)
+            self._withdrawn = set()
+
+    def cancel_goal(self, key):
+        with self._lock:
+            if key not in getattr(self, '_goal_keys', ()):
+                raise KeyError(key)
+            if self._closed:
+                return False
+            self._withdrawn.add(key)
+            self._version += 1
+            return True
+
+    def withdrawn(self):
+        with self._lock:
+            return frozenset(getattr(self, '_withdrawn', ()))
 
     @contextmanager
     def follow(self, child):

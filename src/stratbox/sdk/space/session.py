@@ -87,34 +87,50 @@ class ManagedRun:
             finally:
                 self._borrowed.pop()
 
-    def record_prepared(self, box, plan, stage, consume, *, after_submit=None):
-        """Reconcile the submitted handle even if progress or the consumer fails."""
+    def begin_prepared(self, box, plan, stage, *, unit=None):
+        """Return a tracked live action without waiting on the coordinator."""
         self.check_cancelled()
         stream = box.session.journal.checkpoint().stream_id
         handle = box.submit(plan)
         row = dict(action=plan.action_id, run_id=handle.run_id, stream_id=stream, stage=stage,
                    plan=plan.fingerprint, scope='root', retention='profile' if getattr(box, '_space_acquisition', False) else 'session',
                    outcome='unknown')
+        try:
+            with self._action_lock:
+                self._actions.append(row)
+            self.progress.register(handle, plan.action_id, stage)
+            if unit is not None:
+                self.progress.admitted(handle, unit)
+                row['unit'] = unit
+        except BaseException:
+            self.abort_prepared((handle, row))
+            raise
+        return handle, row
+
+    def abort_prepared(self, submitted):
+        handle, row = submitted
+        with suppress(Exception):
+            handle.cancel()
         result = None
         try:
-            try:
-                with self._action_lock:
-                    self._actions.append(row)
-                self.progress.register(handle, plan.action_id, stage)
-                if after_submit is not None:
-                    # The action runs in the existing executor. Keep the writer on its owning thread.
-                    self.check_cancelled()
-                    after_submit()
-            except BaseException:
-                with suppress(Exception):
-                    handle.cancel()
-                with suppress(Exception):
-                    result = handle.result()
-                    row['outcome'] = result.outcome
-                raise
+            with suppress(Exception):
+                result = handle.result()
+                row['outcome'] = result.outcome
+            with suppress(Exception):
+                self.progress.settle(handle, result)
+        finally:
+            if result is not None:
+                result.close()
+
+    def finish_prepared(self, submitted, consume):
+        handle, row = submitted
+        result = None
+        try:
             result = handle.result()
             with self._action_lock:
                 row['outcome'] = result.outcome
+                if getattr(result, 'unresolved_effect_ids', ()):
+                    row['unresolved_effect_ids'] = list(result.unresolved_effect_ids)
             result.require()
             try:
                 value = consume(result)
@@ -133,6 +149,18 @@ class ManagedRun:
             finally:
                 if result is not None:
                     result.close()
+
+    def record_prepared(self, box, plan, stage, consume, *, after_submit=None):
+        """Reconcile the submitted handle even if progress or the consumer fails."""
+        submitted = self.begin_prepared(box, plan, stage)
+        if after_submit is not None:
+            try:
+                self.check_cancelled()
+                after_submit()
+            except BaseException:
+                self.abort_prepared(submitted)
+                raise
+        return self.finish_prepared(submitted, consume)
 
     def record_action(self, box, action, inputs, target, parameters, *, after_submit=None):
         self.check_cancelled()

@@ -103,7 +103,7 @@ class SpaceResult:
         return tuple(by_key[key] for key in keys)
 
     def primary(self, goal=None, *, child=None):
-        if self.outcome not in {'succeeded', 'partial'}:
+        if self.outcome not in {'succeeded', 'partial'} and self.manifest['task']['name'] != 'statistical.goals':
             return ()
         if self.manifest['task']['name'] == 'sources_batch' and child is not None:
             branches = [c for c in self.children if c.manifest['space_lineage']['ordinal'] == child]

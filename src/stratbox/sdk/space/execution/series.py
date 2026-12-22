@@ -142,7 +142,9 @@ def _extract(box, route, item, parameters, *, after_submit=None):
     params = {**parameters, "format": item.format}
     if route.target == "cbr.service_network.territorial_offices":
         params["as_of"] = issue["as_of"]
-    return invoke(box, "operation.series.extract_any", {"material": item.material, "issue": issue},
+    payload = ({"physical": item.physical} if getattr(item, "physical", None) is not None
+               else {"material": item.material})
+    return invoke(box, "operation.series.extract_any", {**payload, "issue": issue},
                   route.target, after_submit=after_submit, **params)["dataset"]
 
 
@@ -259,12 +261,15 @@ def refresh(space, target, issue=None, *, asset_id=None, product=None, scope=Non
     """Publish native observations and optionally align, render and publish a scoped product."""
     route = options["resolution"].requirement.route
     if product is True:
-        product = "cbr.offices.table" if target == OFFICES else target + ".regional"
+        from stratbox.actions.preparation.selection import product_for
+        product = "cbr.offices.table" if target == OFFICES else product_for(space._catalog, target)
     if product and product not in space.routes.products:
         raise ValueError(f"Unknown product {product}.")
     with space.box() as box:
         if product:
-            contract = box.domains.get(product, kind="product").product_contract
+            record = box.domains.get(product, kind="product")
+            contract = record.product_contract
+            statistical = bool(record.settings.get("view_profiles"))
             if (not contract or len(contract.profiles) != 1
                     or not any(target in rule.target_ids for rule in contract.member_rules)):
                 raise ValueError(f"{product} requires another input or a composite task.")
@@ -310,12 +315,17 @@ def refresh(space, target, issue=None, *, asset_id=None, product=None, scope=Non
                     raise parsed.parse_error
             dataset = _interpret(space, box, route, item, outputs, parameters or {},
                                  parsed=parsed.dataset if parsed else None)
-        if align or product:
+        if align or (product and not statistical):
             dataset = invoke(box, "command.observations.align", {"dataset": dataset}, target)["dataset"]
         if product:
-            view = invoke(box, "command.view.prepare", {"dataset": dataset}, product, **(view_parameters or {}))["view"]
-            rendered = invoke(box, "command.product.render", {"view": view}, product,
-                              format=product_format)["product"]
+            if statistical:
+                params = {"view_profile": "native", **(view_parameters or {}), "format": product_format}
+                rendered = invoke(box, "operation.product.render", {"dataset": dataset}, product,
+                                  **params)["representation"]
+            else:
+                view = invoke(box, "command.view.prepare", {"dataset": dataset}, product, **(view_parameters or {}))["view"]
+                rendered = invoke(box, "command.product.render", {"view": view}, product,
+                                  format=product_format)["product"]
             if rendered.media_type.split(";")[0] != profile.media_type.split(";")[0]:
                 raise ValueError("Unexpected product media type.")
             scope = scope or "issue-" + fingerprint((target, dataset.issue_id, view_parameters or {}))[:16]

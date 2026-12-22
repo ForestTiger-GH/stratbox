@@ -1,0 +1,150 @@
+"""Independent goal proofs and scoped access to retained logical outputs."""
+from __future__ import annotations
+
+from contextlib import ExitStack
+from dataclasses import dataclass
+from threading import RLock
+
+from stratbox.actions.preparation.goals import PORTS
+from stratbox.shared.data.codecs.identity import fingerprint
+
+
+def identity(port, value):
+    if port == 'offer':
+        return fingerprint(value.descriptor)
+    return fingerprint(value)
+
+
+def goal_row(ctx, output, ordinal):
+    key = output.goal
+    route, goal = ctx.routes[key], ctx.goals[key]
+    indices = (output.value, *output.writes)
+    errors = [ctx.failures[i] for i in indices if i in ctx.failures]
+    states = {state for state, _ in errors}
+    state = next((name for name in ('unknown', 'failed', 'cancelled', 'blocked', 'partial')
+                  if name in states), 'failed' if errors else 'succeeded')
+    ports = ctx.values.get(output.value, {})
+    if key in ctx.withdrawn:
+        ports = {}
+        if state != 'unknown':
+            state = 'cancelled'
+    accepted = {k: ports[k] for k in PORTS.get(goal.result, ports) if k in ports}
+    hashes = {k: identity(k, v) for k, v in accepted.items()}
+    refs = tuple(ref for index in output.writes for ref in ctx.values.get(index, {}).get('group', ()))
+    if refs and all(i not in ctx.failures for i in output.writes):
+        accepted['group'] = refs
+    status = 'verified' if state == 'succeeded' else state
+    step = ctx.graph.steps[output.value]
+    row = dict(goal_id=key, ordinal=ordinal, target=goal.target, issue=route.demand.issue,
+               operation=goal.action or step.action or step.kind, output=goal.result or 'value',
+               variant=route.entrance.case if route.entrance else step.kind, status=status,
+               outcome=state, diagnostics=[code for _, code in errors], ports=hashes,
+               select=list(goal.select or ()), checks=list(route.demand.checks), mask=list(route.mask),
+               writes=list(goal.retain), group_complete='group' in accepted,
+               primary_keys=[r.key for r in refs if r.role == goal.result],
+               group_keys=[r.key for r in refs])
+    return row, accepted, refs
+
+
+@dataclass(frozen=True)
+class GoalResult:
+    _result: object
+    _row: dict
+
+    @property
+    def outcome(self):
+        return self._row['outcome']
+
+    @property
+    def assessment(self):
+        if self.accepted('assessment'):
+            return self.output('assessment')
+        if self.accepted('dataset'):
+            dataset = self.output('dataset')
+            return getattr(dataset, 'assessment', getattr(dataset, 'coverage', None))
+        return None
+
+    @property
+    def diagnostics(self):
+        return tuple(self._row['diagnostics'])
+
+    def accepted(self, port):
+        if port == 'group':
+            return self._row['group_complete']
+        with self._result._lock:
+            values = self._result._live.get(self._row['goal_id'], {})
+            return port in values and not (port == 'offer' and values[port].closed)
+
+    def output(self, port):
+        with self._result._lock:
+            if not self.accepted(port):
+                if port in self._row['ports']:
+                    raise ValueError('goals.expired_lease')
+                raise KeyError(port)
+            if port == 'group':
+                return self._result.members(goal=self._row['goal_id'])
+            value = self._result._live[self._row['goal_id']][port]
+            if identity(port, value) != self._row['ports'][port]:
+                raise ValueError('goals.changed_value')
+            return value
+
+
+class _Selection(tuple):
+    """Preserve file iteration for existing store consumers, adding port-based selection."""
+
+    def __new__(cls, owner, refs):
+        instance = super().__new__(cls, refs)
+        instance.owner = owner
+        return instance
+
+    def __call__(self, *ports):
+        return select_ports(self.owner, ports)
+
+
+class NamedResult:
+    def __init__(self, base, values=None, lease=None):
+        self._base, self._live = base, values or {}
+        self._lease, self._lock = lease or ExitStack(), RLock()
+        self._rows = {r['goal_id']: r for r in base.manifest['goals']}
+
+    def __getattr__(self, key):
+        return getattr(self._base, key)
+
+    def goal(self, key):
+        return GoalResult(self, self._rows[key])
+
+    @property
+    def selection(self):
+        return _Selection(self, self._base.selection)
+
+    @property
+    def closed(self):
+        return self._lease is None
+
+    def close(self):
+        with self._lock:
+            lease, self._lease = self._lease, None
+            self._live.clear()
+        if lease is not None:
+            lease.close()
+
+    def __enter__(self):
+        if self.closed:
+            raise ValueError('goals.expired_lease')
+        return self
+
+    def __exit__(self, *exc):
+        self.close()
+
+
+def select_ports(owner, ports):
+    if not ports or any(port != 'group' for _, port in ports):
+        raise ValueError('goals.group_required')
+    return tuple(dict.fromkeys(ref for key, port in ports for ref in owner.goal(key).output(port)))
+
+
+def delivery(ctx, goal):
+    members = ctx.resolve(goal.inputs['selection'])
+    selection = tuple(ref for group in members for ref in group)
+    return {'offer': ctx.lease.enter_context(ctx.space.offer(selection, operation=goal.action,
+                                                            **goal.parameters))}

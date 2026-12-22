@@ -41,6 +41,12 @@ def product_for(catalog, series):
 def close(catalog, request, goal):
     if goal.action:
         catalog.actions.get(goal.action)
+        if goal.action not in DELIVERY and goal.action not in {
+                'operation.observations.align', 'operation.observations.standardise',
+                'operation.series.extract_any', 'operation.product.render', 'operation.calculate.formula',
+                'command.publication.scan', 'command.issue.select', 'command.material.inspect',
+                'command.product.verify', 'operation.records.open'}:
+            raise ValueError('goals.explicit_action_requires_bound_authority')
         if goal.action in DELIVERY:
             if set(goal.parameters) - {'compression', 'max_bytes', 'max_members', 'max_output_bytes',
                                        'max_scratch_bytes', 'lifetime'}:
