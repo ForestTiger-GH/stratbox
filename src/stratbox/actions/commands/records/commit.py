@@ -20,7 +20,7 @@ DEFINITION = C(
     resource='storage_write', effects=('records.commit',), providers=('record_store',),
     access_requirements=tuple(AccessRequirement('record_store', method, input_name='request')
                               for method in ('describe', 'commit', 'reconcile')),
-    direct_errors=(ErrorRef('statistics.profile_invalid'), ErrorRef('statistics.native_basis_required'),
+    direct_errors=(ErrorRef('source.context_conflict'), ErrorRef('statistics.profile_invalid'), ErrorRef('statistics.native_basis_required'),
                    ErrorRef('effect.identity_conflict'), ErrorRef('effect.rejected'), ErrorRef('dataset.unknown'),
                    ErrorRef('provider.undeclared'),),
 )

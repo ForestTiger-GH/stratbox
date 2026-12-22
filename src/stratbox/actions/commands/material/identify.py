@@ -36,7 +36,7 @@ DEFINITION = C(
     handler='stratbox.core.commands.materials:material_identify',
     summary='Qualify source attribution against material, acquisition and inspection evidence.',
     description='Qualify source attribution against material, acquisition and inspection evidence.',
-    parameters=parameter_contracts(('asset_id', 'format', 'issue_id', 'source_id')),
+    parameters=parameter_contracts(('asset_id', 'format', 'issue_id', 'source_id', 'claim_from_pin')),
     source_binding=SourceBindingPolicy(specialization_inputs=('dataset', 'view')),
     data_stages={'material': 'original'},
     action_stage='inspect',

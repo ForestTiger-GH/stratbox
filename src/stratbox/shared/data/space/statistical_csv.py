@@ -2,6 +2,7 @@
 from collections.abc import Mapping
 import csv
 from dataclasses import fields, replace
+from datetime import datetime
 from hashlib import sha256
 from io import StringIO
 import json
@@ -10,7 +11,7 @@ from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.data.codecs.canonical import canonical_tree
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.codecs.portable import restore_tree
-from stratbox.shared.data.datasets.statistical import RecordProfile, StatisticalTable
+from stratbox.shared.data.datasets.statistical import RecordProfile, StatisticalCoverage, StatisticalTable
 from stratbox.shared.data.space.observation_csv import (
     MAX_COLUMNS, MAX_FIELD, MAX_ROWS, _decode, _tags, decoded_csv, encode_cell,
 )
@@ -35,7 +36,7 @@ def _restore(token):
 
 
 def _cell(value):
-    if isinstance(value, (tuple, Mapping, bytes)):
+    if isinstance(value, (tuple, Mapping, bytes, datetime)):
         return 'portable', _portable(value)
     return encode_cell(value)
 
@@ -46,12 +47,13 @@ def validate_table(dataset):
         raise ValueError('records.table_required')
     table = replace(dataset)
     coverage = table.coverage
-    observed = set()
+    observed, seen = set(), set()
     for row in table.rows:
-        coordinate = row.get('coordinate')
-        if coordinate is None:
-            coordinate = (str(row[table.key[0]]) if len(table.key) == 1
-                          else fingerprint(tuple(row[key] for key in table.key)))
+        coordinate = (str(row[table.key[0]]) if len(table.key) == 1
+                      else fingerprint(tuple(row[key] for key in table.key)))
+        if row.get('coordinate', coordinate) != coordinate or coordinate in seen:
+            raise ValueError('records.coordinate_mismatch')
+        seen.add(coordinate)
         status = row['value_status']
         if status in ('reported', 'derived'):
             observed.add(coordinate)
@@ -97,7 +99,8 @@ def encode_group(dataset, profile, selection, *, purpose='source'):
     """Seal one visible table and its inseparable descriptor. No storage or network calls."""
     _admit(dataset, profile, selection, purpose)
     columns = profile.order
-    losses = tuple(sorted({key for row in dataset.rows for key in row if key not in columns}))
+    source_columns = tuple(sorted({key for row in dataset.rows for key in row}))
+    losses = tuple(name for name in source_columns if name not in columns)
     if losses and (profile.loss_policy == 'exact' or dataset.receipts):
         raise ValueError('records.lossless_projection_required')
     projected = replace(dataset, rows=tuple({name: row[name] for name in columns if name in row}
@@ -133,7 +136,7 @@ def encode_group(dataset, profile, selection, *, purpose='source'):
     descriptor = dict(writer=WRITER, version=VERSION, target=dataset.series, issue=dataset.issue,
                       edition=dataset.edition, table=dataset.table, schema=profile.schema,
                       profile_id=profile.id, profile_identity=profile.identity, selection_id=selection,
-                      kind=dataset.kind, row_count=len(projected.rows), columns=columns, types=runs,
+                      source_columns=source_columns, kind=dataset.kind, row_count=len(projected.rows), columns=columns, types=runs,
                       coverage_identity=dataset.coverage.identity, basis=_portable(basis),
                       sha256=sha256(data).hexdigest(), source_identity=dataset.identity,
                       projected_identity=projected.identity, loss_policy=profile.loss_policy, losses=losses)
@@ -168,6 +171,16 @@ def verify_rows(data, descriptor):
     return tuple(rows)
 
 
+def coverage_proof(descriptor):
+    """Use a stable denominator even when the observed coordinates change."""
+    basis = _restore(descriptor['basis'])
+    coverage = basis['coverage']
+    if (type(coverage) is not StatisticalCoverage or coverage.identity != descriptor['coverage_identity']
+            or coverage.scope != descriptor['selection_id']):
+        raise ValueError('records.coverage_conflict')
+    return coverage
+
+
 def reconstruct(rows, descriptor, profile, selection, *, purpose='source'):
     if not descriptor.get('basis'):
         raise ValueError('records.basis_required')
@@ -186,10 +199,16 @@ def reconstruct(rows, descriptor, profile, selection, *, purpose='source'):
             or len(rows) != descriptor['row_count'] or table.identity != descriptor['projected_identity']):
         raise ValueError('records.dataset_identity_mismatch')
     losses = tuple(descriptor['losses'])
+    present = {key for row in rows for key in row}
+    if (set(losses) & present or tuple(sorted(present | set(losses))) != tuple(descriptor['source_columns'])):
+        raise ValueError('records.loss_claim_invalid')
     if profile.loss_policy == 'exact':
         if losses or table.identity != descriptor['source_identity']:
             raise ValueError('records.exact_identity_required')
-    elif set(losses) & set(profile.order) or len(losses) != len(set(losses)):
+    elif (any(type(name) is not str or not name.strip() for name in losses)
+          or losses != tuple(sorted(set(losses))) or set(losses) & set(profile.order)
+          or bool(losses) != (table.identity != descriptor['source_identity'])
+          or losses and table.receipts):
         raise ValueError('records.loss_claim_invalid')
     return {'dataset': table, 'assessment': assessment, 'losses': losses}
 

@@ -1,6 +1,6 @@
 """Independent record replay, commit boundaries and bounded recovery without O or HTTP."""
 from dataclasses import replace
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 from hashlib import sha256
 
@@ -24,7 +24,7 @@ ISSUE = '2026-12-10'
 def sample(kind='native', *, scope='regions', value='1.50', loss='exact'):
     row = {'area': '007', 'period': date(2026, 12, 10), 'value': Decimal(value), 'unit': 'persons',
            'scale': 1, 'value_status': 'derived' if kind == 'derived' else 'reported',
-           'evidence_ref': 'source:17', 'raw_token': '00' + value,
+           'evidence_ref': 'source:17', 'raw_token': '00' + value, 'sample_time': datetime(2026, 10, 25, 2, fold=1),
            'dimensions': (('group', 'micro'), ('code', '07'))}
     coverage = StatisticalCoverage(scope, ('007',), ('007',), controls=('sum',))
     table = StatisticalTable(kind, TARGET, ISSUE, 'release-2', 'counters', (row,), ('area',), coverage,
@@ -87,6 +87,9 @@ def test_lost_basis_or_wrong_scope_prevents_replay(kind):
         reconstruct(rows, descriptor, profile, 'regions', purpose='wiki')
     with pytest.raises(ValueError, match='pin_mismatch'):
         verify_rows(group['data'] + b'!', descriptor)
+    spoofed = dict(dataset.rows[0], area='008', coordinate='007')
+    with pytest.raises(ValueError, match='coordinate_mismatch'):
+        encode_group(replace(dataset, rows=(spoofed,)), profile, 'regions')
     with pytest.raises(ValueError, match='missing_control'):
         encode_group(replace(dataset, coverage=replace(dataset.coverage, controls=())), profile, 'regions')
     with pytest.raises(ValueError, match='observed_scope_mismatch'):
@@ -195,3 +198,30 @@ def test_source_replay_does_not_inspect_originals(tmp_path, monkeypatch):
         assert result.primary() == (ref,)
         assert result.dataset.identity == dataset.identity
         assert not (tmp_path / 'originals').exists()
+
+
+def test_projection_must_report_exactly_the_omitted_columns():
+    dataset, profile = sample(loss='projection')
+    group = encode_group(dataset, profile, 'regions')
+    descriptor = group['descriptor']
+    rows = verify_rows(group['data'], descriptor)
+    for losses in ((), ('value',), ('other',), ('omitted', 'omitted')):
+        with pytest.raises(ValueError, match='loss_claim_invalid'):
+            reconstruct(rows, dict(descriptor, losses=losses), profile, 'regions')
+
+
+def test_expected_generation_does_not_authorise_coverage_regression(tmp_path):
+    base, profile = sample()
+    full = replace(base, rows=(base.rows[0], dict(base.rows[0], area='008')),
+                   coverage=StatisticalCoverage('regions', ('007', '008'), ('007', '008'), controls=('sum',)))
+    partial = replace(base, coverage=StatisticalCoverage(
+        'regions', ('007', '008'), ('007',), missing=('008',), controls=('sum',)))
+    with DataSpace.open(tmp_path, mode='offline') as space:
+        owner = slot(space, full, profile)
+        prior = owner.commit(owner.request, encode_group(full, profile, 'regions'))
+        for table in (partial, base):
+            update = slot(space, table, profile, prior['generation'])
+            with pytest.raises(ValueError, match='coverage_regression'):
+                update.commit(update.request, encode_group(table, profile, 'regions'))
+            assert owner.reconcile(owner.request) == prior
+            assert len(space.store.list('records')) == 1

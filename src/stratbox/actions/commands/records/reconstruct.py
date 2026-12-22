@@ -17,5 +17,5 @@ DEFINITION = C(
     summary='Restore and qualify the statistical basis of a complete verified member.',
     description='Restore and qualify the statistical basis of a complete verified member.',
     action_stage='extract',
-    direct_errors=(ErrorRef('statistics.profile_invalid'), ErrorRef('statistics.native_basis_required'),),
+    direct_errors=(ErrorRef('source.context_conflict'), ErrorRef('statistics.profile_invalid'), ErrorRef('statistics.native_basis_required'),),
 )

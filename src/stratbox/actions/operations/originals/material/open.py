@@ -21,7 +21,8 @@ DEFINITION = op(
         Call('read', READ.id, {'location': InputRef('reference')}),
         Call('inspect', INSPECT.id, {'material': _MATERIAL}),
         Call('identify', IDENTIFY.id, {'material': _MATERIAL, 'inspection': _INSPECTION,
-                                      'evidence': _EVIDENCE, 'claim': InputRef('claim')})),
+                                      'evidence': _EVIDENCE, 'claim': InputRef('claim')},
+             parameters={'claim_from_pin': True})),
     {'material': OutputRef('identify', 'material'), 'assessment': OutputRef('identify', 'assessment'),
      'inspection': _INSPECTION, 'evidence': _EVIDENCE}, contracts=_OUTPUTS, checks=('inspect', 'identify'),
     function=Function.ACQUISITION, transitions=(

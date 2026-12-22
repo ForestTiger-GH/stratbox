@@ -16,10 +16,14 @@ def _qualified(call, *args, **kwargs):
         raise StratboxValueError('statistics.profile_invalid') from error
 
 
+def _check_target(context, target):
+    if context.parameters.get('source_id', target) != target:
+        raise StratboxValueError('source.context_conflict')
+
+
 def validate(inputs, settings, context):
     dataset = inputs['dataset']
-    if context.parameters.get('source_id', dataset.series) != dataset.series:
-        raise StratboxValueError('source.context_conflict')
+    _check_target(context, dataset.series)
     try:
         return {'dataset': dataset, 'assessment': validate_table(dataset)}
     except (ValueError, KeyError, TypeError) as error:
@@ -27,6 +31,7 @@ def validate(inputs, settings, context):
 
 
 def encode(inputs, settings, context):
+    _check_target(context, inputs['dataset'].series)
     group = _qualified(encode_group, inputs['dataset'], inputs['profile'], inputs['selection'],
                        purpose=inputs.get('purpose', 'source'))
     return {'group': group, 'descriptor': group['descriptor']}
@@ -37,6 +42,7 @@ def restore(inputs, settings, context):
     descriptor = evidence.get('descriptor')
     if not descriptor or not descriptor.get('basis'):
         raise StratboxValueError('statistics.native_basis_required')
+    _check_target(context, descriptor.get('target'))
     rows = inputs['rows']
     if (fingerprint(descriptor) != evidence.get('group_identity')
             or descriptor.get('sha256') != evidence.get('sha256')
@@ -50,6 +56,7 @@ def restore(inputs, settings, context):
 def commit(inputs, settings, context):
     request, group = inputs['request'], inputs['group']
     _qualified(verify_group, group, inputs['profile'], inputs['selection'], purpose=inputs.get('purpose', 'source'))
+    _check_target(context, group['descriptor']['target'])
     provider = context.provider('record_store')
     slot = provider.describe(request)
     meta = group['descriptor']

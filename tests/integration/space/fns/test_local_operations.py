@@ -53,3 +53,22 @@ def test_registration_keeps_read_and_write_capabilities_separate():
     retain = actions.get('operation.originals.retain')
     assert tuple(step.action_id for step in retain.body.steps) == ('command.artifact.commit',)
     assert retain.body.required_effects == ('save',)
+
+
+def test_direct_original_retention_and_pinned_open(tmp_path):
+    from stratbox.core.storage.filestore import LocalFileStore
+    from stratbox.shared.data.materials.attribution import SourceClaim
+    from stratbox.shared.data.materials.carriers import Material
+    from .fixtures import SME, SME_DAY, sme_json
+
+    with StrategyBox(providers={'filestore': LocalFileStore(tmp_path)}) as box:
+        material = Material(sme_json(), 'application/json', SME)
+        claim = SourceClaim(SME, SME_DAY, 'statistics')
+        accepted = invoke(box, 'command.material.identify', {'material': material, 'claim': claim})
+        saved = invoke(box, 'operation.originals.retain',
+                       {'material': accepted['material'], 'destination': 'objects'})
+        assert saved['receipt'].status == 'confirmed'
+        loaded = invoke(box, 'operation.originals.open', {'reference': saved['reference']})
+        assert loaded['material'].identity == material.identity
+        assert loaded['material'].claim == claim
+        assert loaded['evidence'].assurance == 'identity_checked'

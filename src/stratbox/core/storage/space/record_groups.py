@@ -1,5 +1,6 @@
 """One request-bound managed record publication with optimistic generation control."""
 from stratbox.shared.data.codecs.identity import fingerprint
+from stratbox.shared.data.space.statistical_csv import coverage_proof
 from stratbox.shared.data.space.layout import coordinate, relative_path
 
 
@@ -27,7 +28,8 @@ class RecordCommit:
 
     def _receipt(self, ref):
         if (ref.role != 'records' or ref.prefix != self._prefix or ref.metadata.get('request') != self.request
-                or ref.metadata.get('table_sha256') != ref.sha256 or self._store.probe(ref) != 'ready'):
+                or ref.metadata.get('table_sha256') != ref.sha256 or not self._store.check_members((ref,))
+                or self._store.probe(ref) != 'ready'):
             raise ValueError('records.postcondition_failed')
         return dict(request=self.request, operation='records.commit', provider_scope=self._store.space_id,
                     group=ref.metadata['group_identity'], references=(ref.key,), digests=(ref.sha256,),
@@ -46,7 +48,10 @@ class RecordCommit:
                        ('target', 'issue', 'table', 'profile_identity', 'selection_id', 'source_identity'))):
             raise ValueError('records.slot_conflict')
         member = 'table/part-0001.csv'
-        metadata = dict(target=slot['target'], asset_id=slot['asset'], issue=slot['issue'],
+        coverage = coverage_proof(descriptor)
+        denominator = fingerprint((coverage.scope, coverage.expected, coverage.excluded))
+        metadata = dict(coverage_complete=coverage.complete, denominator_identity=denominator,
+                        controls=coverage.controls, target=slot['target'], asset_id=slot['asset'], issue=slot['issue'],
                         issue_id=slot['issue'], schema=descriptor['schema'], writer=descriptor['writer'],
                         profile_id=descriptor['profile_id'], selection_id=slot['selection_id'],
                         table_sha256=descriptor['sha256'], row_count=descriptor['row_count'],

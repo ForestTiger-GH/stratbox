@@ -47,6 +47,7 @@ _CONTRACTS = {
     'encoding': ParameterContract(str, nullable=True, description='Explicit encoding selection.'),
     'encoding_basis': ParameterContract(str, nullable=True, description='Explicit encoding basis selection.'),
     'expected_destination': ParameterContract(object, nullable=True, role='configuration', description='Typed expected destination configuration owned by the selected method.'),
+    'claim_from_pin': ParameterContract(bool, description='Restore asserted coordinates from a verified read.'),
     'expected_identity': ParameterContract(object, nullable=True, role='configuration', description='Typed expected identity configuration owned by the selected method.'),
     'expected_issues': ParameterContract((tuple, list, frozenset, set), nullable=True, role='selection', description='Selected expected issues in the declared order.'),
     'expected_members': ParameterContract((tuple, list, frozenset, set), nullable=True, role='selection', description='Selected expected members in the declared order.'),

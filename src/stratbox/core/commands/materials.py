@@ -19,6 +19,19 @@ def material_list(inputs, settings, context):
 
 def material_identify(inputs, settings, context):
     """Check evidence even when the caller supplied an already identified carrier."""
+    if context.parameters.get('claim_from_pin'):
+        from stratbox.shared.data.materials.acquisition import ReadEvidence
+        from stratbox.shared.data.materials.attribution import SourceClaim
+        material = inputs['material']
+        evidence = inputs.get('evidence')
+        if (not isinstance(evidence, ReadEvidence) or evidence.assurance != 'identity_checked'
+                or evidence.material_identity != material.identity):
+            raise ExecutionFailure('source.acquisition_evidence_conflict')
+        meta = material.metadata
+        if not inputs.get('claim') and material.source_id and meta.get('asset_id'):
+            # Preserve the asserted occurrence. A local read cannot prove publisher currency.
+            inputs = dict(inputs, claim=SourceClaim(material.source_id, meta.get('issue_id') or '',
+                                                  meta['asset_id'], 'asserted'))
     result = attribution.material_identify(inputs, settings, context.parameters, context)
     value = resolve_material_semantics(inputs['material'])
     for name in ('inspection', 'evidence'):

@@ -15,5 +15,5 @@ DEFINITION = C(
     summary='Encode a validated table under an explicit record profile.',
     description='Encode a validated table under an explicit record profile.',
     action_stage='prepare',
-    direct_errors=(ErrorRef('statistics.profile_invalid'), ErrorRef('statistics.native_basis_required'),),
+    direct_errors=(ErrorRef('source.context_conflict'), ErrorRef('statistics.profile_invalid'), ErrorRef('statistics.native_basis_required'),),
 )

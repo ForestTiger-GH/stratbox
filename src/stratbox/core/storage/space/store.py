@@ -378,6 +378,12 @@ class SpaceStore(PublicationTree):
                 raise ValueError('records.stale_generation')
             if current and self.probe(current[0]) != 'ready':
                 raise ValueError('records.prior_generation_unverified')
+            if current:
+                previous = current[0].metadata
+                if (previous['denominator_identity'] != metadata['denominator_identity']
+                        or previous['coverage_complete'] and not metadata['coverage_complete']
+                        or not set(previous['controls']) <= set(metadata['controls'])):
+                    raise ValueError('records.coverage_regression')
             result, = self.publish('records', prefix, {member: data}, metadata=metadata, basis=basis)
             return result
 
