@@ -23,6 +23,13 @@ TASK = 'statistical.goals'
 
 
 def intent(space, request):
+    from stratbox.actions.preparation.goals import references
+    parents = {g.key: g for g in request.goals}
+    for goal in request.goals:
+        for ref in references(goal.inputs):
+            source = parents[ref.goal]
+            if source.action and ref.port not in space._catalog.actions.get(source.action).outputs:
+                raise ValueError('goals.unknown_port')
     goals = tuple(close(space._catalog, request, g) for g in request.goals)
     arguments = MappingProxyType({'request': request, 'demands': goals})
     return SpacePlan(space._binding, TASK, arguments, plan_digest(TASK, arguments, (), None),
@@ -94,6 +101,10 @@ def _observe(space, access, request, goal, demand):
             return (Entrance(case, demand.partition, pending=('validate_' + case,)),)
     route = space.routes.resolve(goal.target, purpose='originals')
     pin = inputs.get('reference')
+    if pin is not None:
+        from stratbox.shared.data.space.refs import FileRef
+        if not isinstance(pin, FileRef) or pin.space_id != space.space_id:
+            return (Entrance('reference', rejection='foreign_pin'),)
     force_remote = 'selection' in inputs or 'listing' in inputs
     local = not force_remote and (space.mode != 'refresh' or pin is not None or request.network == 'offline')
     choices = []
@@ -102,7 +113,13 @@ def _observe(space, access, request, goal, demand):
         if position == 'records' and ('originals' in goal.retain or not demand.fields or 'sha256' in inputs):
             allows = False
         if allows:
-            choices.append(_local(space, access, request, goal, demand, route, position, pin))
+            try:
+                local_entry = _local(space, access, request, goal, demand, route, position, pin)
+            except (FileNotFoundError, KeyError, ValueError, StratboxError) as error:
+                if str(error).startswith('space.inventory_limit'):
+                    raise ValueError('goals.budget_exhausted') from error
+                local_entry = Entrance(position, rejection='unusable')
+            choices.append(local_entry)
         else:
             choices.append(Entrance(position, rejection='policy_blocked'))
     online = (pin is None and 'external' in goal.read_from and request.network != 'offline'

@@ -23,6 +23,7 @@ class Execution:
         self.payloads = Payloads(space.space_id, lease)
         self.selection_cache = {}
         self.calls, self.peak, self.released = Counter(), 0, 0
+        self.causes = {}
         self.consumers, self.pending = defaultdict(list), {}
         self.ready, self.users = deque(), Counter()
         self.demand = Counter()
@@ -64,6 +65,7 @@ class Execution:
     def _done(self, step, value=None, failure=None):
         if failure is not None:
             self.failures[step.index] = failure
+            self.causes.setdefault(step.index, step.index)
         elif self.users[step.index]:
             self.values[step.index] = value
         for parent in step.requires:
@@ -89,7 +91,12 @@ class Execution:
             return self._done(step, failure=('cancelled', 'goals.cancelled'))
         blocked = next((p for p in step.requires if p in self.failures), None)
         if blocked is not None:
-            return self._done(step, failure=('blocked', 'goals.prerequisite:' + str(blocked)))
+            origin = self.causes[blocked]
+            self.causes[step.index] = origin
+            state, reason = self.failures[origin]
+            if self.graph.steps[origin].owner != step.owner:
+                state, reason = 'blocked', 'goals.prerequisite:' + str(origin) + ':' + reason
+            return self._done(step, failure=(state, reason))
         try:
             self.calls[step.kind] += 1
             spec = prepare(self, step)
@@ -160,6 +167,10 @@ class Execution:
         doc = dict(goals=rows, witness=self.graph.witness, work=metrics,
                    outcome=dict(execution=status, expected=len(rows), verified=verified,
                                 coverage='complete' if verified == len(rows) else 'partial' if verified else 'none'))
+        if self.failures:
+            doc['step_failures'] = [dict(step=index, producer=self.causes[index],
+                                          state=state, diagnostic=diagnostic)
+                                    for index, (state, diagnostic) in sorted(self.failures.items())]
         if status == 'unknown':
             doc['retry'] = 'reconcile_before_retry'
         base = receipt(self.space, self.run.plan.task, members.values(), manifest=doc, outcome=status)

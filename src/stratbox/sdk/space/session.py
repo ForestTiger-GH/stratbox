@@ -397,8 +397,11 @@ class SpaceSession:
                                  offer=selected.http_offer, route=selected.route,
                                  strict=self.provider_policy.http == 'routed_only', hosts=self._hosts)
 
+        run = current_run(self)
+        offline = (run is not None and run.plan.task == 'statistical.goals'
+                   and run.plan.arguments['request'].network == 'offline')
         result['http'] = (self._scope.borrow('http', transform=source)
-                          if self.network_allowed('cbr.') else None)
+                          if not offline and self.network_allowed('cbr.') else None)
         for role in ('secrets', 'excel_styles'):
             result[role] = self._scope.borrow(role)
         result.setdefault('archive_reader', RarArchiveReader())

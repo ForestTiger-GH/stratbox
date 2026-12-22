@@ -207,6 +207,14 @@ def _request(space, selection, mode, recursive, goal, include_coverage, query, c
     if type(recursive) is not bool or type(include_coverage) is not bool:
         raise ValueError('recursive and include_coverage must be booleans.')
     from .membership import MemberSet
+    from .leases import NamedResult
+    if isinstance(selection, NamedResult):
+        if selection.store is not space.store:
+            raise ValueError('Reopen the run in the current data space before exporting.')
+        if goal is not None:
+            selection, goal = selection.selection((goal, 'group')), None
+        else:
+            selection = selection._base
     if isinstance(selection, MemberSet):
         if (mode is not None or not recursive or include_coverage or goal is not None
                 or any(item is not None for item in (query, columns, filename))

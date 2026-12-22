@@ -56,7 +56,13 @@ def lower(request, demands, inventory, binding):
             memo[identity] = step.index
         return step.index
 
-    for goal in ordered(request):
+    # Only independently bound sources move ahead of their consumers. Narrow property
+    # calls precede supersets on the same projection even when requested in reverse order.
+    logical = ordered(request)
+    sources = [g for g in logical if by_key[g.key].demand.series]
+    rest = [g for g in logical if not by_key[g.key].demand.series]
+    chains = {}
+    for goal in (*sorted(sources, key=lambda g: len(by_key[g.key].demand.properties)), *rest):
         key = goal.key
         route = by_key[key]
         d, entry = route.demand, route.entrance
@@ -94,14 +100,22 @@ def lower(request, demands, inventory, binding):
                     if 'originals' in goal.retain:
                         writes.append(add('save_original', key, (source,)))
                 if d.fields:
-                    value = add('project', key, (native,), context=(d.profile, d.fields, d.controls, goal.select, d.regions))
+                    value = add('project', key, (native,), context=(d.profile, d.fields, d.controls, d.regions))
                     if 'records' in goal.retain:
                         writes.append(add('save_records', key, (value,), context=d.profile))
                     if d.properties:
                         action = ('operation.observations.align' if 'comparable' in d.properties
                                   else 'operation.observations.standardise')
-                        value = add('align', key, (value,), action=action,
-                                    context=property_parameters(goal, d))
+                        options = property_parameters(goal, d)
+                        chain = chains.setdefault((value, options['use'],
+                                                   tuple(options.get('languages', ('ru', 'en')))), {})
+                        requested = frozenset(d.properties)
+                        prior = max((subset for subset in chain if subset < requested), key=len, default=None)
+                        if prior:
+                            value = chain[prior]
+                            shared += 1
+                        value = add('align', key, (value,), action=action, context=options)
+                        chain[requested] = value
                     parents = [value]
             if goal.result == 'wiki':
                 value = add('render', key, parents, action='operation.product.render',

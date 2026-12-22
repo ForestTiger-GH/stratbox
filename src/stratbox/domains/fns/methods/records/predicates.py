@@ -45,10 +45,16 @@ def project_regions(table, members, *, profile, regions):
     required = selected.semantics['selected_fields']
     if any((region, field) not in observed for region in regions for field in required):
         raise ValueError('goals.region_scope_gap')
-    checks = tuple(item for item in selected.semantics['controls']
-                   if str(item.get('subject') or '').split(':')[0] in codes)
+    def relevant(item):
+        subject = str(item.get('subject') or '')
+        # A release-wide control or gap without a subject still applies to every subset.
+        return (not subject or subject.split(':')[0] in codes) and item.get('level', 0) == 0
+
+    checks = tuple(item for item in selected.semantics['controls'] if relevant(item))
+    gaps = tuple(item for item in selected.semantics.get('gaps', ()) if relevant(item))
     result = _build(table.series, table.issue, table.edition, rows, profile, members,
-                    origin=table.origin, method=table.method, diagnostics=checks)
+                    origin=table.origin, method=table.method, diagnostics=checks, gaps=gaps,
+                    protected=selected.semantics.get('protected', ()))
     result = replace(result, coverage=replace(result.coverage, scope=_region_scope(result.coverage.scope, regions)),
                      semantics=dict(result.semantics, regions=regions))
     validate_table(result)

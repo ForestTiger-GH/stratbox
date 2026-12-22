@@ -71,7 +71,9 @@ def property_parameters(goal, demand):
 
 def close(catalog, request, goal):
     if goal.action:
-        catalog.actions.get(goal.action)
+        definition = catalog.actions.get(goal.action)
+        if set(goal.inputs) - definition.inputs.keys():
+            raise ValueError('goals.unknown_input')
         if goal.action not in DELIVERY and goal.action not in {
                 'operation.observations.align', 'operation.observations.standardise',
                 'operation.series.extract_any', 'operation.product.render', 'operation.calculate.formula',
@@ -90,6 +92,15 @@ def close(catalog, request, goal):
         if len(goal.inputs) != 1 or set(goal.retain) - {'wiki'} or goal.select or goal.regions:
             raise ValueError('goals.product_input_conflict')
         return Demand(goal.key, product=goal.target)
+    if 'languages' in goal.parameters and (not isinstance(goal.parameters['languages'], tuple)
+            or not goal.parameters['languages'] or set(goal.parameters['languages']) - {'en', 'ru'}):
+        raise ValueError('goals.invalid_languages')
+    if 'use' in goal.parameters and not isinstance(goal.parameters['use'], str):
+        raise ValueError('goals.invalid_use')
+    if goal.result in ('aligned', 'standardised') and set(goal.parameters) - {'properties', 'languages', 'use'}:
+        raise ValueError('goals.inapplicable_parameters')
+    if goal.result == 'originals' and goal.parameters:
+        raise ValueError('goals.inapplicable_parameters')
     owner = service(catalog, goal.target)
     day = goal.issue
     if goal.aligned_date:

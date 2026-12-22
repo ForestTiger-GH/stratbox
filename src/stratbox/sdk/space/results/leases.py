@@ -76,6 +76,12 @@ class GoalResult:
             values = self._result._live.get(self._row['goal_id'], {})
             return port in values and not (port == 'offer' and values[port].closed)
 
+    def uses(self, port):
+        """Read durable proof rows after the transient value has expired."""
+        return tuple(item for item in self._result.output_uses(self._row['goal_id'])
+                     if (item['key'] is not None if port == 'group'
+                         else item['key'] is None and item['port'] == port))
+
     def output(self, port):
         with self._result._lock:
             if not self.accepted(port):

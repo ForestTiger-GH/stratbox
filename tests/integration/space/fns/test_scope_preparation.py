@@ -18,7 +18,9 @@ def test_catalog_profile_drives_transient_wiki_rules(tmp_path):
         assert 'comparable' in graph.routes[0].demand.properties
         assert 'territory' in graph.routes[0].demand.properties
         assert graph.routes[1].demand.properties == ('aligned_date',)
-        assert any(step.action == 'operation.observations.align' for step in graph.steps)
+        full, = (step for step in graph.steps if step.action == 'operation.observations.align')
+        date_only, = (step for step in graph.steps if step.action == 'operation.observations.standardise')
+        assert full.requires == (date_only.index,)
         assert not any(step.kind.startswith('save') for step in graph.steps)
         assert not space.store.list()
 

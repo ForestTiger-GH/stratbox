@@ -66,6 +66,8 @@ class Members:
     def __init__(self, *refs):
         if not refs or len(refs) > 4096 or not all(isinstance(ref, Ref) for ref in refs):
             raise ValueError('goals.invalid_members')
+        if any(ref.port not in {'material', 'representation', 'group'} for ref in refs):
+            raise ValueError('goals.file_port_required')
         object.__setattr__(self, 'refs', tuple(refs))
 
 
@@ -132,6 +134,8 @@ class Goal:
             object.__setattr__(self, 'retain', _names(self.retain, POSITIONS))
         if self.read_from is not None:
             object.__setattr__(self, 'read_from', _names(self.read_from, POSITIONS | {'external'}))
+        if self.scope and self.result != 'wiki':
+            raise ValueError('goals.product_scope_required')
         if self.action and (self.retain or self.select or self.profile or self.issue or self.aligned_date):
             raise ValueError('goals.explicit_action_uses_inputs_and_parameters')
         if self.action in DELIVERY and set(self.inputs) != {'selection'}:

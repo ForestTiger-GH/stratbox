@@ -91,9 +91,11 @@ def _goal_uses(doc, goal, refs, by_key, origin):
     for ref in refs:
         if ref.key in chosen or related is not None and ref.key not in related:
             continue
-        if related is None and goal.get('target') and ref.metadata.get('target') not in {None, goal['target']}:
+        if (doc['task']['name'] != 'statistical.goals' and goal.get('target')
+                and ref.metadata.get('target') not in {None, goal['target']}):
             continue
-        if related is None and goal.get('issue') and str(ref.metadata.get('issue')) != str(goal['issue']):
+        if (doc['task']['name'] != 'statistical.goals' and goal.get('issue')
+                and str(ref.metadata.get('issue')) != str(goal['issue'])):
             continue
         ordered.append(ref)
     for ref in ordered:
