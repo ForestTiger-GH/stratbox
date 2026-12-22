@@ -24,7 +24,9 @@ def _cell(series, issue, row, pair):
             or level == 0 and not (code.isascii() and code.isdecimal() and len(code) in (2, 3))):
         raise StratboxValueError('statistics.invalid_row')
     metric, (member, alias) = row['metric'], pair
-    coordinate = metric + '/' + fingerprint((series, issue, level, code or label, perimeter))
+    # Code 50 is reused by different historical territorial rows.
+    region = (code, label) if code == '50' and series == LEGAL else code or label
+    coordinate = metric + '/' + fingerprint((series, issue, level, region, perimeter))
     status = row.get('value_status', 'reported')
     return dict(coordinate=coordinate, period=issue, level=level, region_code=code, region_name=label,
                 perimeter=perimeter, metric=metric, member=member, alias=alias, unit='count', scale=1,
@@ -115,7 +117,11 @@ def native(dataset, profile=None, selection=None):
     edition = fingerprint(dataset.lineage) if dataset.lineage else dataset.identity
     rows = tuple(dataset.rows) + tuple(raw.get('control_rows', ()))
     if not selection and profile is None:
-        selection = raw.get('selected_fields')
+        # A release plan can contain structurally absent roles. Keep the gaps
+        # on the occurrence without manufacturing a row for an absent field.
+        available = columns(series, issue)
+        observed = {row['metric'] for row in dataset.rows}
+        selection = tuple(key for key in raw.get('selected_fields', ()) if key in available and key in observed)
     return _build(series, issue, edition, rows, profile or default_profile(series), selection,
                   origin=edition, method=series + '.parse.v1', diagnostics=raw.get('controls', ()))
 

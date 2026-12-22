@@ -93,7 +93,7 @@ def interpret(inputs, settings, context):
     if archive:
         lineage = (*lineage, inventory.parent_identity)
     dataset = SourceDataset(settings.source_id, tuple(observations),
-        {"grain": ("subject", "metric", "period", "perimeter"),
+        {"release_schema": "fns.1yur.part-i.v1", "grain": ("subject", "metric", "period", "perimeter"),
          "layout": facts['layout'], "coverage": facts, "source_fields": actual_fields,
          "selected_fields": facts['selected_fields'], "control_fields": facts['control_fields'],
          "controls": controls, "control_rows": tuple(supplemental), "gaps": tuple(gaps),

@@ -33,9 +33,9 @@ def read_wide(series, issue, data, profile, selection=None):
         code, label = fields['region_code'], fields['region_name']
         level = fields.get('level', '0' if code else '2' if label.strip().casefold() == '\u0440\u043e\u0441\u0441\u0438\u0439\u0441\u043a\u0430\u044f \u0444\u0435\u0434\u0435\u0440\u0430\u0446\u0438\u044f' else '1')
         if (fields.get('source_date', issue) != issue or level not in ('0', '1', '2')
-                or profile == 'R4' and level != '0' or (level, code or label) in seen):
+                or profile == 'R4' and level != '0' or (level, code, label if not code or series == LEGAL and code == '50' else '') in seen):
             raise StratboxValueError('statistics.invalid_row')
-        seen.add((level, code or label))
+        seen.add((level, code, label if not code or series == LEGAL and code == '50' else ''))
         perimeter = ('published_territory' if series == LEGAL else 'published_subject',
                      'published_district' if series == LEGAL else 'published_federal_district',
                      'published_national')[int(level)]

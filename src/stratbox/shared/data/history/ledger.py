@@ -20,7 +20,7 @@ from stratbox.shared.data.history.models import dataset_content_identity
 from stratbox.shared.data.history.models import history_value_identity
 from stratbox.shared.data.history.membership import HISTORY_SCHEMA
 from stratbox.shared.data.observation_identity import observation_key
-from stratbox.shared.data.history.view import stable_semantics, history_certificates, history_view_labels, _view_members
+from stratbox.shared.data.history.view import release_semantics, stable_semantics, history_certificates, history_view_labels, _view_members
 
 
 def history_grain(dataset, override=()):
@@ -211,7 +211,7 @@ def _result(datasets, membership, *, qualification, rows=None):
         rows = tuple(payloads[candidates[decision.representative].row_identity]
             for decision in membership.revisions if decision.representative is not None)
     source, issue = history_view_labels(membership)
-    return SourceDataset(source, tuple(rows), stable_semantics(datasets[0]), issue,
+    return SourceDataset(source, tuple(rows), release_semantics(datasets), issue,
         tuple(history_value_identity(dataset) for dataset in datasets), _assess_history(membership, qualification=qualification),
         source_uses=tuple(dict.fromkeys(use for dataset in datasets for use in dataset.source_uses)),
         validation_certificates=history_certificates(datasets), history_membership=membership)

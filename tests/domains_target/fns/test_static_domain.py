@@ -83,8 +83,8 @@ def test_sme_all_present_counters_levels_and_unknown_fields_have_exact_coverage(
     assert any("unmapped_field:unknown" in item for item in dataset.assessment.findings)
     assert dataset.assessment.status == "partial"
     aligned = _sme_align_observations({"dataset": dataset}, SME_RULES, context())["dataset"]
-    assert {row["metric"] for row in aligned.rows} >= {"total", "ul_total", "ip_total"}
-    assert all(row["measure_kind"] == "stock" for row in aligned.rows)
+    assert {row["metric"] for row in aligned.rows} >= {"cnt_total", "cnt_ul_total", "cnt_ip_total"}
+    assert set(aligned.additions["indicator"]) == {"fns.sme.registered"}
 
 
 def test_json_types_and_numeric_lexemes_are_physical_evidence_not_coerced_values():
@@ -117,13 +117,12 @@ def test_historical_legal_fields_use_cells_and_preserve_source_perimeter(day, so
     aligned = _legal_entities_align({"dataset": dataset}, LEGAL_RULES, ctx)["dataset"]
     assert len(dataset.rows) > 100
     assert {row["perimeter"] for row in dataset.rows} == {"published_national", "published_district", "published_territory"}
-    assert any(row["metric"] == "not_ceased" and row["measure_kind"] == "stock" for row in aligned.rows)
-    ceased = [row for row in aligned.rows if row["metric"] == "ceased_bankruptcy_liquidation"]
-    assert ceased and all(row["measure_kind"] == "count" for row in ceased)
-    assert all(row["time_basis"] == "published_reporting_date_unspecified_accumulation" for row in ceased)
+    assert "fns.1yur.not_ceased" in aligned.additions["indicator"]
+    ceased = [i for i, row in enumerate(aligned.rows) if row["member"].startswith("Y3")]
+    assert ceased and not any(aligned.additions["comparable"][i] for i in ceased)
     assert all("#member=" in row["evidence_ref"] and "cell=" in row["evidence_ref"] for row in dataset.rows)
     if source_epoch == "B":
-        assert not any(row["source_legal_kind"] == "1023" for row in aligned.rows)
+        assert not any(row["metric"].endswith("_1023") for row in aligned.rows)
 
 
 def test_json_physical_source_conflict_does_not_change_requested_series():

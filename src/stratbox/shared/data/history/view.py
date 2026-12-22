@@ -8,7 +8,27 @@ from stratbox.shared.errors import StratboxTypeError, StratboxValueError
 
 
 def stable_semantics(dataset):
-    return {key: value for key, value in dataset.semantics.items() if key != "source_issues"}
+    local = {'source_issues'}
+    if dataset.semantics.get('release_schema'):
+        local.update(('layout', 'source_fields', 'selected_fields', 'control_fields', 'control_rows',
+                      'controls', 'gaps', 'coverage', 'archive_identity', 'archive_coverage'))
+    return {key: value for key, value in dataset.semantics.items() if key not in local}
+
+
+def release_semantics(datasets):
+    """Retain release-local provenance by content, including competing editions."""
+    result = stable_semantics(datasets[0])
+    if result.get('release_schema'):
+        from stratbox.shared.data.history.models import dataset_content_identity
+        issues = {}
+        for dataset in datasets:
+            if dataset.history_membership is not None:
+                issues.update(dataset.semantics.get('source_issues', {}))
+            else:
+                issues[dataset_content_identity(dataset)] = {
+                    key: value for key, value in dataset.semantics.items() if key not in result}
+        result['source_issues'] = issues
+    return result
 
 
 def history_certificates(datasets):
