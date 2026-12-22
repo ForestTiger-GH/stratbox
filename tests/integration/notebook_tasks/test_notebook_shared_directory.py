@@ -135,7 +135,7 @@ def test_saved_run_only_publishes_on_explicit_request(
     monkeypatch.setenv("STRATBOX_PREVIEW_ONLY", "1" if preview else "0")
     for operation in ("run", "submit"):
         monkeypatch.setattr(DataSpace, operation, Mock(side_effect=AssertionError("unexpected new run")))
-    settings, install, workspace, run, present = clients[task]
+    settings, install, workspace, run, present, diagnostics = clients[task]
     state = {}
     exec(settings, state)
     local = tmp_path / "unexpected"
@@ -173,7 +173,7 @@ def test_saved_run_only_publishes_on_explicit_request(
 def test_review_binds_run_directory_and_intent(clients, shared, change):
     root, resolve, files = shared
     task = "escrow_history"
-    settings, install, workspace, run, _ = clients[task]
+    settings, install, workspace, run, _, diagnostics = clients[task]
     state = {}
     exec(settings, state)
     state["OPEN_RUN_ID"] = _saved_run(root, task)
@@ -280,7 +280,7 @@ def test_companion_only_cannot_confirm_a_task(shared):
 
 def test_new_selection_requires_another_review(clients, shared):
     _, _, files = shared
-    settings, start, review, run, _ = clients["kep2"]
+    settings, start, review, run, _, diagnostics = clients["kep2"]
     state = {}
     exec(settings, state)
     state.update(NETWORK="offline", RUN_MODE="offline", PREFLIGHT_ONLY=True)
@@ -290,3 +290,39 @@ def test_new_selection_requires_another_review(clients, shared):
     with pytest.raises(RuntimeError, match="Review"):
         exec(run, state)
     assert not files.writes and not state["WORKSPACE_READY"]
+
+
+@pytest.mark.parametrize("action,policy,allowed,write", [
+    ("preview", "never", True, False), ("open", "never", True, False),
+    ("run", "never", False, False), ("run", "manual", False, False),
+    ("run", "auto", True, True), ("resume", "manual", True, True),
+    ("resume", "auto", True, True), ("resume", "never", False, False),
+])
+def test_effective_shared_root_checks_intent_without_probe(clients, shared, action, policy, allowed, write):
+    root, _, files = shared
+    task = "escrow_history"
+    saved = _saved_run(root, task) if action in ("resume", "open") else None
+    root._publication = policy
+    files.check_writer = Mock(return_value=None)
+    settings, start, review, run, _, diagnostics = clients[task]
+    state = {}
+    exec(settings, state)
+    state.update(REQUIRE_SHARED=False, NETWORK="offline", RUN_MODE="offline",
+                 OPEN_RUN_ID=saved, RESUME_PUBLICATION=action == "resume", PREFLIGHT_ONLY=action == "preview")
+    exec(start, state)
+    assert state["client"].checked.root.require_primary
+    if allowed:
+        exec(review, state)
+        assert state["WORKSPACE_READY"]
+    else:
+        with pytest.raises(PermissionError, match="STORAGE_"):
+            exec(review, state)
+        assert not state["WORKSPACE_READY"]
+    assert files.check_writer.called is write
+    if write:
+        files.check_writer.return_value = False
+        with pytest.raises(PermissionError, match="STORAGE_WRITE_DENIED"):
+            exec(run, state)
+    exec(diagnostics, state)
+    assert state["PUBLICATION"] is None and not files.writes and not root.releases()
+    state["close_workspace"]()

@@ -31,7 +31,7 @@ def cells(tmp_path_factory):
     code = [cell for cell in json.loads(notebook.read_text(encoding='utf-8'))['cells']
             if cell['cell_type'] == 'code']
     return {name: compile(''.join(cell['source']), cell['id'], 'exec')
-            for name, cell in zip(('settings', 'install', 'workspace', 'run', 'results'), code)}
+            for name, cell in zip(('settings', 'install', 'workspace', 'run', 'results', 'diagnostics'), code, strict=True)}
 
 
 @pytest.fixture
@@ -641,6 +641,8 @@ def test_cold_interpreter_uses_extracted_sources_and_real_binding(tmp_path, layo
         'def create_providers(): raise AssertionError("no discovery needed")\n'
         'def resolve(request):\n'
         '    assert request.action == "run" and request.task\n'
+        '    global reached\n'
+        '    reached = True\n'
         '    raise RuntimeError("verified selector")\n'
         'def activate(): install_location_resolver(resolve)\n')
     for stem in ("unit-host", "unit-extra"):
@@ -672,7 +674,8 @@ for run in range(2):
     try:
         exec("".join(cells[1]["source"]), ns)
     except RuntimeError as err:
-        assert str(err) == "verified selector", str(err)
+        assert "STORAGE_CONNECTION_FAILED" in str(err) and "verified selector" not in str(err)
+        assert sys.modules["stratbox_unit_host._stratbox_runtime"].reached
     else:
         raise AssertionError("selector not reached")
     import stratbox
@@ -692,3 +695,23 @@ for run in range(2):
     env["STRATBOX_HOME"] = str(project if layout == "checkout" else home)
     subprocess.run([sys.executable, "-I", "-B", "-c", check, str(shadow), str(path), str(project)],
                    cwd=tmp_path, env=env, check=True, timeout=90)
+
+
+def test_diagnostics_after_failed_bootstrap_do_not_reopen_settings(cells, tmp_path, monkeypatch, capsys):
+    monkeypatch.delenv("STRATBOX_DEVELOPMENT")
+    file = tmp_path / "only.env"
+    file.write_text("OTHER=1\nGITLAB_PAT_TOKEN=opaque-marker\nGITLAB_PAT_TOKEN=again\n")
+    file.chmod(0o600)
+    ns = {}
+    exec(cells["settings"], ns)
+    ns.update(IN_COLAB=False, environ={"STRATBOX_SETTINGS_FILE": str(file)})
+    with pytest.raises(RuntimeError, match="CONFIG_DUPLICATE_KEY.*3") as exc:
+        exec(cells["install"], ns)
+    file.unlink()
+    ns["read_settings"] = Mock(side_effect=AssertionError("unexpected read"))
+    exec(cells["diagnostics"], ns)
+    output = capsys.readouterr().out
+    assert "CONFIG_DUPLICATE_KEY" in output and "не проверено" in output
+    assert "opaque-marker" not in output + str(exc.value)
+    assert str(tmp_path) not in output and not ns["INSTALL_VERIFIED"]
+    assert ns["client"] is None

@@ -118,7 +118,7 @@ def _sources(project, hosted, commits):
     return sources
 
 
-def open_source(state, *, interface, project, hosted, task, revision, source_commits=None):
+def open_source(state, *, interface, project, hosted, task, revision, source_commits=None, settings_binding=None):
     """Use one source, without mixing package metadata from other installations."""
     require_interface(interface, ("notebook", "http", "directory", "history", "binding"))
     if Path(stratbox.__file__).resolve() != project / "src/stratbox/__init__.py":
@@ -147,7 +147,13 @@ def open_source(state, *, interface, project, hosted, task, revision, source_com
     else:
         state.update(HTTP_POLICY="routed_only", PROVIDER_DISCOVERY=True, PROVIDERS=None, DATA_ROOT=None,
                      RAISE_ON_FAILURE=True)
+        from stratbox.sdk.launch_settings import bind_settings
+        if settings_binding is not None:
+            bind_settings(settings_binding)
         activate_sources(require_host=True)
+        if "STARTUP" in state:
+            state["STARTUP"]["Расширение"] = "подключено"
+            state["STARTUP"]["Этап"] = "Пространство данных"
     if sources is not None:
         from stratbox.sdk.notebook_client import NotebookClient
         sources.verify_binding()

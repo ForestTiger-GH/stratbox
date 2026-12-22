@@ -73,3 +73,27 @@ A separate export grant (`STRATBOX_EXPORT=1`) allows the current verified select
 For an unmanaged input, supply a relative path under the selected incoming collection in `MANUAL_INPUTS` with value `None` and run a preview. Independently confirm the expected source, size and digest. Supply the tuple `(size, sha256)` for that same path and review again. The client accepts up to 32 files per request and 256 MiB per file. A changed input is rejected. Regional work consumes published data. Set replay before review. Reproduction has no external directory writer.
 
 A host can provide an existing directory through `bind_local(path, check=...)`. The callback must return True while the grant is current. The directory identity is checked again on admission. `ObjectGrant.require` gates an individual resource operation by identity, revision, principal, operation and byte limit. Object-only authority cannot open a notebook tree.
+
+## Selecting a launch file
+
+1. An absolute `STRATBOX_SETTINGS_FILE` selects exactly that file.
+2. Otherwise `~/keys/stratbox.env` wins, including when it is incomplete.
+3. Otherwise look for a single physical file named `stratbox.env` or `filestore.env` in
+   `~/keys`, `~`, `~/.stratbox` or `/keys`. Resolve ambiguity with an explicit path.
+
+Use UTF-8, optional BOM, at most 64 KiB, one name=value per line and whole-line
+comments starting with #. The optional STRATBOX_ prefix does not create a
+second independent key. Each consumer checks duplicates in its own group.
+A personal file must belong to the current user, with mode 0600 or stricter,
+in trusted directories. Directory level 1 means the immediate parent.
+Use a host-approved profile for managed ACLs. When the host supplies Git
+parameters through the kernel or an approved local checkout, it can defer
+file access until profile validation. An environment variable alone cannot
+disable file protections. Use a fresh kernel after replacing a bound file.
+
+Step 6 can be executed after step 2 fails. It only displays the latest
+in-memory checks. A preview or a saved run opened for reading needs no writer.
+A new shared run requires automatic publication. A saved run may also resume
+under manual publication. A read-only profile cannot publish. The review
+checks the root and adapter methods without creating a test file. Verify
+the publication receipt and primary paths after execution.

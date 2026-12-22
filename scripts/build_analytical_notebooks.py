@@ -183,6 +183,7 @@ TASK = {task!r}
 REVISION = {revision!r}
 IN_COLAB = ("google.colab" in sys.modules or "google.colab._kernel" in sys.modules)
 MANUAL_INPUTS = {{}}  # Только выбранные оригиналы. При просмотре укажите относительный путь и None.
+STARTUP = {{}}
 REQUIRE_SHARED = False
 HOST_DIRECTORY = False
 DATA_ROOT = Path("/content") if IN_COLAB else None
@@ -235,20 +236,34 @@ REPLAY = False
 OPTIONS = {{}}
 '''
 
+_READER = (Path(__file__).resolve().parents[1] / "src/stratbox/sdk/launch_settings.py").read_text(
+    encoding="utf-8").split("# End bootstrap")[0]
+
 START = r'''
+@READER@
+STARTUP = dict.fromkeys(("Python", "Среда", "Файл", "Формат", "Параметры Git", "Доступ Git",
+                         "Stratbox", "Расширение", "Библиотеки", "Пространство данных",
+                         "Чтение", "Право публикации", "Готовность", "Публикация"), "не проверено")
+STARTUP["Этап"] = "Python"
+
+
+def _stage(name):
+    STARTUP["Этап"] = name
+
+
 def _tree_digest(project):
     from hashlib import sha256
     h = sha256()
     if project.resolve() != project:
-        raise RuntimeError("Проверьте каталог исходников.")
+        raise LaunchError("SOURCE_INCOMPATIBLE", "Проверьте каталог исходников.")
     for p in sorted(project.rglob("*")):
         name = p.relative_to(project)
         if p.is_symlink():
-            raise RuntimeError("Ссылки в исходниках запрещены.")
+            raise LaunchError("SOURCE_INCOMPATIBLE", "Ссылки в исходниках запрещены.")
         if p.is_dir() or "__pycache__" in name.parts:
             continue
         if not p.is_file() or p.suffix in (".pyc", ".pyo"):
-            raise RuntimeError("Недопустимый файл в исходниках.")
+            raise LaunchError("SOURCE_INCOMPATIBLE", "Недопустимый файл в исходниках.")
         h.update(name.as_posix().encode() + b"\0" + sha256(p.read_bytes()).digest())
     return h.hexdigest()
 
@@ -261,15 +276,15 @@ def _hosted_source(home):
 
     root = home / ("stratbox-" + REVISION)
     if home.resolve() != home:
-        raise RuntimeError("Проверьте каталог исходников.")
+        raise LaunchError("SOURCE_INCOMPATIBLE", "Проверьте каталог исходников.")
     if root.exists():
         if globals().get("_STRATBOX_HOSTED_TREE") != (REVISION, _tree_digest(root)):
-            raise RuntimeError("Копия исходников не подтверждена. Начните чистую сессию Colab.")
+            raise LaunchError("SOURCE_INCOMPATIBLE", "Копия исходников не подтверждена. Начните чистую сессию Colab.")
         return root
     if (NETWORK not in ("registered", "cbr") or RUN_MODE not in ("update", "refresh")
             or HTTP_POLICY != "auto" or OPEN_RUN_ID is not None or RESUME_PUBLICATION
             or PREFLIGHT_ONLY):
-        raise RuntimeError("Для этого режима требуется распакованная публичная версия Stratbox.")
+        raise LaunchError("SOURCE_INCOMPATIBLE", "Для этого режима требуется распакованная публичная версия Stratbox.")
     home.mkdir(mode=0o700, parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=home) as tmp:
         archive = Path(tmp) / "sources.zip"
@@ -277,7 +292,7 @@ def _hosted_source(home):
         with urlopen(url, timeout=90) as response, archive.open("xb") as out:
             while chunk := response.read(1024 * 1024):
                 if out.tell() + len(chunk) > 128 * 1024**2:
-                    raise RuntimeError("Превышен размер публичной поставки.")
+                    raise LaunchError("SOURCE_INCOMPATIBLE", "Превышен размер публичной поставки.")
                 out.write(chunk)
         with ZipFile(archive) as files:
             total = 0
@@ -290,128 +305,80 @@ def _hosted_source(home):
                 total += row.file_size
                 if (total > 256 * 1024**2 or "\\" in name or row.external_attr >> 28 == 10
                         or any(p in ("", ".", "..") for p in name.split("/"))):
-                    raise RuntimeError("Неверная структура публичного ZIP.")
+                    raise LaunchError("SOURCE_INCOMPATIBLE", "Неверная структура публичного ZIP.")
                 dest = Path(tmp, folder, name)
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 with files.open(row) as source, dest.open("xb") as out:
                     copyfileobj(source, out)
         candidate = Path(tmp) / root.name
         if not (candidate / "src/stratbox/sdk/notebook_source.py").is_file():
-            raise RuntimeError("Неполный ZIP Stratbox.")
+            raise LaunchError("SOURCE_INCOMPATIBLE", "Неполный ZIP Stratbox.")
         digest = _tree_digest(candidate)
         candidate.rename(root)
         globals()["_STRATBOX_HOSTED_TREE"] = (REVISION, digest)
     return root
 
 
-def _bootstrap_settings():
-    """Only the Git fields leave the protected file reader."""
-    import os
-    import stat
-    forced = environ.get("STRATBOX_SETTINGS_FILE")
-    home = Path.home()
-    if forced is not None and not Path(forced).is_absolute():
-        raise RuntimeError("Требуется абсолютный путь к настройкам.")
-    paths = [Path(forced)] if forced else [
-        folder / name for folder in (Path("/keys"), home / "keys", home / ".stratbox", home)
-        for name in ("filestore.env", "stratbox.env")]
+def _bootstrap_settings(binding=None):
+    if binding is None:
+        binding = resolve_settings(environ, Path.home())
     fields = {"GITLAB_PAT_TOKEN", "GIT_CORE", "GIT_HOST", "GIT_CORE_BRANCH", "GIT_HOST_BRANCH",
               "GIT_CORE_COMMIT", "GIT_HOST_COMMIT"}
-    found = {}
-    for file in paths:
-        try:
-            meta = file.lstat()
-        except FileNotFoundError:
-            if not forced:
-                continue
-            raise RuntimeError("Файл настроек отсутствует.") from None
-        except OSError:
-            raise RuntimeError("Проверьте доступ к настройкам.") from None
-        try:
-            if (not stat.S_ISREG(meta.st_mode) or file.resolve() != file or meta.st_nlink != 1
-                    or meta.st_size > 65536 or meta.st_mode & 0o077
-                    or not hasattr(os, "getuid") or meta.st_uid != os.getuid()):
-                raise PermissionError
-            for parent in file.parents:
-                info = parent.stat()
-                if info.st_uid not in (0, os.getuid()) or (
-                        info.st_mode & 0o022 and not (info.st_uid == 0 and info.st_mode & stat.S_ISVTX)):
-                    raise PermissionError
-            flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
-            with os.fdopen(os.open(file, flags), "rb") as stream:
-                current = os.fstat(stream.fileno())
-                if (not os.path.samestat(meta, current) or current.st_mode & 0o077
-                        or current.st_uid != os.getuid() or current.st_nlink != 1):
-                    raise PermissionError
-                raw = stream.read(65537)
-            if len(raw) > 65536 or b"\0" in raw:
-                raise ValueError
-            options = {}
-            for line in raw.decode("utf-8-sig").splitlines():
-                if not line.strip() or line.lstrip().startswith("#"):
-                    continue
-                label, sep, value = line.partition("=")
-                key = label.strip().removeprefix("STRATBOX_")
-                if not sep or not key or key in options:
-                    raise ValueError
-                value = value.strip()
-                if len(value) > 1 and value[0] == value[-1] and value[0] in ("'", '"'):
-                    value = value[1:-1]
-                options[key] = value
-            selected = {k: v for k, v in options.items() if k in fields}
-            if selected:
-                if found:
-                    raise ValueError
-                found = selected
-        except (OSError, ValueError, UnicodeError):
-            raise RuntimeError("Проверьте единственность, формат и права файла настроек.") from None
-    return found
+    return read_settings(binding, fields)
 
 
-def _source_settings():
+class _Projects(dict):
+    pins = None
+
+
+def _source_settings(private=None):
     import re
     from urllib.parse import urlsplit
-    private = _bootstrap_settings()
+    if private is None:
+        private = _bootstrap_settings()
     supplied = {k.removeprefix("STRATBOX_"): v for k, v in environ.items() if k.startswith("STRATBOX_GIT_")}
     if supplied and private.keys() - {"GITLAB_PAT_TOKEN"}:
-        raise RuntimeError("Выберите один источник параметров Git.")
+        raise LaunchError("CONFIG_AMBIGUOUS", "Выберите один источник параметров Git.")
     settings = supplied or private
     core = settings.get("GIT_CORE", "")
     host = settings.get("GIT_HOST", "")
     if not core and (host or supplied or private.keys() - {"GITLAB_PAT_TOKEN"}):
-        raise RuntimeError("Укажите источник ядра вместе с источником расширения.")
+        raise LaunchError("CONFIG_MISSING_KEY", "Укажите STRATBOX_GIT_CORE.")
+    if not host and any(k.startswith("GIT_HOST") for k in settings):
+        raise LaunchError("CONFIG_MISSING_KEY", "Укажите STRATBOX_GIT_HOST для второго проекта.")
     urls = ((core, host) if host else (core,)) if core else ()
-    sources = {}
+    sources = _Projects()
     server = None
     for role, url in zip(("core", "host"), urls):
         if not re.fullmatch(r"https://[A-Za-z0-9._-]+(?::[0-9]{1,5})?/(?:[A-Za-z0-9._-]+/)*[A-Za-z0-9._-]+", url):
-            raise RuntimeError("Ожидается HTTPS-адрес проекта Git без пароля и параметров.")
+            raise LaunchError("CONFIG_INVALID_VALUE", "Ожидается HTTPS-адрес проекта Git без пароля и параметров.")
         parts = urlsplit(url)
         if any(p in (".", "..") for p in parts.path.split("/")) or server not in (None, parts.netloc):
-            raise RuntimeError("Проверьте пути и общий сервер источников.")
+            raise LaunchError("CONFIG_INVALID_VALUE", "Проверьте пути и общий сервер источников.")
         server = parts.netloc
         branch = settings.get("GIT_" + role.upper() + "_BRANCH", "")
         if branch and (not re.fullmatch(r"[a-zA-Z0-9_][a-zA-Z0-9_./-]*", branch)
                        or ".." in branch or "//" in branch or branch.endswith(("/", ".", ".lock"))):
-            raise RuntimeError("Проверьте имя ветки Git.")
+            raise LaunchError("CONFIG_INVALID_VALUE", "Проверьте имя ветки Git.")
         sources[role] = (url, branch)
     if len(set(urls)) != len(urls):
-        raise RuntimeError("Для объединённого проекта укажите только адрес ядра.")
+        raise LaunchError("CONFIG_INVALID_VALUE", "Для объединённого проекта укажите только адрес ядра.")
     pins = {k: settings.get("GIT_" + k.upper() + "_COMMIT") for k in ("core", "host")}
     pins = {k: v for k, v in pins.items() if v is not None}
     if pins and (pins.keys() != sources.keys() or any(not re.fullmatch("[0-9a-f]{40}", p) for p in pins.values())):
-        raise RuntimeError("Зафиксируйте все ревизии одновременно.")
-    globals()["_STRATBOX_APPROVED_PINS"] = pins
+        raise LaunchError("CONFIG_INVALID_VALUE", "Зафиксируйте все ревизии одновременно.")
+    sources.pins = pins
     return sources
 
 
-def _personal_token():
-    values = [environ[k] for k in ("GITLAB_PAT_TOKEN", "STRATBOX_GITLAB_PAT_TOKEN") if k in environ]
-    private = _bootstrap_settings()
-    if "GITLAB_PAT_TOKEN" in private:
+def _personal_token(private=None):
+    values = [environ[k] for k in ("GITLAB_PAT_TOKEN", "STRATBOX_GITLAB_PAT_TOKEN") if environ.get(k)]
+    if private is None:
+        private = _bootstrap_settings()
+    if private.get("GITLAB_PAT_TOKEN"):
         values.append(private["GITLAB_PAT_TOKEN"])
     if len(values) > 1:
-        raise RuntimeError("Выберите один источник авторизации Git.")
+        raise LaunchError("CONFIG_AMBIGUOUS", "Выберите один источник авторизации Git.")
     return values[0] if values else ""
 
 
@@ -433,11 +400,11 @@ def _git_call(folder, config, args, label, payload=None, timeout=90):
                              cwd=folder, env=env, input=payload if payload is not None else b"",
                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=timeout)
     except FileNotFoundError:
-        raise RuntimeError("Из этого ядра недоступен клиент Git. Проверьте выбранное окружение.") from None
+        raise LaunchError("GIT_UNAVAILABLE", "Из этого ядра недоступен клиент Git. Проверьте выбранное окружение.") from None
     except subprocess.TimeoutExpired:
-        raise RuntimeError(label + ". Истекло время ожидания Git.") from None
+        raise LaunchError("GIT_UNAVAILABLE", label + ". Истекло время ожидания Git.") from None
     except OSError:
-        raise RuntimeError(label + ". Среда запретила запуск Git.") from None
+        raise LaunchError("GIT_UNAVAILABLE", label + ". Среда запретила запуск Git.") from None
     if job.returncode:
         reason = job.stderr.lower()
         if args[0] == "credential-cache":
@@ -452,23 +419,30 @@ def _git_call(folder, config, args, label, payload=None, timeout=90):
             hint = "Проверьте проект, выбранную ветку и право чтения."
         else:
             hint = "Не удалось получить или проверить исходники. Код Git " + str(job.returncode) + "."
-        raise RuntimeError(label + ". " + hint) from None
+        code = ("GIT_AUTH_FAILED" if any(word in reason for word in
+                (b"authentication", b"403", b"401", b"username")) else
+                "GIT_UNAVAILABLE" if args[0] == "credential-cache" or b"connect to" in reason
+                or b"resolve host" in reason else "GIT_PROJECT_UNAVAILABLE")
+        raise LaunchError(code, label + ". " + hint) from None
     return job.stdout
 
 
-def _git_sources(sources):
+def _git_sources(sources, private=None):
     import re
     import shlex
     import tempfile
     from urllib.parse import urlsplit
 
+    pins = getattr(sources, "pins", None)
     previous = globals().get("_STRATBOX_SOURCE_SESSION")
     if previous and previous[0] != sources:
-        raise RuntimeError("Изменились источники. Перезапустите только эту сессию.")
+        raise LaunchError("SOURCE_INCOMPATIBLE", "Изменились источники. Перезапустите только эту сессию.")
     if environ.get("STRATBOX_HOST_POLICY") == "offline":
+        if previous and pins and pins != previous[1]:
+            raise LaunchError("SOURCE_INCOMPATIBLE", "Проверьте закреплённые версии и перезапустите ядро.")
         if previous:
             return previous[2], dict(previous[1])
-        raise RuntimeError("Политика среды запрещает получение кода из Git. Нужна доступная локальная копия.")
+        raise LaunchError("GIT_PROJECT_UNAVAILABLE", "Политика среды запрещает получение кода из Git. Нужна доступная локальная копия.")
     roles = {"core": "Ядро", "host": "Расширение"}
     with tempfile.TemporaryDirectory(prefix="sb-git-") as work:
         root = Path(work).resolve()
@@ -479,12 +453,10 @@ def _git_sources(sources):
             return _git_call(root, config, args, roles[role], timeout=timeout)
 
         try:
-            token = _personal_token()
-            if _source_settings() != sources:
-                raise RuntimeError("Параметры Git изменились. Проверьте конфигурацию.")
+            token = _personal_token(private)
             if token:
                 if any(c.isspace() or not c.isprintable() for c in token) or len(token) > 4096:
-                    raise RuntimeError("Проверьте формат личного токена Git.")
+                    raise LaunchError("SOURCE_INCOMPATIBLE", "Проверьте формат личного токена Git.")
                 config = ["-c", "credential.helper=", "-c", "credential.useHttpPath=true",
                           "-c", "credential.helper=cache --socket=" + shlex.quote(socket)]
                 use_cache = True
@@ -505,19 +477,18 @@ def _git_sources(sources):
                     matches = [line.split(b"\t")[0] for line in listing.splitlines()
                                if line.endswith(b"\t" + ref.encode())]
                     if len(matches) != 1 or not re.fullmatch(rb"(?:[a-f0-9]{40}|[a-f0-9]{64})", matches[0]):
-                        raise RuntimeError(roles[role] + ". Нельзя определить ревизию выбранной ветки.")
+                        raise LaunchError("SOURCE_INCOMPATIBLE", roles[role] + ". Нельзя определить ревизию выбранной ветки.")
                     commits[role] = matches[0].decode("ascii")
-                pins = globals().get("_STRATBOX_APPROVED_PINS")
                 if pins and pins != commits:
-                    raise RuntimeError("Ревизии в Git отличаются от разрешённой пары.")
+                    raise LaunchError("SOURCE_INCOMPATIBLE", "Ревизии в Git отличаются от разрешённой пары.")
                 if previous:
                     if commits != previous[1]:
                         changes = [roles[k] + " " + previous[1][k][:12] + " → " + sha[:12]
                                    for k, sha in commits.items() if previous[1].get(k) != sha]
-                        raise RuntimeError(" · ".join(changes) + ". Перезапустите эту сессию и выполните всё.")
+                        raise LaunchError("SOURCE_INCOMPATIBLE", " · ".join(changes) + ". Перезапустите эту сессию и выполните всё.")
                     return previous[2], dict(commits)
                 if any(k == "stratbox" or k.startswith("stratbox.") for k in tuple(sys.modules)):
-                    raise RuntimeError("В памяти уже есть Stratbox. Перезапустите только эту сессию.")
+                    raise LaunchError("SOURCE_INCOMPATIBLE", "В памяти уже есть Stratbox. Перезапустите только эту сессию.")
                 owner = tempfile.TemporaryDirectory(prefix="sb-session-")
                 keep = False
                 try:
@@ -539,7 +510,7 @@ def _git_sources(sources):
                 finally:
                     if not keep:
                         owner.cleanup()
-            raise RuntimeError("Ветки изменились при загрузке. Повторите запуск.")
+            raise LaunchError("SOURCE_INCOMPATIBLE", "Ветки изменились при загрузке. Повторите запуск.")
         finally:
             if use_cache:
                 try:
@@ -565,22 +536,22 @@ def _checkout_pair(base, separate):
     candidates = [p for p in roots(base / "stratbox")
                   if (p / "pyproject.toml").is_file() and (p / "src/stratbox/__init__.py").is_file()]
     if len(candidates) != 1:
-        raise RuntimeError("Ядро. Проверьте ветку, pyproject.toml и src/stratbox в проекте Git.")
+        raise LaunchError("SOURCE_INCOMPATIBLE", "Ядро. Проверьте ветку, pyproject.toml и src/stratbox в проекте Git.")
     project, = candidates
     if separate:
         repo = base / "stratbox-host"
         matches = [m for p in roots(repo) for m in hosts(p)]
         if len(matches) != 1 or hosts(project):
-            raise RuntimeError("Проверьте наличие ровно одного расширения среды в двух проектах.")
+            raise LaunchError("SOURCE_INCOMPATIBLE", "Проверьте наличие ровно одного расширения среды в двух проектах.")
         marker, = matches
         package = marker.parent.name
         if not re.fullmatch(r"stratbox_[a-z][a-z0-9_]*", package) or marker.resolve() != marker:
-            raise RuntimeError("Проверьте структуру исходников расширения.")
+            raise LaunchError("SOURCE_INCOMPATIBLE", "Проверьте структуру исходников расширения.")
         final = base / package.replace("_", "-")
         if final != repo:
             repo.rename(final)
     elif len(hosts(project)) != 1:
-        raise RuntimeError("В объединённом проекте ожидается одно расширение среды внутри src.")
+        raise LaunchError("SOURCE_INCOMPATIBLE", "В объединённом проекте ожидается одно расширение среды внутри src.")
     return project
 
 
@@ -588,10 +559,12 @@ def _start():
     import importlib.util
     import re
     if sys.version_info < (3, 11):
-        raise RuntimeError("Выберите Python 3.11 или новее.")
+        raise LaunchError("SOURCE_INCOMPATIBLE", "Выберите Python 3.11 или новее.")
+    STARTUP["Python"] = sys.version.split()[0]
+    _stage("Среда")
     import tomllib
     if TASK != @TASK@ or REVISION != @PIN@:
-        raise RuntimeError("Выполните первую ячейку этого блокнота.")
+        raise LaunchError("SOURCE_INCOMPATIBLE", "Выполните первую ячейку этого блокнота.")
     hosted = (IN_COLAB and "google.colab._kernel" in sys.modules and Path("/content").is_dir()
               and bool(environ.get("COLAB_RELEASE_TAG") or environ.get("COLAB_BACKEND_VERSION"))
               and not any(k in environ for k in ("STRATBOX_HOST_POLICY", "STRATBOX_APPROVED_BUILD",
@@ -607,60 +580,87 @@ def _start():
         return notebook.open_client(globals(), task=TASK, interface=1, revision=REVISION)
     if IN_COLAB and (not hosted or any(k.startswith(("STRATBOX_GIT_", "FILESTORE_", "STRATBOX_FILESTORE_"))
                                         or k in {"GITLAB_PAT_TOKEN", "STRATBOX_GITLAB_PAT_TOKEN"} for k in environ)):
-        raise RuntimeError("Не удалось подтвердить размещённую сессию Colab. Загрузка отключена.")
-    source_commits = None
+        raise LaunchError("SOURCE_INCOMPATIBLE", "Не удалось подтвердить размещённую сессию Colab. Загрузка отключена.")
+    source_commits = binding = None
+    STARTUP["Среда"] = "Colab" if hosted else "Jupyter"
     if hosted:
+        _stage("Stratbox")
         project = _hosted_source(Path("/content/StrategyBox"))
     else:
         launch = environ.get("STRATBOX_LAUNCH", "shared")
         if launch not in {"shared", "local", "installed"}:
-            raise RuntimeError("Проверьте режим запуска.")
+            raise LaunchError("SOURCE_INCOMPATIBLE", "Проверьте режим запуска.")
         if launch == "shared" and "STRATBOX_DATA_ROOT" in environ:
-            raise RuntimeError("Среда указала несколько назначений.")
+            raise LaunchError("SOURCE_INCOMPATIBLE", "Среда указала несколько назначений.")
         if launch != "shared" and any(k in environ for k in (
                 "STRATBOX_GIT_CORE", "STRATBOX_GIT_HOST", "STRATBOX_MANAGED_FORMAT",
                 "STRATBOX_PROFILE", "STRATBOX_PROFILE_SHA256", "STRATBOX_SETTINGS_FILE")):
-            raise RuntimeError("Конфликт настроек рабочей среды.")
+            raise LaunchError("SOURCE_INCOMPATIBLE", "Конфликт настроек рабочей среды.")
         if launch == "installed":
             if not (sys.flags.isolated and environ.get("STRATBOX_HOST_POLICY") == "offline"
                     and environ.get("STRATBOX_PREVIEW_ONLY") == "1"):
-                raise RuntimeError("Требуется изолированная проверка.")
+                raise LaunchError("SOURCE_INCOMPATIBLE", "Требуется изолированная проверка.")
             from stratbox.sdk import notebook
             globals().update(DATA_ROOT=Path(environ["STRATBOX_DATA_ROOT"]), HOST_DIRECTORY=True,
                              PROVIDER_DISCOVERY=False)
             return notebook.open_client(globals(), task=TASK, interface=1, revision=REVISION)
-        sources = _source_settings() if launch == "shared" else {}
-        if sources and environ.get("STRATBOX_HOME"):
-            raise RuntimeError("Выберите один источник кода.")
+        sources = private = {}
+        local = environ.get("STRATBOX_HOME")
+        if launch == "shared":
+            _stage("Файл")
+            managed = any(k in environ for k in ("STRATBOX_PROFILE", "STRATBOX_MANAGED_FORMAT"))
+            if managed and (local or "STRATBOX_GIT_CORE" in environ):
+                STARTUP["Файл"] = "по профилю среды"
+            else:
+                binding = resolve_settings(environ, Path.home())
+                STARTUP["Файл"] = "выбран" if binding[0] else "отсутствует"
+                if binding[0]:
+                    _stage("Формат")
+                    private = _bootstrap_settings(binding)
+                    STARTUP["Формат"] = "проверен"
+            _stage("Параметры Git")
+            sources = _source_settings(private)
+        if sources and local:
+            raise LaunchError("CONFIG_AMBIGUOUS", "Выберите один источник кода.")
         if sources:
-            project, source_commits = _git_sources(sources)
-        elif environ.get("STRATBOX_HOME"):
+            STARTUP["Параметры Git"] = "получены"
+            _stage("Доступ Git")
+            try:
+                project, source_commits = _git_sources(sources, private)
+            finally:
+                private.clear()
+            STARTUP["Доступ Git"] = ("повторно из памяти" if environ.get("STRATBOX_HOST_POLICY") == "offline"
+                                     else "чтение проектов подтверждено")
+        elif local:
+            _stage("Stratbox")
             home = Path(environ["STRATBOX_HOME"]).expanduser()
             if not home.is_absolute() or not home.is_dir():
-                raise RuntimeError("Проверьте явно заданный путь STRATBOX_HOME.")
+                raise LaunchError("SOURCE_INCOMPATIBLE", "Проверьте явно заданный путь STRATBOX_HOME.")
             if (home / "src/stratbox/__init__.py").is_file() and (home / "pyproject.toml").is_file():
                 choices = [home]
             else:
                 choices = [p for p in home.iterdir() if p.is_dir()
                            and re.fullmatch("stratbox(-(main|master|[0-9a-f]{40}))?", p.name)]
             if len(choices) != 1 or choices[0].is_symlink():
-                raise RuntimeError("В STRATBOX_HOME должна быть ровно одна папка stratbox.")
+                raise LaunchError("SOURCE_INCOMPATIBLE", "В STRATBOX_HOME должна быть ровно одна папка stratbox.")
             project = choices[0]
         else:
-            raise RuntimeError("Задайте STRATBOX_GIT_CORE или STRATBOX_HOME в настройках среды.")
+            code = "CONFIG_NOT_FOUND" if binding and binding[0] is None else "CONFIG_MISSING_KEY"
+            raise LaunchError(code, "Проверьте ~/keys/stratbox.env, STRATBOX_GIT_CORE или STRATBOX_HOME.")
+    _stage("Stratbox")
     project = project.resolve()
     source = project / "src/stratbox"
     entry = source / "__init__.py"
     if (not (source / "sdk/notebook_source.py").is_file() or not (project / "pyproject.toml").is_file()
             or not entry.is_file() or source.resolve() != source or entry.is_symlink()
             or tomllib.loads((project / "pyproject.toml").read_text(encoding="utf-8-sig"))["project"]["name"] != "stratbox"):
-        raise RuntimeError("Неполный или устаревший проект Stratbox. Проверьте выбранную версию.")
+        raise LaunchError("SOURCE_INCOMPATIBLE", "Неполный или устаревший проект Stratbox. Проверьте выбранную версию.")
     for key, loaded in tuple(sys.modules.items()):
         if key == "stratbox" or key.startswith("stratbox."):
             file = getattr(loaded, "__file__", None)
             locations = [file] if file else tuple(getattr(loaded, "__path__", ()))
             if not locations or not all(Path(p).resolve().is_relative_to(source) for p in locations):
-                raise RuntimeError("В памяти другая копия Stratbox. Перезапустите эту сессию и выполните всё.")
+                raise LaunchError("SOURCE_INCOMPATIBLE", "В памяти другая копия Stratbox. Перезапустите эту сессию и выполните всё.")
     if "stratbox" not in sys.modules:
         spec = importlib.util.spec_from_file_location("stratbox", entry)
         module = importlib.util.module_from_spec(spec)
@@ -671,11 +671,17 @@ def _start():
             sys.modules.pop("stratbox", None)
             raise
     version = getattr(sys.modules["stratbox"], "__version__", "")
-    if not re.fullmatch(r"\d+\.\d+\.\d+", version) or tuple(map(int, version.split("."))) < (26, 1222, 1632):
-        raise RuntimeError("Требуется Stratbox 26.1222.1632 или новее. Проверьте выбранную ветку и сессию.")
+    if not re.fullmatch(r"\d+\.\d+\.\d+", version) or tuple(map(int, version.split("."))) < (26, 1222, 1714):
+        raise LaunchError("SOURCE_INCOMPATIBLE", "Требуется Stratbox 26.1222.1714 или новее. Проверьте выбранную ветку и сессию.")
+    STARTUP["Stratbox"] = version
+    if hosted or launch != "shared":
+        for label in ("Файл", "Формат", "Параметры Git", "Доступ Git", "Расширение"):
+            STARTUP[label] = "не требуется"
+    if not hosted and launch == "shared":
+        _stage("Расширение")
     from stratbox.sdk.notebook_source import open_source
     return open_source(globals(), interface=2, project=project, hosted=hosted, task=TASK, revision=REVISION,
-                       source_commits=source_commits)
+                       source_commits=source_commits, settings_binding=binding)
 
 
 if globals().get("client") is not None:
@@ -685,14 +691,35 @@ INSTALL_VERIFIED = WORKSPACE_READY = False
 result = task_handle = preflight = run_id = PUBLICATION = None
 books = replay_books = PUBLISHED_PATHS = ()
 INSTALLATION = {}
-client = _start()
+try:
+    client = _start()
+except Exception as failure:
+    stage = STARTUP["Этап"]
+    if globals().get("environ", {}).get("STRATBOX_DEVELOPMENT") == "1" and "get_ipython" not in globals():
+        raise
+    import sys
+    sdk = sys.modules.get("stratbox.sdk.launch_settings")
+    if isinstance(failure, (LaunchError, getattr(sdk, "LaunchError", LaunchError))):
+        issue = str(failure)
+    elif isinstance(failure, NameError) and stage == "Python":
+        issue = "CONFIG_MISSING_KEY · Выполните ячейку 1."
+    elif isinstance(failure, ImportError):
+        issue = "RUNTIME_DEPENDENCY_MISSING · Проверьте библиотеки выбранного ядра Python."
+    elif stage == "Пространство данных":
+        issue = "STORAGE_CONNECTION_FAILED · Проверьте доступ и профиль подключения."
+    else:
+        issue = "SOURCE_INCOMPATIBLE · Проверьте версии, профиль и выбранное ядро Python."
+    STARTUP[stage] = issue
+    STARTUP["Готовность"] = "остановлено"
+    raise RuntimeError(stage + " · " + issue) from None
+STARTUP["Готовность"] = "выполните проверку 3"
 
 
 def close_workspace():
     client.close(globals())
-'''
+'''.replace('@READER@', _READER)
 
-CHECK = "## 2. Загрузка и проверка\n\nВ Jupyter нажмите **Выполнить всё**. Для каждого блокнота используйте отдельную сессию Python 3.11+. При старте проверяются версии в Git. Библиотеки берутся из текущего Python. Когда в работающей сессии доступно обновление, перезапустите только эту сессию. Для проверки без публикации задайте `PREFLIGHT_ONLY = True`. После расчёта проверьте статус отправки и `PUBLISHED_PATHS`.\n\nВ Colab используется тот же чистый шаблон. При первом онлайн-запуске загружается закреплённая открытая версия. Содержимое `/content` временное."
+CHECK = "## 2. Загрузка и проверка\n\nЕсли запуск остановился, выполните ячейку 6 в том же ядре. В Jupyter нажмите **Выполнить всё**. Для каждого блокнота используйте отдельную сессию Python 3.11+. При старте проверяются версии в Git. Библиотеки берутся из текущего Python. Когда в работающей сессии доступно обновление, перезапустите только эту сессию. Для проверки без публикации задайте `PREFLIGHT_ONLY = True`. После расчёта проверьте статус отправки и `PUBLISHED_PATHS`.\n\nВ Colab используется тот же чистый шаблон. При первом онлайн-запуске загружается закреплённая открытая версия. Содержимое `/content` временное."
 
 WORKSPACE = '''
 if globals().get("client") is not None and globals().get("INSTALL_VERIFIED"):
@@ -713,6 +740,23 @@ if globals().get("client") is not None and globals().get("INSTALL_VERIFIED"):
     client.present(globals())
 else:
     print("Skipped. Resolve the environment check in step 2 first.")
+'''
+
+
+DIAGNOSTIC_TITLE = "## 6. Диагностика (по желанию)\n\nПоказывает последний запуск. Можно выполнить сразу после ошибки ячейки 2. Повторных подключений и записи нет."
+
+DIAGNOSTICS = '''
+def show_diagnostics():
+    import sys
+    report = globals().get("STARTUP")
+    if not report:
+        print("Python", sys.version.split()[0], "· выполните ячейки 1 и 2.")
+        return
+    for check, status in report.items():
+        print(f"{check:22}  {status}")
+
+
+show_diagnostics()
 '''
 
 
@@ -756,6 +800,7 @@ def _cell(kind, source, identifier):
 
 
 def _write_notebook(path, task, revision, sources):
+    sources = (*sources, ('markdown', DIAGNOSTIC_TITLE), ('code', DIAGNOSTICS))
     notebook = {
         'nbformat': 4, 'nbformat_minor': 5,
         'metadata': {
@@ -814,7 +859,7 @@ def build(output, *, revision, archive=None):
         '## Source and calculation notebooks\n\n'
         'Open one notebook in Google Colab or local Jupyter, adjust Settings, and run the cells in order. '
         '`MAX_PARALLEL` defaults to 4, or 12 for the original workbook archiver. '
-        'Reduce it on a constrained host. A preflight summary precedes execution. '
+        'Reduce it on a constrained host. A preflight summary precedes execution. Step 6 prints the last startup and publication checks, even after a failed step 2. Run it in the same kernel. It opens no files or connections. '
         'The notebook reports HTTP 403 responses separately from local skips. '
         'After repeated denials, check access before retrying or provide local data. '
         'Colab raises on failed runs after diagnostics. Partial deliveries remain available. '

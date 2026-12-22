@@ -71,6 +71,9 @@ def test_precheck_is_non_mutating_and_preserves_policy(tmp_path, directory):
     def deny_write():
         raise PermissionError("disabled")
 
+    directory.check_writer = lambda: False
+    with pytest.raises(PermissionError, match="write_unavailable"):
+        root(tmp_path / "declined", directory).for_task("kep2").check_access(write=True)
     directory.check_writer = deny_write
     with pytest.raises(PermissionError, match="disabled"):
         root(tmp_path / "writer", directory).for_task("kep2").check_access(write=True)

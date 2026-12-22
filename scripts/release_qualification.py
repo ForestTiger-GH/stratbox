@@ -30,7 +30,7 @@ def validate_template(notebook):
             or metadata["kernelspec"] != dict(name="python3", display_name="Python 3", language="python")
             or metadata["language_info"] != {"name": "python"}
             or set(metadata["stratbox"]) != {"task", "revision", "default_parallelism"}
-            or len(notebook["cells"]) != 11):
+            or len(notebook["cells"]) != 13):
         raise ValueError("Unexpected client metadata.")
     for index, cell in enumerate(notebook["cells"], 1):
         fields = {"cell_type", "id", "metadata", "source"}
@@ -65,7 +65,7 @@ def clients(directory, revision):
                 or notebook['metadata']['stratbox']['revision'] != revision):
             raise ValueError('Duplicate task, unexpected notebook or inconsistent source revision.')
         code = [cell for cell in notebook['cells'] if cell['cell_type'] == 'code']
-        if len(code) != 5 or any(cell.get('outputs') or cell.get('execution_count') is not None for cell in code):
+        if len(code) != 6 or any(cell.get('outputs') or cell.get('execution_count') is not None for cell in code):
             raise ValueError('Expected a complete set of unexecuted notebook cells.')
         for cell in code:
             compile(''.join(cell['source']), cell['id'], 'exec')
@@ -151,7 +151,7 @@ def verify_kernel_runs(report):
                 or set(run['clients']) != task_ids):
             raise ValueError('Missing or inconsistent installed kernel evidence: ' + key)
         for task, row in run['clients'].items():
-            if (row['sha256'] != expected[task]['sha256'] or row['cells'] != 5
+            if (row['sha256'] != expected[task]['sha256'] or row['cells'] != 6
                     or row['unchanged'] is not True or row['runs'] != 2 or row['phase'] != 'previewed'
                     or row['blocked_attempts'] != 0):
                 raise ValueError('Incomplete forwarded notebook evidence: ' + task)

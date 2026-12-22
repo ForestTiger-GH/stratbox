@@ -16,7 +16,7 @@ def _session():
     ns = dict(environ={"STRATBOX_GIT_CORE": CORE, "STRATBOX_GIT_HOST": HOST},
               Path=Path, sys=SimpleNamespace(modules={}))
     exec(START.split("def _start():")[0], ns)
-    ns["_personal_token"] = lambda: ""
+    ns["_personal_token"] = lambda *args: ""
     ns["_bootstrap_settings"] = lambda: {}
     return ns
 
@@ -128,7 +128,7 @@ def test_token_is_only_in_stdin_and_a_failed_git_call_is_sanitized(monkeypatch):
     ns = _session()
     marker = "test-only-private-input"
     ns["environ"]["GITLAB_PAT_TOKEN"] = marker
-    ns["_personal_token"] = lambda: marker
+    ns["_personal_token"] = lambda *args: marker
     operations = []
 
     def run(argv, **kwargs):
@@ -147,7 +147,7 @@ def test_token_is_only_in_stdin_and_a_failed_git_call_is_sanitized(monkeypatch):
     assert operations == ["store", "store", "HEAD", "exit"]
 
 
-def test_empty_user_file_does_not_hide_token_in_second_location(monkeypatch, tmp_path):
+def test_preferred_file_never_borrows_a_token_from_another_file(monkeypatch, tmp_path):
     ns = dict(environ={}, Path=Path)
     exec(START.split("def _start():")[0], ns)
     monkeypatch.setattr(Path, "home", lambda: tmp_path.resolve())
@@ -158,6 +158,8 @@ def test_empty_user_file_does_not_hide_token_in_second_location(monkeypatch, tmp
     second = tmp_path / "stratbox.env"
     second.write_text('GITLAB_PAT_TOKEN="sample"\n')
     second.chmod(0o600)
+    assert ns["_personal_token"]() == ""
+    first.unlink()
     assert ns["_personal_token"]() == "sample"
 
 
@@ -185,3 +187,42 @@ def test_protected_git_group_and_pins(monkeypatch, tmp_path):
     config.chmod(0o644)
     with pytest.raises(RuntimeError):
         ns["_source_settings"]()
+
+
+def test_one_snapshot_per_git_attempt_and_offline_pin_check():
+    ns = _session()
+    ns["environ"].clear()
+    private = {"GIT_CORE": CORE, "GIT_HOST": HOST, "GITLAB_PAT_TOKEN": "fixture"}
+    ns["_bootstrap_settings"] = lambda: pytest.fail("unexpected second file read")
+    del ns["_personal_token"]
+    # Reinstall the real credential selector without executing a launch.
+    exec(START[START.index("def _personal_token("):START.index("def _git_call(")], ns)
+    calls, _ = _transport(ns)
+    sources = ns["_source_settings"](private)
+    project, commits = ns["_git_sources"](sources, private)
+    try:
+        assert project.is_dir() and len(commits) == 2
+        assert "fixture" not in repr(ns["_STRATBOX_SOURCE_SESSION"])
+        calls.clear()
+        ns["environ"]["STRATBOX_HOST_POLICY"] = "offline"
+        assert ns["_git_sources"](sources, private) == (project, commits)
+        sources.pins = {"core": "d" * 40, "host": "b" * 40}
+        with pytest.raises(RuntimeError, match="SOURCE_INCOMPATIBLE"):
+            ns["_git_sources"](sources, private)
+        assert not calls
+    finally:
+        ns["_STRATBOX_SOURCE_SESSION"][3].cleanup()
+
+
+@pytest.mark.parametrize("reason,code", [
+    (b"401 authentication failed", "GIT_AUTH_FAILED"),
+    (b"project not found", "GIT_PROJECT_UNAVAILABLE"),
+    (b"could not resolve host", "GIT_UNAVAILABLE"),
+])
+def test_git_errors_are_bounded(tmp_path, reason, code, monkeypatch):
+    ns = _session()
+    job = SimpleNamespace(returncode=1, stderr=reason + b" private-marker")
+    monkeypatch.setattr(subprocess, "run", lambda *a, **k: job)
+    with pytest.raises(RuntimeError, match=code) as err:
+        ns["_git_call"](tmp_path, [], ["ls-remote", CORE], "Git")
+    assert "private-marker" not in str(err.value) and CORE not in str(err.value)

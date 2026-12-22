@@ -154,7 +154,8 @@ class SharedRoot:
         if not all(callable(getattr(directory, key, None)) for key in ("ensure_parent", "write_new")):
             raise PermissionError("directory.write_unavailable")
         if callable(getattr(directory, "check_writer", None)):
-            directory.check_writer()
+            if directory.check_writer() is False:
+                raise PermissionError("directory.write_unavailable")
 
     def check_access(self, *, write=False):
         """Check scope and granted capabilities without writing a probe file."""
@@ -164,6 +165,8 @@ class SharedRoot:
             raise PermissionError("directory.publication_forbidden")
         with self.connect() as directory:
             self._check(directory)
+            if not all(callable(getattr(directory, name, None)) for name in ("stat", "listdir", "open_read")):
+                raise PermissionError("directory.read_unavailable")
             if write:
                 self._check_writer(directory)
 
@@ -195,7 +198,8 @@ class SharedRoot:
     def _check(self, directory):
         if self.identity != self._identity(directory):
             raise ValueError("directory.scope_changed")
-        directory.check_root()
+        if directory.check_root() is False:
+            raise PermissionError("directory.read_unavailable")
 
     def prepare(self):
         with self.connect() as directory:
@@ -365,7 +369,7 @@ class SharedRoot:
         from stratbox.sdk.analytical.catalog import TASKS
         role = TASKS[self._task].output
         if (result.manifest["task"]["name"] != self._task
-                or result.manifest["outcome"].get("coverage") in {"partial", "none", "unknown", "conflicted"}):
+                or result.manifest["outcome"].get("coverage") not in ("complete", "not_applicable")):
             raise ValueError("directory.unconfirmed_goal")
         required = tuple(result.primary())
         admitted = {(r.key, r.relative_path, r.sha256, r.size) for r in refs}

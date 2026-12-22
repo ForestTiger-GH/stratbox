@@ -22,6 +22,10 @@ selected scope.
 
 Use `stratbox.sdk.DataSpace` with a single data root. A generated notebook
 uses `/content` in hosted Colab. Other environments supply one approved root.
+A sixth, optional diagnostic step reports the last attempt in the same
+kernel, even if source loading in the second step failed. Shared access
+depends on the resolved root and the intended action. Only a verified
+receipt confirms publication.
 The Workspace cell opens the catalog.
 Data folders appear as the selected task writes files or prepares a manual
 upload. A printed source path can be a preview. To create just one directory

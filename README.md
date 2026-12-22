@@ -24,7 +24,10 @@ and verifies the Git revisions. A repeat run checks for changes. If a revision
 has changed, restart that kernel and run all cells. An explicit `STRATBOX_HOME`
 can select a trusted local workspace only when no Git source is configured.
 Alternatively place Git options together in an owner-only UTF-8 settings file
-selected with an absolute `STRATBOX_SETTINGS_FILE`. An optional pair of
+selected with an absolute `STRATBOX_SETTINGS_FILE`. Otherwise the preferred
+file is `~/keys/stratbox.env`. Only if absent, a unique alternative may be
+selected from the documented [search locations](examples/SHARED_DATA.md).
+Settings from different files are never combined. An optional pair of
 `STRATBOX_GIT_CORE_COMMIT` and `STRATBOX_GIT_HOST_COMMIT` restricts the allowed
 branch heads. For a combined tree, pin only the core. Git runs with isolated
 configuration and uses the system trust store or the host's GIT_SSL_CAINFO.
@@ -32,6 +35,10 @@ configuration and uses the system trust store or the host's GIT_SSL_CAINFO.
 For a local host directory use `STRATBOX_LAUNCH=local` with `STRATBOX_HOME`
 and an existing absolute `STRATBOX_DATA_ROOT`. A named resource with limited
 operations cannot authorize a directory. See [host admission](examples/SHARED_DATA.md).
+
+After any startup failure, execute step 6 in the same kernel. Its report
+contains the failing step, a short code and a corrective action. A successful
+access check does not create a remote file. Only a verified receipt confirms delivery.
 
 Preview with `PREFLIGHT_ONLY = True`. Check the publication status, run ID and
 `PUBLISHED_PATHS`. Private working copies support verification and recovery.

@@ -7,9 +7,14 @@ from importlib import import_module
 
 GENERATION = 2
 CAPABILITIES = frozenset({
-    "http", "directory", "delivery", "styles", "notebook", "history", "secrets", "binding",
+    "http", "directory", "delivery", "styles", "notebook", "history", "secrets", "binding", "settings",
 })
 _EXPORTS = {
+    "LaunchError": "stratbox.sdk.launch_settings",
+    "resolve_settings": "stratbox.sdk.launch_settings",
+    "read_settings": "stratbox.sdk.launch_settings",
+    "selected_settings": "stratbox.sdk.launch_settings",
+    "bind_settings": "stratbox.sdk.launch_settings",
     "RootRequest": "stratbox.sdk.binding",
     "ObjectGrant": "stratbox.sdk.binding",
     "bind_local": "stratbox.sdk.binding",

@@ -21,13 +21,11 @@ REVISION = 'c' * 40
 @pytest.fixture
 def candidate(tmp_path):
     notebooks = tmp_path / 'notebooks'
-    notebooks.mkdir()
-    (notebooks / 'README.md').write_text('Guide', encoding='utf-8')
-    for task in TASK_IDS:
-        notebook = {'metadata': {'stratbox': {'task': task, 'revision': REVISION}},
-                    'cells': [{'id': str(i), 'cell_type': 'code', 'source': ['pass\n'],
-                               'execution_count': None, 'outputs': []} for i in range(5)]}
-        (notebooks / (task + '.ipynb')).write_text(json.dumps(notebook), encoding='utf-8')
+    from scripts.build_analytical_notebooks import build
+    build(notebooks, revision=REVISION)
+    for path in notebooks.glob('*.ipynb'):
+        task = json.loads(path.read_text(encoding='utf-8'))['metadata']['stratbox']['task']
+        path.rename(notebooks / (task + '.ipynb'))
     verified, _ = clients(notebooks, REVISION)
     report = dict(result='passed', qualified=True, source_unchanged=True, clean_inputs=True,
                   mode='qualification', source_commit=REVISION, source_build_identity='candidate',
@@ -60,7 +58,7 @@ def candidate(tmp_path):
             installation='name' if minimal else kind, installed_archive_sha256=proof, direct_url=not minimal,
             build_identity='candidate', package_version='1', python='3.11.0', platform='local',
             ipykernel='6.29', jupyter_client='8.6', extras=extras, scope='offline_preview', before_tests=True,
-            clients={task: dict(sha256=verified['clients'][task]['sha256'], cells=5, unchanged=True,
+            clients={task: dict(sha256=verified['clients'][task]['sha256'], cells=6, unchanged=True,
                                runs=2, phase='previewed', blocked_attempts=0) for task in tasks})
     report['steps'] = [dict(name=name, exit_code=0) for name in steps]
     return report

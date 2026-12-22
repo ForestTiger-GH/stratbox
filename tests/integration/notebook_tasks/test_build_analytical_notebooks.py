@@ -62,7 +62,7 @@ def test_build_produces_seven_task_clients_and_regional_client(tmp_path):
                 'task': task, 'revision': REVISION, 'default_parallelism': expected_parallelism,
             }
             cells = [cell for cell in value.cells if cell.cell_type == 'code']
-            assert [cell.id for cell in cells] == [f'{task}-{index:02}' for index in (3, 5, 7, 9, 11)]
+            assert [cell.id for cell in cells] == [f'{task}-{index:02}' for index in (3, 5, 7, 9, 11, 13)]
             assert value.cells[7].source.strip() == '## 4. Run or reopen'
             assert all(cell.execution_count is None and not cell.outputs for cell in cells)
             for cell in cells:
@@ -96,6 +96,10 @@ def test_build_produces_seven_task_clients_and_regional_client(tmp_path):
             assert "client.review" in cells[2].source
             assert "client.run_or_reopen" in cells[3].source
             assert "client.present" in cells[4].source
+            assert "show_diagnostics()" in cells[5].source
+            from scripts.build_analytical_notebooks import _READER
+            assert _READER in cells[1].source
+            exec(cells[5].source, {})
 
 
 def test_build_rejects_mutable_revision(tmp_path):
@@ -114,7 +118,7 @@ def test_regional_client_import_build_and_replay(tmp_path, monkeypatch):
     assert notebook.metadata.stratbox.revision == REVISION
     code = [cell for cell in notebook.cells if cell.cell_type == 'code']
     assert all(not cell.outputs and cell.execution_count is None for cell in code)
-    settings, install, ingest, run, replay = [cell.source for cell in code]
+    settings, install, ingest, run, replay, diagnostics = [cell.source for cell in code]
     assert REVISION in install
     env = {}
     exec(settings, env)
@@ -277,7 +281,7 @@ def _client_cells(tmp_path, task, client):
 
 
 def _open_notebook(tmp_path, task, options, providers, installed_dist, client=None):
-    settings, install, workspace, execute, results = _client_cells(tmp_path, task, client)
+    settings, install, workspace, execute, results, diagnostics = _client_cells(tmp_path, task, client)
     namespace = {}
     exec(settings, namespace)
     namespace.update(DATA_ROOT=tmp_path / 'data',
@@ -813,7 +817,7 @@ def _regional_smoke(tmp_path, client):
     from tests.integration.space.test_regional_manual import _cell
 
     task = 'regional_mart'
-    settings, install, ingest, run, replay = _client_cells(tmp_path, task, client)
+    settings, install, ingest, run, replay, diagnostics = _client_cells(tmp_path, task, client)
     source = _write(tmp_path / 'history/2025-12-10_SME-REG.csv', _SME)
     env = {}
     exec(settings, env)

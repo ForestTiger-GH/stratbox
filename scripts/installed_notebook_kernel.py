@@ -147,9 +147,9 @@ def _client(work, notebooks, task, descriptor, expected):
     path.write_bytes(raw)
     notebook = json.loads(path.read_bytes())
     cells = [cell for cell in notebook['cells'] if cell['cell_type'] == 'code']
-    if (len(cells) != 5 or notebook['metadata']['stratbox']['task'] != task
+    if (len(cells) != 6 or notebook['metadata']['stratbox']['task'] != task
             or any(cell['outputs'] or cell['execution_count'] is not None for cell in cells)):
-        raise ValueError(f'{task}: expected five clean code cells.')
+        raise ValueError(f'{task}: expected six clean code cells.')
     try:
         path.chmod(0o444)
         forwarded.chmod(0o555)

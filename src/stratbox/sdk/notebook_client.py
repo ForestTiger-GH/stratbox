@@ -14,6 +14,7 @@ import stratbox
 from stratbox.core.runtime import HostPolicy
 from stratbox.core.runtime.dependencies import MissingExtra
 from stratbox.shared.build import implementation_identity
+from stratbox.sdk.launch_settings import LaunchError
 from stratbox.sdk.binding import ObjectGrant, RootRequest
 from stratbox.sdk.notebook_output import clear_transfer, present_result
 from stratbox.sdk.notebook_requirements import check_rar, check_requirements, installation_extras
@@ -114,7 +115,7 @@ def _location(state, cache=None):
         if required and not isinstance(location, SharedRoot):
             raise RuntimeError("A shared directory is required.")
         if isinstance(location, SharedRoot) and request.task and cache is not None:
-            location = location.for_task(request.task, require_primary=bool(required))
+            location = location.for_task(request.task, require_primary=True)
         if cache is not None:
             cache.clear()
             cache[request] = location
@@ -186,9 +187,10 @@ def _validate(state, request):
     if state.get("MANUAL_INPUTS") and (state.get("OPEN_RUN_ID") is not None
             or state["TASK"] == "regional_mart" or state["RUN_MODE"] == "rebuild"):
         raise ValueError("directory.manual_input_not_applicable")
-    if state.get("REQUIRE_SHARED") and state.get("ARCHIVE_FOLDER") is not None:
+    shared = isinstance(getattr(request, "root", None), SharedRoot)
+    if shared and state.get("ARCHIVE_FOLDER") is not None:
         raise ValueError("В Jupyter оставьте ARCHIVE_FOLDER = None. Используется общая папка.")
-    if state.get("REQUIRE_SHARED") and not state.get("PREFLIGHT_ONLY") and (
+    if shared and not state.get("PREFLIGHT_ONLY") and (
             state.get("DOWNLOAD_ZIP") or state.get("COVERAGE_ZIP") or state.get("AUTO_DOWNLOAD")):
         if environ.get("STRATBOX_EXPORT") != "1":
             raise PermissionError("binding.export_denied")
@@ -207,11 +209,11 @@ def _validate(state, request):
             if check_rar():
                 versions.update(check_requirements(("rar",)))
             elif mandatory:
-                raise RuntimeError("RAR-only selection needs a working compressed RAR reader.")
+                raise LaunchError("RUNTIME_DEPENDENCY_MISSING", "RAR-only selection needs a working compressed RAR reader.")
             else:
                 print("Compressed RAR is unavailable. ZIP and direct DBF remain usable.")
     except MissingExtra as error:
-        raise RuntimeError(f"Cannot use {error.module} for {error.extra} ({error.detail}). "
+        raise LaunchError("RUNTIME_DEPENDENCY_MISSING", f"Cannot use {error.module} for {error.extra}. "
                            "Select a compatible kernel or ask its owner to update this dependency.") from None
     return extras, versions
 
@@ -259,7 +261,7 @@ class NotebookClient:
         self._source_guard = None
         self.phase = "checking"
         self.request = None
-        self._shared = bool(state.get("REQUIRE_SHARED"))
+        self._requires_shared = bool(state.get("REQUIRE_SHARED"))
         self._lease = None
         self._locations = {}
         self._workspace = None
@@ -269,13 +271,18 @@ class NotebookClient:
             info = _installed_build(revision, provisioned)
         else:
             info = _installed_build(revision, provisioned, _sources)
+        startup = state.setdefault("STARTUP", {})
+        startup.update({"Stratbox": info["package_version"], "Этап": "Пространство данных"})
         self.checked = NotebookRequest.read(state, self._locations)
+        self._shared = isinstance(getattr(self.checked, "root", None), SharedRoot)
+        startup.update({"Пространство данных": "общее" if self._shared else "локальное", "Этап": "Библиотеки"})
         self.selection = _selection(state)
         self._pinned_host = self.checked.root if (isinstance(self.checked, NotebookRequest)
                                                    and isinstance(self.checked.root, HostRoot)) else None
         self._scope = getattr(getattr(self.checked, "root", None), "identity", None)
         info["extras"], info["versions"] = _validate(state, self.checked)
         info["host_policy"] = HostPolicy.from_environment().mode
+        startup.update({"Библиотеки": "проверены для выбранного режима", "Этап": "Готовность"})
         state.update(INSTALLATION=info, WORKSPACE_READY=False, INSTALL_VERIFIED=True)
         self.phase = "ready"
         if _sources is not None:
@@ -305,13 +312,13 @@ class NotebookClient:
                         or info.get("source_revision") != self._sources.core
                         or info.get("revision_verified") is not True or info.get("installation") != "git"):
                     raise RuntimeError("Изменились сведения о версиях. Выполните блокнот заново.")
-            if bool(state.get("REQUIRE_SHARED")) != self._shared:
+            if bool(state.get("REQUIRE_SHARED")) != self._requires_shared:
                 raise RuntimeError("Изменилось назначение. Выполните блокнот заново.")
             if self.environment != _environment() or self.task != state["TASK"]:
                 raise RuntimeError("The environment or task changed. Run all cells in the selected kernel again.")
             if not state.get("INSTALL_VERIFIED"):
                 raise RuntimeError("Run the environment check before opening data.")
-            if self._shared and (state.get("PROVIDERS") is not None or not state.get("PROVIDER_DISCOVERY")
+            if self._requires_shared and (state.get("PROVIDERS") is not None or not state.get("PROVIDER_DISCOVERY")
                                  or state.get("HTTP_POLICY") != "routed_only"):
                 raise RuntimeError("Изменились условия доступа. Выполните блокнот заново.")
             if not reviewing and self.request is not None:
@@ -323,14 +330,15 @@ class NotebookClient:
                     if isinstance(self.request.root, SharedRoot) and self._workspace.location is not self.request.root:
                         raise RuntimeError("Review the workspace again. The selected directory changed.")
             checked = NotebookRequest.read(state, self._locations)
-            if self._shared and getattr(getattr(checked, "root", None), "identity", None) != self._scope:
+            if (isinstance(getattr(checked, "root", None), SharedRoot) != self._shared
+                    or self._shared and getattr(checked.root, "identity", None) != self._scope):
                 raise RuntimeError("The host scope changed. Restart the kernel.")
             if self._pinned_host is not None:
                 self._pinned_host.revalidate()
                 if checked.root != self._pinned_host:
                     raise RuntimeError("The bound directory changed. Restart the kernel.")
             if isinstance(checked, NotebookRequest) and isinstance(checked.root, SharedRoot) and not reviewing:
-                checked.root.check_access(write=False)
+                self._access(state, checked.root, write=False)
             return checked
         except BaseException:
             self.phase = "failed"
@@ -356,24 +364,65 @@ class NotebookClient:
         return (self._shared and not state["PREFLIGHT_ONLY"] and
                 (not self.request.opening or self.request.resume_publication))
 
+    def _access(self, state, root, *, write):
+        report = state["STARTUP"]
+        key = "Право публикации" if write else "Чтение"
+        report["Этап"] = key
+        try:
+            root.check_access(write=write)
+        except LaunchError as exc:
+            report[key] = str(exc)
+            raise
+        except Exception as exc:
+            if isinstance(exc, PermissionError):
+                if write:
+                    message = "STORAGE_WRITE_DENIED · Проверьте права на создание файлов и профиль записи."
+                else:
+                    message = "STORAGE_READ_DENIED · Проверьте права на чтение каталога."
+            elif isinstance(exc, FileNotFoundError):
+                message = "STORAGE_ROOT_INVALID · Проверьте существование корня данных."
+            elif isinstance(exc, (ImportError, AttributeError)):
+                message = "RUNTIME_DEPENDENCY_MISSING · Проверьте библиотеки доступа в ядре Python."
+            else:
+                message = "STORAGE_CONNECTION_FAILED · Проверьте подключение и доступность каталога."
+            report[key] = message
+            if isinstance(exc, PermissionError):
+                raise PermissionError(message) from None
+            raise RuntimeError(message) from None
+
     def _check_directory(self, state):
         root = self.request.root
+        report = state["STARTUP"]
         if isinstance(root, SharedRoot):
+            self._access(state, root, write=False)
+            report["Чтение"] = "корень доступен, интерфейс чтения проверен"
+            report["Этап"] = "Право публикации"
             write = self._sending(state)
-            if write and not self.request.opening and root.publication != "auto":
-                raise PermissionError("Профиль папки не разрешает автоматическую отправку.")
             if write:
                 from stratbox.sdk.analytical.catalog import TASKS
                 required = TASKS[self.task].output
-                if required not in root.roles:
-                    raise PermissionError(f"В профиле папки запрещена публикация в {required}.")
-            root.check_access(write=write)
-            if self._shared:
-                print("Общая папка доступна.", "Запрошена публикация." if write else "Только чтение.")
-        elif self._shared:
+                if root.publication == "never" or required not in root.roles:
+                    message = ("STORAGE_WRITE_DENIED · Профиль запрещает выпуск в " + required
+                               + ". Для просмотра задайте PREFLIGHT_ONLY = True или согласуйте профиль записи.")
+                elif not self.request.opening and root.publication != "auto":
+                    message = "STORAGE_PUBLICATION_UNSUPPORTED · Для нового запуска нужен профиль автопубликации."
+                else:
+                    message = None
+                if message:
+                    report["Право публикации"] = message
+                    raise PermissionError(message)
+                self._access(state, root, write=True)
+            report["Право публикации"] = ("разрешено профилем, без пробной записи" if write else "запись не запрошена")
+            print("Общая папка доступна.", report["Право публикации"])
+        elif self._requires_shared:
             raise RuntimeError("Запуск требует общей папки.")
+        else:
+            report["Право публикации"] = "локальный режим"
 
     def review(self, state):
+        report = state["STARTUP"]
+        report.update({"Этап": "Проверка", "Готовность": "проверка не завершена",
+                       "Чтение": "не проверено", "Право публикации": "не проверено", "Публикация": "не запрошена"})
         requested = self._check(state, reviewing=True)
         self.close(state)
         _reset(state)
@@ -392,6 +441,7 @@ class NotebookClient:
                 lease.__enter__()
                 self._lease = lease
             self._check_directory(state)
+            report["Этап"] = "План"
             if self.regional:
                 review_regional(state, root=self.request.root)
             else:
@@ -403,10 +453,17 @@ class NotebookClient:
         except BaseException:
             self.close(state)
             raise
+        if not self._shared:
+            report["Чтение"] = "пространство открыто"
+        report.update({"Этап": "Готовность", "Готовность": "проверка пройдена"})
+        if self._sending(state):
+            report["Публикация"] = "ожидает выполнения"
         state["WORKSPACE_READY"] = True
         self.phase = "reviewed"
 
     def run_or_reopen(self, state):
+        startup = state["STARTUP"]
+        startup["Готовность"] = "повторная проверка"
         requested = self._check(state)
         _reset(state)
         if (not state["WORKSPACE_READY"] or requested != self.request
@@ -422,13 +479,16 @@ class NotebookClient:
                 if _selection(state) != self.selection:
                     raise RuntimeError("Изменились параметры отбора. Повторите проверку папки.")
                 self._check_directory(state)
+            startup.update({"Этап": "Выполнение", "Готовность": "проверка пройдена"})
             if self.regional:
                 run_regional(state, root=self.request.root)
             else:
                 run_task(state)
+            state["run_id"] = getattr(state.get("result"), "run_id", None)
             if state["PREFLIGHT_ONLY"] and state["result"] is None:
                 self.close(state)
                 self.phase = "previewed"
+                startup["Этап"] = "Просмотр"
             else:
                 report = getattr(self.request.root, "last", None)
                 if (report is not None and report is not previous_report
@@ -455,7 +515,8 @@ class NotebookClient:
                     if (not delivered or delivered.status != "confirmed" or not delivered.total
                             or delivered.confirmed != delivered.total):
                         print("RUN_ID", state["run_id"], "·", getattr(result, "outcome", "unknown"))
-                        raise RuntimeError("Общий диск не подтвердил полный выпуск. Проверьте отчёт и RUN_ID.")
+                        startup["Публикация"] = "PUBLICATION_UNCONFIRMED · Проверьте отчёт и RUN_ID."
+                        raise RuntimeError(startup["Публикация"])
                     paths = tuple(self.request.root.published_paths)
                     from stratbox.sdk.analytical.catalog import TASKS
                     state["PUBLISHED_PATHS"] = paths
@@ -463,7 +524,9 @@ class NotebookClient:
                     if (not delivered.details.get("release") or not delivered.details.get("primaries")
                             or not all(p.startswith(role + "/") and p in paths
                                        for p in delivered.details["primaries"])):
-                        raise RuntimeError(f"Основной результат в {role} не подтверждён. RUN_ID {state['run_id']}")
+                        startup["Публикация"] = f"PUBLICATION_UNCONFIRMED · Проверьте {role} и RUN_ID."
+                        raise RuntimeError(startup["Публикация"])
+                    startup["Публикация"] = "выпуск подтверждён"
                     print("Выпуск опубликован на общем диске. RUN_ID", state["run_id"])
                     for name in paths[:state.get("FILE_PREVIEW_LIMIT") or len(paths)]:
                         print("  ", name)
@@ -472,8 +535,12 @@ class NotebookClient:
                 if self.regional and state.get("REPLAY") and not self.request.opening:
                     replay_regional(state, root=self.request.root)
                 self.phase = "completed"
+                startup["Этап"] = "Результаты"
         except BaseException as error:
+            startup["Готовность"] = "выполнение остановлено"
             report = getattr(error, "report", None)
+            if report is not None or startup.get("Публикация") == "ожидает выполнения":
+                startup["Публикация"] = "PUBLICATION_UNCONFIRMED · Проверьте журнал и RUN_ID."
             if report is not None:
                 state["run_id"] = report.run_id
                 state["PUBLICATION"] = report
