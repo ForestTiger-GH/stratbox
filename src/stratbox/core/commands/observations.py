@@ -13,6 +13,17 @@ def table_interpret(inputs, settings, context):
 
 
 def observations_validate(inputs, settings, context):
+    from stratbox.shared.data.datasets.statistical import StatisticalTable
+    if isinstance(inputs['dataset'], StatisticalTable):
+        from stratbox.shared.data.space.statistical_csv import validate_table
+        from stratbox.shared.errors import StratboxValueError
+        try:
+            dataset = inputs['dataset']
+            if any(context.parameters.get(k) for k in ('grain', 'expected_issues', 'expected_members')):
+                raise ValueError('records.incompatible_controls')
+            return {'dataset': dataset, 'assessment': validate_table(dataset)}
+        except (ValueError, KeyError, TypeError) as error:
+            raise StratboxValueError('statistics.coverage_conflict') from error
     return operations.observations_validate(inputs, settings, context.parameters,
         verify_certificate=getattr(context, "verify_validation_certificate", None))
 

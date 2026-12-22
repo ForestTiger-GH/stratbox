@@ -88,7 +88,15 @@ def execute_operation(space, run):
         inputs = {'request': access.request}
     else:
         inputs = dict(run.plan.arguments)
-    if action == 'regional.stationary_offices_per_100k':
+    if action == 'operation.records.retain':
+        bound = space.retain_records(**args)
+        refs = bound['references']
+        return receipt(space, task, refs, request=args,
+                       values={**bound, 'references': tuple(r.key for r in refs)},
+                       manifest={'record_group': bound['group']['identity']})
+    if action == 'operation.records.open' and 'reference' in args:
+        outputs = space.open_records(**args)
+    elif action == 'regional.stationary_offices_per_100k':
         from stratbox.sdk.space.comparison import stationary_offices_per_100k
         outputs = stationary_offices_per_100k(space, run=run, **args)
     else:

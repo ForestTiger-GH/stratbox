@@ -107,10 +107,17 @@ from stratbox.actions.commands.comparison.prepare import DEFINITION as COMPARISO
 from stratbox.actions.commands.delivery.files import DEFINITION as DELIVERY_FILES
 from stratbox.actions.commands.delivery.zip import DEFINITION as DELIVERY_ZIP
 
+from stratbox.actions.commands.records.encode import DEFINITION as RECORDS_ENCODE
+from stratbox.actions.commands.records.commit import DEFINITION as RECORDS_COMMIT
+from stratbox.actions.commands.records.reconstruct import DEFINITION as RECORDS_RECONSTRUCT
+
 from stratbox.actions.commands.inventory.inspect import DEFINITION as INVENTORY_INSPECT
 
 DEFINITIONS = (
     INVENTORY_INSPECT,
+    RECORDS_ENCODE,
+    RECORDS_COMMIT,
+    RECORDS_RECONSTRUCT,
     READABLES_RESTORE_DBF,
     RECORDS_OPEN,
     UNIVERSE_INTEGRATE,

@@ -21,7 +21,8 @@ ACQUIRE = 'operation.series.acquire'
 EXTRACT = 'operation.series.extract_any'
 OPERATIONS = frozenset((TABLE_ID, DENSITY, 'universe.integrate', 'operation.universe.integrate',
     'operation.universe.slice', 'operation.universe.derive', 'operation.comparison.prepare',
-    'operation.readables.restore_dbf', 'operation.records.open'))
+    'operation.readables.restore_dbf', 'operation.records.open', 'operation.records.encode',
+    'operation.records.retain'))
 GOAL_TASKS = frozenset(('build', PAIR))
 FIXED_TASKS = {EXTRACT: 'records', CONVERT: 'readables', ACQUIRE: 'originals'}
 EXPLICIT = frozenset(('select', 'retain', 'coverage', 'forbid', 'execution', 'selection', 'case',
@@ -31,7 +32,7 @@ _ALLOWED = frozenset(('target', 'targets', 'output', 'goal_id', 'issue', 'issues
     'asset_id', 'selection', 'select', 'retain', 'retain_original', 'use', 'operation', 'case',
     'known_at', 'published_by', 'pinned', 'revisions', 'parameters', 'representation',
     'view_parameters', 'product', 'product_format', 'align', 'scope', 'force', 'policy',
-    'material', 'filename', 'format', 'observed_at', 'official_as_of', 'captured_on'))
+    'material', 'filename', 'format', 'records_only', 'observed_at', 'official_as_of', 'captured_on'))
 
 
 def bounded(values, *, scalar=False):
@@ -90,8 +91,21 @@ def normalize_operation(space, task, options):
                     raise ValueError('space.invalid_comparison_input')
     if task == 'operation.readables.restore_dbf' and not {'csv', 'companion', 'claim'} <= options.keys():
         raise ValueError('space.complete_readable_pair_required')
-    if task == 'operation.records.open' and not {'material', 'claim'} <= options.keys():
-        raise ValueError('space.record_claim_required')
+    if task == 'operation.records.open':
+        if 'reference' in options:
+            if (not isinstance(options['reference'], FileRef) or options['reference'].role != 'records'
+                    or not {'profile', 'selection'} <= options.keys()
+                    or options.keys() - {'reference', 'profile', 'selection', 'purpose'}):
+                raise ValueError('space.record_claim_required')
+        elif not {'material', 'claim'} <= options.keys():
+            raise ValueError('space.record_claim_required')
+    if task in ('operation.records.encode', 'operation.records.retain'):
+        allowed = {'dataset', 'profile', 'selection', 'purpose'}
+        if task == 'operation.records.retain':
+            allowed.update(('group', 'asset_id', 'expected_generation'))
+        if (options.keys() - allowed or not {'profile', 'selection'} <= options.keys()
+                or ('group' in options) == ('dataset' in options)):
+            raise ValueError('records.one_entrance_required')
     for key in ('refs', 'mappings', 'dictionaries'):
         if key not in options:
             continue
@@ -230,6 +244,10 @@ def _declaration(space, task, item, target, issues, selection, policy, ordinal):
         if not population or output != 'records' or operation not in (None, PAIR):
             raise ValueError('population.channel_required')
         operation = PAIR
+    if item.get('records_only') and (output not in ('records', 'wiki') or population or not issues
+            or set(retain) - {'records'} or operation or item.get('case') or item.get('force')
+            or item.get('material') is not None or policy.mode == 'rebuild' or policy.execution == 'required'):
+        raise ValueError('space.inapplicable_record_entrance')
     if operation is not None and operation != expected:
         raise ValueError('space.inapplicable_operation')
     scope = ScopeSpec(issues, item.get('asset_id'), selection, item.get('known_at'),
@@ -258,7 +276,7 @@ def normalize_goals(space, task, options):
         if not isinstance(request, Mapping) or request.keys() - _ALLOWED:
             raise ValueError('space.invalid_goal')
         item = dict(request)
-        for key in ('force', 'retain_original', 'align'):
+        for key in ('force', 'retain_original', 'align', 'records_only'):
             if key in item and type(item[key]) is not bool:
                 raise ValueError('space.invalid_policy')
         if 'revisions' in item:
@@ -311,6 +329,7 @@ def series_request(space, goal, options, target, issue, policy):
     task = {'originals': ACQUIRE, 'readables': CONVERT,
             'records': PAIR if target in CHANNELS else EXTRACT, 'wiki': REFRESH}[goal.output]
     normalize_series(task, args, space.routes)
-    if args['representation'] in policy.forbid or goal.output == 'wiki' and 'records' in policy.forbid:
+    if ((args['representation'] in policy.forbid and not args.get('records_only'))
+            or goal.output == 'wiki' and 'records' in policy.forbid):
         raise ValueError('space.retention_conflict')
     return task, args

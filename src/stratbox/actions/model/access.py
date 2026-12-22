@@ -22,6 +22,7 @@ PRODUCT_ACCESS_OPERATIONS = frozenset({
 })
 CANONICAL_ACCESS_ROLES = frozenset({'lifecycle', 'products'})
 _OPERATIONS = {
+    'record_store': frozenset({'describe', 'commit', 'reconcile'}),
     'transfer': frozenset({'prepare'}),
     'universe': frozenset({'describe', 'commit', 'reconcile', 'slice'}),
     'filestore': FILESTORE_ACCESS_OPERATIONS,
@@ -110,7 +111,7 @@ def normalize_access_requirements(requirements, roles, inputs, parameters) -> tu
         for name in requirement.input_names:
             if name not in inputs:
                 raise _invalid(name)
-        if role in {'transfer', 'universe'}:
+        if role in {'transfer', 'universe', 'record_store'}:
             port = inputs.get(requirement.input_name)
             if port is None or not port.required or port.value_type is not str:
                 raise _invalid(operation)

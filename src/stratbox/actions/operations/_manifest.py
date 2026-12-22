@@ -65,7 +65,12 @@ from stratbox.actions.operations.external.processing import DEFINITION as PROCES
 from stratbox.actions.operations.originals.material.open import DEFINITION as ORIGINALS_OPEN
 from stratbox.actions.operations.originals.material.retain import DEFINITION as ORIGINALS_RETAIN
 
+from stratbox.actions.operations.records.interpretation.encode import DEFINITION as RECORDS_ENCODE
+from stratbox.actions.operations.records.interpretation.retain import DEFINITION as RECORDS_RETAIN
+
 DEFINITIONS = (
+    RECORDS_ENCODE,
+    RECORDS_RETAIN,
     INVENTORY_INSPECT,
     PROCESSING_ASSESS,
     ORIGINALS_OPEN,

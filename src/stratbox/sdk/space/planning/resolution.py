@@ -123,7 +123,7 @@ def resolve(requirement, view, policy):
 def resolve_series(task, options, access: InventoryAccess):
     req = requirements_for(task, options, access.space.routes)
     policy = Policy.for_source(access.space, req.route.target, force=options.get('force', False))
-    if options.get('_local'):
+    if options.get('_local') or options.get('_records_only'):
         policy = Policy(False, False, False)
     if options.get('force') and req.supplied:
         return Resolution(req, 'policy_blocked', 'A supplied material cannot prove a fresh publisher observation.')
@@ -131,6 +131,12 @@ def resolve_series(task, options, access: InventoryAccess):
         return Resolution(req, 'policy_blocked', 'A fresh observation is outside the network policy.')
     if options.get('force') and req.route.partition == 'capture' and req.issue is not None and not req.supplied:
         return Resolution(req, 'policy_blocked', 'A live capture cannot replace a historical instant.')
+    if options.get('_records_first'):
+        retained = direct_records(req, access, policy)
+        if retained is not None:
+            return retained
+        if options.get('_records_only'):
+            return Resolution(req, 'missing', 'records.no_qualified_occurrence')
     view = inspect_inputs(req, access)
     if options.get('_execute') and task == 'operation.dbf.export_csv':
         view = replace(view, derived=())
@@ -141,6 +147,39 @@ def resolve_series(task, options, access: InventoryAccess):
         return Resolution(req, 'fetch', 'Execute the requested publisher acquisition.',
                           validation=choice.validation)
     return _reuse_records(choice, access)
+
+
+def direct_records(req, access, policy):
+    """Select an exact retained result independently of a readable or original body."""
+    if (not req.interpret or not req.issue or req.supplied or req.retain_original
+            or req.route.target in POPULATION_CHANNELS or req.route.target == OFFICES
+            or req.options.get('_execute') or req.options.get('force') or req.options.get('policy')
+            or access.space.mode == 'rebuild' or policy.needs_remote(True)):
+        return None
+    from stratbox.sdk.space.acquisition.records import record_eligible
+    route = req.route
+    refs = _edition(access.inventory(route.prefix, 'records'), route, req.issue)
+    if len(refs) != 1 or not record_eligible(access.space, refs[0], route.target,
+                                              req.options.get('parameters') or {}):
+        return None
+    ref = refs[0]
+    # Explicit records-only requests stay within R. Automatic reuse still respects
+    # a more recent registered occurrence and a waiting manual delivery.
+    if not req.options.get('_records_only'):
+        if access.scan(route.prefix):
+            return None
+        for role in ('originals', 'readables'):
+            newer = _edition(access.inventory(route.prefix, role), route, req.issue)
+            if newer and (newer[0].prefix, newer[0].revision) != (ref.prefix, ref.revision):
+                return None
+    state = access.space.store.probe(ref)
+    if state == 'missing':
+        return None
+    if state == 'conflict':
+        return Resolution(req, 'conflict', 'Record member changed.', records=refs)
+    return Resolution(req, 'restore' if state == 'restorable' else 'reuse',
+                      'Independent source record with a verified method and scope.',
+                      records=refs, restore=refs if state == 'restorable' else ())
 
 
 def _reuse_records(choice, access):

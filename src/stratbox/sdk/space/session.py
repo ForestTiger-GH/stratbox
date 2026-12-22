@@ -389,7 +389,7 @@ class SpaceSession:
         with self._scope.lease():
             providers = self._providers()
             if extra_providers:
-                if set(extra_providers) - {'universe', 'transfer', 'filestore'}:
+                if set(extra_providers) - {'universe', 'transfer', 'filestore', 'record_store'}:
                     raise ValueError('A managed provider cannot override source policy.')
                 providers.update(extra_providers)
             with self._configuration._child_configuration():

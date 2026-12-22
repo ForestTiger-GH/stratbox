@@ -95,8 +95,25 @@ class SpaceAccess(CandidateAccess, PublicationAccess, TransferAccess):
             except ValueError:
                 return ()
         return tuple(r for r in self.store.list(role, prefix)
-                     if r.prefix.endswith('/' + route.slot)
+                     if (r.prefix.endswith('/' + route.slot) or role == 'records'
+                         and '/'+route.slot+'/profiles/' in r.prefix
+                         and r.metadata.get('target') == target and r.metadata.get('asset_id') == route.asset_id)
                      and (day is None or r.metadata['issue'] == day))
+
+    def retain_records(self, *, profile, selection, dataset=None, group=None, asset_id=None,
+                       expected_generation='', purpose='source'):
+        """Publish a validated table or a sealed group. The empty generation is create-only."""
+        from stratbox.sdk.space.acquisition.groups import retain
+        self._check()
+        with self._gate:
+            return retain(self, profile=profile, selection=selection, dataset=dataset, group=group,
+                      asset_id=asset_id, expected_generation=expected_generation, purpose=purpose)
+
+    def open_records(self, reference, *, profile, selection, purpose='source'):
+        """Verify and restore a pinned managed group without reading a source or a remote index."""
+        from stratbox.sdk.space.acquisition.groups import reopen
+        self._check()
+        return reopen(self, reference, profile, selection, purpose)
 
     def open_original(self, target, issue=None, **options):
         """Read a pinned original or select the registered local occurrence."""
@@ -159,10 +176,22 @@ class SpaceAccess(CandidateAccess, PublicationAccess, TransferAccess):
             return invoke(box, 'operation.inventory.inspect', {'candidates': tuple(candidates), 'query': query})
 
     def resolve(self, target, role='originals', issue=None, *, asset_id=None, table=None,
-                member=None, revision=None, build=None, snapshot_id=None):
+                member=None, revision=None, build=None, snapshot_id=None,
+                profile=None, selection=None):
         """Pick one member within one edition. A missing table never falls back to an older build."""
         self._check()
         refs = self.inventory(target, role=role, issue=issue, asset_id=asset_id)
+        if profile is not None or selection is not None:
+            if role != 'records' or not profile or not selection:
+                raise ValueError('records.selection_mismatch')
+            refs = tuple(r for r in refs if r.metadata.get('profile_id') == getattr(profile, 'id', profile)
+                         and r.metadata.get('selection_id') == selection
+                         and (table is None or r.metadata['descriptor']['table'] == table))
+            if len({r.metadata['descriptor']['table'] for r in refs}) > 1:
+                raise ValueError('records.table_required')
+            table = None
+        elif role == 'records':
+            refs = tuple(r for r in refs if 'group_identity' not in r.metadata)
         if snapshot_id is not None:
             allowed = {ref.key for ref in self.store.load_snapshot(snapshot_id)}
             refs = tuple(r for r in refs if r.key in allowed)

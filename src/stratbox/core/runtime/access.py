@@ -54,6 +54,7 @@ _FILE = ProviderAccess(mutations={name: frozenset({'storage.write'}) for name in
     reconcilable_methods=frozenset({'stage_content'}))
 _CONTRACTS = MappingProxyType({
     'filestore': _FILE,
+    'record_store': _access('describe', 'commit reconcile', effect='records.commit', replay=('reconcile',)),
     'transfer': _access('prepare'),
     'universe': _access('describe slice', {
         'commit': frozenset({'universe.integrate', 'universe.derive'}),
@@ -646,7 +647,7 @@ class ScopedProvider(_Opaque):
         role, provider, contract = _get(self, '_role'), _get(self, '_provider'), _get(self, '_contract')
         if role == 'filestore':
             return _get(self, '_file_attribute')(name)
-        if role in {'transfer', 'universe'}:
+        if role in {'transfer', 'universe', 'record_store'}:
             check = _get(self, '_read_checks').get(name)
             if check is None or name not in _get(self, '_declared_reads'):
                 raise AttributeError(name)
@@ -661,6 +662,9 @@ class ScopedProvider(_Opaque):
                 check(request)
                 if role == 'transfer':
                     if len(args) != 1 or args[0] not in {'files', 'zip'}:
+                        raise ExecutionFailure('provider.undeclared', context={'subject': name})
+                elif role == 'record_store' and name == 'commit':
+                    if len(args) != 1:
                         raise ExecutionFailure('provider.undeclared', context={'subject': name})
                 elif args:
                     raise ExecutionFailure('provider.undeclared', context={'subject': name})

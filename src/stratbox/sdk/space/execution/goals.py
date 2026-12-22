@@ -69,6 +69,13 @@ def _produce(space, run, unit, accepted, observations):
                 space.store.restore(ref)
             space.store.verify(ref)
         keys = tuple(ref.key for ref in source.members)
+        if source.records and not source.original and not source.derived:
+            from stratbox.sdk.space.acquisition.records import records_dataset
+            from stratbox.sdk.space.acquisition.sources import invoke
+            with space.box() as box:
+                restored = records_dataset(space, source.records[0], box=box)
+                accepted_result = invoke(box, 'command.observations.validate', {'dataset': restored})
+                return Produced(members, keys, accepted_result['dataset'], accepted_result.get('assessment'))
         if unit.task == PAIR:
             from stratbox.sdk.space.acquisition.population import pair_assessment
             assessment = pair_assessment(source.derived)

@@ -19,6 +19,18 @@ def open_records(inputs, settings, context):
     """Check all rows before projecting an ordered, potentially small page."""
     material, claim = inputs['material'], inputs['claim']
     try:
+        from stratbox.shared.data.space.statistical_csv import WRITER, verify_rows
+        if claim.get('writer') == WRITER:
+            from stratbox.shared.data.codecs.identity import fingerprint
+            if (material.source_id != claim['target'] or material.identity.sha256 != claim['sha256']
+                    or any(key in material.metadata and material.metadata[key] != claim[key]
+                           for key in ('issue', 'edition', 'schema', 'profile_id', 'selection_id'))
+                    or set(claim).intersection(('offset', 'limit'))):
+                raise ValueError('records.claim_invalid')
+            rows = verify_rows(material.data, claim)
+            return {'rows': rows, 'evidence': {'descriptor': claim, 'sha256': claim['sha256'],
+                    'group_identity': fingerprint(claim), 'rows_identity': fingerprint(rows),
+                    'verified_rows': len(rows), 'selected_rows': len(rows), 'offset': 0}}
         verify_claim(material, claim)
         first = claim.get('offset', 0)
         limit = claim.get('limit', claim['max_rows'])

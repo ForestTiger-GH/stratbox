@@ -8,12 +8,16 @@ from stratbox.shared.errors import ErrorRef
 from stratbox.shared.errors.contracts import error_refs
 from stratbox.actions.commands._contracts import ASSESSMENT, C, DATASET
 
+from dataclasses import replace
 from stratbox.actions.model.binding import LogicalOutputPolicy
+from stratbox.shared.data.datasets.statistical import StatisticalTable
+
+_VALIDATABLE = replace(DATASET, value_type=(DATASET.value_type, StatisticalTable))
 
 DEFINITION = C(
     'command.observations.validate',
-    {'dataset': DATASET},
-    {'dataset': DATASET, 'assessment': ASSESSMENT},
+    {'dataset': _VALIDATABLE},
+    {'dataset': _VALIDATABLE, 'assessment': ASSESSMENT},
     evidence_requirements=(EvidenceRequirement('validation_certificate', ('dataset',)),),
     handler='stratbox.core.commands.observations:observations_validate',
     summary='Validate observation meaning, membership and scientific coverage.',
@@ -32,6 +36,7 @@ DEFINITION = C(
     direct_errors=error_refs((
         *PORTABLE_OBSERVATION_VALUE_ERRORS,
         *OBSERVATION_REVISION_HISTORY_ERRORS,
+        ErrorRef('statistics.coverage_conflict'),
         ErrorRef('dataset.required'),
         ErrorRef('observations.duplicate_grain'),
         ErrorRef('source.typed_uses_required'),

@@ -195,7 +195,7 @@ class ProviderScope:
             offers['file_offer'] = FileOffer.snapshot(adapter)
         elif role == 'http':
             offers['http_offer'] = HttpOffer.snapshot(adapter)
-        elif role in {'transfer', 'universe'}:
+        elif role in {'transfer', 'universe', 'record_store'}:
             operations = ('prepare',) if role == 'transfer' else ('describe', 'slice', 'commit', 'reconcile')
             offers['read_offer'] = frozenset(name for name in operations if implemented_method(adapter, name))
         elif role in {'dataset_reader', 'dataset_writer'}:

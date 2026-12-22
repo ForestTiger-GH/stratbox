@@ -137,45 +137,6 @@ def _population(space, access, goal, options, issue, policy, selected):
                               derived=refs, restore=restore), selected.alternatives
 
 
-def _detached_record(access, goal, choice, policy):
-    """A retained observation may outlive its technical parent, never replace it."""
-    req = choice.requirement
-    if (goal.output != 'records' or set(goal.retain) - {'records'} or goal.case or policy.mode == 'rebuild'
-            or policy.execution == 'required' or req.route.entry_role != 'readables'
-            or choice.action not in ('missing', 'compute') or choice.derived or choice.records
-            or req.options.get('force') or req.options.get('policy')):
-        return choice
-    from stratbox.sdk.space.acquisition.records import record_eligible
-    refs = _edition(access.inventory(req.route.prefix, 'records'), req.route, req.issue)
-    if len(refs) != 1:
-        return choice
-    ref, = refs
-    if (ref.metadata.get('schema') != 'source-observations.v1'
-            or not record_eligible(access.space, ref, req.route.target, req.options.get('parameters') or {})):
-        return choice
-    # Another occurrence or later delivery invalidates this shortcut even when
-    # the body of that delivery has disappeared.
-    for role in ('originals', 'readables'):
-        rows = _edition(access.inventory(req.route.prefix, role), req.route, req.issue)
-        if rows and (rows[0].prefix, rows[0].revision) != (ref.prefix, ref.revision):
-            return choice
-    from stratbox.shared.data.dbf import DBFPreservationPolicy
-    from stratbox.shared.data.codecs.identity import fingerprint
-    current = _edition(access.inventory(req.route.prefix, 'readables'), req.route, req.issue)
-    parent = next((item for item in current if item.key == ref.parent_path), None)
-    if (parent is None or parent.role != 'readables'
-            or parent.metadata.get('policy') != fingerprint(DBFPreservationPolicy())
-            or not parent.metadata.get('source_sha256')
-            or parent.metadata['source_sha256'] != ref.metadata.get('source_sha256')):
-        return choice
-    state = access.space.store.probe(ref)
-    if state == 'missing':
-        return choice
-    action = 'restore' if state == 'restorable' else 'conflict' if state == 'conflict' else 'reuse'
-    return Resolution(req, action, 'Pinned observations with independent source proof.',
-                      restore=refs if action == 'restore' else (), records=refs)
-
-
 def _unit(space, access, goal, options, issue, policy, selection):
     target, resolved, alternatives = goal.target, None, ()
     if (target in CHANNELS or target == FAMILY) and goal.output == 'records':
@@ -198,8 +159,13 @@ def _unit(space, access, goal, options, issue, policy, selection):
         return Unit(goal, target, issue, 'unsupported', 'space.unknown_use')
     if not resolved:
         opts = dict(args, _execute=policy.execution == 'required', _local=profile.local_only)
+        if (goal.output in ('records', 'wiki') and not set(goal.retain) - {'records'}
+                and not goal.case and not goal.operation and policy.execution == 'allow_reuse'
+                and policy.mode != 'rebuild'):
+            opts['_records_first'] = True
+            opts['_records_only'] = bool(args.get('records_only'))
         resolved = resolve_series(task, opts, access)
-    resolved = _detached_record(access, goal, resolved, policy)
+    args.pop('records_only', None)
     if resolved.action in ('missing', 'conflict', 'historical_input_required', 'policy_blocked', 'unsupported'):
         return Unit(goal, target, issue, resolved.action, resolved.reason, task,
                     source=resolved, alternatives=alternatives)
