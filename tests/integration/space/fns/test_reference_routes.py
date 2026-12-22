@@ -96,3 +96,22 @@ def test_managed_wiki_with_records_forbidden_uses_a_transient_producer(tmp_path)
         assert 'save_product' in stages and 'extract' in stages
         assert 'save_records' not in stages and 'save_original' not in stages
         assert not space.store.list()
+
+
+def test_parsed_register_to_detached_group_with_bound_validator():
+    from .qualified_fixture import complete_sme
+
+    body = Material(complete_sme(), 'application/json', SME)
+    with StrategyBox() as box:
+        parsed = invoke(box, 'operation.series.extract_any', {
+            'material': body, 'issue': {'as_of': SME_DAY}}, SME, format='json')['dataset']
+        inputs = {'dataset': parsed, 'profile': 'R3'}
+        table = invoke(box, 'command.records.validate', inputs, SME)['dataset']
+        assert {row['member'] for row in table.rows} == {'M02', 'M04', 'M05', 'M06'}
+        sealed = invoke(box, 'operation.records.encode', inputs, SME)['group']
+        assert sealed['descriptor']['source_identity'] == table.identity
+        recovered = invoke(box, 'operation.records.open', {
+            'material': Material(sealed['data'], 'text/csv', SME, charset='utf-8'),
+            'claim': sealed['descriptor'], 'profile': 'R3', 'selection': table.coverage.scope}, SME)
+        assert recovered['dataset'] == table
+        assert recovered['assessment'].complete

@@ -47,7 +47,8 @@ def retain(space, *, profile, selection, dataset, group, asset_id, expected_gene
     open_box = run.open_box if run is not None else space._new_box
     with open_box(extra_providers={'record_store': provider}) as box:
         result = invoke(box, 'operation.records.retain', dict(entrance, request=provider.request,
-                        profile=profile, selection=selection, purpose=purpose))
+                        profile=profile, selection=selection, purpose=purpose),
+                        target=target if profile.id in space._catalog.statistics.record_profiles else None)
     evidence = provider.reconcile(provider.request)
     if evidence is None or evidence['group'] != result['group']['identity'] or (
             tuple(evidence['references']) != tuple(result['references'])):
@@ -102,4 +103,6 @@ def reopen(space, reference, profile, selection, purpose):
     material = Material(space.store.read(reference), 'text/csv', metadata['target'], charset='utf-8',
                         metadata={k: metadata[k] for k in ('issue', 'schema', 'profile_id', 'selection_id')})
     with space.box() as box:
-        return invoke(box, 'operation.records.open', dict(options, material=material, claim=descriptor))
+        registered = profile is not None and profile.id in space._catalog.statistics.record_profiles
+        return invoke(box, 'operation.records.open', dict(options, material=material, claim=descriptor),
+                      target=descriptor['target'] if registered else None)

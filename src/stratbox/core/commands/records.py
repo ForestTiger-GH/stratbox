@@ -23,6 +23,9 @@ def _check_target(context, target):
 
 def validate(inputs, settings, context):
     dataset = inputs['dataset']
+    if not hasattr(dataset, 'series'):
+        # Only a domain method can convert a parsed source into a typed record.
+        raise StratboxValueError('statistics.profile_invalid')
     _check_target(context, dataset.series)
     try:
         return {'dataset': dataset, 'assessment': validate_table(dataset)}
