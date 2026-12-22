@@ -23,7 +23,8 @@ def project(refs, goal):
         return requested
     selected = []
     for name in goal.select:
-        matched = tuple(ref for ref in requested if ref.member.split('/')[0] == name)
+        matched = tuple(ref for ref in requested
+                        if ref.metadata.get('descriptor', {}).get('table', ref.member.split('/')[0]) == name)
         if not matched:
             raise ValueError('space.missing_requested_member')
         selected.extend(matched)
@@ -50,6 +51,17 @@ def bind(snapshot, goal, task, profile, resolution, policy):
     """Place retained roles beside the final goal and solve a whole method at once."""
     requirement = resolution.requirement
     route = requirement.route
+    if task == 'operation.records.open':
+        variants = snapshot.transitions.find(operation=task, target=route.target, case='dataset',
+                                             asset_id=route.asset_id)
+        ref, = resolution.records
+        choices = tuple(Choice(v.digest, facts=(('issue', requirement.issue),),
+                               pending=('record_content',),
+                               work=(Work(ref.key, size=ref.size, decodes=1,
+                                          writes=int(bool(resolution.restore))),)) for v in variants)
+        answer = solve('goal', {'goal': choices or (Choice(task, rejection='unsupported'),)})
+        digest = dict(answer.binding.steps)['goal'] if answer.binding else ''
+        return RouteChoice(task, digest, answer, resolution.records)
     technical = route.entry_role == 'readables'
     capture = profile.family == 'capture' and requirement.interpret
     operation = EXTRACT if task == REFRESH else task

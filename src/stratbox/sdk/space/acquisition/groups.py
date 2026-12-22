@@ -55,7 +55,9 @@ def retain(space, *, profile, selection, dataset, group, asset_id, expected_gene
     return dict(result, references=tuple(space.store.member(key) for key in result['references']))
 
 
-def reopen(space, reference, profile, selection, purpose):
+def qualify(space, reference, profile, selection, purpose):
+    """Check receipt, scope and declared controls before loading table bytes."""
+    from stratbox.shared.data.space.statistical_csv import coverage_proof
     if reference.role != 'records' or not space.store.check_members((reference,)):
         raise ValueError('records.pin_mismatch')
     metadata = reference.metadata
@@ -69,6 +71,19 @@ def reopen(space, reference, profile, selection, purpose):
             or descriptor['selection_id'] != selection
             or any(metadata[k] != descriptor[k] for k in ('issue', 'target', 'schema', 'profile_id', 'selection_id'))):
         raise ValueError('records.profile_mismatch')
+    coverage = coverage_proof(descriptor)
+    if purpose not in coverage.eligible_uses or purpose not in profile.eligible_uses:
+        raise ValueError('records.ineligible_use')
+    if any(item.startswith('control:') and item[8:] not in coverage.controls
+           for item in profile.evidence_requirements):
+        raise ValueError('records.missing_control')
+    return profile, coverage
+
+
+def reopen(space, reference, profile, selection, purpose):
+    profile, _ = qualify(space, reference, profile, selection, purpose)
+    metadata = reference.metadata
+    descriptor = metadata['descriptor']
     material = Material(space.store.read(reference), 'text/csv', metadata['target'], charset='utf-8',
                         metadata={k: metadata[k] for k in ('issue', 'schema', 'profile_id', 'selection_id')})
     with space.box() as box:

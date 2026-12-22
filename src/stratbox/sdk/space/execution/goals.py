@@ -69,6 +69,10 @@ def _produce(space, run, unit, accepted, observations):
                 space.store.restore(ref)
             space.store.verify(ref)
         keys = tuple(ref.key for ref in source.members)
+        if unit.task == 'operation.records.open':
+            restored = space.open_records(source.records[0], profile=unit.arguments['profile'],
+                                          selection=unit.arguments['record_scope'], purpose=unit.goal.use)
+            return Produced(members, keys, restored['dataset'], restored['assessment'])
         if source.records and not source.original and not source.derived:
             from stratbox.sdk.space.acquisition.records import records_dataset
             from stratbox.sdk.space.acquisition.sources import invoke

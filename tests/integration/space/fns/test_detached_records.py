@@ -122,6 +122,11 @@ def test_commit_and_reopen_from_a_clean_root(tmp_path, kind):
         assert restored['dataset'].identity == dataset.identity
         assert restored['dataset'].parents == dataset.parents
         assert restored['dataset'].rows[0]['period'].day == 10
+        result = reopened.build(TARGET, issue=ISSUE, output='records', records_only=True,
+                                profile=profile, record_scope='regions', select=('counters',))
+        assert result.primary() == (ref,)
+        assert result.dataset.identity == dataset.identity
+        assert not (tmp_path / 'originals').exists()
         with pytest.raises(ValueError, match='profile_mismatch'):
             reopened.open_records(selected, profile=profile, selection='all')
 

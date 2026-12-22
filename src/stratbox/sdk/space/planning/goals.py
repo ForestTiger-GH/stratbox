@@ -32,7 +32,7 @@ _ALLOWED = frozenset(('target', 'targets', 'output', 'goal_id', 'issue', 'issues
     'asset_id', 'selection', 'select', 'retain', 'retain_original', 'use', 'operation', 'case',
     'known_at', 'published_by', 'pinned', 'revisions', 'parameters', 'representation',
     'view_parameters', 'product', 'product_format', 'align', 'scope', 'force', 'policy',
-    'material', 'filename', 'format', 'records_only', 'observed_at', 'official_as_of', 'captured_on'))
+    'material', 'filename', 'format', 'records_only', 'profile', 'record_scope', 'observed_at', 'official_as_of', 'captured_on'))
 
 
 def bounded(values, *, scalar=False):
@@ -195,7 +195,17 @@ def _declaration(space, task, item, target, issues, selection, policy, ordinal):
                 'wiki': ('originals', 'readables', 'records')}
     if set(retain) - set(possible[output]) - {output}:
         raise ValueError('space.inapplicable_retention')
-    if population and output == 'records':
+    typed = 'profile' in item or 'record_scope' in item
+    if typed:
+        from stratbox.sdk.space.acquisition.groups import _profile
+        if (output != 'records' or not item.get('records_only') or not item.get('profile')
+                or type(item.get('record_scope')) is not str or not item['record_scope'].strip()
+                or len(select) > 1 or target == FAMILY or any(key in item for key in (
+                    'parameters', 'representation', 'policy', 'align', 'scope', 'view_parameters',
+                    'product', 'product_format', 'pinned', 'revisions', 'known_at', 'published_by'))):
+            raise ValueError('space.inapplicable_record_entrance')
+        _profile(space, target, item['profile'])
+    if population and output == 'records' and not typed:
         if set(select) - {'regions', 'municipalities'}:
             raise ValueError('population.invalid_member')
         if 'originals' in policy.forbid or item.get('retain_original') is False:
@@ -244,7 +254,7 @@ def _declaration(space, task, item, target, issues, selection, policy, ordinal):
         if not population or output != 'records' or operation not in (None, PAIR):
             raise ValueError('population.channel_required')
         operation = PAIR
-    if item.get('records_only') and (output not in ('records', 'wiki') or population or not issues
+    if item.get('records_only') and (output not in ('records', 'wiki') or (population and not typed) or not issues
             or set(retain) - {'records'} or operation or item.get('case') or item.get('force')
             or item.get('material') is not None or policy.mode == 'rebuild' or policy.execution == 'required'):
         raise ValueError('space.inapplicable_record_entrance')
@@ -312,6 +322,8 @@ def series_request(space, goal, options, target, issue, policy):
     if issue:
         args['issue'] = issue
     args.pop('revisions', None)
+    if 'profile' in args:
+        return 'operation.records.open', args
     if 'originals' in goal.retain:
         args['retain_original'] = True
     if goal.output == 'wiki':

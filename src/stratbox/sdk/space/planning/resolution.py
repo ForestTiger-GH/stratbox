@@ -149,6 +149,27 @@ def resolve_series(task, options, access: InventoryAccess):
     return _reuse_records(choice, access)
 
 
+def profile_records(space, goal, args, policy):
+    """Resolve an exact R request without constructing an acquisition requirement."""
+    from stratbox.sdk.space.acquisition.groups import qualify
+    from stratbox.sdk.space.planning.requirements import Requirement
+
+    route = space.routes.resolve(goal.target, goal.scope.asset_id)
+    req = Requirement('operation.records.open', route, args['issue'], True, False, False, args)
+    ref = space.resolve(goal.target, 'records', req.issue, asset_id=route.asset_id,
+                        profile=args['profile'], selection=args['record_scope'],
+                        table=goal.select[0] if goal.select else None)
+    _, coverage = qualify(space, ref, args['profile'], args['record_scope'], goal.use)
+    if policy.coverage == 'complete' and not coverage.complete:
+        return Resolution(req, 'missing', 'records.incomplete_scope')
+    state = space.store.probe(ref)
+    if state not in ('ready', 'restorable'):
+        return Resolution(req, 'missing' if state == 'missing' else 'conflict', 'records.' + state)
+    return Resolution(req, 'restore' if state == 'restorable' else 'reuse',
+                      'Qualified statistical record. Content verification required at open.',
+                      records=(ref,), restore=(ref,) if state == 'restorable' else ())
+
+
 def direct_records(req, access, policy):
     """Select an exact retained result independently of a readable or original body."""
     if (not req.interpret or not req.issue or req.supplied or req.retain_original

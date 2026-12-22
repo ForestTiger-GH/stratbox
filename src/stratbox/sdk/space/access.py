@@ -220,6 +220,8 @@ class SpaceAccess(CandidateAccess, PublicationAccess, TransferAccess):
                 raise ValueError(f'selection.member_required: {target} {role}')
             if matches:
                 return matches[0]
+        if profile is not None:
+            raise FileNotFoundError('records.no_qualified_occurrence')
         raise FileNotFoundError(f'{role}: {target} {issue or ""} {member or table or ""} '
                                 f'({self.incoming(target, asset_id=asset_id, create=False)})')
 

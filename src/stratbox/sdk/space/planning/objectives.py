@@ -9,7 +9,7 @@ from stratbox.sdk._requests import logical, request_digest
 from stratbox.sdk.space.planning.goals import FAMILY, PAIR, EXTRACT, REFRESH, series_request
 from stratbox.sdk.space.planning.inventory import InventoryAccess, _edition
 from stratbox.sdk.space.planning.requirements import freeze, thaw, requirements_for
-from stratbox.sdk.space.planning.resolution import Resolution, resolve_series
+from stratbox.sdk.space.planning.resolution import Resolution, profile_records, resolve_series
 from stratbox.sdk.space.planning.routes import bind, project
 from stratbox.shared.data.space.source_profiles import source_profile
 from stratbox.shared.errors import StratboxError
@@ -139,14 +139,18 @@ def _population(space, access, goal, options, issue, policy, selected):
 
 def _unit(space, access, goal, options, issue, policy, selection):
     target, resolved, alternatives = goal.target, None, ()
-    if (target in CHANNELS or target == FAMILY) and goal.output == 'records':
+    if (target in CHANNELS or target == FAMILY) and goal.output == 'records' and 'profile' not in options:
         decision = _population(space, access, goal, options, issue, policy, selection)
         if isinstance(decision, Unit):
             return decision
         target, resolved, alternatives = decision
     task, args = series_request(space, goal, options, target, issue, policy)
-    route = space.routes.resolve(target, args.get('asset_id'), purpose=args['representation'])
-    profile = source_profile(route)
+    if task == 'operation.records.open':
+        resolved = profile_records(space, goal, args, policy)
+        profile = None
+    else:
+        route = space.routes.resolve(target, args.get('asset_id'), purpose=args['representation'])
+        profile = source_profile(route)
     if task in (EXTRACT, REFRESH):
         if not profile.reader or goal.use == 'analytical' and not profile.calculable:
             return Unit(goal, target, issue, 'unsupported', 'space.no_record_method')
@@ -243,7 +247,7 @@ def resolve_goals(space, plan, *, access=None, check=None):
         issues = goal.scope.issues or ('',)
         selections = {}
         if ((goal.target in CHANNELS or goal.target == FAMILY) and goal.output == 'records'
-                and goal.scope.issues and options.get('material') is None and not options.get('force')):
+                and 'profile' not in options and goal.scope.issues and options.get('material') is None and not options.get('force')):
             channels = tuple(CHANNELS) if goal.target == FAMILY else (goal.target,)
             choices = space.select_population(issues=issues, channels=channels, known_at=goal.scope.known_at,
                         published_by=goal.scope.published_by, pinned=goal.scope.pinned, preview=True,
