@@ -115,7 +115,10 @@ from stratbox.actions.commands.inventory.inspect import DEFINITION as INVENTORY_
 
 from stratbox.actions.commands.records.validate import DEFINITION as RECORDS_VALIDATE
 
+from stratbox.actions.commands.product.verify import DEFINITION as VERIFY_PRODUCT
+
 DEFINITIONS = (
+    VERIFY_PRODUCT,
     RECORDS_VALIDATE,
     INVENTORY_INSPECT,
     RECORDS_ENCODE,

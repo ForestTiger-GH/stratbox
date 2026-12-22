@@ -68,7 +68,10 @@ from stratbox.actions.operations.originals.material.retain import DEFINITION as 
 from stratbox.actions.operations.records.interpretation.encode import DEFINITION as RECORDS_ENCODE
 from stratbox.actions.operations.records.interpretation.retain import DEFINITION as RECORDS_RETAIN
 
+from stratbox.actions.operations.wiki.product.render import DEFINITION as RENDER_PRODUCT
+
 DEFINITIONS = (
+    RENDER_PRODUCT,
     RECORDS_ENCODE,
     RECORDS_RETAIN,
     INVENTORY_INSPECT,

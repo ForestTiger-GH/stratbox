@@ -36,7 +36,7 @@ def test_standard_declarations_and_analysis_allowlist():
     snapshot = catalog_snapshot()
     operations = snapshot.actions.list(kind='operation')
     added = {'operation.' + name for name in ('inventory.inspect', 'processing.assess',
-        'originals.open', 'originals.retain', 'records.encode', 'records.retain')}
+        'originals.open', 'originals.retain', 'records.encode', 'records.retain', 'product.render')}
     assert len({op.id for op in operations} - added) == 52
     assert {variant.operation for variant in snapshot.transitions.find()} == {op.id for op in operations}
     for op in operations:
