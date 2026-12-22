@@ -57,7 +57,7 @@ def _totals(group, semantics):
         members = tuple(name for name, _, _ in item.operands)
         evidence = ' + '.join(group[name]['evidence_ref'] for name in members)
         method = 'sum:' + '+'.join(members)
-        group[item.target] = dict(value=item.candidate, value_status='reported', unit='count',
+        group[item.target] = dict(value=item.candidate, value_status='derived', unit='count',
                                   evidence_ref=evidence, calculation=method, method=method)
     return {item.identity: item.status for item in checks}
 

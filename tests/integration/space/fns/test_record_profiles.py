@@ -63,3 +63,18 @@ def test_conflicting_issue_counter_and_profile():
     series, issue, data = fixture('R1')
     with pytest.raises(ValueError):
         read_wide(series, '2021-01-01', data.replace(issue.encode(), b'2021-01-01'), 'R1')
+
+
+def test_repeated_field_selection_never_promotes_a_region_subset():
+    from stratbox.domains.fns.methods.records.predicates import covers_regions, project_regions
+
+    series, issue, data = fixture('R5')
+    table = read_wide(series, issue, data, 'R5')
+    one = project_regions(table, (), profile='R5', regions=('71',))
+    narrow = project(one, ('M04',), profile='R3')
+    assert narrow.semantics['regions'] == ('71',)
+    assert not covers_regions(series, issue, narrow.coverage, 'R3', 'R3', ())
+    assert covers_regions(series, issue, narrow.coverage, 'R3', 'R3', ('71',))
+    assert narrow.coverage.scope != project(table, ('M04',), profile='R3').coverage.scope
+    with pytest.raises(ValueError):
+        project_regions(narrow, ('M04',), profile='R3', regions=('50',))

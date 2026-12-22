@@ -1,19 +1,12 @@
 """Close an FNS region predicate without turning control cells into requested measures."""
-from dataclasses import replace
-
 from stratbox.domains.fns.common.bindings import plan_fields
-from stratbox.domains.fns.methods.records.native import _build, project
+from stratbox.domains.fns.methods.records.native import _build, _region_scope, project
 from stratbox.shared.data.codecs.identity import fingerprint
-from stratbox.shared.data.space.statistical_csv import validate_table
 
 
 def validate_regions(regions):
     if any(len(code) not in (2, 3) or not code.isascii() or not code.isdecimal() for code in regions):
         raise ValueError('goals.invalid_regions')
-
-
-def _region_scope(scope, regions):
-    return fingerprint((scope, 'published-region-codes.v1', tuple(sorted(regions))))
 
 
 def covers_regions(series, issue, coverage, stored_profile, profile, regions):
@@ -52,10 +45,7 @@ def project_regions(table, members, *, profile, regions):
 
     checks = tuple(item for item in selected.semantics['controls'] if relevant(item))
     gaps = tuple(item for item in selected.semantics.get('gaps', ()) if relevant(item))
-    result = _build(table.series, table.issue, table.edition, rows, profile, members,
-                    origin=table.origin, method=table.method, diagnostics=checks, gaps=gaps,
-                    protected=selected.semantics.get('protected', ()))
-    result = replace(result, coverage=replace(result.coverage, scope=_region_scope(result.coverage.scope, regions)),
-                     semantics=dict(result.semantics, regions=regions))
-    validate_table(result)
-    return result
+    return _build(table.series, table.issue, table.edition, rows, profile, members,
+                  origin=table.origin, method=table.method, diagnostics=checks, gaps=gaps,
+                  protected=selected.semantics.get('protected', ()), regions=regions,
+                  captions=selected.semantics.get('source_captions'))

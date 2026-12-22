@@ -22,7 +22,7 @@ from .economy_materials import (ESCROW, INDUSTRY, LEGAL, POPULATION, SME, origin
 
 
 _STATUS = {
-    'reported': 'observed', 'blank': 'unavailable', 'missing': 'unavailable',
+    'reported': 'observed', 'derived': 'calculated', 'blank': 'unavailable', 'missing': 'unavailable',
     'unavailable': 'unavailable', 'disputed': 'unavailable',
     'dash': 'suppressed', 'withheld': 'suppressed', 'not_applicable': 'not_applicable', 'unparsed': 'parse_error',
 }
@@ -77,7 +77,7 @@ def _emit(sink, row, metric, row_id, period, day, *, method='direct'):
     status = _STATUS[row['value_status']]
     try:
         value = (_number(row['value'], count=row['unit'] in {'person', 'count'})
-                 if status == 'observed' else None)
+                 if status in ('observed', 'calculated') else None)
     except ValueError:
         sink.warn(f'Invalid {metric} at {row["evidence_ref"]}.')
         status, value = 'parse_error', None

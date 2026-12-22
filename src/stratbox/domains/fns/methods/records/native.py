@@ -57,8 +57,12 @@ def _checks(series, rows, requested):
     return tuple(sorted(verified - blocked)), tuple(sorted(blocked))
 
 
+def _region_scope(scope, regions):
+    return fingerprint((scope, 'published-region-codes.v1', tuple(sorted(regions))))
+
+
 def _build(series, issue, edition, rows, profile, selection, *, origin, method, diagnostics=(), gaps=(),
-           protected=()):
+           protected=(), regions=(), captions=None):
     issue = day(issue).isoformat()
     allowed = columns(series, issue, profile)
     if not allowed or not rows:
@@ -70,6 +74,9 @@ def _build(series, issue, edition, rows, profile, selection, *, origin, method, 
     controls = set(plan['controls'])
     cells, side, outcomes = [], [], defaultdict(list)
     gaps = tuple(gap for gap in gaps if gap['field'] in requested | controls)
+    if profile == 'R4':
+        gaps = tuple(gap for gap in gaps if gap.get('level', 0) == 0)
+        diagnostics = tuple(item for item in diagnostics if item.get('level', 0) == 0)
     if series == LEGAL:
         diagnostics = tuple(item for item in diagnostics if item.get('field') in requested)
     else:
@@ -80,10 +87,13 @@ def _build(series, issue, edition, rows, profile, selection, *, origin, method, 
         protected.update(r['metric'] for r in rows if r['metric'] in ('cnt_ul_total', 'cnt_ip_total')
                          and r['metric'] not in requested)
         protected.update(g['field'] for g in gaps if g['status'] in ('missing', 'withheld'))
+    labels = {key: title for key, title in (captions or {}).items() if key in requested | controls}
     for row in rows:
         raw = row['metric']
         if raw not in requested | controls:
             continue
+        if row.get('source_caption'):
+            labels[raw] = row['source_caption']
         cell = _cell(series, issue, row, allowed[raw])
         if profile == 'R4' and cell['level'] != 0:
             continue
@@ -98,10 +108,15 @@ def _build(series, issue, edition, rows, profile, selection, *, origin, method, 
         raise StratboxValueError('statistics.coverage_conflict')
     verified, pending = _checks(series, cells + side, plan['checks'])
     blocked = {item['code'] for item in diagnostics if item.get('status') == 'conflict'}
+    if series == LEGAL:
+        blocked.update(item['code'] for item in diagnostics if item.get('status') == 'unverified')
+        verified = tuple(sorted({item['code'] for item in diagnostics if item.get('status') == 'verified'}))
     pending = tuple(sorted(set(pending) | blocked))
     verified = tuple(check for check in verified if check not in blocked)
     omitted = tuple(key for key in columns(series, issue) if key not in found)
     scope = fingerprint((series, issue, profile, tuple(sorted(requested)), tuple(sorted(controls))))
+    if regions:
+        scope = _region_scope(scope, regions)
     missing = tuple(raw + '/absent' for raw in sorted(requested - found))
     outcomes['missing'].extend(missing)
     for gap in gaps:
@@ -117,7 +132,7 @@ def _build(series, issue, edition, rows, profile, selection, *, origin, method, 
         definition=series + '.native.v1', semantics=dict(profile=profile, selected_fields=plan['fields'],
         control_fields=plan['controls'], control_rows=tuple(side), checks=verified,
         pending=pending, omitted=omitted, controls=tuple(diagnostics), gaps=gaps,
-        protected=tuple(sorted(protected))))
+        protected=tuple(sorted(protected)), regions=tuple(regions), source_captions=labels))
     validate_table(data)
     return data
 
@@ -159,7 +174,8 @@ def project(table, members, *, profile=None):
                   table.rows + tuple(table.semantics.get('control_rows', ())), profile, members,
                   origin=table.origin, method=table.method,
                   diagnostics=table.semantics.get('controls', ()), gaps=table.semantics.get('gaps', ()),
-                  protected=table.semantics.get('protected', ()))
+                  protected=table.semantics.get('protected', ()), regions=table.semantics.get('regions', ()),
+                  captions=table.semantics.get('source_captions'))
 
 
 def covers(series, issue, coverage, profile, members=()):

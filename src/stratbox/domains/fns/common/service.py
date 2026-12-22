@@ -1,9 +1,7 @@
 """Registered series services. Planning is entirely local and independent of file access."""
 from stratbox.domains.fns.common.bindings import default_profile, plan_fields, profiles
 from stratbox.domains.fns.common.calendars import candidate
-from stratbox.domains.fns.common.indicators import LEGAL, MEMBERS, SME, SYNONYMS
-
-
+from stratbox.domains.fns.common.indicators import MEMBERS, SYNONYMS
 from stratbox.domains.fns.methods.records import covers, native, project, read_wide
 from stratbox.domains.fns.methods.records.predicates import covers_regions, project_regions, validate_regions
 
