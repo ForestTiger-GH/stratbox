@@ -1,6 +1,6 @@
 # Stratbox analytical notebooks
 
-Target core revision: `fa025c0a14674637afe0b4d0cbb2dd9bc8b10ad5`.
+Target core revision: `59d1a4a05350260a7786cbe64e31dc6038c70e4e`.
 
 ## [Regional mart](Stratbox_Regional_Mart.ipynb)
 
@@ -8,7 +8,7 @@ Open a clean notebook in Python 3.11+ with the required libraries available. In 
 
 ## Source and calculation notebooks
 
-Open one notebook in Google Colab or local Jupyter, adjust Settings, and run the cells in order. `MAX_PARALLEL` defaults to 4, or 12 for the original workbook archiver. Reduce it on a constrained host. A preflight summary precedes execution. Step 6 prints the last startup and publication checks, even after a failed step 2. Run it in the same kernel. It opens no files or connections. The notebook reports HTTP 403 responses separately from local skips. After repeated denials, check access before retrying or provide local data. Colab raises on failed runs after diagnostics. Partial deliveries remain available. Hosted Colab uses /content. For an unmanaged shared original, preview with `MANUAL_INPUTS = {"originals/.../file.xlsx": None}` then approve the printed size and digest as a tuple before running. Only select trusted inputs. Set `PREFLIGHT_ONLY = True` to skip processing and downloads. For source clients, `DISCOVER = True` allows publisher index requests during preflight. `REUSE = "missing"` fills gaps. Choose `"validate"` to check current publisher data. `FILE_PREVIEW_LIMIT` limits displayed paths without changing delivery or download selection. `EXTRACTED_NAMING = "dated"` distinguishes repeated extracted DBF filenames across dates. `SHOW_PROGRESS` enables live progress. `PROGRESS_DETAIL` accepts `compact`, `standard` or `detailed`. `PROGRESS_POLL_SECONDS` controls the display refresh interval.
+Open one notebook in Google Colab or local Jupyter, adjust Settings, and run the cells in order. `MAX_PARALLEL` defaults to 4, or 12 for the original workbook archiver. Reduce it on a constrained host. A preflight summary precedes execution. Step 6 shows all available permission checks and the last startup and publication status, even after a failed step 2. Run it in the same kernel. It opens no files or connections. The notebook reports HTTP 403 responses separately from local skips. After repeated denials, check access before retrying or provide local data. Colab raises on failed runs after diagnostics. Partial deliveries remain available. Hosted Colab uses /content. For an unmanaged shared original, preview with `MANUAL_INPUTS = {"originals/.../file.xlsx": None}` then approve the printed size and digest as a tuple before running. Only select trusted inputs. Set `PREFLIGHT_ONLY = True` to skip processing and downloads. For source clients, `DISCOVER = True` allows publisher index requests during preflight. `REUSE = "missing"` fills gaps. Choose `"validate"` to check current publisher data. `FILE_PREVIEW_LIMIT` limits displayed paths without changing delivery or download selection. `EXTRACTED_NAMING = "dated"` distinguishes repeated extracted DBF filenames across dates. `SHOW_PROGRESS` enables live progress. `PROGRESS_DETAIL` accepts `compact`, `standard` or `detailed`. `PROGRESS_POLL_SECONDS` controls the display refresh interval.
 
 | Task | Notebook | Required inputs | Products | Mode details |
 | --- | --- | --- | --- | --- |
