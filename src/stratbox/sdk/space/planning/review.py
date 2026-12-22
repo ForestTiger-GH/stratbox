@@ -44,7 +44,7 @@ class SpaceReview:
 
     @property
     def witness(self):
-        if self.plan.goals and len(self.resolutions) == 1:
+        if (self.plan.goals or self.plan.task == 'statistical.goals') and len(self.resolutions) == 1:
             return self.resolutions[0].witness
         return None
 

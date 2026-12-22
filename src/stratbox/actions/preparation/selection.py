@@ -1,0 +1,86 @@
+"""Close statistical requests against services explicitly registered by their owners."""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import date
+from importlib import import_module
+
+from stratbox.shared.data.codecs.identity import fingerprint
+from .goals import DELIVERY, references
+
+
+@dataclass(frozen=True, slots=True)
+class Demand:
+    key: str
+    series: str = ''
+    issue: str = ''
+    profile: str = ''
+    fields: tuple = ()
+    controls: tuple = ()
+    checks: tuple = ()
+    product: str = ''
+    partition: str = ''
+    problem: str = ''
+
+
+def service(catalog, series):
+    module = getattr(catalog.domains.get(series, kind='series'), 'statistical_service', None)
+    if not module:
+        raise ValueError('goals.unregistered_statistical_service')
+    return import_module(module)
+
+
+def product_for(catalog, series):
+    names = [name for name in catalog.routes.products
+             if catalog.domains.get(name, kind='product').settings.get('default_for') == series]
+    if len(names) != 1:
+        raise ValueError('goals.unique_product_required')
+    return names[0]
+
+
+def close(catalog, request, goal):
+    if goal.action:
+        catalog.actions.get(goal.action)
+        if goal.action in DELIVERY:
+            if set(goal.parameters) - {'compression', 'max_bytes', 'max_members', 'max_output_bytes',
+                                       'max_scratch_bytes', 'lifetime'}:
+                raise ValueError('goals.unbound_transfer_option')
+        return Demand(goal.key)
+    if 'readables' in goal.retain or 'wiki' in goal.retain and goal.result != 'wiki':
+        raise ValueError('space.inapplicable_retention')
+    if goal.result == 'wiki' and ('columns' in goal.inputs or 'dataset' in goal.inputs):
+        catalog.domains.get(goal.target, kind='product')
+        if len(goal.inputs) != 1 or set(goal.retain) - {'wiki'} or goal.select:
+            raise ValueError('goals.product_input_conflict')
+        return Demand(goal.key, product=goal.target)
+    owner = service(catalog, goal.target)
+    day = goal.issue
+    if goal.aligned_date:
+        value = owner.candidate(goal.target, date.fromisoformat(goal.aligned_date))
+        if not value or day and day != value.isoformat():
+            return Demand(goal.key, problem='incompatible_evidence')
+        day = value.isoformat()
+    if not day:
+        raise ValueError('goals.exact_issue_required')
+    if request.known_at is not None and date.fromisoformat(day) > request.known_at.date():
+        return Demand(goal.key, problem='historical_input_required')
+    entrance = {'material', 'reference', 'listing', 'selection', 'dataset'}.intersection(goal.inputs)
+    if (len(entrance) > 1 or set(goal.inputs) - entrance - {'format', 'filename', 'sha256'}
+            or any(references(goal.inputs)) or any(goal.inputs[k] is None for k in entrance)):
+        raise ValueError('goals.ambiguous_entrance')
+    if (goal.result == 'originals' and (set(goal.retain) - {'originals'} or goal.select or goal.profile)
+            or 'dataset' in entrance and ('originals' in goal.retain or goal.result == 'originals')):
+        raise ValueError('space.inapplicable_retention')
+    product = product_for(catalog, goal.target) if goal.result == 'wiki' else ''
+    # The source occurrence, supplied pins and read authority form one access partition.
+    partition = fingerprint((goal.target, day, goal.inputs, goal.read_from,
+                             request.network, request.known_at))
+    if goal.result == 'originals':
+        return Demand(goal.key, goal.target, day, partition=partition)
+    profile = (goal.profile if not product else None) or owner.default_profile(goal.target)
+    if profile not in owner.profiles(goal.target):
+        return Demand(goal.key, problem='unsupported_profile')
+    plan = owner.plan_fields(goal.target, day, members=goal.select or (), profile=profile)
+    return Demand(goal.key, goal.target, day, profile, tuple(plan['fields']), tuple(plan['controls']),
+                  tuple(plan['checks']), product, partition,
+                  'unsupported_member' if plan['gaps'] or not plan['fields'] else '')

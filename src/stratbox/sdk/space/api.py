@@ -111,6 +111,12 @@ class DataSpace(SpaceSession, SpaceAccess, SpaceImports, ManagedExecution):
         """Freeze logical intent without listing files, contacting publishers or reserving editions."""
         from stratbox.sdk.analytical.catalog import TASKS, normalize_task
         self._check()
+        from stratbox.actions.preparation.goals import Request
+        if isinstance(task, Request):
+            if options:
+                raise ValueError('A named request cannot be amended.')
+            from stratbox.sdk.space.planning.named import intent
+            return intent(self, task)
         if task == 'cascade.sources.refresh':
             raise ValueError('Use sources_batch for DataSpace. Invoke cascade.sources.refresh through StrategyBox.')
         if task in {'operation.delivery.files', 'operation.delivery.zip'}:
@@ -187,7 +193,11 @@ class DataSpace(SpaceSession, SpaceAccess, SpaceImports, ManagedExecution):
         if type(discover) is not bool:
             raise ValueError('discover must be a boolean.')
         with self._gate:
-            return review(self, self._plan(task, options), discover=discover,
+            plan = self._plan(task, options)
+            if plan.task == 'statistical.goals':
+                from stratbox.sdk.space.planning.named import inspect
+                return inspect(self, plan)
+            return review(self, plan, discover=discover,
                           providers={'regional_mart': review_regional})
 
     def _executable(self, task, options):
