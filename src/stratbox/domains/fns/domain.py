@@ -4,6 +4,7 @@ from stratbox.domains.lifecycle import assemble_domain
 from stratbox.domains.fns.routes import COLLECTIONS
 from stratbox.domains.fns.errors._manifest import DEFINITIONS as _ERRORS
 from stratbox.domains.fns.common.indicators import INDICATORS, MEMBERS
+from stratbox.domains.fns.common.rules import RULES
 from stratbox.domains.fns.common.record_profiles import PROFILES
 from stratbox.domains.fns.common.bindings import BINDINGS
 from stratbox.domains.fns.common.access import ACCESS
@@ -16,6 +17,7 @@ DOMAIN = assemble_domain(DomainSpec(
     id="fns", collections=COLLECTIONS,
     common={ACCESS.id: ACCESS, "fns.sme.publication": SME_PUBLICATION,
             "fns.1yur.publication": LEGAL_PUBLICATION},
+    property_rules=tuple(rule for group in RULES.values() for rule in group.values()),
     record_profiles=tuple(PROFILES.values()),
     indicators=INDICATORS, field_bindings=BINDINGS,
     members=tuple(item for item in MEMBERS.values() if not item.calculation),
