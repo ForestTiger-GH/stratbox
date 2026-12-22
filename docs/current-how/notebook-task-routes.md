@@ -23,7 +23,11 @@ selected scope.
 Use `stratbox.sdk.DataSpace` with a single data root. A generated notebook
 uses `/content` in hosted Colab. Other environments supply one approved root.
 A sixth, optional diagnostic step reports the last attempt in the same
-kernel, even if source loading in the second step failed. Shared access
+kernel, even if source loading in the second step failed. Policy selection,
+file discovery, location, permissions, reading, syntax and required settings
+have separate results. A permission failure lists all available directory
+and file findings before any file contents are read. The diagnostic cell
+uses only the in-memory report. Shared access
 depends on the resolved root and the intended action. Only a verified
 receipt confirms publication.
 The Workspace cell opens the catalog.

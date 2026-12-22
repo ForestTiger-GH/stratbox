@@ -715,3 +715,42 @@ def test_diagnostics_after_failed_bootstrap_do_not_reopen_settings(cells, tmp_pa
     assert "opaque-marker" not in output + str(exc.value)
     assert str(tmp_path) not in output and not ns["INSTALL_VERIFIED"]
     assert ns["client"] is None
+
+
+def test_all_permission_failures_before_read_or_git(cells, tmp_path, monkeypatch, capsys):
+    import os
+    import stat
+    import subprocess
+    from types import SimpleNamespace
+
+    monkeypatch.delenv("STRATBOX_DEVELOPMENT")
+    file = tmp_path / "keys/stratbox.env"
+    file.parent.mkdir()
+    file.write_bytes(b"GITLAB_PAT_TOKEN=opaque-marker\n")
+    file.chmod(0o644)
+    real = Path.lstat
+
+    def metadata(path):
+        if path in (file.parent, tmp_path):
+            owner, mode = ((os.getuid(), 0o2755) if path == file.parent else (os.getuid() + 100, 0o2775))
+            return SimpleNamespace(st_dev=1, st_ino=mode, st_uid=owner, st_gid=12, st_mode=stat.S_IFDIR | mode)
+        return real(path)
+
+    ns = {}
+    exec(cells["settings"], ns)
+    ns.update(IN_COLAB=False, environ={})
+    with monkeypatch.context() as m:
+        m.setattr(Path, "home", lambda: tmp_path)
+        m.setattr(Path, "lstat", metadata)
+        m.setattr(os, "open", lambda *a, **k: pytest.fail("read before permission checks"))
+        m.setattr(subprocess, "run", lambda *a, **k: pytest.fail("unexpected Git request"))
+        with pytest.raises(RuntimeError, match="Владельцы и права.*CONFIG_OWNER.*3") as exc:
+            exec(cells["install"], ns)
+    file.unlink()
+    exec(cells["diagnostics"], ns)
+    output = capsys.readouterr().out
+    for part in ("CONFIG_OWNER", "CONFIG_DIRECTORY_PERMISSIONS", "CONFIG_FILE_PERMISSIONS",
+                 "уровня 2 (HOME)", "2755 · допустимо", "0644", "2775", "заблокировано", "не выполнялся"):
+        assert part in output
+    assert "opaque-marker" not in output + str(exc.value)
+    assert str(tmp_path) not in output and ns["client"] is None

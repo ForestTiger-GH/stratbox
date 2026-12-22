@@ -219,7 +219,7 @@ def _validate(state, request):
 
 
 def _environment():
-    keys = ("STRATBOX_LAUNCH", "STRATBOX_HOST_POLICY", "STRATBOX_APPROVED_BUILD",
+    keys = ("STRATBOX_LAUNCH", "STRATBOX_STATE_DIRECTORY", "STRATBOX_HOST_POLICY", "STRATBOX_APPROVED_BUILD",
             "STRATBOX_PREVIEW_ONLY", "STRATBOX_DATA_ROOT", "STRATBOX_PROFILE_SHA256",
             "STRATBOX_GIT_CORE", "STRATBOX_GIT_HOST", "STRATBOX_HOME", "STRATBOX_SETTINGS_FILE",
             "STRATBOX_GIT_CORE_BRANCH", "STRATBOX_GIT_HOST_BRANCH", "STRATBOX_GIT_CORE_COMMIT",
@@ -275,6 +275,8 @@ class NotebookClient:
         startup.update({"Stratbox": info["package_version"], "Этап": "Пространство данных"})
         self.checked = NotebookRequest.read(state, self._locations)
         self._shared = isinstance(getattr(self.checked, "root", None), SharedRoot)
+        guarded = self._shared and self.checked.root.check_state()
+        startup["Рабочее состояние"] = "проверено" if guarded else "определяет среда"
         startup.update({"Пространство данных": "общее" if self._shared else "локальное", "Этап": "Библиотеки"})
         self.selection = _selection(state)
         self._pinned_host = self.checked.root if (isinstance(self.checked, NotebookRequest)
@@ -333,6 +335,8 @@ class NotebookClient:
             if (isinstance(getattr(checked, "root", None), SharedRoot) != self._shared
                     or self._shared and getattr(checked.root, "identity", None) != self._scope):
                 raise RuntimeError("The host scope changed. Restart the kernel.")
+            if self._shared:
+                checked.root.check_state()
             if self._pinned_host is not None:
                 self._pinned_host.revalidate()
                 if checked.root != self._pinned_host:
@@ -340,7 +344,12 @@ class NotebookClient:
             if isinstance(checked, NotebookRequest) and isinstance(checked.root, SharedRoot) and not reviewing:
                 self._access(state, checked.root, write=False)
             return checked
-        except BaseException:
+        except BaseException as exc:
+            if isinstance(exc, LaunchError):
+                report = state.setdefault("STARTUP", {})
+                stage = "Рабочее состояние" if exc.code.startswith("STATE_") else "Повторная проверка"
+                report.update(exc.checks)
+                report.update({"Этап": stage, stage: str(exc), "Готовность": "остановлено"})
             self.phase = "failed"
             self.close(state)
             _reset(state)

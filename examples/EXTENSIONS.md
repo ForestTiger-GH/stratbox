@@ -13,6 +13,7 @@ identifies a build. Approve the exact build and dependency set separately.
 | notebook | install_location_resolver at startup, open_client per task |
 | history | DataSpace.saved_runs, open_result and explicit publication |
 | settings | One launch file, scoped field reads and safe launch diagnostics |
+| launch_policy | Host approval before bootstrap reads, metadata validation and protected working state |
 | secrets | SecretProvider and per-session ownership through Providers |
 | delivery | TransferIntent, TransferPayload, HandoffEvidence and byte identity |
 | styles | ExcelStylesRegistry and immutable style definitions |
@@ -34,3 +35,11 @@ A missing selection differs from a bound search that found no file.
 Only use managed reads after validating the host policy and its explicit
 file. Supply fixed public hints to `LaunchError`. Keep private details,
 paths and raw exception text out of diagnostics.
+
+Consumers requiring protected state request both `settings` and
+`launch_policy`. Use `validate_settings(binding, managed=True)` before reusing
+a cached managed value. The managed flag requests a host assertion and grants
+no rights by itself. Use `state, verify = private_state_directory()` and pass
+`state=state, state_guard=verify` to `SharedRoot`. Call `verify()` before
+opening the connection. Revalidate on each recovery, lock or publication.
+See [host deployment](SHARED_DATA.md#managed-home-directories).

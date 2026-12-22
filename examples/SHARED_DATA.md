@@ -84,12 +84,55 @@ A host can provide an existing directory through `bind_local(path, check=...)`. 
 Use UTF-8, optional BOM, at most 64 KiB, one name=value per line and whole-line
 comments starting with #. The optional STRATBOX_ prefix does not create a
 second independent key. Each consumer checks duplicates in its own group.
-A personal file must belong to the current user, with mode 0600 or stricter,
-in trusted directories. Directory level 1 means the immediate parent.
-Use a host-approved profile for managed ACLs. When the host supplies Git
-parameters through the kernel or an approved local checkout, it can defer
-file access until profile validation. An environment variable alone cannot
-disable file protections. Use a fresh kernel after replacing a bound file.
+A personal file must be a regular, single-link file owned by the kernel user
+with mode `0600` or `0400`. Use a canonical absolute path without links. The
+first directory in the report is the file's parent. Directories with an
+untrusted owner or shared write access fail the check. A root-owned sticky
+temporary ancestor is allowed. A setgid bit alone is harmless. Leave the host's
+directory permissions unchanged. Start a fresh kernel after any change.
+
+## Managed home directories
+
+Use the default personal model whenever possible. A different owner and
+group write access on a managed home require independent confirmation by the
+host. A notebook cannot establish isolation from a group number, a mode, an
+environment flag or a setting in the file it is about to read.
+
+On a host with an isolated filesystem for each kernel user, an administrator
+can install a per-user `/etc/stratbox/launch.json` before starting the kernel.
+Check actual access rights, tenant isolation, group membership and ACLs before
+approving this exception. This is an assertion by the host. The reader checks
+the assertion against POSIX metadata. It cannot audit the backing filesystem.
+The JSON file and all its ancestors must be owned by root, with no group or
+other write access or symbolic links. Use a single readable regular file,
+UTF-8, at most 8192 bytes. The following numbers are illustrative.
+
+```json
+{
+  "uid": 1001,
+  "isolated": true,
+  "home": {"path": "/home/example", "owner": 2001, "group": 3001, "mode": "2775"}
+}
+```
+
+The real and effective UID must agree and equal `uid`. Only the exact home,
+owner, group and mode receive this exception. Other directories keep the
+usual checks. An optional `file` object with the same four fields can authorize
+a single platform-projected settings file after verifying its ACL. Provide at
+least one of `home` and `file`. File modes are limited to `0400`, `0600`, `0440`
+or `0640`. The last two require the explicit file grant. Mode `0644` always
+fails. Unknown or repeated fields, a changed identity or a mismatched grant
+stop the affected launch. When the host supplies Git access or local sources
+directly, a managed profile may defer its separate file until profile validation.
+
+Keep work state private and persistent. A host using the protected state
+helper can set `STRATBOX_STATE_DIRECTORY` to an absolute, dedicated directory.
+The default is `~/.stratbox-work`. Only the final directory is created. Its
+mode must be `0700` or `2700` with the kernel user as owner. If the home
+cannot be approved, place both settings and state under a trusted personal
+parent outside that home and set both paths before starting the kernel.
+Use separate siblings. Never put secrets in a data root. Check persistence
+across a kernel restart and exclusive access from two processes on the host.
 
 Step 6 can be executed after step 2 fails. It only displays the latest
 in-memory checks. A preview or a saved run opened for reading needs no writer.

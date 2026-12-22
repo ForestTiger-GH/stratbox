@@ -56,10 +56,13 @@ def test_personal_and_managed_acl(tmp_path, mode):
         with pytest.raises(LaunchError, match="CONFIG_FILE_PERMISSIONS") as err:
             read_settings(ref, {"KEY"})
         assert f"{mode:04o}" in str(err.value)
-    assert read_settings(ref, {"KEY"}, managed=True) == {"KEY": "a=b"}
+    with pytest.raises(LaunchError, match="CONFIG_POLICY_REQUIRED"):
+        read_settings(ref, {"KEY"}, managed=True)
     file.parent.chmod(0o770)
-    with pytest.raises(LaunchError, match="CONFIG_DIRECTORY_PERMISSIONS.*1.*0770"):
+    with pytest.raises(LaunchError, match="CONFIG_CHANGED"):
         read_settings(ref, {"KEY"})
+    with pytest.raises(LaunchError, match="CONFIG_DIRECTORY_PERMISSIONS.*1.*0770"):
+        read_settings(resolve_settings({}, tmp_path), {"KEY"})
 
 
 def test_pin_rejects_edits_replacement_and_links(tmp_path, monkeypatch):
@@ -76,7 +79,7 @@ def test_pin_rejects_edits_replacement_and_links(tmp_path, monkeypatch):
     second = tmp_path / "copy"
     os.link(file, second)
     with pytest.raises(LaunchError, match="CONFIG_CHANGED"):
-        read_settings(resolve_settings({}, tmp_path), {"KEY"}, managed=True)
+        read_settings(resolve_settings({}, tmp_path), {"KEY"})
     file.unlink()
     file.symlink_to(second)
     with pytest.raises(LaunchError, match="CONFIG_INVALID_PATH"):

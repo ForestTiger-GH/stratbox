@@ -27,6 +27,9 @@ Alternatively place Git options together in an owner-only UTF-8 settings file
 selected with an absolute `STRATBOX_SETTINGS_FILE`. Otherwise the preferred
 file is `~/keys/stratbox.env`. Only if absent, a unique alternative may be
 selected from the documented [search locations](examples/SHARED_DATA.md).
+Use mode `0600` for personal settings. A host with managed directories can
+install a [launch policy](examples/SHARED_DATA.md#managed-home-directories)
+before the kernel starts. The notebook verifies it before reading credentials.
 Settings from different files are never combined. An optional pair of
 `STRATBOX_GIT_CORE_COMMIT` and `STRATBOX_GIT_HOST_COMMIT` restricts the allowed
 branch heads. For a combined tree, pin only the core. Git runs with isolated
@@ -37,7 +40,7 @@ and an existing absolute `STRATBOX_DATA_ROOT`. A named resource with limited
 operations cannot authorize a directory. See [host admission](examples/SHARED_DATA.md).
 
 After any startup failure, execute step 6 in the same kernel. Its report
-contains the failing step, a short code and a corrective action. A successful
+includes all available ownership and permission findings for the selected file. A successful
 access check does not create a remote file. Only a verified receipt confirms delivery.
 
 Preview with `PREFLIGHT_ONLY = True`. Check the publication status, run ID and

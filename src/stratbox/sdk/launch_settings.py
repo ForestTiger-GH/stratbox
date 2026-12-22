@@ -1,26 +1,157 @@
-"""Standard-library settings boundary. The generator embeds the section below verbatim."""
+"""Standard-library settings boundary shared by clean notebooks and the SDK."""
+from contextlib import contextmanager as _contextmanager
 
 
 class LaunchError(RuntimeError):
-    """Only pass fixed, display-safe instructions or line and mode numbers."""
+    """Fixed public hints only. Never include a path, account or source line."""
 
-    def __init__(self, code, hint):
+    def __init__(self, code, hint, *, checks=None):
         self.code = code
         self.hint = hint
+        self.checks = checks or {}
         super().__init__(f"{code} · {hint}")
 
 
+def _identity(meta):
+    return meta.st_dev, meta.st_ino, meta.st_uid, meta.st_gid, meta.st_mode
+
+
 def _stamp(meta):
-    return meta.st_dev, meta.st_ino, meta.st_size, meta.st_mtime_ns, meta.st_ctime_ns
+    return _identity(meta) + (meta.st_nlink, meta.st_size, meta.st_mtime_ns, meta.st_ctime_ns)
 
 
-def resolve_settings(env, home, *, path=None):
+def _chain(path):
+    return tuple(_identity(p.lstat()) for p in path.parents)
+
+
+def _changed():
+    return LaunchError("CONFIG_CHANGED", "Файл, каталог или политика изменились. Проверьте их и перезапустите ядро.")
+
+
+@_contextmanager
+def _directory_fd(path, chain):
+    """Walk from the root, never through an unchecked link or a replacement."""
+    import os
+    flags = getattr(os, "O_PATH", os.O_RDONLY) | os.O_DIRECTORY | os.O_NOFOLLOW
+    fd = None
+    try:
+        for folder, expected in reversed(list(zip(path.parents, chain, strict=True))):
+            child = os.open(folder.name or folder.anchor, flags, dir_fd=fd)
+            if fd is not None:
+                os.close(fd)
+            fd = child
+            if _identity(os.fstat(fd)) != expected:
+                raise _changed()
+        yield fd
+    finally:
+        if fd is not None:
+            os.close(fd)
+
+
+def _read_bound(path, stamp, chain, limit):
+    import os
+    import stat
+    flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
+    with _directory_fd(path, chain) as parent:
+        with os.fdopen(os.open(path.name, flags, dir_fd=parent), "rb") as stream:
+            meta = os.fstat(stream.fileno())
+            if not stat.S_ISREG(meta.st_mode) or meta.st_nlink != 1 or _stamp(meta) != stamp:
+                raise _changed()
+            raw = stream.read(limit + 1)
+            if _stamp(os.fstat(stream.fileno())) != stamp or _stamp(path.lstat()) != stamp or _chain(path) != chain:
+                raise _changed()
+    return raw
+
+
+def _unique_pairs(pairs):
+    if len(dict(pairs)) != len(pairs):
+        raise ValueError
+    return dict(pairs)
+
+
+def _grant(item, *, folder):
+    import re
+    from pathlib import Path
+    if not isinstance(item, dict) or set(item) != {"path", "owner", "group", "mode"}:
+        raise ValueError
+    path = Path(item["path"])
+    owner, group, mode = item["owner"], item["group"], item["mode"]
+    if (path.anchor != "/" or "\x00" in item["path"] or path == path.parent or ".." in path.parts or str(path) != item["path"]
+            or not all(type(v) is int and v >= 0 for v in (owner, group))
+            or not re.fullmatch("[0-7]{4}", mode)):
+        raise ValueError
+    bits = int(mode, 8)
+    if folder:
+        if path != Path.home() or bits & 0o4002:
+            raise ValueError
+    elif bits not in (0o400, 0o440, 0o600, 0o640):
+        raise ValueError
+    return path, owner, group, bits
+
+
+def _policy_path():
+    from pathlib import Path
+    return Path("/etc/stratbox/launch.json")
+
+
+def _parse_policy(raw, stamp, chain):
+    import json
+    import os
+    data = json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_pairs)
+    if (not isinstance(data, dict) or set(data) - {"uid", "isolated", "home", "file"}
+            or data.get("isolated") is not True or type(data.get("uid")) is not int
+            or data["uid"] != os.getuid() or not ({"home", "file"} & data.keys())):
+        raise ValueError
+    home = _grant(data["home"], folder=True) if "home" in data else None
+    file = _grant(data["file"], folder=False) if "file" in data else None
+    return stamp, chain, home, file
+
+
+def _launch_policy():
+    """Only a host-installed policy may assert isolation. No user-controlled switch."""
+    import os
+    import stat
+    if not hasattr(os, "getuid") or not hasattr(os, "O_NOFOLLOW") or os.getuid() != os.geteuid():
+        raise LaunchError("CONFIG_OWNER", "Проверьте системные права и идентичность пользователя ядра.")
+    path = _policy_path()
+    try:
+        try:
+            meta = path.lstat()
+        except FileNotFoundError:
+            return None
+        chain = _chain(path)
+        if (not stat.S_ISREG(meta.st_mode) or meta.st_uid or meta.st_mode & 0o022 or meta.st_nlink != 1
+                or any(uid or mode & 0o022 or not stat.S_ISDIR(mode) for _, _, uid, _, mode in chain)):
+            raise ValueError
+        stamp = _stamp(meta)
+        raw = _read_bound(path, stamp, chain, 8192)
+        if len(raw) > 8192:
+            raise ValueError
+        return _parse_policy(raw, stamp, chain)
+    except (OSError, ValueError, TypeError, RecursionError, RuntimeError):
+        raise LaunchError("CONFIG_POLICY_INVALID", "Проверьте системную политику запуска и её владельца.") from None
+
+
+def _select(file, stamp, policy):
+    try:
+        return file, (stamp, _chain(file), policy)
+    except OSError:
+        raise LaunchError("CONFIG_DIRECTORY_PERMISSIONS", "Проверьте доступ к родительским каталогам.") from None
+
+
+def resolve_settings(env, home, *, path=None, report=None):
     """Select one physical source. Never fall through an explicit or preferred file."""
     from pathlib import Path
+    if report is not None:
+        report["Этап"] = "Политика"
+    policy = _launch_policy()
+    if report is not None:
+        report["Политика"] = "политика платформы" if policy else "личный доступ"
+        report["Этап"] = "Файл"
     forced = env.get("STRATBOX_SETTINGS_FILE", path)
     if path is not None and forced != path:
         raise LaunchError("CONFIG_AMBIGUOUS", "Согласуйте профиль и STRATBOX_SETTINGS_FILE.")
-    if forced is not None and not Path(forced).is_absolute():
+    if forced is not None and (Path(forced).anchor != "/" or ".." in Path(forced).parts):
         raise LaunchError("CONFIG_INVALID_PATH", "Задайте абсолютный путь STRATBOX_SETTINGS_FILE.")
     primary = home / "keys/stratbox.env"
     paths = [Path(forced)] if forced else [
@@ -37,62 +168,130 @@ def resolve_settings(env, home, *, path=None):
             raise LaunchError("CONFIG_NOT_FOUND", "Проверьте путь STRATBOX_SETTINGS_FILE.") from None
         except (OSError, ValueError):
             raise LaunchError("CONFIG_FILE_PERMISSIONS", "Проверьте доступ к файлу и каталогам.") from None
+        if report is not None:
+            report["Этап"] = "Расположение"
         try:
-            if file.resolve(strict=True) != file:
+            if file.resolve(strict=True) != file or file.anchor != "/":
                 raise ValueError
         except (ValueError, RuntimeError, OSError):
             raise LaunchError("CONFIG_INVALID_PATH", "Укажите обычный файл без ссылок.") from None
+        if report is not None:
+            report["Файл"] = "найден"
+            report["Расположение"] = "стандартное" if file == primary else "задано явно" if forced else "резервное"
         stamp = _stamp(meta)
         if forced or file == primary:
-            return file, stamp
+            return _select(file, stamp, policy)
         found.setdefault(stamp[:2], (file, stamp))
     if len(found) > 1:
         raise LaunchError("CONFIG_AMBIGUOUS", "Найдено несколько файлов. Задайте STRATBOX_SETTINGS_FILE.")
-    return next(iter(found.values()), (None, ()))
+    if not found:
+        return None, ()
+    file, stamp = next(iter(found.values()))
+    return _select(file, stamp, policy)
 
 
-def read_settings(binding, fields, *, managed=False):
-    """Verify the binding on each use. Never retain values outside the requested group."""
+def _access_rows(path, stamp, chain, policy, *, managed=False, directory=False):
+    """Collect every independent metadata failure before opening a credential."""
     import os
-    import re
     import stat
-    file, stamp = binding
-    if file is None:
-        return {}
-    changed = "Файл изменился. Проверьте настройки и повторите запуск."
+    from pathlib import Path
+    uid = os.getuid()
+    approved_home, approved_file = policy[-2:] if policy else (None, None)
+    checks, errors = {}, []
+    if managed and not policy:
+        errors.append(("CONFIG_POLICY_REQUIRED", "Управляемый доступ требует системного подтверждения."))
+    for level, (parent, ident) in enumerate(zip(path.parents, chain, strict=True), 1):
+        _, _, owner, group, mode = ident
+        home = parent == Path.home()
+        label = f"Каталог уровня {level}" + (" (HOME)" if home else "")
+        bits = mode & 0o7777
+        granted = home and approved_home == (parent, owner, group, bits)
+        who = "root" if owner == 0 else "свой" if owner == uid else "другой"
+        reasons = []
+        if not stat.S_ISDIR(mode):
+            reasons.append(("CONFIG_INVALID_PATH", "Нужен обычный каталог без ссылок."))
+        if home and approved_home and not granted:
+            reasons.append(("CONFIG_POLICY_MISMATCH", "Сверьте HOME с политикой платформы."))
+        if not granted:
+            if owner not in (0, uid):
+                reasons.append(("CONFIG_OWNER", "Проверьте владельца или подтверждение изоляции."))
+            if bits & 0o022 and not (not home and owner == 0 and bits & stat.S_ISVTX):
+                reasons.append(("CONFIG_DIRECTORY_PERMISSIONS", "Проверьте общую запись и изоляцию."))
+        status = " · ".join(code for code, _ in reasons) or ("подтверждено платформой" if granted else "допустимо")
+        checks[label] = f"{who}, {bits:04o} · {status}"
+        errors.extend((code, f"{label}, режим {bits:04o}. {hint}") for code, hint in reasons)
+    if stamp is None:
+        return checks, errors
+    _, _, owner, group, mode = stamp[:5]
+    bits = mode & 0o7777
+    who = "root" if owner == 0 else "свой" if owner == uid else "другой"
+    exact = approved_file == (path, owner, group, bits)
+    reasons = []
+    if directory:
+        if not stat.S_ISDIR(mode) or owner != uid or bits not in (0o700, 0o2700):
+            reasons.append(("STATE_PERMISSIONS", "Для личного рабочего каталога нужны свой владелец и режим 0700."))
+    else:
+        if approved_file and not exact:
+            reasons.append(("CONFIG_POLICY_MISMATCH", "Сверьте выбранный файл с политикой платформы."))
+        if not stat.S_ISREG(mode) or stamp[5] != 1:
+            reasons.append(("CONFIG_CHANGED", "Нужен обычный файл без ссылок."))
+        if not exact and owner != uid:
+            reasons.append(("CONFIG_OWNER", "Проверьте владельца файла."))
+        if not exact and bits not in (0o400, 0o600):
+            reasons.append(("CONFIG_FILE_PERMISSIONS", f"Режим {bits:04o}. Оставьте доступ только владельцу (0600)."))
+    reasons_text = " · ".join(code for code, _ in reasons) or ("подтверждено платформой" if exact else "допустимо")
+    label = "Рабочий каталог" if directory else "Файл настроек"
+    checks[label] = f"{who}, {bits:04o} · {reasons_text}"
+    errors.extend(reasons)
+    return checks, errors
+
+
+def _check_bound(binding, *, managed=False, report=None):
+    path, (stamp, chain, policy) = binding
     try:
-        if file.resolve(strict=True) != file or _stamp(file.lstat()) != stamp:
-            raise LaunchError("CONFIG_CHANGED", changed)
-        if not managed:
-            if not hasattr(os, "getuid"):
-                raise LaunchError("CONFIG_OWNER", "Используйте управляемый профиль с проверкой ACL.")
-            for level, parent in enumerate(file.parents, 1):
-                meta = parent.stat()
-                if meta.st_uid not in (0, os.getuid()):
-                    raise LaunchError("CONFIG_OWNER", f"Каталог уровня {level}. Проверьте владельца или профиль ACL.")
-                if meta.st_mode & 0o022 and not (meta.st_uid == 0 and meta.st_mode & stat.S_ISVTX):
-                    raise LaunchError("CONFIG_DIRECTORY_PERMISSIONS",
-                                      f"Каталог уровня {level}, режим {meta.st_mode & 0o7777:04o}. "
-                                      "Используйте личный каталог без общей записи или профиль ACL.")
-        flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
-        if not stat.S_ISREG(file.lstat().st_mode):
-            raise LaunchError("CONFIG_INVALID_PATH", "Требуется обычный файл.")
-        with os.fdopen(os.open(file, flags), "rb") as stream:
-            meta = os.fstat(stream.fileno())
-            if _stamp(meta) != stamp or meta.st_nlink != 1 or not stat.S_ISREG(meta.st_mode):
-                raise LaunchError("CONFIG_CHANGED", "Проверьте файл и исключите жёсткие ссылки.")
-            if not managed and meta.st_uid != os.getuid():
-                raise LaunchError("CONFIG_OWNER", "Проверьте владельца файла или профиль ACL.")
-            if not managed and meta.st_mode & 0o077:
-                raise LaunchError("CONFIG_FILE_PERMISSIONS",
-                                  f"Режим {meta.st_mode & 0o777:04o}. Оставьте доступ только владельцу (0600).")
-            raw = stream.read(65537)
-            if _stamp(os.fstat(stream.fileno())) != stamp or _stamp(file.lstat()) != stamp:
-                raise LaunchError("CONFIG_CHANGED", changed)
+        if _launch_policy() != policy or _stamp(path.lstat()) != stamp or _chain(path) != chain:
+            raise _changed()
     except FileNotFoundError:
-        raise LaunchError("CONFIG_NOT_FOUND", changed) from None
+        raise LaunchError("CONFIG_NOT_FOUND", "Файл исчез. Повторите запуск.") from None
     except OSError:
         raise LaunchError("CONFIG_FILE_PERMISSIONS", "Проверьте доступ к файлу и каталогам.") from None
+    checks, errors = _access_rows(path, stamp, chain, policy, managed=managed)
+    if report is not None:
+        report.update(checks)
+    if errors:
+        code, hint = errors[0]
+        if len(errors) > 1:
+            hint += f" Всего нарушений: {len(errors)}. См. ячейку 6."
+        raise LaunchError(code, hint, checks=checks)
+    return checks
+
+
+def read_settings(binding, fields, *, managed=False, report=None):
+    """Open one verified descriptor. Only the requested group leaves this reader."""
+    import re
+    file, pin = binding
+    if file is None:
+        return {}
+    if report is not None:
+        if report.get("Расположение") in (None, "не проверено"):
+            report["Расположение"] = "проверено"
+        report["Этап"] = "Владельцы и права"
+    _check_bound(binding, managed=managed, report=report)
+    stamp, chain, policy = pin
+    if report is not None:
+        report["Владельцы и права"] = "проверены"
+        report["Этап"] = "Чтение файла"
+    try:
+        raw = _read_bound(file, stamp, chain, 65536)
+    except FileNotFoundError:
+        raise LaunchError("CONFIG_NOT_FOUND", "Файл исчез. Повторите запуск.") from None
+    except OSError:
+        raise LaunchError("CONFIG_FILE_PERMISSIONS", "Проверьте доступ к файлу и каталогам.") from None
+    if _launch_policy() != policy:
+        raise _changed()
+    if report is not None:
+        report["Чтение файла"] = "прочитан"
+        report["Этап"] = "Формат"
     if len(raw) > 65536:
         raise LaunchError("CONFIG_TOO_LARGE", "Ограничьте файл настроек до 64 КиБ.")
     try:
@@ -119,6 +318,8 @@ def read_settings(binding, fields, *, managed=False):
                 raise LaunchError("CONFIG_INVALID_LINE", f"Строка {number}. Закройте кавычки.")
             value = value[1:-1]
         values[key] = value
+    if report is not None:
+        report["Формат"] = "проверен"
     return values
 
 
@@ -126,13 +327,71 @@ def read_settings(binding, fields, *, managed=False):
 _binding = None
 
 
-def bind_settings(binding):
+def validate_settings(binding, *, managed=False):
+    """Check a selected file and policy again without obtaining any field values."""
+    if _binding is not None and _binding != binding:
+        raise _changed()
+    if binding and binding[0] is not None:
+        _check_bound(binding, managed=managed)
+
+
+def bind_settings(binding, *, managed=False):
     """A kernel has one workspace authority, including during provider callbacks."""
     global _binding
-    if _binding is not None and _binding != binding:
-        raise LaunchError("CONFIG_CHANGED", "Источник настроек изменился. Перезапустите ядро.")
+    validate_settings(binding, managed=managed)
     _binding = binding
 
 
 def selected_settings():
     return _binding
+
+
+def private_state_directory():
+    """Create one private leaf and return a guard for all later uses in this session."""
+    import os
+    from pathlib import Path
+
+    def target():
+        raw = os.environ.get("STRATBOX_STATE_DIRECTORY")
+        return Path(raw) if raw is not None else Path.home() / ".stratbox-work"
+
+    def check(stamp, chain):
+        rows, errors = _access_rows(path, stamp, chain, policy, directory=True)
+        if errors:
+            checks = {"Состояние · " + k: v for k, v in rows.items()}
+            raise LaunchError("STATE_PERMISSIONS", errors[0][1], checks=checks)
+
+    policy = _launch_policy()
+    uid = os.getuid()
+    path = target()
+    if path.anchor != "/" or path == path.parent or ".." in path.parts:
+        raise LaunchError("STATE_INVALID_PATH", "Задайте абсолютный путь к отдельному рабочему каталогу.")
+    if _binding and _binding[0]:
+        _check_bound(_binding)
+        if _binding[0].is_relative_to(path):
+            raise LaunchError("STATE_INVALID_PATH", "Храните файл настроек отдельно от рабочего каталога.")
+    try:
+        chain = _chain(path)
+        check(None, chain)
+        with _directory_fd(path, chain) as parent:
+            try:
+                os.mkdir(path.name, mode=0o700, dir_fd=parent)
+            except FileExistsError:
+                pass
+            stamp = _identity(os.stat(path.name, dir_fd=parent, follow_symlinks=False))
+        check(stamp, chain)
+    except (OSError, ValueError):
+        raise LaunchError("STATE_PERMISSIONS", "Проверьте родительские каталоги и право создания личного каталога.") from None
+
+    def verify():
+        try:
+            if (target() != path or os.getuid() != uid or _launch_policy() != policy
+                    or _chain(path) != chain or _identity(path.lstat()) != stamp):
+                raise ValueError
+        except (OSError, ValueError, RuntimeError):
+            raise LaunchError("STATE_CHANGED", "Рабочий каталог или политика изменились. Перезапустите ядро.") from None
+        if _binding and _binding[0]:
+            _check_bound(_binding)
+
+    verify()
+    return path, verify

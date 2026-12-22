@@ -95,7 +95,7 @@ class SharedRoot:
     """
 
     def __init__(self, connect, *, state, conflict="version", emit=None,
-                 publication="auto", roles=None, intake=True, partial="sources"):
+                 publication="auto", roles=None, intake=True, partial="sources", state_guard=None):
         if conflict not in ("stop", "version"):
             raise ValueError("directory.invalid_conflict_policy")
         if publication not in ("auto", "manual", "never"):
@@ -111,7 +111,12 @@ class SharedRoot:
         self.published_paths = ()
         self.imported = 0
         self._publishing = RLock()
+        self._state_guard = state_guard
+        if state_guard is not None:
+            state_guard()
         self.state = Path(state).expanduser().resolve()
+        if state_guard is not None and self.state != Path(state):
+            raise ValueError("directory.invalid_state")
         with self.connect() as directory:
             self.identity = self._identity(directory)
         self._task = None
@@ -120,6 +125,20 @@ class SharedRoot:
         self._scope = self.state / self.identity
         self.cache = self._scope / "data"
         self.journal = self._scope / "journal"
+        self.check_state()
+
+    def check_state(self):
+        """Revalidate a guarded workspace before opening locks, journals or cached data."""
+        if self._state_guard is not None:
+            self._state_guard()
+            items = (self.cache, self.journal, self.cache.parent / "task.lock", self._scope / "publication.lock")
+            try:
+                if any(not item.is_relative_to(self.state) or item.resolve() != item for item in items):
+                    raise ValueError
+            except (OSError, ValueError, RuntimeError):
+                from stratbox.sdk.launch_settings import LaunchError
+                raise LaunchError("STATE_CHANGED", "Проверьте рабочий каталог, блокировки и журнал.") from None
+        return self._state_guard is not None
 
     def for_task(self, task, *, require_primary=False):
         """Keep separate local writers while preserving the remote scope and rights."""
@@ -140,14 +159,25 @@ class SharedRoot:
         bound._publishing = RLock()
         return bound
 
+    @contextmanager
+    def _guarded_owner(self, lock):
+        self.check_state()
+        with lock:
+            self.check_state()
+            yield
+
     def acquire_task(self, timeout=3600):
         """Hold across review, execution, optional replay and resource close."""
-        return wait_for_owner(self.cache.parent / "task.lock", timeout=timeout)
+        self.check_state()
+        lock = wait_for_owner(self.cache.parent / "task.lock", timeout=timeout)
+        return self._guarded_owner(lock) if self._state_guard is not None else lock
 
     def _publication_lock(self, timeout=3600):
         # Only coordinates processes sharing private state. Remote conditional
         # creation remains mandatory even while the local owner holds this lock.
-        return wait_for_owner(self._scope / "publication.lock", timeout=timeout, label="publication")
+        self.check_state()
+        lock = wait_for_owner(self._scope / "publication.lock", timeout=timeout, label="publication")
+        return self._guarded_owner(lock) if self._state_guard is not None else lock
 
     @staticmethod
     def _check_writer(directory):
@@ -196,6 +226,7 @@ class SharedRoot:
         return "shared/" + self.identity[:12]
 
     def _check(self, directory):
+        self.check_state()
         if self.identity != self._identity(directory):
             raise ValueError("directory.scope_changed")
         if directory.check_root() is False:
@@ -207,6 +238,7 @@ class SharedRoot:
         if self.cache.resolve() != self.cache or self.journal.resolve() != self.journal:
             raise ValueError("directory.invalid_state")
         self.cache.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        self.check_state()
         self.imported = 0
         return self.cache
 
@@ -300,6 +332,7 @@ class SharedRoot:
 
     def reports(self):
         """Local attempt summaries, restricted to this scope."""
+        self.check_state()
         if self.journal.resolve() != self.journal:
             raise ValueError("directory.invalid_state")
         for path in self.journal.glob("*.json"):
@@ -309,6 +342,7 @@ class SharedRoot:
                     yield Publication(**doc)
 
     def _record(self, report):
+        self.check_state()
         self.last = report
         self.journal.mkdir(mode=0o700, parents=True, exist_ok=True)
         with NamedTemporaryFile("w", dir=self.journal, delete=False) as out:
