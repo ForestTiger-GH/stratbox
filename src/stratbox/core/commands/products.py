@@ -10,6 +10,11 @@ def product_render(inputs, settings, context):
     return mechanisms.product_render(inputs, settings, context.parameters, context)
 
 
+def product_verify(inputs, settings, context):
+    from stratbox.core.rendering.verification import verify
+    return verify(inputs, settings, context.parameters)
+
+
 def product_qualify(inputs, settings, context):
     from stratbox.core.publication.qualification import product_qualify as qualify
     return qualify(inputs, settings, context.parameters, context)

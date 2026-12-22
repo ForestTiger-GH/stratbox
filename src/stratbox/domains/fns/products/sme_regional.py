@@ -1,11 +1,12 @@
 """fns / products / sme regional."""
 from stratbox.domains.lifecycle import author_product
+from stratbox.domains.fns.products._profiles import regional_settings
 from stratbox.actions.model.domains import ProductSpec
 from stratbox.domains.product_contracts import dataset_product_contract
 
 
 SME_REGIONAL = author_product(ProductSpec("fns.sme.regional", commands={},
-    settings={"format": "csv", "filters": {"geographic_level": (0, 1, 2)}},
+    settings=regional_settings('fns.sme', filters={'geographic_level': (0, 1, 2)}),
     placement='fns-sme-regional', product_contract=dataset_product_contract('fns.sme.regional', targets=('fns.sme',),
         slot_policy='fixed_scope', format='csv', media_type='text/csv',
         renderer_id='stratbox.core.commands.products:product_render', intended_use='machine',

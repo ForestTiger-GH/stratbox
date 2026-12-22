@@ -20,7 +20,14 @@ MEMBER_RULES = tuple(ProductMemberRule(MemberKey('product_content', PRODUCT_ID, 
     completeness='known_partial', representation_profile_id=representation.profile_id,
     required_semantics=(('profile_id', PROFILE_ID),)) for role, representation in zip(MEMBERS, PROFILES))
 
-REGIONAL_MART = ProductSpec(PRODUCT_ID, commands={}, placement='regional-mart', product_contract=ProductContract(
+# A transient aligned table is independent of the four-member workbook edition.
+_PANEL = {
+    'format': 'csv', 'product_id': PRODUCT_ID, 'column_panel': True, 'view_profile': 'aligned',
+    'view_profiles': {'aligned': ('indicator', 'dimensions', 'territory', 'quantity',
+                                  'aligned_date', 'comparable')},
+}
+
+REGIONAL_MART = ProductSpec(PRODUCT_ID, commands={}, settings=_PANEL, placement='regional-mart', product_contract=ProductContract(
     PRODUCT_ID, '1', 'fixed_scope', MEMBER_RULES, PROFILES,
     ProductPublicationPolicy(allow_known_partial=True, require_current=False,
                              required_profiles=tuple(profile.profile_id for profile in PROFILES)),

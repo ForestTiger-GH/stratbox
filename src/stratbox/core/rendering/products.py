@@ -14,6 +14,12 @@ from stratbox.shared.data.configuration import field_value, parameter
 
 def view_prepare(inputs, settings, parameters, context):
     dataset, filters = inputs["dataset"], parameter(parameters, settings, "filters", {})
+    if not isinstance(dataset, SourceDataset):
+        from stratbox.core.rendering.statistics import project
+        return {'view': project(dataset, settings, parameters)}
+    if field_value(settings, 'view_profiles'):
+        from stratbox.core.rendering.statistics import check_source
+        check_source(dataset, settings, parameters)
     selected = select_observations(dataset, ObservationQuery(filters=filters)) if filters else dataset
     return {"view": View(selected,
                          {} if settings is None else settings, (*dataset.lineage, dataset.identity), dataset.source_uses)}

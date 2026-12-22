@@ -1,18 +1,27 @@
 """command.view.prepare: authored command contract."""
-from stratbox.actions.model import SourceBindingPolicy
+from stratbox.actions.model import ParameterContract, PortContract, SourceBindingPolicy
+from stratbox.shared.data.datasets.models import SourceDataset
+from stratbox.shared.data.datasets.statistical import StatisticalTable
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.shared.errors import ErrorRef
 from stratbox.shared.data.products import View
-from stratbox.actions.commands._contracts import C, DATASET, P
+from stratbox.actions.commands._contracts import C, P
+
+VIEW_PARAMETERS = {
+    'view_profile': ParameterContract(str, choices=('native', 'standardised', 'aligned')),
+    'allow_partial': ParameterContract(bool),
+}
+PRODUCT_INPUT = PortContract('dataset', (SourceDataset, StatisticalTable, tuple),
+                             element_types=(StatisticalTable,))
 
 DEFINITION = C(
     'command.view.prepare',
-    {'dataset': DATASET},
+    {'dataset': PRODUCT_INPUT},
     {'view': P('view', View)},
     handler='stratbox.core.commands.products:view_prepare',
     summary='Prepare a product view from explicitly selected dataset observations.',
     description='Prepare a product view from explicitly selected dataset observations.',
-    parameters=parameter_contracts(('filters', 'format', 'issue_id', 'source_id')),
+    parameters={**parameter_contracts(('filters', 'format', 'issue_id', 'source_id')), **VIEW_PARAMETERS},
     source_binding=SourceBindingPolicy(
         asserted_inputs=('physical', 'tables'),
         identified_inputs=('dataset', 'view'),
@@ -91,5 +100,6 @@ DEFINITION = C(
         ErrorRef('selection.typed_query_required'),
         ErrorRef('selection.unknown_query_field'),
         ErrorRef('view.assessment_required'),
+        ErrorRef('qualification.authority_required'),
     ),
 )
