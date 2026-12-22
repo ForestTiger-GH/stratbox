@@ -170,7 +170,8 @@ class PublicationTree(LocalTree):
         try:
             self._apply_views(rows, undo)
         except Exception:
-            if len(pending) == 1 and pending[0]["role"] == "wiki" and pending[0]["state"] == "pending":
+            if (len(pending) == 1 and pending[0]["role"] in {"wiki", "records"}
+                    and pending[0]["state"] == "pending"):
                 self._rollback_product(pending[0]["id"], undo)
             raise
 
@@ -194,11 +195,13 @@ class PublicationTree(LocalTree):
         with self._db:
             self._db.execute("DELETE FROM retiring_views WHERE location IN "
                              "(SELECT v.location FROM publication_views v JOIN members m ON v.active=m.path "
-                             "JOIN editions e ON e.id=m.edition WHERE e.role='wiki' "
-                             "AND e.prefix=(SELECT prefix FROM editions WHERE id=?))", (edition,))
+                             "JOIN editions e ON e.id=m.edition WHERE e.role=(SELECT role FROM editions WHERE id=?) "
+                             "AND e.prefix=(SELECT prefix FROM editions WHERE id=?))", (edition, edition))
             self._db.execute("UPDATE publication_views SET pending=NULL WHERE pending IN "
                              "(SELECT path FROM members WHERE edition=?)", (edition,))
             self._db.execute("DELETE FROM publication_views WHERE active IS NULL AND pending IS NULL")
+            self._db.execute("DELETE FROM deliveries WHERE edition=?", (edition,))
+            self._db.execute("DELETE FROM sightings WHERE edition=?", (edition,))
             self._db.execute("DELETE FROM members WHERE edition=?", (edition,))
             self._db.execute("DELETE FROM editions WHERE id=? AND state='pending'", (edition,))
 

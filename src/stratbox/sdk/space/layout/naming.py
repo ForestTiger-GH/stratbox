@@ -91,7 +91,7 @@ class OriginalNaming:
         return stem + PurePosixPath(filename).suffix, method
 
 
-def record_names(routes, route, issue, members, primary_table):
+def record_names(routes, route, issue, members, primary_table, *, profile=None, selection=None):
     """Use one calendar directory and a stable filename per series, table and part."""
     period = _period(issue, route.partition)
     shared = len({entry.slot for entry in routes.by_prefix[route.prefix]}) > 1
@@ -102,6 +102,12 @@ def record_names(routes, route, issue, members, primary_table):
         # Publisher IDs can contain colons, directory separators or very long labels.
         token = issue if re.fullmatch(r"[A-Za-z0-9_-]{1,64}", issue) else sha256(issue.encode()).hexdigest()[:16]
         stem.append(token)
+    if profile is not None or selection is not None:
+        if not profile or not selection:
+            raise ValueError('records.selection_mismatch')
+        label = re.sub('[^a-z0-9._-]+', '-', profile.lower()).strip('.-')[:48] or 'profile'
+        token = sha256((profile + '\\0' + selection).encode()).hexdigest()[:20]
+        stem.extend((label, token))
     result = {}
     for member in members:
         name = PurePosixPath(relative_path(member))

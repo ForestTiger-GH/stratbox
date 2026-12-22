@@ -1,11 +1,8 @@
 """Read one pinned table through its declared profile and permitted use."""
-from dataclasses import replace
 from datetime import date, timedelta, timezone
 from hashlib import sha256
-import json
 
-from stratbox.shared.data.codecs.portable import restore_tree
-from stratbox.shared.data.datasets.models import SourceDataset
+from stratbox.shared.data.space.source_replay import reconstruct_source
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.space.observation_csv import (
     MAX_ROWS, SCHEMA, WRITER, decode_rows, decoded_csv, verify_claim,
@@ -96,7 +93,16 @@ def _offices(data, ref):
 
 def _rows(data, ref, schema, use, max_rows):
     meta = ref.metadata
-    if schema == SCHEMA:
+    if meta.get('writer') == 'statistical_csv':
+        # The physical row reader cannot grant a use reserved to a typed profile.
+        if use != 'source':
+            raise ValueError('records.profile_required')
+        from stratbox.shared.data.space.statistical_csv import verify_rows
+        from stratbox.shared.data.codecs.identity import fingerprint
+        if fingerprint(meta['descriptor']) != meta['group_identity'] or meta['row_count'] > max_rows:
+            raise ValueError('records.pin_mismatch')
+        yield from verify_rows(data, meta['descriptor'])
+    elif schema == SCHEMA:
         material, claim = _material(ref, data, max_rows)
         verify_claim(material, claim)
         yield from decode_rows(data, claim, lexical=use == 'universe')
@@ -140,7 +146,7 @@ def read_records(space, ref, *, use='source', max_rows=MAX_ROWS, box=None, offse
     """Never acknowledge a page until the last row of its table was checked."""
     if type(offset) is not int or offset < 0 or limit is not None and (type(limit) is not int or limit <= 0):
         raise ValueError('records.invalid_range')
-    if use == 'source' and record_profile(ref) == SCHEMA and box is not None:
+    if use == 'source' and record_profile(ref) == SCHEMA and ref.metadata.get('writer') == WRITER and box is not None:
         store = getattr(space, 'store', space)
         material, claim = _material(ref, store.read(ref), max_rows)
         claim.update(offset=offset, limit=limit or claim['max_rows'])
@@ -156,11 +162,8 @@ def records_dataset(space, ref, box=None):
         with space.box() as selected:
             return records_dataset(space, ref, box=selected)
     meta = ref.metadata
-    shell = restore_tree(json.loads(meta['dataset_shell']), max_nodes=100_000)
-    if (type(shell) is not SourceDataset or shell.rows or shell.native is not None
-            or shell.source_id != meta['target'] or meta['issue'] and shell.issue_id != meta['issue']):
-        raise ValueError('records.qualified_shell_required')
-    result = replace(shell, rows=read_records(space, ref, box=box))
-    if result.identity != meta['dataset_identity']:
-        raise ValueError('records.dataset_identity_mismatch')
-    return result
+    if not meta.get('dataset_shell'):
+        raise ValueError('records.basis_required')
+    if not space.store.check_members((ref,)):
+        raise ValueError('records.pin_mismatch')
+    return reconstruct_source(meta, read_records(space, ref, box=box))

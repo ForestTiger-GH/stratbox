@@ -361,6 +361,26 @@ class SpaceStore(PublicationTree):
             ref = self._require(ref)
             return self._materialize(ref) if self.is_current(ref) else self._historical_path(ref)
 
+    def commit_record_group(self, prefix, member, data, *, metadata, basis, expected_generation):
+        """Compare and publish under the existing single-writer lock. Retry by exact intent."""
+        with self._mutex:
+            self.ensure_open()
+            current = self._current_group('records', prefix)
+            if current:
+                prior, = current
+                if prior.basis == basis:
+                    if prior.metadata['group_identity'] != metadata['group_identity']:
+                        raise ValueError('records.intent_conflict')
+                    # Finish an interrupted acknowledgement without reserving another revision.
+                    number, = self._db.execute('SELECT edition FROM members WHERE path=?', (prior.key,)).fetchone()
+                    return self._finish(number)[0]
+            if (current[0].key if current else '') != expected_generation:
+                raise ValueError('records.stale_generation')
+            if current and self.probe(current[0]) != 'ready':
+                raise ValueError('records.prior_generation_unverified')
+            result, = self.publish('records', prefix, {member: data}, metadata=metadata, basis=basis)
+            return result
+
     def publish(self, role: str, prefix: str, files: Mapping[str, bytes | Path], *,
                 metadata: Mapping, basis: str, parent: FileRef | None = None,
                 display: Mapping[str, str] | None = None) -> tuple[FileRef, ...]:

@@ -1,0 +1,202 @@
+"""Reversible statistical CSV. Structural admission and scientific replay are separate."""
+from collections.abc import Mapping
+import csv
+from dataclasses import fields, replace
+from hashlib import sha256
+from io import StringIO
+import json
+
+from stratbox.shared.data.assessment import Assessment
+from stratbox.shared.data.codecs.canonical import canonical_tree
+from stratbox.shared.data.codecs.identity import fingerprint
+from stratbox.shared.data.codecs.portable import restore_tree
+from stratbox.shared.data.datasets.statistical import RecordProfile, StatisticalTable
+from stratbox.shared.data.space.observation_csv import (
+    MAX_COLUMNS, MAX_FIELD, MAX_ROWS, _decode, _tags, decoded_csv, encode_cell,
+)
+
+
+WRITER = 'statistical_csv'
+VERSION = 1
+MAX_BYTES = 128 * 1024**2
+MAX_DESCRIPTOR = 8 * 1024**2
+
+
+def _portable(value):
+    return json.dumps(canonical_tree(value, max_nodes=500_000), separators=(',', ':'),
+                      ensure_ascii=False, allow_nan=False)
+
+
+def _restore(token):
+    result = restore_tree(json.loads(token), max_nodes=500_000)
+    if _portable(result) != token:
+        raise ValueError('records.noncanonical_basis')
+    return result
+
+
+def _cell(value):
+    if isinstance(value, (tuple, Mapping, bytes)):
+        return 'portable', _portable(value)
+    return encode_cell(value)
+
+
+def validate_table(dataset):
+    """Repeat the structural and statistical checks even for a caller-supplied value."""
+    if type(dataset) is not StatisticalTable:
+        raise ValueError('records.table_required')
+    table = replace(dataset)
+    coverage = table.coverage
+    observed = set()
+    for row in table.rows:
+        coordinate = row.get('coordinate')
+        if coordinate is None:
+            coordinate = (str(row[table.key[0]]) if len(table.key) == 1
+                          else fingerprint(tuple(row[key] for key in table.key)))
+        status = row['value_status']
+        if status in ('reported', 'derived'):
+            observed.add(coordinate)
+        elif status in ('withheld', 'missing', 'disputed', 'unavailable'):
+            if coordinate not in getattr(coverage, status):
+                raise ValueError('records.status_scope_mismatch')
+        else:
+            raise ValueError('records.unknown_status')
+    if observed != set(coverage.observed):
+        raise ValueError('records.observed_scope_mismatch')
+    if table.kind == 'derived' and (not table.parents or not table.method or not table.definition):
+        raise ValueError('records.operand_basis_required')
+    return Assessment('complete' if coverage.complete else 'partial' if coverage.expected is not None
+                      else 'unknown', expected=coverage.expected or (), observed=coverage.observed)
+
+
+def _admit(table, profile, selection, purpose):
+    if (type(profile) is not RecordProfile or profile.writer != WRITER or profile.inverse != WRITER
+            or profile.kind != table.kind or profile.key != table.key
+            or profile.status_encoding != 'value_status' or 'value_status' not in profile.order
+            or len(profile.order) > MAX_COLUMNS or len(table.rows) > MAX_ROWS
+            or any(len(name) > MAX_FIELD for name in profile.order)):
+        raise ValueError('records.profile_mismatch')
+    if not selection or selection != table.coverage.scope:
+        raise ValueError('records.selection_mismatch')
+    if purpose not in profile.eligible_uses or purpose not in table.coverage.eligible_uses:
+        raise ValueError('records.ineligible_use')
+    for requirement in profile.evidence_requirements:
+        if requirement.startswith('control:'):
+            if requirement[8:] not in table.coverage.controls:
+                raise ValueError('records.missing_control')
+        elif requirement in {'origin', 'method', 'definition', 'parents', 'receipts', 'native_identity'}:
+            if not getattr(table, requirement):
+                raise ValueError('records.basis_required')
+        elif requirement not in profile.order or any(not row.get(requirement) for row in table.rows):
+            raise ValueError('records.missing_evidence')
+    if not set(profile.projected_roles) <= set(profile.order) | set(table.additions):
+        raise ValueError('records.role_mismatch')
+    return validate_table(table)
+
+
+def encode_group(dataset, profile, selection, *, purpose='source'):
+    """Seal one visible table and its inseparable descriptor. No storage or network calls."""
+    _admit(dataset, profile, selection, purpose)
+    columns = profile.order
+    losses = tuple(sorted({key for row in dataset.rows for key in row if key not in columns}))
+    if losses and (profile.loss_policy == 'exact' or dataset.receipts):
+        raise ValueError('records.lossless_projection_required')
+    projected = replace(dataset, rows=tuple({name: row[name] for name in columns if name in row}
+                                            for row in dataset.rows))
+    validate_table(projected)
+    runs = {name: [] for name in columns}
+    run_count = 0
+    stream = StringIO(newline='')
+    writer = csv.writer(stream, lineterminator='\r\n')
+    writer.writerow(columns)
+    for row in projected.rows:
+        cells = []
+        for name in columns:
+            tag, value = _cell(row[name]) if name in row else ('missing', '')
+            if len(value) > MAX_FIELD:
+                raise ValueError('records.field_limit')
+            run = runs[name]
+            if run and run[-1][0] == tag:
+                run[-1][1] += 1
+            else:
+                run_count += 1
+                if run_count > 250_000:
+                    raise ValueError('records.type_run_limit')
+                run.append([tag, 1])
+            cells.append(value)
+        writer.writerow(cells)
+        if stream.tell() > MAX_BYTES:
+            raise ValueError('records.size_limit')
+    data = stream.getvalue().encode('utf-8')
+    if len(data) > MAX_BYTES:
+        raise ValueError('records.size_limit')
+    basis = {field.name: getattr(dataset, field.name) for field in fields(dataset) if field.name != 'rows'}
+    descriptor = dict(writer=WRITER, version=VERSION, target=dataset.series, issue=dataset.issue,
+                      edition=dataset.edition, table=dataset.table, schema=profile.schema,
+                      profile_id=profile.id, profile_identity=profile.identity, selection_id=selection,
+                      kind=dataset.kind, row_count=len(projected.rows), columns=columns, types=runs,
+                      coverage_identity=dataset.coverage.identity, basis=_portable(basis),
+                      sha256=sha256(data).hexdigest(), source_identity=dataset.identity,
+                      projected_identity=projected.identity, loss_policy=profile.loss_policy, losses=losses)
+    if len(json.dumps(descriptor, ensure_ascii=False).encode()) > MAX_DESCRIPTOR:
+        raise ValueError('records.descriptor_limit')
+    return {'data': data, 'descriptor': descriptor, 'identity': fingerprint(descriptor)}
+
+
+def verify_rows(data, descriptor):
+    """Drain the entire table before returning even one requested observation."""
+    if (type(data) is not bytes or len(data) > MAX_BYTES or descriptor['writer'] != WRITER
+            or descriptor['version'] != VERSION or descriptor['sha256'] != sha256(data).hexdigest()
+            or type(descriptor['row_count']) is not int or not 0 <= descriptor['row_count'] <= MAX_ROWS):
+        raise ValueError('records.pin_mismatch')
+    parsed = decoded_csv(data, max_rows=MAX_ROWS)
+    names = next(parsed)
+    if tuple(descriptor['columns']) != names or set(names) != set(descriptor['types']):
+        raise ValueError('records.header_mismatch')
+    tags = {name: _tags(descriptor['types'][name], descriptor['row_count']) for name in names}
+    rows = []
+    for record in parsed:
+        row = {}
+        for name, token in zip(names, record):
+            tag = next(tags[name], None)
+            if tag == 'portable':
+                row[name] = _restore(token)
+            elif tag != 'missing' or token:
+                row[name] = _decode(tag, token)
+        rows.append(row)
+    if len(rows) != descriptor['row_count'] or any(next(it, None) is not None for it in tags.values()):
+        raise ValueError('records.row_count_mismatch')
+    return tuple(rows)
+
+
+def reconstruct(rows, descriptor, profile, selection, *, purpose='source'):
+    if not descriptor.get('basis'):
+        raise ValueError('records.basis_required')
+    if (descriptor['profile_identity'] != profile.identity or descriptor['profile_id'] != profile.id
+            or descriptor['schema'] != profile.schema or tuple(descriptor['columns']) != profile.order
+            or descriptor['loss_policy'] != profile.loss_policy or descriptor['selection_id'] != selection):
+        raise ValueError('records.profile_mismatch')
+    basis = _restore(descriptor['basis'])
+    if not isinstance(basis, Mapping) or 'rows' in basis:
+        raise ValueError('records.basis_invalid')
+    table = StatisticalTable(rows=rows, **basis)
+    assessment = _admit(table, profile, selection, purpose)
+    if ((table.series, table.issue, table.edition, table.table, table.kind) != tuple(
+            descriptor[name] for name in ('target', 'issue', 'edition', 'table', 'kind'))
+            or table.coverage.identity != descriptor['coverage_identity']
+            or len(rows) != descriptor['row_count'] or table.identity != descriptor['projected_identity']):
+        raise ValueError('records.dataset_identity_mismatch')
+    losses = tuple(descriptor['losses'])
+    if profile.loss_policy == 'exact':
+        if losses or table.identity != descriptor['source_identity']:
+            raise ValueError('records.exact_identity_required')
+    elif set(losses) & set(profile.order) or len(losses) != len(set(losses)):
+        raise ValueError('records.loss_claim_invalid')
+    return {'dataset': table, 'assessment': assessment, 'losses': losses}
+
+
+def verify_group(group, profile, selection, *, purpose='source'):
+    if set(group) != {'identity', 'descriptor', 'data'} or fingerprint(group['descriptor']) != group['identity']:
+        raise ValueError('records.group_identity_mismatch')
+    descriptor = group['descriptor']
+    rows = verify_rows(group['data'], descriptor)
+    return reconstruct(rows, descriptor, profile, selection, purpose=purpose)

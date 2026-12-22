@@ -1,5 +1,6 @@
 """One source record writer for managed actions and analytical tasks."""
 import csv
+from contextlib import contextmanager
 from dataclasses import replace
 from datetime import date
 from hashlib import sha256
@@ -150,9 +151,11 @@ def record_schema(dataset, source_name, source_sha256, columns, *, identity=None
     return metadata
 
 
-def write_records(space, publish, route, issue, dataset, *, source_sha256, source_name=None,
-                  parent=None, accepted=None, parameters=None, metadata=None, empty_columns=(),
-                  workspace=None, progress=None):
+@contextmanager
+def encode_records(space, route, issue, dataset, *, source_sha256, source_name=None,
+                   accepted=None, parameters=None, metadata=None, empty_columns=(),
+                   workspace=None, progress=None):
+    """Own only the disposable spool and the exact profile proof, without publication."""
     if dataset.source_id != route.target or issue and dataset.issue_id != issue:
         raise ValueError('Source records must identify the selected series and issue.')
     profile = source_profile(route)
@@ -175,5 +178,14 @@ def write_records(space, publish, route, issue, dataset, *, source_sha256, sourc
         if not encoded['row_count'] and not empty_selection(meta):
             raise ValueError('records.empty_evidence_required')
         basis = fingerprint((route.target, route.asset_id, issue, meta))
+        yield dict(members={f'{profile.table}/part-0001.csv': part}, metadata=meta, basis=basis)
+
+
+def write_records(space, publish, route, issue, dataset, *, source_sha256, source_name=None,
+                  parent=None, accepted=None, parameters=None, metadata=None, empty_columns=(),
+                  workspace=None, progress=None):
+    with encode_records(space, route, issue, dataset, source_sha256=source_sha256, source_name=source_name,
+                        accepted=accepted, parameters=parameters, metadata=metadata,
+                        empty_columns=empty_columns, workspace=workspace, progress=progress) as encoded:
         return publish(route.target, issue, None, role='records', asset_id=route.asset_id, parent=parent,
-                       members={f'{profile.table}/part-0001.csv': part}, metadata=meta, basis=basis)
+                       **encoded)
