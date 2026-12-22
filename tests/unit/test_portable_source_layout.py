@@ -41,6 +41,16 @@ def test_discovery_uses_package_only(checkout):
     assert finder.find_spec("stratbox_other").origin == str(extra / "__init__.py")
     digest = layout._digest(source)
     (source.parent.parent / "pyproject.toml").write_text("unused")
+    repo = source.parent.parent
+    (repo / ".git").mkdir()
+    for relative in ("tests/test_sample.py", "docs/guide.md", "README.md"):
+        path = repo / relative
+        path.parent.mkdir(exist_ok=True)
+        path.write_text("extra")
+    package(repo / "tests/src/stratbox_example", host=True)
+    assert layout._packages(checkout) == found
+    assert layout._digest(source) == digest
+    (repo / ".git").rmdir()
     new = checkout / "src" / source.name
     source.rename(new)
     assert layout._packages(checkout)["stratbox_example"] == new

@@ -7,6 +7,7 @@ import pytest
 
 from scripts.build_analytical_notebooks import build
 from stratbox.sdk import notebook, notebook_client
+from stratbox.extensions import RootRequest
 from stratbox.sdk.space import DataSpace, SharedRoot
 from stratbox.sdk.space.results.receipts import receipt
 from tests.integration.test_shared_location import Files
@@ -57,28 +58,25 @@ def test_binding_is_single_and_never_uses_notebook_resolvers(shared):
     state = dict(DATA_ROOT=object(), DATA_ROOT_RESOLVER=forged, DATA_ROOT_OPTIONS={"extra": 1},
                  _RESOLVED_ROOT=object(), _ACTIVE_ROOT=object(), HOST_DIRECTORY=True)
     assert notebook_client._location(state) is root
-    resolve.assert_called_once_with("")
+    resolve.assert_called_once_with(RootRequest("", "run"))
     forged.assert_not_called()
 
 
-def test_binding_requires_a_shared_root_and_a_raw_string(tmp_path):
+def test_binding_requires_a_typed_location(tmp_path):
     resolve = Mock(return_value=tmp_path)
     notebook.install_location_resolver(resolve)
-    with pytest.raises(TypeError, match="SHARED_DIRECTORY"):
-        notebook_client._location({"SHARED_DIRECTORY": tmp_path})
-    resolve.assert_not_called()
     with pytest.raises(TypeError, match="SharedRoot"):
-        notebook_client._location({"SHARED_DIRECTORY": "test"})
-    resolve.assert_called_once_with("test")
+        notebook_client._location({"TASK": "kep2"})
+    resolve.assert_called_once_with(RootRequest("kep2", "run"))
 
 
-def test_shared_address_never_falls_back_to_local_storage(clients, tmp_path):
+def test_required_binding_never_falls_back_to_local_storage(clients, tmp_path):
     assert len(clients) == 8
     for settings, install, *_ in clients.values():
         state = {}
         exec(settings, state)
-        state.update(SHARED_DIRECTORY="requires-a-binding", DATA_ROOT=tmp_path / "unexpected")
-        with pytest.raises(RuntimeError, match="SHARED_DIRECTORY"):
+        state.update(REQUIRE_SHARED=True, DATA_ROOT=tmp_path / "unexpected")
+        with pytest.raises(RuntimeError, match="shared location provider"):
             exec(install, state)
         assert not state["INSTALL_VERIFIED"]
     assert not (tmp_path / "unexpected").exists()
@@ -89,7 +87,7 @@ def test_missing_host_path_and_object_injection_are_rejected(tmp_path):
         notebook_client._location(dict(DATA_ROOT=tmp_path, HOST_DIRECTORY=True))
     with pytest.raises(ValueError, match="local path"):
         notebook_client._location(dict(DATA_ROOT=object()))
-    with pytest.raises(RuntimeError, match="SHARED_DIRECTORY"):
+    with pytest.raises(RuntimeError, match="Untrusted"):
         notebook_client._location(dict(DATA_ROOT=tmp_path, DATA_ROOT_RESOLVER=Mock()))
 
 
@@ -120,9 +118,8 @@ def test_resume_requires_a_boolean_and_a_shared_location(clients, tmp_path):
 def _saved_run(root, task):
     # Prepare a saved, unpublished receipt in the scope's private space.
     with DataSpace.open(root.for_task(task).prepare(), mode="offline") as space:
-        refs = space.store.publish("originals", "russia/authorities/cbr/category/rolling/basic",
-                                   {"source.xlsx": b"data"},
-                                   metadata={"original_names": {"source.xlsx": "00.xlsx"}}, basis="local")
+        from stratbox.sdk.analytical.catalog import TASKS
+        refs = space.publish_product(TASKS[task].product, "test", {"a.xlsx": b"a", "b.xlsx": b"b"})
         return receipt(space, task, refs, manifest={
             "outcome": {"execution": "succeeded", "coverage": "complete"}
         }).run_id
@@ -141,9 +138,8 @@ def test_saved_run_only_publishes_on_explicit_request(
     settings, install, workspace, run, present = clients[task]
     state = {}
     exec(settings, state)
-    address = r"team\datasets\Q4"
     local = tmp_path / "unexpected"
-    state.update(OPEN_RUN_ID=run_id, SHARED_DIRECTORY=address, DATA_ROOT=local,
+    state.update(OPEN_RUN_ID=run_id, REQUIRE_SHARED=True, HTTP_POLICY="routed_only", DATA_ROOT=local,
                  RESUME_PUBLICATION=resume, REPLAY=True, PREFLIGHT_ONLY=False,
                  COVERAGE_ZIP=preview, DOWNLOAD_ZIP=preview)
     exec(install, state)
@@ -151,8 +147,9 @@ def test_saved_run_only_publishes_on_explicit_request(
     state["_ACTIVE_ROOT"] = local
     exec(run, state)
     exec(present, state)
-    resolve.assert_called_once_with(address)
-    assert address not in capsys.readouterr().out
+    action = "preview" if preview else "resume" if resume else "open"
+    resolve.assert_called_once_with(RootRequest(task, action, run_id))
+    assert str(local) not in capsys.readouterr().out
     assert not local.exists()
     assert "download_session" not in state
     assert not state["replay_books"]
@@ -164,12 +161,15 @@ def test_saved_run_only_publishes_on_explicit_request(
     if resume and not preview:
         assert files.writes and state["PUBLICATION"].status == "confirmed"
         assert state["PUBLICATION"].run_id == run_id
+        detail = state["PUBLICATION"].details
+        assert detail["release"] in root.releases()
+        assert set(detail["primaries"]) == set(state["PUBLISHED_PATHS"])
     else:
         assert not files.writes and state["PUBLICATION"] is None
     state["close_workspace"]()
 
 
-@pytest.mark.parametrize("change", ["OPEN_RUN_ID", "RESUME_PUBLICATION", "SHARED_DIRECTORY", "workspace"])
+@pytest.mark.parametrize("change", ["OPEN_RUN_ID", "RESUME_PUBLICATION", "DOWNLOAD_ZIP", "workspace"])
 def test_review_binds_run_directory_and_intent(clients, shared, change):
     root, resolve, files = shared
     task = "escrow_history"
@@ -180,21 +180,20 @@ def test_review_binds_run_directory_and_intent(clients, shared, change):
     exec(install, state)
     exec(workspace, state)
     state[change] = {"OPEN_RUN_ID": "other", "RESUME_PUBLICATION": True,
-                     "SHARED_DIRECTORY": "other", "workspace": object()}[change]
+                     "DOWNLOAD_ZIP": True, "workspace": object()}[change]
     with pytest.raises(RuntimeError, match="Review"):
         exec(run, state)
     assert not state["WORKSPACE_READY"] and not files.writes
-    resolve.assert_called_once_with("")
+    resolve.assert_called_once_with(RootRequest(task, "open", state["client"].request.run_id))
 
 
-
-def test_host_may_select_a_local_default_only_for_an_empty_address(tmp_path):
+def test_host_may_select_a_local_directory_only_for_a_local_request(tmp_path):
     from stratbox.sdk.space import HostRoot
     bound = HostRoot(tmp_path)
-    notebook.install_location_resolver(lambda address: bound)
-    assert notebook_client._location({"SHARED_DIRECTORY": ""}) is bound
-    with pytest.raises(TypeError, match="SharedRoot"):
-        notebook_client._location({"SHARED_DIRECTORY": "explicit"})
+    notebook.install_location_resolver(lambda request: bound)
+    assert notebook_client._location({}) is bound
+    with pytest.raises(RuntimeError, match="shared directory"):
+        notebook_client._location({"REQUIRE_SHARED": True})
 
 
 def test_remote_manual_workbook_is_validated_without_rewriting_original(shared):
@@ -205,16 +204,24 @@ def test_remote_manual_workbook_is_validated_without_rewriting_original(shared):
     target = "rosstat.short_term_indicators"
     root = root.for_task("kep2")
     state = dict(TASK="kep2", OPTIONS={"issue": "2025-01"},
-                 PREFLIGHT_ONLY=True, READ_SHARED_INPUTS=True)
+                 PREFLIGHT_ONLY=True, MANUAL_INPUTS={})
     with DataSpace.open(root, mode="offline") as space:
         folder = space.incoming(target, create=False)
         path = files.base / folder.relative_to(space.root) / "KEP2.xlsx"
         path.parent.mkdir(parents=True)
         body = synthetic_kep2_bytes()
         path.write_bytes(body)
+        from hashlib import sha256
+        name = path.relative_to(files.base).as_posix()
+        state["MANUAL_INPUTS"] = {name: None}
         _shared_inputs(state, space, target, folder)
         assert not space.inventory(target)
         state["PREFLIGHT_ONLY"] = False
+        state["MANUAL_INPUTS"] = {name: (len(body), "0" * 64)}
+        with pytest.raises(ValueError, match="manual_input_changed"):
+            _shared_inputs(state, space, target, folder)
+        assert not space.inventory(target)
+        state["MANUAL_INPUTS"] = {name: (len(body), sha256(body).hexdigest())}
         for _ in range(2):
             _shared_inputs(state, space, target, folder)
         original, = space.inventory(target, issue="2025-01")
@@ -232,7 +239,7 @@ def test_shared_client_checks_primary_destination_before_task(clients, shared, r
     settings, start, review, *_ = clients["kep2"]
     state = {}
     exec(settings, state)
-    state.update(REQUIRE_SHARED=True, SHARED_DIRECTORY="approved", HTTP_POLICY="routed_only",
+    state.update(REQUIRE_SHARED=True, HTTP_POLICY="routed_only",
                  NETWORK="offline", RUN_MODE="offline")
     exec(start, state)
     with pytest.raises(PermissionError):
@@ -244,12 +251,42 @@ def test_shared_client_checks_primary_destination_before_task(clients, shared, r
 def test_empty_selection_must_resolve_to_a_shared_root(shared):
     root, resolve, _ = shared
     cache = {}
-    state = dict(REQUIRE_SHARED=True, SHARED_DIRECTORY="", DATA_ROOT=None)
+    state = dict(REQUIRE_SHARED=True, DATA_ROOT=None)
     assert notebook_client._location(state, cache) is root
     assert notebook_client._location(state, cache) is root
-    resolve.assert_called_once_with("")
+    resolve.assert_called_once_with(RootRequest("", "run"))
 
 
 def test_no_local_fallback_for_empty_required_selection(tmp_path):
-    with pytest.raises(RuntimeError, match="SHARED_DIRECTORY"):
-        notebook_client._location(dict(REQUIRE_SHARED=True, SHARED_DIRECTORY="", DATA_ROOT=tmp_path))
+    with pytest.raises(RuntimeError, match="shared location provider"):
+        notebook_client._location(dict(REQUIRE_SHARED=True, DATA_ROOT=tmp_path))
+
+
+def test_companion_only_cannot_confirm_a_task(shared):
+    root, _, files = shared
+    task = "escrow_history"
+    bound = root.for_task(task, require_primary=True)
+    with DataSpace.open(bound.prepare(), mode="offline") as space:
+        refs = space.store.publish("originals", "russia/authorities/cbr/category/rolling/basic",
+                                   {"source.xlsx": b"data"},
+                                   metadata={"original_names": {"source.xlsx": "00.xlsx"}}, basis="local")
+        result = receipt(space, task, refs, manifest={
+            "outcome": {"execution": "succeeded", "coverage": "complete"}
+        })
+        with pytest.raises(ValueError, match="missing_primary"):
+            bound.publish(space, result)
+    assert not files.writes
+
+
+def test_new_selection_requires_another_review(clients, shared):
+    _, _, files = shared
+    settings, start, review, run, _ = clients["kep2"]
+    state = {}
+    exec(settings, state)
+    state.update(NETWORK="offline", RUN_MODE="offline", PREFLIGHT_ONLY=True)
+    exec(start, state)
+    exec(review, state)
+    state["OPTIONS"]["issue"] = "2024-01"
+    with pytest.raises(RuntimeError, match="Review"):
+        exec(run, state)
+    assert not files.writes and not state["WORKSPACE_READY"]

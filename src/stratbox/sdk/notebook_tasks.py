@@ -47,17 +47,22 @@ def _shared_inputs(state, workspace, target, folder):
     root = workspace.location
     relative = folder.relative_to(workspace.root).as_posix()
     print("Общая папка для входных файлов:", relative)
-    if not root.intake or not state.get("READ_SHARED_INPUTS"):
-        return
-    allowed = {fmt.lower().lstrip(".") for row in workspace.routes.entries
-               if row.target == target for fmt in (row.formats or ())}
-    paths = [name for name, _, _ in root.candidates(relative)
-             if not name.rpartition("/")[2].startswith(("~$", "."))
-             and name.rpartition(".")[2].lower() in (allowed or {"xlsx", "xls", "pdf", "zip", "dbf", "rar", "html"})]
+    selected = state.get("MANUAL_INPUTS", {})
+    paths = sorted(p for p in selected if p.rpartition("/")[0] == relative)
     if not paths:
         return
-    print("Входных файлов для проверки:", len(paths))
+    if not root.intake:
+        raise PermissionError("directory.intake_denied")
+    allowed = {fmt.lower().lstrip(".") for row in workspace.routes.entries
+               if row.target == target for fmt in (row.formats or ())}
+    available = {name for name, *_ in root.candidates(relative)
+                 if not name.rpartition("/")[2].startswith(("~$", "."))
+                 and name.rpartition(".")[2].lower() in (allowed or {"xlsx", "xls", "pdf", "zip", "dbf", "rar", "html"})}
+    if not set(paths) <= available:
+        raise ValueError("directory.manual_input_unavailable")
     if state["PREFLIGHT_ONLY"]:
+        for name in paths:
+            print("Manual input", repr(name), root.inspect_original(name))
         return
     declared = {}
     if state["TASK"] == "kep2" and state["OPTIONS"].get("issue"):
@@ -68,7 +73,7 @@ def _shared_inputs(state, workspace, target, folder):
             name = PurePosixPath(path)
             if re.fullmatch(r"(?:kep|кэп)[ _-]?2?", name.stem, re.I):
                 declared[name.name] = issue
-    with root.review_originals(workspace, target, paths, issues=declared) as plan:
+    with root.review_originals(workspace, target, paths, issues=declared, expected=selected) as plan:
         if plan.unresolved:
             print("Пропущенные или конфликтующие файлы:", len(plan.unresolved))
             raise ValueError("Проверьте имена и периоды исходных файлов в общей папке.")
@@ -109,6 +114,22 @@ def open_workspace(state, *, root):
             manual_targets = OPTIONS.get("source_ids") or ()
             if not manual_targets:
                 print("Manual input folders are listed by source in preflight.items. Set PREFLIGHT_ONLY = True to preview.")
+        selected = state.get("MANUAL_INPUTS", {})
+        if selected:
+            if (not isinstance(DATA_ROOT, SharedRoot) or type(selected) is not dict or len(selected) > 32
+                    or any(type(p) is not str for p in selected)):
+                raise ValueError("directory.invalid_selection")
+            folders = {workspace.incoming(target, create=False).relative_to(workspace.root).as_posix()
+                       for target in manual_targets}
+            if any(p.rpartition("/")[0] not in folders for p in selected):
+                raise ValueError("directory.unrelated_input")
+            if not PREFLIGHT_ONLY:
+                import re
+                for expected in selected.values():
+                    if (type(expected) is not tuple or len(expected) != 2 or type(expected[0]) is not int
+                            or not 0 <= expected[0] <= 256 * 1024**2 or type(expected[1]) is not str
+                            or not re.fullmatch("[a-f0-9]{64}", expected[1])):
+                        raise ValueError("directory.approval_required")
         checked = set()
         for target in sorted(manual_targets):
             directory = workspace.incoming(target, create=prepare_upload and not PREFLIGHT_ONLY)
@@ -156,7 +177,10 @@ def run_task(state):
                 preview_items = getattr(preflight, "items", ())
                 if isinstance(preview_items, (tuple, list)):
                     for item in preview_items[:FILE_PREVIEW_LIMIT]:
-                        print(item.target, item.issue, item.action, item.path, item.reason)
+                        if state.get("REQUIRE_SHARED"):
+                            print(item.target, item.issue, item.action)
+                        else:
+                            print(item.target, item.issue, item.action, item.path, item.reason)
                     print("Full review: preflight.items | Gaps: preflight.gaps")
         finally:
             if PREFLIGHT_ONLY:
@@ -236,7 +260,7 @@ def run_regional(state, *, root):
     books = ()
     mode = "offline" if NETWORK == "offline" or opening is not None else state["RUN_MODE"]
     print("Regional data root:", DATA_ROOT, "| Publisher policy:", NETWORK, "| Reuse:", REUSE, flush=True)
-    with DataSpace.open(DATA_ROOT, create=opening is None, mode=mode, network=NETWORK, reuse=REUSE,
+    with DataSpace.open(DATA_ROOT, create=opening is None and not isinstance(root, SharedRoot), mode=mode, network=NETWORK, reuse=REUSE,
                         parallelism=MAX_PARALLEL, provider_policy=policy(state, mode),
                         providers=state.get("PROVIDERS") if opening is None else None) as space:
         if opening is not None:
@@ -264,7 +288,7 @@ def run_regional(state, *, root):
                     print(reason)
             if PREFLIGHT_ONLY:
                 for item in getattr(preflight, "gaps", ())[:12]:
-                    print(item.target, item.issue, item.action, item.path)
+                    print(item.target, item.issue, item.action, "" if isinstance(root, SharedRoot) else item.path)
                 print("Full review: preflight.items | Gaps: preflight.gaps")
             if not PREFLIGHT_ONLY:
                 result = space.run(plan)
@@ -279,7 +303,7 @@ def run_regional(state, *, root):
                 with ExitStack() as pending:
                     download = pending.enter_context(space.export_zip(result, mode="edition", include_coverage=True))
                     coverage_zip = download.path
-                    print("Verified books and coverage.json:", coverage_zip, "SHA256", download.sha256)
+                    print("Verified books and coverage.json:", coverage_zip.name if isinstance(root, SharedRoot) else coverage_zip, "SHA256", download.sha256)
                     print("Call download_session.close() after downloading.")
                     download_session = pending.pop_all()
                     state.update(download_session=download_session, download=download, coverage_zip=coverage_zip)
@@ -292,7 +316,7 @@ def run_regional(state, *, root):
         for line in publication_review(result.manifest):
             print(line)
         for warning in result.manifest.get("warnings", ()):
-            print(warning)
+            print("See run diagnostics." if isinstance(root, SharedRoot) else warning)
         if books:
             print("Result snapshot", result.snapshot_id)
             print("Input snapshot", result.manifest.get("input_snapshot"))
@@ -321,7 +345,7 @@ def run_regional(state, *, root):
                 print(f"Browser download failed ({type(error).__name__}). Reopen run {result.run_id}.")
     if (result is not None and state.get("RAISE_ON_FAILURE", False)
             and result.outcome in ("failed", "cancelled", "unknown")):
-        raise RuntimeError(f"Stratbox {result.outcome} · {result.run_id} · {result.manifest_path}")
+        raise RuntimeError(f"Stratbox {result.outcome} · {result.run_id}")
 
 
 def replay_regional(state, *, root):
@@ -334,9 +358,11 @@ def replay_regional(state, *, root):
     elif REPLAY and not PREFLIGHT_ONLY:
         if result is None or not books:
             raise RuntimeError("Build an edition before replaying its snapshot.")
-        with DataSpace.open(DATA_ROOT, create=False, mode="offline", network="offline", provider_policy=policy(state, "offline")) as space:
+        # Reproduce against local evidence without attaching a delivery adapter.
+        work = root.cache if isinstance(root, SharedRoot) else DATA_ROOT
+        with DataSpace.open(work, create=False, mode="offline", network="offline", provider_policy=policy(state, "offline")) as space:
             replay = space.run("regional_mart", profile=PROFILE, snapshot_id=result.snapshot_id,
                                allow_partial=ALLOW_PARTIAL)
             replay_books = replay.downloads()
-            print(replay.outcome, *replay_books, sep="\n")
+            print(replay.outcome, *(p.name if isinstance(root, SharedRoot) else p for p in replay_books), sep="\n")
     state["replay_books"] = replay_books

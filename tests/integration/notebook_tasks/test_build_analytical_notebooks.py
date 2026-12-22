@@ -73,14 +73,14 @@ def test_build_produces_seven_task_clients_and_regional_client(tmp_path):
             assert (settings['TASK'], settings['REVISION'], settings['MAX_PARALLEL']) == (
                 task, REVISION, expected_parallelism)
             assert settings['PREFLIGHT_ONLY'] is settings['DISCOVER'] is False
-            assert settings['SHARED_DIRECTORY'] == '' and settings['RESUME_PUBLICATION'] is False
+            assert settings['MANUAL_INPUTS'] == {} and settings['RESUME_PUBLICATION'] is False
             assert not {'DATA_ROOT_RESOLVER', 'DATA_ROOT_OPTIONS'} & settings.keys()
             assert settings['REUSE'] == 'validate' and settings['NETWORK'] == 'cbr'
             assert 0 < settings['FILE_PREVIEW_LIMIT'] < 20
             assert all(token not in cell.source for cell in cells
                        for token in ("LOCAL_WHEEL", "release.json", "apt-get", "STRICT_INSTALL"))
             assert REVISION in cells[1].source
-            assert cells[0].source.startswith('SHARED_DIRECTORY = r""')
+            assert cells[0].source.startswith("from os import environ")
             assert 'spec_from_file_location' in cells[1].source
             assert not any(token in cells[1].source for token in ('"pip"', '.whl', '.sbx'))
             assert '_git_sources' in cells[1].source and 'ls-remote' in cells[1].source
@@ -119,7 +119,7 @@ def test_regional_client_import_build_and_replay(tmp_path, monkeypatch):
     env = {}
     exec(settings, env)
     assert env['NETWORK'] == 'cbr' and env['ARCHIVE_FOLDER'] is None
-    assert env['SHARED_DIRECTORY'] == '' and env['RESUME_PUBLICATION'] is False
+    assert env['MANUAL_INPUTS'] == {} and env['RESUME_PUBLICATION'] is False
     assert not {'DATA_ROOT_RESOLVER', 'DATA_ROOT_OPTIONS'} & env.keys()
     root = tmp_path / 'data'
     env.update(IN_COLAB=False, DATA_ROOT=root)
@@ -151,15 +151,16 @@ def test_regional_client_import_build_and_replay(tmp_path, monkeypatch):
                and item.action == 'admit' for item in env['preflight'].items)
     assert not (root / 'records').exists()
     env['PREFLIGHT_ONLY'] = False
+    env['REPLAY'] = True
     exec(ingest, env)
     exec(run, env)
     exec(replay, env)
     assert env['books'] == ('M.xlsx', 'Q.xlsx', 'Y.xlsx')
-    assert events == [('regional_mart', 'update', 'cbr',
+    assert events[:1] == [('regional_mart', 'update', 'cbr',
                        {'profile': 'ru-macro', 'prepare': 'missing', 'allow_partial': True,
                         'archive_folder': str(env['ARCHIVE_FOLDER'])})]
-    env['REPLAY'] = True
     exec(replay, env)
+    assert len(events) == 2
     assert events[-1] == ('regional_mart', 'offline', 'offline',
                           {'profile': 'ru-macro', 'snapshot_id': 'snapshot', 'allow_partial': True})
 
@@ -309,6 +310,7 @@ def _notebook(tmp_path, task, options, providers, installed_dist=None, client=No
         original = options['source']
         (space.incoming('rosstat.short_term_indicators') / original.name).write_bytes(original.read_bytes())
         namespace['OPTIONS']['issue'] = original.stem
+        exec(workspace, namespace)
     elif task in ('escrow_history', 'industry_apk'):
         from stratbox.sdk.analytical.history.naming import SOURCES
         from stratbox.sdk.analytical.history.naming import SOURCE
@@ -462,7 +464,9 @@ def test_archiver_saves_and_exports_one_publisher_file_directly(tmp_path, checko
         _assert_only_branch(originals, target)
 
         namespace.update(DOWNLOAD_ZIP=True, ZIP_FOLDER=folder.relative_to(root).as_posix(),
-                         ZIP_MEMBER_IDS=[member])
+                         ZIP_MEMBER_IDS=[member], OPEN_RUN_ID=result.run_id)
+        exec(workspace, namespace)
+        exec(execute, namespace)
         exec(results, namespace)
         with ZipFile(namespace['download'].path) as bundle:
             assert bundle.namelist() == [target.name]
@@ -478,6 +482,8 @@ def test_archiver_saves_and_exports_one_publisher_file_directly(tmp_path, checko
         # A saved run must keep its own bytes even after another delivery under the same name.
         replacement = workbook_bytes('Updated publisher workbook')
         namespace['workspace'].capture(source_id, '', replacement, filename=target.name)
+        exec(workspace, namespace)
+        exec(execute, namespace)
         exec(results, namespace)
         previous, = namespace['downloads']
         assert previous.name == target.name and previous.read_bytes() == body
@@ -754,11 +760,13 @@ def _check_escrow_gap(tmp_path, client):
     namespace, workspace, execute, results = _notebook(tmp_path, 'escrow_history', options, {}, client=client)
     namespace['SHOW_PROGRESS'] = False
     namespace['OPTIONS']['allow_partial'] = False
+    exec(workspace, namespace)
     exec(execute, namespace)
     strict = namespace['result']
     assert strict.manifest['outcome'] == {'execution': 'failed', 'coverage': 'partial'}
     assert not strict.presentation()[1]
     namespace['OPTIONS']['allow_partial'] = True
+    exec(workspace, namespace)
     exec(execute, namespace)
     partial = namespace['result']
     assert partial.manifest['outcome'] == {'execution': 'partial', 'coverage': 'partial'}
@@ -783,6 +791,7 @@ def test_preview_releases_shared_root_even_on_failure(tmp_path, checkout_dist):
     from stratbox.sdk import DataSpace
     namespace, workspace, execute, _ = _open_notebook(tmp_path, 'escrow_history', {}, {}, checkout_dist)
     namespace['PREFLIGHT_ONLY'] = True
+    exec(workspace, namespace)
     with pytest.raises(BlockingIOError, match='workspace.close'):
         DataSpace.open(namespace['DATA_ROOT'], mode='offline')
     with patch.object(namespace['workspace'], 'preflight', side_effect=ValueError('preview failed')):
@@ -852,7 +861,7 @@ def test_default_close_then_reoffer_without_rebuilding(tmp_path, checkout_dist):
     url = 'https://www.cbr.ru/vfs/statistics/BankSector/Mortgage/02_02_Mortgage.xlsx'
     body = workbook_bytes("One publication")
     http = ResourceHTTP({url: (body, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')})
-    ns, _, run, present = _open_notebook(tmp_path, 'cbr_originals',
+    ns, review, run, present = _open_notebook(tmp_path, 'cbr_originals',
         {'source_ids': ('cbr.household_lending.mortgage_full',)}, {'http': http}, checkout_dist)
     ns.update(KEEP_OPEN=False, SHOW_PROGRESS=False)
     exec(run, ns)
@@ -861,8 +870,10 @@ def test_default_close_then_reoffer_without_rebuilding(tmp_path, checkout_dist):
     assert not ns['WORKSPACE_READY']
     with DataSpace.open(ns['DATA_ROOT'], mode='offline', create=False):
         pass
-    ns.update(DOWNLOAD_ZIP=True)
+    ns.update(DOWNLOAD_ZIP=True, OPEN_RUN_ID=first_id)
     with patch.object(DataSpace, 'submit', side_effect=AssertionError('unexpected submission')):
+        exec(review, ns)
+        exec(run, ns)
         exec(present, ns)
     assert ns['run_id'] == first_id and http.requests == [url]
     with ns['download_session']:

@@ -21,8 +21,8 @@ selected scope.
 ## 1. Source and calculation tasks
 
 Use `stratbox.sdk.DataSpace` with a single data root. A generated notebook
-sets `DATA_ROOT` to `/content` in Colab and to `stratbox-data` under
-the home directory in local Jupyter. Its Workspace cell opens the catalog.
+uses `/content` in hosted Colab. Other environments supply one approved root.
+The Workspace cell opens the catalog.
 Data folders appear as the selected task writes files or prepares a manual
 upload. A printed source path can be a preview. To create just one directory
 for an upload, use `workspace.incoming(target)`. To view the same path without
@@ -32,13 +32,12 @@ from the selected domain, source, issue and representation.
 
 For a shared directory, the host calls
 `stratbox.sdk.notebook.install_location_resolver(resolve)` once before starting
-the kernel. The callable takes the original `SHARED_DIRECTORY` string and
-returns a `SharedRoot`. An empty string selects the host default. The binding
-takes priority over local paths. A nonempty address without a binding stops
-the client before it opens a local directory. Keep credentials and policy in
-the host. Each client reuses one resolved location for the reviewed address.
-Rerun Workspace after changing the address. Restart the kernel to change the
-resolver.
+the kernel. The callable takes a RootRequest with the task, action and optional
+run ID. It returns the admitted SharedRoot. The client freezes the selection
+and checks the binding again before a new operation. Restart the kernel to
+change the resolver. Approve unmanaged originals by relative path, byte count
+and SHA-256 through MANUAL_INPUTS after preview. Verified releases remain
+the normal source for subsequent tasks.
 
 Run this example once to see the manual destination. Supply the form
 at that location and repeat the example to convert it offline.
@@ -368,12 +367,12 @@ the runtime.
 1. Wait for writes and browser transfers to finish. Close an active
    `download_session` and call `workspace.close()`. Record the task, run ID
    and installed revision.
-2. Copy the closed `DATA_ROOT` to durable storage outside the active tree.
+2. Copy the closed local space to durable storage outside the active tree.
    Include hidden `.stratbox/` state, `_registry/`, source files, `universe/`
    and `wiki/`. Verify the copy's checksums. A ZIP of selected products
    contains only those files.
-3. Restore the complete space in an empty location, set `DATA_ROOT` to the
-   restored directory and install the matching core.
+3. Restore the complete space in an empty location, bind the restored
+   directory through the host and use the matching core.
 4. Set `OPEN_RUN_ID`, run the cells in order and compare the run ID,
    published relative paths and file checksums with the original session.
 
@@ -402,4 +401,4 @@ set `KEEP_OPEN=True` and call `close_workspace()` when finished.
 A temporary ZIP has a separate lifetime. Close `download_session` after
 the browser has finished reading. The next attempt retires the previous offer.
 The regional client always closes the root after the run. Use `OPEN_RUN_ID`
-for a saved edition. Use `REPLAY` only after a new run to recompute its snapshot offline.
+for a saved edition. Select `REPLAY` before reviewing a new run to recompute its snapshot offline.

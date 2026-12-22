@@ -412,6 +412,7 @@ def test_forwarded_file_never_provisions_managed_kernel(cells, tmp_path, monkeyp
 def test_preflight_only_never_executes_or_offers_stale_results(cells, runtime, capsys, discover):
     namespace, workspace, _, previous = runtime
     namespace.update(PREFLIGHT_ONLY=True, DISCOVER=discover, result=previous, DOWNLOAD_ZIP=True)
+    exec(cells['workspace'], namespace)
     workspace.preflight.return_value.summary.return_value = {'reuse': 3, 'missing': 1}
     exec(cells['run'], namespace)
     exec(cells['results'], namespace)
@@ -424,7 +425,7 @@ def test_preflight_only_never_executes_or_offers_stale_results(cells, runtime, c
     assert "'missing': 1" in capsys.readouterr().out
 
 
-def test_jupyter_requires_address_before_source_or_network(cells, tmp_path, monkeypatch):
+def test_jupyter_requires_trusted_source_before_network(cells, tmp_path, monkeypatch):
     import subprocess
     from urllib import request
 
@@ -434,8 +435,8 @@ def test_jupyter_requires_address_before_source_or_network(cells, tmp_path, monk
     monkeypatch.setattr(request, "urlopen", Mock(side_effect=AssertionError("unexpected network")))
     ns = {}
     exec(cells["settings"], ns)
-    ns.update(IN_COLAB=False, SHARED_DIRECTORY="  ", DATA_ROOT=tmp_path)
-    with pytest.raises(RuntimeError, match="SHARED_DIRECTORY"):
+    ns.update(IN_COLAB=False)
+    with pytest.raises(RuntimeError, match="STRATBOX_GIT_CORE"):
         exec(cells["install"], ns)
     assert not ns["INSTALL_VERIFIED"] and ns["client"] is None
     assert not list(tmp_path.iterdir())
@@ -484,6 +485,7 @@ def test_failed_cell_raises_only_after_printing_diagnostics(cells, tmp_path, run
     result = AnalyticalResult(tmp_path, manifest)
     workspace.run.return_value = result
     namespace.update(SHOW_PROGRESS=False, RAISE_ON_FAILURE=True, AUTO_DOWNLOAD=False, DOWNLOAD_ZIP=True)
+    exec(cells['workspace'], namespace)
     exec(cells['run'], namespace)
     assert namespace['result'] is result
     assert 'STRATBOX FAILED' in capsys.readouterr().out
@@ -499,10 +501,10 @@ def test_notebook_root_override_does_not_create_files(cells, tmp_path, monkeypat
     monkeypatch.setenv('STRATBOX_DATA_ROOT', str(root))
     namespace = {}
     exec(cells['settings'], namespace)
-    assert namespace['DATA_ROOT'] == root and not root.exists()
+    assert namespace['DATA_ROOT'] is None and not root.exists()
 
 
-@pytest.mark.parametrize("overrides", [{"OPEN_RUN_ID": "saved"}, {"SHARED_DIRECTORY": "approved"},
+@pytest.mark.parametrize("overrides", [{"OPEN_RUN_ID": "saved"},
                                       {"RESUME_PUBLICATION": True}, {"NETWORK": "offline"},
                                       {"RUN_MODE": "rebuild"}, {"RUN_MODE": "offline"},
                                       {"HTTP_POLICY": "routed_only"}])
@@ -534,7 +536,7 @@ def test_hosted_fetches_only_pinned_public_source_once(cells, tmp_path, monkeypa
     ns = {}
     exec(cells["settings"], ns)
     ns["IN_COLAB"] = False
-    with pytest.raises(RuntimeError, match="SHARED_DIRECTORY"):
+    with pytest.raises(RuntimeError, match="STRATBOX_GIT_CORE"):
         exec(cells["install"], ns)
     ns["IN_COLAB"] = True
     content = BytesIO()
@@ -551,6 +553,9 @@ def test_hosted_fetches_only_pinned_public_source_once(cells, tmp_path, monkeypa
         assert (root / "pyproject.toml").is_file()
     fetch.assert_called_once()
     assert fetch.call_args.args[0].endswith("/zip/" + ns["REVISION"])
+    (root / "src/stratbox/sdk/notebook_source.py").write_text("changed")
+    with pytest.raises(RuntimeError, match="Colab"):
+        ns["_hosted_source"](tmp_path)
 
 
 def test_changed_host_disposes_the_old_attempt(cells, runtime, monkeypatch):
@@ -600,7 +605,7 @@ def test_jupyter_source_errors_precede_processing(cells, tmp_path, monkeypatch, 
     monkeypatch.setattr(subprocess, "run", mock)
     ns = {}
     exec(cells["settings"], ns)
-    ns.update(IN_COLAB=False, SHARED_DIRECTORY="approved")
+    ns.update(IN_COLAB=False)
     with pytest.raises(RuntimeError, match=message):
         exec(cells["install"], ns)
     mock.assert_not_called()
@@ -634,8 +639,8 @@ def test_cold_interpreter_uses_extracted_sources_and_real_binding(tmp_path, layo
     (package / "_stratbox_runtime.py").write_text(
         'from stratbox.extensions import install_location_resolver\n'
         'def create_providers(): raise AssertionError("no discovery needed")\n'
-        'def resolve(address):\n'
-        '    assert address == "approved"\n'
+        'def resolve(request):\n'
+        '    assert request.action == "run" and request.task\n'
         '    raise RuntimeError("verified selector")\n'
         'def activate(): install_location_resolver(resolve)\n')
     for stem in ("unit-host", "unit-extra"):
@@ -663,7 +668,7 @@ cells = [c for c in json.loads(pathlib.Path(sys.argv[2]).read_text(encoding="utf
 ns = {}
 for run in range(2):
     exec("".join(cells[0]["source"]), ns)
-    ns.update(IN_COLAB=False, SHARED_DIRECTORY="approved")
+    ns.update(IN_COLAB=False)
     try:
         exec("".join(cells[1]["source"]), ns)
     except RuntimeError as err:

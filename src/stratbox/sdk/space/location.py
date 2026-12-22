@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from copy import copy
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import json
 import os
 from pathlib import Path
@@ -24,6 +24,8 @@ from .results.transfer_journal import TransferJournal
 class HostRoot:
     """An existing host directory which may also hold unrelated user files."""
     path: Path
+    check: object = field(default=None, repr=False)
+    identity: tuple = field(init=False, repr=False)
 
     def __post_init__(self):
         if not str(self.path).strip() or not Path(self.path).is_absolute():
@@ -31,7 +33,19 @@ class HostRoot:
         root = Path(self.path).resolve(strict=True)
         if not root.is_dir():
             raise NotADirectoryError("directory.host_unavailable")
+        if root != Path(self.path) or self.check is not None and not callable(self.check):
+            raise ValueError("directory.invalid_grant")
         object.__setattr__(self, "path", root)
+        info = root.stat()
+        object.__setattr__(self, "identity", (info.st_dev, info.st_ino))
+
+    def revalidate(self):
+        if self.check is not None and self.check() is not True:
+            raise PermissionError("directory.grant_revoked")
+        info = self.path.stat()
+        if (self.path.resolve(strict=True) != self.path or not self.path.is_dir()
+                or (info.st_dev, info.st_ino) != self.identity):
+            raise PermissionError("directory.host_changed")
 
     def __str__(self):
         return str(self.path)
@@ -101,20 +115,24 @@ class SharedRoot:
         with self.connect() as directory:
             self.identity = self._identity(directory)
         self._task = None
+        self.require_primary = False
+        self._claims = None
         self._scope = self.state / self.identity
         self.cache = self._scope / "data"
         self.journal = self._scope / "journal"
 
-    def for_task(self, task):
+    def for_task(self, task, *, require_primary=False):
         """Keep separate local writers while preserving the remote scope and rights."""
         from stratbox.sdk.analytical.catalog import TASKS
 
         if type(task) is not str or task not in TASKS:
             raise ValueError("directory.invalid_task")
-        if self._task == task:
+        if self._task == task and self.require_primary == require_primary:
             return self
         bound = copy(self)
         bound._task = task
+        bound.require_primary = require_primary
+        bound._claims = None
         work = self._scope / "tasks" / task
         bound.cache, bound.journal = work / "data", work / "journal"
         bound.last, bound.imported = None, 0
@@ -193,6 +211,7 @@ class SharedRoot:
             raise ValueError("directory.foreign_cache")
         # Only the release list needs the local publication fence. A reader
         # then restores that immutable selection without blocking another task.
+        self._claims = None
         releases = self.releases()
         self.imported = 0
         if releases:
@@ -227,8 +246,12 @@ class SharedRoot:
                 return ()
             if not info.is_dir or info.is_symlink:
                 raise ValueError("directory.invalid_folder")
-            claimed = {i["path"] for name in listing(directory)
-                       for group in read_release(directory, name)["groups"] for i in group["members"]}
+            names = tuple(listing(directory))
+            if self._claims is None or self._claims[0] != names:
+                paths = frozenset(i["path"] for name in names
+                                  for group in read_release(directory, name)["groups"] for i in group["members"])
+                self._claims = names, paths
+            claimed = self._claims[1]
             result = []
             for name in directory.listdir(folder):
                 if "/" in name or name.startswith("."):
@@ -241,8 +264,19 @@ class SharedRoot:
                     result.append((path, info.size, "needs_review"))
             return tuple(sorted(result))
 
+    def inspect_original(self, path):
+        """Read a single explicitly requested candidate without importing it."""
+        folder, _, _ = visible(path).rpartition("/")
+        if (not self.intake or not path.startswith("originals/")
+                or path not in {name for name, *_ in self.candidates(folder)}):
+            raise ValueError("directory.invalid_selection")
+        with self.connect() as directory:
+            self._check(directory)
+            actual = observed(directory, path, 256 * 1024**2)
+            return actual.size, actual.sha256
+
     @contextmanager
-    def review_originals(self, space, target, paths, *, issues=None, asset_id=None):
+    def review_originals(self, space, target, paths, *, issues=None, asset_id=None, expected=None):
         """Use space.import_originals(plan) inside this context after approval."""
         paths = tuple(paths)
         names = [visible(p).split("/")[-1] for p in paths]
@@ -255,7 +289,9 @@ class SharedRoot:
                 self._check(directory)
                 for path, name in zip(paths, names):
                     with (Path(tmp) / name).open("xb") as out:
-                        observed(directory, path, 256 * 1024**2, out)
+                        actual = observed(directory, path, 256 * 1024**2, out)
+                        if expected is not None and expected.get(path) != (actual.size, actual.sha256):
+                            raise ValueError("directory.manual_input_changed")
             yield space.plan_import(target, Path(tmp).resolve(), issues=issues, asset_id=asset_id)
 
     def reports(self):
@@ -312,7 +348,10 @@ class SharedRoot:
         elif not _complete_editions(space.store, refs):
             reason = "directory.incomplete_edition"
         else:
-            return self._publish(space, result, refs)
+            required = ()
+            if self.require_primary and result.outcome == "succeeded":
+                required = self._required(space, result, refs)
+            return self._publish(space, result, refs, required)
         if not automatic:
             raise ValueError(reason)
         # This is a local decision, without a transfer attempt or a remote
@@ -321,7 +360,32 @@ class SharedRoot:
                                 "selection", 0, 0, {"code": reason})
         return self.last
 
-    def _publish(self, space, result, refs):
+    def _required(self, space, result, refs):
+        """Constrain the receipt's goal assignments to the selected task and edition."""
+        from stratbox.sdk.analytical.catalog import TASKS
+        role = TASKS[self._task].output
+        if (result.manifest["task"]["name"] != self._task
+                or result.manifest["outcome"].get("coverage") in {"partial", "none", "unknown", "conflicted"}):
+            raise ValueError("directory.unconfirmed_goal")
+        required = tuple(result.primary())
+        admitted = {(r.key, r.relative_path, r.sha256, r.size) for r in refs}
+        if (not required or any(r.role != role or
+                (r.key, r.relative_path, r.sha256, r.size) not in admitted for r in required)):
+            raise ValueError("directory.missing_primary")
+        if self._task == "regional_mart" and required[0].prefix.split("/")[-1] in {"ru-core", "ru-macro"}:
+            from stratbox.actions.products.regional_mart.contracts import BOOK_NAMES
+            from stratbox.actions.products.regional_mart.periods.publication import check_edition
+            products = tuple(r for r in refs if r.role == "wiki")
+            index = check_edition(space.store, products)
+            books = set(BOOK_NAMES.values())
+            required = tuple(r for r in required if r.member in books)
+            if (len(required) != len(books) or {r.member for r in required} != books
+                    or index["outcome"]["execution"] != "succeeded"
+                    or index["input_snapshot"] != result.manifest.get("input_snapshot")):
+                raise ValueError("directory.incomplete_edition")
+        return required
+
+    def _publish(self, space, result, refs, required=()):
         check_members([visible(r.relative_path) for r in refs])
         if result.outcome == "succeeded":
             preview(space, refs)
@@ -387,13 +451,23 @@ class SharedRoot:
                             raise ValueError("directory.remote_changed")
                         receiver.routes[name] = path
                         receiver.verified.add(name)
+                if (receiver.verified != set(receiver.ids) or set(receiver.routes) != receiver.verified
+                        or len(set(receiver.routes.values())) != len(refs)):
+                    raise ValueError("directory.incomplete_confirmation")
+                details = {}
                 step = "seal"
                 if result.outcome == "succeeded":
-                    seal(directory, describe(space, refs, receiver.routes))
+                    self._check(directory)
+                    self._check_writer(directory)
+                    release = seal(directory, describe(space, refs, receiver.routes))
+                    if self.require_primary:
+                        details = {"release": release,
+                                   "primaries": [receiver.routes[r.relative_path] for r in required],
+                                   "routes": dict(receiver.routes)}
                 status = "confirmed" if result.outcome == "succeeded" else "partial"
                 self.published_paths = tuple(sorted(receiver.routes.values()))
                 step = "complete"
-            return record({})
+            return record(details)
         except PublicationError:
             raise
         except Exception as exc:

@@ -6,8 +6,8 @@ from stratbox import extensions as api
 
 class HostContract(unittest.TestCase):
     def test_requirements(self):
-        self.assertEqual(api.require_interface(1, ("directory", "history")), 1)
-        for version, features in [(2, ()), (True, ()), (1, ("unknown",))]:
+        self.assertEqual(api.require_interface(2, ("directory", "history", "binding")), 2)
+        for version, features in [(1, ()), (True, ()), (2, ("unknown",))]:
             with self.assertRaises(RuntimeError):
                 api.require_interface(version, features)
 

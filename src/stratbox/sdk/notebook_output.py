@@ -275,8 +275,8 @@ def present_result(state):
 
 
     def show_file(path):
-        if state.get("REQUIRE_SHARED") and path.is_relative_to(workspace.root):
-            print("Рабочая копия:", path.relative_to(workspace.root))
+        if state.get("REQUIRE_SHARED"):
+            print("Рабочая копия:", path.relative_to(workspace.root) if path.is_relative_to(workspace.root) else path.name)
             return
         print(path)
         if not IN_COLAB and display is not None and path.is_relative_to(Path.cwd()):
@@ -350,4 +350,4 @@ def present_result(state):
                     print(f"Browser download failed ({type(error).__name__}). Run ID {run_id}. "
                           f"Open the file manually at {path}")
     if state.get("RAISE_ON_FAILURE", False) and outcome["execution"] in ("failed", "cancelled", "unknown"):
-        raise RuntimeError(f"Stratbox {outcome['execution']} · {run_id} · {result.manifest_path}")
+        raise RuntimeError(f"Stratbox {outcome['execution']} · {run_id}")

@@ -185,8 +185,7 @@ and validated stages qualify. `OPEN_RUN_ID` reopens a finished receipt.
 
 ## Use the notebook controls
 
-Set `STRATBOX_DATA_ROOT` before running Settings or set `DATA_ROOT` in the
-cell. Preserve the [complete closed space](notebook-task-routes.md#51-move-completed-state-between-sessions)
+Bind the data directory through the host before starting the kernel. Preserve the [complete closed space](notebook-task-routes.md#51-move-completed-state-between-sessions)
 before discarding a temporary runtime. With `RAISE_ON_FAILURE=True` (the
 Colab default), a failed, cancelled or unresolved run raises an exception
 after printing its diagnostics. A partial result remains available for review.

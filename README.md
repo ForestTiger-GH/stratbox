@@ -8,28 +8,37 @@ continuing table series.
 ## One notebook per task
 
 Use [a clean notebook](examples/notebooks/) with Python 3.11+ and the libraries
-available to its interpreter. In Jupyter choose **Run All**. An empty
-`SHARED_DIRECTORY` asks the host to select its default shared directory.
-Set it in a personal copy to choose another folder. A shared location must be
-confirmed before data processing. Use a separate kernel for each task.
+available to its interpreter. In Jupyter choose **Run All**. The host supplies one
+confirmed data space. The notebook submits the task, action and optional run ID.
+Use a separate kernel for each task. After editing a selection, repeat the
+workspace review. A change to the host binding requires a fresh session.
 
 The host can supply trusted HTTPS project URLs in `STRATBOX_GIT_CORE` and
 `STRATBOX_GIT_HOST`. For a combined checkout set only the first variable.
 Each project follows its default branch unless `STRATBOX_GIT_CORE_BRANCH` or
 `STRATBOX_GIT_HOST_BRANCH` selects a branch. Git must be available to Python.
-Use an existing Git credential helper or a personal access token supplied
+For authenticated access use a read-only personal access token supplied
 privately through `GITLAB_PAT_TOKEN` with Git credential-cache available.
 Never include credentials in a URL. Each kernel fetches its own source tree
 and verifies the Git revisions. A repeat run checks for changes. If a revision
 has changed, restart that kernel and run all cells. An explicit `STRATBOX_HOME`
 can select a trusted local workspace only when no Git source is configured.
+Alternatively place Git options together in an owner-only UTF-8 settings file
+selected with an absolute `STRATBOX_SETTINGS_FILE`. An optional pair of
+`STRATBOX_GIT_CORE_COMMIT` and `STRATBOX_GIT_HOST_COMMIT` restricts the allowed
+branch heads. For a combined tree, pin only the core. Git runs with isolated
+configuration and uses the system trust store or the host's GIT_SSL_CAINFO.
+
+For a local host directory use `STRATBOX_LAUNCH=local` with `STRATBOX_HOME`
+and an existing absolute `STRATBOX_DATA_ROOT`. A named resource with limited
+operations cannot authorize a directory. See [host admission](examples/SHARED_DATA.md).
 
 Preview with `PREFLIGHT_ONLY = True`. Check the publication status, run ID and
 `PUBLISHED_PATHS`. Private working copies support verification and recovery.
 A restart is needed if the session has already imported a different source.
 Keep addresses and saved output out of the clean templates.
 
-In hosted Colab leave the shared directory empty. A fresh online session can
+Hosted Colab uses the temporary directory `/content`. A fresh online session can
 fetch the pinned public sources. Export results before closing the session.
 The notebook does not install or update packages.
 
@@ -45,8 +54,9 @@ unit. For an example package called `stratbox_sample`, choose **one** location.
 | Whole checkout under the source tree | `stratbox/src/stratbox-sample/src/stratbox_sample/` |
 
 The package includes `__init__.py`, its modules and its resources. Use
-package-relative imports and resources. A repository manifest is optional
-for these packages. One package may supply a host through the existing
+package-relative imports and resources. README, tests, docs and project metadata may remain alongside
+the source directory in independent and nested repositories. The package is
+self-contained and its identity excludes those repository files. One package may supply a host through the existing
 `_stratbox_runtime.py` convention with `activate()` and `create_providers()`.
 Additional packages remain unloaded until explicitly imported. Duplicates
 and ambiguous hosts block startup. Restart the session after moving code.

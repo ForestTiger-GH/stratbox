@@ -81,11 +81,11 @@ def _execute(kernel, code, label, *, silent=False):
 
 def _environment(work, root):
     clean = {k: v for k, v in os.environ.items()
-             if not k.startswith(('STRATBOX_', 'PYTHON', 'JUPYTER_', 'IPYTHON', 'PIP_', 'COLAB_'))}
+             if not k.startswith(('STRATBOX_', 'FILESTORE_', 'GITLAB_', 'PYTHON', 'JUPYTER_', 'IPYTHON', 'PIP_', 'COLAB_'))}
     clean.update(HOME=str(work), USERPROFILE=str(work), IPYTHONDIR=str(work / 'ipython'),
                  JUPYTER_RUNTIME_DIR=str(work / 'runtime'), JUPYTER_CONFIG_DIR=str(work / 'config'),
                  PIP_CONFIG_FILE=os.devnull, PIP_NO_INDEX='1', STRATBOX_HOST_POLICY='offline',
-                 STRATBOX_PREVIEW_ONLY='1', STRATBOX_DATA_ROOT=str(root))
+                 STRATBOX_PREVIEW_ONLY='1', STRATBOX_DATA_ROOT=str(root), STRATBOX_LAUNCH='installed')
     return clean
 
 
@@ -99,6 +99,7 @@ def _exercise(work, cells, task, expected):
     kernel.load_connection_file()
     root, working, marker = work / 'data root', work / 'empty cwd', work / 'blocked'
     working.mkdir()
+    root.mkdir()
     with (work / 'kernel.log').open('wb') as log:
         process = subprocess.Popen([sys.executable, '-I', '-B', '-m', 'ipykernel_launcher', '-f', connection],
                                    cwd=working, stdin=subprocess.DEVNULL, stdout=log, stderr=log,
@@ -115,17 +116,6 @@ def _exercise(work, cells, task, expected):
                      "workspace_ready=WORKSPACE_READY))")
             for run in ('cold', 'warm'):
                 for index, code in enumerate(cells, start=1):
-                    if index == 2:
-                        # Production Jupyter requires a source tree and a destination.
-                        # Exercise the rejection, then test the installed SDK separately.
-                        code = (
-                            f"try:\n    exec({code!r}, globals())\n"
-                            "except RuntimeError as err:\n"
-                            "    assert 'SHARED_DIRECTORY' in str(err), str(err)\n"
-                            "else:\n    raise AssertionError('Blank shared directory accepted')\n"
-                            "from stratbox.sdk import notebook\n"
-                            "client = notebook.open_client(globals(), task=TASK, interface=1, revision=REVISION)"
-                        )
                     _execute(kernel, code, f'{task} {run} cell {index}')
                 _execute(kernel, check, f'{task} {run} postconditions', silent=True)
                 if marker.exists():

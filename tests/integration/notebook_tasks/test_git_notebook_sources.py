@@ -17,6 +17,7 @@ def _session():
               Path=Path, sys=SimpleNamespace(modules={}))
     exec(START.split("def _start():")[0], ns)
     ns["_personal_token"] = lambda: ""
+    ns["_bootstrap_settings"] = lambda: {}
     return ns
 
 
@@ -158,3 +159,29 @@ def test_empty_user_file_does_not_hide_token_in_second_location(monkeypatch, tmp
     second.write_text('GITLAB_PAT_TOKEN="sample"\n')
     second.chmod(0o600)
     assert ns["_personal_token"]() == "sample"
+
+
+def test_protected_git_group_and_pins(monkeypatch, tmp_path):
+    ns = _session()
+    ns["environ"].clear()
+    exec(START.split("def _start():")[0], ns)
+    config = tmp_path / "source.env"
+    ns["environ"]["STRATBOX_SETTINGS_FILE"] = str(config)
+    config.write_text(f"STRATBOX_GIT_CORE={CORE}\nSTRATBOX_GIT_HOST={HOST}\n")
+    config.chmod(0o600)
+    assert ns["_source_settings"]() == {"core": (CORE, ""), "host": (HOST, "")}
+    ns["environ"]["STRATBOX_GIT_CORE"] = CORE
+    with pytest.raises(RuntimeError):
+        ns["_source_settings"]()
+    del ns["environ"]["STRATBOX_GIT_CORE"]
+    config.write_text(config.read_text() + "STRATBOX_GIT_CORE_COMMIT=" + "a" * 40 + "\n")
+    with pytest.raises(RuntimeError):
+        ns["_source_settings"]()
+    config.write_text(config.read_text() + "STRATBOX_GIT_HOST_COMMIT=" + "d" * 40 + "\n")
+    calls, _ = _transport(ns)
+    with pytest.raises(RuntimeError):
+        ns["_git_sources"](ns["_source_settings"]())
+    assert all(call[0] == "ls-remote" for call in calls)
+    config.chmod(0o644)
+    with pytest.raises(RuntimeError):
+        ns["_source_settings"]()

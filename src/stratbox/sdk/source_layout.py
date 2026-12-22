@@ -51,7 +51,7 @@ def _packages(project):
                 if not _PACKAGE.fullmatch(name):
                     continue
                 roots = [repo]
-                if not repo.is_symlink() and (repo / ".git").is_dir():
+                if not (repo / "src" / name).exists() and not repo.is_symlink() and (repo / ".git").is_dir():
                     roots.extend(p for p in repo.iterdir()
                                  if p.name != ".git" and not p.is_symlink() and p.is_dir())
                 for root in roots:

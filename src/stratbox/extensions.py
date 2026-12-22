@@ -5,11 +5,14 @@ changes require a new generation. Importing the facade never opens a resource.
 """
 from importlib import import_module
 
-GENERATION = 1
+GENERATION = 2
 CAPABILITIES = frozenset({
-    "http", "directory", "delivery", "styles", "notebook", "history", "secrets",
+    "http", "directory", "delivery", "styles", "notebook", "history", "secrets", "binding",
 })
 _EXPORTS = {
+    "RootRequest": "stratbox.sdk.binding",
+    "ObjectGrant": "stratbox.sdk.binding",
+    "bind_local": "stratbox.sdk.binding",
     "BUILTIN_STYLES": "stratbox.core.rendering.excel.registry",
     "BlockStyle": "stratbox.core.rendering.excel.models",
     "ByteIdentity": "stratbox.shared.identity",

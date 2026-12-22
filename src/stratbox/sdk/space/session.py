@@ -203,6 +203,7 @@ class SpaceSession:
         if self.location is not None:
             root = self.location.prepare()
         elif hosted:
+            root.revalidate()
             root = root.path
         self.store = SpaceStore(root, create=create, input_directories=('originals', 'regional-archive'),
                                 hosted=hosted)

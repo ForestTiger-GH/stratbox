@@ -19,6 +19,32 @@ def digest(path):
     return sha256(Path(path).read_bytes()).hexdigest()
 
 
+def validate_template(notebook):
+    """Check all JSON fields, including material a rendered notebook can hide."""
+    metadata = notebook["metadata"]
+    if (set(notebook) != {"metadata", "cells", "nbformat", "nbformat_minor"}
+            or metadata.get("colab") != {"provenance": []}
+            or set(metadata) != {"kernelspec", "language_info", "colab", "stratbox"}
+            or metadata["kernelspec"] != dict(name="python3", display_name="Python 3", language="python")
+            or metadata["language_info"] != {"name": "python"}
+            or set(metadata["stratbox"]) != {"task", "revision", "default_parallelism"}
+            or len(notebook["cells"]) != 11):
+        raise ValueError("Unexpected client metadata.")
+    for index, cell in enumerate(notebook["cells"], 1):
+        fields = {"cell_type", "id", "metadata", "source"}
+        kind = "code" if index > 1 and index % 2 else "markdown"
+        if kind == "code":
+            fields.update(("outputs", "execution_count"))
+        if (set(cell) != fields or cell["metadata"] or cell["cell_type"] != kind
+                or cell["id"] != f"{metadata['stratbox']['task']}-{index:02}"):
+            raise ValueError("Unexpected client cell.")
+        content = "".join(cell["source"])
+        clean = content.replace("https://codeload.github.com/ForestTiger-GH/stratbox/zip/", "")
+        if re.search(r"(?i)(?:https?|ssh|smb|file)://[a-z0-9_]|[a-z0-9._-]+@[a-z0-9._-]+[:/]|"
+                     r"(?i:token|password)\s*=\s*['\"][^'\"]+['\"]", clean):
+            raise ValueError("Unexpected endpoint or credential in a client.")
+
+
 def clients(directory, revision):
     """Read each client once, binding its unique task and exact archive payload."""
     found, entries = {}, {}
@@ -28,6 +54,7 @@ def clients(directory, revision):
             raise ValueError('Expected regular notebook files.')
         raw = path.read_bytes()
         notebook = json.loads(raw)
+        validate_template(notebook)
         task = notebook['metadata']['stratbox']['task']
         if ('\\' in path.name or ':' in path.name or any(ord(char) < 32 for char in path.name)
                 or task in found or task not in TASK_IDS or not re.fullmatch('[0-9a-f]{40}', revision)

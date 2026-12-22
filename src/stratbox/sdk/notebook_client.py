@@ -14,6 +14,7 @@ import stratbox
 from stratbox.core.runtime import HostPolicy
 from stratbox.core.runtime.dependencies import MissingExtra
 from stratbox.shared.build import implementation_identity
+from stratbox.sdk.binding import ObjectGrant, RootRequest
 from stratbox.sdk.notebook_output import clear_transfer, present_result
 from stratbox.sdk.notebook_requirements import check_rar, check_requirements, installation_extras
 from stratbox.sdk.notebook_tasks import (
@@ -74,15 +75,15 @@ def _installed_build(revision, provisioned, sources=None):
     return info
 
 
-_LOCATION_RESOLVER: Callable[[str], SharedRoot | HostRoot] | None = None
+_LOCATION_RESOLVER: Callable[[RootRequest], SharedRoot | HostRoot | ObjectGrant] | None = None
 _RESOLVER_LOCK = Lock()
 
 
-def install_location_resolver(resolve: Callable[[str], SharedRoot | HostRoot]) -> None:
+def install_location_resolver(resolve: Callable[[RootRequest], SharedRoot | HostRoot | ObjectGrant]) -> None:
     """Bind the host's directory selector once, before starting this kernel.
 
-    The host owns authentication and scope checks. An empty address selects its
-    configured default. A fresh kernel is required to change the binding.
+    The host owns coordinates, identity and authorization. A fresh kernel
+    is required to change the binding.
     """
     if not callable(resolve):
         raise TypeError("The host directory resolver must be callable.")
@@ -94,35 +95,35 @@ def install_location_resolver(resolve: Callable[[str], SharedRoot | HostRoot]) -
 
 
 def _location(state, cache=None):
-    address = state.get("SHARED_DIRECTORY", "")
-    if type(address) is not str:
-        raise TypeError("SHARED_DIRECTORY must be a string.")
     required = state.get("REQUIRE_SHARED", False)
     resolve = _LOCATION_RESOLVER
-    if required and (resolve is None or (address and not address.strip())):
-        raise RuntimeError("Для SHARED_DIRECTORY требуется подключение к общей папке.")
+    if required and resolve is None:
+        raise RuntimeError("A shared location provider is required.")
     if resolve is not None:
-        # Only the SDK client owns this single-entry cache. Never trust a
-        # resolver, options or an already resolved object in notebook globals.
-        if cache is not None and address in cache:
-            return cache[address]
+        run_id, resume = publication_request(state)
+        action = ("preview" if state.get("PREFLIGHT_ONLY") else "resume" if resume
+                  else "open" if run_id else "run")
+        request = RootRequest(state.get("TASK", ""), action, run_id)
+        if cache is not None and request in cache:
+            return cache[request]
+        location = resolve(request)
+        if isinstance(location, ObjectGrant):
+            raise PermissionError("binding.directory_required")
+        if not isinstance(location, (SharedRoot, HostRoot)):
+            raise TypeError("The host must supply a SharedRoot or HostRoot.")
+        if required and not isinstance(location, SharedRoot):
+            raise RuntimeError("A shared directory is required.")
+        if isinstance(location, SharedRoot) and request.task and cache is not None:
+            location = location.for_task(request.task, require_primary=bool(required))
         if cache is not None:
             cache.clear()
-        location = resolve(address)
-        if not isinstance(location, SharedRoot) and not (not address and isinstance(location, HostRoot)):
-            raise TypeError("The host directory resolver must return a SharedRoot or a default HostRoot.")
-        if required and not isinstance(location, SharedRoot):
-            raise RuntimeError("Требуется подключение к общей папке.")
-        if isinstance(location, SharedRoot) and state.get("TASK") and cache is not None:
-            location = location.for_task(state["TASK"])
-        if cache is not None:
-            cache[address] = location
+            cache[request] = location
         return location
-    if address or state.get("DATA_ROOT_RESOLVER") is not None or state.get("DATA_ROOT_OPTIONS"):
-        raise RuntimeError("SHARED_DIRECTORY requires a working directory provider.")
-    if state.get("HOST_DIRECTORY") and not environ.get("STRATBOX_DATA_ROOT", "").strip():
+    if state.get("DATA_ROOT_RESOLVER") is not None or state.get("DATA_ROOT_OPTIONS"):
+        raise RuntimeError("Untrusted location override.")
+    if state.get("HOST_DIRECTORY") and not state.get("IN_COLAB") and not environ.get("STRATBOX_DATA_ROOT", "").strip():
         raise RuntimeError("The host must supply an existing data directory.")
-    raw = state["DATA_ROOT"]
+    raw = state.get("DATA_ROOT")
     if not isinstance(raw, (str, Path)) or not str(raw).strip():
         raise ValueError("DATA_ROOT must be a local path.")
     if state.get("HOST_DIRECTORY") or state.get("IN_COLAB") and str(raw) == "/content":
@@ -144,7 +145,6 @@ class NotebookRequest:
     reuse: str
     parallelism: int
     naming: tuple
-    address: str
     run_id: str | None
     resume_publication: bool
 
@@ -167,7 +167,7 @@ class NotebookRequest:
                    state["PROVIDER_DISCOVERY"], (id(adapters), roles),
                    state["REUSE"], state["MAX_PARALLEL"],
                    tuple(repr(state.get(k)) for k in ("ORIGINAL_NAMING", "ORIGINAL_PREFIX", "EXTRACTED_NAMING")),
-                   state.get("SHARED_DIRECTORY", ""), run_id, resume)
+                   run_id, resume)
 
 
 def _require_idle(state):
@@ -183,8 +183,17 @@ def _reset(state):
 
 
 def _validate(state, request):
+    if state.get("MANUAL_INPUTS") and (state.get("OPEN_RUN_ID") is not None
+            or state["TASK"] == "regional_mart" or state["RUN_MODE"] == "rebuild"):
+        raise ValueError("directory.manual_input_not_applicable")
     if state.get("REQUIRE_SHARED") and state.get("ARCHIVE_FOLDER") is not None:
         raise ValueError("В Jupyter оставьте ARCHIVE_FOLDER = None. Используется общая папка.")
+    if state.get("REQUIRE_SHARED") and not state.get("PREFLIGHT_ONLY") and (
+            state.get("DOWNLOAD_ZIP") or state.get("COVERAGE_ZIP") or state.get("AUTO_DOWNLOAD")):
+        if environ.get("STRATBOX_EXPORT") != "1":
+            raise PermissionError("binding.export_denied")
+        if state.get("ZIP_FOLDER") is not None or state.get("ZIP_MEMBER_IDS") is not None:
+            raise PermissionError("binding.selection_required")
     options = state.get("OPTIONS", {})
     local = (request.mode in {"offline", "rebuild"} or request.network == "offline"
              or request.policy == "disabled" or HostPolicy.from_environment().mode == "offline")
@@ -208,14 +217,34 @@ def _validate(state, request):
 
 
 def _environment():
-    local_root = environ.get("STRATBOX_DATA_ROOT") if _LOCATION_RESOLVER is None else None
-    return (environ.get("STRATBOX_HOST_POLICY"), environ.get("STRATBOX_APPROVED_BUILD"),
-            environ.get("STRATBOX_PREVIEW_ONLY"), local_root, id(_LOCATION_RESOLVER))
+    keys = ("STRATBOX_LAUNCH", "STRATBOX_HOST_POLICY", "STRATBOX_APPROVED_BUILD",
+            "STRATBOX_PREVIEW_ONLY", "STRATBOX_DATA_ROOT", "STRATBOX_PROFILE_SHA256",
+            "STRATBOX_GIT_CORE", "STRATBOX_GIT_HOST", "STRATBOX_HOME", "STRATBOX_SETTINGS_FILE",
+            "STRATBOX_GIT_CORE_BRANCH", "STRATBOX_GIT_HOST_BRANCH", "STRATBOX_GIT_CORE_COMMIT",
+            "STRATBOX_GIT_HOST_COMMIT", "STRATBOX_PROFILE", "STRATBOX_MANAGED_FORMAT", "STRATBOX_EXPORT")
+    return (id(_LOCATION_RESOLVER), *(environ.get(key) for key in keys))
+
+
+def _freeze(value):
+    if isinstance(value, Mapping):
+        return ("map", tuple(sorted((str(k), _freeze(v)) for k, v in value.items())))
+    if isinstance(value, (tuple, list)):
+        return (type(value).__name__, tuple(_freeze(v) for v in value))
+    if isinstance(value, Path):
+        return ("path", str(value))
+    if value is None or type(value) in (str, bool, int, float):
+        return (type(value).__name__, value)
+    raise TypeError("Unsupported notebook option type.")
 
 
 def _selection(state):
-    return repr(tuple(state.get(k) for k in ("OPTIONS", "PROFILE", "ARCHIVE_FOLDER", "ALLOW_PARTIAL",
-                                             "NETWORK_TARGETS", "AS_OF", "DATE_TO", "OPEN_RUN_ID", "READ_SHARED_INPUTS")))
+    keys = ("PREFLIGHT_ONLY", "DISCOVER", "REPLAY", "DOWNLOAD_ZIP", "ZIP_FOLDER",
+            "ZIP_MEMBER_IDS", "AUTO_DOWNLOAD", "COVERAGE_ZIP", "RESUME_PUBLICATION",
+            "IN_COLAB", "HOST_DIRECTORY", "OPEN_RUN_ID")
+    if state.get("OPEN_RUN_ID") is None:
+        keys += ("OPTIONS", "PROFILE", "ARCHIVE_FOLDER", "ALLOW_PARTIAL", "NETWORK_TARGETS",
+                 "AS_OF", "DATE_TO", "MANUAL_INPUTS")
+    return tuple(_freeze(state.get(k)) for k in keys)
 
 
 class NotebookClient:
@@ -241,6 +270,9 @@ class NotebookClient:
             info = _installed_build(revision, provisioned, _sources)
         self.checked = NotebookRequest.read(state, self._locations)
         self.selection = _selection(state)
+        self._pinned_host = self.checked.root if (isinstance(self.checked, NotebookRequest)
+                                                   and isinstance(self.checked.root, HostRoot)) else None
+        self._scope = getattr(getattr(self.checked, "root", None), "identity", None)
         info["extras"], info["versions"] = _validate(state, self.checked)
         info["host_policy"] = HostPolicy.from_environment().mode
         state.update(INSTALLATION=info, WORKSPACE_READY=False, INSTALL_VERIFIED=True)
@@ -280,14 +312,23 @@ class NotebookClient:
                                  or state.get("HTTP_POLICY") != "routed_only"):
                 raise RuntimeError("Изменились условия доступа. Выполните блокнот заново.")
             if not reviewing and self.request is not None:
-                if state.get("SHARED_DIRECTORY", "") != self.request.address:
-                    raise RuntimeError("Review the selected directory in Workspace before continuing.")
+                if self.selection != _selection(state):
+                    raise RuntimeError("Review the current selection and effects before continuing.")
                 if state.get("WORKSPACE_READY") and not self.regional:
                     if state.get("workspace") is not self._workspace:
                         raise RuntimeError("Review the workspace again. The active data space changed.")
                     if isinstance(self.request.root, SharedRoot) and self._workspace.location is not self.request.root:
                         raise RuntimeError("Review the workspace again. The selected directory changed.")
-            return NotebookRequest.read(state, self._locations)
+            checked = NotebookRequest.read(state, self._locations)
+            if self._shared and getattr(getattr(checked, "root", None), "identity", None) != self._scope:
+                raise RuntimeError("The host scope changed. Restart the kernel.")
+            if self._pinned_host is not None:
+                self._pinned_host.revalidate()
+                if checked.root != self._pinned_host:
+                    raise RuntimeError("The bound directory changed. Restart the kernel.")
+            if isinstance(checked, NotebookRequest) and isinstance(checked.root, SharedRoot) and not reviewing:
+                checked.root.check_access(write=False)
+            return checked
         except BaseException:
             self.phase = "failed"
             self.close(state)
@@ -366,7 +407,8 @@ class NotebookClient:
         requested = self._check(state)
         _reset(state)
         if (not state["WORKSPACE_READY"] or requested != self.request
-                or self.phase not in {"reviewed", "completed"}):
+                or self.phase not in {"reviewed", "completed", "presented"}
+                or (self._shared and self.phase != "reviewed")):
             self.close(state)
             self.phase = "failed"
             raise RuntimeError("Review the current settings in Workspace before starting the task.")
@@ -377,11 +419,6 @@ class NotebookClient:
                 if _selection(state) != self.selection:
                     raise RuntimeError("Изменились параметры отбора. Повторите проверку папки.")
                 self._check_directory(state)
-            # Newly supplied local issues must be validated before any work.
-            if _selection(state) != self.selection:
-                extras, versions = _validate(state, self.request)
-                state["INSTALLATION"].update(extras=extras, versions=versions)
-                self.selection = _selection(state)
             if self.regional:
                 run_regional(state, root=self.request.root)
             else:
@@ -420,13 +457,17 @@ class NotebookClient:
                     from stratbox.sdk.analytical.catalog import TASKS
                     state["PUBLISHED_PATHS"] = paths
                     role = TASKS[self.task].output
-                    if not any(path.startswith(role + "/") for path in paths):
+                    if (not delivered.details.get("release") or not delivered.details.get("primaries")
+                            or not all(p.startswith(role + "/") and p in paths
+                                       for p in delivered.details["primaries"])):
                         raise RuntimeError(f"Основной результат в {role} не подтверждён. RUN_ID {state['run_id']}")
                     print("Выпуск опубликован на общем диске. RUN_ID", state["run_id"])
                     for name in paths[:state.get("FILE_PREVIEW_LIMIT") or len(paths)]:
                         print("  ", name)
                     if len(paths) > (state.get("FILE_PREVIEW_LIMIT") or len(paths)):
                         print("Полный список путей на диске — PUBLISHED_PATHS.")
+                if self.regional and state.get("REPLAY") and not self.request.opening:
+                    replay_regional(state, root=self.request.root)
                 self.phase = "completed"
         except BaseException as error:
             report = getattr(error, "report", None)
@@ -449,25 +490,18 @@ class NotebookClient:
                 self.close(state)
             print("Preflight only. No run output was requested.")
             return
+        if self.phase == "presented":
+            print("Run", state.get("run_id"), "·", getattr(state.get("result"), "outcome", "unknown"))
+            return
         if self.phase != "completed" or state.get("result") is None:
             print("No completed result. See the first diagnostic above.")
             return
         if self.request != requested or self.selection != _selection(state):
             self.close(state)
             raise RuntimeError("Inputs changed. Run the task again before displaying results.")
+        self.phase = "presented"
         if self.regional:
-            try:
-                replay_regional(state, root=self.request.root)
-            finally:
-                self.close(state, transfers=False)
-            return
-        if not state["WORKSPACE_READY"]:
-            # Repeat a browser offer against the immutable run ID, never a new calculation.
-            from stratbox.sdk.space import DataSpace
-            with DataSpace.open(self.request.root, create=False, mode="offline", network="offline") as space:
-                state["workspace"] = space
-                state["result"] = space.open_result(self.task, state["result"].run_id)
-                present_result(state)
+            self.close(state, transfers=False)
             return
         try:
             present_result(state)

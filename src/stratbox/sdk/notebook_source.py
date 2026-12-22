@@ -20,7 +20,7 @@ _COMMIT = re.compile(r"[a-f0-9]{40}(?:[a-f0-9]{24})?")
 
 def _git(root, *args):
     """Read only local checkout state, independent of the notebook's Git context."""
-    env = {k: v for k, v in os.environ.items() if not k.upper().startswith(("GIT_", "GITLAB_", "STRATBOX_"))}
+    env = {k: v for k, v in os.environ.items() if k.upper() in {"PATH", "HOME", "SYSTEMROOT", "TMPDIR", "TMP", "TEMP"}}
     env.update(GIT_OPTIONAL_LOCKS="0", GIT_TERMINAL_PROMPT="0", GIT_ALLOW_PROTOCOL="",
                GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1", GIT_NO_LAZY_FETCH="1",
                GIT_NO_REPLACE_OBJECTS="1")
@@ -118,9 +118,9 @@ def _sources(project, hosted, commits):
     return sources
 
 
-def open_source(state, *, project, hosted, task, revision, source_commits=None):
+def open_source(state, *, interface, project, hosted, task, revision, source_commits=None):
     """Use one source, without mixing package metadata from other installations."""
-    require_interface(1, ("notebook", "http", "directory", "history"))
+    require_interface(interface, ("notebook", "http", "directory", "history", "binding"))
     if Path(stratbox.__file__).resolve() != project / "src/stratbox/__init__.py":
         raise RuntimeError("Проверьте путь к исходникам Stratbox.")
     if os.environ.get("STRATBOX_MANAGED_FORMAT") and not os.environ.get("STRATBOX_APPROVED_BUILD"):
@@ -130,16 +130,21 @@ def open_source(state, *, project, hosted, task, revision, source_commits=None):
     if approved and implementation_identity() != approved:
         raise RuntimeError("Сборка отличается от закреплённой владельцем среды.")
     sources = _sources(project, hosted, source_commits)
-    state["REQUIRE_SHARED"] = not hosted
-    if hosted:
-        if state.get("SHARED_DIRECTORY"):
-            raise RuntimeError("Внешняя сессия не принимает адрес общего ресурса.")
+    local = os.environ.get("STRATBOX_LAUNCH") == "local"
+    if hosted and local or local and source_commits is not None:
+        raise RuntimeError("binding.conflicting_authorities")
+    state["REQUIRE_SHARED"] = not (hosted or local)
+    if hosted or local:
+        from stratbox.sdk import notebook_client
+        if notebook_client._LOCATION_RESOLVER is not None:
+            raise RuntimeError("binding.conflicting_authorities")
+        from stratbox.sdk.binding import bind_local
+        path = "/content" if hosted else os.environ.get("STRATBOX_DATA_ROOT", "")
+        bound = bind_local(path)
         bind_source_factory(None, None)
-        state.update(PROVIDER_DISCOVERY=False, PROVIDERS=None)
+        state.update(DATA_ROOT=bound.path, HOST_DIRECTORY=True, PROVIDER_DISCOVERY=False,
+                     PROVIDERS=None, RAISE_ON_FAILURE=True)
     else:
-        address = state.get("SHARED_DIRECTORY")
-        if not isinstance(address, str) or (address and not address.strip()):
-            raise RuntimeError("Проверьте SHARED_DIRECTORY. Для выбора по умолчанию оставьте пустую строку.")
         state.update(HTTP_POLICY="routed_only", PROVIDER_DISCOVERY=True, PROVIDERS=None, DATA_ROOT=None,
                      RAISE_ON_FAILURE=True)
         activate_sources(require_host=True)

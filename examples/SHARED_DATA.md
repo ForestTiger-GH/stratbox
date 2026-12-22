@@ -1,6 +1,6 @@
 # Shared and host-provided data directories
 
-Use Python 3.11 or newer. A notebook has one data location. A local path opens a managed directory. An explicit `HostRoot` allows unrelated files in an existing host directory. Unknown contents of reserved directories still require explicit import. A host may pass an absolute `STRATBOX_DATA_ROOT` with `STRATBOX_HOST_DIRECTORY=1`. A missing required path stops startup.
+Use Python 3.11 or newer. A notebook has one data location. A local path opens a managed directory. An explicit `HostRoot` allows unrelated files in an existing host directory. Unknown contents of reserved directories still require explicit import. A host may pass an absolute `STRATBOX_DATA_ROOT` with `STRATBOX_LAUNCH=local` and `STRATBOX_HOME`. A missing required path stops startup.
 
 ```python
 from pathlib import Path
@@ -15,16 +15,16 @@ Files in a hosted temporary session last only as long as that session. Choose pe
 
 ## Directory adapter
 
-In a prepared kernel the launcher registers one resolver before starting the notebook. The notebook passes `SHARED_DIRECTORY` as a string, without local path conversion. An empty string selects the configured host default. The resolver returns a `SharedRoot` or raises an error. A failed resolution must stop the request without switching to local storage.
+In a prepared kernel the launcher registers one resolver before starting the notebook. The resolver takes a frozen `RootRequest(task, action, run_id)`. The action is one of preview, run, open or resume. It returns an authorized `SharedRoot` for a shared client. A failed resolution must stop the request without switching to local storage.
 
 ```python
-from stratbox.sdk.notebook import install_location_resolver
+from stratbox.extensions import RootRequest, install_location_resolver
 from stratbox.sdk.space import SharedRoot
 
 # The host supplies approved_connection and local_state.
-def resolve(raw: str) -> SharedRoot:
-    return SharedRoot(lambda: approved_connection(raw), state=local_state,
-                      publication="manual", roles=("wiki",), partial="never")
+def resolve(request: RootRequest) -> SharedRoot:
+    return SharedRoot(lambda: approved_connection(request), state=local_state,
+                      publication="auto", roles=("wiki",), partial="never")
 
 install_location_resolver(resolve)
 ```
@@ -63,3 +63,11 @@ Use `space.saved_runs(task, limit=10)` to list verified successful results by lo
 The receiver checks content after closure. Unrelated bytes keep their existing name. The default conflict policy places the new version under a deterministic name. Set `conflict="stop"` to reject a conflict. The release manifest under `_registry/stratbox/releases` lists public files only after successful verification. Files may appear in a directory listing before the release is complete. Consumers should use verified manifests. They provide integrity checks within a trusted directory, and grant no authentication or protection against a malicious writer.
 
 A `PublicationError` carries a report with a run ID, attempt, step, counts and restricted diagnostics. To reconcile the original journal, reopen the same run in the same scope and explicitly publish the same selection. A lost response requires proof before another send. Failed verification or uncertain absence never authorizes replacement. A confirmed transfer records observed delivery, without a remote durability guarantee. Inspect `location.reports()`, `location.releases()` and `location.inventory(name)` independently. Products stay available in their published folders. A published report does not stand in for the producer's execution receipt.
+
+## Notebook admission and publication
+
+The host grants access to the selected scope independently of publisher network policy. A preview or saved-run open never requests a write. Only a new run or explicit resume may create a release. A configured task writer must allow its primary output role. The confirmed report lists the sealed release, the primary paths and the mapping to actual destinations, including deterministic versions. A partial computation cannot produce a complete release.
+
+For an unmanaged input, supply a relative path under the selected incoming collection in `MANUAL_INPUTS` with value `None` and run a preview. Independently confirm the expected source, size and digest. Supply the tuple `(size, sha256)` for that same path and review again. The client accepts up to 32 files per request and 256 MiB per file. A changed input is rejected. Regional work consumes published data. Set replay before review. Reproduction has no external directory writer.
+
+A host can provide an existing directory through `bind_local(path, check=...)`. The callback must return True while the grant is current. The directory identity is checked again on admission. `ObjectGrant.require` gates an individual resource operation by identity, revision, principal, operation and byte limit. Object-only authority cannot open a notebook tree.

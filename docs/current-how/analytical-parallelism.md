@@ -233,22 +233,20 @@ python scripts/build_analytical_notebooks.py \
 The eight clients pass `MAX_PARALLEL = 4` to `DataSpace.open` by default,
 except the workbook archiver, which passes 12. All eight carry
 the exact public core commit supplied to `--revision` in notebook metadata,
-settings, the optional Git installation and the generated README.
+settings, the hosted source request and the generated README.
 The builder and the installed core may come from different revisions. Generated
 notebooks have five code cells with empty outputs. The archive is deterministic
 for an identical core pin and builder.
 
-Jupyter imports the installed Stratbox distribution. A hosted Colab kernel
-can provision a missing package from the fixed revision for online work.
-The installed client interface, active module and selected features
-are checked before the data root opens.
-The regional client calls `space.run("regional_mart", ...)` synchronously and
-shows the run ID, warnings and verified workbook paths. A separate optional
-cell replays the snapshot offline. See the
+Jupyter checks trusted source trees and the active environment before
+opening the data space. Hosted Colab uses a fixed public revision and
+temporary storage at `/content`. The regional client calls
+`space.run("regional_mart", ...)` synchronously. When selected before review,
+replay uses the local snapshot during execution. The last cell closes the
+workspace without repeating delivery. See the
 [regional task example](notebook-task-routes.md#11-regional-workbooks).
 
-`DATA_ROOT` defaults to `/content/stratbox` in Colab or `stratbox-data`
-under the home directory. Workspace shows the manual source folders.
+The host owns the data location. Workspace shows the manual source folders.
 Put local files there before running the task. The SDK routes network inputs
 and all published outputs inside the same space. For source names, selectors,
 temporary ZIP downloads and recovery, see

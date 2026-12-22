@@ -126,9 +126,9 @@ def test_client_reports_only_selected_revisions_and_rechecks_origin(checkout, mo
     monkeypatch.setattr(client, "_validate", lambda *args: ((), {}))
     monkeypatch.delenv("STRATBOX_APPROVED_BUILD", raising=False)
     monkeypatch.delenv("STRATBOX_MANAGED_FORMAT", raising=False)
-    state = {"TASK": "example", "SHARED_DIRECTORY": "test-location"}
+    state = {"TASK": "example"}
     public = "b" * 40
-    session = source.open_source(state, project=project, hosted=False, task="example",
+    session = source.open_source(state, interface=2, project=project, hosted=False, task="example",
                                  revision=public, source_commits=commits)
     info = state["INSTALLATION"]
     assert info["revision_verified"] and info["source_revision"] == commits["core"]
