@@ -137,6 +137,107 @@ results from verified local inputs in update mode. A partial set keeps the
 last complete set intact. A new run rechecks the index. Explicit refresh
 still requires fresh evidence.
 
+## Combine named results and choose which positions to retain
+
+Use `Request` for the two monthly FNS sources. Every `Goal` has one stable
+name. A result goal specifies an outcome. An action goal specifies a
+particular registered operation or command. Use `Ref` for a dependency on an
+accepted output and `Members` for the exact contents of a file offer.
+
+```python
+from stratbox.sdk import DataSpace, Goal, Members, Ref, Request
+
+goals = (
+    Goal("legal", target="fns.1yur", result="aligned",
+         aligned_date="2026-12-01", select=("Y2",)),
+    Goal("micro", target="fns.sme", result="aligned",
+         aligned_date="2026-12-01", select=("M04",)),
+    Goal("register", target="fns.sme", result="records",
+         issue="2026-11-10", profile="R3", retain=("records",)),
+    Goal("panel", target="regional_mart", result="wiki",
+         inputs={"columns": (Ref("legal", "dataset"), Ref("micro", "dataset"))},
+         profile="aligned", retain=("wiki",)),
+    Goal("package", action="operation.delivery.zip",
+         inputs={"selection": Members(Ref("register", "group"),
+                                      Ref("panel", "representation"))}),
+)
+request = Request(goals, network="registered", forbid=("originals", "readables"))
+
+with DataSpace.open("stratbox-data", network="registered") as space:
+    intent = space.prepare(request)
+    bound = space.preflight(intent)
+    graph, = bound.resolutions
+    for route in graph.routes:
+        print(route.demand.key, route.demand.issue, route.demand.checks,
+              route.mask, route.rejection, route.eliminated)
+    for step in graph.steps:
+        print(step.index, step.kind, step.owner, step.requires)
+    with space.run(bound) as result:
+        for goal in goals:
+            row = result.goal(goal.key)
+            print(goal.key, row.outcome, row.assessment, row.diagnostics)
+        if result.goal("register").accepted("group"):
+            files = result.selection(("register", "group"))
+            with space.offer(files) as offered:
+                print(offered.members, offered.identities)
+        if result.goal("package").accepted("offer"):
+            package = result.goal("package").output("offer")
+            print(package.sha256, sum(len(chunk) for chunk in package.chunks()))
+        print(result.manifest["work"])
+```
+
+The two indicators come from different issues. The 1-YUR observation uses
+the first of December. The SME observation keeps 10 November as its source
+date. The additional aligned date is 1 December. In the SME branch, M04 is
+the legal-entity microenterprise count. Its Q1 check also needs M02, M05
+and M06. Those four roles cover the compact R3 register. One compatible
+extraction feeds both consumers. The single-indicator projection exposes
+M04 as the requested data and keeps the remaining required cells as control
+evidence. The 1-YUR Y2 member covers bankruptcy proceedings for all forms.
+
+The panel requires qualified, comparable observations. Strict coverage is
+the default. For a product that may omit unresolved territory matches,
+pass `parameters={"allow_partial": True}` on the panel and inspect the
+returned assessment. If the panel fails, its strict package is blocked.
+The register can still have a confirmed group. Inspect individual ports
+even when the overall request failed.
+
+| Choice | Effect |
+| --- | --- |
+| `network="offline"` | Request default. The space policy also applies. A request cannot grant itself Internet access |
+| `read_from=("records",)` | Only qualifying R evidence may satisfy source lookup. The monthly register can be opened without O or a publisher connection |
+| `inputs={"material": body}` | Use supplied bytes for that source occurrence. A supplied pin uses `inputs={"reference": ref}`. A selected publisher asset uses `inputs={"selection": selection}` |
+| `retain=()` | Keep values in the result lifetime. No requested source or product file is written. The managed run receipt still records the proof |
+| `retain=("originals", "records")` | On a source goal, request two independent writes. An O write failure leaves the R result available when its own checks pass |
+| `forbid=("records",)` | Permit a transient parse and downstream Wiki. Reject any explicit request to persist R |
+| `known_at=cut` | Supply an aware timestamp. Check issue dates and available observation or publication evidence against it. The cut alone cannot reconstruct an unknown publisher revision. Use an exact historical pin when revision identity matters |
+| `window=1` | Bound active graph submissions to one. Higher windows permit independent branches to overlap within Core and provider limits |
+
+To warm **both** inputs, add `retain=("records",)` to the legal goal before
+the first run. Then open the same root with `mode="offline"` and submit
+`Request(goals, network="offline", read_from=("records",))`. The two
+compatible SME demands use one open. A missing or ineligible group remains
+a reported gap. A changed inventory invalidates a reviewed witness.
+Prepare a new review after the change.
+
+Use `handle = space.submit(bound)` for asynchronous execution.
+`handle.cancel_goal("package")` withdraws only that demand. Shared producers
+continue while another consumer still needs them. Use `handle.progress()`
+and `handle.result()` for the parent, and `result.actions()` for child
+identities. The manifest separates admitted steps and shared work from
+the coordinator's physical counters. The latter include provider and cache
+behavior. Action admission counts alone do not measure HTTP traffic.
+
+A retained R group includes its CSV and the matching descriptor in a
+named file selection. Reusing the same membership in files and ZIP goals
+preserves the byte identities and creates independent offers. Reading
+all chunks confirms local consumption. A durable recipient acknowledgement
+requires the separate journaled handoff protocol. Use durable groups for
+restartable transfers. Temporary representations and offers expire when
+the result closes or the offer times out. Reopening
+`space.open_result("statistical.goals", run_id)` restores verified file
+groups and output proofs. It cannot revive a previous in-memory dataset.
+
 ## Independent source requests
 
 In a managed `sources_batch`, a publisher outage or a classified source-data
