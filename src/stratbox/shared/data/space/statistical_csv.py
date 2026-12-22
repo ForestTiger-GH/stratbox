@@ -70,12 +70,21 @@ def validate_table(dataset):
                       else 'unknown', expected=coverage.expected or (), observed=coverage.observed)
 
 
+def supports_profile(profile):
+    """The inverse must be able to recover the required row fields even for an empty table."""
+    if type(profile) is not RecordProfile:
+        return False
+    required = {'period', 'unit', 'scale', 'value_status', 'value', 'evidence_ref'}
+    if profile.kind != 'derived':
+        required.add('raw_token')
+    return (profile.writer == profile.inverse == WRITER and profile.status_encoding == 'value_status'
+            and required <= set(profile.order) and len(profile.order) <= MAX_COLUMNS
+            and all(len(name) <= MAX_FIELD for name in profile.order))
+
+
 def _admit(table, profile, selection, purpose):
-    if (type(profile) is not RecordProfile or profile.writer != WRITER or profile.inverse != WRITER
-            or profile.kind != table.kind or profile.key != table.key
-            or profile.status_encoding != 'value_status' or 'value_status' not in profile.order
-            or len(profile.order) > MAX_COLUMNS or len(table.rows) > MAX_ROWS
-            or any(len(name) > MAX_FIELD for name in profile.order)):
+    if (not supports_profile(profile) or profile.kind != table.kind or profile.key != table.key
+            or len(table.rows) > MAX_ROWS):
         raise ValueError('records.profile_mismatch')
     if not selection or selection != table.coverage.scope:
         raise ValueError('records.selection_mismatch')
@@ -88,7 +97,7 @@ def _admit(table, profile, selection, purpose):
         elif requirement in {'origin', 'method', 'definition', 'parents', 'receipts', 'native_identity'}:
             if not getattr(table, requirement):
                 raise ValueError('records.basis_required')
-        elif requirement not in profile.order or any(not row.get(requirement) for row in table.rows):
+        elif requirement not in profile.order or any(row.get(requirement) in (None, '') for row in table.rows):
             raise ValueError('records.missing_evidence')
     if not set(profile.projected_roles) <= set(profile.order) | set(table.additions):
         raise ValueError('records.role_mismatch')

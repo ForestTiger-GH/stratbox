@@ -4,15 +4,15 @@ from stratbox.sdk.space.acquisition.sources import invoke
 from stratbox.sdk.space.intake.recognition import issue_key, partition
 from stratbox.sdk.space.layout.naming import record_names
 from stratbox.shared.data.codecs.identity import fingerprint
-from stratbox.shared.data.datasets.statistical import RecordProfile
 from stratbox.shared.data.materials.carriers import Material
 
 
 def _profile(space, target, profile):
+    from stratbox.shared.data.space.statistical_csv import supports_profile
     statistics = space._catalog.statistics
     if isinstance(profile, str):
         profile = statistics.record_profiles[profile]
-    if type(profile) is not RecordProfile or statistics.record_profiles.get(profile.id, profile) != profile:
+    if not supports_profile(profile) or statistics.record_profiles.get(profile.id, profile) != profile:
         raise ValueError('records.profile_mismatch')
     allowed = space._catalog.domains.get(target).record_profile_ids
     if (allowed or profile.id in statistics.record_profiles) and profile.id not in allowed:
@@ -34,7 +34,7 @@ def retain(space, *, profile, selection, dataset, group, asset_id, expected_gene
     profile = _profile(space, target, profile)
     if issue_key(issue) != issue or not selection:
         raise ValueError('records.selection_mismatch')
-    scope = fingerprint((target, route.asset_id, issue, table, profile.id, selection))
+    scope = fingerprint((target, route.asset_id, issue, table, profile.identity, selection))
     prefix = '/'.join((route.prefix, partition(route, issue), route.slot, 'profiles', scope))
     member = 'table/part-0001.csv'
     filename = record_names(space.routes, route, issue, (member,), 'table',

@@ -219,7 +219,7 @@ class Compiler:
         from stratbox.actions.preparation.recipes import resolve_recipe
         record=_record(self.domains,target)
         from stratbox.actions.preparation.transitions import resolve_profile
-        values = resolve_profile(self.snapshot, definition, values, parameters)
+        values = resolve_profile(self.snapshot, definition, values, parameters, target)
         missing = {name for name, port in definition.inputs.items() if port.required} - values.keys()
         if missing:
             raise StratboxValueError('invocation.input_required', context={'subject': sorted(missing)[0]})

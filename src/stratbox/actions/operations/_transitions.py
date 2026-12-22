@@ -44,7 +44,6 @@ _FUNCTION = {
     'analytical.receive_file': 'acquisition',
     'analytical.retain_archive_members': 'persistence',
     'readables.restore_dbf': 'conversion',
-    'records.open': 'extraction',
     'universe.integrate': 'integration',
     'universe.slice': 'extraction',
     'universe.derive': 'calculation',
@@ -58,7 +57,6 @@ _FORMATS = {
 
 _REQUIRED = {
     'readables.restore_dbf': ('command.readables.restore_dbf',),
-    'records.open': ('command.records.open',),
     'universe.integrate': ('command.universe.integrate',),
     'universe.slice': ('command.universe.slice',),
     'universe.derive': ('command.universe.derive',),
@@ -74,7 +72,6 @@ _GROUPS = {
     'rosstat.population.extract': ('regions', 'municipalities', 'metadata', 'assessment'),
     'dbf.export_csv': ('csv_reference', 'evidence_reference', 'physical_assessment', 'summary', 'receipts'),
     'readables.restore_dbf': ('physical', 'evidence'),
-    'records.open': ('rows', 'evidence'),
     'product.build': ('edition', 'manifest', 'assessment'),
 }
 
@@ -105,7 +102,7 @@ def _input(name, key):
             return _O if key == 'material' else None
         return _E if key in {'selection', 'location', 'locator', 'index', 'listing', 'query', 'material'} else None
     if key == 'material':
-        return _R if name == 'records.open' else _O
+        return _O
     if key in {'physical', 'tables', 'csv', 'companion'}:
         return None  # Technical evidence has no transcription authority.
     if name == 'universe.integrate' and key == 'request':
@@ -201,8 +198,6 @@ def _selector(name):
     if name == 'rosstat.population.extract':
         return TargetSelector(('source',), method='command.rosstat.population.encode',
                               specialized=True, require_parent=True)
-    if name == 'records.open':
-        return TargetSelector(('source',), method='command.records.open', needs_reader=True)
     if name.startswith('observations.'):
         return TargetSelector(('source',))
     if name.startswith(('product.', 'release.', 'delivery.deliver')):

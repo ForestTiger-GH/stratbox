@@ -119,11 +119,13 @@ def _payload_outcome(expected, value, source):
     intent = expected.intent
     if expected.kind == 'records.commit':
         if (not isinstance(intent, Mapping) or not isinstance(value, Mapping)
+                or value.get('operation') != expected.kind or value.get('status') != 'confirmed'
                 or value.get('request') != intent['request'] or value.get('group') != intent['group']
                 or value.get('provider_scope') != intent['provider_scope']
                 or tuple(value.get('digests', ())) != (intent['sha256'],)
                 or not isinstance(value.get('references'), (tuple, list)) or len(value['references']) != 1
-                or not isinstance(value['references'][0], str) or not value['references'][0]):
+                or not isinstance(value['references'][0], str) or not value['references'][0]
+                or value.get('generation') != value['references'][0]):
             return 'conflict', 'effect.evidence_payload_conflict', None
     if expected.kind == 'transfer.handoff':
         from stratbox.shared.data.space.transfer import matches_acknowledgement

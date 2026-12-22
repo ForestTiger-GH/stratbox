@@ -283,7 +283,7 @@ def _variant_view(entry):
     return {'case': case.id, 'identity': entry.digest, 'availability': entry.status,
         'target': entry.target, 'method': binding.method if binding else None,
         'asset_id': entry.asset_id, 'source_profile': entry.source_profile,
-        'profiles': case.profiles, 'required_calls': case.required_calls,
+        'profiles': entry.record_profiles or case.profiles, 'required_calls': case.required_calls,
         'required_checks': case.required_checks, 'allowed_effects': case.allowed_effects,
         'inputs': case.needs, 'outputs': case.produces,
         'together': case.together, 'obligations': case.obligations,

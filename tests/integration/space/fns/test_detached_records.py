@@ -230,3 +230,30 @@ def test_expected_generation_does_not_authorise_coverage_regression(tmp_path):
                 update.commit(update.request, encode_group(table, profile, 'regions'))
             assert owner.reconcile(owner.request) == prior
             assert len(space.store.list('records')) == 1
+
+
+def test_unsupported_layout_and_wrong_purpose_are_rejected_during_preparation():
+    dataset, profile = sample()
+    inputs = dict(dataset=dataset, selection='regions', profile=profile)
+    with StrategyBox() as box:
+        for incompatible in (dict(profile=replace(profile, inverse='other')),
+                             dict(profile=replace(profile, kind='derived')),
+                             dict(purpose='presentation'), dict(selection='other')):
+            with pytest.raises(ValueError, match='transition_unavailable'):
+                box.prepare('operation.records.encode', inputs={**inputs, **incompatible})
+            assert box._session is None
+
+
+def test_equal_profile_names_with_distinct_layouts_have_separate_occurrences(tmp_path):
+    dataset, first = sample()
+    second = replace(first, schema='sample.2', order=tuple(reversed(first.order)))
+    with DataSpace.open(tmp_path, mode='offline') as space:
+        saved = []
+        for profile in (first, second):
+            ref, = space.retain_records(dataset=dataset, profile=profile, selection='regions')['references']
+            saved.append(ref)
+        assert saved[0].relative_path != saved[1].relative_path
+        for profile, ref in zip((first, second), saved):
+            assert space.resolve(TARGET, 'records', ISSUE, profile=profile, selection='regions') == ref
+        with pytest.raises(ValueError, match='profile_version_required'):
+            space.resolve(TARGET, 'records', ISSUE, profile=first.id, selection='regions')

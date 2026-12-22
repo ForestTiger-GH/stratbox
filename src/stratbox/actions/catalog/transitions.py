@@ -34,6 +34,7 @@ class Variant:
     asset_id: str | None = None
     source_profile: str | None = None
     route: object = field(default=None, repr=False, compare=False)
+    record_profiles: tuple[str, ...] = ()
 
     @property
     def case(self):
@@ -51,7 +52,7 @@ def _facets(item):
     yield 'target', item.target
     yield 'asset_id', item.asset_id
     yield 'source_profile', item.source_profile
-    for profile in item.transition.profiles:
+    for profile in item.record_profiles or item.transition.profiles:
         yield 'profile', profile
     for need in item.transition.needs:
         if need.position is not None:
@@ -222,6 +223,9 @@ def _check_binding(record, binding, case, calls, profiles, placed):
 
 def compile_transitions(actions, domains, routes, rules, contracts):
     entries = []
+    from stratbox.shared.data.space.statistical_csv import supports_profile
+    profiles_by_id = {profile.id: profile for domain in domains.domains.values()
+                      for profile in domain.record_profiles if supports_profile(profile)}
     layouts = defaultdict(list)
     for route in (*routes.entries, *routes.numbered):
         layouts[route.target].append(route)
@@ -294,7 +298,17 @@ def compile_transitions(actions, domains, routes, rules, contracts):
                             or binding.formats and route.formats and not set(binding.formats) & set(route.formats)):
                         continue
                     asset = route.asset_id if route else None
-                    digest = sha256((identity + owner + binding_digest(binding) + (asset or '')).encode()).hexdigest()
+                    supported = ()
+                    if any(need.kind == 'record_profile' for need in case.needs):
+                        declared_profiles = getattr(record, 'record_profile_ids', ())
+                        supported = tuple(sorted(key for key in declared_profiles if key in profiles_by_id
+                                                 and (not case.profiles or key in case.profiles)))
+                        if declared_profiles and not supported:
+                            continue
+                    profile_digest = ''.join(profiles_by_id[key].identity for key in supported)
+                    digest = sha256((identity + owner + binding_digest(binding) + (asset or '')
+                                     + profile_digest).encode()).hexdigest()
                     entries.append(Variant(operation, definition.function, case, record.id, binding, digest,
-                                           contract.effects, providers, asset, profile.family if profile else None, route))
+                                           contract.effects, providers, asset, profile.family if profile else None,
+                                           route, supported))
     return TransitionIndex(tuple(entries))

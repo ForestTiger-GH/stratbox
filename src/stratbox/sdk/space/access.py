@@ -189,11 +189,17 @@ class SpaceAccess(CandidateAccess, PublicationAccess, TransferAccess):
         if profile is not None or selection is not None:
             if role != 'records' or not profile or not selection:
                 raise ValueError('records.selection_mismatch')
+            version = getattr(profile, 'identity', None)
+            if isinstance(profile, str) and profile in self._catalog.statistics.record_profiles:
+                version = self._catalog.statistics.record_profiles[profile].identity
             refs = tuple(r for r in refs if r.metadata.get('profile_id') == getattr(profile, 'id', profile)
+                         and (version is None or r.metadata['descriptor']['profile_identity'] == version)
                          and r.metadata.get('selection_id') == selection
                          and (table is None or r.metadata['descriptor']['table'] == table))
             if len({r.metadata['descriptor']['table'] for r in refs}) > 1:
                 raise ValueError('records.table_required')
+            if len({r.metadata['descriptor']['profile_identity'] for r in refs}) > 1:
+                raise ValueError('records.profile_version_required')
             table = None
         elif role == 'records':
             refs = tuple(r for r in refs if 'group_identity' not in r.metadata)

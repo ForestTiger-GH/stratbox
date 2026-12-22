@@ -16,23 +16,56 @@ def _fail(operation):
     raise StratboxValueError('definition.transition_unavailable', context={'subject': operation})
 
 
-def resolve_profile(snapshot, definition, values, parameters):
+def resolve_profile(snapshot, definition, values, parameters, target=None):
     """Only registered IDs may stand in for typed, caller-owned profiles."""
     if not record_profile_port(definition.inputs.get('profile')):
         return values
     supplied = values.get('profile')
     selected = parameters.get('record_profile')
-    if selected is None and not isinstance(supplied, str):
+    if selected is None and supplied is None:
         return values
-    identifier = selected if selected is not None else supplied
+    from stratbox.shared.data.space.statistical_csv import supports_profile
+    from stratbox.shared.data.datasets.statistical import StatisticalTable
+
+    identifier = selected if selected is not None else getattr(supplied, 'id', supplied)
     if not isinstance(identifier, str):
         _fail(definition.id)
     registered = snapshot.statistics.record_profiles.get(identifier)
-    if (registered is None or isinstance(supplied, str) and supplied != identifier
-            or supplied is not None and not isinstance(supplied, str)
-            and getattr(supplied, 'identity', None) != registered.identity):
+    profile = registered if selected is not None or isinstance(supplied, str) else supplied
+    if (not supports_profile(profile) or registered is not None and profile.identity != registered.identity
+            or supplied is not None and (supplied != identifier if isinstance(supplied, str)
+                                         else getattr(supplied, 'identity', None) != profile.identity)):
         _fail(definition.id)
-    return {**values, 'profile': registered}
+    use = values.get('purpose', 'source')
+    selection = values.get('selection')
+    if isinstance(use, str) and use not in profile.eligible_uses:
+        _fail(definition.id)
+    dataset = values.get('dataset')
+    owner = target_id(target)
+    if isinstance(dataset, StatisticalTable):
+        if (profile.kind != dataset.kind or profile.key != dataset.key
+                or owner and owner != dataset.series
+                or isinstance(selection, str) and selection != dataset.coverage.scope):
+            _fail(definition.id)
+        owner = dataset.series
+    group = values.get('group')
+    descriptor = group.get('descriptor') if isinstance(group, Mapping) else values.get('claim')
+    if isinstance(descriptor, Mapping):
+        if (descriptor.get('profile_identity') != profile.identity
+                or owner and owner != descriptor.get('target')
+                or isinstance(selection, str) and selection != descriptor.get('selection_id')):
+            _fail(definition.id)
+        owner = descriptor.get('target')
+    if owner:
+        try:
+            allowed = getattr(snapshot.domains.get(owner), 'record_profile_ids', ())
+        except (ValueError, KeyError):
+            if registered is not None or target is not None:
+                _fail(definition.id)
+        else:
+            if (allowed or registered is not None) and identifier not in allowed:
+                _fail(definition.id)
+    return {**values, 'profile': profile}
 
 
 def _day(value):
@@ -93,6 +126,8 @@ def _facts(snapshot, definition, values, parameters):
 def _fits(item, facts):
     binding = item.binding
     case = item.transition
+    if item.record_profiles and facts['profile'] not in item.record_profiles:
+        return False
     if case.profiles and facts['profile'] not in case.profiles:
         return False
     if facts['source_profile'] and facts['source_profile'] != item.source_profile:

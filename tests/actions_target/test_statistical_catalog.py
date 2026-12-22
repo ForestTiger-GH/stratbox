@@ -102,3 +102,19 @@ def test_dependencies_are_resolved_at_one_date_and_only_selected_rules_contribut
         compile_statistics(declarations(property_rules=(replace(role, effective_span=(DAY, None)), label)))
     with pytest.raises(KeyError):
         catalog_snapshot(domains=declarations(property_rules=(replace(when, diagnostics=('missing.code',)),)))
+
+
+def test_catalog_offers_only_supported_profiles_for_the_typed_entrance():
+    def find(domain, case):
+        snapshot = catalog_snapshot(domains=domain)
+        return snapshot.transitions.find(operation='operation.records.open', case=case, target=SERIES.id,
+                                         profile=PROFILE.id)
+
+    assert not find(declarations(), 'dataset')
+    profile = replace(PROFILE, writer='statistical_csv', inverse='statistical_csv',
+                      status_encoding='value_status', evidence_requirements=('evidence_ref',),
+                      order=('area', 'amount', 'period', 'unit', 'scale', 'value', 'value_status',
+                             'raw_token', 'evidence_ref'))
+    declared = declarations(record_profiles=(profile,))
+    assert find(declared, 'dataset')
+    assert not find(declared, 'rows')
