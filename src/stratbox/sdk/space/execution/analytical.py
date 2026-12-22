@@ -104,7 +104,7 @@ def _registers(space, references, observer):
             def open(self, key):
                 ref = admitted[key]
                 return reopen(space, ref, ref.metadata['profile_id'], ref.metadata['selection_id'],
-                              'source')['dataset']
+                              'regional')['dataset']
 
             def align(self, table):
                 if self.box is None:

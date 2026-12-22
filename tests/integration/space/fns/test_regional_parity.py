@@ -71,3 +71,26 @@ def test_same_two_facts_in_direct_operations_managed_delivery_and_period_matrix(
             stored = matrix.db.execute('SELECT coordinate,asof FROM cells WHERE metric=? AND territory=?',
                                        (metric, row['territory'])).fetchone()
             assert stored == (table.rows[0]['evidence_ref'], issue)
+
+
+def test_period_host_reopens_typed_group_without_an_original(tmp_path):
+    from stratbox.sdk.analytical.regional.inputs import sources
+    from stratbox.sdk.space.execution.analytical import _registers
+
+    table = read_wide(SME, SME_DAY, WIDE_SME, 'R4')
+    root = tmp_path / 'space'
+    with DataSpace.open(root, mode='offline') as space:
+        saved = space.retain_records(profile='R4', selection=table.coverage.scope, dataset=table)
+        ref, = saved['references']
+    with DataSpace.open(root, mode='offline') as space:
+        refs, inputs = sources(space, (SME,), date.fromisoformat(BOUNDARY), None)
+        assert tuple(item.key for item in refs) == (ref.key,)
+        assert inputs[0].schema == 'statistical_csv'
+        with _registers(space, refs, None) as operations:
+            with closing(Matrix(tmp_path, 'ru-core', END, 'fixture', lambda: None,
+                                registers=operations)) as matrix:
+                matrix.ingest(inputs, extract)
+                observed = matrix.db.execute('SELECT number,asof FROM cells WHERE metric=?',
+                                             ('fns.sme.cnt_ul_micro',)).fetchall()
+                assert observed == [('13169', SME_DAY)]
+        assert not space.inventory(SME, role='originals')

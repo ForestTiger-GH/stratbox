@@ -20,7 +20,8 @@ def _require(condition):
 
 def check_source(dataset, settings, parameters):
     _require(dataset.source_id == settings.get('default_for')
-             and parameters.get('view_profile', 'native') == 'native')
+             and parameters.get('view_profile', 'native') == 'native'
+             and (parameters.get('allow_partial', True) or dataset.assessment.complete))
 
 
 def _scalar(value):
@@ -80,8 +81,10 @@ def project(dataset, settings, parameters):
     partial = parameters.get('allow_partial', False)
     panel = settings.get('column_panel', False)
     tables = dataset if isinstance(dataset, tuple) else (dataset,)
-    _require(tables and (panel or (len(tables) == 1
-             and getattr(tables[0], 'series', None) == settings['default_for'])))
+    _require(tables and (panel or all(getattr(table, 'series', None) == settings['default_for']
+                                       for table in tables)))
+    if not panel:
+        _require(len({table.issue for table in tables}) == len(tables))
     findings = set()
     rows = _project_rows(tables, profiles[profile], panel, findings)
     _require(not findings or partial)

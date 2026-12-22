@@ -42,15 +42,17 @@ def _published(table, index):
     return metric, dict(row, value=value, value_status=status, method=method)
 
 
-def _totals(group, profile):
+def _totals(group, semantics):
     values = {key: row['value'] for key, row in group.items() if row['value_status'] == 'reported'}
     # Present blanks and suppressed operands retain their source status. Only a
     # declared omission can yield a distinct calculated contribution.
     protected = {key for key, row in group.items() if row['value_status'] != 'reported'}
+    protected.update(set(semantics.get('protected', ())) - values.keys())
     reported = {_MEMBERS[key]: row for key, row in group.items()}
     checks = require_consistent(values, protected=protected)
     for item in checks:
-        if not eligible_subtotal(item, _MEMBERS[item.target], reported, profile):
+        if (item.target in protected
+                or not eligible_subtotal(item, _MEMBERS[item.target], reported, semantics['profile'])):
             continue
         members = tuple(name for name, _, _ in item.operands)
         evidence = ' + '.join(group[name]['evidence_ref'] for name in members)
@@ -96,7 +98,7 @@ def contributions(table, *, qualify, unresolved):
                                       for key, obs in group.items()})
             continue
         if table.series == SME:
-            checks = _totals(group, table.semantics['profile'])
+            checks = _totals(group, table.semantics)
             if 'unverified' in checks.values():
                 qualify(kind='sme_consistency', label=label, code=code, checks=checks)
         for key, obs in group.items():
