@@ -274,6 +274,11 @@ class StrategyBox:
                 self._snapshots[self._base_snapshot.identity] = self._base_snapshot
             return self._base_snapshot
 
+    @property
+    def metrics(self):
+        from stratbox.sdk.metrics import Metrics
+        return Metrics(self.snapshot)
+
     def _select_snapshot(self, snapshot=None):
         """Select an immutable catalog scope without retaining abandoned overlays."""
         from stratbox.actions.catalog.assembly import CatalogSnapshot

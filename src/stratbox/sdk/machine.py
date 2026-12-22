@@ -113,6 +113,12 @@ def invoke(box, request):
     for name in ('inputs', 'parameters', 'constraints'):
         if name in request and request[name] is not None and not isinstance(request[name], Mapping):
             raise StratboxTypeError('machine.request_field_type')
+    action = request['action_id']
+    if action in ('metrics.list', 'metrics.search', 'metrics.resolve', 'metrics.explain'):
+        if request.keys() - {'action_id', 'parameters'}:
+            raise StratboxValueError('machine.unknown_request_fields')
+        call = getattr(box.metrics, action.split('.')[1])
+        return project(call(**(request.get('parameters') or {})), max_items=10000, max_bytes=1024**2)
     outputs = request.get('outputs')
     if outputs is not None and (not isinstance(outputs, (tuple, list))
             or any(not isinstance(name, str) for name in outputs)):
