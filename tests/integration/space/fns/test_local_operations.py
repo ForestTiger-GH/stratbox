@@ -72,3 +72,25 @@ def test_direct_original_retention_and_pinned_open(tmp_path):
         assert loaded['material'].identity == material.identity
         assert loaded['material'].claim == claim
         assert loaded['evidence'].assurance == 'identity_checked'
+
+
+def test_processing_and_inventory_plan_the_same_cut_without_opening_a_session():
+    from datetime import datetime, timezone
+    from stratbox.shared.data.processing import (
+        ProcessingGoal, ProcessingRequirement, SourceStateKey, SourceStatePage, StateProjectionCheckpoint,
+    )
+
+    key = SourceStateKey('fns.sme', '2026-03-10', 'statistics')
+    common = dict(goal=ProcessingGoal(key, (ProcessingRequirement('raw', 'basis', currentness='not_required'),)),
+                  evaluation_time=datetime(2026, 4, 1, tzinfo=timezone.utc))
+    query = dict(target=key.source_id, asset=key.asset_id, roles=('records',), issues=(key.issue_id,))
+    with StrategyBox() as box:
+        for inputs in (dict(common, state=SourceStatePage((key,), StateProjectionCheckpoint('stream', 0))),
+                       dict(common, keys=(key,), stream_id='stream', journal_max_bytes=8192, max_bytes=4096)):
+            for operation, supplied in (
+                    ('operation.processing.assess', inputs),
+                    ('operation.inventory.inspect', dict(inputs, query=query, candidates=()))):
+                report = box.preflight(operation, inputs=supplied)
+                providers = [check for check in report.checks if check.phase == 'provider']
+                assert providers and all(check.status != 'blocked' for check in providers)
+                assert box._session is None

@@ -133,7 +133,8 @@ class SpaceAccess(CandidateAccess, PublicationAccess, TransferAccess):
             return process_original(self, target, issue, **options)
 
     def inspect_inventory(self, target, *, issues=(), roles=('originals', 'records'), asset_id=None,
-                          profile='', selection='', purpose='source', verify=False, limit=256, cursor=''):
+                          profile='', selection='', purpose='source', verify=False, limit=256, cursor='',
+                          processing=None):
         """Return a local evidence cut without creating folders, repairing files or contacting publishers."""
         from stratbox.shared.data.space.inventory import InventoryCandidate
         from stratbox.sdk.space.acquisition.sources import invoke
@@ -172,8 +173,12 @@ class SpaceAccess(CandidateAccess, PublicationAccess, TransferAccess):
                     raise ValueError('space.inventory_limit')
         query = dict(target=target, asset=route.asset_id, issues=issues, roles=roles, profile=profile,
                      selection=selection, purpose=purpose, closed=True, limit=limit, cursor=cursor)
+        options = {} if processing is None else dict(processing)
+        if {'candidates', 'query'} & options.keys():
+            raise ValueError('inventory.scope_conflict')
         with self.box() as box:
-            return invoke(box, 'operation.inventory.inspect', {'candidates': tuple(candidates), 'query': query})
+            return invoke(box, 'operation.inventory.inspect',
+                          dict(options, candidates=tuple(candidates), query=query))
 
     def resolve(self, target, role='originals', issue=None, *, asset_id=None, table=None,
                 member=None, revision=None, build=None, snapshot_id=None,
