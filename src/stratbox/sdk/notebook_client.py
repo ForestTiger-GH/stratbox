@@ -205,6 +205,7 @@ def _validate(state, request):
                                  options=options, reopen=request.opening)
     formats = options.get("format_preference") if not request.opening else None
     mandatory = bool(formats) and set(formats) == {"rar"}
+    state.setdefault("STARTUP", {})["Группа HTTP"] = "выбрана" if "http" in extras else "не требуется"
     checks = inspect_requirements(extras, rar_required=mandatory)
     return extras, record_requirements(state, checks)
 
@@ -260,7 +261,7 @@ class NotebookClient:
         self._sources = _sources
         startup = state.setdefault("STARTUP", {})
         state.update(INSTALL_VERIFIED=False, INSTALLATION={}, DEPENDENCY_CHECKS=())
-        for key in ("Ошибок библиотек", "Проверка пакетов"):
+        for key in ("Ошибок библиотек", "Проверка пакетов", "Группа HTTP"):
             startup.pop(key, None)
         try:
             if _sources is None:

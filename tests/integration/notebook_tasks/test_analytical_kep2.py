@@ -104,6 +104,11 @@ def test_one_missing_format_leaves_the_other_product_downloadable(tmp_path, monk
         "kep2", source=source, include_csv=True)
     assert result.outcome == "partial", result.manifest["failure"]
     assert result.manifest["outcome"]["coverage"] == "complete"
+    groups = result.manifest["coverage"]["groups"]
+    assert groups["source_indicators"]["processed"] == 11
+    assert groups["requested_formats"]["processed"] == 2
+    assert groups["requested_formats"]["failed"] == 0
+    assert result.manifest["coverage"]["units_by_group"]["requested_formats"]["csv"]["detail"] == "rendered"
     assert tuple(path.suffix for path in result.files()) == (".xlsx",)
     assert {item["product_key"]: item["delivery"] for item in result.manifest["products"]} == {
         "xlsx": "confirmed", "csv": "unavailable"}

@@ -231,6 +231,13 @@ def _deliver(context, reference, outputs, include_evidence, include_metadata):
                         raise StratboxValueError('product.requirements_invalid')
                     except StratboxError as error:
                         _delivery_failure(context, extension, error)
+    # Rendering is complete when the representation is available. The product
+    # inventory owns delivery, including failures while copying a ready file.
+    for extension in outputs:
+        available = extension in retained
+        context.record(extension, group='requested_formats',
+                       status='processed' if available else 'failed',
+                       detail=('reused' if extension in reused else 'rendered') if available else 'unavailable')
     for extension, name in outputs.items():
         if extension not in retained:
             continue
@@ -298,10 +305,6 @@ def run(context, *, source, issue=None, output_filename="rosstat_output.xlsx",
                                 parent=parent, asset_id='main_workbook')
     counts, coverage = _record_coverage(context, dataset)
     reused_formats = _deliver(context, reference, outputs, include_evidence, include_metadata)
-    for extension in requested:
-        delivery = context.products[extension]['delivery']
-        context.record(extension, group='requested_formats',
-                       status='processed' if delivery == 'confirmed' else 'failed', detail=delivery)
 
     return {"issue": issue, "original_sha256": saved.identity.sha256, "original_effect_id": saved.effect_id,
         "observation_sha256": representation.identity.sha256, "observation_effect_id": representation.effect_id,

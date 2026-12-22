@@ -90,6 +90,7 @@ def test_failed_online_review_invalidates_offline_admission(steps, session, vers
     exec(steps[1], session)
     assert session['INSTALL_VERIFIED']
     assert set(session['INSTALLATION']['versions']) == {'packaging'}
+    assert session['STARTUP']['Группа HTTP'] == 'не требуется'
     session.update(NETWORK='cbr', RUN_MODE='update')
     with pytest.raises(RuntimeError, match='RUNTIME_DEPENDENCY_RESTART'):
         exec(steps[2], session)
@@ -102,6 +103,7 @@ def test_failed_online_review_invalidates_offline_admission(steps, session, vers
     exec(steps[1], session)
     assert session['INSTALL_VERIFIED'] and session['STARTUP']['Ошибок библиотек'] == '0'
     assert session['INSTALLATION']['versions']['urllib3'] == '2.8.1'
+    assert session['STARTUP']['Группа HTTP'] == 'выбрана'
     assert '2.0.7' not in str(session['STARTUP'])
 
 
