@@ -58,8 +58,10 @@ def _project_rows(tables, properties, panel, findings):
                 record[name + '.source_date'] = row['period']
                 columns.add(name)
             else:
-                _require(not (facts.keys() & row.keys()))
-                rows.append({**row, **{key: _scalar(value) for key, value in facts.items()}})
+                columns_for_output = {('standard_' + key if key in row else key): _scalar(value)
+                                      for key, value in facts.items()}
+                _require(not columns_for_output.keys() & row.keys())
+                rows.append({**row, **columns_for_output})
     for key, record in sorted(cells.items()):
         if not columns <= record.keys():
             findings.add('incomplete_columns')
