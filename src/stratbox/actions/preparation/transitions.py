@@ -79,10 +79,15 @@ def _facts(snapshot, definition, values, parameters):
         candidates += (issue.get('as_of'), issue.get('date'), issue.get('issue_id'))
     period = next((day for value in candidates if (day := _day(value))), None)
     fmt = parameters.get('format', parameters.get('representation'))
+    purpose = parameters.get('purpose')
+    if record_profile_port(definition.inputs.get('profile')) and isinstance(values.get('purpose'), str):
+        if purpose and purpose != values['purpose']:
+            _fail(definition.id)
+        purpose = values['purpose']
     return dict(asset_id=asset if isinstance(asset, str) else None,
                 source_profile=parameters.get('source_profile'), profile=identifier, profile_identity=identity,
                 format=fmt.lower() if isinstance(fmt, str) else None,
-                period=period if type(period) is date else None, purpose=parameters.get('purpose'))
+                period=period if type(period) is date else None, purpose=purpose)
 
 
 def _fits(item, facts):
@@ -229,7 +234,7 @@ def _evidence(tasks, scopes, target):
     return effects, methods, checks, rules
 
 
-def _witness(scope, tasks, scopes):
+def _witness(scope, tasks, scopes, validator):
     """Both ports must come from the validator of this exact dataset."""
     dataset = scope.outputs.get('dataset')
     assessment = scope.outputs.get('assessment')
@@ -241,8 +246,8 @@ def _witness(scope, tasks, scopes):
     if task.kind == 'dispatch':
         return (assessment == ValueRef(task.task_id, 'dataset', 'assessment')
                 and all(_witness(next(child for child in plan.scopes if child.parent_id is None),
-                                  plan.tasks, plan.scopes) for plan in task.alternatives.values()))
-    return (task.kind == 'command' and task.command.id == 'command.observations.validate'
+                                  plan.tasks, plan.scopes, validator) for plan in task.alternatives.values()))
+    return (task.kind == 'command' and task.command.id == validator
             and task.condition == scope.condition
             and assessment == ValueRef(task.task_id, 'assessment')
             and any(task.task_id in owner.required_checks for owner in scopes))
@@ -267,10 +272,11 @@ def check_prepared(variant, scope, tasks, scopes):
                   and task.task_id in scope.required_tasks and task.condition == scope.condition)
     if set(case.required_calls) - direct:
         _fail(scope.action_id)
-    if ('command.observations.validate' in case.required_checks
-            and {'dataset', 'assessment'} <= scope.outputs.keys()
-            and not _witness(scope, tasks, scopes)):
-        _fail(scope.action_id)
+    if {'dataset', 'assessment'} <= scope.outputs.keys():
+        validators = {'command.observations.validate', 'command.records.validate'}
+        for validator in validators.intersection(case.required_checks):
+            if not _witness(scope, tasks, scopes, validator):
+                _fail(scope.action_id)
     for output in scope.transition.outputs:
         if set(output.checks) - rules:
             _fail(scope.action_id)

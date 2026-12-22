@@ -2,7 +2,7 @@
 import csv
 
 from stratbox.shared.data.codecs.identity import fingerprint
-from stratbox.shared.data.space.statistical_csv import encode_group, reconstruct, verify_group
+from stratbox.shared.data.space.statistical_csv import encode_group, reconstruct, validate_table, verify_group
 from stratbox.shared.errors import StratboxValueError
 from stratbox.shared.errors.failures import ExecutionFailure
 
@@ -14,6 +14,16 @@ def _qualified(call, *args, **kwargs):
         if str(error) in ('records.basis_required', 'records.operand_basis_required'):
             raise StratboxValueError('statistics.native_basis_required') from error
         raise StratboxValueError('statistics.profile_invalid') from error
+
+
+def validate(inputs, settings, context):
+    dataset = inputs['dataset']
+    if context.parameters.get('source_id', dataset.series) != dataset.series:
+        raise StratboxValueError('source.context_conflict')
+    try:
+        return {'dataset': dataset, 'assessment': validate_table(dataset)}
+    except (ValueError, KeyError, TypeError) as error:
+        raise StratboxValueError('statistics.coverage_conflict') from error
 
 
 def encode(inputs, settings, context):

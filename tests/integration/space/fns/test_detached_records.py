@@ -43,6 +43,8 @@ def test_direct_rows_and_dataset_select_distinct_graphs(kind, loss):
     dataset, profile = sample(kind, loss=loss)
     request = dict(profile=profile, selection='regions')
     with StrategyBox() as box:
+        checked = invoke(box, 'command.records.validate', {'dataset': dataset})
+        assert checked['dataset'].identity == dataset.identity and checked['assessment'].complete
         encoded = invoke(box, 'operation.records.encode', dict(request, dataset=dataset))
         group = encoded['group']
         assert encoded['descriptor'] == group['descriptor']

@@ -1,5 +1,5 @@
 """Validate and encode one table with no managed write."""
-from stratbox.actions.commands.observations.validate import DEFINITION as VALIDATE
+from stratbox.actions.commands.records.validate import DEFINITION as VALIDATE
 from stratbox.actions.commands.records.encode import DEFINITION as ENCODE
 from stratbox.actions.model import Call, Function, InputRef, OutputRef
 from stratbox.actions.operations._builders import op

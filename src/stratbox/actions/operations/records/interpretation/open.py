@@ -1,7 +1,7 @@
 """Read all physical rows, or restore and validate a typed statistical dataset."""
 from dataclasses import replace
 
-from stratbox.actions.commands.observations.validate import DEFINITION as VALIDATE
+from stratbox.actions.commands.records.validate import DEFINITION as VALIDATE
 from stratbox.actions.commands.records.open import DEFINITION as READ
 from stratbox.actions.commands.records.reconstruct import DEFINITION as RESTORE
 from stratbox.actions.model import Call, Function, GraphBody, InputRef, MethodRef, OutputRef

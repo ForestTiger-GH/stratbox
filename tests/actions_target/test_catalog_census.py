@@ -333,6 +333,7 @@ P3_ADDITIONS = frozenset({
     'operation.originals.open', 'operation.originals.retain',
 })
 P4_ADDITIONS = frozenset({
+    'command.records.validate',
     'command.records.encode', 'operation.records.encode', 'command.records.commit',
     'operation.records.retain', 'command.records.reconstruct',
 })

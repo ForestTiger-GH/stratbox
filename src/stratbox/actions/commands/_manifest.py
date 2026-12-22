@@ -113,7 +113,10 @@ from stratbox.actions.commands.records.reconstruct import DEFINITION as RECORDS_
 
 from stratbox.actions.commands.inventory.inspect import DEFINITION as INVENTORY_INSPECT
 
+from stratbox.actions.commands.records.validate import DEFINITION as RECORDS_VALIDATE
+
 DEFINITIONS = (
+    RECORDS_VALIDATE,
     INVENTORY_INSPECT,
     RECORDS_ENCODE,
     RECORDS_COMMIT,
