@@ -167,3 +167,17 @@ def test_managed_refresh_reuses_the_one_accepted_body(tmp_path, monkeypatch):
         assert counts.calls['open'] == 0
         assert not counts.calls['rules']
         assert counts.calls['cancellation'] > 0
+
+
+def test_shared_feed_pin_requires_the_registered_consumer(tmp_path):
+    from tests.integration.standard_routes.test_selected_cbr_forms import form_archive
+
+    with DataSpace.open(tmp_path, mode='offline') as space:
+        content = form_archive()
+        ref, = space.capture('cbr.reporting_forms.publications', '2026-04-01', content,
+                             filename='101-20260401.zip', asset_id='form-0409101')
+        opened = space.open_original('cbr.reporting_forms.f101', reference=ref)
+        assert opened.parent == ref and opened.material.data == content
+        assert opened.material.source_id == 'cbr.reporting_forms.f101'
+        with pytest.raises(ValueError):
+            space.open_original('cbr.reporting_forms.f102', reference=ref)

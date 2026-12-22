@@ -297,27 +297,32 @@ def _check_claim(semantic, route, issue):
         raise ValueError('source.context_conflict')
     if info.get('source_sha256', semantic.physical_identity.sha256) != semantic.physical_identity.sha256:
         raise ValueError('space.original_pin_mismatch')
-    if info.get('asset_id') not in (None, '', route.asset_id):
+    if info.get('asset_id') not in (None, '', route.asset_id, *route.aliases):
         raise ValueError('source.selected_asset_conflict')
     selected = issue or info.get('issue_id')
     if selected and info.get('issue') and as_text(info['issue']) != as_text(selected):
         raise ValueError('intake.issue_conflict')
     for use in semantic.source_uses:
         key = use.coordinate
-        if (key.source_id not in allowed or key.asset_id not in (None, route.asset_id)
+        if (key.source_id not in allowed or key.asset_id not in (None, route.asset_id, *route.aliases)
                 or selected and key.issue_id not in (None, selected)
                 or key.material_identity not in (None, semantic.physical_identity)):
             raise ValueError('source.context_conflict')
 
 
-def _check_pin(route, ref, issue, sha256):
+def _check_pin(space, route, ref, issue, sha256):
     from stratbox.sdk.space.intake.recognition import partition
     info = ref.metadata
     day = ref_issue(ref)
     expected = '/'.join((route.prefix, partition(route, day), route.slot))
+    # A feed and its registered series can own the same physical asset.
+    # Require the catalog to attest that relationship before attaching a use.
+    owner = space.routes.resolve(info.get('target'), route.asset_id, purpose='originals')
     if (ref.role != 'originals' or not ref.member.startswith('source.') or '/' in ref.member
             or ref.prefix != expected or info.get('slot') != route.slot
-            or info.get('target') != route.target or info.get('publication_id') != route.publication_id
+            or owner.prefix != route.prefix or owner.slot != route.slot
+            or owner.publication_id != route.publication_id or owner.asset_id != route.asset_id
+            or owner.partition != route.partition or info.get('publication_id') != route.publication_id
             or info.get('asset_id') != route.asset_id or info.get('issue_id', day) != day
             or issue is not None and day != as_text(issue)
             or sha256 is not None and sha256 != ref.sha256
@@ -336,7 +341,7 @@ def open_original(space, target, issue=None, *, reference=None, asset_id=None, s
     if reference is None:
         reference = space.resolve(target, issue=issue, asset_id=route.asset_id)
     ref = space.store.inspect_member(reference)
-    _check_pin(route, ref, issue, sha256)
+    _check_pin(space, route, ref, issue, sha256)
     value = original(space, target, ref, route.asset_id)
     # Inspect the exact bytes that space.read authenticated, without repairing an alias.
     with space.box() as box:
@@ -352,7 +357,7 @@ def accepted_original(space, box, route, issue, material, filename, fmt, sha256)
     day = issue_key(issue)
     if day:
         partition(route, day)
-    if material is None and not space.network_allowed(route.target):
+    if material is None and (source_profile(route).local_only or not space.network_allowed(route.target)):
         raise FileNotFoundError('space.publisher_unavailable')
     item = source(box, route.target, route, day, material, filename, fmt, None,
                   pool=space._index_pool if space._execution_depth else None)
@@ -374,7 +379,7 @@ def retain_source(space, route, item, *, payload=None):
     ref, = space.capture(route.target, item.issue, item.material.data if payload is None else payload,
                          asset_id=route.asset_id, filename=item.filename, metadata=item.evidence,
                          role='originals')
-    _check_pin(route, ref, item.issue, identity.sha256)
+    _check_pin(space, route, ref, item.issue, identity.sha256)
     if ref.size != identity.size:
         raise ValueError('space.original_pin_mismatch')
     return ref

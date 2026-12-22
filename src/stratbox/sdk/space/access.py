@@ -135,7 +135,14 @@ class SpaceAccess(CandidateAccess, PublicationAccess, TransferAccess):
                 meta = ref.metadata
                 if issues and meta.get('issue') not in issues:
                     continue
-                if meta.get('target') != target or meta.get('asset_id', route.asset_id) != route.asset_id:
+                if role == 'originals' and meta.get('target') != target:
+                    owner = self.routes.resolve(meta.get('target'), route.asset_id, purpose='originals')
+                    if (owner.prefix, owner.slot, owner.publication_id, owner.partition) != (
+                            route.prefix, route.slot, route.publication_id, route.partition):
+                        raise ValueError('inventory.scope_conflict')
+                elif meta.get('target') != target:
+                    continue
+                if meta.get('asset_id', route.asset_id) != route.asset_id:
                     raise ValueError('inventory.scope_conflict')
                 try:
                     state = self.store.probe(ref) if verify else 'indexed'
