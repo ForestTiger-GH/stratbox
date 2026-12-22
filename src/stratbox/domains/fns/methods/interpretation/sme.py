@@ -126,6 +126,10 @@ def interpret_counters(inputs, settings, context):
     selected, support, checks, expected_levels = _mask(settings, parameters, tables, day)
     rows, supplemental, findings, controls, gaps = [], [], [], [], []
     seen, present, levels, extras = set(), set(), set(), set()
+    # A key deliberately skipped by the numerical mask is not structural absence.
+    # Record presence only, without interpreting unrelated or withheld counters.
+    skipped_totals = {'cnt_ul_total', 'cnt_ip_total'} - set(selected) - set(support)
+    present_totals = set()
     tokens = tables.metadata.get("tokens", {})
     material_id = tables.material.identity.sha256 if tables.material else "unretained"
     methodology_identity = fingerprint(("reviewed_sme_counter_map", settings))
@@ -145,6 +149,8 @@ def interpret_counters(inputs, settings, context):
             findings.append('fns.sme.geography_alias_differs')
         if level not in expected_levels:
             continue
+        if level == 0:
+            present_totals.update(skipped_totals.intersection(record))
         namespace, perimeter = _PERIMETERS[level]
         reference_identity = fingerprint((namespace, subject, label))
         values, protected = {}, set()
@@ -184,6 +190,7 @@ def interpret_counters(inputs, settings, context):
     source_fields = tuple(field for field in selected if field in present)
     coverage = {'published_levels': tuple(sorted(levels)), 'selected_levels': tuple(sorted(expected_levels)),
                 'unmapped_fields': tuple(sorted(extras)), 'checks': tuple(sorted(checks)),
+                'omitted_subtotals_present': tuple(sorted(present_totals)),
                 'selected_complete': expected_levels <= levels and not any(g['field'] in selected for g in gaps)}
     assessment = Assessment("partial" if findings else "complete", tuple(dict.fromkeys(findings)),
                             selected, source_fields)

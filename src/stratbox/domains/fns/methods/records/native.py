@@ -87,7 +87,8 @@ def _build(series, issue, edition, rows, profile, selection, *, origin, method, 
     if series == SME:
         # Projecting a full release into a seven-column layout cannot remove a protection.
         protected.update(r['metric'] for r in rows if r['metric'] in ('cnt_ul_total', 'cnt_ip_total')
-                         and r['metric'] not in requested)
+                         and r['metric'] not in requested
+                         and r.get('geographic_level', r.get('level', 0)) == 0)
         protected.update(g['field'] for g in gaps if g['status'] in ('missing', 'withheld'))
     labels = {key: title for key, title in (captions or {}).items() if key in requested | controls}
     for row in rows:
@@ -158,10 +159,12 @@ def native(dataset, profile=None, selection=None):
         selection = tuple(key for key in raw.get('selected_fields', ()) if key in available)
         if not selection:
             raise StratboxValueError('statistics.invalid_selection')
+    protected = set(raw.get('coverage', {}).get('omitted_subtotals_present', ()))
+    protected.update(g['field'] for g in raw.get('gaps', ()) if g['status'] in ('withheld', 'missing')
+                     and g.get('level', 0) == 0)
     return _build(series, issue, edition, rows, profile or default_profile(series), selection,
                   origin=edition, method=series + '.parse.v1', diagnostics=raw.get('controls', ()),
-                  gaps=raw.get('gaps', ()), protected=tuple(g['field'] for g in raw.get('gaps', ())
-                      if g['status'] in ('withheld', 'missing')))
+                  gaps=raw.get('gaps', ()), protected=protected)
 
 
 def project(table, members, *, profile=None):

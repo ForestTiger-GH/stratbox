@@ -118,3 +118,19 @@ def test_only_the_documented_rar_signature_can_override_a_zip_name():
     for day, data in (('2016-10-01', signature), ('2016-09-01', b'invalid')):
         with pytest.raises(ValueError):
             check_carrier('fns.1yur', 'zip', data, issue=day)
+
+
+def test_seven_field_parse_preserves_unread_subtotal_presence():
+    from stratbox.domains.fns.calculations.register_subtotals import subtotal
+    from stratbox.domains.fns.methods.records import native
+
+    subject = fixture(count=1)[-1]
+    fields = tuple(field for field in SME_RULES.counters if field not in ('cnt_ul_total', 'cnt_ip_total'))
+    for token in ('-', None, 51):
+        parsed = parse([dict(subject, cnt_ul_total=token)], fields=fields)
+        assert not parsed.semantics['control_rows']
+        with pytest.raises(ValueError):
+            subtotal(native(parsed, profile='R4'), 'M02')
+    del subject['cnt_ul_total'], subject['cnt_ip_total']
+    source = native(parse([subject], fields=fields), profile='R4')
+    assert subtotal(source, 'M02').rows[0]['value'] == 51
