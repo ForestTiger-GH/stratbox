@@ -120,6 +120,7 @@ def test_regional_client_import_build_and_replay(tmp_path, monkeypatch):
     assert all(not cell.outputs and cell.execution_count is None for cell in code)
     settings, install, ingest, run, replay, diagnostics = [cell.source for cell in code]
     assert REVISION in install
+    assert "binding = _notebook_settings(environ, STARTUP)" in install
     env = {}
     exec(settings, env)
     assert env['NETWORK'] == 'cbr' and env['ARCHIVE_FOLDER'] is None

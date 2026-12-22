@@ -14,6 +14,7 @@ identifies a build. Approve the exact build and dependency set separately.
 | history | DataSpace.saved_runs, open_result and explicit publication |
 | settings | One launch file, scoped field reads and safe launch diagnostics |
 | launch_policy | Host approval before bootstrap reads, metadata validation and protected working state |
+| notebook_home | The shared Jupyter entry point can bind the verified default personal file and work directory to one kernel. Pass the opaque binding unchanged to the public settings helpers. |
 | secrets | SecretProvider and per-session ownership through Providers |
 | delivery | TransferIntent, TransferPayload, HandoffEvidence and byte identity |
 | styles | ExcelStylesRegistry and immutable style definitions |

@@ -226,3 +226,13 @@ def test_git_errors_are_bounded(tmp_path, reason, code, monkeypatch):
     with pytest.raises(RuntimeError, match=code) as err:
         ns["_git_call"](tmp_path, [], ["ls-remote", CORE], "Git")
     assert "private-marker" not in str(err.value) and CORE not in str(err.value)
+
+
+def test_missing_host_source_and_combined_layout(tmp_path):
+    ns = _session()
+    project = tmp_path / "stratbox"
+    _write(project, "stratbox", False)
+    with pytest.raises(RuntimeError, match="CONFIG_MISSING_KEY.*STRATBOX_GIT_HOST"):
+        ns["_checkout_pair"](tmp_path, False)
+    _write(project, "stratbox_sample", True)
+    assert ns["_checkout_pair"](tmp_path, False) == project

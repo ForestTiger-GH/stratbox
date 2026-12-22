@@ -133,3 +133,126 @@ def test_explicit_state_outside_untrusted_home(tmp_path, monkeypatch):
     monkeypatch.setenv("STRATBOX_STATE_DIRECTORY", "relative")
     with pytest.raises(LaunchError, match="STATE_INVALID_PATH"):
         private_state_directory()
+
+
+@pytest.fixture
+def live_kernel(tmp_path, monkeypatch):
+    import sys
+    for name in tuple(os.environ):
+        if name.startswith("STRATBOX_"):
+            monkeypatch.delenv(name)
+    for name in ("google.colab", "google.colab._kernel"):
+        monkeypatch.delitem(sys.modules, name, raising=False)
+    shell = SimpleNamespace(kernel=object())
+    monkeypatch.setitem(sys.modules, "IPython", SimpleNamespace(get_ipython=lambda: shell))
+    tmp_path.chmod(0o2775)
+    keys = tmp_path / "keys"
+    keys.mkdir()
+    keys.chmod(0o2755)
+    file = keys / "stratbox.env"
+    file.write_bytes(b"FIRST=first\nSTRATBOX_SECOND=second\n")
+    file.chmod(0o600)
+    return file, shell
+
+
+@pytest.mark.parametrize("bits", [0o600, 0o400, 0o644])
+def test_home_advisory_never_transfers_to_keys_or_file(tmp_path, bits):
+    uid, other = os.getuid(), os.getuid() + 100
+    path = tmp_path / "keys/stratbox.env"
+    chain = [(1, n, 0, 0, stat.S_IFDIR | 0o755) for n, _ in enumerate(path.parents)]
+    chain[1] = (1, 21, other, 11, stat.S_IFDIR | 0o2775)
+
+    def errors(owner=uid, directory=0o2755, file_owner=uid):
+        chain[0] = (1, 20, owner, 11, stat.S_IFDIR | directory)
+        stamp = (1, 22, file_owner, 11, stat.S_IFREG | bits, 1)
+        rows, issues = settings._access_rows(path, stamp, chain, None, workspace=True)
+        assert "справочно" in rows["Каталог уровня 2 (HOME)"]
+        return [code for code, _ in issues]
+
+    expected = ["CONFIG_FILE_PERMISSIONS"] if bits == 0o644 else []
+    assert errors() == expected
+    assert errors(owner=other) == ["CONFIG_OWNER", *expected]
+    assert errors(directory=0o2775) == ["CONFIG_DIRECTORY_PERMISSIONS", *expected]
+    assert errors(file_owner=other) == ["CONFIG_OWNER", *expected]
+
+
+@pytest.mark.parametrize("bits", [0o600, 0o400])
+def test_bound_kernel_state_is_private_and_reusable(live_kernel, tmp_path, bits):
+    file, _ = live_kernel
+    file.chmod(bits)
+    report = {}
+    selected = settings._notebook_settings(os.environ, report)
+    assert settings.read_settings(selected, {"FIRST"}, report=report) == {"FIRST": "first"}
+    assert "справочно" in report["Каталог уровня 2 (HOME)"]
+    settings.bind_settings(selected)
+    assert settings.read_settings(settings.selected_settings(), {"SECOND"}) == {"SECOND": "second"}
+    state, verify = private_state_directory()
+    assert state == tmp_path / ".stratbox-work" and stat.S_IMODE(state.stat().st_mode) in (0o700, 0o2700)
+    (tmp_path / "sibling").touch()
+    (state / "journal").touch()
+    verify()
+    assert private_state_directory()[0] == state
+    state.rename(tmp_path / "saved")
+    state.mkdir(mode=0o700)
+    with pytest.raises(LaunchError, match="STATE_CHANGED"):
+        verify()
+
+
+@pytest.mark.parametrize("change", ["kernel", "uid-path", "source", "policy", "host", "keys", "file"])
+def test_changed_kernel_authority_stops_before_next_group(live_kernel, tmp_path, monkeypatch, change):
+    file, shell = live_kernel
+    selected = settings._notebook_settings(os.environ, {})
+    settings.bind_settings(selected)
+    if change == "kernel":
+        shell.kernel = object()
+    elif change == "uid-path":
+        monkeypatch.setattr(Path, "home", lambda: tmp_path.parent)
+    elif change == "source":
+        monkeypatch.setenv("STRATBOX_SETTINGS_FILE", str(file))
+    elif change == "policy":
+        monkeypatch.setattr(settings, "_launch_policy", lambda: ((), (), None, None))
+    elif change == "host":
+        monkeypatch.setenv("STRATBOX_HOST_POLICY", "routed_only")
+    elif change == "keys":
+        file.parent.chmod(0o700)
+    else:
+        file.rename(file.with_suffix(".old"))
+        file.write_text("SECOND=replaced")
+        file.chmod(0o600)
+    with pytest.raises(LaunchError, match="CONFIG_CHANGED"):
+        settings.read_settings(selected, {"SECOND"})
+
+
+@pytest.mark.parametrize("route", ["sdk", "copy", "managed", "alternate", "fallback", "local", "colab"])
+def test_other_routes_stay_strict(live_kernel, tmp_path, monkeypatch, route):
+    import sys
+    file, _ = live_kernel
+    if route == "alternate":
+        other = tmp_path / "other/keys/stratbox.env"
+        other.parent.mkdir(parents=True)
+        file.rename(other)
+        monkeypatch.setenv("STRATBOX_SETTINGS_FILE", str(other))
+    if route == "fallback":
+        file.rename(tmp_path / "filestore.env")
+    if route == "local":
+        monkeypatch.setenv("STRATBOX_LAUNCH", "local")
+    if route == "colab":
+        monkeypatch.setitem(sys.modules, "google.colab", object())
+    selected = (settings.resolve_settings(os.environ, tmp_path) if route == "sdk" else
+                settings._notebook_settings(dict(os.environ) if route == "copy" else os.environ, {}))
+    expected = "CONFIG_POLICY_REQUIRED" if route == "managed" else "CONFIG_DIRECTORY_PERMISSIONS"
+    with pytest.raises(LaunchError, match=expected):
+        settings.read_settings(selected, {"FIRST"}, managed=route == "managed")
+
+
+@pytest.mark.parametrize("leaf", ["keys", "keys/work", "other", ".stratbox-work"])
+def test_state_route_cannot_broaden_access(live_kernel, tmp_path, monkeypatch, leaf):
+    settings.bind_settings(settings._notebook_settings(os.environ, {}))
+    state = tmp_path / leaf
+    if leaf == ".stratbox-work":
+        state.mkdir()
+        state.chmod(0o2775)
+    monkeypatch.setenv("STRATBOX_STATE_DIRECTORY", str(state))
+    code = "STATE_INVALID_PATH" if leaf.startswith("keys") else "STATE_PERMISSIONS"
+    with pytest.raises(LaunchError, match=code):
+        private_state_directory()

@@ -551,6 +551,8 @@ def _checkout_pair(base, separate):
         final = base / package.replace("_", "-")
         if final != repo:
             repo.rename(final)
+    elif not hosts(project):
+        raise LaunchError("CONFIG_MISSING_KEY", "Укажите STRATBOX_GIT_HOST для второго проекта или проверьте объединённый src.")
     elif len(hosts(project)) != 1:
         raise LaunchError("SOURCE_INCOMPATIBLE", "В объединённом проекте ожидается одно расширение среды внутри src.")
     return project
@@ -617,7 +619,7 @@ def _start():
                 for label in _FILE_CHECKS[1:]:
                     STARTUP[label] = "по профилю среды"
             else:
-                binding = resolve_settings(environ, Path.home(), report=STARTUP)
+                binding = _notebook_settings(environ, STARTUP)
                 STARTUP["Файл"] = "выбран" if binding[0] else "отсутствует"
                 if binding[0]:
                     private = _bootstrap_settings(binding)
@@ -649,7 +651,7 @@ def _start():
             project = choices[0]
         else:
             code = "CONFIG_NOT_FOUND" if binding and binding[0] is None else "CONFIG_MISSING_KEY"
-            raise LaunchError(code, "Проверьте ~/keys/stratbox.env, STRATBOX_GIT_CORE или STRATBOX_HOME.")
+            raise LaunchError(code, "Проверьте ~/keys/stratbox.env. Для двух проектов нужны STRATBOX_GIT_CORE и STRATBOX_GIT_HOST. Для локальных исходников задайте STRATBOX_HOME.")
     _stage("Stratbox")
     project = project.resolve()
     source = project / "src/stratbox"
@@ -674,8 +676,8 @@ def _start():
             sys.modules.pop("stratbox", None)
             raise
     version = getattr(sys.modules["stratbox"], "__version__", "")
-    if not re.fullmatch(r"\d+\.\d+\.\d+", version) or tuple(map(int, version.split("."))) < (26, 1222, 1747):
-        raise LaunchError("SOURCE_INCOMPATIBLE", "Требуется Stratbox 26.1222.1747 или новее. Проверьте выбранную ветку и сессию.")
+    if not re.fullmatch(r"\d+\.\d+\.\d+", version) or tuple(map(int, version.split("."))) < (26, 1222, 1851):
+        raise LaunchError("SOURCE_INCOMPATIBLE", "Требуется Stratbox 26.1222.1851 или новее. Проверьте выбранную ветку и сессию.")
     STARTUP["Stratbox"] = version
     if hosted or launch != "shared":
         for label in (*_FILE_CHECKS, "Параметры Git", "Доступ Git", "Расширение"):
@@ -716,6 +718,8 @@ except Exception as failure:
         elif failure.code == "CONFIG_MISSING_KEY" and stage in {"Расширение", "Пространство данных"}:
             stage = "Параметры доступа"
         STARTUP["Этап"] = stage
+        if stage == "Параметры Git" and STARTUP["Доступ Git"] == "не проверено":
+            STARTUP["Доступ Git"] = "не выполнялся"
         if stage in _FILE_CHECKS:
             if STARTUP["Чтение файла"] == "не проверено":
                 STARTUP["Чтение файла"] = "заблокировано"
@@ -731,6 +735,10 @@ except Exception as failure:
     else:
         issue = "SOURCE_INCOMPATIBLE · Проверьте версии, профиль и выбранное ядро Python."
     STARTUP[stage] = issue
+    if "Действие 2" in STARTUP:
+        for label, action in STARTUP.items():
+            if label.startswith("Действие "):
+                print(label, "·", action)
     STARTUP["Готовность"] = "остановлено"
     raise RuntimeError(stage + " · " + issue) from None
 STARTUP["Готовность"] = "выполните проверку 3"
@@ -740,7 +748,7 @@ def close_workspace():
     client.close(globals())
 '''.replace('@READER@', _READER)
 
-CHECK = "## 2. Загрузка и проверка\n\nЕсли запуск остановился, выполните ячейку 6 в том же ядре. Она покажет этап и доступные результаты проверки прав. Для личного файла настроек используйте режим `0600`. Политику платформы задаёт администратор. В Jupyter нажмите **Выполнить всё**. Для каждого блокнота используйте отдельную сессию Python 3.11+. При старте проверяются версии в Git. Библиотеки берутся из текущего Python. Когда в работающей сессии доступно обновление, перезапустите только эту сессию. Для проверки без публикации задайте `PREFLIGHT_ONLY = True`. После расчёта проверьте статус отправки и `PUBLISHED_PATHS`.\n\nВ Colab используется тот же чистый шаблон. При первом онлайн-запуске загружается закреплённая открытая версия. Содержимое `/content` временное."
+CHECK = "## 2. Загрузка и проверка\n\nЕсли запуск остановился, выполните ячейку 6 в том же ядре. Она покажет этап и доступные результаты проверки прав. Для личного `~/keys/stratbox.env` задайте `0600`. В общем режиме Jupyter папка `keys` должна принадлежать вам и исключать общую запись. Для стандартного пути предполагается изоляция HOME площадкой. Явная политика площадки имеет приоритет. В Jupyter нажмите **Выполнить всё**. Для каждого блокнота используйте отдельную сессию Python 3.11+. При старте проверяются версии в Git. Библиотеки берутся из текущего Python. Когда в работающей сессии доступно обновление, перезапустите только эту сессию. Для проверки без публикации задайте `PREFLIGHT_ONLY = True`. После расчёта проверьте статус отправки и `PUBLISHED_PATHS`.\n\nВ Colab используется тот же чистый шаблон. При первом онлайн-запуске загружается закреплённая открытая версия. Содержимое `/content` временное."
 
 WORKSPACE = '''
 if globals().get("client") is not None and globals().get("INSTALL_VERIFIED"):
@@ -764,7 +772,7 @@ else:
 '''
 
 
-DIAGNOSTIC_TITLE = "## 6. Диагностика (по желанию)\n\nВыполните сразу после ошибки ячейки 2 в том же ядре. Уровень 1 обозначает папку файла. HOME отмечен отдельно. Здесь выводятся сохранённые результаты проверки без путей и значений настроек. Файлы повторно не читаются, соединения не открываются."
+DIAGNOSTIC_TITLE = "## 6. Диагностика (по желанию)\n\nВыполните после остановки на любом шаге в том же ядре. Уровень 1 обозначает папку файла. HOME отмечен отдельно. Здесь выводятся сохранённые результаты проверки без путей и значений настроек. Файлы повторно не читаются, соединения не открываются."
 
 DIAGNOSTICS = '''
 def show_diagnostics():
@@ -773,8 +781,12 @@ def show_diagnostics():
     if not report:
         print("Python", sys.version.split()[0], "· выполните ячейки 1 и 2.")
         return
-    for check, status in report.items():
-        print(f"{check:22}  {status}")
+    first = ("Этап", "Готовность", "Блокирующих нарушений", report.get("Этап"))
+    actions = [key for key in report if key.startswith("Действие ")]
+    rest = sorted(report, key=lambda key: report[key] == "не проверено")
+    for check in dict.fromkeys((*first, *actions, *rest)):
+        if check in report:
+            print(f"{check:22}  {report[check]}")
 
 
 show_diagnostics()
@@ -880,7 +892,7 @@ def build(output, *, revision, archive=None):
         '## Source and calculation notebooks\n\n'
         'Open one notebook in Google Colab or local Jupyter, adjust Settings, and run the cells in order. '
         '`MAX_PARALLEL` defaults to 4, or 12 for the original workbook archiver. '
-        'Reduce it on a constrained host. A preflight summary precedes execution. Step 6 shows all available permission checks and the last startup and publication status, even after a failed step 2. Run it in the same kernel. It opens no files or connections. '
+        'Reduce it on a constrained host. A preflight summary precedes execution. Step 6 shows all available permission checks and the last startup and publication status, including failures in steps 2 and 3. Shared Jupyter treats HOME and its ancestors as host infrastructure only for the personal ~/keys/stratbox.env route without a managed policy. Protect the file with mode 0600. Run it in the same kernel. It opens no files or connections. '
         'The notebook reports HTTP 403 responses separately from local skips. '
         'After repeated denials, check access before retrying or provide local data. '
         'Colab raises on failed runs after diagnostics. Partial deliveries remain available. '

@@ -717,7 +717,8 @@ def test_diagnostics_after_failed_bootstrap_do_not_reopen_settings(cells, tmp_pa
     assert ns["client"] is None
 
 
-def test_all_permission_failures_before_read_or_git(cells, tmp_path, monkeypatch, capsys):
+@pytest.mark.parametrize("kernel", [True, False])
+def test_all_permission_failures_before_read_or_git(cells, tmp_path, monkeypatch, capsys, kernel):
     import os
     import stat
     import subprocess
@@ -738,19 +739,86 @@ def test_all_permission_failures_before_read_or_git(cells, tmp_path, monkeypatch
 
     ns = {}
     exec(cells["settings"], ns)
-    ns.update(IN_COLAB=False, environ={})
+    ns.update(IN_COLAB=False, environ=os.environ if kernel else {})
     with monkeypatch.context() as m:
+        for name in tuple(os.environ):
+            if name.startswith("STRATBOX_"):
+                m.delenv(name)
+        for name in ("google.colab", "google.colab._kernel"):
+            m.delitem(sys.modules, name, raising=False)
+        shell = SimpleNamespace(kernel=object())
+        m.setitem(sys.modules, "IPython", SimpleNamespace(get_ipython=lambda: shell))
         m.setattr(Path, "home", lambda: tmp_path)
         m.setattr(Path, "lstat", metadata)
         m.setattr(os, "open", lambda *a, **k: pytest.fail("read before permission checks"))
         m.setattr(subprocess, "run", lambda *a, **k: pytest.fail("unexpected Git request"))
-        with pytest.raises(RuntimeError, match="Владельцы и права.*CONFIG_OWNER.*3") as exc:
+        expected = "CONFIG_FILE_PERMISSIONS.*0644" if kernel else "CONFIG_OWNER.*3"
+        with pytest.raises(RuntimeError, match="Владельцы и права.*" + expected) as exc:
             exec(cells["install"], ns)
     file.unlink()
     exec(cells["diagnostics"], ns)
     output = capsys.readouterr().out
-    for part in ("CONFIG_OWNER", "CONFIG_DIRECTORY_PERMISSIONS", "CONFIG_FILE_PERMISSIONS",
+    assert ns["STARTUP"]["Блокирующих нарушений"] == ("1" if kernel else "3")
+    for code in ("CONFIG_OWNER", "CONFIG_DIRECTORY_PERMISSIONS"):
+        assert (code in output) == (not kernel)
+    assert ("справочно" in output) == kernel
+    for part in ("CONFIG_FILE_PERMISSIONS",
                  "уровня 2 (HOME)", "2755 · допустимо", "0644", "2775", "заблокировано", "не выполнялся"):
         assert part in output
     assert "opaque-marker" not in output + str(exc.value)
     assert str(tmp_path) not in output and ns["client"] is None
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="POSIX kernel")
+@pytest.mark.parametrize("bits", [0o600, 0o400])
+def test_generated_binding_crosses_into_sdk_and_state(tmp_path, monkeypatch, bits):
+    import os
+    from scripts.build_analytical_notebooks import START
+    from stratbox.sdk import launch_settings as sdk
+
+    for name in tuple(os.environ):
+        if name.startswith("STRATBOX_"):
+            monkeypatch.delenv(name)
+    for name in ("google.colab", "google.colab._kernel"):
+        monkeypatch.delitem(sys.modules, name, raising=False)
+    shell = SimpleNamespace(kernel=object())
+    monkeypatch.setitem(sys.modules, "IPython", SimpleNamespace(get_ipython=lambda: shell))
+    monkeypatch.setattr(Path, "home", lambda: tmp_path)
+    monkeypatch.setattr(sdk, "_binding", None)
+    monkeypatch.setattr(sdk, "_policy_path", lambda: tmp_path / "absent")
+    tmp_path.chmod(0o2775)
+    file = tmp_path / "keys/stratbox.env"
+    file.parent.mkdir()
+    file.parent.chmod(0o2755)
+    file.write_bytes(b"GITLAB_PAT_TOKEN=opaque-marker\nSTRATBOX_GROUP=second\n")
+    file.chmod(bits)
+    ns = dict(environ=os.environ, Path=Path)
+    exec(START.split("def _start():")[0], ns)
+    ns["_policy_path"] = sdk._policy_path
+    selected = ns["_notebook_settings"](os.environ, ns["STARTUP"])
+    assert ns["_bootstrap_settings"](selected) == {"GITLAB_PAT_TOKEN": "opaque-marker"}
+    assert "opaque-marker" not in repr(ns["STARTUP"])
+    sdk.bind_settings(selected)
+    assert sdk.read_settings(sdk.selected_settings(), {"GROUP"}) == {"GROUP": "second"}
+    _, check = sdk.private_state_directory()
+    check()
+    file.chmod(0o644)
+    with pytest.raises(sdk.LaunchError, match="CONFIG_CHANGED"):
+        check()
+
+
+def test_missing_project_addresses_after_successful_read(cells, tmp_path, monkeypatch, capsys):
+    monkeypatch.delenv("STRATBOX_DEVELOPMENT")
+    file = tmp_path / "only.env"
+    file.write_bytes(b"GITLAB_PAT_TOKEN=opaque-marker\n")
+    file.chmod(0o600)
+    ns = {}
+    exec(cells["settings"], ns)
+    ns.update(IN_COLAB=False, environ={"STRATBOX_SETTINGS_FILE": str(file)})
+    with pytest.raises(RuntimeError, match="CONFIG_MISSING_KEY.*STRATBOX_GIT_CORE.*STRATBOX_GIT_HOST"):
+        exec(cells["install"], ns)
+    assert ns["STARTUP"]["Этап"] == "Параметры Git"
+    assert ns["STARTUP"]["Чтение файла"] == "прочитан"
+    file.unlink()
+    exec(cells["diagnostics"], ns)
+    assert "opaque-marker" not in capsys.readouterr().out

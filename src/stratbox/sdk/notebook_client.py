@@ -345,6 +345,7 @@ class NotebookClient:
                 self._access(state, checked.root, write=False)
             return checked
         except BaseException as exc:
+            state.setdefault("STARTUP", {})["Готовность"] = "остановлено"
             if isinstance(exc, LaunchError):
                 report = state.setdefault("STARTUP", {})
                 stage = "Рабочее состояние" if exc.code.startswith("STATE_") else "Повторная проверка"
@@ -430,6 +431,8 @@ class NotebookClient:
 
     def review(self, state):
         report = state["STARTUP"]
+        for key in ("Повторная проверка", "Блокировка", "План"):
+            report.pop(key, None)
         report.update({"Этап": "Проверка", "Готовность": "проверка не завершена",
                        "Чтение": "не проверено", "Право публикации": "не проверено", "Публикация": "не запрошена"})
         requested = self._check(state, reviewing=True)
@@ -437,18 +440,22 @@ class NotebookClient:
         _reset(state)
         self.phase = "checking"
         self.request = requested
-        if self.request != self.checked or self.selection != _selection(state):
-            extras, versions = _validate(state, self.request)
-            state["INSTALLATION"].update(extras=extras, versions=versions)
-            self.selection = _selection(state)
-            self.checked = self.request
-        if isinstance(self.request.root, Path):
-            state["DATA_ROOT"] = self.request.root
         try:
+            if self.request != self.checked or self.selection != _selection(state):
+                report["Этап"] = "Библиотеки"
+                extras, versions = _validate(state, self.request)
+                state["INSTALLATION"].update(extras=extras, versions=versions)
+                self.selection = _selection(state)
+                self.checked = self.request
+                report["Библиотеки"] = "проверены"
+            if isinstance(self.request.root, Path):
+                state["DATA_ROOT"] = self.request.root
             if isinstance(self.request.root, SharedRoot):
+                report["Этап"] = "Блокировка"
                 lease = self.request.root.acquire_task()
                 lease.__enter__()
                 self._lease = lease
+                report["Блокировка"] = "получена для проверки"
             self._check_directory(state)
             report["Этап"] = "План"
             if self.regional:
@@ -459,9 +466,21 @@ class NotebookClient:
                     open_workspace(state, root=self.request.root)
                 finally:
                     self._workspace = state.get("workspace")
-        except BaseException:
+        except BaseException as exc:
+            self.phase = "failed"
+            report["Готовность"] = "остановлено"
             self.close(state)
+            if isinstance(exc, LaunchError):
+                if exc.code.startswith("STATE_"):
+                    report["Этап"] = "Рабочее состояние"
+                report.update(exc.checks)
+                report[report["Этап"]] = str(exc)
+            elif self._shared and isinstance(exc, OSError) and report["Этап"] not in ("Чтение", "Право публикации"):
+                message = "STORAGE_ACCESS_FAILED · Проверьте рабочий каталог и доступ к данным."
+                report[report["Этап"]] = message
+                raise RuntimeError(message) from None
             raise
+        report["План"] = "готов"
         if not self._shared:
             report["Чтение"] = "пространство открыто"
         report.update({"Этап": "Готовность", "Готовность": "проверка пройдена"})
@@ -480,6 +499,7 @@ class NotebookClient:
                 or (self._shared and self.phase != "reviewed")):
             self.close(state)
             self.phase = "failed"
+            startup["Готовность"] = "повторите проверку 3"
             raise RuntimeError("Review the current settings in Workspace before starting the task.")
         self.phase = "running"
         previous_report = getattr(self.request.root, "last", None)
@@ -512,6 +532,7 @@ class NotebookClient:
                     result = state.get("result")
                     state["run_id"] = getattr(result, "run_id", None)
                     if getattr(result, "outcome", None) in {"failed", "cancelled", "unknown"}:
+                        startup["Публикация"] = "отменена · расчёт не завершён"
                         print("Расчёт не завершён. Публикация отменена. RUN_ID", state["run_id"])
                         if not self.regional:
                             present_result(state)
@@ -524,7 +545,9 @@ class NotebookClient:
                     if (not delivered or delivered.status != "confirmed" or not delivered.total
                             or delivered.confirmed != delivered.total):
                         print("RUN_ID", state["run_id"], "·", getattr(result, "outcome", "unknown"))
-                        startup["Публикация"] = "PUBLICATION_UNCONFIRMED · Проверьте отчёт и RUN_ID."
+                        startup["Публикация"] = ("PUBLICATION_UNCONFIRMED · Подтверждена только часть файлов. Проверьте RUN_ID."
+                                                 if delivered and delivered.status == "partial" else
+                                                 "PUBLICATION_UNCONFIRMED · Проверьте отчёт и RUN_ID.")
                         raise RuntimeError(startup["Публикация"])
                     paths = tuple(self.request.root.published_paths)
                     from stratbox.sdk.analytical.catalog import TASKS

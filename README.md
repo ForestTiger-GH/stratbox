@@ -27,7 +27,11 @@ Alternatively place Git options together in an owner-only UTF-8 settings file
 selected with an absolute `STRATBOX_SETTINGS_FILE`. Otherwise the preferred
 file is `~/keys/stratbox.env`. Only if absent, a unique alternative may be
 selected from the documented [search locations](examples/SHARED_DATA.md).
-Use mode `0600` for personal settings. A host with managed directories can
+Use mode `0600` for personal settings. In shared Jupyter the exact
+`~/keys/stratbox.env` path uses the host's isolation of HOME by default.
+Keep `keys` under your ownership with no group or other writes. The notebook
+reports HOME and higher owners and modes for information. Direct SDK calls
+and alternate paths retain strict checks. A host with managed directories can
 install a [launch policy](examples/SHARED_DATA.md#managed-home-directories)
 before the kernel starts. The notebook verifies it before reading credentials.
 Settings from different files are never combined. An optional pair of

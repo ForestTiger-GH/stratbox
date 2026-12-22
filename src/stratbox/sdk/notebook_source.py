@@ -120,7 +120,7 @@ def _sources(project, hosted, commits):
 
 def open_source(state, *, interface, project, hosted, task, revision, source_commits=None, settings_binding=None):
     """Use one source, without mixing package metadata from other installations."""
-    require_interface(interface, ("notebook", "http", "directory", "history", "binding"))
+    require_interface(interface, ("notebook", "http", "directory", "history", "binding", "notebook_home"))
     if Path(stratbox.__file__).resolve() != project / "src/stratbox/__init__.py":
         raise RuntimeError("Проверьте путь к исходникам Stratbox.")
     if os.environ.get("STRATBOX_MANAGED_FORMAT") and not os.environ.get("STRATBOX_APPROVED_BUILD"):

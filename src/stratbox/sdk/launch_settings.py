@@ -134,7 +134,9 @@ def _launch_policy():
 
 def _select(file, stamp, policy):
     try:
-        return file, (stamp, _chain(file), policy)
+        import os
+        from pathlib import Path
+        return file, (stamp, _chain(file), policy, (os.getuid(), Path.home(), None))
     except OSError:
         raise LaunchError("CONFIG_DIRECTORY_PERMISSIONS", "Проверьте доступ к родительским каталогам.") from None
 
@@ -190,19 +192,60 @@ def resolve_settings(env, home, *, path=None, report=None):
     return _select(file, stamp, policy)
 
 
-def _access_rows(path, stamp, chain, policy, *, managed=False, directory=False):
+def _kernel_route(path):
+    """Recognize only the standard, personal, shared notebook route."""
+    import os
+    import sys
+    from pathlib import Path
+    env = os.environ
+    if (path != Path.home() / "keys/stratbox.env" or Path.home() == Path("/")
+            or env.get("STRATBOX_LAUNCH", "shared") != "shared"
+            or env.get("STRATBOX_SETTINGS_FILE", str(path)) != str(path)
+            or any(k in env for k in ("STRATBOX_PROFILE", "STRATBOX_PROFILE_SHA256",
+                                       "STRATBOX_MANAGED_FORMAT", "STRATBOX_DATA_ROOT", "STRATBOX_APPROVED_BUILD"))
+            or env.get("STRATBOX_HOST_POLICY") == "routed_only"
+            or "google.colab" in sys.modules or "google.colab._kernel" in sys.modules):
+        return None
+    get_shell = getattr(sys.modules.get("IPython"), "get_ipython", None)
+    kernel = getattr(get_shell(), "kernel", None) if callable(get_shell) else None
+    if kernel is None:
+        return None
+    return (id(kernel), env.get("STRATBOX_SETTINGS_FILE"), env.get("STRATBOX_LAUNCH"),
+            env.get("STRATBOX_HOST_POLICY"))
+
+
+def _notebook_settings(env, report):
+    """Called by the shared notebook entry point only. SDK selection stays strict."""
+    import os
+    from pathlib import Path
+    path, pin = resolve_settings(env, Path.home(), report=report)
+    if path is not None:
+        stamp, chain, policy, context = pin
+        route = _kernel_route(path) if env is os.environ and policy is None else None
+        if route is not None:
+            report["Политика"] = "Jupyter · личный каталог keys · изоляция HOME предполагается"
+            pin = (stamp, chain, policy, (*context[:2], route))
+    return path, pin
+
+
+def _access_rows(path, stamp, chain, policy, *, managed=False, directory=False, workspace=False):
     """Collect every independent metadata failure before opening a credential."""
     import os
     import stat
     from pathlib import Path
     uid = os.getuid()
     approved_home, approved_file = policy[-2:] if policy else (None, None)
+    base = Path.home()
+    expected = base / (".stratbox-work" if directory else "keys/stratbox.env")
+    workspace = workspace and path == expected and not managed and policy is None
     checks, errors = {}, []
     if managed and not policy:
         errors.append(("CONFIG_POLICY_REQUIRED", "Управляемый доступ требует системного подтверждения."))
     for level, (parent, ident) in enumerate(zip(path.parents, chain, strict=True), 1):
         _, _, owner, group, mode = ident
-        home = parent == Path.home()
+        home = parent == base
+        infrastructure = workspace and (home or parent in base.parents)
+        personal = workspace and not infrastructure
         label = f"Каталог уровня {level}" + (" (HOME)" if home else "")
         bits = mode & 0o7777
         granted = home and approved_home == (parent, owner, group, bits)
@@ -212,12 +255,15 @@ def _access_rows(path, stamp, chain, policy, *, managed=False, directory=False):
             reasons.append(("CONFIG_INVALID_PATH", "Нужен обычный каталог без ссылок."))
         if home and approved_home and not granted:
             reasons.append(("CONFIG_POLICY_MISMATCH", "Сверьте HOME с политикой платформы."))
-        if not granted:
-            if owner not in (0, uid):
-                reasons.append(("CONFIG_OWNER", "Проверьте владельца или подтверждение изоляции."))
-            if bits & 0o022 and not (not home and owner == 0 and bits & stat.S_ISVTX):
+        if not granted and not infrastructure:
+            if (owner != uid if personal else owner not in (0, uid)):
+                reasons.append(("CONFIG_OWNER", "Проверьте владельца папки keys." if personal else
+                                "Проверьте владельца или подтверждение изоляции."))
+            if bits & 0o022 and not (not personal and not home and owner == 0 and bits & stat.S_ISVTX):
                 reasons.append(("CONFIG_DIRECTORY_PERMISSIONS", "Проверьте общую запись и изоляцию."))
         status = " · ".join(code for code, _ in reasons) or ("подтверждено платформой" if granted else "допустимо")
+        if infrastructure and not reasons:
+            status = "среда Jupyter · справочно"
         checks[label] = f"{who}, {bits:04o} · {status}"
         errors.extend((code, f"{label}, режим {bits:04o}. {hint}") for code, hint in reasons)
     if stamp is None:
@@ -238,7 +284,7 @@ def _access_rows(path, stamp, chain, policy, *, managed=False, directory=False):
         if not exact and owner != uid:
             reasons.append(("CONFIG_OWNER", "Проверьте владельца файла."))
         if not exact and bits not in (0o400, 0o600):
-            reasons.append(("CONFIG_FILE_PERMISSIONS", f"Режим {bits:04o}. Оставьте доступ только владельцу (0600)."))
+            reasons.append(("CONFIG_FILE_PERMISSIONS", f"Файл настроек, режим {bits:04o}. Оставьте доступ только владельцу (0600)."))
     reasons_text = " · ".join(code for code, _ in reasons) or ("подтверждено платформой" if exact else "допустимо")
     label = "Рабочий каталог" if directory else "Файл настроек"
     checks[label] = f"{who}, {bits:04o} · {reasons_text}"
@@ -247,21 +293,34 @@ def _access_rows(path, stamp, chain, policy, *, managed=False, directory=False):
 
 
 def _check_bound(binding, *, managed=False, report=None):
-    path, (stamp, chain, policy) = binding
+    import os
+    from pathlib import Path
+    path, pin = binding
+    if not isinstance(pin, tuple) or len(pin) != 4:
+        raise LaunchError("SOURCE_INCOMPATIBLE", "Обновите блокнот и перезапустите ядро.")
+    stamp, chain, policy, context = pin
+    if not isinstance(context, tuple) or len(context) != 3:
+        raise LaunchError("SOURCE_INCOMPATIBLE", "Обновите блокнот и перезапустите ядро.")
+    uid, home, route = context
     try:
-        if _launch_policy() != policy or _stamp(path.lstat()) != stamp or _chain(path) != chain:
+        if (_launch_policy() != policy or uid != os.getuid() or home != Path.home()
+                or (route is not None and (policy is not None or _kernel_route(path) != route))
+                or _stamp(path.lstat()) != stamp or _chain(path) != chain):
             raise _changed()
     except FileNotFoundError:
         raise LaunchError("CONFIG_NOT_FOUND", "Файл исчез. Повторите запуск.") from None
     except OSError:
         raise LaunchError("CONFIG_FILE_PERMISSIONS", "Проверьте доступ к файлу и каталогам.") from None
-    checks, errors = _access_rows(path, stamp, chain, policy, managed=managed)
+    checks, errors = _access_rows(path, stamp, chain, policy, managed=managed, workspace=route is not None)
     if report is not None:
         report.update(checks)
     if errors:
         code, hint = errors[0]
         if len(errors) > 1:
             hint += f" Всего нарушений: {len(errors)}. См. ячейку 6."
+        checks["Блокирующих нарушений"] = str(len(errors))
+        for index, (reason, advice) in enumerate(errors, 1):
+            checks[f"Действие {index}"] = f"{reason} · {advice}"
         raise LaunchError(code, hint, checks=checks)
     return checks
 
@@ -277,7 +336,7 @@ def read_settings(binding, fields, *, managed=False, report=None):
             report["Расположение"] = "проверено"
         report["Этап"] = "Владельцы и права"
     _check_bound(binding, managed=managed, report=report)
-    stamp, chain, policy = pin
+    stamp, chain, policy, _ = pin
     if report is not None:
         report["Владельцы и права"] = "проверены"
         report["Этап"] = "Чтение файла"
@@ -287,8 +346,7 @@ def read_settings(binding, fields, *, managed=False, report=None):
         raise LaunchError("CONFIG_NOT_FOUND", "Файл исчез. Повторите запуск.") from None
     except OSError:
         raise LaunchError("CONFIG_FILE_PERMISSIONS", "Проверьте доступ к файлу и каталогам.") from None
-    if _launch_policy() != policy:
-        raise _changed()
+    _check_bound(binding, managed=managed)
     if report is not None:
         report["Чтение файла"] = "прочитан"
         report["Этап"] = "Формат"
@@ -356,7 +414,7 @@ def private_state_directory():
         return Path(raw) if raw is not None else Path.home() / ".stratbox-work"
 
     def check(stamp, chain):
-        rows, errors = _access_rows(path, stamp, chain, policy, directory=True)
+        rows, errors = _access_rows(path, stamp, chain, policy, directory=True, workspace=workspace)
         if errors:
             checks = {"Состояние · " + k: v for k, v in rows.items()}
             raise LaunchError("STATE_PERMISSIONS", errors[0][1], checks=checks)
@@ -366,12 +424,22 @@ def private_state_directory():
     path = target()
     if path.anchor != "/" or path == path.parent or ".." in path.parts:
         raise LaunchError("STATE_INVALID_PATH", "Задайте абсолютный путь к отдельному рабочему каталогу.")
-    if _binding and _binding[0]:
-        _check_bound(_binding)
-        if _binding[0].is_relative_to(path):
+    binding = _binding
+    home = Path.home()
+    requested = os.environ.get("STRATBOX_STATE_DIRECTORY")
+    workspace = False
+    if path.is_relative_to(home / "keys"):
+        raise LaunchError("STATE_INVALID_PATH", "Храните рабочий каталог вне папки keys.")
+    if binding and binding[0]:
+        _check_bound(binding)
+        file, (_, file_chain, _, context) = binding
+        if file.is_relative_to(path) or (file.parent.name == "keys" and path.is_relative_to(file.parent)):
             raise LaunchError("STATE_INVALID_PATH", "Храните файл настроек отдельно от рабочего каталога.")
+        workspace = context[2] is not None and path == home / ".stratbox-work"
     try:
         chain = _chain(path)
+        if workspace and chain != file_chain[1:]:
+            raise _changed()
         check(None, chain)
         with _directory_fd(path, chain) as parent:
             try:
@@ -386,12 +454,15 @@ def private_state_directory():
     def verify():
         try:
             if (target() != path or os.getuid() != uid or _launch_policy() != policy
+                    or os.environ.get("STRATBOX_STATE_DIRECTORY") != requested or Path.home() != home
                     or _chain(path) != chain or _identity(path.lstat()) != stamp):
                 raise ValueError
         except (OSError, ValueError, RuntimeError):
             raise LaunchError("STATE_CHANGED", "Рабочий каталог или политика изменились. Перезапустите ядро.") from None
-        if _binding and _binding[0]:
-            _check_bound(_binding)
+        if _binding != binding:
+            raise _changed()
+        if binding and binding[0]:
+            _check_bound(binding)
 
     verify()
     return path, verify

@@ -1,5 +1,13 @@
 # Explicit analytical tasks through the shared executor
 
+Shared Jupyter binds its standard personal settings before loading host
+providers. The kernel, file and directory identities stay pinned across the
+Git read, host activation, preview and execution. The standard route assumes an isolated home and protects both the
+personal file and the private work directory. In step 3 a preview
+requires reading only. A new shared delivery checks the declared writing
+capability before running and validates the receipt afterwards. Step 6 shows
+saved diagnostics in the same kernel without opening another session.
+
 The analytical catalog resolves one handler for each task. Its application
 profiles use ordinary SDK Actions and the same preparation, acceptance and
 execution service as other callers. Controlled verification distinguishes

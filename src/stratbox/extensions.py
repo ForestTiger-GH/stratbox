@@ -8,6 +8,7 @@ from importlib import import_module
 GENERATION = 2
 CAPABILITIES = frozenset({
     "http", "directory", "delivery", "styles", "notebook", "history", "secrets", "binding", "settings", "launch_policy",
+    "notebook_home",
 })
 _EXPORTS = {
     "validate_settings": "stratbox.sdk.launch_settings",

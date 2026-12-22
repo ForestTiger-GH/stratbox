@@ -86,17 +86,31 @@ comments starting with #. The optional STRATBOX_ prefix does not create a
 second independent key. Each consumer checks duplicates in its own group.
 A personal file must be a regular, single-link file owned by the kernel user
 with mode `0600` or `0400`. Use a canonical absolute path without links. The
-first directory in the report is the file's parent. Directories with an
-untrusted owner or shared write access fail the check. A root-owned sticky
-temporary ancestor is allowed. A setgid bit alone is harmless. Leave the host's
-directory permissions unchanged. Start a fresh kernel after any change.
+first directory in the report is the file's parent.
+
+## Shared Jupyter
+
+The default personal route applies only in a live shared Jupyter kernel,
+for the exact `~/keys/stratbox.env` path without an overriding platform policy.
+It assumes the host isolates the user's home. Use this route only where that
+assumption holds. HOME and higher directories are checked for identity and
+type. Their owners and modes are informational. A change to the chain during
+the session stops work. The kernel user must own `keys`, with no group or
+other writes. Mode `2755` is fine. A personal file with mode `0644` still
+blocks reading. For your own verified file, run `chmod 600 -- "$HOME/keys/stratbox.env"`
+in a terminal and restart the kernel. Leave the home directory unchanged.
+
+The same binding covers the default private work directory only. Keep keys
+and work state separate. An alternate work path retains strict parent checks.
+Direct SDK selection, fallback paths and managed profiles retain the strict
+model. It accepts a root-owned sticky temporary ancestor. Local and hosted
+Colab launches use their own data roots and skip personal shared settings.
 
 ## Managed home directories
 
-Use the default personal model whenever possible. A different owner and
-group write access on a managed home require independent confirmation by the
-host. A notebook cannot establish isolation from a group number, a mode, an
-environment flag or a setting in the file it is about to read.
+An installed policy takes priority. Invalid, stale or required but missing
+permissions stop the affected launch. A notebook cannot establish isolation
+from a group number, a mode, an environment flag or a setting in the file.
 
 On a host with an isolated filesystem for each kernel user, an administrator
 can install a per-user `/etc/stratbox/launch.json` before starting the kernel.
@@ -134,7 +148,7 @@ parent outside that home and set both paths before starting the kernel.
 Use separate siblings. Never put secrets in a data root. Check persistence
 across a kernel restart and exclusive access from two processes on the host.
 
-Step 6 can be executed after step 2 fails. It only displays the latest
+Use step 6 after a failure in steps 2, 3 or 4. It only displays the latest
 in-memory checks. A preview or a saved run opened for reading needs no writer.
 A new shared run requires automatic publication. A saved run may also resume
 under manual publication. A read-only profile cannot publish. The review
