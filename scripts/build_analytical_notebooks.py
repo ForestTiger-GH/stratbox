@@ -312,7 +312,11 @@ def _start():
         home = Path(environ.get("STRATBOX_HOME") or Path.home() / "StrategyBox").expanduser()
         if not home.is_absolute() or not home.is_dir():
             raise RuntimeError("Распакуйте исходники в ~/StrategyBox или заданный STRATBOX_HOME.")
-        choices = [p for p in home.iterdir() if p.is_dir() and re.fullmatch("stratbox(-[0-9a-f]{40})?", p.name)]
+        if (home / "src/stratbox/__init__.py").is_file() and (home / "pyproject.toml").is_file():
+            choices = [home]
+        else:
+            choices = [p for p in home.iterdir() if p.is_dir()
+                       and re.fullmatch("stratbox(-(main|master|[0-9a-f]{40}))?", p.name)]
         if len(choices) != 1 or choices[0].is_symlink():
             raise RuntimeError("В StrategyBox должна быть ровно одна распакованная папка stratbox.")
         project = choices[0]
@@ -339,8 +343,8 @@ def _start():
             sys.modules.pop("stratbox", None)
             raise
     version = getattr(sys.modules["stratbox"], "__version__", "")
-    if not re.fullmatch(r"\d+\.\d+\.\d+", version) or tuple(map(int, version.split("."))) < (26, 1222, 1430):
-        raise RuntimeError("Требуется Stratbox 26.1222.1430 или новее. Проверьте папку исходников и сессию.")
+    if not re.fullmatch(r"\d+\.\d+\.\d+", version) or tuple(map(int, version.split("."))) < (26, 1222, 1445):
+        raise RuntimeError("Требуется Stratbox 26.1222.1445 или новее. Проверьте папку исходников и сессию.")
     from stratbox.sdk.notebook_source import open_source
     return open_source(globals(), project=project, hosted=hosted, task=TASK, revision=REVISION)
 
@@ -469,7 +473,7 @@ def build(output, *, revision, archive=None):
         '# Stratbox analytical notebooks\n\n'
         f'Target core revision: `{revision}`.\n\n'
         f'## [Regional mart]({REGIONAL_FILENAME})\n\n'
-        "Open a clean notebook in Python 3.11+ with the required libraries available. In Jupyter extract one source directory under `~/StrategyBox` (or `STRATBOX_HOME`), enter `SHARED_DIRECTORY` in your private copy, then Run All. Use one session per task. Hosted Colab can fetch the pinned public sources on a fresh online run. Leave the address blank there. "
+        "Open a clean notebook in Python 3.11+ with the required libraries available. In Jupyter place one core checkout under `~/StrategyBox` or set `STRATBOX_HOME` to its parent or the checkout itself. Keep companion projects alongside the core, or copy their import packages directly under the core `src`. Enter `SHARED_DIRECTORY` in your private copy, then Run All. Use one session per task. Hosted Colab can fetch the pinned public sources on a fresh online run. Leave the address blank there. "
         'Use `NETWORK="cbr"` for Bank of Russia access, `"offline"` for local data only '
         'or `"registered"` for all supported publishers. '
         'In Colab set `ARCHIVE_FOLDER` to an optional Tabularium checkout or a folder of historical CSVs. '

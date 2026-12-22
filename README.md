@@ -8,10 +8,10 @@ continuing table series.
 ## One notebook per task
 
 Use [a clean notebook](examples/notebooks/) with Python 3.11+ and the libraries
-available to its interpreter. In Jupyter extract one source directory under
-`~/StrategyBox` or the absolute `STRATBOX_HOME`. A source folder named
-`stratbox` or `stratbox-<commit>` is recognized. Keep the approved host
-extension under `extensions/default` in the same home.
+available to its interpreter. In Jupyter keep a single core checkout under
+`~/StrategyBox` or set `STRATBOX_HOME` to an absolute workspace or checkout
+path. Accepted directory names in a workspace include `stratbox`,
+`stratbox-main`, `stratbox-master` and `stratbox-<commit>`.
 
 Enter `SHARED_DIRECTORY` in the first code cell of a private copy and run all
 cells. Use a separate session for each task. A blank selection stops the run.
@@ -23,6 +23,31 @@ Keep addresses and saved output out of the clean templates.
 In hosted Colab leave the shared directory empty. A fresh online session can
 fetch the pinned public sources. Export results before closing the session.
 The notebook does not install or update packages.
+
+## Portable source packages
+
+Use only a trusted workspace. One regular Python package is the portable
+unit. For an example package called `stratbox_sample`, choose **one** location.
+
+| Layout | Package path relative to the workspace |
+| --- | --- |
+| Independent checkout | `stratbox-sample/src/stratbox_sample/` |
+| Package copied into the core source tree | `stratbox/src/stratbox_sample/` |
+| Whole checkout under the source tree | `stratbox/src/stratbox-sample/src/stratbox_sample/` |
+
+The package includes `__init__.py`, its modules and its resources. Use
+package-relative imports and resources. A repository manifest is optional
+for these packages. One package may supply a host through the existing
+`_stratbox_runtime.py` convention with `activate()` and `create_providers()`.
+Additional packages remain unloaded until explicitly imported. Duplicates
+and ambiguous hosts block startup. Restart the session after moving code.
+
+Jupyter binds the workspace automatically. For a Python application running
+from a source checkout, call `stratbox.extensions.activate_sources()` before
+creating the first runtime. The application must already import the intended
+core checkout. Hosted notebooks skip local source discovery. Core builds and
+source exports exclude neighboring packages. Keep separate repositories for
+independently developed code.
 
 ## One data root
 

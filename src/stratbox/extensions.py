@@ -47,6 +47,7 @@ _EXPORTS = {
     "child_path": "stratbox.core.storage.filestore.paths",
     "coverage_digest": "stratbox.transfer",
     "diagnostic": "stratbox.sdk.space.results.shared_directory",
+    "activate_sources": "stratbox.sdk.source_layout",
     "bind_source_factory": "stratbox.core.runtime.discovery",
     "discover_provider_factory": "stratbox.core.runtime.discovery",
     "file_identity": "stratbox.core.storage.bytes",

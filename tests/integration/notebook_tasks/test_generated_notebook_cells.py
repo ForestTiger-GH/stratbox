@@ -607,8 +607,11 @@ def test_jupyter_source_errors_precede_processing(cells, tmp_path, monkeypatch, 
     assert ns["client"] is None and not ns["INSTALL_VERIFIED"] and ns["result"] is None
 
 
-@pytest.mark.parametrize("version", [None, "0.2.1", "26.1221.1705"])
-def test_cold_interpreter_uses_extracted_sources_and_real_binding(tmp_path, version):
+@pytest.mark.parametrize("layout,version", [
+    ("sibling", None), ("copied", "0.2.1"), ("nested", "26.1221.1705"),
+    ("sibling", "26.1221.1705"), ("checkout", None),
+])
+def test_cold_interpreter_uses_extracted_sources_and_real_binding(tmp_path, layout, version):
     import os
     from shutil import copytree, copyfile, ignore_patterns
     import subprocess
@@ -619,20 +622,30 @@ def test_cold_interpreter_uses_extracted_sources_and_real_binding(tmp_path, vers
     project = home / ("stratbox-" + "a" * 40)
     copytree(src / "src/stratbox", project / "src/stratbox", ignore=ignore_patterns("__pycache__"))
     copyfile(src / "pyproject.toml", project / "pyproject.toml")
-    provider = home / "extensions/default"
-    package = provider / "src/unit_host"
-    package.mkdir(parents=True)
-    (package / "__init__.py").touch()
-    (provider / "pyproject.toml").write_text(
-        '[project]\nname = "unit-host"\n[project.entry-points."stratbox.runtime"]\n'
-        'default = "unit_host.runtime:create"\n')
-    (package / "runtime.py").write_text(
+    from shutil import rmtree
+    # Both projects are initially independent, with no packaging metadata.
+    for stem in ("unit-host", "unit-extra"):
+        repo = home / ("stratbox-" + stem)
+        package = repo / "src" / ("stratbox_" + stem.replace("-", "_"))
+        package.mkdir(parents=True)
+        (package / "__init__.py").write_text("answer = 42", encoding="utf-8")
+        (repo / "src/json.py").write_text("raise AssertionError('leaked checkout')")
+    package = home / "stratbox-unit-host/src/stratbox_unit_host"
+    (package / "_stratbox_runtime.py").write_text(
         'from stratbox.extensions import install_location_resolver\n'
-        'def create(): raise AssertionError("no discovery needed")\n'
+        'def create_providers(): raise AssertionError("no discovery needed")\n'
         'def resolve(address):\n'
         '    assert address == "approved"\n'
         '    raise RuntimeError("verified selector")\n'
         'def activate(): install_location_resolver(resolve)\n')
+    for stem in ("unit-host", "unit-extra"):
+        repo = home / ("stratbox-" + stem)
+        package = repo / "src" / ("stratbox_" + stem.replace("-", "_"))
+        if layout == "copied":
+            copytree(package, project / "src" / package.name)
+            rmtree(repo)
+        elif layout == "nested":
+            repo.rename(project / "src" / repo.name)
     shadow = tmp_path / "old"
     shadow.mkdir()
     if version:
@@ -644,6 +657,7 @@ def test_cold_interpreter_uses_extracted_sources_and_real_binding(tmp_path, vers
     check = """
 import json, sys, pathlib
 sys.path.insert(0, sys.argv[1])
+before = list(sys.path)
 cells = [c for c in json.loads(pathlib.Path(sys.argv[2]).read_text(encoding="utf-8"))["cells"]
          if c["cell_type"] == "code"]
 ns = {}
@@ -661,8 +675,15 @@ for run in range(2):
     assert pathlib.Path(stratbox.__file__).resolve().is_relative_to(pathlib.Path(sys.argv[3]))
     assert source_project() == pathlib.Path(sys.argv[3]) / "pyproject.toml"
     assert ns["client"] is None and not ns["INSTALL_VERIFIED"]
+    assert sys.path == before
+    if run == 0:
+        assert 'stratbox_unit_extra' not in sys.modules
+    import stratbox_unit_extra
+    assert stratbox_unit_extra.answer == 42
+    import stratbox_unit_host
+    assert pathlib.Path(stratbox_unit_host.__file__).is_file()
 """
     env = {k: v for k, v in os.environ.items() if not k.startswith(("STRATBOX_", "COLAB_"))}
-    env["STRATBOX_HOME"] = str(home)
+    env["STRATBOX_HOME"] = str(project if layout == "checkout" else home)
     subprocess.run([sys.executable, "-I", "-B", "-c", check, str(shadow), str(path), str(project)],
                    cwd=tmp_path, env=env, check=True, timeout=90)

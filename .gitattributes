@@ -12,3 +12,7 @@
 /scripts export-ignore
 /AGENTS.md export-ignore
 /MANIFEST.in export-ignore
+
+# Omit independently maintained source packages and nested checkouts.
+/src/stratbox_* export-ignore
+/src/stratbox-* export-ignore

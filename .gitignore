@@ -38,3 +38,7 @@ stratbox.env
 # Generated log directories
 /stratbox-system/logs/
 /data/**/logs/
+
+# Source packages developed independently stay out of this checkout's index.
+/src/*
+!/src/stratbox/

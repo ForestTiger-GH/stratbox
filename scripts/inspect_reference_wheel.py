@@ -46,6 +46,16 @@ def inspect_archive(archive: Path, *, source=PACKAGE):
                 raise ValueError('archive.member_not_file:' + name)
             return handle.read()
     try:
+        if archive.suffix == '.whl':
+            foreign = {name for name in regular if not name.startswith(prefix)
+                       and not (name.partition('/')[0].startswith('stratbox-')
+                                and name.partition('/')[0].endswith('.dist-info'))}
+        else:
+            src = candidates[0] + 'src/'
+            foreign = {name for name in regular if name.startswith(src)
+                       and not name.startswith((prefix, src + 'stratbox.egg-info/'))}
+        if foreign:
+            raise ValueError('archive.unexpected_source_root')
         actual = {name[len(prefix):] for name in regular if name.startswith(prefix)
                   and PurePosixPath(name).suffix != '.md' and not name.endswith('/')}
         unsupported = {name for name in unsupported if name.startswith(prefix)}
