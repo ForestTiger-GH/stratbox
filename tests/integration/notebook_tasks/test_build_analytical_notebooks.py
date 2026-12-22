@@ -75,14 +75,15 @@ def test_build_produces_seven_task_clients_and_regional_client(tmp_path):
             assert settings['PREFLIGHT_ONLY'] is settings['DISCOVER'] is False
             assert settings['SHARED_DIRECTORY'] == '' and settings['RESUME_PUBLICATION'] is False
             assert not {'DATA_ROOT_RESOLVER', 'DATA_ROOT_OPTIONS'} & settings.keys()
-            assert settings['REUSE'] == 'missing' and settings['NETWORK'] == 'cbr'
+            assert settings['REUSE'] == 'validate' and settings['NETWORK'] == 'cbr'
             assert 0 < settings['FILE_PREVIEW_LIMIT'] < 20
             assert all(token not in cell.source for cell in cells
                        for token in ("LOCAL_WHEEL", "release.json", "apt-get", "STRICT_INSTALL"))
             assert REVISION in cells[1].source
             assert cells[0].source.startswith('SHARED_DIRECTORY = r""')
             assert 'spec_from_file_location' in cells[1].source
-            assert not any(token in cells[1].source for token in ('"pip"', 'subprocess', '.whl', '.sbx'))
+            assert not any(token in cells[1].source for token in ('"pip"', '.whl', '.sbx'))
+            assert '_git_sources' in cells[1].source and 'ls-remote' in cells[1].source
             assert not {'zip_output', 'max_archive_gib'} & settings['OPTIONS'].keys()
             assert 'DATA_ROOT' in settings and not {'WORK_DIR', 'OUTPUT_DIR'} & settings.keys()
             assert not {'input_dir', 'source', 'index', 'original_inputs', 'originals_dir'} & settings['OPTIONS'].keys()

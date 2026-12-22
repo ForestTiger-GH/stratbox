@@ -8,13 +8,22 @@ continuing table series.
 ## One notebook per task
 
 Use [a clean notebook](examples/notebooks/) with Python 3.11+ and the libraries
-available to its interpreter. In Jupyter keep a single core checkout under
-`~/StrategyBox` or set `STRATBOX_HOME` to an absolute workspace or checkout
-path. Accepted directory names in a workspace include `stratbox`,
-`stratbox-main`, `stratbox-master` and `stratbox-<commit>`.
+available to its interpreter. In Jupyter choose **Run All**. An empty
+`SHARED_DIRECTORY` asks the host to select its default shared directory.
+Set it in a personal copy to choose another folder. A shared location must be
+confirmed before data processing. Use a separate kernel for each task.
 
-Enter `SHARED_DIRECTORY` in the first code cell of a private copy and run all
-cells. Use a separate session for each task. A blank selection stops the run.
+The host can supply trusted HTTPS project URLs in `STRATBOX_GIT_CORE` and
+`STRATBOX_GIT_HOST`. For a combined checkout set only the first variable.
+Each project follows its default branch unless `STRATBOX_GIT_CORE_BRANCH` or
+`STRATBOX_GIT_HOST_BRANCH` selects a branch. Git must be available to Python.
+Use an existing Git credential helper or a personal access token supplied
+privately through `GITLAB_PAT_TOKEN` with Git credential-cache available.
+Never include credentials in a URL. Each kernel fetches its own source tree
+and verifies the Git revisions. A repeat run checks for changes. If a revision
+has changed, restart that kernel and run all cells. An explicit `STRATBOX_HOME`
+can select a trusted local workspace only when no Git source is configured.
+
 Preview with `PREFLIGHT_ONLY = True`. Check the publication status, run ID and
 `PUBLISHED_PATHS`. Private working copies support verification and recovery.
 A restart is needed if the session has already imported a different source.

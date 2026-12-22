@@ -25,7 +25,7 @@ CLIENT_INTERFACE = 1
 _LOADED_BUILD = None
 
 
-def _installed_build(revision, provisioned):
+def _installed_build(revision, provisioned, sources=None):
     global _LOADED_BUILD
     origin = Path(stratbox.__file__).resolve()
     from stratbox.sdk.notebook_requirements import source_project
@@ -57,14 +57,21 @@ def _installed_build(revision, provisioned):
     if provisioned and not pinned:
         raise RuntimeError("Hosted installation differs from the requested source. Start a clean runtime.")
     identity = implementation_identity()
-    if _LOADED_BUILD is not None and _LOADED_BUILD != (origin, identity):
-        raise RuntimeError("Installed Stratbox changed during this session. Restart Python.")
+    selected = origin, identity, sources
+    if _LOADED_BUILD is not None and _LOADED_BUILD != selected:
+        raise RuntimeError("Версия исходников изменилась. Перезапустите ядро и выполните всё.")
     if environ.get("STRATBOX_APPROVED_BUILD", identity) != identity:
         raise RuntimeError("This kernel does not contain its approved Stratbox build.")
-    _LOADED_BUILD = origin, identity
-    return dict(package_version=stratbox.__version__, python_version=sys.version.split()[0],
+    info = dict(package_version=stratbox.__version__, python_version=sys.version.split()[0],
                 build_identity=identity, installation="source" if project is not None else "installed",
                 revision_verified=pinned, source_revision=revision if pinned else None)
+    if sources is not None:
+        if project is None or project.parent != sources.project or provisioned:
+            raise RuntimeError("Проверьте выбранные исходники Stratbox.")
+        info.update(installation="git", source_commits=sources.commits,
+                    revision_verified=True, source_revision=sources.core)
+    _LOADED_BUILD = selected
+    return info
 
 
 _LOCATION_RESOLVER: Callable[[str], SharedRoot | HostRoot] | None = None
@@ -91,9 +98,9 @@ def _location(state, cache=None):
     if type(address) is not str:
         raise TypeError("SHARED_DIRECTORY must be a string.")
     required = state.get("REQUIRE_SHARED", False)
-    if required and not address.strip():
-        raise RuntimeError("Укажите сетевую папку в SHARED_DIRECTORY.")
     resolve = _LOCATION_RESOLVER
+    if required and (resolve is None or (address and not address.strip())):
+        raise RuntimeError("Для SHARED_DIRECTORY требуется подключение к общей папке.")
     if resolve is not None:
         # Only the SDK client owns this single-entry cache. Never trust a
         # resolver, options or an already resolved object in notebook globals.
@@ -214,7 +221,7 @@ def _selection(state):
 class NotebookClient:
     """Hold only attempt-specific state, leaving SDK planning and receipts authoritative."""
 
-    def __init__(self, state, *, task, interface, revision, provisioned=False):
+    def __init__(self, state, *, task, interface, revision, provisioned=False, _sources=None):
         if interface != CLIENT_INTERFACE or state["TASK"] != task:
             raise RuntimeError("Choose a supported notebook and kernel for this task.")
         self.task = task
@@ -227,19 +234,42 @@ class NotebookClient:
         self._locations = {}
         self._workspace = None
         _reset(state)
-        info = _installed_build(revision, provisioned)
+        self._sources = _sources
+        if _sources is None:
+            info = _installed_build(revision, provisioned)
+        else:
+            info = _installed_build(revision, provisioned, _sources)
         self.checked = NotebookRequest.read(state, self._locations)
         self.selection = _selection(state)
         info["extras"], info["versions"] = _validate(state, self.checked)
         info["host_policy"] = HostPolicy.from_environment().mode
         state.update(INSTALLATION=info, WORKSPACE_READY=False, INSTALL_VERIFIED=True)
         self.phase = "ready"
-        print(f"Stratbox {info['package_version']} ({info['installation']}) | Python {info['python_version']} | "
-              f"Host policy: {info['host_policy']} | {', '.join(info['extras'])}")
+        if _sources is not None:
+            label = (f"ядро {_sources.core[:12]} · расширение {_sources.host[:12]}"
+                     if _sources.host else f"единый проект {_sources.core[:12]}")
+            package = sys.modules.get(_sources.package.name)
+            release = getattr(package, "__version__", "")
+            if isinstance(release, str) and release.count(".") == 2 and all(
+                    part.isdecimal() and len(part) <= 8 for part in release.split(".")):
+                info["host_version"] = release
+                label += f" · версия расширения {release}"
+            print(f"Stratbox {info['package_version']} · Python {info['python_version']} · Git · {label}")
+        else:
+            print(f"Stratbox {info['package_version']} ({info['installation']}) | Python {info['python_version']} | "
+                  f"Host policy: {info['host_policy']} | {', '.join(info['extras'])}")
 
     def _check(self, state, *, reviewing=False):
         _require_idle(state)
         try:
+            if self._sources is not None:
+                self._sources.verify()
+                self._sources.verify_binding()
+                info = state.get("INSTALLATION")
+                if (not isinstance(info, dict) or info.get("source_commits") != self._sources.commits
+                        or info.get("source_revision") != self._sources.core
+                        or info.get("revision_verified") is not True or info.get("installation") != "git"):
+                    raise RuntimeError("Изменились сведения о версиях. Выполните блокнот заново.")
             if bool(state.get("REQUIRE_SHARED")) != self._shared:
                 raise RuntimeError("Изменилось назначение. Выполните блокнот заново.")
             if self.environment != _environment() or self.task != state["TASK"]:

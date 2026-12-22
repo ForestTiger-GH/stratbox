@@ -239,3 +239,17 @@ def test_shared_client_checks_primary_destination_before_task(clients, shared, r
         exec(review, state)
     assert not files.writes and not state["WORKSPACE_READY"]
     assert state["result"] is None
+
+
+def test_empty_selection_must_resolve_to_a_shared_root(shared):
+    root, resolve, _ = shared
+    cache = {}
+    state = dict(REQUIRE_SHARED=True, SHARED_DIRECTORY="", DATA_ROOT=None)
+    assert notebook_client._location(state, cache) is root
+    assert notebook_client._location(state, cache) is root
+    resolve.assert_called_once_with("")
+
+
+def test_no_local_fallback_for_empty_required_selection(tmp_path):
+    with pytest.raises(RuntimeError, match="SHARED_DIRECTORY"):
+        notebook_client._location(dict(REQUIRE_SHARED=True, SHARED_DIRECTORY="", DATA_ROOT=tmp_path))

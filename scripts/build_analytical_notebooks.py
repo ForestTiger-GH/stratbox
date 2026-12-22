@@ -175,7 +175,7 @@ TASK_GUIDE = {
 }
 
 COMMON_SETTINGS = '''
-SHARED_DIRECTORY = r""  # Jupyter — впишите сетевую папку без слеша на конце. Colab — оставьте пустым.
+SHARED_DIRECTORY = r""  # Jupyter — пусто для общей папки по умолчанию. Colab — оставьте пустым.
 
 from os import environ
 from pathlib import Path
@@ -191,7 +191,7 @@ DATA_ROOT = Path(environ.get("STRATBOX_DATA_ROOT") or (
     "/content" if IN_COLAB else Path.home() / "stratbox-data"))
 NETWORK = "offline" if environ.get("STRATBOX_HOST_POLICY") == "offline" else "cbr"
 RUN_MODE = "offline" if NETWORK == "offline" else "update"
-REUSE = "validate" if SHARED_DIRECTORY else "missing"  # "missing" — только заполнение пропусков.
+REUSE = "missing" if IN_COLAB else "validate"  # "missing" — только заполнение пропусков.
 OPEN_RUN_ID = None  # Reopen saved results without installation or acquisition.
 RESUME_PUBLICATION = False  # Explicitly publish this saved run to the shared directory.
 PREFLIGHT_ONLY = environ.get("STRATBOX_PREVIEW_ONLY") == "1"
@@ -284,6 +284,239 @@ def _hosted_source(home):
     return root
 
 
+def _source_settings():
+    """Private distributions may supply token-free defaults outside the public tree."""
+    import re
+    from urllib.parse import urlsplit
+
+    defaults = ()
+    core = environ.get("STRATBOX_GIT_CORE", "").strip()
+    host = environ.get("STRATBOX_GIT_HOST", "").strip()
+    if core:
+        urls = (core, host) if host else (core,)
+    elif host:
+        raise RuntimeError("Укажите источник ядра вместе с источником расширения.")
+    else:
+        urls = defaults
+    sources = {}
+    server = urlsplit(defaults[0]).netloc if defaults else None
+    for role, url in zip(("core", "host"), urls):
+        if not re.fullmatch(r"https://[A-Za-z0-9._-]+(?::[0-9]{1,5})?/(?:[A-Za-z0-9._-]+/)*[A-Za-z0-9._-]+", url):
+            raise RuntimeError("Ожидается HTTPS-адрес проекта Git без пароля и параметров.")
+        parts = urlsplit(url)
+        if any(p in (".", "..") for p in parts.path.split("/")) or server not in (None, parts.netloc):
+            raise RuntimeError("Проверьте пути и общий сервер источников.")
+        server = parts.netloc
+        branch = environ.get("STRATBOX_GIT_" + role.upper() + "_BRANCH", "").strip()
+        if branch and (not re.fullmatch(r"[a-zA-Z0-9_][a-zA-Z0-9_./-]*", branch)
+                       or ".." in branch or "//" in branch or branch.endswith(("/", ".", ".lock"))):
+            raise RuntimeError("Проверьте имя ветки Git.")
+        sources[role] = (url, branch)
+    if len(set(urls)) != len(urls):
+        raise RuntimeError("Для объединённого проекта укажите только адрес ядра.")
+    return sources
+
+
+def _personal_token():
+    import os
+    import stat
+
+    key = "GITLAB_PAT_TOKEN"
+    token = environ.get(key, "").strip()
+    if token:
+        return token
+    home = Path.home()
+    for folder in (home / "keys", home, Path("/keys"), home / ".stratbox"):
+        for name in ("stratbox.env",):
+            file = folder / name
+            try:
+                meta = file.lstat()
+            except FileNotFoundError:
+                continue
+            except OSError:
+                raise RuntimeError("Проверьте доступ к личному файлу настроек Git.") from None
+            if (not stat.S_ISREG(meta.st_mode) or file.resolve() != file or meta.st_nlink != 1
+                    or meta.st_size > 65536 or meta.st_mode & 0o077
+                    or not hasattr(os, "getuid") or meta.st_uid != os.getuid()):
+                raise RuntimeError("Проверьте тип и права личного файла настроек Git.")
+            try:
+                flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+                with os.fdopen(os.open(file, flags), "r", encoding="utf-8-sig") as stream:
+                    opened = os.fstat(stream.fileno())
+                    if not os.path.samestat(meta, opened) or opened.st_mode & 0o077:
+                        raise RuntimeError("Проверьте права личного файла настроек Git.")
+                    for line in stream:
+                        label, sep, value = line.partition("=")
+                        if sep and label.strip() in (key, "STRATBOX_" + key):
+                            value = value.strip()
+                            if len(value) > 1 and value[0] == value[-1] and value[0] in ("'", '"'):
+                                value = value[1:-1].strip()
+                            if value:
+                                return value
+            except (OSError, UnicodeError):
+                raise RuntimeError("Не удалось прочитать личные настройки Git.") from None
+    return ""
+
+
+def _git_call(folder, config, args, label, payload=None, timeout=90):
+    import subprocess
+    env = {k: v for k, v in environ.items()
+           if k.upper() in {"HOME", "PATH", "USER", "LOGNAME", "TMPDIR", "TMP", "TEMP", "SYSTEMROOT",
+                            "XDG_CONFIG_HOME", "XDG_RUNTIME_DIR", "SSL_CERT_FILE", "SSL_CERT_DIR",
+                            "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "ALL_PROXY", "DBUS_SESSION_BUS_ADDRESS"}}
+    for key in ("GIT_SSL_CAINFO", "GIT_SSL_CAPATH"):
+        if environ.get(key):
+            env[key] = environ[key]
+    env.update(GIT_TERMINAL_PROMPT="0", GIT_ALLOW_PROTOCOL="https", LC_ALL="C")
+    try:
+        job = subprocess.run(["git", "-c", "http.sslVerify=true", "-c", "http.followRedirects=false",
+                              "-c", "core.hooksPath=" + str(folder / "no-hooks"), *config, *args],
+                             cwd=folder, env=env, input=payload if payload is not None else b"",
+                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=timeout)
+    except FileNotFoundError:
+        raise RuntimeError("Из этого ядра недоступен клиент Git. Проверьте выбранное окружение.") from None
+    except subprocess.TimeoutExpired:
+        raise RuntimeError(label + ". Истекло время ожидания Git.") from None
+    except OSError:
+        raise RuntimeError(label + ". Среда запретила запуск Git.") from None
+    if job.returncode:
+        reason = job.stderr.lower()
+        if args[0] == "credential-cache":
+            hint = "Недоступно временное хранилище доступа Git. Проверьте git-credential-cache."
+        elif b"certificate" in reason or b"ssl" in reason:
+            hint = "Проверьте доверие к сертификату сервера."
+        elif b"authentication" in reason or b"403" in reason or b"401" in reason or b"username" in reason:
+            hint = "Проверьте срок действия личного токена и права на чтение проекта."
+        elif b"resolve host" in reason or b"connect to" in reason:
+            hint = "Сервер Git недоступен из текущего ядра."
+        elif job.returncode == 2 or b"not found" in reason or b"404" in reason:
+            hint = "Проверьте проект, выбранную ветку и право чтения."
+        else:
+            hint = "Не удалось получить или проверить исходники. Код Git " + str(job.returncode) + "."
+        raise RuntimeError(label + ". " + hint) from None
+    return job.stdout
+
+
+def _git_sources(sources):
+    import re
+    import shlex
+    import tempfile
+    from urllib.parse import urlsplit
+
+    previous = globals().get("_STRATBOX_SOURCE_SESSION")
+    if previous and previous[0] != sources:
+        raise RuntimeError("Изменились источники. Перезапустите только эту сессию.")
+    if environ.get("STRATBOX_HOST_POLICY") == "offline":
+        if previous:
+            return previous[2], dict(previous[1])
+        raise RuntimeError("Политика среды запрещает получение кода из Git. Нужна доступная локальная копия.")
+    roles = {"core": "Ядро", "host": "Расширение"}
+    with tempfile.TemporaryDirectory(prefix="sb-git-") as work:
+        root = Path(work).resolve()
+        socket = str(root / "auth")
+        config = []
+        use_cache = False
+        def call(args, role, timeout=90):
+            return _git_call(root, config, args, roles[role], timeout=timeout)
+
+        try:
+            token = _personal_token()
+            if token:
+                if any(c.isspace() or not c.isprintable() for c in token) or len(token) > 4096:
+                    raise RuntimeError("Проверьте формат личного токена Git.")
+                config = ["-c", "credential.helper=", "-c", "credential.useHttpPath=true",
+                          "-c", "credential.helper=cache --socket=" + shlex.quote(socket)]
+                use_cache = True
+                for url, _ in sources.values():
+                    parts = urlsplit(url)
+                    secret = ("protocol=https\nhost=" + parts.netloc + "\npath=" + parts.path[1:]
+                              + "\nusername=oauth2\npassword=" + token + "\n\n").encode()
+                    _git_call(root, ["-c", "credential.useHttpPath=true"],
+                              ["credential-cache", "--socket=" + socket, "--timeout=600", "store"],
+                              "Авторизация Git", payload=secret, timeout=15)
+                    del secret
+                del token
+            for attempt in range(2):
+                commits = {}
+                for role, (url, branch) in sources.items():
+                    ref = "refs/heads/" + branch if branch else "HEAD"
+                    listing = call(["ls-remote", "--exit-code", url, ref], role)
+                    matches = [line.split(b"\t")[0] for line in listing.splitlines()
+                               if line.endswith(b"\t" + ref.encode())]
+                    if len(matches) != 1 or not re.fullmatch(rb"(?:[a-f0-9]{40}|[a-f0-9]{64})", matches[0]):
+                        raise RuntimeError(roles[role] + ". Нельзя определить ревизию выбранной ветки.")
+                    commits[role] = matches[0].decode("ascii")
+                if previous:
+                    if commits != previous[1]:
+                        changes = [roles[k] + " " + previous[1][k][:12] + " → " + sha[:12]
+                                   for k, sha in commits.items() if previous[1].get(k) != sha]
+                        raise RuntimeError(" · ".join(changes) + ". Перезапустите эту сессию и выполните всё.")
+                    return previous[2], dict(commits)
+                if any(k == "stratbox" or k.startswith("stratbox.") for k in tuple(sys.modules)):
+                    raise RuntimeError("В памяти уже есть Stratbox. Перезапустите только эту сессию.")
+                owner = tempfile.TemporaryDirectory(prefix="sb-session-")
+                keep = False
+                try:
+                    base = Path(owner.name).resolve()
+                    for role, (url, branch) in sources.items():
+                        folder = base / ("stratbox" if role == "core" else "stratbox-host")
+                        args = ["clone", "--quiet", "--depth=1", "--no-tags", "--single-branch"]
+                        if branch:
+                            args.extend(["--branch", branch])
+                        call([*args, "--", url, str(folder)], role, 240)
+                        head = call(["-C", str(folder), "rev-parse", "--verify", "HEAD"], role)
+                        if head.strip() != commits[role].encode():
+                            break
+                    else:
+                        project = _checkout_pair(base, "host" in sources)
+                        globals()["_STRATBOX_SOURCE_SESSION"] = (dict(sources), dict(commits), project, owner)
+                        keep = True
+                        return project, commits
+                finally:
+                    if not keep:
+                        owner.cleanup()
+            raise RuntimeError("Ветки изменились при загрузке. Повторите запуск.")
+        finally:
+            if use_cache:
+                try:
+                    _git_call(root, [], ["credential-cache", "--socket=" + socket, "exit"],
+                              "Завершение доступа Git", timeout=10)
+                except RuntimeError:
+                    pass
+
+
+def _checkout_pair(base, separate):
+    import re
+
+    def roots(repo):
+        return [repo, *(p for p in repo.iterdir() if p.name != ".git" and p.is_dir() and not p.is_symlink())]
+
+    def hosts(project):
+        return [p for p in (project / "src").glob("stratbox_*/_stratbox_runtime.py")
+                if p.is_file() and (p.parent / "__init__.py").is_file()]
+
+    candidates = [p for p in roots(base / "stratbox")
+                  if (p / "pyproject.toml").is_file() and (p / "src/stratbox/__init__.py").is_file()]
+    if len(candidates) != 1:
+        raise RuntimeError("Ядро. Проверьте ветку, pyproject.toml и src/stratbox в проекте Git.")
+    project, = candidates
+    if separate:
+        repo = base / "stratbox-host"
+        matches = [m for p in roots(repo) for m in hosts(p)]
+        if len(matches) != 1 or hosts(project):
+            raise RuntimeError("Проверьте наличие ровно одного расширения среды в двух проектах.")
+        marker, = matches
+        package = marker.parent.name
+        if not re.fullmatch(r"stratbox_[a-z][a-z0-9_]*", package) or marker.resolve() != marker:
+            raise RuntimeError("Проверьте структуру исходников расширения.")
+        final = base / package.replace("_", "-")
+        if final != repo:
+            repo.rename(final)
+    elif len(hosts(project)) != 1:
+        raise RuntimeError("В объединённом проекте ожидается одно расширение среды внутри src.")
+    return project
+
+
 def _start():
     import importlib.util
     import re
@@ -295,38 +528,47 @@ def _start():
     hosted = (IN_COLAB and "google.colab._kernel" in sys.modules and Path("/content").is_dir()
               and bool(environ.get("COLAB_RELEASE_TAG") or environ.get("COLAB_BACKEND_VERSION"))
               and not any(k in environ for k in ("STRATBOX_HOST_POLICY", "STRATBOX_APPROVED_BUILD",
-                                                   "STRATBOX_MANAGED_FORMAT", "STRATBOX_HOME")))
+                                                   "STRATBOX_MANAGED_FORMAT", "STRATBOX_HOME",
+                                                   "STRATBOX_GIT_CORE", "STRATBOX_GIT_HOST")))
     if (environ.get("STRATBOX_DEVELOPMENT") == "1" and "get_ipython" not in globals()
             and not IN_COLAB and "stratbox" in sys.modules and "STRATBOX_HOST_POLICY" not in environ):
         from stratbox.sdk import notebook
         return notebook.open_client(globals(), task=TASK, interface=1, revision=REVISION)
     if IN_COLAB and not hosted:
         raise RuntimeError("Не удалось подтвердить размещённую сессию Colab. Загрузка отключена.")
+    source_commits = None
     if hosted:
-        if SHARED_DIRECTORY:
+        if SHARED_DIRECTORY or _source_settings():
             raise RuntimeError("Для Colab используйте чистый блокнот с пустым SHARED_DIRECTORY.")
         project = _hosted_source(Path("/content/StrategyBox"))
     else:
-        if not isinstance(SHARED_DIRECTORY, str) or not SHARED_DIRECTORY.strip():
-            raise RuntimeError("Заполните SHARED_DIRECTORY в первой ячейке и нажмите «Выполнить всё».")
-        home = Path(environ.get("STRATBOX_HOME") or Path.home() / "StrategyBox").expanduser()
-        if not home.is_absolute() or not home.is_dir():
-            raise RuntimeError("Распакуйте исходники в ~/StrategyBox или заданный STRATBOX_HOME.")
-        if (home / "src/stratbox/__init__.py").is_file() and (home / "pyproject.toml").is_file():
-            choices = [home]
+        if not isinstance(SHARED_DIRECTORY, str) or (SHARED_DIRECTORY and not SHARED_DIRECTORY.strip()):
+            raise RuntimeError("Проверьте SHARED_DIRECTORY. Для выбора по умолчанию оставьте пустую строку.")
+        sources = _source_settings()
+        if sources:
+            project, source_commits = _git_sources(sources)
+        elif environ.get("STRATBOX_HOME"):
+            home = Path(environ["STRATBOX_HOME"]).expanduser()
+            if not home.is_absolute() or not home.is_dir():
+                raise RuntimeError("Проверьте явно заданный путь STRATBOX_HOME.")
+            if (home / "src/stratbox/__init__.py").is_file() and (home / "pyproject.toml").is_file():
+                choices = [home]
+            else:
+                choices = [p for p in home.iterdir() if p.is_dir()
+                           and re.fullmatch("stratbox(-(main|master|[0-9a-f]{40}))?", p.name)]
+            if len(choices) != 1 or choices[0].is_symlink():
+                raise RuntimeError("В STRATBOX_HOME должна быть ровно одна папка stratbox.")
+            project = choices[0]
         else:
-            choices = [p for p in home.iterdir() if p.is_dir()
-                       and re.fullmatch("stratbox(-(main|master|[0-9a-f]{40}))?", p.name)]
-        if len(choices) != 1 or choices[0].is_symlink():
-            raise RuntimeError("В StrategyBox должна быть ровно одна распакованная папка stratbox.")
-        project = choices[0]
+            raise RuntimeError("Откройте блокнот с настроенным Git или задайте STRATBOX_GIT_CORE. "
+                               "SHARED_DIRECTORY выбирает только папку данных.")
     project = project.resolve()
     source = project / "src/stratbox"
     entry = source / "__init__.py"
     if (not (source / "sdk/notebook_source.py").is_file() or not (project / "pyproject.toml").is_file()
             or not entry.is_file() or source.resolve() != source or entry.is_symlink()
             or tomllib.loads((project / "pyproject.toml").read_text(encoding="utf-8-sig"))["project"]["name"] != "stratbox"):
-        raise RuntimeError("Неполный или устаревший проект Stratbox. Обновите папку исходников.")
+        raise RuntimeError("Неполный или устаревший проект Stratbox. Проверьте выбранную версию.")
     for key, loaded in tuple(sys.modules.items()):
         if key == "stratbox" or key.startswith("stratbox."):
             file = getattr(loaded, "__file__", None)
@@ -343,10 +585,11 @@ def _start():
             sys.modules.pop("stratbox", None)
             raise
     version = getattr(sys.modules["stratbox"], "__version__", "")
-    if not re.fullmatch(r"\d+\.\d+\.\d+", version) or tuple(map(int, version.split("."))) < (26, 1222, 1445):
-        raise RuntimeError("Требуется Stratbox 26.1222.1445 или новее. Проверьте папку исходников и сессию.")
+    if not re.fullmatch(r"\d+\.\d+\.\d+", version) or tuple(map(int, version.split("."))) < (26, 1222, 1533):
+        raise RuntimeError("Требуется Stratbox 26.1222.1533 или новее. Проверьте выбранную ветку и сессию.")
     from stratbox.sdk.notebook_source import open_source
-    return open_source(globals(), project=project, hosted=hosted, task=TASK, revision=REVISION)
+    return open_source(globals(), project=project, hosted=hosted, task=TASK, revision=REVISION,
+                       source_commits=source_commits)
 
 
 if globals().get("client") is not None:
@@ -363,7 +606,7 @@ def close_workspace():
     client.close(globals())
 '''
 
-CHECK = "## 2. Запуск из исходников\n\nВ Jupyter укажите в первой ячейке путь к доступной сетевой папке. Откройте каждый блокнот в отдельной сессии Python 3.11+ и нажмите **Выполнить всё**. Для проверки без публикации поставьте `PREFLIGHT_ONLY = True`. Вывод покажет результат проверки, а после расчёта — статус отправки и пути на диске. Если в памяти уже другая версия, перезапустите только эту сессию.\n\nВ Colab откройте чистый экземпляр с пустым `SHARED_DIRECTORY`. При первом онлайн-запуске загружается закреплённая версия открытых исходников. Библиотеки используются из текущего Python. Содержимое `/content` временное."
+CHECK = "## 2. Загрузка и проверка\n\nВ Jupyter нажмите **Выполнить всё**. Для каждого блокнота используйте отдельную сессию Python 3.11+. При старте проверяются версии в Git. Библиотеки берутся из текущего Python. Когда в работающей сессии доступно обновление, перезапустите только эту сессию. Для проверки без публикации задайте `PREFLIGHT_ONLY = True`. После расчёта проверьте статус отправки и `PUBLISHED_PATHS`.\n\nВ Colab используйте чистый открытый шаблон с пустым `SHARED_DIRECTORY`. При первом онлайн-запуске загружается закреплённая открытая версия. Содержимое `/content` временное."
 
 WORKSPACE = '''
 if globals().get("client") is not None and globals().get("INSTALL_VERIFIED"):
@@ -397,7 +640,7 @@ def _regional_sources(revision):
          '`wiki/regional-mart`. All calendars start at 31 December 2019. Flows cover the entire month, quarter or year. '
          'Stocks use closing dates. Missing components leave a blank. The last 30 sheets cover SMEs. '
          'The standard profiles exclude mortgage breakdowns and bank offices.'),
-        ('markdown', "## 1. Настройки\n\n**Jupyter** — впишите сетевую папку между кавычками в первой строке и нажмите **Выполнить всё**. **Colab** — оставьте строку пустой. Перед передачей блокнота другому человеку возьмите чистую копию из архива."),
+        ('markdown', "## 1. Настройки\n\n**Jupyter** — оставьте первую строку пустой для папки по умолчанию или укажите свою папку между кавычками. **Colab** — оставьте строку пустой. Передавайте только чистые копии блокнотов."),
         ('code', REGIONAL_SETTINGS.format(task='regional_mart', revision=revision, parallelism=_parallelism('regional_mart'),
                                          **SPECS['regional_mart'].defaults)),
         ('markdown', CHECK),
@@ -454,7 +697,7 @@ def build(output, *, revision, archive=None):
         options = textwrap.indent(textwrap.dedent(options).strip(), '    ')
         sources = (
             ('markdown', f'# {title}\n\n{description}'),
-            ('markdown', "## 1. Настройки\n\n**Jupyter** — впишите сетевую папку между кавычками в первой строке и нажмите **Выполнить всё**. **Colab** — оставьте строку пустой. Перед передачей блокнота другому человеку возьмите чистую копию из архива."),
+            ('markdown', "## 1. Настройки\n\n**Jupyter** — оставьте первую строку пустой для папки по умолчанию или укажите свою папку между кавычками. **Colab** — оставьте строку пустой. Передавайте только чистые копии блокнотов."),
             ('code', SETTINGS.format(task=task, revision=revision, options=options,
                                     parallelism=_parallelism(task))),
             ('markdown', CHECK),
@@ -473,7 +716,7 @@ def build(output, *, revision, archive=None):
         '# Stratbox analytical notebooks\n\n'
         f'Target core revision: `{revision}`.\n\n'
         f'## [Regional mart]({REGIONAL_FILENAME})\n\n'
-        "Open a clean notebook in Python 3.11+ with the required libraries available. In Jupyter place one core checkout under `~/StrategyBox` or set `STRATBOX_HOME` to its parent or the checkout itself. Keep companion projects alongside the core, or copy their import packages directly under the core `src`. Enter `SHARED_DIRECTORY` in your private copy, then Run All. Use one session per task. Hosted Colab can fetch the pinned public sources on a fresh online run. Leave the address blank there. "
+        "Open a clean notebook in Python 3.11+ with the required libraries available. In Jupyter use a trusted Git source configured by the host. A blank `SHARED_DIRECTORY` selects the shared default. To override it, enter a directory in your private copy. Choose Run All. Use one session per task. Hosted Colab can fetch the pinned public sources on a fresh online run. Leave the address blank there. "
         'Use `NETWORK="cbr"` for Bank of Russia access, `"offline"` for local data only '
         'or `"registered"` for all supported publishers. '
         'In Colab set `ARCHIVE_FOLDER` to an optional Tabularium checkout or a folder of historical CSVs. '

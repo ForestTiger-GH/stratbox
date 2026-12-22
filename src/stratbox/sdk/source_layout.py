@@ -37,19 +37,36 @@ def _packages(project):
     for directory in sorted(src.iterdir()):
         if _PACKAGE.fullmatch(directory.name):
             add(directory)
-    for base in (project.parent, src):
+    checkout = project
+    if (project.parent.name == "stratbox" and (project.parent / ".git").is_dir()
+            and not (project / ".git").exists()):
+        checkout = project.parent
+    for base in (checkout.parent, src):
         for repo in sorted(base.iterdir()):
-            if repo == project or not _REPOSITORY.fullmatch(repo.name):
+            if repo in (project, checkout) or not _REPOSITORY.fullmatch(repo.name):
                 continue
             stems = {repo.name, repo.name.removesuffix("-main"), repo.name.removesuffix("-master")}
             for stem in sorted(stems):
                 name = stem.replace("-", "_")
                 if not _PACKAGE.fullmatch(name):
                     continue
-                package = repo / "src" / name
-                if package.exists() or package.is_symlink():
-                    add(package)
+                roots = [repo]
+                if not repo.is_symlink() and (repo / ".git").is_dir():
+                    roots.extend(p for p in repo.iterdir()
+                                 if p.name != ".git" and not p.is_symlink() and p.is_dir())
+                for root in roots:
+                    package = root / "src" / name
+                    if package.exists() or package.is_symlink():
+                        add(package)
     return found
+
+
+def host_package(project):
+    """Return the sole marked package without importing any candidate."""
+    hosts = [p for p in _packages(project).values() if (p / _MARKER).is_file()]
+    if len(hosts) != 1 or (hosts[0] / _MARKER).is_symlink():
+        raise RuntimeError("Требуется ровно одно расширение среды с обычной точкой входа.")
+    return hosts[0]
 
 
 def _digest(package):
