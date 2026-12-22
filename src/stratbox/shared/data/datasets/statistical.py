@@ -77,6 +77,7 @@ class RecordProfile:
     inverse: str
     loss_policy: str
     eligible_uses: tuple[str, ...]
+    wide: tuple = field(default=(), kw_only=True)
 
     def __post_init__(self):
         for name in ('id', 'schema', 'status_encoding', 'writer', 'inverse'):
@@ -84,6 +85,7 @@ class RecordProfile:
         for name in ('order', 'key', 'projected_roles', 'evidence_requirements', 'eligible_uses'):
             object.__setattr__(self, name, identifiers(getattr(self, name),
                                                        required=name in ('order', 'key', 'eligible_uses')))
+        object.__setattr__(self, 'wide', _payload(self.wide))
         if (self.kind not in KINDS or self.loss_policy not in ('exact', 'projection')
                 or not set(self.key) <= set(self.order)):
             raise StratboxValueError('statistics.profile_invalid')

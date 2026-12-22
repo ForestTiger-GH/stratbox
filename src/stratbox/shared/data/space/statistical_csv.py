@@ -101,6 +101,9 @@ def _admit(table, profile, selection, purpose):
             raise ValueError('records.missing_evidence')
     if not set(profile.projected_roles) <= set(profile.order) | set(table.additions):
         raise ValueError('records.role_mismatch')
+    if profile.wide:
+        from stratbox.shared.data.space.wide import admit
+        admit(table, profile)
     return validate_table(table)
 
 
@@ -115,30 +118,36 @@ def encode_group(dataset, profile, selection, *, purpose='source'):
     projected = replace(dataset, rows=tuple({name: row[name] for name in columns if name in row}
                                             for row in dataset.rows))
     validate_table(projected)
-    runs = {name: [] for name in columns}
-    run_count = 0
-    stream = StringIO(newline='')
-    writer = csv.writer(stream, lineterminator='\r\n')
-    writer.writerow(columns)
-    for row in projected.rows:
-        cells = []
-        for name in columns:
-            tag, value = _cell(row[name]) if name in row else ('missing', '')
-            if len(value) > MAX_FIELD:
-                raise ValueError('records.field_limit')
-            run = runs[name]
-            if run and run[-1][0] == tag:
-                run[-1][1] += 1
-            else:
-                run_count += 1
-                if run_count > 250_000:
-                    raise ValueError('records.type_run_limit')
-                run.append([tag, 1])
-            cells.append(value)
-        writer.writerow(cells)
-        if stream.tell() > MAX_BYTES:
-            raise ValueError('records.size_limit')
-    data = stream.getvalue().encode('utf-8')
+    extra = {}
+    if profile.wide:
+        from stratbox.shared.data.space.wide import pivot
+        data, extra['wide'] = pivot(projected, profile, MAX_BYTES)
+        runs = {}
+    else:
+        runs = {name: [] for name in columns}
+        run_count = 0
+        stream = StringIO(newline='')
+        writer = csv.writer(stream, lineterminator='\r\n')
+        writer.writerow(columns)
+        for row in projected.rows:
+            cells = []
+            for name in columns:
+                tag, value = _cell(row[name]) if name in row else ('missing', '')
+                if len(value) > MAX_FIELD:
+                    raise ValueError('records.field_limit')
+                run = runs[name]
+                if run and run[-1][0] == tag:
+                    run[-1][1] += 1
+                else:
+                    run_count += 1
+                    if run_count > 250_000:
+                        raise ValueError('records.type_run_limit')
+                    run.append([tag, 1])
+                cells.append(value)
+            writer.writerow(cells)
+            if stream.tell() > MAX_BYTES:
+                raise ValueError('records.size_limit')
+        data = stream.getvalue().encode('utf-8')
     if len(data) > MAX_BYTES:
         raise ValueError('records.size_limit')
     basis = {field.name: getattr(dataset, field.name) for field in fields(dataset) if field.name != 'rows'}
@@ -148,7 +157,7 @@ def encode_group(dataset, profile, selection, *, purpose='source'):
                       source_columns=source_columns, kind=dataset.kind, row_count=len(projected.rows), columns=columns, types=runs,
                       coverage_identity=dataset.coverage.identity, basis=_portable(basis),
                       sha256=sha256(data).hexdigest(), source_identity=dataset.identity,
-                      projected_identity=projected.identity, loss_policy=profile.loss_policy, losses=losses)
+                      projected_identity=projected.identity, loss_policy=profile.loss_policy, losses=losses, **extra)
     if len(json.dumps(descriptor, ensure_ascii=False).encode()) > MAX_DESCRIPTOR:
         raise ValueError('records.descriptor_limit')
     return {'data': data, 'descriptor': descriptor, 'identity': fingerprint(descriptor)}
@@ -160,6 +169,9 @@ def verify_rows(data, descriptor):
             or descriptor['version'] != VERSION or descriptor['sha256'] != sha256(data).hexdigest()
             or type(descriptor['row_count']) is not int or not 0 <= descriptor['row_count'] <= MAX_ROWS):
         raise ValueError('records.pin_mismatch')
+    if 'wide' in descriptor:
+        from stratbox.shared.data.space.wide import unpivot
+        return unpivot(data, descriptor)
     parsed = decoded_csv(data, max_rows=MAX_ROWS)
     names = next(parsed)
     if tuple(descriptor['columns']) != names or set(names) != set(descriptor['types']):
@@ -196,6 +208,9 @@ def reconstruct(rows, descriptor, profile, selection, *, purpose='source'):
     if (descriptor['profile_identity'] != profile.identity or descriptor['profile_id'] != profile.id
             or descriptor['schema'] != profile.schema or tuple(descriptor['columns']) != profile.order
             or descriptor['loss_policy'] != profile.loss_policy or descriptor['selection_id'] != selection):
+        raise ValueError('records.profile_mismatch')
+    if bool(profile.wide) != ('wide' in descriptor) or (profile.wide and
+            tuple(descriptor['wide']['index']) != profile.wide[1]):
         raise ValueError('records.profile_mismatch')
     basis = _restore(descriptor['basis'])
     if not isinstance(basis, Mapping) or 'rows' in basis:
