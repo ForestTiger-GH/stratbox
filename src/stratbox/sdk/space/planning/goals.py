@@ -94,7 +94,8 @@ def normalize_operation(space, task, options):
     if task == 'operation.records.open':
         if 'reference' in options:
             if (not isinstance(options['reference'], FileRef) or options['reference'].role != 'records'
-                    or not {'profile', 'selection'} <= options.keys()
+                    or ('profile' in options) != ('selection' in options)
+                    or 'profile' not in options and options.get('purpose', 'source') != 'source'
                     or options.keys() - {'reference', 'profile', 'selection', 'purpose'}):
                 raise ValueError('space.record_claim_required')
         elif not {'material', 'claim'} <= options.keys():

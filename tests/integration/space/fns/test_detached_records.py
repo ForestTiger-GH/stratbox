@@ -118,6 +118,11 @@ def test_commit_and_reopen_from_a_clean_root(tmp_path, kind):
     with DataSpace.open(tmp_path, create=False, mode='offline') as reopened:
         selected = reopened.resolve(TARGET, 'records', ISSUE, profile=profile, selection='regions')
         assert selected == ref
+        page = reopened.open_records(selected)
+        assert set(page) == {'rows', 'evidence'}
+        assert page['rows'] == dataset.rows and page['evidence']['verified_rows'] == 1
+        with pytest.raises(ValueError, match='selection_mismatch'):
+            reopened.open_records(selected, profile=profile)
         restored = reopened.open_records(selected, profile=profile, selection='regions')
         assert restored['dataset'].identity == dataset.identity
         assert restored['dataset'].parents == dataset.parents

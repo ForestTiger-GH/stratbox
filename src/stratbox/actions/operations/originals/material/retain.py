@@ -16,7 +16,7 @@ DEFINITION = op(
     function=Function.PERSISTENCE, transitions=(
         case('material', _INPUTS, COMMIT.outputs, calls=(COMMIT.id,), effects=('storage.write',),
              source=True, positions={'material': 'originals', 'reference': 'originals'},
-             evidence=('receipt',)),),
+             together=COMMIT.outputs, evidence=('receipt',)),),
     summary='Retain identified original bytes under an authorised destination.',
     description='Commit a supplied occurrence with its provenance without a second acquisition or parse.',
 )

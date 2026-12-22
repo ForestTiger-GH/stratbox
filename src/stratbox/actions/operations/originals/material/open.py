@@ -28,7 +28,7 @@ DEFINITION = op(
     function=Function.ACQUISITION, transitions=(
         case('pinned', _INPUTS, _OUTPUTS, calls=_CALLS, checks=_CALLS[1:], source=True,
              positions={'reference': 'originals', 'material': 'originals'},
-             together=('material', 'inspection', 'evidence'), evidence=('inspection', 'evidence')),),
+             together=_OUTPUTS, evidence=('inspection', 'evidence', 'assessment')),),
     summary='Verify and identify an immutable original.',
     description='Read one exact receipt, check its bytes and source evidence and return a reusable carrier.',
 )

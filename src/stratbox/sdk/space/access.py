@@ -109,8 +109,8 @@ class SpaceAccess(CandidateAccess, PublicationAccess, TransferAccess):
             return retain(self, profile=profile, selection=selection, dataset=dataset, group=group,
                       asset_id=asset_id, expected_generation=expected_generation, purpose=purpose)
 
-    def open_records(self, reference, *, profile, selection, purpose='source'):
-        """Verify and restore a pinned managed group without reading a source or a remote index."""
+    def open_records(self, reference, *, profile=None, selection=None, purpose='source'):
+        """Read verified rows, or supply profile and selection for a qualified dataset."""
         from stratbox.sdk.space.acquisition.groups import reopen
         self._check()
         return reopen(self, reference, profile, selection, purpose)

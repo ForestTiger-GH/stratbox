@@ -55,21 +55,29 @@ def retain(space, *, profile, selection, dataset, group, asset_id, expected_gene
     return dict(result, references=tuple(space.store.member(key) for key in result['references']))
 
 
-def qualify(space, reference, profile, selection, purpose):
-    """Check receipt, scope and declared controls before loading table bytes."""
-    from stratbox.shared.data.space.statistical_csv import coverage_proof
+def _descriptor(space, reference):
+    """Only registered single-member statistical groups can use this inverse."""
     if reference.role != 'records' or not space.store.check_members((reference,)):
         raise ValueError('records.pin_mismatch')
     metadata = reference.metadata
-    profile = _profile(space, metadata['target'], profile)
     descriptor = metadata.get('descriptor')
-    if not descriptor or not descriptor.get('basis'):
+    if not descriptor:
         raise ValueError('records.basis_required')
     if (descriptor['sha256'] != reference.sha256 or metadata['table_sha256'] != reference.sha256
             or fingerprint(descriptor) != metadata['group_identity']
-            or descriptor['profile_identity'] != profile.identity
-            or descriptor['selection_id'] != selection
             or any(metadata[k] != descriptor[k] for k in ('issue', 'target', 'schema', 'profile_id', 'selection_id'))):
+        raise ValueError('records.pin_mismatch')
+    return descriptor
+
+
+def qualify(space, reference, profile, selection, purpose):
+    """Check receipt, scope and declared controls before loading table bytes."""
+    from stratbox.shared.data.space.statistical_csv import coverage_proof
+    descriptor = _descriptor(space, reference)
+    profile = _profile(space, descriptor['target'], profile)
+    if not descriptor.get('basis'):
+        raise ValueError('records.basis_required')
+    if descriptor['profile_identity'] != profile.identity or descriptor['selection_id'] != selection:
         raise ValueError('records.profile_mismatch')
     coverage = coverage_proof(descriptor)
     if purpose not in coverage.eligible_uses or purpose not in profile.eligible_uses:
@@ -81,11 +89,17 @@ def qualify(space, reference, profile, selection, purpose):
 
 
 def reopen(space, reference, profile, selection, purpose):
-    profile, _ = qualify(space, reference, profile, selection, purpose)
+    if (profile is None) != (selection is None) or profile is None and purpose != 'source':
+        raise ValueError('records.selection_mismatch')
     metadata = reference.metadata
-    descriptor = metadata['descriptor']
+    if profile is None:
+        descriptor = _descriptor(space, reference)
+        options = {}
+    else:
+        profile, _ = qualify(space, reference, profile, selection, purpose)
+        descriptor = metadata['descriptor']
+        options = dict(profile=profile, selection=selection, purpose=purpose)
     material = Material(space.store.read(reference), 'text/csv', metadata['target'], charset='utf-8',
                         metadata={k: metadata[k] for k in ('issue', 'schema', 'profile_id', 'selection_id')})
     with space.box() as box:
-        return invoke(box, 'operation.records.open', dict(material=material, claim=descriptor, profile=profile,
-                                                          selection=selection, purpose=purpose))
+        return invoke(box, 'operation.records.open', dict(options, material=material, claim=descriptor))
