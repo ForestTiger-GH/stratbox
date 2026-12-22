@@ -44,6 +44,9 @@ SME = author_source(SeriesSpec(
             SME_RULES, Applicability(source_ids={"fns.sme"}), parameters=parameter_contracts(('as_of', 'fields', 'statistical_selection')), direct_errors=METHODS_SME_INTERPRET_COUNTERS),
         "command.observations.validate": CommandSpec(MethodRef("stratbox.domains.fns.methods.validation.observations:validate"),
             SME_RULES, Applicability(source_ids={"fns.sme"}), direct_errors=METHODS_VALIDATION_VALIDATE),
+        "command.observations.standardise": CommandSpec(
+            MethodRef("stratbox.domains.fns.methods.alignment:standardise"),
+            SME_RULES, Applicability(source_ids={"fns.sme"})),
         "command.observations.align": CommandSpec(MethodRef("stratbox.domains.fns.methods.alignment.sme:align_observations"),
             SME_RULES, Applicability(source_ids={"fns.sme"}), direct_errors=METHODS_SME_ALIGN_OBSERVATIONS),
     },

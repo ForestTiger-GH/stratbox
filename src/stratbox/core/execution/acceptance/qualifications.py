@@ -4,6 +4,7 @@ from __future__ import annotations
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.processing.basis import BasisKey, BasisUse, BasisManifest
 from stratbox.shared.data.qualifications import QualificationClaim, QualificationSubject, ScopeRef, RuleDefinition, RuleRef
+from stratbox.shared.data.datasets.statistical import StatisticalTable
 from stratbox.shared.data.datasets.models import SourceDataset, IntegratedDataset, DerivedDataset
 from stratbox.shared.data.materials.attribution import IdentifiedMaterial
 from stratbox.shared.data.physical import WorkbookEvidence, JsonEvidence, DocumentEvidence, TableEvidenceSet
@@ -183,6 +184,15 @@ def qualify_record(record, *, run, task, name, value, inputs, outputs, accepted_
                     uses.append(BasisUse('data', BasisKey('data', ref.accepted_value_id),
                         ref.value_identity, input_name, input_scope, accepted_use=ref))
     actual = tuple(item for item in consumed_basis if isinstance(item, BasisUse))
+    if isinstance(value, StatisticalTable):
+        from stratbox.shared.data.space.statistical_csv import validate_table
+        validate_table(value)
+        if value.receipts:
+            if 'applications' in outputs and tuple(outputs['applications']) != value.receipts:
+                raise StratboxValueError('statistics.receipt_mismatch')
+            actual += tuple(BasisUse('reference', BasisKey('reference', key), digest,
+                receipt.property_id, ScopeRef('source', value.series))
+                for receipt in value.receipts for key, digest in receipt.references.items())
     uses.extend(actual)
     if 'query' in inputs:
         uses.append(BasisUse('selection', BasisKey('selection', scope.key),
@@ -241,7 +251,7 @@ def qualify_record(record, *, run, task, name, value, inputs, outputs, accepted_
     # trusted method produced an output. Source-native material entrances are
     # physical facts; scientific inputs require exact accepted occurrences.
     from stratbox.shared.data.materials.carriers import Material, StagedMaterialRef, ImmutableMaterialRef
-    data_types = (SourceDataset, View, EncodedProduct, Material, StagedMaterialRef,
+    data_types = (SourceDataset, StatisticalTable, View, EncodedProduct, Material, StagedMaterialRef,
         ImmutableMaterialRef, IdentifiedMaterial, WorkbookEvidence, JsonEvidence,
         DocumentEvidence, TableEvidenceSet, DbfEvidence)
     unbound = any(isinstance(item, data_types) and values.identity(item) not in by_identity

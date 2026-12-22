@@ -20,7 +20,7 @@ from stratbox.actions.operations.records.extraction.archive import DEFINITION as
 from stratbox.actions.operations.records.extraction.structured.select import DEFINITION as _18
 from stratbox.actions.operations.records.assembly.merge import DEFINITION as _19
 from stratbox.actions.operations.records.validation.observations import DEFINITION as _20
-from stratbox.actions.operations.universe.alignment.observations import DEFINITION as _21
+from stratbox.actions.operations.records.harmonisation.observations import DEFINITION as _21
 from stratbox.actions.operations.processing.dataset.retain import DEFINITION as _22
 from stratbox.actions.operations.processing.dataset.ingest import DEFINITION as _23
 from stratbox.actions.operations.calculations.change import DEFINITION as _24
@@ -70,7 +70,10 @@ from stratbox.actions.operations.records.interpretation.retain import DEFINITION
 
 from stratbox.actions.operations.wiki.product.render import DEFINITION as RENDER_PRODUCT
 
+from stratbox.actions.operations.records.harmonisation.standardise import DEFINITION as STANDARDISE
+
 DEFINITIONS = (
+    STANDARDISE,
     RENDER_PRODUCT,
     RECORDS_ENCODE,
     RECORDS_RETAIN,

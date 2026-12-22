@@ -88,11 +88,15 @@ def _statistical_cases(identifier, inputs, outputs):
             (dataset, proof), obligations=(check,), selector=TargetSelector(('source',), method=VALIDATE.id))
         return dict(function=Function.VALIDATION, transitions=(
             _explicit(case, checks=(VALIDATE.id,), group=('dataset', 'assessment')),))
-    if identifier == 'operation.observations.align':
-        method = 'command.observations.align'
+    if identifier in ('operation.observations.align', 'operation.observations.standardise'):
+        method = identifier.replace('operation.', 'command.', 1)
+        evidence = tuple(Produces(name, outputs[name].type_id, uses=('evidence',), required=outputs[name].required)
+                         for name in ('applications', 'unresolved', 'gaps'))
         case = Transition('default', (Need('dataset', 'dataset', records, use='harmonisation'),),
-            (dataset,), selector=TargetSelector(('source',), method=method, specialized=True))
-        return dict(function=Function.HARMONISATION, transitions=(additions(case, method=method),))
+            (dataset, proof, *evidence), obligations=(check,),
+            selector=TargetSelector(('source',), method=method, specialized=True))
+        group = tuple(outputs) if identifier.endswith('standardise') else ('dataset', 'assessment')
+        return dict(function=Function.HARMONISATION, transitions=(additions(case, method=method, group=group),))
     if identifier == 'operation.comparison.prepare':
         scope = Need('scope', 'scope')
         operands = (Need('offices', 'offices', records, TargetRelation.OPERAND),

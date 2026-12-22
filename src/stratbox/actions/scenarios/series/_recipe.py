@@ -31,19 +31,24 @@ def refresh(definition, values, parameters, record, catalog=None):
         else:
             steps.extend((Call('acquire', 'operation.series.acquire', {'selection': OutputRef('check', 'selection')}), MapCall('extract', 'operation.series.extract_any', OutputRef('acquire', 'materials'), item_input='material', output_port='dataset'), Call('merge', 'operation.observations.merge', {'datasets': OutputRef('extract', 'items')})))
             dataset = OutputRef('merge', 'dataset')
+    retained = dataset
     if parameters.get('align', False):
         steps.append(Call('align', 'operation.observations.align', {'dataset': dataset}))
         dataset = OutputRef('align', 'dataset')
     outputs = {'dataset': dataset, 'assessment': replace(dataset, path='.'.join(filter(None, (dataset.path, 'assessment'))))}
+    if parameters.get('align', False):
+        outputs['assessment'] = OutputRef('align', 'assessment')
+        definition = replace(definition, outputs={**definition.outputs,
+            'dataset': catalog.get('operation.observations.align').outputs['dataset']})
     obligations = []
     if parameters.get('retain', False) or 'destination' in values:
-        steps.append(Call('retain', 'operation.dataset.retain', {'dataset': dataset, 'destination': InputRef('destination')}))
+        steps.append(Call('retain', 'operation.dataset.retain', {'dataset': retained, 'destination': InputRef('destination')}))
         outputs['retained_reference'] = OutputRef('retain', 'reference')
         outputs['reference'] = outputs['retained_reference']
         obligations.append('retain')
     if parameters.get('ingest', False):
         namespace = 'dataset_destination' if 'dataset_destination' in values else 'destination'
-        steps.append(Call('ingest', 'operation.dataset.ingest', {'dataset': dataset, 'destination': InputRef(namespace)}))
+        steps.append(Call('ingest', 'operation.dataset.ingest', {'dataset': retained, 'destination': InputRef(namespace)}))
         outputs['dataset_snapshot_ref'] = OutputRef('ingest', 'reference')
         if 'reference' not in outputs:
             outputs['reference'] = outputs['dataset_snapshot_ref']

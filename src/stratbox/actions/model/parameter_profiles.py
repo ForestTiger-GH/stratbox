@@ -8,6 +8,8 @@ from stratbox.shared.data.harmonisation.selection import StatisticalSelection
 
 
 _CONTRACTS = {
+    'use': ParameterContract(str, role='selection', description='Intended statistical use.'),
+    'member': ParameterContract(str, role='selection', description='Declared calculation output member.'),
     'properties': ParameterContract((tuple, list), role='selection', description='Requested post-parse properties.'),
     'record_profile': ParameterContract(str, role='selection', description='Registered statistical record profile.'),
     'statistical_selection': ParameterContract(StatisticalSelection, role='selection',

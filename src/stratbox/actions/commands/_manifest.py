@@ -117,7 +117,10 @@ from stratbox.actions.commands.records.validate import DEFINITION as RECORDS_VAL
 
 from stratbox.actions.commands.product.verify import DEFINITION as VERIFY_PRODUCT
 
+from stratbox.actions.commands.observations.standardise import DEFINITION as STANDARDISE
+
 DEFINITIONS = (
+    STANDARDISE,
     VERIFY_PRODUCT,
     RECORDS_VALIDATE,
     INVENTORY_INSPECT,

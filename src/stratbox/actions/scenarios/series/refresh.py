@@ -55,7 +55,7 @@ DEFINITION = ScenarioDefinition(
     recipe=MethodRef('stratbox.actions.scenarios.series._recipe:refresh'),
     summary='Refresh a selected source through acquisition, qualified observations and requested products.',
     description='Refresh a selected source through acquisition, qualified observations and requested products.',
-    parameters=parameter_contracts(('align', 'retain', 'ingest', 'product', 'window', 'max_items', 'completion')),
+    parameters=parameter_contracts(('align', 'properties', 'languages', 'use', 'retain', 'ingest', 'product', 'window', 'max_items', 'completion')),
     possible_calls=frozenset(
         (
             'operation.dataset.ingest',

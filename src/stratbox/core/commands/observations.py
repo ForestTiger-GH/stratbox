@@ -27,6 +27,11 @@ def observations_resolve_revisions(inputs, settings, context):
         verify_certificate=getattr(context, "verify_validation_certificate", None))
 
 
+def standardise(inputs, settings, context):
+    from stratbox.shared.errors import StratboxValueError
+    raise StratboxValueError('statistics.unknown_source')
+
+
 def observations_align(inputs, settings, context):
     return operations.observations_align(inputs, settings, context.parameters,
         verify_certificate=getattr(context, "verify_validation_certificate", None))

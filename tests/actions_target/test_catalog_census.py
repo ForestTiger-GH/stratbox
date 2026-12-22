@@ -338,7 +338,8 @@ P4_ADDITIONS = frozenset({
     'operation.records.retain', 'command.records.reconstruct',
 })
 P13_ADDITIONS = frozenset({'command.product.verify', 'operation.product.render'})
-ACTIVE_ADDITIONS = P3_ADDITIONS | P4_ADDITIONS | P13_ADDITIONS
+P10_ADDITIONS = frozenset({'command.observations.standardise', 'operation.observations.standardise'})
+ACTIVE_ADDITIONS = P10_ADDITIONS | P3_ADDITIONS | P4_ADDITIONS | P13_ADDITIONS
 
 
 def _ports(ports):
@@ -398,7 +399,7 @@ def test_reference_route_port_names_and_overlay_roles():
         'command.table.extract': ('physical inventory', 'tables coverage'),
         'command.table.interpret': ('tables issue', 'dataset assessment'),
         'command.observations.validate': ('dataset', 'dataset assessment'),
-        'command.observations.align': ('dataset', 'dataset assessment'),
+        'command.observations.align': ('dataset', 'dataset assessment applications unresolved gaps'),
         'command.artifact.commit': ('material destination', 'reference receipt'),
         'operation.material.acquire': ('locator query retained claim', 'material'),
         'operation.material.acquire_http': ('locator query retained claim', 'material'),
