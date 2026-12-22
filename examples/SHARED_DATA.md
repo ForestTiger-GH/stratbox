@@ -68,6 +68,8 @@ A `PublicationError` carries a report with a run ID, attempt, step, counts and r
 
 The host grants access to the selected scope independently of publisher network policy. A preview or saved-run open never requests a write. Only a new run or explicit resume may create a release. A configured task writer must allow its primary output role. The confirmed report lists the sealed release, the primary paths and the mapping to actual destinations, including deterministic versions. A partial computation cannot produce a complete release.
 
+A separate export grant (`STRATBOX_EXPORT=1`) allows the current verified selection to be packaged in a shared session. Leave it unset to disable this operation. Folder-level exports are reserved for local workspaces.
+
 For an unmanaged input, supply a relative path under the selected incoming collection in `MANUAL_INPUTS` with value `None` and run a preview. Independently confirm the expected source, size and digest. Supply the tuple `(size, sha256)` for that same path and review again. The client accepts up to 32 files per request and 256 MiB per file. A changed input is rejected. Regional work consumes published data. Set replay before review. Reproduction has no external directory writer.
 
 A host can provide an existing directory through `bind_local(path, check=...)`. The callback must return True while the grant is current. The directory identity is checked again on admission. `ObjectGrant.require` gates an individual resource operation by identity, revision, principal, operation and byte limit. Object-only authority cannot open a notebook tree.

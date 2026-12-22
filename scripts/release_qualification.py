@@ -22,7 +22,9 @@ def digest(path):
 def validate_template(notebook):
     """Check all JSON fields, including material a rendered notebook can hide."""
     metadata = notebook["metadata"]
-    if (set(notebook) != {"metadata", "cells", "nbformat", "nbformat_minor"}
+    if (notebook.get("nbformat") != 4 or notebook.get("nbformat_minor") != 5
+            or type(metadata["stratbox"].get("default_parallelism")) is not int
+            or set(notebook) != {"metadata", "cells", "nbformat", "nbformat_minor"}
             or metadata.get("colab") != {"provenance": []}
             or set(metadata) != {"kernelspec", "language_info", "colab", "stratbox"}
             or metadata["kernelspec"] != dict(name="python3", display_name="Python 3", language="python")
@@ -35,13 +37,15 @@ def validate_template(notebook):
         kind = "code" if index > 1 and index % 2 else "markdown"
         if kind == "code":
             fields.update(("outputs", "execution_count"))
-        if (set(cell) != fields or cell["metadata"] or cell["cell_type"] != kind
+        if (set(cell) != fields or cell["metadata"] != {} or cell["cell_type"] != kind
+                or type(cell["source"]) is not list or any(type(line) is not str for line in cell["source"])
+                or (kind == "code" and (cell["outputs"] != [] or cell["execution_count"] is not None))
                 or cell["id"] != f"{metadata['stratbox']['task']}-{index:02}"):
             raise ValueError("Unexpected client cell.")
         content = "".join(cell["source"])
         clean = content.replace("https://codeload.github.com/ForestTiger-GH/stratbox/zip/", "")
         if re.search(r"(?i)(?:https?|ssh|smb|file)://[a-z0-9_]|[a-z0-9._-]+@[a-z0-9._-]+[:/]|"
-                     r"(?i:token|password)\s*=\s*['\"][^'\"]+['\"]", clean):
+                     r"(?m:^\s*[a-z0-9_]*(?:token|password)\s*=\s*['\"][^'\"\n]+['\"])", clean):
             raise ValueError("Unexpected endpoint or credential in a client.")
 
 

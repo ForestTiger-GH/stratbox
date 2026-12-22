@@ -33,7 +33,7 @@ class HostRoot:
         root = Path(self.path).resolve(strict=True)
         if not root.is_dir():
             raise NotADirectoryError("directory.host_unavailable")
-        if root != Path(self.path) or self.check is not None and not callable(self.check):
+        if root == root.parent or root != Path(self.path) or self.check is not None and not callable(self.check):
             raise ValueError("directory.invalid_grant")
         object.__setattr__(self, "path", root)
         info = root.stat()
@@ -375,7 +375,7 @@ class SharedRoot:
         if self._task == "regional_mart" and required[0].prefix.split("/")[-1] in {"ru-core", "ru-macro"}:
             from stratbox.actions.products.regional_mart.contracts import BOOK_NAMES
             from stratbox.actions.products.regional_mart.periods.publication import check_edition
-            products = tuple(r for r in refs if r.role == "wiki")
+            products = result.product_refs
             index = check_edition(space.store, products)
             books = set(BOOK_NAMES.values())
             required = tuple(r for r in required if r.member in books)

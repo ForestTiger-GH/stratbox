@@ -83,11 +83,54 @@ def package(report, wheel: Path, archive: Path, *, notebooks=None):
     return value
 
 
+def package_sources(notebooks: Path, revision: str, archive: Path):
+    """Check clean source clients and preserve the exact distributed bytes.
+
+    This source-only path makes no claim of an installed runtime qualification.
+    """
+    from tempfile import TemporaryDirectory
+    from scripts.build_analytical_notebooks import build
+    _, entries = clients(notebooks, revision)
+    with TemporaryDirectory() as work:
+        reference = Path(work)
+        build(reference, revision=revision)
+        _, expected = clients(reference, revision)
+        if (entries.keys() != expected.keys() or any(
+                json.loads(raw) != json.loads(expected[name]) for name, raw in entries.items())
+                or (notebooks / "README.md").read_text("utf-8") != (reference / "README.md").read_text("utf-8")):
+            raise ValueError("Source clients differ from the approved generator.")
+    archive.parent.mkdir(parents=True, exist_ok=True)
+    created = False
+    try:
+        with ZipFile(archive, "x") as bundle:
+            created = True
+            for name in sorted(entries):
+                bundle.writestr(ZipInfo("notebooks/" + name), entries[name], compress_type=ZIP_DEFLATED)
+        with ZipFile(archive) as check:
+            if (check.testzip() or check.namelist() != ["notebooks/" + k for k in sorted(entries)]
+                    or any(check.read("notebooks/" + k) != v for k, v in entries.items())):
+                raise ValueError("Source archive differs from the selected clients.")
+    except BaseException:
+        if created:
+            archive.unlink(missing_ok=True)
+        raise
+    return digest(archive)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--source-revision')
     for name in ('report', 'wheel', 'archive', 'notebooks'):
-        parser.add_argument('--' + name, type=Path, required=name != 'notebooks')
+        parser.add_argument('--' + name, type=Path, required=name == 'archive')
     args = parser.parse_args()
+    if args.source_revision is not None:
+        if not args.notebooks or args.report or args.wheel:
+            parser.error('Choose the source revision, notebooks and archive together.')
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+        print(package_sources(args.notebooks, args.source_revision, args.archive))
+        return
+    if not args.report or not args.wheel:
+        parser.error('Supply the installed qualification report and wheel together.')
     print(package(json.loads(args.report.read_text('utf-8')), args.wheel, args.archive,
                   notebooks=args.notebooks))
 

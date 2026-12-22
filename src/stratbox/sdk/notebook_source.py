@@ -152,4 +152,16 @@ def open_source(state, *, interface, project, hosted, task, revision, source_com
         from stratbox.sdk.notebook_client import NotebookClient
         sources.verify_binding()
         return NotebookClient(state, task=task, interface=1, revision=revision, _sources=sources)
-    return notebook.open_client(state, task=task, interface=1, revision=revision)
+    client = notebook.open_client(state, task=task, interface=1, revision=revision)
+    from stratbox.sdk.source_layout import _digest
+    roots = (project / "src/stratbox",) if hosted or local else (project / "src/stratbox", host_package(project))
+    def signature():
+        return (tuple(_digest(p) for p in roots), (project / "pyproject.toml").read_bytes())
+    original = signature()
+
+    def recheck():
+        if signature() != original or (not (hosted or local) and host_package(project) != roots[-1]):
+            raise RuntimeError(_MISMATCH)
+
+    client._source_guard = recheck
+    return client

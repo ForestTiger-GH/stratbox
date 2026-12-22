@@ -479,9 +479,9 @@ def _git_sources(sources):
             return _git_call(root, config, args, roles[role], timeout=timeout)
 
         try:
+            token = _personal_token()
             if _source_settings() != sources:
                 raise RuntimeError("Параметры Git изменились. Проверьте конфигурацию.")
-            token = _personal_token()
             if token:
                 if any(c.isspace() or not c.isprintable() for c in token) or len(token) > 4096:
                     raise RuntimeError("Проверьте формат личного токена Git.")

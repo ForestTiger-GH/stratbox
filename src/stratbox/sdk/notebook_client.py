@@ -227,7 +227,7 @@ def _environment():
 
 def _freeze(value):
     if isinstance(value, Mapping):
-        return ("map", tuple(sorted((str(k), _freeze(v)) for k, v in value.items())))
+        return ("map", tuple(sorted((_freeze(k), _freeze(v)) for k, v in value.items())))
     if isinstance(value, (tuple, list)):
         return (type(value).__name__, tuple(_freeze(v) for v in value))
     if isinstance(value, Path):
@@ -256,6 +256,7 @@ class NotebookClient:
         self.task = task
         self.regional = task == "regional_mart"
         self.environment = _environment()
+        self._source_guard = None
         self.phase = "checking"
         self.request = None
         self._shared = bool(state.get("REQUIRE_SHARED"))
@@ -294,6 +295,8 @@ class NotebookClient:
     def _check(self, state, *, reviewing=False):
         _require_idle(state)
         try:
+            if self._source_guard is not None:
+                self._source_guard()
             if self._sources is not None:
                 self._sources.verify()
                 self._sources.verify_binding()

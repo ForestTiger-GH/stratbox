@@ -200,6 +200,7 @@ class SpaceSession:
         from .location import HostRoot, SharedRoot
         self.location = root if isinstance(root, SharedRoot) else None
         hosted = isinstance(root, HostRoot)
+        self._host_root = root if hosted else None
         if self.location is not None:
             root = self.location.prepare()
         elif hosted:
@@ -280,6 +281,8 @@ class SpaceSession:
                                selected.scope_digest if selected else None])
 
     def _check(self):
+        if self._host_root is not None:
+            self._host_root.revalidate()
         with self._lock:
             if self._closed:
                 raise ValueError('The data space is closed.')
