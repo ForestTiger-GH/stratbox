@@ -60,7 +60,16 @@ from stratbox.actions.operations.calculations.comparison.prepare import DEFINITI
 from stratbox.actions.operations.delivery.files import DEFINITION as DELIVERY_FILES
 from stratbox.actions.operations.delivery.zip import DEFINITION as DELIVERY_ZIP
 
+from stratbox.actions.operations.external.inventory import DEFINITION as INVENTORY_INSPECT
+from stratbox.actions.operations.external.processing import DEFINITION as PROCESSING_ASSESS
+from stratbox.actions.operations.originals.material.open import DEFINITION as ORIGINALS_OPEN
+from stratbox.actions.operations.originals.material.retain import DEFINITION as ORIGINALS_RETAIN
+
 DEFINITIONS = (
+    INVENTORY_INSPECT,
+    PROCESSING_ASSESS,
+    ORIGINALS_OPEN,
+    ORIGINALS_RETAIN,
     READABLES_RESTORE_DBF,
     RECORDS_OPEN,
     UNIVERSE_INTEGRATE,

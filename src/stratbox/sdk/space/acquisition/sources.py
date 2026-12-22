@@ -1,5 +1,6 @@
 """Resolve a single physical publication through the admitted source actions."""
 
+from contextlib import suppress
 from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
@@ -12,6 +13,7 @@ from stratbox.shared.data.materials.attribution import resolve_material_semantic
 from stratbox.shared.data.materials.carriers import Material, ImmutableMaterialRef
 from stratbox.shared.data.selection import IssueQuery
 from stratbox.shared.data.space.layout import relative_path
+from stratbox.shared.data.space.refs import FileRef
 
 
 @dataclass(frozen=True)
@@ -24,11 +26,26 @@ class Source:
     parent: object = None
 
 
-def invoke(box, action, inputs, target=None, **parameters):
+def invoke(box, action, inputs, target=None, *, after_submit=None, **parameters):
     """Use buffered, portable action outputs within the caller's operating profile."""
     run = getattr(box, '_managed_run', None)
     if run is not None:
-        return run.record_action(box, action, inputs, target, parameters)
+        if after_submit is None:
+            return run.record_action(box, action, inputs, target, parameters)
+        return run.record_action(box, action, inputs, target, parameters, after_submit=after_submit)
+    if after_submit is not None:
+        handle = box.submit(action, target=target, inputs=inputs, parameters=parameters)
+        try:
+            after_submit()
+        except BaseException:
+            with suppress(Exception):
+                handle.cancel()
+            with suppress(Exception):
+                handle.result().close()
+            raise
+        with handle.result() as result:
+            result.require()
+            return {key: result.output(key) for key in result.outputs}
     with box.invoke(action, target=target, inputs=inputs, parameters=parameters) as result:
         result.require()
         return {key: result.output(key) for key in result.outputs}
@@ -182,6 +199,8 @@ def source(box, target, route, issue, supplied, filename, fmt, observed_at, *, l
     if remote:
         supplied, issue, filename, discovery, observation = _download(
             box, target, issue, route, fmt, listing=listing, pool=pool, transfer=transfer)
+    if isinstance(supplied, bytes):
+        supplied = Material(supplied)
     semantic = resolve_material_semantics(supplied)
     carrier = semantic.carrier
     if not isinstance(carrier, Material) and not (remote and transfer and isinstance(carrier, ImmutableMaterialRef)):
@@ -259,10 +278,117 @@ def source(box, target, route, issue, supplied, filename, fmt, observed_at, *, l
         receipt.update(observed_at=issue)
     if not issue and route.partition != "rolling":
         raise ValueError(f"A qualified publication issue is required for {target}.")
+    if not remote:
+        _check_claim(semantic, route, issue)
     metadata = {"issue_id": issue, "asset_id": route.asset_id, "filename": str(name)}
     value = (Material(carrier.data, carrier.media_type, target, charset=carrier.charset, metadata=metadata)
              if isinstance(carrier, Material) else carrier)
     return Source(value, issue, str(name), fmt, receipt)
+
+
+def _check_claim(semantic, route, issue):
+    """Reject contradictions before normalising the carrier for a consumer."""
+    info = semantic.metadata
+    carrier = semantic.carrier
+    allowed = {None, route.target, route.publication_id}
+    if (carrier.source_id not in allowed or info.get('source_id') not in allowed
+            or info.get('target') not in allowed
+            or semantic.attribution and carrier.source_id not in {None, semantic.source_id}):
+        raise ValueError('source.context_conflict')
+    if info.get('source_sha256', semantic.physical_identity.sha256) != semantic.physical_identity.sha256:
+        raise ValueError('space.original_pin_mismatch')
+    if info.get('asset_id') not in (None, '', route.asset_id):
+        raise ValueError('source.selected_asset_conflict')
+    selected = issue or info.get('issue_id')
+    if selected and info.get('issue') and as_text(info['issue']) != as_text(selected):
+        raise ValueError('intake.issue_conflict')
+    for use in semantic.source_uses:
+        key = use.coordinate
+        if (key.source_id not in allowed or key.asset_id not in (None, route.asset_id)
+                or selected and key.issue_id not in (None, selected)
+                or key.material_identity not in (None, semantic.physical_identity)):
+            raise ValueError('source.context_conflict')
+
+
+def _check_pin(route, ref, issue, sha256):
+    from stratbox.sdk.space.intake.recognition import partition
+    info = ref.metadata
+    day = ref_issue(ref)
+    expected = '/'.join((route.prefix, partition(route, day), route.slot))
+    if (ref.role != 'originals' or not ref.member.startswith('source.') or '/' in ref.member
+            or ref.prefix != expected or info.get('slot') != route.slot
+            or info.get('target') != route.target or info.get('publication_id') != route.publication_id
+            or info.get('asset_id') != route.asset_id or info.get('issue_id', day) != day
+            or issue is not None and day != as_text(issue)
+            or sha256 is not None and sha256 != ref.sha256
+            or info.get('source_sha256', ref.sha256) != ref.sha256):
+        raise ValueError('space.original_pin_mismatch')
+
+
+def open_original(space, target, issue=None, *, reference=None, asset_id=None, sha256=None):
+    """Open one authenticated local occurrence. A pin never falls back to another revision."""
+    space._check()
+    if reference is not None and not isinstance(reference, FileRef):
+        raise TypeError('An original reference must be a managed FileRef.')
+    if asset_id is None and reference is not None:
+        asset_id = reference.metadata.get('asset_id')
+    route = space.routes.resolve(target, asset_id, purpose='originals')
+    if reference is None:
+        reference = space.resolve(target, issue=issue, asset_id=route.asset_id)
+    ref = space.store.inspect_member(reference)
+    _check_pin(route, ref, issue, sha256)
+    value = original(space, target, ref, route.asset_id)
+    # Inspect the exact bytes that space.read authenticated, without repairing an alias.
+    with space.box() as box:
+        checked = source(box, target, route, value.issue, value.material, value.filename,
+                         value.format, value.evidence.get('observed_at'))
+    return replace(checked, parent=ref, evidence={**value.evidence, 'origin': 'stored',
+                                                 'source_sha256': ref.sha256})
+
+
+def accepted_original(space, box, route, issue, material, filename, fmt, sha256):
+    """Select a supplied body or an explicitly requested publisher read without persistence."""
+    from stratbox.sdk.space.intake.recognition import issue_key, partition
+    day = issue_key(issue)
+    if day:
+        partition(route, day)
+    if material is None and not space.network_allowed(route.target):
+        raise FileNotFoundError('space.publisher_unavailable')
+    item = source(box, route.target, route, day, material, filename, fmt, None,
+                  pool=space._index_pool if space._execution_depth else None)
+    partition(route, item.issue)
+    if sha256 is not None and sha256 != item.material.identity.sha256:
+        raise ValueError('space.original_pin_mismatch')
+    return item
+
+
+def retain_source(space, route, item, *, payload=None):
+    """Write an accepted original once via the route's managed publication owner."""
+    from stratbox.sdk.space.session import current_run
+    run = current_run(space)
+    if run is not None:
+        run.check_cancelled()
+    identity = item.material.identity
+    if item.evidence.get('source_sha256') != identity.sha256:
+        raise ValueError('space.original_pin_mismatch')
+    ref, = space.capture(route.target, item.issue, item.material.data if payload is None else payload,
+                         asset_id=route.asset_id, filename=item.filename, metadata=item.evidence,
+                         role='originals')
+    _check_pin(route, ref, item.issue, identity.sha256)
+    if ref.size != identity.size:
+        raise ValueError('space.original_pin_mismatch')
+    return ref
+
+
+def retain_original(space, target, issue=None, *, material, asset_id=None, filename=None,
+                    format=None, sha256=None):
+    """Retain supplied bytes only. No publisher request or statistical interpretation."""
+    if material is None:
+        raise ValueError('space.original_material_required')
+    route = space.routes.resolve(target, asset_id, purpose='originals')
+    with space.box() as box:
+        item = accepted_original(space, box, route, issue, material, filename, format, sha256)
+        return retain_source(space, route, item)
 
 
 OFFICES = "cbr.service_network.bank_offices"

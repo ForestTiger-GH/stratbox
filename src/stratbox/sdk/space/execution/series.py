@@ -2,15 +2,22 @@
 
 from __future__ import annotations
 
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from contextlib import nullcontext
 from datetime import date
 
 from stratbox.domains.rosstat.common.population.editions import CHANNELS as POPULATION_CHANNELS
-from stratbox.sdk.space.acquisition.sources import OFFICES, as_text, invoke, original, source
+from stratbox.sdk.space.acquisition.failures import session_failed
+from stratbox.sdk.space.acquisition.sources import (
+    OFFICES, Source, accepted_original, as_text, invoke, open_original, original, retain_source, source,
+)
 from stratbox.sdk.space.acquisition.tables import dbf_readables, office_dataset, office_rows, records
 from stratbox.shared.data.codecs.identity import fingerprint
+from stratbox.shared.data.datasets.models import SourceDataset
 from stratbox.shared.data.dbf import DBFPreservationPolicy
+from stratbox.shared.data.space.refs import FileRef
+from stratbox.shared.data.space.source_profiles import source_profile
+from stratbox.shared.errors import StratboxError
 
 
 def _admit(space, resolution):
@@ -26,7 +33,7 @@ def _admit(space, resolution):
 
 def _obtain(space, box, route, issue, *, material=None, filename=None, format=None,
             observed_at=None, captured_on=None, official_as_of=None, policy=None, force=False,
-            retain_original=False, listing=None, resolution=None, _observations=None):
+            retain_original=False, listing=None, resolution=None, _observations=None, _alongside=None):
     """Reuse a confirmed input or receive exactly one body and publish its declared outputs."""
     target, role = route.target, route.entry_role
     if role == "readables" and "dbf-to-csv" not in dict(route.purposes):
@@ -58,7 +65,11 @@ def _obtain(space, box, route, issue, *, material=None, filename=None, format=No
         if resolution.candidates:
             candidate = resolution.candidates[-1]
             issue = candidate.issue
-            if role == 'originals':
+            if (role == 'originals' and _alongside is not None and not resolution.follow_up
+                    and len(resolution.candidates) == 1):
+                # The candidate rechecks its stamp and digest. Share that one read.
+                filename, material = candidate.incoming.path.name, candidate.read()
+            elif role == 'originals':
                 admitted = _admit(space, resolution)
                 if resolution.follow_up is None:
                     cached = admitted
@@ -77,9 +88,11 @@ def _obtain(space, box, route, issue, *, material=None, filename=None, format=No
         if material is None and not network:
             raise FileNotFoundError(f"{target} {as_text(issue)}: supply a file in {space.incoming(target, create=False)}")
         from stratbox.sdk.space.acquisition.retention import Transfer, owner
-        from stratbox.sdk.space.session import current_run
         retain = role == 'originals' or retain_original
-        durable = material is None and (retain or pin is not None)
+        # A requested revalidation needs the journal-backed acquisition owner.
+        # Ordinary parse + retention uses one buffered download and two consumers.
+        durable = material is None and (
+            pin is not None or retain and (_alongside is None or space.reuse == 'validate'))
         with owner(space) if durable else nullcontext(box) as selected:
             transfer = Transfer(space, selected, retain, pin) if durable else None
             decode = role != 'originals' or bool(resolution and resolution.requirement.interpret)
@@ -94,14 +107,18 @@ def _obtain(space, box, route, issue, *, material=None, filename=None, format=No
                 report.update(listing_check=item.evidence['listing_check'], body_check=check, http_status=status,
                               observed_at=item.evidence['observed_at'], sha256=item.material.identity.sha256)
             if retain:
-                run = current_run(space)
-                if run is not None:
-                    run.check_cancelled()
-                payload = transfer.path if transfer and transfer.path else item.material.data
-                cached, = space.capture(target, item.issue, payload, asset_id=route.asset_id,
-                                        filename=item.filename, metadata=item.evidence, role="originals")
-                space.store.verify(cached)
-                item = replace(item, parent=cached)
+                if resolution and resolution.candidates and not resolution.follow_up:
+                    item = replace(item, evidence={**item.evidence, 'channel': 'incoming'})
+
+                def commit():
+                    ref = retain_source(space, route, item, payload=transfer.path if transfer else None)
+                    if transfer:
+                        space.store.verify(ref)
+                    return ref
+
+                cached = _alongside(item, commit) if _alongside is not None else commit()
+                if cached:
+                    item = replace(item, parent=cached)
             if transfer and (digest := transfer.publish(cached or (pin[0] if pin else None))):
                 report['observation'] = digest
     outputs = {"original_refs": (cached,) if cached else ()}
@@ -117,7 +134,7 @@ def _obtain(space, box, route, issue, *, material=None, filename=None, format=No
     return outputs, item
 
 
-def _extract(box, route, item, parameters):
+def _extract(box, route, item, parameters, *, after_submit=None):
     """Interpret one accepted source. A source build precedes alignment or combination."""
     issue = {"issue_id": item.issue, "source_name": item.filename}
     if route.partition == "day":
@@ -126,10 +143,84 @@ def _extract(box, route, item, parameters):
     if route.target == "cbr.service_network.territorial_offices":
         params["as_of"] = issue["as_of"]
     return invoke(box, "operation.series.extract_any", {"material": item.material, "issue": issue},
-                  route.target, **params)["dataset"]
+                  route.target, after_submit=after_submit, **params)["dataset"]
 
 
-def _interpret(space, box, route, item, outputs, parameters):
+@dataclass(frozen=True)
+class OriginalResult:
+    """Independent, in-memory outcomes for one authenticated source body."""
+    source: Source
+    dataset: SourceDataset | None
+    original_ref: FileRef | None
+    parse_error: Exception | None
+    retention_error: Exception | None
+
+
+def _process(box, route, item, parameters, commit=None):
+    """Run the parser in Core while the owning thread handles the optional write."""
+    reference, dataset = item.parent, None
+    parse_error = retention_error = None
+    attempted = False
+
+    def publish():
+        nonlocal reference, attempted, retention_error
+        attempted = True
+        try:
+            reference = commit()
+        except (OSError, KeyError, ValueError, StratboxError) as error:
+            if session_failed(error) or getattr(error, 'outcome', None) in {'cancelled', 'unknown'}:
+                raise
+            retention_error = error
+
+    try:
+        dataset = _extract(box, route, item, parameters, after_submit=publish if commit else None)
+    except (OSError, KeyError, ValueError, StratboxError) as error:
+        if session_failed(error) or getattr(error, 'outcome', None) in {'cancelled', 'unknown'}:
+            raise
+        parse_error = error
+        if commit is not None and not attempted:
+            # Even a failed parser preparation cannot invalidate an admitted original.
+            publish()
+    return OriginalResult(replace(item, parent=reference), dataset, reference, parse_error, retention_error)
+
+
+def process_original(space, target, issue=None, *, material=None, reference=None, asset_id=None,
+                     filename=None, format=None, sha256=None, retain=False, parameters=None):
+    """Parse a publisher body, supplied bytes or a pinned O without any implicit table write.
+
+    With neither material nor reference this is an explicit publisher request.
+    A supplied reference always means local access, including on an online space.
+    Errors before admission reject the request. After admission the two outcomes
+    are returned separately, so a failed copy cannot discard the parsed dataset.
+    """
+    if type(retain) is not bool:
+        raise TypeError('Expected a boolean retention choice.')
+    if reference is not None and (material is not None or filename is not None):
+        raise ValueError('space.ambiguous_material')
+    if reference is not None and asset_id is None and isinstance(reference, FileRef):
+        asset_id = reference.metadata.get('asset_id')
+    route = space.routes.resolve(target, asset_id, purpose='originals')
+    profile = source_profile(route)
+    if target in POPULATION_CHANNELS or target == OFFICES or profile.reader != 'source-observations.v1':
+        raise ValueError('space.no_record_method')
+    options = dict(parameters or {})
+    if 'after_submit' in options or 'format' in options:
+        raise ValueError('space.invalid_parameters')
+    if reference is not None:
+        item = open_original(space, target, issue, reference=reference, asset_id=asset_id, sha256=sha256)
+        if format and format != item.format:
+            raise ValueError('Retained and requested formats differ.')
+    with space.box() as box:
+        if reference is None:
+            item = accepted_original(space, box, route, issue, material, filename, format, sha256)
+
+        def commit():
+            return retain_source(space, route, item)
+
+        return _process(box, route, item, options, commit if retain and reference is None else None)
+
+
+def _interpret(space, box, route, item, outputs, parameters, *, parsed=None):
     if route.target == OFFICES:
         if "records_refs" not in outputs:
             raise ValueError("A bank office refresh requires the observation route.")
@@ -139,7 +230,7 @@ def _interpret(space, box, route, item, outputs, parameters):
         from stratbox.sdk.space.acquisition.dbf import readable_dataset
         item, dataset = readable_dataset(space, box, route, outputs["readable_refs"], parameters)
     else:
-        dataset = _extract(box, route, item, parameters)
+        dataset = parsed if parsed is not None else _extract(box, route, item, parameters)
     outputs["records_refs"] = records(space, route.target, route, item, dataset, parameters=parameters)
     return dataset
 
@@ -194,13 +285,31 @@ def refresh(space, target, issue=None, *, asset_id=None, product=None, scope=Non
             outputs["records_refs"] = resolution.records
             dataset = records_dataset(space, resolution.records[0], box=box)
         else:
-            outputs, item = _obtain(space, box, route, issue, **options)
+            parsed = None
+
+            def alongside(item, commit):
+                nonlocal parsed
+                parsed = _process(box, route, item, parameters or {}, commit)
+                return parsed.original_ref
+
+            regular = (route.entry_role == 'originals' and target not in POPULATION_CHANNELS
+                       and target != OFFICES and source_profile(route).reader == 'source-observations.v1')
+            outputs, item = _obtain(space, box, route, issue,
+                                    _alongside=alongside if regular else None, **options)
             if _accepted is not None:
                 _accepted.extend(ref for key, group in outputs.items() if key.endswith("_refs") for ref in group)
             if route.target in POPULATION_CHANNELS:
                 from stratbox.sdk.space.acquisition.population import publish
                 return publish(space, box, route, item, outputs)
-            dataset = _interpret(space, box, route, item, outputs, parameters or {})
+            if parsed is not None:
+                # The managed refresh contract still requires its requested original.
+                # Preserve accepted refs and never advertise a failed write as confirmed.
+                if parsed.retention_error is not None:
+                    raise parsed.retention_error
+                if parsed.parse_error is not None:
+                    raise parsed.parse_error
+            dataset = _interpret(space, box, route, item, outputs, parameters or {},
+                                 parsed=parsed.dataset if parsed else None)
         if align or product:
             dataset = invoke(box, "command.observations.align", {"dataset": dataset}, target)["dataset"]
         if product:

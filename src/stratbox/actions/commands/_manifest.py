@@ -107,7 +107,10 @@ from stratbox.actions.commands.comparison.prepare import DEFINITION as COMPARISO
 from stratbox.actions.commands.delivery.files import DEFINITION as DELIVERY_FILES
 from stratbox.actions.commands.delivery.zip import DEFINITION as DELIVERY_ZIP
 
+from stratbox.actions.commands.inventory.inspect import DEFINITION as INVENTORY_INSPECT
+
 DEFINITIONS = (
+    INVENTORY_INSPECT,
     READABLES_RESTORE_DBF,
     RECORDS_OPEN,
     UNIVERSE_INTEGRATE,

@@ -98,6 +98,59 @@ class SpaceAccess(CandidateAccess, PublicationAccess, TransferAccess):
                      if r.prefix.endswith('/' + route.slot)
                      and (day is None or r.metadata['issue'] == day))
 
+    def open_original(self, target, issue=None, **options):
+        """Read a pinned original or select the registered local occurrence."""
+        from stratbox.sdk.space.acquisition.sources import open_original
+        return open_original(self, target, issue, **options)
+
+    def retain_original(self, target, issue=None, **options):
+        """Publish an already supplied material under the managed naming profile."""
+        from stratbox.sdk.space.acquisition.sources import retain_original
+        with self._gate:
+            return retain_original(self, target, issue, **options)
+
+    def process_original(self, target, issue=None, **options):
+        """Share a carrier between interpretation and independently requested retention."""
+        from stratbox.sdk.space.execution.series import process_original
+        with self._gate:
+            return process_original(self, target, issue, **options)
+
+    def inspect_inventory(self, target, *, issues=(), roles=('originals', 'records'), asset_id=None,
+                          profile='', selection='', purpose='source', verify=False, limit=256, cursor=''):
+        """Return a local evidence cut without creating folders, repairing files or contacting publishers."""
+        from stratbox.shared.data.space.inventory import InventoryCandidate
+        from stratbox.sdk.space.acquisition.sources import invoke
+
+        self._check()
+        route = self.routes.resolve(target, asset_id)
+        if isinstance(issues, str) or isinstance(roles, str) or type(verify) is not bool:
+            raise ValueError('inventory.invalid_query')
+        roles = tuple(roles)
+        issues = tuple(issue_key(value) for value in issues)
+        if set(roles) - set(SOURCE_ROLES) or not roles or len(roles) > 3 or len(issues) > 4096:
+            raise ValueError('inventory.invalid_query')
+        candidates = []
+        for role in roles:
+            for ref in self.inventory(target, role=role, asset_id=route.asset_id):
+                meta = ref.metadata
+                if issues and meta.get('issue') not in issues:
+                    continue
+                if meta.get('target') != target or meta.get('asset_id', route.asset_id) != route.asset_id:
+                    raise ValueError('inventory.scope_conflict')
+                try:
+                    state = self.store.probe(ref) if verify else 'indexed'
+                except PermissionError:
+                    state = 'inaccessible'
+                candidates.append(InventoryCandidate(
+                    target, route.asset_id, meta.get('issue', ''), role, ref.key, ref.sha256, ref.size, state,
+                    meta.get('profile_id', meta.get('schema', '')), meta.get('selection_id', '')))
+                if len(candidates) > 100_000:
+                    raise ValueError('space.inventory_limit')
+        query = dict(target=target, asset=route.asset_id, issues=issues, roles=roles, profile=profile,
+                     selection=selection, purpose=purpose, closed=True, limit=limit, cursor=cursor)
+        with self.box() as box:
+            return invoke(box, 'operation.inventory.inspect', {'candidates': tuple(candidates), 'query': query})
+
     def resolve(self, target, role='originals', issue=None, *, asset_id=None, table=None,
                 member=None, revision=None, build=None, snapshot_id=None):
         """Pick one member within one edition. A missing table never falls back to an older build."""

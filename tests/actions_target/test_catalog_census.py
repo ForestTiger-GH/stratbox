@@ -336,7 +336,7 @@ P4_ADDITIONS = frozenset({
     'command.records.encode', 'operation.records.encode', 'command.records.commit',
     'operation.records.retain', 'command.records.reconstruct',
 })
-ACTIVE_ADDITIONS = frozenset()
+ACTIVE_ADDITIONS = P3_ADDITIONS
 
 
 def _ports(ports):

@@ -363,6 +363,8 @@ def lifecycle_fixtures(samples):
 
 
 def space_fixtures():
+    from stratbox.shared.data.space.inventory import InventoryCandidate
+    local = InventoryCandidate('fns.sme', 'statistics', '2026-04-10', 'records', 'key', 'a' * 64, 32, 'ready')
     from stratbox.shared.data.space.goals import GoalSpec, ScopeSpec, RunPolicy
     from stratbox.shared.data.space.source_profiles import SourceProfile
     from stratbox.shared.data.space.pins import MemberPin
@@ -379,7 +381,7 @@ def space_fixtures():
     policy = RunPolicy('offline', 'offline', 'missing')
     profile = SourceProfile('population', table='regions')
     return {value.__semantic_type_id__: value for value in (
-        pin, query, page, member, scope, goal, policy, profile)}
+        pin, query, page, member, scope, goal, policy, profile, local)}
 
 
 def statistical_fixtures():

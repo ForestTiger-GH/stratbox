@@ -87,7 +87,7 @@ class ManagedRun:
             finally:
                 self._borrowed.pop()
 
-    def record_prepared(self, box, plan, stage, consume):
+    def record_prepared(self, box, plan, stage, consume, *, after_submit=None):
         """Reconcile the submitted handle even if progress or the consumer fails."""
         self.check_cancelled()
         stream = box.session.journal.checkpoint().stream_id
@@ -101,6 +101,10 @@ class ManagedRun:
                 with self._action_lock:
                     self._actions.append(row)
                 self.progress.register(handle, plan.action_id, stage)
+                if after_submit is not None:
+                    # The action runs in the existing executor. Keep the writer on its owning thread.
+                    self.check_cancelled()
+                    after_submit()
             except BaseException:
                 with suppress(Exception):
                     handle.cancel()
@@ -130,13 +134,13 @@ class ManagedRun:
                 if result is not None:
                     result.close()
 
-    def record_action(self, box, action, inputs, target, parameters):
+    def record_action(self, box, action, inputs, target, parameters, *, after_submit=None):
         self.check_cancelled()
         plan = box.prepare(action, target=target, inputs=inputs, parameters=parameters)
         stage = next((scope.action_stage for scope in plan.scopes
                       if scope.scope_id == 'root' and scope.action_stage), 'acquisition')
         return self.record_prepared(box, plan, stage, lambda result: {
-            name: result.output(name) for name in result.outputs})
+            name: result.output(name) for name in result.outputs}, after_submit=after_submit)
 
     def lineage(self, manifest):
         with self._action_lock:

@@ -1,6 +1,8 @@
 """Bound adapters for qualified material intake, attribution and inspection."""
 from stratbox.core.materials import acquisition, attribution, intake, inspection
 from stratbox.core.publication import artifacts
+from stratbox.shared.data.materials.attribution import resolve_material_semantics
+from stratbox.shared.errors.failures import ExecutionFailure
 
 
 def request_prepare(inputs, settings, context):
@@ -16,7 +18,26 @@ def material_list(inputs, settings, context):
 
 
 def material_identify(inputs, settings, context):
-    return attribution.material_identify(inputs, settings, context.parameters, context)
+    """Check evidence even when the caller supplied an already identified carrier."""
+    result = attribution.material_identify(inputs, settings, context.parameters, context)
+    value = resolve_material_semantics(inputs['material'])
+    for name in ('inspection', 'evidence'):
+        proof = inputs.get(name)
+        if proof is not None and proof.material_identity != value.physical_identity:
+            raise ExecutionFailure('source.acquisition_evidence_conflict')
+    assigned = result['material'].claim
+    expected = inputs.get('claim')
+    asset = inputs.get('asset')
+    if (value.carrier.source_id not in (None, assigned.source_id)
+            or value.metadata.get('source_id') not in (None, assigned.source_id)):
+        raise ExecutionFailure('source.context_conflict')
+    for candidate in (expected, asset):
+        if candidate is not None and (
+                candidate.source_id != assigned.source_id
+                or candidate.issue_id and candidate.issue_id != assigned.issue_id
+                or candidate.asset_id and candidate.asset_id != assigned.asset_id):
+            raise ExecutionFailure('source.context_conflict')
+    return result
 
 
 def material_select(inputs, settings, context):

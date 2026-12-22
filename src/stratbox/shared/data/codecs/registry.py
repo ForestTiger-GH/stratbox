@@ -104,6 +104,7 @@ def standard_type_registry():
     from stratbox.shared.data.assessment import ProcessingFinding, CoverageCoordinate, CoverageAssessment, Assessment, UpdateAssessment
     from stratbox.shared.data.calculations import FormulaSpec
     from stratbox.shared.data.coverage import SelectedScopeCoverage, CoverageDimension, SnapshotCoverage
+    from stratbox.shared.data.space.inventory import InventoryCandidate
     from stratbox.shared.data.datasets.models import SourceDataset, IntegratedDataset, DerivedDataset, SnapshotRef
     from stratbox.shared.data.datasets.statistical import RecordProfile, StatisticalTable, StatisticalCoverage
     from stratbox.shared.data.harmonisation.proof import PropertyReceipt
@@ -170,6 +171,7 @@ def standard_type_registry():
         ProcessingFinding, CoverageCoordinate, CoverageAssessment, Assessment, UpdateAssessment,
         FormulaSpec,
         SelectedScopeCoverage, CoverageDimension, SnapshotCoverage,
+        InventoryCandidate,
         SourceDataset, IntegratedDataset, DerivedDataset, SnapshotRef,
         RecordProfile, StatisticalTable, StatisticalCoverage, PropertyReceipt, StatisticalSelection,
         IndicatorSpec, MemberSpec, FieldBinding, ExtractionSpec, RuleSpec,
