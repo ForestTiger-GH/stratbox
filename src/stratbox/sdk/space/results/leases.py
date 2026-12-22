@@ -33,12 +33,14 @@ def goal_row(ctx, output, ordinal):
     refs = tuple(ref for index in output.writes for ref in ctx.values.get(index, {}).get('group', ()))
     if refs and all(i not in ctx.failures for i in output.writes):
         accepted['group'] = refs
+    assessment = accepted.get('assessment')
     status = 'verified' if state == 'succeeded' else state
     step = ctx.graph.steps[output.value]
     row = dict(goal_id=key, ordinal=ordinal, target=goal.target, issue=route.demand.issue,
                operation=goal.action or step.action or step.kind, output=goal.result or 'value',
                variant=route.entrance.case if route.entrance else step.kind, status=status,
                outcome=state, diagnostics=[code for _, code in errors], ports=hashes,
+               assessment_status=getattr(assessment, 'status', None),
                select=list(goal.select or ()), checks=list(route.demand.checks), mask=list(route.mask),
                properties=list(route.demand.properties), regions=list(route.demand.regions),
                writes=list(goal.retain), group_complete='group' in accepted,

@@ -76,3 +76,36 @@ def test_parallel_acquisition_joins_before_dependent_work_only(tmp_path):
             assert result.manifest['work']['peak_actions'] >= 2
             assert result.manifest['work']['admitted']['fetch'] == 2
             assert 'extract' not in result.manifest['work']['admitted']
+
+
+def test_invalid_supplied_guard_has_no_edge_to_another_occurrence(tmp_path):
+    source = dict(target=SME, issue=SME_DAY, profile='R3', result='records')
+    request = Request((
+        Goal('wrong', inputs={'material': b'not-json', 'format': 'json'}, **source),
+        Goal('right', inputs={'material': complete_sme(), 'format': 'json'}, **source),
+    ))
+    with DataSpace.open(tmp_path, mode='offline') as space, space.run(request) as result:
+        assert result.goal('wrong').outcome == 'failed'
+        assert result.goal('right').output('dataset').issue == SME_DAY
+        assert result.manifest['work']['admitted']['original'] == 2
+
+
+def test_failed_original_writer_does_not_invalidate_parser_output(tmp_path, monkeypatch):
+    inputs = dict(target=SME, issue=SME_DAY, inputs={'material': complete_sme()})
+    request = Request((
+        Goal('archive', result='originals', retain=('originals',), **inputs),
+        Goal('table', result='records', profile='R3', **inputs),
+    ))
+
+    def fail(*args, **kwargs):
+        raise OSError('synthetic unavailable original slot')
+
+    with DataSpace.open(tmp_path, mode='offline') as space:
+        monkeypatch.setattr(space, 'capture', fail)
+        with space.run(request) as result:
+            assert result.outcome == 'partial'
+            assert result.goal('archive').outcome == 'failed'
+            assert result.goal('archive').accepted('material')
+            assert not result.goal('archive').accepted('group')
+            assert result.goal('table').output('dataset').issue == SME_DAY
+            assert not result.selection

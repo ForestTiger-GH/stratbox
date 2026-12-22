@@ -82,6 +82,9 @@ def _local(space, access, request, goal, demand, route, position, pin):
                     reason = 'insufficient_coverage'
                     continue
             else:
+                if goal.inputs.get('format') and meta.get('format') != goal.inputs['format']:
+                    reason = 'format_mismatch'
+                    continue
                 _check_pin(space, route, ref, day, goal.inputs.get('sha256'))
             if space.store.probe(ref) not in ('ready', 'restorable'):
                 return Entrance(position, rejection='unusable')
@@ -161,7 +164,7 @@ def from_build(space, options):
     from stratbox.actions.preparation.selection import product_for
     from .goals import bounded
     target = options.get('target')
-    if not isinstance(target, str) or not options.get('issue'):
+    if not isinstance(target, str) or not (options.get('issue') or options.get('aligned_date')):
         return None
     if options.get('output') not in ('wiki', 'aligned', 'standardised') and not options.get('aligned_date') and not (
             options.get('profile') and 'record_scope' not in options):
@@ -191,7 +194,7 @@ def from_build(space, options):
         params['format'] = options['product_format']
     if options.get('records_only') and arguments:
         raise ValueError('space.inapplicable_record_entrance')
-    goal = Goal(options.get('goal_id', 'goal-0'), result=result, target=target, issue=options['issue'],
+    goal = Goal(options.get('goal_id', 'goal-0'), result=result, target=target, issue=options.get('issue'),
                 aligned_date=options.get('aligned_date'), profile=options.get('profile'), scope=options.get('scope'),
                 inputs=arguments, parameters=params, select=options.get('select'), retain=retained,
                 regions=options.get('regions'),

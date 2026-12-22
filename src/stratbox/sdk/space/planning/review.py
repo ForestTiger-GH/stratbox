@@ -56,7 +56,9 @@ class SpaceReview:
     def gaps(self):
         return tuple(i for i in self.items if i.action in {
             'conflict', 'missing', 'incomplete', 'invalid', 'need_index', 'fetch', 'unchecked', 'unsupported',
-            'policy_blocked', 'historical_input_required', 'unavailable_provider', 'unusable', 'budget_exhausted'})
+            'policy_blocked', 'historical_input_required', 'unavailable_provider', 'unusable', 'budget_exhausted',
+            'unsupported_profile', 'unsupported_member', 'unsupported_regions', 'explicit_formula_required',
+            'incompatible_evidence'})
 
     def summary(self):
         return dict(task=self.plan.task, coverage='closed' if self.closed else 'open',

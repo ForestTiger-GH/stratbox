@@ -73,13 +73,18 @@ class Execution:
             if not self.users[parent]:
                 self.values.pop(parent, None)
                 self.released += 1
-        for child in reversed(self.consumers[step.index]):
+        # Submit a ready parser before the writer starts a sibling O commit.
+        children = sorted(self.consumers[step.index], key=lambda s: not bool(s.action))
+        for child in reversed(children):
             self.pending[child.index] -= 1
             if not self.pending[child.index]:
                 # Prefer continuing an admitted occurrence to retaining a whole release in RAM.
                 self.ready.appendleft(child)
 
     def _failed(self, step, error):
+        from ..acquisition.failures import session_failed
+        if session_failed(error):
+            raise error
         state = ('cancelled' if isinstance(error, TaskCancelled) else getattr(error, 'outcome', 'failed'))
         code = str(getattr(error, 'code', '') or type(error).__name__)
         if isinstance(error, ValueError) and str(error).startswith(('goals.', 'space.', 'records.')):
@@ -164,9 +169,13 @@ class Execution:
                        scratch_bytes=sum(v['offer'].size for v in values.values() if 'offer' in v))
         metrics.update(membership_decisions=len(self.selection_cache),
                        coordinator=self.run.progress.terminal_work())
+        restricted = sum(row['assessment_status'] not in (None, 'complete') for row in rows)
+        coverage = ('unknown' if status == 'unknown' else
+                    'complete' if verified == len(rows) and not restricted else
+                    'partial' if verified else 'none')
         doc = dict(goals=rows, witness=self.graph.witness, work=metrics,
                    outcome=dict(execution=status, expected=len(rows), verified=verified,
-                                coverage='complete' if verified == len(rows) else 'partial' if verified else 'none'))
+                                rejected=len(rows) - verified, restricted=restricted, coverage=coverage))
         if self.failures:
             doc['step_failures'] = [dict(step=index, producer=self.causes[index],
                                           state=state, diagnostic=diagnostic)

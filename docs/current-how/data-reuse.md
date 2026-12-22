@@ -247,6 +247,16 @@ the result closes or the offer times out. Reopening
 `space.open_result("statistical.goals", run_id)` restores verified file
 groups and output proofs. It cannot revive a previous in-memory dataset.
 
+The request contract and graph lowering live in
+`src/stratbox/actions/preparation/{goals,selection,sharing,lowering}.py`.
+The SDK uses `sdk/space/planning/named.py` for local checks,
+`sdk/space/execution/{named,producers}.py` for Core admission, and
+`sdk/space/results/{leases,membership}.py` for use proofs and member
+lifetimes. The finite publisher cases in
+`tests/integration/space/fns/test_goal_matrix.py` cover the cold request,
+offline replay and an invalid asset. Other source families continue to
+use the source or analytical task entrances below.
+
 ## Independent source requests
 
 In a managed `sources_batch`, a publisher outage or a classified source-data
