@@ -73,7 +73,7 @@ class SendPlan:
                 or len(self.conditions) != (1 if self.atomic_batch else len(self.payloads))
                 or self.completeness not in ('complete', 'partial')
                 or self.naming_policy != 'portable-relative'
-                or self.selection_mode not in ('exact', 'tree', 'folder', 'edition', 'replay', 'query')
+                or self.selection_mode not in ('exact', 'tree', 'folder', 'edition', 'replay', 'query', 'group')
                 or self.selection_digest != _digest([self.proof_root, self.naming_policy,
                                                      self.completeness, self.members])
                 or self.package_digest != _digest([self.selection_digest, self.mode,

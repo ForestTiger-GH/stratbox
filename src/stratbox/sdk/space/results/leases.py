@@ -106,6 +106,8 @@ class NamedResult:
         self._base, self._live = base, values or {}
         self._lease, self._lock = lease or ExitStack(), RLock()
         self._rows = {r['goal_id']: r for r in base.manifest['goals']}
+        from .membership import Payloads
+        self._payloads = Payloads(base.store.space_id, self._lease)
 
     def __getattr__(self, key):
         return getattr(self._base, key)
@@ -138,13 +140,23 @@ class NamedResult:
 
 
 def select_ports(owner, ports):
-    if not ports or any(port != 'group' for _, port in ports):
-        raise ValueError('goals.group_required')
-    return tuple(dict.fromkeys(ref for key, port in ports for ref in owner.goal(key).output(port)))
+    from .membership import members
+    return members(owner._payloads, ((key, port, owner.goal(key).output(port)) for key, port in ports))
 
 
 def delivery(ctx, goal):
-    members = ctx.resolve(goal.inputs['selection'])
-    selection = tuple(ref for group in members for ref in group)
-    return {'offer': ctx.lease.enter_context(ctx.space.offer(selection, operation=goal.action,
-                                                            **goal.parameters))}
+    from stratbox.actions.preparation.goals import Members
+    from .membership import members
+    spec = goal.inputs['selection']
+    selected = ctx.selection_cache.get(fingerprint(spec))
+    if selected is None:
+        if isinstance(spec, Members):
+            values = ((ref.goal, ref.port, ctx.resolve(ref)) for ref in spec.refs)
+            selection = members(ctx.payloads, values)
+        else:
+            selection = ctx.resolve(spec)
+        selected = ctx.space.freeze(selection)
+        ctx.selection_cache[fingerprint(spec)] = selected
+    lease = ctx.space.offer(selected, operation=goal.action, checkpoint=ctx.run.check_cancelled,
+                            **goal.parameters)
+    return {'offer': ctx.lease.enter_context(lease)}

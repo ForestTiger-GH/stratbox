@@ -65,6 +65,9 @@ class TransferSession:
         self._lock, self._used = RLock(), False
 
     def _open(self, ref):
+        from .membership import Borrowed, Companion
+        if isinstance(ref, (Borrowed, Companion)):
+            return BytesIO(ref.bytes())
         if ref is None:
             return BytesIO(self.auxiliary)
         return self.store.open_stream(ref, fallback=True)
@@ -123,6 +126,25 @@ def _prepare(space, provider):
     if not hasattr(space, '_new_box'):
         # The standalone store API accepts a minimal holder without a managed run owner.
         return provider.prepare(digest, provider.mode)
+    from ..session import current_run
+    run = current_run(space)
+    if run is not None:
+        with run.open_box(extra_providers={'transfer': provider}) as box:
+            plan = box.prepare('operation.delivery.' + provider.mode, inputs={'selection': digest})
+
+            def verified(result):
+                provider.run_id = result.run_id
+                descriptor = dict(result.output('offer'))
+                if provider.descriptor is None or descriptor != asdict(provider.descriptor):
+                    raise ValueError('Unbound transfer descriptor.')
+                return descriptor
+
+            try:
+                return run.record_prepared(box, plan, 'delivery', verified)
+            except BaseException:
+                if provider.error is not None:
+                    raise provider.error
+                raise
     with space._new_box(extra_providers={'transfer': provider}) as box:
         handle = box.submit('operation.delivery.' + provider.mode, inputs={'selection': digest})
         provider.run_id = handle.run_id
@@ -304,9 +326,13 @@ def offer(space, selection, *, operation='operation.delivery.files', compression
                 max_bytes=max_bytes, checkpoint=check, **options)
             root = space.store.root
             external = Scratch.allocate(root, frozen.space_id, scratch, lifetime)
+            from ..session import current_run
+            # The managed writer already holds the space gate until Core returns. A worker
+            # cannot reenter an RLock owned by the writer. Standalone offers lock as usual.
+            gate = nullcontext() if current_run(space) else getattr(space, '_gate', nullcontext())
             provider = TransferSession(frozen, auxiliary, space.store, external, mode, compression,
                 ArchiveWriteLimits(members=max_members, input_bytes=max_bytes),
-                min(max_output_bytes, max_scratch_bytes), check, progress, getattr(space, '_gate', nullcontext()))
+                min(max_output_bytes, max_scratch_bytes), check, progress, gate)
         _prepare(space, provider)
         check()
         lease = Download(provider, root, deadline, checkpoint)

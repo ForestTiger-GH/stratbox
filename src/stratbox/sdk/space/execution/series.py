@@ -209,7 +209,8 @@ def process_original(space, target, issue=None, *, material=None, reference=None
     if 'after_submit' in options or 'format' in options:
         raise ValueError('space.invalid_parameters')
     if reference is not None:
-        item = open_original(space, target, issue, reference=reference, asset_id=asset_id, sha256=sha256)
+        item = open_original(space, target, issue, reference=reference, asset_id=asset_id,
+                             sha256=sha256, decode=True)
         if format and format != item.format:
             raise ValueError('Retained and requested formats differ.')
     with space.box() as box:

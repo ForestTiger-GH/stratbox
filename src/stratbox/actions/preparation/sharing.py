@@ -78,6 +78,6 @@ def choose(request, demands, inventory):
             masks[entry.identity].update(dict.fromkeys((*d.fields, *d.controls)))
         for d in demands_in_part:
             route = results[d.key]
-            if route.entrance and d.fields:
+            if route.entrance:
                 results[d.key] = replace(route, mask=tuple(masks[route.entrance.identity]))
     return tuple(results[g.key] for g in request.goals), joins

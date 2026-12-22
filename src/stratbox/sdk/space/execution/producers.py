@@ -10,7 +10,7 @@ from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.materials.acquisition import FetchEvidence
 from stratbox.shared.data.selection import IssueQuery
 
-from ..acquisition.sources import accepted_original, asset_filename, retain_source, utc_instant
+from ..acquisition.sources import accepted_original, asset_filename, open_original, retain_source, utc_instant
 from ..planning.named import _eligible_at
 
 
@@ -34,8 +34,8 @@ def _body(ctx, goal, route, parent):
     inputs = goal.inputs
     slot = ctx.space.routes.resolve(goal.target, purpose='originals')
     if route.entrance.case == 'originals':
-        return ctx.space.open_original(goal.target, d.issue, reference=route.entrance.reference,
-                                       sha256=inputs.get('sha256'))
+        return open_original(ctx.space, goal.target, d.issue, reference=route.entrance.reference,
+                             sha256=inputs.get('sha256'), decode=bool(route.mask))
     material, name, fmt = inputs.get('material'), inputs.get('filename'), inputs.get('format')
     if parent:
         material, = parent['materials']

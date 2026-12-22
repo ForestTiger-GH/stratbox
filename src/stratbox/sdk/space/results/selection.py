@@ -163,6 +163,7 @@ class _Request:
     goal: str | None = None
     coverage: bool = False
     query: tuple[str, str, tuple[str, ...] | None, str] | None = None
+    borrowed: tuple = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -183,7 +184,7 @@ class FrozenSelection:
 
     @property
     def sources(self):
-        return tuple(entry.source for entry in self.entries if entry.source is not None)
+        return tuple(entry.source for entry in self.entries if isinstance(entry.source, FileRef))
 
     @property
     def size(self):
@@ -205,7 +206,15 @@ def _request(space, selection, mode, recursive, goal, include_coverage, query, c
     from stratbox.sdk.space.contracts import SpaceResult
     if type(recursive) is not bool or type(include_coverage) is not bool:
         raise ValueError('recursive and include_coverage must be booleans.')
-    if mode not in (None, 'exact', 'tree', 'folder', 'edition', 'replay', 'query'):
+    from .membership import MemberSet
+    if isinstance(selection, MemberSet):
+        if (mode is not None or not recursive or include_coverage or goal is not None
+                or any(item is not None for item in (query, columns, filename))
+                or len(selection.refs) + len(selection.borrowed) > limit):
+            raise ValueError('A named file group cannot be amended.')
+        refs = tuple(_pin(space, item) for item in selection.refs)
+        return _Request('leased' if selection.borrowed else 'group', refs, borrowed=selection.borrowed)
+    if mode not in (None, 'exact', 'tree', 'folder', 'edition', 'replay', 'query', 'group'):
         raise ValueError('Unknown transfer selection mode.')
     if isinstance(selection, FrozenSelection):
         if (space.store.space_id != selection.space_id or mode not in (None, selection.mode)
@@ -368,7 +377,7 @@ def _collect(space, request, limit):
             if not primary or any(not isinstance(ref, FileRef) for ref in primary):
                 raise ValueError('Select exact file members or a snapshot ID with mode="query".')
             refs = tuple(dict.fromkeys(primary))
-    refs = _bounded(refs, limit)
+    refs = () if not refs and mode == 'leased' else _bounded(refs, limit)
     if len({ref.key for ref in refs}) != len(refs):
         raise ArchiveError('archive.selection_invalid')
     base = _published(request.base) if request.base else None
@@ -397,6 +406,9 @@ def _collect(space, request, limit):
                                      ByteIdentity(ref.sha256, ref.size)) for ref in refs)
     else:
         entries = archive_entries(refs, base)
+    if mode in ('group', 'leased'):
+        from .membership import complete
+        entries = complete(space, request, entries, limit)
     if request.run and request.mode == "exact":
         by_key = {entry.source.key: entry for entry in entries}
         entries = tuple(by_key[ref.key] for ref in refs)
@@ -430,8 +442,8 @@ def resolve_selection(space, selection, *, mode=None, goal=None, recursive=True,
     if any(part.startswith('.') for name in names for part in name.split('/')):
         raise ArchiveError('archive.unsafe_member')
     validate_output_names(names)
-    refs = tuple(item.source for item in entries if item.source is not None)
-    if space.store.check_receipts(refs):
+    refs = tuple(item.source for item in entries if isinstance(item.source, FileRef))
+    if refs and space.store.check_receipts(refs):
         raise ValueError('Unverified transfer edition.')
     for ref in refs:
         checkpoint()

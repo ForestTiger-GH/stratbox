@@ -19,6 +19,8 @@ class Execution:
         self.routes = {r.demand.key: r for r in graph.routes}
         self.outputs = {output.goal: output for output in graph.outputs}
         self.values, self.failures, self.live = {}, {}, {}
+        from ..results.membership import Payloads
+        self.payloads = Payloads(space.space_id, lease)
         self.selection_cache = {}
         self.calls, self.peak, self.released = Counter(), 0, 0
         self.consumers, self.pending = defaultdict(list), {}
@@ -153,10 +155,16 @@ class Execution:
                            len(r.eliminated) for r in self.graph.routes),
                        retained_bytes=sum(ref.size for ref in members.values()),
                        scratch_bytes=sum(v['offer'].size for v in values.values() if 'offer' in v))
+        metrics.update(membership_decisions=len(self.selection_cache),
+                       coordinator=self.run.progress.terminal_work())
         doc = dict(goals=rows, witness=self.graph.witness, work=metrics,
                    outcome=dict(execution=status, expected=len(rows), verified=verified,
                                 coverage='complete' if verified == len(rows) else 'partial' if verified else 'none'))
+        if status == 'unknown':
+            doc['retry'] = 'reconcile_before_retry'
         base = receipt(self.space, self.run.plan.task, members.values(), manifest=doc, outcome=status)
+        self.run.progress.finish(doc['outcome'], groups=dict(counts),
+                                 confirmed={'goals': verified, 'files': len(members)})
         return NamedResult(base, values, self.lease.pop_all())
 
 

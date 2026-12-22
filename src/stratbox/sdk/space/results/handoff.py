@@ -80,6 +80,8 @@ def plan_send(lease, destination, *, target, journal, level='accepted', attempt_
     if type(target) is not str or not target.strip() or not target.isprintable() or len(target) > 1024:
         raise ValueError('Expected a non-secret recipient target.')
     selection = lease.selection
+    if selection.mode == 'leased':
+        raise ValueError('transfer.durable_members_required')
     state = TransferJournal(lease._root, journal, scratch=lease._scratch, create=True)
     existing = state.load_plan(selection.space_id, attempt_id, required=False)
     if existing is not None:
