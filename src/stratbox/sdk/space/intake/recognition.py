@@ -1,6 +1,7 @@
 """Bounded discovery of declared incoming files and source-specific issue checks."""
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import date, datetime, timezone
 from hashlib import sha256
@@ -137,26 +138,52 @@ def scan(incoming, *, max_files=10000, issue=None):
 
 
 def sme_date(data):
-    entries = json.loads(data.decode('utf-8-sig'))
-    if not isinstance(entries, list) or not entries or not all(isinstance(item, dict) for item in entries):
+    from stratbox.shared.data.physical import JsonEvidence
+    from stratbox.domains.fns.common.publications import SME_PUBLICATION
+
+    def unique(pairs):
+        row = dict(pairs)
+        if len(row) != len(pairs):
+            raise ValueError('intake.invalid_sme')
+        return row
+
+    # O-only inspection does not allocate numeric lexeme paths. A combined request
+    # already owns this evidence and must not parse the response a second time.
+    entries = (data.value if isinstance(data, JsonEvidence) else
+               json.loads(data.decode('utf-8-sig'), object_pairs_hook=unique))
+    if (not isinstance(entries, (tuple, list)) or not entries
+            or not all(isinstance(item, Mapping) for item in entries)):
         raise ValueError('intake.invalid_sme')
+    if any(not isinstance(row.get('stat_date'), str) for row in entries):
+        raise ValueError('intake.invalid_sme_date')
     days = {row.get('stat_date') for row in entries}
     if len(days) != 1 or not isinstance(next(iter(days)), str):
         raise ValueError('intake.issue_conflict')
     value = next(iter(days))
     try:
-        return datetime.strptime(value, '%d.%m.%Y 00:00:00').date().isoformat()
+        actual = datetime.strptime(value, '%d.%m.%Y 00:00:00').date()
+        if actual.strftime('%d.%m.%Y 00:00:00') != value or not SME_PUBLICATION.accepts(actual):
+            raise ValueError('intake.invalid_sme_date')
+        return actual.isoformat()
     except ValueError as exc:
         raise ValueError('intake.invalid_sme_date') from exc
 
 
-def check_carrier(target, suffix, data):
+def historical_rar(target, issue, suffix, data):
+    """The one recorded ZIP suffix on a signed RAR. Archive decoding is still required."""
+    return (target == 'fns.1yur' and issue == '2016-09-01' and suffix == 'zip'
+            and data.startswith((b'Rar!\x1a\x07\x00', b'Rar!\x1a\x07\x01\x00')))
+
+
+def check_carrier(target, suffix, data, *, issue=None):
     if not data:
         raise ValueError('intake.pending')
     if target == 'fns.sme' and suffix != 'json':
         raise ValueError('Expected an SME JSON response.')
     if target == 'fns.1yur' and suffix not in ('xls', 'xlsx', 'zip', 'rar'):
         raise ValueError('Expected an XLS, XLSX, ZIP or RAR publication.')
+    if historical_rar(target, issue, suffix, data):
+        suffix = 'rar'
     if suffix in ('zip', 'xlsx', 'xlsb', 'xlsm', 'docx', 'pptx'):
         from zipfile import ZipFile, is_zipfile
         from io import BytesIO
@@ -267,5 +294,5 @@ def identify(route, item, data, requested=None, *, attachment=None):
             raise ValueError(f'intake.issue_required: put {name} under its declared issue folder')
         return None
     partition(route, day)
-    check_carrier(target, suffix, data)
+    check_carrier(target, suffix, data, issue=day)
     return day

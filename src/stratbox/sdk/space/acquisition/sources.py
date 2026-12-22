@@ -11,6 +11,7 @@ from stratbox.actions.model.targets import FeedTarget
 from stratbox.shared.data.materials.acquisition import FetchEvidence
 from stratbox.shared.data.materials.attribution import resolve_material_semantics
 from stratbox.shared.data.materials.carriers import Material, ImmutableMaterialRef
+from stratbox.shared.data.physical import JsonEvidence
 from stratbox.shared.data.selection import IssueQuery
 from stratbox.shared.data.space.layout import relative_path
 from stratbox.shared.data.space.refs import FileRef
@@ -24,6 +25,7 @@ class Source:
     format: str
     evidence: dict
     parent: object = None
+    physical: JsonEvidence | None = None
 
 
 def invoke(box, action, inputs, target=None, *, after_submit=None, **parameters):
@@ -217,7 +219,12 @@ def source(box, target, route, issue, supplied, filename, fmt, observed_at, *, l
         raise ValueError("Supplied issue contradicts the material.")
     issue = issue or claimed
     inspected = invoke(box, "command.material.inspect", {"material": carrier})["inspection"]
-    if inspected.status != "recognized" or fmt and fmt.lower() != inspected.format:
+    from stratbox.sdk.space.intake.recognition import historical_rar
+    suffix = PurePosixPath(str(filename or semantic.metadata.get('filename') or '')).suffix[1:].lower()
+    exceptional_rar = (isinstance(carrier, Material) and inspected.format == 'rar'
+                       and historical_rar(target, issue, suffix, carrier.data))
+    if inspected.status != "recognized" or (fmt and fmt.lower() != inspected.format
+            and not (exceptional_rar and fmt.lower() == 'zip')):
         raise ValueError(f"Unverified source carrier for {target}: {inspected.status}/{inspected.format}.")
     fmt = inspected.format
     if fmt not in route.formats and not (source_profile(route).family == "capture" and fmt == "csv"):
@@ -227,7 +234,7 @@ def source(box, target, route, issue, supplied, filename, fmt, observed_at, *, l
     if "/" in name:
         raise ValueError("Expected a single filename.")
     suffix = PurePosixPath(name).suffix[1:].lower()
-    if suffix != fmt and not (fmt == "html" and suffix == "htm"):
+    if suffix != fmt and not exceptional_rar and not (fmt == "html" and suffix == "htm"):
         if not remote and suffix:
             raise ValueError("The filename conflicts with the inspected carrier.")
         name = fallback
@@ -248,6 +255,8 @@ def source(box, target, route, issue, supplied, filename, fmt, observed_at, *, l
     receipt = {"source_sha256": carrier.identity.sha256, "source_size": carrier.identity.size,
                "format": fmt, "media_type": carrier.media_type, "charset": carrier.charset,
                "origin": "network" if remote else "supplied"}
+    if exceptional_rar:
+        receipt.update(declared_format='zip', carrier_exception='2016-09-01')
     if remote:
         evidence = observation or next((fact for fact in reversed(carrier.lineage)
                                         if isinstance(fact, FetchEvidence)), None)
@@ -262,9 +271,12 @@ def source(box, target, route, issue, supplied, filename, fmt, observed_at, *, l
     if isinstance(carrier, ImmutableMaterialRef) and (decode or source_profile(route).family == 'sme'):
         carrier = invoke(box, 'command.material.read', {'location': carrier},
                          placement='buffered', max_bytes=128 * 1024**2)['material']
+    physical = None
     if source_profile(route).family == "sme":
         from stratbox.sdk.space.intake.recognition import sme_date
-        day = sme_date(carrier.data)
+        if decode:
+            physical = invoke(box, 'command.json.decode', {'material': carrier})['physical']
+        day = sme_date(physical if physical is not None else carrier.data)
         if issue and issue != day:
             raise ValueError("intake.issue_conflict")
         issue = day
@@ -283,7 +295,11 @@ def source(box, target, route, issue, supplied, filename, fmt, observed_at, *, l
     metadata = {"issue_id": issue, "asset_id": route.asset_id, "filename": str(name)}
     value = (Material(carrier.data, carrier.media_type, target, charset=carrier.charset, metadata=metadata)
              if isinstance(carrier, Material) else carrier)
-    return Source(value, issue, str(name), fmt, receipt)
+    if physical is not None:
+        if physical.material.identity != value.identity:
+            raise ValueError('intake.issue_conflict')
+        physical = replace(physical, material=value)
+    return Source(value, issue, str(name), fmt, receipt, physical=physical)
 
 
 def _check_claim(semantic, route, issue):
@@ -330,7 +346,7 @@ def _check_pin(space, route, ref, issue, sha256):
         raise ValueError('space.original_pin_mismatch')
 
 
-def open_original(space, target, issue=None, *, reference=None, asset_id=None, sha256=None):
+def open_original(space, target, issue=None, *, reference=None, asset_id=None, sha256=None, decode=False):
     """Open one authenticated local occurrence. A pin never falls back to another revision."""
     space._check()
     if reference is not None and not isinstance(reference, FileRef):
@@ -346,12 +362,12 @@ def open_original(space, target, issue=None, *, reference=None, asset_id=None, s
     # Inspect the exact bytes that space.read authenticated, without repairing an alias.
     with space.box() as box:
         checked = source(box, target, route, value.issue, value.material, value.filename,
-                         value.format, value.evidence.get('observed_at'))
+                         value.format, value.evidence.get('observed_at'), decode=decode)
     return replace(checked, parent=ref, evidence={**value.evidence, 'origin': 'stored',
                                                  'source_sha256': ref.sha256})
 
 
-def accepted_original(space, box, route, issue, material, filename, fmt, sha256):
+def accepted_original(space, box, route, issue, material, filename, fmt, sha256, *, decode=True):
     """Select a supplied body or an explicitly requested publisher read without persistence."""
     from stratbox.sdk.space.intake.recognition import issue_key, partition
     day = issue_key(issue)
@@ -360,7 +376,7 @@ def accepted_original(space, box, route, issue, material, filename, fmt, sha256)
     if material is None and (source_profile(route).local_only or not space.network_allowed(route.target)):
         raise FileNotFoundError('space.publisher_unavailable')
     item = source(box, route.target, route, day, material, filename, fmt, None,
-                  pool=space._index_pool if space._execution_depth else None)
+                  pool=space._index_pool if space._execution_depth else None, decode=decode)
     partition(route, item.issue)
     if sha256 is not None and sha256 != item.material.identity.sha256:
         raise ValueError('space.original_pin_mismatch')
@@ -392,7 +408,7 @@ def retain_original(space, target, issue=None, *, material, asset_id=None, filen
         raise ValueError('space.original_material_required')
     route = space.routes.resolve(target, asset_id, purpose='originals')
     with space.box() as box:
-        item = accepted_original(space, box, route, issue, material, filename, format, sha256)
+        item = accepted_original(space, box, route, issue, material, filename, format, sha256, decode=False)
         return retain_source(space, route, item)
 
 
