@@ -40,6 +40,7 @@ def goal_row(ctx, output, ordinal):
                variant=route.entrance.case if route.entrance else step.kind, status=status,
                outcome=state, diagnostics=[code for _, code in errors], ports=hashes,
                select=list(goal.select or ()), checks=list(route.demand.checks), mask=list(route.mask),
+               properties=list(route.demand.properties), regions=list(route.demand.regions),
                writes=list(goal.retain), group_complete='group' in accepted,
                primary_keys=[r.key for r in refs if r.role == goal.result],
                group_keys=[r.key for r in refs])

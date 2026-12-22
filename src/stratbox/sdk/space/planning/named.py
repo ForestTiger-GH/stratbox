@@ -66,6 +66,10 @@ def _local(space, access, request, goal, demand, route, position, pin):
                     continue
                 _, coverage = qualify(space, ref, profile, meta['selection_id'], 'source')
                 owner = service(space._catalog, goal.target)
+                if (hasattr(owner, 'covers_regions') and not owner.covers_regions(
+                        goal.target, day, coverage, profile, demand.profile, demand.regions)):
+                    reason = 'insufficient_region_scope'
+                    continue
                 if (not owner.covers(goal.target, day, coverage, demand.profile, members=goal.select or ())
                         or 'records' in goal.retain and profile != demand.profile):
                     reason = 'insufficient_coverage'
@@ -142,7 +146,7 @@ def from_build(space, options):
     target = options.get('target')
     if not isinstance(target, str) or not options.get('issue'):
         return None
-    if options.get('output') != 'wiki' and not options.get('aligned_date') and not (
+    if options.get('output') not in ('wiki', 'aligned', 'standardised') and not options.get('aligned_date') and not (
             options.get('profile') and 'record_scope' not in options):
         return None
     try:
@@ -153,7 +157,7 @@ def from_build(space, options):
         return None
     if options.keys() - {'target', 'issue', 'output', 'goal_id', 'product', 'profile', 'retain', 'forbid',
                          'format', 'filename', 'material', 'scope', 'view_parameters', 'product_format',
-                         'records_only', 'known_at', 'select', 'aligned_date', 'retain_original'}:
+                         'records_only', 'known_at', 'select', 'aligned_date', 'retain_original', 'regions', 'parameters'}:
         return None
     result = options.get('output', 'records')
     if result == 'wiki' and options.get('product', True) not in (True, product_for(space._catalog, target)):
@@ -161,9 +165,11 @@ def from_build(space, options):
     retained = bounded(options.get('retain', ()), scalar=True)
     if options.get('retain_original'):
         retained += ('originals',)
-    retained = tuple(dict.fromkeys((*retained, result)))
+    if result in ('wiki', 'records', 'originals'):
+        retained = tuple(dict.fromkeys((*retained, result)))
     arguments = {key: options[key] for key in ('material', 'format', 'filename') if key in options}
-    params = dict(options.get('view_parameters') or {})
+    params = dict(options.get('parameters') or {})
+    params.update(options.get('view_parameters') or {})
     if options.get('product_format'):
         params['format'] = options['product_format']
     if options.get('records_only') and arguments:
@@ -171,6 +177,7 @@ def from_build(space, options):
     goal = Goal(options.get('goal_id', 'goal-0'), result=result, target=target, issue=options['issue'],
                 aligned_date=options.get('aligned_date'), profile=options.get('profile'), scope=options.get('scope'),
                 inputs=arguments, parameters=params, select=options.get('select'), retain=retained,
+                regions=options.get('regions'),
                 read_from=('records',) if options.get('records_only') else None)
     return intent(space, Request((goal,), known_at=options.get('known_at'), network=space.network,
                                  forbid=bounded(options.get('forbid', ()), scalar=True)))

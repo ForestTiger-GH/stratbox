@@ -195,6 +195,15 @@ extraction feeds both consumers. The single-indicator projection exposes
 M04 as the requested data and keeps the remaining required cells as control
 evidence. The 1-YUR Y2 member covers bankruptcy proceedings for all forms.
 
+Use `regions=("71",)` to select an exact published region code. Distinct
+goals for different region and measure pairs share eligible input work and
+retain separate statistical denominators. A retained one-region table
+cannot satisfy an unrestricted request. The product profile also enters
+the plan. A single-source Wiki with `profile="aligned"` adds its property
+dependencies before rendering. Inspect `route.demand.properties` to see
+the closure. For just one procedure, request `result="standardised"`
+and supply `parameters={"properties": ("aligned_date",)}`.
+
 The panel requires qualified, comparable observations. Strict coverage is
 the default. For a product that may omit unresolved territory matches,
 pass `parameters={"allow_partial": True}` on the panel and inspect the

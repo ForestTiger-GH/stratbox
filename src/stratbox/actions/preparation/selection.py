@@ -22,6 +22,8 @@ class Demand:
     product: str = ''
     partition: str = ''
     problem: str = ''
+    properties: tuple[str, ...] = ()
+    regions: tuple[str, ...] = ()
 
 
 def service(catalog, series):
@@ -38,6 +40,33 @@ def product_for(catalog, series):
     if len(names) != 1:
         raise ValueError('goals.unique_product_required')
     return names[0]
+
+
+def _properties(catalog, goal, day, product):
+    requested = goal.parameters.get('properties', ())
+    if product:
+        settings = catalog.domains.get(product, kind='product').settings
+        view = goal.parameters.get('view_profile', goal.profile or settings.get('view_profile'))
+        if (view not in settings['view_profiles'] or goal.profile and goal.profile != view
+                or requested):
+            raise ValueError('goals.invalid_view_profile')
+        requested = settings['view_profiles'][view]
+    elif goal.result == 'aligned':
+        requested = tuple(dict.fromkeys((*requested, 'comparable')))
+    elif goal.result == 'standardised':
+        if not requested or 'comparable' in requested:
+            raise ValueError('goals.individual_properties_required')
+    elif requested or goal.parameters:
+        raise ValueError('goals.inapplicable_parameters')
+    if not requested:
+        return ()
+    rules = catalog.statistics.dependencies(goal.target, requested, day=date.fromisoformat(day))
+    return tuple(rule.property_id for rule in rules)
+
+
+def property_parameters(goal, demand):
+    options = {k: v for k, v in goal.parameters.items() if k in ('languages', 'use')}
+    return {'use': 'regional', **options, 'properties': demand.properties}
 
 
 def close(catalog, request, goal):
@@ -58,7 +87,7 @@ def close(catalog, request, goal):
         raise ValueError('space.inapplicable_retention')
     if goal.result == 'wiki' and ('columns' in goal.inputs or 'dataset' in goal.inputs):
         catalog.domains.get(goal.target, kind='product')
-        if len(goal.inputs) != 1 or set(goal.retain) - {'wiki'} or goal.select:
+        if len(goal.inputs) != 1 or set(goal.retain) - {'wiki'} or goal.select or goal.regions:
             raise ValueError('goals.product_input_conflict')
         return Demand(goal.key, product=goal.target)
     owner = service(catalog, goal.target)
@@ -88,7 +117,17 @@ def close(catalog, request, goal):
     profile = (goal.profile if not product else None) or owner.default_profile(goal.target)
     if profile not in owner.profiles(goal.target):
         return Demand(goal.key, problem='unsupported_profile')
+    if goal.regions:
+        if not hasattr(owner, 'project_regions'):
+            return Demand(goal.key, problem='unsupported_regions')
+        owner.validate_regions(goal.regions)
+    if goal.select:
+        codes = owner.codes(goal.target)
+        if any(name in codes and codes[name].calculation for name in goal.select):
+            return Demand(goal.key, problem='explicit_formula_required')
+    properties = _properties(catalog, goal, day, product)
     plan = owner.plan_fields(goal.target, day, members=goal.select or (), profile=profile)
     return Demand(goal.key, goal.target, day, profile, tuple(plan['fields']), tuple(plan['controls']),
                   tuple(plan['checks']), product, partition,
-                  'unsupported_member' if plan['gaps'] or not plan['fields'] else '')
+                  'unsupported_member' if plan['gaps'] or not plan['fields'] else '',
+                  properties, goal.regions or ())

@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from stratbox.shared.data.codecs.identity import fingerprint
 from .goals import DELIVERY, ordered, references
 from .sharing import choose
+from .selection import property_parameters
 
 
 @dataclass(frozen=True, slots=True)
@@ -93,13 +94,14 @@ def lower(request, demands, inventory, binding):
                     if 'originals' in goal.retain:
                         writes.append(add('save_original', key, (source,)))
                 if d.fields:
-                    value = add('project', key, (native,), context=(d.profile, d.fields, d.controls, goal.select))
+                    value = add('project', key, (native,), context=(d.profile, d.fields, d.controls, goal.select, d.regions))
                     if 'records' in goal.retain:
                         writes.append(add('save_records', key, (value,), context=d.profile))
-                    if goal.result in ('aligned', 'standardised'):
-                        action = ('operation.observations.align' if goal.result == 'aligned'
+                    if d.properties:
+                        action = ('operation.observations.align' if 'comparable' in d.properties
                                   else 'operation.observations.standardise')
-                        value = add('align', key, (value,), action=action, context=goal.parameters)
+                        value = add('align', key, (value,), action=action,
+                                    context=property_parameters(goal, d))
                     parents = [value]
             if goal.result == 'wiki':
                 value = add('render', key, parents, action='operation.product.render',

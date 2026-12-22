@@ -14,8 +14,8 @@ POSITIONS = frozenset({'originals', 'readables', 'records', 'wiki'})
 PORTS = {
     'originals': ('material',),
     'records': ('dataset',),
-    'aligned': ('dataset',),
-    'standardised': ('dataset',),
+    'aligned': ('dataset', 'assessment', 'applications', 'unresolved', 'gaps'),
+    'standardised': ('dataset', 'assessment', 'applications', 'unresolved', 'gaps'),
     'wiki': ('representation', 'assessment'),
 }
 
@@ -97,6 +97,7 @@ class Goal:
     retain: tuple[str, ...] | None = None
     read_from: tuple[str, ...] | None = None
     scope: str | None = None
+    regions: tuple[str, ...] | None = None
 
     def __post_init__(self):
         _name(self.key)
@@ -123,6 +124,10 @@ class Goal:
             if not self.select:
                 raise ValueError('goals.empty_selection')
             object.__setattr__(self, 'select', _names(self.select))
+        if self.regions is not None:
+            if not self.regions or self.action or self.result == 'originals':
+                raise ValueError('goals.invalid_regions')
+            object.__setattr__(self, 'regions', tuple(sorted(_names(self.regions))))
         if self.retain is not None:
             object.__setattr__(self, 'retain', _names(self.retain, POSITIONS))
         if self.read_from is not None:

@@ -5,9 +5,7 @@ from stratbox.domains.fns.common.indicators import LEGAL, MEMBERS, SME, SYNONYMS
 
 
 from stratbox.domains.fns.methods.records import covers, native, project, read_wide
-
-
-from stratbox.domains.fns.methods.alignment import evaluate
+from stratbox.domains.fns.methods.records.predicates import covers_regions, project_regions, validate_regions
 
 
 def product(series):

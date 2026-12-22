@@ -139,7 +139,8 @@ def build_uses(doc, refs, children):
                 raise ValueError('Invalid goal occurrence.')
             if task == 'statistical.goals':
                 for port, identity in goal['ports'].items():
-                    purpose = 'diagnostic' if port in {'assessment', 'diagnostics'} else 'primary'
+                    purpose = ('diagnostic' if port in {'assessment', 'diagnostics', 'gaps', 'unresolved'}
+                               else 'evidence' if port == 'applications' else 'primary')
                     yield asdict(OutputUse(goal['goal_id'], (), goal['operation'], goal['variant'],
                         doc['task']['run_id'], str(index), port, None, purpose,
                         None, identity, origin, doc['witness']))

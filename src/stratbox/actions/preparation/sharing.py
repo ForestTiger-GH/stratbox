@@ -63,7 +63,7 @@ def choose(request, demands, inventory):
         exhausted = joins >= request.limits.joins
         joins += answer.joins
         selected = dict(answer.binding.steps) if answer.binding and not exhausted else {}
-        masks = defaultdict(dict)
+        masks, all_masks = defaultdict(dict), defaultdict(dict)
         for d in demands_in_part:
             if d.key not in families:
                 continue
@@ -74,10 +74,15 @@ def choose(request, demands, inventory):
             case = selected[families[d.key]]
             entry = next(item for item in inventory[d.key] if item.case == case and not item.rejection)
             results[d.key] = Route(d, entry, eliminated=answer.rejected)
-            # One-dimensional selectors only. Domain checks expand fields, never Cartesian products.
-            masks[entry.identity].update(dict.fromkeys((*d.fields, *d.controls)))
+            # Different mandatory checks can fail independently. Share physical evidence
+            # while keeping incompatible semantic passes separate.
+            required = dict.fromkeys((*d.fields, *d.controls))
+            masks[entry.identity, d.checks].update(required)
+            all_masks[entry.identity].update(required)
         for d in demands_in_part:
             route = results[d.key]
             if route.entrance:
-                results[d.key] = replace(route, mask=tuple(masks[route.entrance.identity]))
+                source = route.entrance.identity
+                mask = masks[source, d.checks] if d.fields else all_masks[source]
+                results[d.key] = replace(route, mask=tuple(mask))
     return tuple(results[g.key] for g in request.goals), joins

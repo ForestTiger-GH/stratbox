@@ -5,7 +5,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, replace
 
 from stratbox.actions.preparation.goals import Members, Ref
-from stratbox.actions.preparation.selection import service
+from stratbox.actions.preparation.selection import property_parameters, service
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.materials.acquisition import FetchEvidence
 from stratbox.shared.data.selection import IssueQuery
@@ -44,7 +44,8 @@ def _body(ctx, goal, route, parent):
             raise ValueError('goals.format_mismatch')
         fmt = entry.format
         name = d.issue + '.json' if fmt == 'json' else asset_filename(entry)
-    item = accepted_original(ctx.space, ctx.box, slot, d.issue, material, name, fmt, inputs.get('sha256'))
+    item = accepted_original(ctx.space, ctx.box, slot, d.issue, material, name, fmt, inputs.get('sha256'),
+                             decode=bool(route.mask))
     if parent:
         evidence = next((fact for fact in reversed(material.lineage)
                          if isinstance(fact, FetchEvidence)), None)
@@ -64,7 +65,8 @@ def _render(ctx, goal, d, parent):
     else:
         dataset = ctx.resolve(goal.inputs.get('columns', goal.inputs.get('dataset')))
     profile = goal.profile or ('aligned' if isinstance(dataset, tuple) else 'native')
-    options = dict({'format': 'csv', 'view_profile': profile}, **goal.parameters)
+    render = {k: v for k, v in goal.parameters.items() if k not in ('use', 'languages')}
+    options = dict({'format': 'csv', 'view_profile': profile}, **render)
     return Call(d.product, {'dataset': dataset}, options)
 
 
@@ -112,7 +114,11 @@ def prepare(ctx, step):
         return {'dataset': goal.inputs['dataset']}
     if kind == 'project':
         owner = service(ctx.space._catalog, d.series)
-        table = owner.project(parent['dataset'], goal.select or (), profile=d.profile)
+        source = parent['dataset']
+        if hasattr(owner, 'project_regions'):
+            table = owner.project_regions(source, goal.select or (), profile=d.profile, regions=d.regions)
+        else:
+            table = owner.project(source, goal.select or (), profile=d.profile)
         if (table.series != d.series or table.issue != d.issue
                 or not owner.covers(d.series, d.issue, table.coverage, d.profile, members=goal.select or ())):
             raise ValueError('goals.projection_failed')
@@ -126,7 +132,7 @@ def prepare(ctx, step):
         stored = ctx.space.retain_records(profile=d.profile, dataset=table, selection=table.coverage.scope)
         return {'group': stored['references']}
     if kind == 'align':
-        return Call(d.series, {'dataset': parent['dataset']}, {'use': 'regional', **goal.parameters})
+        return Call(d.series, {'dataset': parent['dataset']}, property_parameters(goal, d))
     if kind == 'render':
         return _render(ctx, goal, d, parent)
     if kind == 'save_product':
