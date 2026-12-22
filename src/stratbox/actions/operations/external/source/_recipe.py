@@ -109,9 +109,11 @@ def source(definition, values, parameters, record, catalog=None):
         scan = {'index': index}
         if budget:
             scan['query'] = InputRef('query')
+            if 'cached_pages' in values:
+                scan['pages'] = InputRef('cached_pages')
         steps.append(Call('scan', 'command.publication.scan', scan))
         listing = OutputRef('scan', 'listing')
-        if budget and 'index' not in values and 'location' not in values:
+        if budget and ('index' not in values or 'cached_pages' in values) and 'location' not in values:
             # One bounded layer. Next-page candidates never trigger recursive fetches.
             steps.append(MapCall('cards', 'command.material.fetch',
                 OutputRef('scan', 'listing', path='next_pages'), item_input='request',
@@ -122,4 +124,11 @@ def source(definition, values, parameters, record, catalog=None):
             listing = OutputRef('merge', 'listing')
         evidence = index
     steps.extend((Call('select', 'command.issue.select', {'listing': listing, 'query': InputRef('query')}), Call('assess', 'command.source.assess', {'evidence': listing, 'baseline': InputRef('baseline'), 'query': InputRef('query')})))
-    return replace(definition, outputs={**definition.outputs, 'evidence': P('listing' if 'listing' in values else 'inventory' if 'location' in values else 'material'), 'listing': P('listing', PublicationListing), 'report': P('selection_report', required=False)}, body=GraphBody(tuple(steps), {'assessment': OutputRef('assess', 'assessment'), 'evidence': evidence, 'listing': listing, 'selection': OutputRef('select', 'selection'), 'report': OutputRef('select', 'report')}, required_completions=('assess',)))
+    outputs = {'assessment': OutputRef('assess', 'assessment'), 'evidence': evidence, 'listing': listing,
+               'selection': OutputRef('select', 'selection'), 'report': OutputRef('select', 'report')}
+    if any(step.step_id == 'cards' for step in steps):
+        outputs['pages'] = OutputRef('cards', 'items')
+    return replace(definition, outputs={**definition.outputs,
+        'evidence': P('listing' if 'listing' in values else 'inventory' if 'location' in values else 'material'),
+        'listing': P('listing', PublicationListing), 'report': P('selection_report', required=False)},
+        body=GraphBody(tuple(steps), outputs, required_completions=('assess',)))

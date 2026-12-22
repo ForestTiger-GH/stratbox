@@ -5,6 +5,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field, fields, is_dataclass, replace
 from datetime import date, datetime, timezone
 from stratbox.shared.data.assessment import Assessment
+from stratbox.shared.data.materials.acquisition import RequestSpec
 from stratbox.shared.data.codecs.immutable import immutable
 from stratbox.shared.errors import StratboxValueError
 
@@ -87,18 +88,23 @@ class PublicationAsset:
 @dataclass(frozen=True)
 class PublicationListing:
     __semantic_type_id__ = 'data.publication_listing'
-    __semantic_schema__ = 2
+    __semantic_schema__ = 3
     domain_id: str
     entries: tuple[PublicationAsset, ...]
     assessment: Assessment = Assessment()
     lineage: tuple[object, ...] = ()
     observation: PublicationObservation | None = None
+    next_pages: tuple[RequestSpec, ...] = ()
 
     def __post_init__(self):
         if (type(self.domain_id) is not str or not self.domain_id or not isinstance(self.entries, tuple)
                 or len(self.entries) > 100000 or any(not isinstance(v, PublicationAsset) for v in self.entries)
                 or not isinstance(self.assessment, Assessment)
                 or self.observation is not None and not isinstance(self.observation, PublicationObservation)):
+            raise StratboxValueError('publication.listing_invalid')
+        if (not isinstance(self.next_pages, tuple) or len(self.next_pages) > 10000
+                or any(not isinstance(page, RequestSpec) or page.method != 'GET' or not page.read_only
+                       for page in self.next_pages)):
             raise StratboxValueError('publication.listing_invalid')
         object.__setattr__(self, 'lineage', immutable(tuple(self.lineage)))
         if self.observation is not None and any(v.source_id not in self.observation.source_ids for v in self.entries):

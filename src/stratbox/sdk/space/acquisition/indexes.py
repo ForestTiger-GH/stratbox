@@ -44,6 +44,7 @@ class IndexPool:
         """Discard observations, preserving the publisher's admission limits."""
         with self._lock:
             self._entries = {}
+            self._pages = {}
             self._expires = {}
             for waiter in self._pending.values():
                 waiter.set()
@@ -60,6 +61,7 @@ class IndexPool:
             for key, deadline in tuple(self._expires.items()):
                 if now >= deadline:
                     entry = self._entries.pop(key)
+                    self._pages.pop(key, None)
                     del self._expires[key]
                     if getattr(entry, 'code', None) in {'http.forbidden', 'http.origin_suspended'}:
                         self._access = None
@@ -83,27 +85,36 @@ class IndexPool:
         if not locator:
             return invoke({'query': query})
         key = (locator, getattr(source, 'id', source), query)
+        leader = cached = None
         while True:
             with self._lock:
                 entry = self._entries.get(key, self._entries.get(locator))
-                if entry is not None:
+                if entry is not None and (not isinstance(entry, Material) or locator not in self._pages):
                     break
                 waiting = self._pending.get(locator)
                 if waiting is None:
                     leader = self._pending[locator] = Event()
+                    cached = self._pages.get(locator)
                     break
             waiting.wait()
-        if isinstance(entry, Material):
+        if isinstance(entry, Material) and leader is None:
             return invoke({'query': query, 'index': entry})
-        if entry is not None:
+        if entry is not None and not isinstance(entry, Material):
             raise copy(entry)
-        observation = None
+        observation = pages = None
         slot = locator
         try:
-            checked = invoke({'query': query})
+            # A neutral root alone does not close an annual catalog. Reuse admitted
+            # cards and let the remote operation request only still-unseen links.
+            inputs = {'query': query}
+            if isinstance(entry, Material):
+                inputs.update(index=entry, cached_pages=cached)
+            checked = invoke(inputs)
             evidence = checked.get('evidence')
             if isinstance(evidence, Material):
                 observation = replace(evidence, source_id=None)
+                if 'pages' in checked:
+                    pages = tuple(cached or ()) + tuple(checked['pages'])
             return checked
         except (StratboxError, OSError, ValueError) as error:
             if isinstance(error, StratboxError):
@@ -123,6 +134,8 @@ class IndexPool:
                     leader.set()
                     if observation is not None:
                         self._entries[slot] = observation
+                        if pages is not None:
+                            self._pages[slot] = pages
                         if self._preview:
                             self._expires[slot] = monotonic() + 60
 

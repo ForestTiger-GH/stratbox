@@ -1,8 +1,6 @@
 """Publication facts are independent of file decoding and storage."""
 from dataclasses import dataclass
 from datetime import date
-from stratbox.shared.data.materials.acquisition import RequestSpec
-from stratbox.shared.data.publications import PublicationListing
 from stratbox.domains.fns.common.access import SME_INDEX, SME_DATA, LEGAL_INDEX
 
 
@@ -43,14 +41,6 @@ SME_PUBLICATION = PublicationRules("fns.sme", SME_INDEX, SME_DATA, "POST",
 LEGAL_PUBLICATION = PublicationRules("fns.1yur", LEGAL_INDEX, None, "GET",
                                      date(2012, 1, 1), first_day=True, archive_mode="workbook_collection",
                                      discovery_page_limit=20)
-
-
-@dataclass(frozen=True)
-class CardListing(PublicationListing):
-    """Pure scan output. Only a remote operation may retrieve the reviewed cards."""
-    __semantic_type_id__ = 'domain.fns.common.publications.card_listing'
-    next_pages: tuple[RequestSpec, ...] = ()
-
 
 # Reviewed historical bindings for the two reference cards (study E01/E02).
 LEGAL_CARDS = ((2025, LEGAL_INDEX + "15764462/"), (2026, LEGAL_INDEX + "16601803/"))

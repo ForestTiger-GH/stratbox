@@ -7,7 +7,7 @@ from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.data.publications import PublicationAsset, PublicationListing
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.domains.fns.common.access import ACCESS
-from stratbox.domains.fns.common.publications import CardListing, LEGAL_CARDS
+from stratbox.domains.fns.common.publications import LEGAL_CARDS
 from stratbox.shared.data.materials.acquisition import RequestSpec
 from stratbox.shared.data.selection import issue_query
 from stratbox.domains.fns.common.dates import parse_day
@@ -170,7 +170,10 @@ def scan_legal(inputs, settings, context):
     links, visited, pending = {}, set(), ()
     findings = []
     if prior is not None:
-        if not isinstance(prior, CardListing) or prior.domain_id != "fns":
+        if (not isinstance(prior, PublicationListing) or prior.domain_id != "fns"
+                or any(item.source_id != settings.source_id for item in prior.entries)
+                or any(page.source_id != settings.source_id + '.index' or not _official(page.url)
+                       for page in prior.next_pages)):
             raise StratboxValueError("fns.index.source_mismatch")
         found.update((asset.issue_id, asset) for asset in prior.entries)
         lineage.extend(prior.lineage)
@@ -182,6 +185,7 @@ def scan_legal(inputs, settings, context):
         pending = prior.next_pages
     else:
         pages = root if isinstance(root, tuple) else (root,)
+        pages += tuple(inputs.get('pages', ()))
     if len(pages) > settings.discovery_page_limit + int(prior is None):
         raise StratboxValueError("fns.index.source_mismatch")
     for number, material in enumerate(pages):
@@ -204,11 +208,12 @@ def scan_legal(inputs, settings, context):
     if days and all(day.isoformat() in found for day in days):
         links.clear()
     ordered = sorted(((year, url) for url, year in links.items() if url not in visited), reverse=True)
-    if len(ordered) > settings.discovery_page_limit:
+    remaining = max(0, settings.discovery_page_limit - max(0, len(pages) - 1))
+    if len(ordered) > remaining:
         findings.append("fns.1yur.card_budget_exhausted")
     candidates = tuple(RequestSpec(url, max_bytes=ACCESS.max_index_bytes,
         source_id=settings.source_id + ".index", metadata={"url": url, "card_year": year})
-        for year, url in ordered[:settings.discovery_page_limit])
+        for year, url in ordered[:remaining])
     if candidates:
         findings.append("fns.1yur.cards_pending")
     entries = tuple(found[key] for key in sorted(found))
@@ -218,5 +223,5 @@ def scan_legal(inputs, settings, context):
     assessment = Assessment("partial" if findings else "complete", tuple(dict.fromkeys(findings)),
         observed=tuple(item.issue_id for item in entries),
         qualifications=frozenset({"source.observed_index_page_only"}))
-    return {"listing": CardListing("fns", entries, assessment, tuple(lineage), next_pages=candidates),
+    return {"listing": PublicationListing("fns", entries, assessment, tuple(lineage), next_pages=candidates),
             "coverage": assessment}

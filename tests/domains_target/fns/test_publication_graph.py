@@ -76,3 +76,68 @@ def test_same_endpoint_cannot_prove_same_asset_or_occurrence():
         assert value['assessment'].status == result
     with pytest.raises(ValueError, match='comparison_conflict'):
         assess({'evidence': first, 'query': IssueQuery(issues=('2026-11-10',))}, SME, CTX)
+
+
+def test_publication_pages_are_portable_and_remote_graph_visits_each_card_once():
+    from stratbox.core.commands.serialization import value_decode, value_encode
+    from stratbox.sdk import StrategyBox
+
+    root_url = LEGAL.index_url
+    first = root_url + '202511/'
+    second = root_url + '202611/'
+    query = IssueQuery(issues=('2026-01-01',))
+    root = html(f'<a href="{first}">1-ЮР 2025</a><a href="{first}">1-ЮР 2025</a>'
+                f'<a href="{second}">1-ЮР 2026</a>')
+    listing = scan_legal({'index': root, 'query': query}, LEGAL, CTX)['listing']
+    portable = value_encode({'value': listing}, None, CTX)['representation']
+    assert value_decode({'representation': portable}, None, CTX)['value'] == listing
+
+    class Http:
+        def __init__(self):
+            self.calls = []
+
+        def fetch(self, request):
+            self.calls.append(request.url)
+            page = {root_url: root,
+                    first: html('<li>1-ЮР 01.01.2026 <a href="/january.xlsx">file</a></li>'),
+                    second: html('<li>1-ЮР 01.12.2026 <a href="/december.xlsx">file</a></li>')}
+            return replace(page[request.url], source_id=request.source_id, metadata=request.metadata)
+
+    http = Http()
+    with StrategyBox(providers={'http': http}) as box:
+        with box.invoke('operation.source.check', target=LEGAL.source_id, inputs={'query': query}) as result:
+            result.require()
+            entry, = result.output('selection').entries
+            assert entry.issue_id == '2026-01-01'
+            assert sorted(http.calls) == sorted([root_url, first, second])
+
+
+def test_plan_pool_keeps_root_and_pages_for_the_next_month():
+    from stratbox.sdk.space.acquisition.indexes import IndexPool
+    from stratbox.sdk.space.acquisition.sources import invoke
+    from stratbox.sdk import StrategyBox
+
+    root_url = LEGAL.index_url
+    address = root_url + '202511/'
+    root = html(f'<a href="{address}">1-ЮР 2025</a>')
+    card = html('<li>1-ЮР 01.11.2025 <a href="/november.xlsx">file</a></li>'
+                '<li>1-ЮР 01.12.2025 <a href="/december.xlsx">file</a></li>')
+
+    class Http:
+        def __init__(self):
+            self.calls = []
+
+        def fetch(self, request):
+            self.calls.append(request.url)
+            page = {root_url: root, address: card}[request.url]
+            return replace(page, source_id=request.source_id, metadata=request.metadata)
+
+    http = Http()
+    pool = IndexPool()
+    with StrategyBox(providers={'http': http}) as box:
+        for day in ('2025-11-01', '2025-12-01'):
+            result = pool.check(LEGAL.source_id, IssueQuery(issues=(day,)),
+                lambda params: invoke(box, 'operation.source.check', params, LEGAL.source_id),
+                locator=root_url)
+            assert result['selection'].entries[0].issue_id == day
+    assert http.calls == [root_url, address]
