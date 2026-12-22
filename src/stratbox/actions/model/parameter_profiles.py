@@ -4,8 +4,18 @@ No defaults are injected here: method settings retain their declared fallback
 precedence. Caller defaults belong to the individual ActionDefinition.
 """
 from stratbox.actions.model.parameters import ParameterContract
+from stratbox.shared.data.harmonisation.selection import StatisticalSelection
+
 
 _CONTRACTS = {
+    'properties': ParameterContract((tuple, list), role='selection', description='Requested post-parse properties.'),
+    'record_profile': ParameterContract(str, role='selection', description='Registered statistical record profile.'),
+    'statistical_selection': ParameterContract(StatisticalSelection, role='selection',
+        description='Qualified indicators or source roles and independent validation controls.'),
+    'languages': ParameterContract((tuple, list), role='selection', description='Requested label languages.'),
+    'transition_case': ParameterContract(str, description='Exact transition alternative.'),
+    'transition_digest': ParameterContract(str, description='Required compiled alternative identity.'),
+    'source_profile': ParameterContract(str, description='Declared source representation.'),
     'actions': ParameterContract(object, nullable=True, role='configuration', description='Typed actions configuration owned by the selected method.'),
     'after': ParameterContract(object, nullable=True, role='configuration', description='Typed after configuration owned by the selected method.'),
     'after_sequence': ParameterContract(int, minimum=0, description='Finite bound for after sequence.'),

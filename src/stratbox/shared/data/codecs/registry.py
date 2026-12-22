@@ -105,6 +105,10 @@ def standard_type_registry():
     from stratbox.shared.data.calculations import FormulaSpec
     from stratbox.shared.data.coverage import SelectedScopeCoverage, CoverageDimension, SnapshotCoverage
     from stratbox.shared.data.datasets.models import SourceDataset, IntegratedDataset, DerivedDataset, SnapshotRef
+    from stratbox.shared.data.datasets.statistical import RecordProfile, StatisticalTable, StatisticalCoverage
+    from stratbox.shared.data.harmonisation.proof import PropertyReceipt
+    from stratbox.shared.data.harmonisation.specs import IndicatorSpec, MemberSpec, FieldBinding, ExtractionSpec, RuleSpec
+    from stratbox.shared.data.harmonisation.selection import StatisticalSelection
     from stratbox.shared.data.dbf import DBFHeaderEvidence, DBFEncodingOverride, DBFPreservationPolicy, DbfEvidence, DBFField, DBFRecord
     from stratbox.shared.data.history.membership import HistoryMembership
     from stratbox.shared.data.history.models import ValidationCertificate, PublicationRevision, HistoryLimits, HistoryMember, HistoryRow, HistoryCandidate, HistoryExpectation, RevisionDecision, RevisionDecisions
@@ -167,6 +171,8 @@ def standard_type_registry():
         FormulaSpec,
         SelectedScopeCoverage, CoverageDimension, SnapshotCoverage,
         SourceDataset, IntegratedDataset, DerivedDataset, SnapshotRef,
+        RecordProfile, StatisticalTable, StatisticalCoverage, PropertyReceipt, StatisticalSelection,
+        IndicatorSpec, MemberSpec, FieldBinding, ExtractionSpec, RuleSpec,
         DBFHeaderEvidence, DBFEncodingOverride, DBFPreservationPolicy, DbfEvidence, DBFField, DBFRecord,
         HistoryMembership,
         ValidationCertificate, PublicationRevision, HistoryLimits, HistoryMember, HistoryRow, HistoryCandidate, HistoryExpectation, RevisionDecision, RevisionDecisions,

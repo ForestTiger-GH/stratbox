@@ -1,6 +1,8 @@
 """Static domain records with direct immutable command settings."""
 from stratbox.shared.errors import StratboxTypeError, StratboxValueError
 from stratbox.shared.data.space.routes import SourceCollection, validate_token
+from stratbox.shared.data.datasets.statistical import RecordProfile
+from stratbox.shared.data.harmonisation.specs import IndicatorSpec, MemberSpec, FieldBinding, ExtractionSpec, RuleSpec
 from dataclasses import dataclass, field, replace
 from datetime import date
 from collections.abc import Mapping
@@ -265,10 +267,19 @@ class SeriesSpec:
     lifecycle: DataLifecycleSpec | None = field(default=None, kw_only=True)
     transition_bindings: tuple[TransitionBinding, ...] = field(default=(), kw_only=True)
 
+    extractions: tuple[ExtractionSpec, ...] = field(default=(), kw_only=True)
+    record_profile_ids: tuple[str, ...] = field(default=(), kw_only=True)
+
     def __post_init__(self):
         if not self.id:
             raise StratboxValueError('domain.id_required')
         _commands(self)
+        from stratbox.shared.data.datasets.coverage import identifiers
+        parts = tuple(self.extractions)
+        if any(type(part) is not ExtractionSpec for part in parts) or len({p.part for p in parts}) != len(parts):
+            raise StratboxValueError('statistics.invalid_selection')
+        object.__setattr__(self, 'extractions', parts)
+        object.__setattr__(self, 'record_profile_ids', identifiers(self.record_profile_ids))
         object.__setattr__(self, 'publication', freeze(self.publication))
         object.__setattr__(self, 'semantics', freeze(self.semantics))
         _lifecycle(self)
@@ -369,6 +380,11 @@ class DomainSpec:
     rules: Mapping[str, object] = field(default_factory=dict, kw_only=True)
     payload_codecs: tuple[PayloadCodecSpec, ...] = field(default=(), kw_only=True)
     collections: tuple[SourceCollection, ...] = field(default=(), kw_only=True)
+    indicators: tuple[IndicatorSpec, ...] = field(default=(), kw_only=True)
+    members: tuple[MemberSpec, ...] = field(default=(), kw_only=True)
+    field_bindings: tuple[FieldBinding, ...] = field(default=(), kw_only=True)
+    record_profiles: tuple[RecordProfile, ...] = field(default=(), kw_only=True)
+    property_rules: tuple[RuleSpec, ...] = field(default=(), kw_only=True)
 
     def __post_init__(self):
         if not self.id:
@@ -396,3 +412,9 @@ class DomainSpec:
         if len(identifiers) != len(set(identifiers)) or len(selectors) != len(set(selectors)):
             raise StratboxValueError('domain.invalid_payload_codec')
         object.__setattr__(self, 'payload_codecs', codecs)
+        for name, cls in (('indicators', IndicatorSpec), ('members', MemberSpec), ('field_bindings', FieldBinding),
+                          ('record_profiles', RecordProfile), ('property_rules', RuleSpec)):
+            values = tuple(getattr(self, name))
+            if any(type(item) is not cls for item in values):
+                raise StratboxValueError('domain.record_identity', context={'subject': name})
+            object.__setattr__(self, name, values)

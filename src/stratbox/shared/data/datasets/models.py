@@ -58,3 +58,21 @@ class SnapshotRef:
     provider_id: str
     identity: str
     provider_scope: str | None = None
+
+
+def dataset_kind(value):
+    """Classify a statistical port by explicit evidence, never by inheritance.
+
+    Prior integrated datasets lack property receipts. An integrated value is
+    therefore its own category until a reviewed adapter supplies those proofs.
+    """
+    from stratbox.shared.data.datasets.statistical import StatisticalTable
+    if type(value) is StatisticalTable:
+        return value.kind
+    if type(value) is SourceDataset:
+        return 'native'
+    if type(value) is DerivedDataset:
+        return 'derived'
+    if type(value) is IntegratedDataset:
+        return 'integrated'
+    return None

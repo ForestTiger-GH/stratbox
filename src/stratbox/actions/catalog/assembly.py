@@ -12,6 +12,7 @@ from stratbox.actions.catalog.definitions import ActionCatalog, standard_action_
 from stratbox.actions.catalog.domains import DomainCatalog, load_domains
 from stratbox.actions.catalog.closure import derive_contracts
 from stratbox.actions.catalog.routes import compile_routes
+from stratbox.actions.catalog.statistics import CatalogProjection, compile_statistics
 from stratbox.actions.catalog.transitions import TransitionIndex, compile_transitions
 from stratbox.shared.data.space.routes import RouteIndex
 from stratbox.actions.catalog.validation import validate_catalog, validate_domains
@@ -47,11 +48,13 @@ class CatalogSnapshot(WeaklyReferencable):
     rules: Mapping = field(init=False, repr=False, compare=False)
     transitions: TransitionIndex = field(init=False, repr=False, compare=False)
     routes: RouteIndex = field(init=False, repr=False, compare=False)
+    statistics: CatalogProjection = field(init=False, repr=False, compare=False)
 
     def __post_init__(self):
         object.__setattr__(self, 'deferred_constraints', freeze(validate_catalog(self.actions, self.errors, self.domains)))
         validate_domains(self.actions, self.domains, self.errors)
         object.__setattr__(self, 'routes', compile_routes(self.domains))
+        object.__setattr__(self, 'statistics', compile_statistics(self.domains))
         rules = {}
         for domain in self.domains.calculation_scopes():
             for key, rule in domain.rules.items():
@@ -63,7 +66,7 @@ class CatalogSnapshot(WeaklyReferencable):
         object.__setattr__(self, 'transitions', compile_transitions(
             self.actions, self.domains, self.routes, self.rules, self.contracts))
         identity = fingerprint({'actions': self.actions.definitions, 'domains': self.domains.domains,
-            'transitions': self.transitions.digest,
+            'transitions': self.transitions.digest, 'statistics': self.statistics.digest,
             'neutral_calculations': self.domains.neutral_calculations,
             'neutral_products': self.domains.neutral_products,
             'errors': self.errors.definitions, 'routes': self.routes.digest})

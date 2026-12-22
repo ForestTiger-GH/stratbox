@@ -375,6 +375,14 @@ def validate_domains(actions, domains, errors):
     from stratbox.actions.catalog.neutral import calculation_scope
     neutral = (calculation_scope(domains.neutral_calculations),) if domains.neutral_calculations else ()
     for domain in (*domains.domains.values(), *neutral):
+        for rule in domain.property_rules:
+            errors.validate_refs(ErrorRef(code) for code in rule.diagnostics)
+        for series in domain.series.values():
+            parsers = {'command.table.interpret', 'command.table.extract'}
+            methods = (admitted_methods & parsers) | {spec.method.locator
+                for name, spec in series.commands.items() if name in parsers}
+            if any(part.parser_method not in methods for part in series.extractions):
+                raise StratboxValueError('statistics.unknown_method')
         records = (*domain.series.values(), *domain.calculations.values(), *domain.products.values(),
                    *domain.common.get('publications', {}).values())
         for record in records:
