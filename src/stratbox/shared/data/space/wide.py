@@ -18,7 +18,7 @@ def admit(table, profile):
         raise ValueError('records.profile_mismatch')
     allowed = {role: (member, alias) for role, member, alias in matches[0]}
     groups = {}
-    for row in table.rows:
+    for row in (*table.rows, *table.semantics.get('control_rows', ())):
         if (row['period'] != table.issue or row['unit'] != 'count' or row['scale'] != 1
                 or allowed.get(row['metric']) != (row['member'], row['alias'])
                 or 'level' not in keys and row['level'] != 0

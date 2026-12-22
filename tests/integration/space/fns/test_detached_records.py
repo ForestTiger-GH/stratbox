@@ -17,7 +17,8 @@ from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.space.statistical_csv import encode_group, reconstruct, verify_group, verify_rows
 
 
-TARGET = 'fns.sme'
+# Generic caller-defined profiles require a route without registered layouts.
+TARGET = 'cbr.project_finance.escrow'
 ISSUE = '2026-12-10'
 
 
@@ -150,8 +151,8 @@ def test_profiles_and_partial_scopes_do_not_compete_for_filenames(tmp_path):
 
 
 def slot(space, table, profile, expected=''):
-    return RecordCommit(space.store, 'russia/authorities/fns/sme/2026/test', '2026/sample.csv',
-                        asset='statistics', target=TARGET, issue=ISSUE, table='counters', profile=profile,
+    return RecordCommit(space.store, 'russia/cbr/escrow/2026/test', '2026/sample.csv',
+                        asset='main', target=TARGET, issue=ISSUE, table='counters', profile=profile,
                         selection='regions', source_identity=table.identity, expected_generation=expected)
 
 

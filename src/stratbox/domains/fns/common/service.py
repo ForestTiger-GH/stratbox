@@ -4,6 +4,9 @@ from stratbox.domains.fns.common.calendars import candidate
 from stratbox.domains.fns.common.indicators import LEGAL, MEMBERS, SME, SYNONYMS
 
 
+from stratbox.domains.fns.methods.records import covers, native, project, read_wide
+
+
 def product(series):
     return series + '.regional'
 

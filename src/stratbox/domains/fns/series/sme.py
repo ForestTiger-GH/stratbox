@@ -23,7 +23,7 @@ PROFILE = SourceProfile("published_register_snapshot_date", "Reviewed SME regist
 PUBLICATION_PROFILE = SourceProfile("publication_identity_only", "Observed publisher assets for this continuing source.", ("Discovery and physical decoding do not establish numerical table coverage.", "The public due window and authoritative revision ordering remain unknown."), status="observed_only")
 
 SME = author_source(SeriesSpec(
-    id="fns.sme", extractions=EXTRACTIONS[-1:],
+    id="fns.sme", extractions=EXTRACTIONS[-1:], record_profile_ids=('R3', 'R4', 'R5', 'RD'),
     statistical_service='stratbox.domains.fns.common.service',
     publication=author_source(PublicationSpec("fns.sme", "Unified SME register statistics",
         SME_PUBLICATION.index_url, frozenset({"json"}), "monthly", settings=SME_PUBLICATION), PUBLICATION_PROFILE),
