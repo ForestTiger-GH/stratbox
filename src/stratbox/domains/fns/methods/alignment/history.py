@@ -33,6 +33,11 @@ def evaluate_history(dataset, properties, languages, use, *, full):
     if len({item.semantics.get('profile') for item in releases}) > 1:
         gaps.append('profile_break')
     signatures = {tuple(sorted({(r['member'], r['perimeter']) for r in item.rows})) for item in releases}
+    proceedings = {release.issue for release in releases if any(
+        row['member'].startswith('Y2') for row in release.rows)}
+    if len(proceedings) > 1:
+        # The source descriptions differ. The exact effective break is unproved.
+        gaps.append('bankruptcy_status_continuity_unproved')
     if len(signatures) > 1:
         gaps.append('definition_or_scope_break')
     assessment = Assessment('partial' if gaps or unresolved else 'complete', tuple(gaps))

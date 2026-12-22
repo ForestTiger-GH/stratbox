@@ -26,14 +26,14 @@ def validate(inputs, settings, context):
     _check_target(context, dataset.series)
     try:
         return {'dataset': dataset, 'assessment': validate_table(dataset)}
-    except (ValueError, KeyError, TypeError) as error:
+    except (ValueError, KeyError, TypeError, AttributeError) as error:
         raise StratboxValueError('statistics.coverage_conflict') from error
 
 
 def encode(inputs, settings, context):
     _check_target(context, inputs['dataset'].series)
-    group = _qualified(encode_group, inputs['dataset'], inputs['profile'], inputs['selection'],
-                       purpose=inputs.get('purpose', 'source'))
+    group = _qualified(encode_group, inputs['dataset'], inputs['profile'],
+                       inputs.get('selection', inputs['dataset'].coverage.scope), purpose=inputs.get('purpose', 'source'))
     return {'group': group, 'descriptor': group['descriptor']}
 
 

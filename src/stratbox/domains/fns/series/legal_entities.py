@@ -56,6 +56,8 @@ LEGAL_ENTITIES = author_source(SeriesSpec(
             LEGAL_RULES, Applicability(source_ids={"fns.1yur"}), parameters=parameter_contracts(('as_of', 'fields', 'statistical_selection')), direct_errors=METHODS_LEGAL_ENTITIES_INTERPRET),
         "command.observations.validate": CommandSpec(MethodRef("stratbox.domains.fns.methods.validation.observations:validate"),
             LEGAL_RULES, Applicability(source_ids={"fns.1yur"}), direct_errors=METHODS_VALIDATION_VALIDATE),
+        "command.records.validate": CommandSpec(
+            MethodRef("stratbox.domains.fns.methods.records.validate:validate"), LEGAL_RULES),
         "command.observations.standardise": CommandSpec(
             MethodRef("stratbox.domains.fns.methods.alignment:standardise"),
             LEGAL_RULES, Applicability(source_ids={"fns.1yur"})),

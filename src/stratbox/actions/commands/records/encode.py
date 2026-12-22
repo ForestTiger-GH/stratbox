@@ -8,7 +8,7 @@ from stratbox.shared.errors import ErrorRef
 DEFINITION = C(
     'command.records.encode',
     {'dataset': P('dataset', StatisticalTable),
-     'profile': P('record_profile', RecordProfile), 'selection': P('record_scope', str),
+     'profile': P('record_profile', RecordProfile), 'selection': P('record_scope', str, required=False),
      'purpose': P('record_purpose', str, required=False)},
     {'group': P('record_group', Mapping), 'descriptor': P('record_descriptor', Mapping)},
     handler='stratbox.core.commands.records:encode',

@@ -6,7 +6,7 @@ from stratbox.shared.data.harmonisation.specs import IndicatorSpec, MemberSpec
 LEGAL = 'fns.1yur'
 SME = 'fns.sme'
 FORMULA = 'fns.register_subtotals'
-USES = ('source', 'regional', 'model')
+USES = ('source', 'regional', 'model', 'model_candidate')
 COUNT = {'ru': '\u0435\u0434\u0438\u043d\u0438\u0446', 'en': 'count'}
 
 

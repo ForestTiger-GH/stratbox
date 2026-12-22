@@ -21,7 +21,7 @@ def _cell(series, issue, row, pair):
     code = str(row.get('region_code') or (row.get('subject') if level == 0 else '') or '')
     label = row.get('region_name') or row.get('published_label')
     if (type(level) is not int or level not in (0, 1, 2) or not label or not label.strip()
-            or level == 0 and not (code.isascii() and code.isdecimal() and len(code) in (2, 3))):
+            or level == 0 and not (code.isascii() and code.isdecimal() and len(code) in (1, 2, 3))):
         raise StratboxValueError('statistics.invalid_row')
     metric, (member, alias) = row['metric'], pair
     # Code 50 is reused by different historical territorial rows.
@@ -57,7 +57,8 @@ def _checks(series, rows, requested):
     return tuple(sorted(verified - blocked)), tuple(sorted(blocked))
 
 
-def _build(series, issue, edition, rows, profile, selection, *, origin, method, diagnostics=()):
+def _build(series, issue, edition, rows, profile, selection, *, origin, method, diagnostics=(), gaps=(),
+           protected=()):
     issue = day(issue).isoformat()
     allowed = columns(series, issue, profile)
     if not allowed or not rows:
@@ -68,6 +69,17 @@ def _build(series, issue, edition, rows, profile, selection, *, origin, method, 
     requested = set(plan['fields'])
     controls = set(plan['controls'])
     cells, side, outcomes = [], [], defaultdict(list)
+    gaps = tuple(gap for gap in gaps if gap['field'] in requested | controls)
+    if series == LEGAL:
+        diagnostics = tuple(item for item in diagnostics if item.get('field') in requested)
+    else:
+        diagnostics = tuple(item for item in diagnostics if item.get('code') in plan['checks'])
+    protected = set(protected)
+    if series == SME:
+        # Projecting a full release into a seven-column layout cannot remove a protection.
+        protected.update(r['metric'] for r in rows if r['metric'] in ('cnt_ul_total', 'cnt_ip_total')
+                         and r['metric'] not in requested)
+        protected.update(g['field'] for g in gaps if g['status'] in ('missing', 'withheld'))
     for row in rows:
         raw = row['metric']
         if raw not in requested | controls:
@@ -82,7 +94,7 @@ def _build(series, issue, edition, rows, profile, selection, *, origin, method, 
         status = cell['value_status']
         outcomes['observed' if status == 'reported' else status].append(cell['coordinate'])
     found = {row['metric'] for row in cells}
-    if not cells or selection and requested - found:
+    if not cells or selection and requested - found - {gap['field'] for gap in gaps}:
         raise StratboxValueError('statistics.coverage_conflict')
     verified, pending = _checks(series, cells + side, plan['checks'])
     blocked = {item['code'] for item in diagnostics if item.get('status') == 'conflict'}
@@ -92,6 +104,11 @@ def _build(series, issue, edition, rows, profile, selection, *, origin, method, 
     scope = fingerprint((series, issue, profile, tuple(sorted(requested)), tuple(sorted(controls))))
     missing = tuple(raw + '/absent' for raw in sorted(requested - found))
     outcomes['missing'].extend(missing)
+    for gap in gaps:
+        if gap['field'] not in requested:
+            continue
+        category = gap['status'] if gap['status'] in ('missing', 'withheld') else 'unavailable'
+        outcomes[category].append(gap['field'] + '/gap/' + fingerprint(gap))
     expected = tuple(key for items in outcomes.values() for key in items)
     coverage = StatisticalCoverage(scope, expected, controls=verified, pending_controls=pending,
                                    eligible_uses=USES, **outcomes)
@@ -99,7 +116,8 @@ def _build(series, issue, edition, rows, profile, selection, *, origin, method, 
         tuple(cells), ('coordinate',), coverage, origin=origin, method=method,
         definition=series + '.native.v1', semantics=dict(profile=profile, selected_fields=plan['fields'],
         control_fields=plan['controls'], control_rows=tuple(side), checks=verified,
-        pending=pending, omitted=omitted, controls=tuple(diagnostics)))
+        pending=pending, omitted=omitted, controls=tuple(diagnostics), gaps=gaps,
+        protected=tuple(sorted(protected))))
     validate_table(data)
     return data
 
@@ -116,14 +134,17 @@ def native(dataset, profile=None, selection=None):
     raw = dataset.semantics
     edition = fingerprint(dataset.lineage) if dataset.lineage else dataset.identity
     rows = tuple(dataset.rows) + tuple(raw.get('control_rows', ()))
-    if not selection and profile is None:
+    if not selection and raw.get('selected_fields'):
         # A release plan can contain structurally absent roles. Keep the gaps
         # on the occurrence without manufacturing a row for an absent field.
-        available = columns(series, issue)
-        observed = {row['metric'] for row in dataset.rows}
-        selection = tuple(key for key in raw.get('selected_fields', ()) if key in available and key in observed)
+        available = columns(series, issue, profile)
+        selection = tuple(key for key in raw.get('selected_fields', ()) if key in available)
+        if not selection:
+            raise StratboxValueError('statistics.invalid_selection')
     return _build(series, issue, edition, rows, profile or default_profile(series), selection,
-                  origin=edition, method=series + '.parse.v1', diagnostics=raw.get('controls', ()))
+                  origin=edition, method=series + '.parse.v1', diagnostics=raw.get('controls', ()),
+                  gaps=raw.get('gaps', ()), protected=tuple(g['field'] for g in raw.get('gaps', ())
+                      if g['status'] in ('withheld', 'missing')))
 
 
 def project(table, members, *, profile=None):
@@ -137,8 +158,8 @@ def project(table, members, *, profile=None):
     return _build(table.series, table.issue, table.edition,
                   table.rows + tuple(table.semantics.get('control_rows', ())), profile, members,
                   origin=table.origin, method=table.method,
-                  diagnostics=tuple(item for item in table.semantics.get('controls', ())
-                                    if item.get('code') in plan['checks']))
+                  diagnostics=table.semantics.get('controls', ()), gaps=table.semantics.get('gaps', ()),
+                  protected=table.semantics.get('protected', ()))
 
 
 def covers(series, issue, coverage, profile, members=()):

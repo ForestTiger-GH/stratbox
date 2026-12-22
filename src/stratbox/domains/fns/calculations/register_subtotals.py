@@ -56,7 +56,8 @@ def subtotal(dataset, member):
         if check.status == 'verified':
             published += 1
             continue
-        if not eligible_subtotal(check, member, group, source.semantics.get('profile')):
+        if (target in source.semantics.get('protected', ())
+                or not eligible_subtotal(check, member, group, source.semantics.get('profile'))):
             raise StratboxValueError('formula.operand_missing')
         operands = tuple((name, group[name]['value'], group[name]['evidence_ref'],
                           fingerprint((source.edition, key, name, group[name]['value'], group[name]['evidence_ref'])))
