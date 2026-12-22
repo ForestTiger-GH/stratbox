@@ -54,3 +54,20 @@ def test_generic_archive_members_do_not_inherit_the_container_format():
     from stratbox.actions.catalog import catalog_snapshot
     from stratbox.actions.preparation.verification import validate_catalog_binding
     validate_catalog_binding(plan, catalog_snapshot(domains=domains))
+
+
+def test_opaque_legal_material_dispatch_cannot_borrow_a_physical_entrance():
+    from stratbox.actions.catalog import catalog_snapshot
+    from stratbox.actions.preparation import prepare
+    from stratbox.actions.preparation.verification import validate_catalog_binding
+    from stratbox.shared.data.materials.carriers import Material
+
+    snapshot = catalog_snapshot()
+    material = Material(b'pending inspection', 'application/octet-stream', 'fns.1yur')
+    plan = prepare('operation.series.extract_any', target='fns.1yur',
+                   snapshot=snapshot, inputs={'material': material}, outputs=('assessment',))
+    dispatch = next(task for task in plan.tasks if task.kind == 'dispatch')
+    assert set(dispatch.alternatives) == {'xls', 'xlsx', 'rar', 'zip'}
+    assert set(plan.outputs) == {'assessment'}
+    assert set(plan.scopes[-1].outputs) == {'dataset', 'assessment'}
+    validate_catalog_binding(plan, snapshot)

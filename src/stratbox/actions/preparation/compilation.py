@@ -411,15 +411,17 @@ class Compiler:
                              else resolve(step.forwarded))
                 alternatives = {}
                 for fmt,action in step.alternatives.items():
-                    if (step.selector_kind == 'material_format'
-                            and getattr(self.catalog.get(action), 'transitions', ())
-                            and not self.snapshot.transitions.find(
-                                operation=action, target=resolve(step.target), format=fmt)):
-                        continue
-                    nested=self.nested_compiler()
                     args={**resolve(step.inputs),step.input_name:TemplateInput(step.input_name)}
                     for omitted in step.omitted_inputs.get(fmt, ()):
                         args.pop(omitted, None)
+                    if step.selector_kind == 'material_format' and getattr(self.catalog.get(action), 'transitions', ()):
+                        choices = self.snapshot.transitions.find(
+                            operation=action, target=resolve(step.target), format=fmt)
+                        # The existence of a physical or table entrance cannot
+                        # authorise dispatch of a material in another format.
+                        if not any(choice.transition.fits(set(args)) for choice in choices):
+                            continue
+                    nested=self.nested_compiler()
                     try:
                         branch_parameters = resolve(step.alternative_parameters.get(fmt, {}))
                         out=nested.compile(action,args,self.call_parameters(action,parameters,{**resolve(step.parameters),**branch_parameters},resolve(step.target)),resolve(step.target),None,'template')
