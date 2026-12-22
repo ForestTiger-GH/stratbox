@@ -64,3 +64,13 @@ def require_consistent(values, *, protected=()):
         if check.status == 'conflict':
             raise ValueError(f'Inconsistent SME register counters for {check.identity}.')
     return checks
+
+
+def eligible_subtotal(check, member, group, profile):
+    """Share the exact derivation guard between standalone calculations and period views."""
+    from stratbox.domains.fns.common.bindings import OPERANDS
+
+    return (check.status == 'derived' and member in OPERANDS and member not in group
+            and (member not in ('M02', 'M03') or profile == 'R4')
+            and all(name in group and group[name]['value_status'] == 'reported'
+                    for name in OPERANDS[member]))

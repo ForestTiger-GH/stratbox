@@ -47,17 +47,31 @@ def test_counter_conflict_is_fatal_before_archive_admission_and_on_replay(tmp_pa
 
 
 @pytest.mark.parametrize(('payload', 'ul', 'size'), [
-    ('6,,,1,1,1,1,1,1', 3, 2), ('5,,,1,0,1,1,1,1', 2, 1), ('6,,,1,,1,1,1,1', None, None),
+    ('6,,,1,1,1,1,1,1', None, 2), ('5,,,1,0,1,1,1,1', None, 1), ('6,,,1,,1,1,1,1', None, None),
 ])
-def test_missing_size_stays_unknown_while_zero_contributes_and_blank_totals_can_be_derived(tmp_path, payload, ul, size):
+def test_missing_size_and_printed_blank_stay_unknown_while_zero_contributes(tmp_path, payload, ul, size):
     source = _archive(tmp_path, _HEADERS, '31,Белгородская область,' + payload)
     with _register(tmp_path) as matrix:
         assemble(matrix, [source])
         assert matrix.facts('fns.sme.cnt_ul_total', _REGION).get(_END) == ul
         assert matrix.facts('fns.sme.all_mini', _REGION).get(_END) == size
-        if ul is None:
+        if size is None:
             check, = matrix.qualifications
             assert check['kind'] == 'sme_consistency' and check['checks']['total_from_six'] == 'unverified'
+
+
+def test_absent_r4_subtotal_uses_the_same_qualified_operands_as_the_public_formula(tmp_path):
+    from stratbox.domains.fns.calculations.register_subtotals import subtotal
+    from stratbox.domains.fns.methods.products.inputs import wide
+
+    source = _archive(tmp_path, _HEADERS.replace(',ul_total,ip_total', ''),
+                      '31,\u0411\u0435\u043b\u0433\u043e\u0440\u043e\u0434\u0441\u043a\u0430\u044f \u043e\u0431\u043b\u0430\u0441\u0442\u044c,5,1,0,1,1,1,1')
+    table = wide(source.target, _DAY, source.data())
+    result = subtotal(table, 'M02')
+    assert result.kind == 'derived' and result.rows[0]['value'] == 2
+    with _register(tmp_path) as matrix:
+        assemble(matrix, [source])
+        assert matrix.facts('fns.sme.cnt_ul_total', _REGION)[_END] == result.rows[0]['value']
 
 
 @pytest.mark.parametrize('legal', [False, True])

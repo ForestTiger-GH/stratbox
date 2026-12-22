@@ -6,8 +6,12 @@ from stratbox.domains.fns.common.indicators import LEGAL, SME
 from stratbox.domains.fns.methods.products.requirements import (
     LEGAL_METRICS, REGISTER_METRICS, REGISTER_ROLES, boundary,
 )
-from stratbox.domains.fns.methods.validation.sme import require_consistent
+from stratbox.domains.fns.methods.validation.sme import eligible_subtotal, require_consistent
 from stratbox.shared.reference.geography import resolve_region
+
+
+_MEMBERS = {role: f'M{index:02}' for index, role in enumerate(REGISTER_ROLES, 1)}
+_PUBLISHED = frozenset(tuple(_MEMBERS.values())[:9])
 
 
 def _published(table, index):
@@ -18,32 +22,35 @@ def _published(table, index):
         if code not in ('Y1', 'Y2', 'Y3') or (facts.get('dimensions') or {}).get('legal_kind') != 'all':
             return None
         metric = LEGAL_METRICS[int(code[-1]) - 1]
-    elif table.series == SME and code in {f'M{i:02}' for i in range(1, 10)}:
+    elif table.series == SME and code in _PUBLISHED:
         metric = REGISTER_METRICS[int(code[1:]) - 1]
     else:
         return None
     status = row['value_status']
     # Liquidations have an unspecified accumulation interval. This source-only field
     # may be displayed as printed, never admitted to a stock or additive comparison.
-    source_only = code == 'Y3'
-    value = row['value'] if source_only else facts['quantity']
-    if status == 'reported' and (not source_only and not facts['comparable'] or value is None):
-        return None
-    method = 'published_unspecified_accumulation' if source_only else 'direct'
+    method = 'direct'
+    value = facts['quantity']
+    if code == 'Y3':
+        value, method = row['value'], 'published_unspecified_accumulation'
+    elif status == 'reported' and not facts['comparable']:
+        # A partial publisher row can be printed with a warning. Its H8 flag stays false.
+        if (table.series != SME or not table.coverage.pending_controls or value is None
+                or any(check.get('status') == 'conflict' for check in table.semantics.get('controls', ()))):
+            return None
+        method = 'published_unverified_control'
     return metric, dict(row, value=value, value_status=status, method=method)
 
 
-def _totals(group):
+def _totals(group, profile):
     values = {key: row['value'] for key, row in group.items() if row['value_status'] == 'reported'}
-    # Only the reviewed archive subtotal slots can be absent while their disjoint
-    # component counts are public. Suppressed operands never participate.
-    protected = {key for key, row in group.items()
-                 if row['value_status'] != 'reported' and not (
-                     key in REGISTER_ROLES[1:3] and row['value_status'] in ('blank', 'missing')
-                     and row.get('raw_token') in (None, ''))}
+    # Present blanks and suppressed operands retain their source status. Only a
+    # declared omission can yield a distinct calculated contribution.
+    protected = {key for key, row in group.items() if row['value_status'] != 'reported'}
+    reported = {_MEMBERS[key]: row for key, row in group.items()}
     checks = require_consistent(values, protected=protected)
     for item in checks:
-        if item.status != 'derived' or item.target == REGISTER_ROLES[0]:
+        if not eligible_subtotal(item, _MEMBERS[item.target], reported, profile):
             continue
         members = tuple(name for name, _, _ in item.operands)
         evidence = ' + '.join(group[name]['evidence_ref'] for name in members)
@@ -89,7 +96,7 @@ def contributions(table, *, qualify, unresolved):
                                       for key, obs in group.items()})
             continue
         if table.series == SME:
-            checks = _totals(group)
+            checks = _totals(group, table.semantics['profile'])
             if 'unverified' in checks.values():
                 qualify(kind='sme_consistency', label=label, code=code, checks=checks)
         for key, obs in group.items():

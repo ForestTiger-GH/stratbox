@@ -7,7 +7,7 @@ from stratbox.domains.lifecycle import author_calculation
 from stratbox.domains.fns.common.bindings import OPERANDS, columns
 from stratbox.domains.fns.common.indicators import FORMULA, MEMBERS, SME, USES
 from stratbox.domains.fns.methods.records import native, project
-from stratbox.domains.fns.methods.validation.sme import require_consistent
+from stratbox.domains.fns.methods.validation.sme import eligible_subtotal, require_consistent
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.datasets.coverage import StatisticalCoverage
 from stratbox.shared.data.datasets.statistical import StatisticalTable
@@ -56,9 +56,7 @@ def subtotal(dataset, member):
         if check.status == 'verified':
             published += 1
             continue
-        if (check.status != 'derived' or member in group
-                or member in ('M02', 'M03') and source.semantics.get('profile') != 'R4'
-                or any(name not in group or group[name]['value_status'] != 'reported' for name in expected)):
+        if not eligible_subtotal(check, member, group, source.semantics.get('profile')):
             raise StratboxValueError('formula.operand_missing')
         operands = tuple((name, group[name]['value'], group[name]['evidence_ref'],
                           fingerprint((source.edition, key, name, group[name]['value'], group[name]['evidence_ref'])))
