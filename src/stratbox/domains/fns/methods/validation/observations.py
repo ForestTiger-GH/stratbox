@@ -7,7 +7,7 @@ def validate(inputs, settings, context):
     if dataset.source_id != settings.source_id:
         raise StratboxValueError("fns.source_mismatch")
     seen = set()
-    selected = set(dataset.semantics.get('selected_fields', ()))
+    selected = set(dataset.semantics.get('selected_fields', ())) if dataset.history_membership is None else set()
     support = set(dataset.semantics.get('control_fields', ()))
     if selected & support:
         raise StratboxValueError('fns.source_mismatch')

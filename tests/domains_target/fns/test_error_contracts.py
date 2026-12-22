@@ -23,36 +23,40 @@ class Book:
     def sheet_by_name(self,name):return self.sheets[name]
 
 
-def fixture_book(monkeypatch, *, conflicting_header=False, invalid_count=False):
-    kinds=tuple(str(1000+index) for index in range(12))
-    sheets={'Российская Федерация':Sheet([['Legal kind '+kind,kind] for kind in kinds])}
+def fixture_book(*, conflicting_header=False, invalid_count=False):
+    """Use actual C1 printed codes and captions so both diagnostics cross the parser."""
+    from .fixtures import FORM_EPOCHS
+    kinds = next(spec[3] for spec in FORM_EPOCHS if spec[1] == 'C1').split()
+    sheets = {'Российская Федерация': Sheet([['Legal kind ' + kind, kind] for kind in kinds])}
     for kind in kinds:
-        sheets[kind]=Sheet([['A','B','01','02']])
-    if conflicting_header:
-        sheets[kinds[1]]=Sheet([['A','B','01','99']])
-    if invalid_count:
-        sheets[kinds[0]]=Sheet([['A','B','01','02'],['01','Region','1.5','2']])
-    monkeypatch.setattr(legal_rows,'indicator_plan',lambda sheet:(0,
-        {'total':(2,'c01','1'),'ceased_bankruptcy':(3,'c02','2')}))
+        number = '99' if conflicting_header and kind == '1100' else '12'
+        rows = [['', '', '', ''] for _ in range(4)]
+        rows.extend((
+            ['', '', 'Количество юридических лиц', 'Ликвидация в порядке банкротства'],
+            ['A', 'B', '01', number],
+        ))
+        if invalid_count and kind == '1000':
+            rows.append(['01', 'Region', '1.5', '2'])
+        sheets[kind] = Sheet(rows)
     return Book(sheets)
 
 
-def test_conflicting_indicator_number_is_context_not_a_dynamic_code(monkeypatch):
+def test_conflicting_indicator_number_is_context_not_a_dynamic_code():
     with pytest.raises(legal_rows.HistoryError) as failure:
-        legal_rows.project_book(fixture_book(monkeypatch,conflicting_header=True),date(2020,1,1))
-    assert failure.value.code=='fns.source.indicator_code_differs_between_kinds'
-    assert dict(failure.value.context)=={'kind':'1001','meaning':'ceased_bankruptcy'}
+        legal_rows.project_book(fixture_book(conflicting_header=True), date(2020, 1, 1))
+    assert failure.value.code == 'fns.source.indicator_code_differs_between_kinds'
+    assert dict(failure.value.context) == {'kind': '1100', 'meaning': 'ceased_bankruptcy'}
 
 
-def test_invalid_source_and_control_counts_have_explicit_declared_codes(monkeypatch):
+def test_invalid_source_and_control_counts_have_explicit_declared_codes():
     with pytest.raises(StratboxError) as source:
-        legal_rows.project_book(fixture_book(monkeypatch,invalid_count=True),date(2020,1,1))
-    assert source.value.code=='fns.source.source_count_not_integer'
-    book=Book({'01':Sheet([['Kind','1000','1.5']])})
+        legal_rows.project_book(fixture_book(invalid_count=True), date(2020, 1, 1))
+    assert source.value.code == 'fns.source.source_count_not_integer'
+    book = Book({'01': Sheet([['Kind', '1000', '1.5']])})
     with pytest.raises(StratboxError) as control:
-        legal_rows._kind_control(book,('01','Region'),('1000',),
-            {'1000':{'total':(2,'c01','1')}},{'1000':{'total':'1'}})
-    assert control.value.code=='fns.source.control_value_not_integer'
-    specification=DOMAIN.series['fns.1yur'].commands['command.table.interpret']
-    declared={ref.code for ref in specification.direct_errors}
-    assert {source.value.code,control.value.code}<=declared
+        legal_rows._kind_control(book, ('01', 'Region'), ('1000',),
+            {'1000': {'total': (2, 'c01', '1')}}, {'1000': {'total': 1}})
+    assert control.value.code == 'fns.source.control_value_not_integer'
+    specification = DOMAIN.series['fns.1yur'].commands['command.table.interpret']
+    declared = {ref.code for ref in specification.direct_errors}
+    assert {source.value.code, control.value.code} <= declared

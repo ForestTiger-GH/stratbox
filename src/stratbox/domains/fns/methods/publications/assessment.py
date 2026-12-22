@@ -24,12 +24,17 @@ def assess(inputs, settings, context):
         claim = getattr(evidence, "claim", None)
         metadata = getattr(evidence, "metadata", {})
         issue = getattr(claim, "issue_id", None) or metadata.get("issue_id")
+        if hasattr(issue, 'isoformat'):
+            issue = issue.isoformat()
         asset = getattr(claim, "asset_id", None) or metadata.get("asset_id")
         if ((query.source_ids and settings.source_id not in query.source_ids)
                 or (query.issues and issue and issue not in query.issues)
                 or (query.asset_ids and asset and asset not in query.asset_ids)):
             raise StratboxValueError("fns.source_comparison_conflict")
-        if query.issues and not issue or query.asset_ids and not asset:
+        if (query.issues and not issue or query.asset_ids and not asset
+                or len(query.issues) > 1 or len(query.asset_ids) > 1
+                or query.date_from and (not issue or issue < query.date_from.isoformat())
+                or query.date_to and (not issue or issue > query.date_to.isoformat())):
             return {"assessment": UpdateAssessment("unknown", "unqualified_occurrence",
                 ("fns.occurrence_coordinate_missing",))}
     retained = retained_validation_assessment(inputs, context)

@@ -282,7 +282,9 @@ def project_book(book, reference_date, *, checkpoint=None, fields=()):
             if common_mapping is None:
                 common_mapping = dict(mapping)
             for meaning, (col, prefix, number) in mapping.items():
-                if sheet.ncols <= col or modern.code(sheet.cell_value(header_row, col), 2) != number.zfill(2):
+                if (meaning not in common_mapping or common_mapping[meaning][1] != prefix
+                        or sheet.ncols <= col
+                        or modern.code(sheet.cell_value(header_row, col), 2) != number.zfill(2)):
                     raise HistoryError('fns.source.indicator_code_differs_between_kinds',
                         context={'kind': kind, 'meaning': meaning})
         printed[kind] = tuple(value[1] for value in mapping.values())

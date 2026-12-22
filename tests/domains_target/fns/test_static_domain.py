@@ -53,7 +53,18 @@ def test_catalog_is_exact_immutable_and_every_method_resolves():
         for identifier, specification in series.commands.items():
             assert identifier.startswith("command.")
             assert callable(specification.method.resolve())
-    assert not any("profile" in field for field in DOMAIN.__dataclass_fields__)
+    assert {profile.id for profile in DOMAIN.record_profiles} == {'R1', 'R2', 'R3', 'R4', 'R5', 'RD'}
+    assert DOMAIN.series['fns.1yur'].record_profile_ids == ('R1', 'R2')
+    assert DOMAIN.series['fns.sme'].record_profile_ids == ('R3', 'R4', 'R5', 'RD')
+    required = {'command.request.prepare', 'command.publication.scan', 'command.issue.select',
+                'command.source.assess', 'command.table.extract', 'command.table.interpret',
+                'command.observations.validate', 'command.records.validate',
+                'command.observations.standardise'}
+    for series in DOMAIN.series.values():
+        assert required <= set(series.commands)
+        for command in ('command.table.extract', 'command.table.interpret'):
+            assert {'fields', 'statistical_selection'} <= set(series.commands[command].parameters)
+    assert {'command.workbook.decode', 'command.archive.select'} <= set(DOMAIN.series['fns.1yur'].commands)
 
 
 def test_readonly_post_and_asset_locator_preserve_the_published_date():

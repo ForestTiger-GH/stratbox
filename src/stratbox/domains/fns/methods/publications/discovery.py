@@ -73,10 +73,12 @@ def scan_sme(inputs, settings, context):
     material = inputs["index"]
     if not isinstance(material, Material):
         raise StratboxTypeError("fns.index.material_required")
-    if material.source_id not in {None, settings.source_id + ".index"}:
+    if (material.source_id not in {None, settings.source_id + ".index"}
+            or len(material.data) > ACCESS.max_index_bytes):
         raise StratboxValueError("fns.index.source_mismatch")
     parser = _Dates()
     parser.feed(material.data.decode(material.charset or "utf-8-sig"))
+    parser.close()
     entries = tuple(PublicationAsset(settings.source_id, day.isoformat(), "statistics",
         settings.data_url, "json", {"as_of": day.isoformat(), "reporting_date": day.isoformat(),
             "measurement_date": day.isoformat()}) for day in sorted(parser.days)
@@ -107,18 +109,25 @@ def _official(url):
 
 
 def _card_links(parser, page_url, years):
-    for label, href in parser.anchors:
+    # The year and form title may be outside the anchor in the same list item.
+    from itertools import chain
+    siblings = ((label, links[0]) for label, links in parser.items if len(links) == 1)
+    for label, href in chain(parser.anchors, siblings):
         label = " ".join(label.casefold().split())
         if not re.search(r"\b1\s*[-–‑]?\s*юр\b|регистрации юридических лиц", label):
             continue
         match = re.search(r"\b(20\d{2})\b", label)
         url = urljoin(page_url, href)
-        if (match and _official(url)
+        if (href and match and _official(url)
                 and re.fullmatch(r"/rn\d{2}/related_activities/statistics_and_analytics/forms/\d+/?",
                                  urlsplit(url).path)):
             year = int(match[1])
             if not years or year in years:
                 yield year, url
+
+
+def _is_forms_index(parser):
+    return any(re.search(r"\b1\s*[-–‑]?\s*юр\b", title.casefold()) for title, _ in parser.anchors)
 
 
 def _scan_page(material, settings, page_url, found, missing, context):
@@ -193,6 +202,8 @@ def scan_legal(inputs, settings, context):
         default = pending[number].url if number < len(pending) else settings.index_url
         metadata = getattr(material, "metadata", {})
         url = metadata.get("url") or metadata.get("effective_locator") or default
+        if prior is not None and not any(page.url == url for page in pending):
+            raise StratboxValueError("fns.index.source_mismatch")
         if url in visited and url != settings.index_url:
             continue
         visited.add(url)
@@ -201,10 +212,12 @@ def scan_legal(inputs, settings, context):
         if prior is None and number == 0:
             links.update((link, year) for year, link in _card_links(parser, url, years))
             # Historical bindings supplement an observed forms catalog only.
-            if links and years:
+            if (links or url == settings.index_url and not found and _is_forms_index(parser)) and years:
                 observed = set(links.values())
                 links.update((link, year) for year, link in LEGAL_CARDS
                              if year in years and year not in observed)
+    if prior is not None and {page.url for page in pending} != visited:
+        findings.append("fns.1yur.cards_incomplete")
     if days and all(day.isoformat() in found for day in days):
         links.clear()
     ordered = sorted(((year, url) for url, year in links.items() if url not in visited), reverse=True)

@@ -18,19 +18,21 @@ def interpret(inputs, settings, context):
     tables = inputs["tables"]
     if not isinstance(tables, TableEvidenceSet) or tables.source_id != settings.source_id or len(tables.tables) != 1:
         raise StratboxValueError("fns.1yur.source_mismatch")
-    issue = inputs.get("issue") or tables.issue_id or getattr(context, "parameters", {}).get("as_of")
+    parameters = getattr(context, 'parameters', {})
+    issue = inputs.get("issue") or tables.issue_id or parameters.get("as_of") or parameters.get("issue_id")
+    declared = None
     if isinstance(issue, Mapping):
         if issue.get("source_id", settings.source_id) != settings.source_id:
             raise StratboxValueError("fns.1yur.issue_source_mismatch")
-        issue = issue.get("as_of", issue.get("issue_id"))
+        declared = issue.get("issue_id")
+        issue = issue.get("as_of") or declared
     elif issue is not None and hasattr(issue, "issue_id"):
         if getattr(issue, "source_id", settings.source_id) != settings.source_id:
             raise StratboxValueError("fns.1yur.issue_source_mismatch")
         issue = issue.issue_id
     day = parse_day(issue)
-    parameters = getattr(context, 'parameters', {})
     if day.day != 1 or any(parse_day(item) != day for item in
-            (tables.issue_id, parameters.get('as_of'), parameters.get('issue_id')) if item):
+            (declared, tables.issue_id, parameters.get('as_of'), parameters.get('issue_id')) if item):
         raise StratboxValueError("fns.1yur.reporting_date_invalid")
     fields, scope = selection(parameters, tables.metadata)
     roles = native_roles(settings.source_id, fields, scope, day)
