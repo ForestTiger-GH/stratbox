@@ -1,7 +1,7 @@
 """Managed regional execution. One pinned input set, one verified three-book edition."""
 from __future__ import annotations
 
-from contextlib import closing
+from contextlib import closing, nullcontext
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -226,7 +226,7 @@ def _publish(space, matrix, refs, matrix_inputs, folder, settings, options, prog
     return result
 
 
-def run(space, options, observe, progress):
+def run(space, options, observe, progress, *, register_host=None):
     progress = progress or TaskProgress(PRODUCT_ID, uuid4().hex)
     pinned, previous = _pinned(space, options.get('snapshot_id'))
     settings, as_of, end = _settings(options, previous)
@@ -261,8 +261,10 @@ def run(space, options, observe, progress):
     reused = ready(space, PRODUCT_ID, options, progress, regional=snapshot)
     if reused is not None:
         return reused
-    with TemporaryDirectory(dir=space.store.directory('.stratbox/staging')) as path:
-        with closing(Matrix(path, settings['profile'], end, snapshot, progress.check, as_of=as_of)) as matrix:
+    registers = register_host(space, refs, observe) if register_host else nullcontext()
+    with TemporaryDirectory(dir=space.store.directory('.stratbox/staging')) as path, registers as operations:
+        with closing(Matrix(path, settings['profile'], end, snapshot, progress.check,
+                            as_of=as_of, registers=operations)) as matrix:
             for msg in notices:
                 matrix.warn(msg)
             return _publish(space, matrix, refs, selected, Path(path), settings, options, progress, failures, policy)

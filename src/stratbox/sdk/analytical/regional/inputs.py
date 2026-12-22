@@ -40,6 +40,8 @@ def _description(ref):
     meta = ref.metadata
     target, issue = _target(ref), meta['issue'] or 'rolling'
     schema = meta.get('schema_id') or meta.get('schema', '')
+    if target in REGISTERS and ref.role == 'records' and meta.get('writer') == 'statistical_csv':
+        schema = 'statistical_csv'
     if target == POPULATION and ref.role == 'records' and meta.get('tables'):
         schema = table_metadata(ref)['schema']
     name = meta.get('source_name') or meta.get('filename') or Path(ref.member).name
@@ -105,6 +107,11 @@ def _eligible(ref, targets, cutoff, *, as_of=None):
             if ref.member != MEMBERS['regions']:
                 return False
             table_metadata(ref)
+        elif _target(ref) in REGISTERS and ref.metadata.get('writer') == 'statistical_csv':
+            descriptor = ref.metadata.get('descriptor') or {}
+            if (descriptor.get('kind') != 'native' or descriptor.get('target') != _target(ref)
+                    or descriptor.get('issue') != ref.metadata.get('issue')):
+                return False
         elif regional_profile(ref) not in _SCHEMAS:
             return False
         if not ref.member.endswith('.csv'):

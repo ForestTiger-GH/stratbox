@@ -5,18 +5,14 @@ import csv
 from dataclasses import dataclass
 from datetime import date
 from hashlib import sha256
-from io import StringIO
 import os
 from pathlib import Path
 import re
 import stat
 
 from stratbox.actions.products.regional_mart.periods.catalog import sheets_for, targets_for
-from stratbox.domains.fns.methods.validation.sme import require_consistent
-from stratbox.domains.fns.common.mappings import KINDS, MEASURE_ORDER
-from stratbox.domains.fns.common.semantics import COUNTER_ALIASES
+from stratbox.domains.fns.methods.products.inputs import audit_archive as _fns
 from stratbox.shared.data.space.refs import FileRef
-from stratbox.shared.reference.geography import resolve_region
 
 from stratbox.sdk.analytical.regional.inputs import _in_calendar
 from stratbox.sdk.space.intake.recognition import Incoming, _stamp
@@ -29,42 +25,6 @@ _COLLECTIONS = {
 }
 _MAX_FILE = 16 * 1024**2
 _MAX_BATCH = 512 * 1024**2
-_LEGAL_FIELDS = {f'le_{measure}__{kind}' for measure in MEASURE_ORDER for kind in KINDS.values()}
-_SME_FIELDS = {alias for _, alias in COUNTER_ALIASES}
-
-
-def _fns(target, day, data):
-    sme = target == 'fns.sme'
-    if day.day != (10 if sme else 1) and not (sme and day == date(2016, 8, 1)):
-        raise ValueError('Invalid FNS archive reference date.')
-    source = csv.reader(StringIO(data.decode('utf-8-sig'), newline=''), strict=True)
-    names = next(source, [])
-    fields = _SME_FIELDS if sme else _LEGAL_FIELDS
-    required = 'total' if sme else 'le_not_ceased__all'
-    if (names[:2] != ['region_code', 'region_name'] or required not in names[2:]
-            or len(set(names)) != len(names) or not set(names[2:]) <= fields):
-        raise ValueError('Invalid FNS regional archive columns.')
-    seen, warnings = set(), set()
-    for row in source:
-        if (len(row) != len(names) or not row[1].strip()
-                or row[0] and not re.fullmatch('[0-9]{2,3}', row[0])
-                or any(token and not re.fullmatch('[0-9]{1,18}', token) for token in row[2:])):
-            raise ValueError(f'Invalid FNS regional archive row {source.line_num}.')
-        if sme:
-            data_row = dict(zip(names, row))
-            require_consistent({key: int(data_row[alias]) for key, alias in COUNTER_ALIASES if data_row.get(alias)})
-        # A historical code may be shared by a composite and one of its members.
-        key = row[0], row[1]
-        if key in seen:
-            raise ValueError(f'Duplicate regional archive row {source.line_num}.')
-        seen.add(key)
-        if row[0] in ('29', '72'):
-            match = resolve_region(row[1], source=target, code=row[0], as_of=day)
-            if not match.row_id:
-                warnings.add(f'{match.status}: {target} {day} {row[0]}')
-    if not seen:
-        raise ValueError('Empty regional archive table.')
-    return len(seen), tuple(sorted(warnings))
 
 
 def _members(directory, allowed, checkpoint, *, year=None, issue=None):

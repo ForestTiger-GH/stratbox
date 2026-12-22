@@ -1,7 +1,6 @@
 """Project source observations into the regional books without changing their time basis."""
 
 from calendar import monthrange
-from collections import defaultdict
 import csv
 from datetime import date, timedelta
 from decimal import Decimal, InvalidOperation
@@ -12,19 +11,19 @@ from stratbox.domains.cbr.common.escrow import (
     CUMULATIVE_BASIS, INDICATORS, MONTHLY_BASIS, REVEALED_INDICATORS, escrow_issue_slot, escrow_comparable,
 )
 from stratbox.domains.cbr.methods.tables.project_finance.historical import HISTORICAL_INDICATORS
-from stratbox.domains.fns.common.mappings import MEASURE_ORDER, PREFIXES, epoch, mapping
-from stratbox.domains.fns.common.semantics import COUNTER_ALIASES, COUNTERS
+from stratbox.domains.fns.methods.products.regional import contributions
 from stratbox.domains.rosstat.common.population.editions import CHANNELS
 from stratbox.domains.rosstat.common.population.records import SCHEMAS, rows as population_rows
 from stratbox.domains.rosstat.methods.population.values import territory
 from stratbox.domains.rosstat.methods.interpretation.population import POPULATION_EDITIONS
 from stratbox.shared.reference.geography import resolve_region
-from stratbox.domains.fns.methods.validation.sme import require_consistent
-from .economy_materials import ESCROW, INDUSTRY, LEGAL, POPULATION, SME, original_rows, population_candidate
+from .economy_materials import (ESCROW, INDUSTRY, LEGAL, POPULATION, SME, original_rows,
+                                population_candidate, register_table)
 
 
 _STATUS = {
     'reported': 'observed', 'blank': 'unavailable', 'missing': 'unavailable',
+    'unavailable': 'unavailable', 'disputed': 'unavailable',
     'dash': 'suppressed', 'withheld': 'suppressed', 'not_applicable': 'not_applicable', 'unparsed': 'parse_error',
 }
 _INDEXES = {
@@ -32,7 +31,6 @@ _INDEXES = {
     ('industrial_production.year_on_year_index', 'monthly', 'same_month_previous_year'): 'yoy',
     ('industrial_production.year_on_year_index', 'ytd', 'same_year_to_date_previous_year'): 'ytd',
 }
-_LEGAL_FIELDS = {'le_' + key + '__all': key for key in MEASURE_ORDER}
 
 
 def _end(day):
@@ -90,118 +88,13 @@ def _emit(sink, row, metric, row_id, period, day, *, method='direct'):
               status=status, method=method, raw='' if raw is None else str(raw))
 
 
-def _tabularium(source, sink):
-    """The two documented wide CSVs have different coverage and date semantics."""
-    for line, record in _csv(source, sink):
-        label, code = record['region_name'], record['region_code']
-        if not label.strip() or code and not (code.isascii() and code.isdigit() and len(code) in {2, 3}):
-            raise ValueError('Invalid FNS territory.')
-        if source.target == SME:
-            fields = {alias: key for key, alias in COUNTER_ALIASES if alias in record}
-            if 'total' not in fields:
-                raise ValueError('Missing SME total.')
-        else:
-            fields = {field: field for field in _LEGAL_FIELDS if field in record}
-            if 'le_not_ceased__all' not in fields:
-                raise ValueError('Missing Part I all-entities total.')
-        for name, key in fields.items():
-            token = record[name]
-            yield {'metric': key, 'published_label': label, 'region_code': code,
-                   'period': source.day.isoformat(), 'unit': 'count', 'scale': 1,
-                   'value': token, 'value_status': 'reported' if token.strip() else 'blank',
-                   'raw_token': token, 'evidence_ref': f'line:{line}#{name}'}
-
-
-def _fns(source, sink, rows, wide):
-    day = source.day
-    sme = source.target == SME
-    if day is None or (day.day != (10 if sme else 1) and not (sme and day == date(2016, 8, 1))):
-        raise ValueError('FNS regional series requires its published observation day.')
-    period = _end(day) if sme else day - timedelta(days=1)
-    if period not in sink.months:
-        return
-    groups = defaultdict(dict)
-    for row in rows:
-        if row['period'] != day.isoformat() or row.get('period_kind', 'as_of') != 'as_of':
-            raise ValueError('FNS reporting day mismatch.')
-        key = row['metric']
-        if not sme:
-            field = key if wide else mapping(day, key)[0]
-            key = _LEGAL_FIELDS.get(field)
-            if not key:
-                continue
-            if key not in PREFIXES[epoch(day)].values():
-                if row['value_status'] == 'reported':
-                    raise ValueError('1-YUR measure outside its applicable edition.')
-                continue
-        elif key not in COUNTERS:
-            raise ValueError('Unknown SME counter.')
-        _check(row, 'count')
-        if sme and not wide:
-            level = str(row['geographic_level'])
-            if level not in {'0', '1', '2'}:
-                raise ValueError('Invalid SME geographic level.')
-            code = row['subject'] if level == '0' else ''
-        else:
-            code = row['region_code']
-        label = row['published_label']
-        role = ({'0': 'region', '1': 'federal_district', '2': 'country'}[level]
-                if sme and not wide else 'region' if code else '')
-        group = groups[label, code, role]
-        if key in group:
-            raise ValueError('Duplicate FNS observation.')
-        group[key] = row
-    if not groups:
-        raise ValueError('No recognized FNS regional observations.')
-    for (label, code, role), group in groups.items():
-        row_id = sink.row(label, code=code, as_of=day, role=role)
-        qualify = getattr(sink, 'qualify', None)
-        if sme:
-            if not row_id and code in ('29', '72'):
-                # Keep the published evidence even if arithmetic later fills optional columns.
-                published = group.copy()
-            checks = _sme_totals(group)
-            if qualify and 'unverified' in checks.values():
-                qualify(kind='sme_consistency', label=label, code=code, checks=checks)
-        if not row_id:
-            if qualify and code in ('29', '72'):
-                match = resolve_region(label, source=source.target, code=code, as_of=day, role=role)
-                # Retain exactly the published fields, without assigning a perimeter.
-                if match.status == 'perimeter_required':
-                    qualify(kind='fns_perimeter_pending', label=label, code=code, as_of=day.isoformat(),
-                            reason=match.status, candidates=match.candidates,
-                            observations={k: dict(value=str(v['value']) if v['value_status'] == 'reported' else None,
-                                                  status=v['value_status'], coordinate=v['evidence_ref'])
-                                          for k, v in (published if sme else group).items()})
-            continue
-        for key, row in group.items():
-            metric = ('fns.sme.' if sme else 'fns.1yur.all.') + key
-            method = ('published_unspecified_accumulation' if key == 'ceased_bankruptcy_liquidation'
-                      else row.get('calculation', 'direct'))
-            _emit(sink, row, metric, row_id, period, day, method=method)
-
-
-def _sme_totals(group):
-    """Use complete arithmetic evidence for validation even if a published subtotal is blank."""
-    values = {}
-    for key, row in group.items():
-        if row['value_status'] == 'reported':
-            number = _number(row['value'], count=True)
-            if number and number.adjusted() > 99:
-                raise ValueError('SME count exceeds the regional numeric range.')
-            values[key] = int(number)
-    protected = {key for key, row in group.items()
-                 if row['value_status'] not in ('reported', 'blank', 'missing')}
-    findings = require_consistent(values, protected=protected)
-    checks = {item.identity: item.status for item in findings}
-    for item in findings:
-        if item.status != 'derived':
-            continue
-        members = [name for name, _, _ in item.operands]
-        group[item.target] = {'value': item.candidate, 'value_status': 'reported', 'unit': 'count',
-                              'evidence_ref': ' + '.join(group[name]['evidence_ref'] for name in members),
-                              'calculation': 'sum:' + '+'.join(members)}
-    return checks
+def _register(source, sink):
+    rows = _records(source, sink) if source.schema == 'source-observations.v1' else None
+    table = register_table(source, sink, rows)
+    qualify = getattr(sink, 'qualify', lambda **details: None)
+    unresolved = getattr(sink, 'unresolved', lambda *details: None)
+    for metric, territory, boundary, row in contributions(table, qualify=qualify, unresolved=unresolved):
+        _emit(sink, row, metric, territory, boundary - timedelta(days=1), source.day, method=row['method'])
 
 
 def _dimensions(row):
@@ -368,18 +261,11 @@ def _records(source, sink):
 def extract(source, sink):
     """Accept an original, an ordinary source-observations.v1 record or a Tabularium FNS CSV."""
     try:
-        wide = False
+        if source.target in (SME, LEGAL):
+            return _register(source, sink)
         if source.target == POPULATION and source.schema == SCHEMAS["regions"]:
             return _population_records(source, sink)
-        if source.schema == 'source-observations.v1':
-            rows = _records(source, sink)
-        elif source.target in (SME, LEGAL) and source.name.casefold().endswith('.csv'):
-            rows, wide = _tabularium(source, sink), True
-        else:
-            rows = original_rows(source, sink)
-        if source.target in (SME, LEGAL):
-            _fns(source, sink, rows, wide)
-        else:
-            {ESCROW: _escrow, POPULATION: _population, INDUSTRY: _industrial}[source.target](source, sink, rows)
+        rows = _records(source, sink) if source.schema == 'source-observations.v1' else original_rows(source, sink)
+        {ESCROW: _escrow, POPULATION: _population, INDUSTRY: _industrial}[source.target](source, sink, rows)
     except (KeyError, TypeError, csv.Error) as error:
         raise ValueError(f'Invalid regional source schema for {source.target}: {error}') from error

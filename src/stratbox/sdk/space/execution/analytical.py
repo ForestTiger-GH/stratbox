@@ -1,6 +1,7 @@
 """Bind notebook recipes to the same registered inputs, outputs and receipt owner."""
 from __future__ import annotations
 
+from contextlib import contextmanager, ExitStack
 from pathlib import Path
 import json
 from hashlib import sha256
@@ -88,13 +89,39 @@ def _publish(space, task, result, selection, scope):
     return refs, {ref.relative_path: roles[ref.member] for ref in refs}
 
 
+@contextmanager
+def _registers(space, references, observer):
+    """Use a single local operation host for the selected register issues."""
+    from stratbox.domains.fns.methods.products.requirements import SERIES
+    from stratbox.sdk.space.acquisition.groups import reopen
+    from stratbox.sdk.space.acquisition.sources import invoke
+
+    admitted = {ref.key: ref for ref in references if ref.metadata.get('target') in SERIES}
+    with ExitStack() as stack:
+        class Operations:
+            box = None
+
+            def open(self, key):
+                ref = admitted[key]
+                return reopen(space, ref, ref.metadata['profile_id'], ref.metadata['selection_id'],
+                              'source')['dataset']
+
+            def align(self, table):
+                if self.box is None:
+                    self.box = stack.enter_context(space.box(observer=observer))
+                return invoke(self.box, 'operation.observations.align', {'dataset': table},
+                              table.series, use='regional')['dataset']
+
+        yield Operations()
+
+
 def run_analytical(space, task, options, observe, progress):
     request = logical(options)
     if TASKS[task].recipe == 'regional':
         from stratbox.actions.products.regional_mart.contracts import DEFAULT_PROFILE, regional_route
         if regional_route(options.get('profile', DEFAULT_PROFILE)) == 'periods':
             from stratbox.sdk.analytical.regional.run import run
-            return run(space, options, observe, progress)
+            return run(space, options, observe, progress, register_host=_registers)
         options.pop('profile')
     from stratbox.sdk.space.results.reuse import product_scope, ready, remember, stamp
     reused = ready(space, task, request, progress)

@@ -14,6 +14,7 @@ from stratbox.domains.cbr.methods.tables.project_finance.extraction import extra
 from stratbox.domains.cbr.methods.tables.service_network.territorial_offices.observations import territorial_observations
 from stratbox.domains.cbr.methods.tables.service_network.territorial_offices.representation import validate_csv
 from stratbox.domains.fns.common.semantics import SME_RULES
+from stratbox.domains.fns.methods.products.regional import country_count
 from stratbox.domains.fns.methods.interpretation.sme import interpret_counters
 from stratbox.domains.fns.methods.tables.sme import select_records
 from stratbox.shared.data.materials.carriers import Material
@@ -43,9 +44,7 @@ def _sme(asset, data, context):
     physical = json_decode({'material': material}, {}, {}, context)['physical']
     tables = select_records({'physical': physical}, SME_RULES, context)['tables']
     native = interpret_counters({'tables': tables, 'issue': source_date}, SME_RULES, context)['dataset']
-    for row in native.rows:
-        if row['geographic_level'] == 2 and row['metric'] == 'cnt_total':
-            yield row['value'], row['raw_token'], row['value_status'], row['evidence_ref']
+    yield from country_count(native)
 
 
 def _offices_workbook(asset, data, context):

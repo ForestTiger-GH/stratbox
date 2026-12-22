@@ -125,3 +125,28 @@ def original_rows(source, sink):
             sink.warn(f'{source.target} {source.issue} {finding}')
     for row in dataset.rows:
         yield {**row, 'evidence_ref': prefix + row['evidence_ref']} if prefix else row
+
+
+def register_table(source, sink, records=None):
+    """Use one native table boundary for retained rows, wide archive files and fresh materials."""
+    from stratbox.domains.fns.methods.products.inputs import original, wide
+
+    if source.day is None or source.issue != source.day.isoformat():
+        raise ValueError('Register issue and source dates disagree.')
+    operations = getattr(sink, 'registers', None)
+    if source.schema == 'statistical_csv':
+        if operations is None:
+            raise ValueError('The retained statistical table requires its verified reference.')
+        table = operations.open(source.key)
+    elif records is not None:
+        table = original(source.target, source.day, records)
+    elif source.name.casefold().endswith('.csv'):
+        table = wide(source.target, source.day, source.data())
+    else:
+        table = original(source.target, source.day, original_rows(source, sink))
+    if table.series != source.target or table.issue != source.issue:
+        raise ValueError('Register source or issue mismatch.')
+    if operations is not None:
+        return operations.align(table)
+    from stratbox.domains.fns.methods.alignment import evaluate
+    return evaluate(table, use='regional')['dataset']

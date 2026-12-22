@@ -56,6 +56,10 @@ class Sink:
         self.checkpoint = matrix.checkpoint
         self.months = matrix.axes['monthly']
         self.warn = matrix.warn
+        self.registers = matrix.registers
+
+    def unresolved(self, label, code, role, day, reason):
+        self.matrix.unresolved[(self.source.target, str(label), str(code), role, day, reason)] += 1
 
     def qualify(self, **details):
         self.matrix.qualifications.append(dict(target=self.source.target, issue=self.source.issue,
@@ -65,7 +69,7 @@ class Sink:
         result = _match(label, self.source.target, code, as_of, role)
         if not result.row_id:
             when = as_of.isoformat() if as_of else self.source.issue
-            self.matrix.unresolved[(self.source.target, str(label), str(code), role, when, result.status)] += 1
+            self.unresolved(label, code, role, when, result.status)
         return result.row_id
 
     def emit(self, metric_id, row_id, period, value, *, coordinate, source_date=None,
@@ -142,8 +146,9 @@ class Matrix:
     territories = ROWS
     row_ids = frozenset(r.row_id for r in ROWS)
 
-    def __init__(self, directory, profile, end, snapshot_id, checkpoint, *, as_of=None):
+    def __init__(self, directory, profile, end, snapshot_id, checkpoint, *, as_of=None, registers=None):
         self.as_of = as_of
+        self.registers = registers
         self.profile, self.snapshot_id, self.checkpoint = profile, snapshot_id, checkpoint
         self.axes, self.sheets = calendar(end), sheets_for(profile)
         self.plans = {role: sheets_for(profile, role) for role in self.axes}
