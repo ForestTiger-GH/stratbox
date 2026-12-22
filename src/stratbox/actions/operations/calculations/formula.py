@@ -8,16 +8,16 @@ from stratbox.actions.commands.calculate.formula import DEFINITION as COMMAND_CA
 
 DEFINITION = op(
     'operation.calculate.formula',
-    {'dataset': DATASET},
+    COMMAND_CALCULATE_FORMULA.inputs,
     (Call('calculate', 'command.calculate.formula', {'dataset': InputRef('dataset')}),),
     {'dataset': OutputRef('calculate', 'dataset')},
     contracts={'dataset': COMMAND_CALCULATE_FORMULA.outputs['dataset']},
     summary='Apply the declared scientific formula to a dataset.',
     description='Apply the declared scientific formula to a dataset.',
-    parameters=parameter_contracts(()),
+    parameters=parameter_contracts(('member',)),
     source_binding=SourceBindingPolicy(
         asserted_inputs=('material', 'physical', 'tables'),
-        identified_inputs=('dataset', 'view'),
+        identified_inputs=(),
         specialization_inputs=('dataset', 'view'),
     ),
     direct_errors=(),

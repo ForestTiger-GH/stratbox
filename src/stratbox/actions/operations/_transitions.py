@@ -131,6 +131,8 @@ def _output(name, key):
         return _O if key in {'material', 'materials', 'members', 'reference'} else None
     if name in {'dbf.export_csv', 'readables.restore_dbf'}:
         return None  # Technical evidence has no transcription authority.
+    if name == 'calculate.formula' and key == 'dataset':
+        return _R
     if name.startswith(('observations.', 'rosstat.population.', 'records.')):
         return _R
     if name.startswith('universe.'):
@@ -146,7 +148,8 @@ def _output(name, key):
 def _need(name, key, port, mandatory):
     position = _input(name, key)
     relation = TargetRelation.SAME
-    if key in {'numerator', 'denominator', 'offices', 'population'}:
+    if key in {'numerator', 'denominator', 'offices', 'population'} or (
+            name == 'calculate.formula' and key == 'dataset'):
         relation = TargetRelation.OPERAND
     elif position == _U:
         relation = TargetRelation.MODEL

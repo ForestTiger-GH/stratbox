@@ -3,18 +3,19 @@ from stratbox.actions.model import ReuseContract, SourceBindingPolicy, WorkDepen
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.shared.errors import ErrorRef
 from stratbox.shared.data.calculations import FORMULA_ARITHMETIC_PROFILE
-from stratbox.shared.data.datasets.models import DerivedDataset
+from stratbox.shared.data.datasets.models import DerivedDataset, SourceDataset
+from stratbox.shared.data.datasets.statistical import StatisticalTable
 from stratbox.actions.commands._contracts import C, DATASET, P
 
 DEFINITION = C(
     'command.calculate.formula',
-    {'dataset': DATASET},
-    {'dataset': P('dataset', DerivedDataset)},
+    {'dataset': P('dataset', (SourceDataset, StatisticalTable))},
+    {'dataset': P('dataset', (DerivedDataset, StatisticalTable))},
     resource='calculate',
     handler='stratbox.core.commands.calculations:calculate_formula',
     summary='Evaluate an admitted formula with explicit operand semantics.',
     description='Evaluate an admitted formula with explicit operand semantics.',
-    parameters=parameter_contracts(('format', 'issue_id', 'source_id')),
+    parameters=parameter_contracts(('format', 'issue_id', 'source_id', 'member')),
     source_binding=SourceBindingPolicy(specialization_inputs=('dataset', 'view')),
     data_stages={'dataset': 'calculation'},
     action_stage='calculate',

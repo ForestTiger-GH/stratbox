@@ -304,6 +304,7 @@ cbr.forms.f803.model
 cbr.forms.f805.model
 cbr.sors
 cbr.sors.crosswalk
+fns.register_subtotals
 fns.stock_change
 fns.stock_share
 minfin.budget.changes

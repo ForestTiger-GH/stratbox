@@ -82,6 +82,31 @@ def supports_profile(profile):
             and all(len(name) <= MAX_FIELD for name in profile.order))
 
 
+def verify_sum(table, profile):
+    """Check declared disjoint operands, row origins and arithmetic before any derived replay."""
+    meta = table.semantics
+    formula, member, roles = (meta.get(k) for k in ('formula', 'member', 'operand_roles'))
+    if (table.kind != 'derived' or (table.series, formula, member, roles) not in profile.formulas
+            or table.method != fingerprint((formula, member, roles))):
+        raise ValueError('records.operand_basis_required')
+    parents = []
+    for row in table.rows:
+        operands = row['operands']
+        key = tuple(row[name] for name in ('period', 'level', 'region_code', 'region_name', 'perimeter'))
+        if (row['period'] != table.issue or row['member'] != member or row['value_status'] != 'derived'
+                or tuple(item[0] for item in operands) != roles
+                or row['evidence_ref'] != fingerprint((table.method, operands))
+                or row['value'] != sum(item[1] for item in operands)):
+            raise ValueError('records.operand_basis_required')
+        for role, value, evidence, identity in operands:
+            if (not evidence or type(value) is not int or value < 0
+                    or identity != fingerprint((table.edition, key, role, value, evidence))):
+                raise ValueError('records.operand_basis_required')
+            parents.append(identity)
+    if tuple(parents) != table.parents:
+        raise ValueError('records.operand_basis_required')
+
+
 def _admit(table, profile, selection, purpose):
     if (not supports_profile(profile) or profile.kind != table.kind or profile.key != table.key
             or len(table.rows) > MAX_ROWS):
@@ -101,6 +126,8 @@ def _admit(table, profile, selection, purpose):
             raise ValueError('records.missing_evidence')
     if not set(profile.projected_roles) <= set(profile.order) | set(table.additions):
         raise ValueError('records.role_mismatch')
+    if profile.formulas:
+        verify_sum(table, profile)
     if profile.wide:
         from stratbox.shared.data.space.wide import admit
         admit(table, profile)

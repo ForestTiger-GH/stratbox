@@ -20,7 +20,7 @@ DOMAIN = assemble_domain(DomainSpec(
     property_rules=tuple(rule for group in RULES.values() for rule in group.values()),
     record_profiles=tuple(PROFILES.values()),
     indicators=INDICATORS, field_bindings=BINDINGS,
-    members=tuple(item for item in MEMBERS.values() if not item.calculation),
+    members=tuple(MEMBERS.values()),
     series={record.id: record for record in SERIES},
     calculations={record.id: record for record in CALCULATIONS},
     products={record.id: record for record in PRODUCTS}, errors=_ERRORS))

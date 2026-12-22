@@ -1,6 +1,6 @@
 """Approved record contracts. The issue selects one dated, reversible field dictionary."""
-from stratbox.domains.fns.common.bindings import CHECKS, SPANS, columns, profiles
-from stratbox.domains.fns.common.indicators import LEGAL, SME, USES
+from stratbox.domains.fns.common.bindings import CHECKS, OPERANDS, SPANS, columns, profiles
+from stratbox.domains.fns.common.indicators import FORMULA, LEGAL, SME, USES
 from stratbox.shared.data.datasets.statistical import RecordProfile
 
 
@@ -29,4 +29,5 @@ def _spec(series, profile):
 PROFILES = {name: _spec(series, name) for series in (LEGAL, SME) for name in profiles(series)}
 PROFILES['RD'] = RecordProfile('RD', 'derived', 'fns.sme.subtotal.v1', ORDER + ('operands',),
     ('coordinate',), (), 'value_status', ('parents', 'method', 'definition', 'operands'),
-    'statistical_csv', 'statistical_csv', 'exact', USES)
+    'statistical_csv', 'statistical_csv', 'exact', USES,
+    formulas=tuple((SME, FORMULA + '.v1', member, roles) for member, roles in OPERANDS.items()))
