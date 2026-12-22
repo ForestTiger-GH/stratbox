@@ -1,10 +1,10 @@
 # Stratbox analytical notebooks
 
-Target core revision: `e5851792fabcc101ab97b4bcf1f8ab721bc69b5c`.
+Target core revision: `c64158c68505ac68db5b946d10ec2bc4e6668e75`.
 
 ## [Regional mart](Stratbox_Regional_Mart.ipynb)
 
-Open a clean notebook in Python 3.11+ with the required libraries available. In Jupyter place one core checkout under `~/StrategyBox` or set `STRATBOX_HOME` to its parent or the checkout itself. Keep companion projects alongside the core, or copy their import packages directly under the core `src`. Enter `SHARED_DIRECTORY` in your private copy, then Run All. Use one session per task. Hosted Colab can fetch the pinned public sources on a fresh online run. Leave the address blank there. Use `NETWORK="cbr"` for Bank of Russia access, `"offline"` for local data only or `"registered"` for all supported publishers. In Colab set `ARCHIVE_FOLDER` to an optional Tabularium checkout or a folder of historical CSVs. Use `NETWORK_TARGETS` to retry named sources while keeping all eligible local inputs. Set `COVERAGE_ZIP = True` for a verified three-book ZIP with coverage.json. Use `PREFLIGHT_ONLY` to review the plan without importing those files. Monthly, quarterly and annual books share a snapshot. Flows require complete periods. The final sheets cover SMEs. The last cell can rebuild the snapshot offline.
+Open a clean notebook in Python 3.11+ with the required libraries available. In Jupyter use a trusted Git source configured by the host. A blank `SHARED_DIRECTORY` selects the shared default. To override it, enter a directory in your private copy. Choose Run All. Use one session per task. Hosted Colab can fetch the pinned public sources on a fresh online run. Leave the address blank there. Use `NETWORK="cbr"` for Bank of Russia access, `"offline"` for local data only or `"registered"` for all supported publishers. In Colab set `ARCHIVE_FOLDER` to an optional Tabularium checkout or a folder of historical CSVs. Use `NETWORK_TARGETS` to retry named sources while keeping all eligible local inputs. Set `COVERAGE_ZIP = True` for a verified three-book ZIP with coverage.json. Use `PREFLIGHT_ONLY` to review the plan without importing those files. Monthly, quarterly and annual books share a snapshot. Flows require complete periods. The final sheets cover SMEs. The last cell can rebuild the snapshot offline.
 
 ## Source and calculation notebooks
 
