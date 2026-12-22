@@ -2,6 +2,7 @@
 from stratbox.shared.errors import ErrorRef
 
 METHODS_LEGAL_ENTITIES_SELECT_TABLES = (
+    ErrorRef('statistics.invalid_selection'),
     ErrorRef('codec.cyclic_value'),
     ErrorRef('codec.invalid_limits'),
     ErrorRef('codec.structure_limit'),
@@ -14,6 +15,7 @@ METHODS_LEGAL_ENTITIES_SELECT_TABLES = (
 )
 
 METHODS_SME_SELECT_RECORDS = (
+    ErrorRef('statistics.invalid_selection'),
     ErrorRef('codec.cyclic_value'),
     ErrorRef('codec.invalid_limits'),
     ErrorRef('codec.structure_limit'),

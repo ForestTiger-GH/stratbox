@@ -241,3 +241,71 @@ def test_sme_independent_six_way_check_survives_absent_subtotals():
     assert reconcile(components)[-1].status == 'unverified'
     hidden = reconcile(components, protected={'cnt_ip_micro'})
     assert hidden[-1].status == 'unverified' and hidden[-1].candidate is None
+
+
+@pytest.mark.parametrize('day, expected', [
+    ('2013-04-01', 'A'), ('2013-05-01', 'B'), ('2019-02-01', 'B'),
+    ('2019-03-01', 'C1'), ('2021-01-01', 'C1'), ('2021-02-01', 'C2'),
+    ('2023-01-01', 'C2'), ('2023-02-01', 'C3'), ('2026-12-01', 'C3'),
+])
+def test_reviewed_layout_boundaries(day, expected):
+    from stratbox.domains.fns.common.mappings import epoch
+    assert epoch(day) == expected
+
+
+def test_selective_legal_extraction_equals_projection_and_does_not_read_other_kinds():
+    from stratbox.domains.fns.methods.tables.legal_entities import decode_part_one
+    day, _, indicators, kinds = FORM_EPOCHS[-1]
+    material = Material(form_workbook(indicators, kinds), source_id=LEGAL_RULES.source_id)
+    full_context = context(as_of=day.isoformat())
+    filtered_context = context(as_of=day.isoformat(), fields=('c08_1000',))
+    results = []
+    for ctx in (full_context, filtered_context):
+        physical = decode_part_one({'material': material}, LEGAL_RULES, ctx)['physical']
+        tables = _legal_entities_select_tables({'physical': physical}, LEGAL_RULES, ctx)['tables']
+        results.append(_legal_entities_interpret({'tables': tables}, LEGAL_RULES, ctx)['dataset'])
+    full, selected = results
+    assert '1131' in physical.workbook.sheet_inventory
+    assert '1131' not in {sheet.name for sheet in physical.workbook.sheets}
+    assert selected.rows == tuple(row for row in full.rows if row['metric'] == 'c08_1000')
+    assert set(selected.semantics['control_fields']) == {'c08_1100', 'c08_1200'}
+    assert selected.semantics['coverage']['selected_complete']
+    assert all(check['status'] == 'verified' for check in selected.semantics['controls'])
+    assert selected.rows[0]['source_column'] == 4 and selected.rows[0]['source_row'] == 11
+    assert selected.rows[0]['source_caption']
+
+
+def test_legal_geometry_rejects_bad_caption_and_evidences_disputed_region():
+    from io import BytesIO
+    import openpyxl
+    day, _, indicators, kinds = FORM_EPOCHS[-1]
+    ctx = context(as_of=day.isoformat(), fields=('c01_1000',))
+    book = openpyxl.load_workbook(BytesIO(form_workbook(indicators, kinds)))
+
+    def read():
+        buffer = BytesIO()
+        book.save(buffer)
+        physical = workbook_decode({'material': Material(buffer.getvalue())}, None, ctx)['physical']
+        tables = _legal_entities_select_tables({'physical': physical}, LEGAL_RULES, ctx)['tables']
+        return _legal_entities_interpret({'tables': tables}, LEGAL_RULES, ctx)['dataset']
+
+    book['01'].cell(1, 3, 5)
+    result = read()
+    disputed = [row for row in result.rows if row['control_status'] == 'disputed']
+    assert len(disputed) == 1 and disputed[0]['region_code'] == '01'
+    assert any(item['code'] == 'orientation' and item['actual'] == 1 and item['expected'] == 5
+               for item in result.semantics['controls'])
+    book['1000'].cell(6, 3, 'Registration entries')
+    with pytest.raises(ValueError, match='indicator_number_row_unresolved'):
+        read()
+    with pytest.raises(ValueError, match='multiple_part_i'):
+        _legal_entities__selected_member(('release_I.xlsx', 'release_I.xlsx'))
+
+
+def test_new_issue_cannot_inherit_changed_layout():
+    _, _, _, kinds = FORM_EPOCHS[-1]
+    ctx = context(as_of='2027-01-01')
+    physical = workbook_decode({'material': Material(form_workbook((1, 77, 12), kinds))}, None, ctx)['physical']
+    tables = _legal_entities_select_tables({'physical': physical}, LEGAL_RULES, ctx)['tables']
+    with pytest.raises(ValueError, match='source_metric_code_inconsistent'):
+        _legal_entities_interpret({'tables': tables}, LEGAL_RULES, ctx)

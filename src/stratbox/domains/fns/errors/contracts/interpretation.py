@@ -2,6 +2,7 @@
 from stratbox.shared.errors import ErrorRef
 
 METHODS_LEGAL_ENTITIES_INTERPRET = (
+    ErrorRef('statistics.invalid_selection'),
     ErrorRef('codec.cyclic_value'),
     ErrorRef('codec.invalid_limits'),
     ErrorRef('codec.invalid_semantic_type'),
@@ -60,6 +61,7 @@ METHODS_LEGAL_ENTITIES_INTERPRET = (
 )
 
 METHODS_SME_INTERPRET_COUNTERS = (
+    ErrorRef('statistics.invalid_selection'),
     ErrorRef('codec.cyclic_value'),
     ErrorRef('codec.invalid_limits'),
     ErrorRef('codec.invalid_semantic_type'),

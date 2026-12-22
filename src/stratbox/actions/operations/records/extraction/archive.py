@@ -22,7 +22,7 @@ DEFINITION = operation(
     summary='Extract admitted archive members and combine their observation evidence.',
     description='Extract admitted archive members and combine their observation evidence.',
     parameters=parameter_contracts(
-        ('format', 'representation', 'archive_depth', 'max_archive_depth', 'window', 'max_items', 'completion'),
+        ('fields', 'statistical_selection', 'format', 'representation', 'archive_depth', 'max_archive_depth', 'window', 'max_items', 'completion'),
     ),
     possible_calls=frozenset(
         (

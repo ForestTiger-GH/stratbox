@@ -3,10 +3,7 @@
 from __future__ import annotations
 from stratbox.shared.errors import StratboxValueError
 
-import csv
 from datetime import date
-import hashlib
-import io
 import re
 
 
@@ -90,7 +87,7 @@ B = {
     "1021": "1110",
     "1022": "1120",
     # 1023 is LLC *excluding* additional-liability companies: not the modern 1130.
-    # B 1023 + B 1024 would be a DERIVATION, excluded from the source CSV.
+    # Combining B 1023 and B 1024 is a separately evidenced calculation.
     "1024": "1131",
     "1025": "1140",
     "1026": "1144",
@@ -146,6 +143,15 @@ MEASURE_ORDER = (
 
 
 KIND_ORDER = list(KINDS)
+
+# Printed identifiers, independent of worksheet offsets and status definitions.
+PARTITIONS = {
+    "A": ("1010", "1020", "1030"),
+    "B": ("1010", "1020", "1040"),
+    **{layout: ("1000", "1100", "1200") for layout in ("C1", "C2", "C3")},
+}
+REVIEWED_THROUGH = date(2026, 12, 1)
+NATIONAL = "Российская Федерация"
 
 
 class SchemaError(StratboxValueError):

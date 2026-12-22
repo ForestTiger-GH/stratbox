@@ -21,7 +21,7 @@ DEFINITION = operation(
     recipe=MethodRef('stratbox.actions.operations.records.extraction._extraction:structured'),
     summary='Select a declared structured format and interpret its tables.',
     description='Select a declared structured format and interpret its tables.',
-    parameters=parameter_contracts(('format', 'representation')),
+    parameters=parameter_contracts(('fields', 'statistical_selection', 'format', 'representation')),
     possible_calls=frozenset(
         (
             'command.csv.decode',

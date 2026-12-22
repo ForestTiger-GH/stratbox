@@ -50,13 +50,18 @@ def archive(definition, values, parameters, record, catalog=None):
     archive_mode = getattr(publication, 'archive_mode', None) or (settings.get('archive_mode') if hasattr(settings, 'get') else getattr(settings, 'archive_mode', None))
     material = InputRef('material')
     if archive_mode == 'workbook_collection' and 'command.archive.select' in getattr(record, 'commands', {}):
+        # The physical method sees the same bounded input demand as both semantic stages.
+        commands = record.commands
+        decoder = commands.get('command.workbook.decode')
+        demand = {key: parameters[key] for key in ('fields', 'statistical_selection')
+                  if decoder and key in decoder.parameters and key in parameters}
         steps = (
             Call('inspect', 'command.archive.inspect', {'material': material}),
             Call('selection', 'command.archive.select', {'inventory': OutputRef('inspect', 'inventory')}),
             Call('unpack', 'command.archive.unpack', {
                 'material': material, 'selection': OutputRef('selection', 'selection')}),
             MapCall('decode', 'command.workbook.decode', OutputRef('unpack', 'members'),
-                item_input='material', output_port='physical'),
+                item_input='material', parameters=demand, output_port='physical'),
             Call('select', 'command.table.extract', {'physical': OutputRef('decode', 'items'),
                 'inventory': OutputRef('unpack', 'inventory')}),
             Call('interpret', 'command.table.interpret', {

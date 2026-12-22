@@ -128,7 +128,9 @@ def form_workbook(indicators, kinds, *, legacy=False):
                 control(position, 0, f"Вид {kind}")
                 control(position, 1, kind)
             for col, _ in enumerate(indicators, 2):
-                value = 60 if label == national else 1
+                # Keep the all/commercial/nonprofit partition exact in both orientations.
+                nonprofit = '1030' if '1030' in kinds else '1040' if '1040' in kinds else '1200'
+                value = 0 if kind == nonprofit else 60 if label == national else 1
                 target(index, col, value)
                 if code or label == national:
                     control(position, col, value)

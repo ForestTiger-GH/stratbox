@@ -20,7 +20,7 @@ DEFINITION = operation(
     recipe=MethodRef('stratbox.actions.operations.records.extraction._extraction:any_representation'),
     summary='Select a supported physical route and produce qualified observations.',
     description='Select a supported physical route and produce qualified observations.',
-    parameters=parameter_contracts(('format', 'representation', 'archive_depth', 'max_archive_depth')),
+    parameters=parameter_contracts(('fields', 'statistical_selection', 'format', 'representation', 'archive_depth', 'max_archive_depth')),
     possible_calls=frozenset(
         (
             'command.material.inspect',

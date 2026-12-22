@@ -17,10 +17,14 @@ class CellSheet:
 
 class CellBook:
     def __init__(self, workbook):
-        self._sheets = {sheet.name: CellSheet(sheet) for sheet in workbook.sheets}
+        self._sheets = {sheet.name: sheet for sheet in workbook.sheets}
+        self.inventory = getattr(workbook, 'sheet_inventory', tuple(self._sheets))
+        self._index = {}
 
     def sheet_names(self):
         return tuple(self._sheets)
 
     def sheet_by_name(self, name):
-        return self._sheets[name]
+        if name not in self._index:
+            self._index[name] = CellSheet(self._sheets[name])
+        return self._index[name]

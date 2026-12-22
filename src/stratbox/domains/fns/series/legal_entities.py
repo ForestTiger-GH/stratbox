@@ -9,6 +9,7 @@ from stratbox.domains.fns.errors.contracts.validation import METHODS_VALIDATION_
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.actions.model.domains import Applicability, CommandSpec, ObservationSemantics, PublicationSpec, SeriesSpec
 from stratbox.actions.model.methods import MethodRef
+from stratbox.actions.model.reuse import WorkDependency
 from stratbox.shared.errors import ErrorRef
 from stratbox.domains.fns.common.publications import LEGAL_PUBLICATION
 from stratbox.domains.fns.common.semantics import LEGAL_RULES
@@ -23,7 +24,7 @@ PROFILE = SourceProfile("per_table_stock_or_event_count_with_explicit_accumulati
 PUBLICATION_PROFILE = SourceProfile("publication_identity_only", "Observed publisher assets for this continuing source.", ("Discovery and physical decoding do not establish numerical table coverage.", "The public due window and authoritative revision ordering remain unknown."), status="observed_only")
 
 LEGAL_ENTITIES = author_source(SeriesSpec(
-    id="fns.1yur", extractions=EXTRACTIONS[:-1],
+    id="fns.1yur", extractions=EXTRACTIONS[:-1], record_profile_ids=('R1', 'R2'),
     statistical_service='stratbox.domains.fns.common.service',
     publication=author_source(PublicationSpec("fns.1yur", "Form 1-YUR legal entities and registration statistics",
         LEGAL_PUBLICATION.index_url, frozenset({"xls", "xlsx", "zip", "rar"}), "monthly", settings=LEGAL_PUBLICATION), PUBLICATION_PROFILE),
@@ -38,6 +39,13 @@ LEGAL_ENTITIES = author_source(SeriesSpec(
             LEGAL_PUBLICATION, Applicability(), direct_errors=METHODS_PUBLICATIONS_SELECT_ISSUE),
         "command.source.assess": CommandSpec(MethodRef("stratbox.domains.fns.methods.publications.assessment:assess"),
             LEGAL_PUBLICATION, Applicability(), parameters=parameter_contracts(('comparison_scope',)), direct_errors=METHODS_PUBLICATIONS_ASSESS),
+        "command.workbook.decode": CommandSpec(MethodRef(
+            "stratbox.domains.fns.methods.tables.legal_entities:decode_part_one",
+            work_dependencies=(WorkDependency('workbook_parser', 'revision', 'workbook.physical.v2'),)),
+            LEGAL_RULES, Applicability(source_ids={'fns.1yur'}),
+            parameters=parameter_contracts(('fields', 'statistical_selection')),
+            direct_errors=(ErrorRef('statistics.invalid_selection'),
+                           ErrorRef('fns.source.legal_kind_sheets_unexpected'))),
         "command.archive.select": CommandSpec(MethodRef("stratbox.domains.fns.methods.tables.legal_entities:select_archive_members"),
             LEGAL_RULES, Applicability(source_ids={'fns.1yur'}), direct_errors=tuple(ErrorRef(code) for code in (
                 'archive.selection_invalid', 'fns.source.multiple_part_i_workbooks',

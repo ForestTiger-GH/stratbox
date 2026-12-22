@@ -9,7 +9,7 @@ DEFINITION = extraction(
     COMMAND_JSON_DECODE,
     summary='Interpret JSON physical evidence through the selected series.',
     description='Interpret JSON physical evidence through the selected series.',
-    parameters=parameter_contracts(()),
+    parameters=parameter_contracts(('fields', 'statistical_selection',)),
     source_binding=SourceBindingPolicy(
         asserted_inputs=('material', 'physical', 'tables'),
         identified_inputs=('dataset', 'view'),

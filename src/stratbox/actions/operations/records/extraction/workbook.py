@@ -9,7 +9,7 @@ DEFINITION = extraction(
     COMMAND_WORKBOOK_DECODE,
     summary='Decode, select, interpret and validate workbook observations.',
     description='Decode, select, interpret and validate workbook observations.',
-    parameters=parameter_contracts(()),
+    parameters=parameter_contracts(('fields', 'statistical_selection',)),
     source_binding=SourceBindingPolicy(
         asserted_inputs=('material', 'physical', 'tables'),
         identified_inputs=('dataset', 'view'),

@@ -3,8 +3,11 @@ from stratbox.core.formats import csv, dbf, decoding, json
 from stratbox.core.formats.spreadsheets import decoding as spreadsheets
 
 
-def workbook_decode(inputs, settings, context):
-    return spreadsheets.workbook_decode(inputs, settings, context.parameters, context)
+def workbook_decode(inputs, settings, context, *, sheet_selector=None, parameters=None):
+    """Allow a bound selector while preserving one physical decode boundary."""
+    return spreadsheets.workbook_decode(inputs, settings,
+        context.parameters if parameters is None else parameters, context,
+        sheet_selector=sheet_selector)
 
 
 def json_decode(inputs, settings, context):
