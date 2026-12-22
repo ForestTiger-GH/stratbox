@@ -318,6 +318,27 @@ def check_representation(declaration, value):
             raise StratboxValueError('acceptance.qualification_missing')
 
 
+def record_profile_port(port):
+    """Keep record inversion separate from product representation choices."""
+    if port is None:
+        return False
+    from stratbox.shared.data.datasets.statistical import RecordProfile
+    types = port.value_type if isinstance(port.value_type, tuple) else (port.value_type,)
+    return RecordProfile in types or port.type_id == 'record_profile'
+
+
+def material_asset(name, value):
+    """A decoded archive member inherits the container's asset coordinate."""
+    if name not in {'material', 'tables', 'physical'} or value is None:
+        return None
+    from stratbox.shared.data.materials.attribution import resolve_material_semantics
+    semantic = resolve_material_semantics(value, required=False)
+    if semantic is None:
+        return None
+    metadata = semantic.metadata
+    return metadata.get('container_asset_id') or metadata.get('asset_id')
+
+
 def check_value(need, port, value, claim):
     """Recheck substituted values after dispatch and canonical restoration."""
     items = value if port.collection and isinstance(value, (tuple, list)) else (value,)
@@ -335,7 +356,9 @@ def check_value(need, port, value, claim):
             raise StratboxValueError('acceptance.qualification_missing')
         if claim.asset_id and need.target_relation == TargetRelation.SAME:
             asset = item if need.port == 'asset_id' else getattr(item, 'asset_id', None)
-            if asset and asset != claim.asset_id:
+            if claim.source_profile:
+                asset = material_asset(need.port, item) or asset
+            if asset and asset not in (claim.asset_id, *claim.asset_aliases):
                 raise StratboxValueError('source.context_conflict')
 
 

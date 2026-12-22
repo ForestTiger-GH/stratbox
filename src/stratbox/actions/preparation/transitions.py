@@ -1,4 +1,5 @@
 """Select, seal and revalidate the exact alternative that the compiler retained."""
+from collections.abc import Mapping
 from datetime import date
 
 from stratbox.actions.catalog.closure import graph_calls
@@ -6,7 +7,7 @@ from stratbox.actions.catalog.resolution import target_id
 from stratbox.actions.catalog.transitions import matches_asset
 from stratbox.actions.model.contracts import canonical_input_refs
 from stratbox.actions.model.immutable import fingerprint
-from stratbox.actions.model.transitions import check_value
+from stratbox.actions.model.transitions import check_value, material_asset, record_profile_port
 from stratbox.actions.plan.models import PreparedTransition, TemplateInput, ValueRef
 from stratbox.shared.errors import StratboxValueError
 
@@ -17,7 +18,7 @@ def _fail(operation):
 
 def resolve_profile(snapshot, definition, values, parameters):
     """Only registered IDs may stand in for typed, caller-owned profiles."""
-    if 'profile' not in definition.inputs:
+    if not record_profile_port(definition.inputs.get('profile')):
         return values
     supplied = values.get('profile')
     selected = parameters.get('record_profile')
@@ -34,8 +35,19 @@ def resolve_profile(snapshot, definition, values, parameters):
     return {**values, 'profile': registered}
 
 
+def _day(value):
+    if type(value) is date:
+        return value
+    if isinstance(value, str) and len(value) == 10:
+        try:
+            return date.fromisoformat(value)
+        except ValueError:
+            pass
+    return None
+
+
 def _facts(snapshot, definition, values, parameters):
-    profile = values.get('profile') if 'profile' in definition.inputs else None
+    profile = values.get('profile') if record_profile_port(definition.inputs.get('profile')) else None
     identifier = parameters.get('record_profile')
     actual = getattr(profile, 'id', profile if isinstance(profile, str) else None)
     if identifier and actual and identifier != actual:
@@ -55,8 +67,17 @@ def _facts(snapshot, definition, values, parameters):
         if asset and asset != supplied:
             _fail(definition.id)
         asset = supplied
-    period = next((value for value in (parameters.get('period'), parameters.get('as_of'),
-                    values.get('issue')) if type(value) is date), None)
+    if asset is None and any(case.selector and case.allowed_effects is not None
+                             for case in definition.transitions):
+        for name, value in values.items():
+            asset = material_asset(name, value)
+            if asset:
+                break
+    issue = values.get('issue')
+    candidates = (parameters.get('period'), parameters.get('as_of'), parameters.get('issue_id'), issue)
+    if isinstance(issue, Mapping):
+        candidates += (issue.get('as_of'), issue.get('date'), issue.get('issue_id'))
+    period = next((day for value in candidates if (day := _day(value))), None)
     fmt = parameters.get('format', parameters.get('representation'))
     return dict(asset_id=asset if isinstance(asset, str) else None,
                 source_profile=parameters.get('source_profile'), profile=identifier, profile_identity=identity,
@@ -93,6 +114,10 @@ def choose(snapshot, definition, target, supplied, *, values=None, parameters=No
         raise StratboxValueError('invocation.unknown_input', context={'subject': sorted(unknown)[0]})
     parameters = parameters or {}
     facts = facts or _facts(snapshot, definition, values or {}, parameters)
+    if facts['profile'] and target is not None:
+        allowed = getattr(snapshot.domains.get(target_id(target)), 'record_profile_ids', ())
+        if allowed and facts['profile'] not in allowed:
+            _fail(definition.id)
     candidates = snapshot.transitions.find(operation=definition.id, target=target)
     if not candidates and target is not None:
         record = snapshot.domains.get(target_id(target))
@@ -172,6 +197,8 @@ def claim_for(variant, target, supplied, closed, requested, *, facts):
         tuple(item for item in case.needs if item.port in supplied),
         tuple(item for item in case.produces if item.port in closed),
         tuple(item for item in case.obligations if item.port in closed), tuple(requested),
+        asset_aliases=((variant.route.asset_id, *variant.route.aliases)
+                       if variant.route and not variant.route.digits else ()),
         binding_digest=identity, **facts)
 
 

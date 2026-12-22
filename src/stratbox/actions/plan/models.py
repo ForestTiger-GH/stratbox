@@ -306,6 +306,7 @@ class PreparedTransition:
     obligations: tuple[Obligation, ...]
     requested: tuple[str, ...]
     asset_id: str | None = None
+    asset_aliases: tuple[str, ...] = ()
     source_profile: str | None = None
     profile: str | None = None
     profile_identity: str | None = None
@@ -315,7 +316,7 @@ class PreparedTransition:
     binding_digest: str = ''
 
     def __post_init__(self):
-        for key in ('inputs', 'outputs', 'obligations', 'requested'):
+        for key in ('inputs', 'outputs', 'obligations', 'requested', 'asset_aliases'):
             object.__setattr__(self, key, tuple(getattr(self, key)))
         if (not self.case or len(self.digest) != 64 or not isinstance(self.function, Function)
                 or len(self.binding_digest) != 64

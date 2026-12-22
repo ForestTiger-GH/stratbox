@@ -366,7 +366,8 @@ def test_fns_table_entrance_binds_asset_and_keeps_the_validation_witness():
 
     snapshot = catalog_snapshot()
     action = 'operation.series.extract_any'
-    inputs = {'tables': TableEvidenceSet((), source_id='fns.sme')}
+    held = Material(b'table', source_id='fns.sme', metadata={'asset_id': 'statistics'})
+    inputs = {'tables': TableEvidenceSet((), material=held, source_id='fns.sme')}
     params = {'source_profile': 'sme', 'asset_id': 'statistics', 'transition_case': 'tables'}
     plan = prepare(action, snapshot=snapshot, inputs=inputs, target='fns.sme',
                    parameters=params, outputs=('assessment',))
@@ -386,7 +387,11 @@ def test_fns_table_entrance_binds_asset_and_keeps_the_validation_witness():
                     parameters={**params, **invalid})
     with pytest.raises(ValueError, match='context_conflict'):
         prepare(action, snapshot=snapshot, target='fns.sme', parameters=params,
-                inputs={'tables': TableEvidenceSet((), source_id='fns.1yur')})
+                inputs={'tables': TableEvidenceSet((), material=held, source_id='fns.1yur')})
+    wrong = Material(b'table', source_id='fns.sme', metadata={'asset_id': 'other'})
+    with pytest.raises(ValueError, match='context_conflict'):
+        prepare(action, snapshot=snapshot, target='fns.sme', parameters=params,
+                inputs={'tables': TableEvidenceSet((), material=wrong, source_id='fns.sme')})
 
 
 def test_cut_rejects_missing_validation_and_undeclared_writes():

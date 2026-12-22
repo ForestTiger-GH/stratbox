@@ -3,6 +3,7 @@ from stratbox.shared.errors import StratboxValueError
 from dataclasses import replace
 from stratbox.actions.model import *
 from stratbox.actions.model.parameter_profiles import parameter_contracts
+from stratbox.actions.model.transitions import record_profile_port
 from stratbox.actions.commands._contracts import P, READABLE
 from stratbox.actions.commands.observations.validate import DEFINITION as VALIDATE
 
@@ -113,7 +114,7 @@ def operation(identifier, *, inputs, outputs, **metadata):
         names = ('transition_case', 'transition_digest')
         if any(case.allowed_effects is not None for case in metadata['transitions']):
             names += ('asset_id', 'source_profile')
-        if 'profile' in inputs:
+        if record_profile_port(inputs.get('profile')):
             names += ('record_profile',)
         metadata['parameters'] = {**parameter_contracts(names), **(metadata.get('parameters') or {})}
     return OperationDefinition(identifier, inputs=inputs, outputs=outputs, **metadata)
