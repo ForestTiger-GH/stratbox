@@ -62,8 +62,11 @@ def test_direct_transient_render_exact_view_and_content(target):
         row, = _rows(representation)
         assert 'aligned_date' not in row and row['period'] == table.issue
         assert representation.lineage == (table.identity,)
+        assert representation.descriptor == {'product_id': product, 'profile': 'native',
+                                             'rows': 1, 'sha256': representation.identity.sha256}
         for bad in (replace(representation, data=representation.data[:-5]),
                     replace(representation, media_type='application/json'),
+                    replace(representation, descriptor={'product_id': 'other'}),
                     replace(representation, lineage=())):
             with pytest.raises(StratboxValueError):
                 verify({'view': view, 'product': bad}, settings, {})

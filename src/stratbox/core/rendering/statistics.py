@@ -32,7 +32,10 @@ def _scalar(value):
 def _column(table, additions):
     # The concept alone is not unique. Include the approved dimensions and source.
     dimensions = _scalar(additions['dimensions'])
-    return f"{table.series}.{additions['indicator']}[{dimensions}]"
+    indicator = additions['indicator']
+    if not indicator.startswith(table.series + '.'):
+        indicator = table.series + '.' + indicator
+    return f'{indicator}[{dimensions}]'
 
 
 def _project_rows(tables, properties, panel, findings):
@@ -62,7 +65,7 @@ def _project_rows(tables, properties, panel, findings):
                                       for key, value in facts.items()}
                 _require(not columns_for_output.keys() & row.keys())
                 rows.append({**row, **columns_for_output})
-    for key, record in sorted(cells.items()):
+    for _, record in sorted(cells.items()):
         if not columns <= record.keys():
             findings.add('incomplete_columns')
         rows.append(record)
@@ -99,7 +102,7 @@ def validate_projection(view, settings, parameters):
              and parameters.get('format', settings['format']) == settings['format'])
     if isinstance(view.value, SourceDataset):
         check_source(view.value, settings, parameters)
-        _require(view.assessment == view.value.assessment)
+        _require(view.assessment == view.value.assessment and profile == 'native')
     else:
         _require(view.settings.get('properties') == settings['view_profiles'][profile]
                  and (view.assessment.complete or

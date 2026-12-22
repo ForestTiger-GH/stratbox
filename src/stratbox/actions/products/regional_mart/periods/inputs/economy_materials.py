@@ -89,7 +89,7 @@ def _population_selection(physical, context):
     return tuple(selected)
 
 
-def original_rows(source, sink):
+def _decode(source, sink):
     """Retain the container coordinate alongside the domain's cell-level evidence."""
     rules, select, interpret, formats = _ROUTES[source.target]
     fmt = PurePosixPath(source.name).suffix[1:].casefold()
@@ -123,6 +123,11 @@ def original_rows(source, sink):
     if source.target == ESCROW:
         for finding in dataset.assessment.findings:
             sink.warn(f'{source.target} {source.issue} {finding}')
+    return dataset, prefix
+
+
+def original_rows(source, sink):
+    dataset, prefix = _decode(source, sink)
     for row in dataset.rows:
         yield {**row, 'evidence_ref': prefix + row['evidence_ref']} if prefix else row
 
@@ -143,7 +148,9 @@ def register_table(source, sink, records=None):
     elif source.name.casefold().endswith('.csv'):
         table = wide(source.target, source.day, source.data())
     else:
-        table = original(source.target, source.day, original_rows(source, sink))
+        from stratbox.domains.fns.methods.products.inputs import parsed
+        dataset, prefix = _decode(source, sink)
+        table = parsed(dataset, prefix)
     if table.series != source.target or table.issue != source.issue:
         raise ValueError('Register source or issue mismatch.')
     if operations is not None:

@@ -1,5 +1,6 @@
 """Check the exact content and authority of a machine-readable representation."""
 import csv
+from dataclasses import replace
 from io import StringIO
 from itertools import zip_longest
 import json
@@ -49,4 +50,10 @@ def verify(inputs, settings, parameters):
         valid = False
     if not valid:
         raise StratboxValueError('qualification.authority_required')
+    if field_value(settings, 'view_profiles'):
+        descriptor = {'product_id': settings['product_id'], 'profile': view.settings['view_profile'],
+                      'sha256': product.identity.sha256, 'rows': len(rows)}
+        if product.descriptor and product.descriptor != descriptor:
+            raise StratboxValueError('qualification.authority_required')
+        product = replace(product, descriptor=descriptor)
     return {'representation': product, 'assessment': product.assessment}

@@ -1,5 +1,6 @@
 """Admit the two reviewed regional archive shapes and source-observations.v1."""
 import csv
+from dataclasses import replace
 from decimal import Decimal
 from io import StringIO
 
@@ -24,11 +25,18 @@ def wide(series, day, data):
     return read_wide(series, day.isoformat(), data, profile)
 
 
+def parsed(dataset, prefix=''):
+    """Preserve extraction lineage and the control evidence of a scoped source."""
+    from stratbox.domains.fns.methods.records import native
+    if prefix:
+        dataset = replace(dataset, rows=tuple(
+            dict(row, evidence_ref=prefix + row['evidence_ref']) for row in dataset.rows))
+    return native(dataset, 'R1' if dataset.source_id == LEGAL else 'R5')
+
+
 def original(series, day, rows):
     """Recover typed fields before the same native-scope checks used after extraction."""
-    from stratbox.domains.fns.methods.records import native
-    from stratbox.domains.fns.methods.validation.sme import require_consistent
-    observations, groups = [], {}
+    observations = []
     for row in rows:
         if (row['period'] != day.isoformat() or row.get('period_kind', 'as_of') != 'as_of'
                 or row['unit'] != 'count' or str(row['scale']) != '1' or not row['evidence_ref']):
@@ -46,20 +54,13 @@ def original(series, day, rows):
             entry['value'] = None
         if series == SME:
             level = entry['geographic_level'] = int(row['geographic_level'])
-            if entry['value'] is not None:
-                group = groups.setdefault((level, row['subject'], row['published_label']), {})
-                if row['metric'] in group:
-                    raise ValueError('Duplicate register count.')
-                group[row['metric']] = entry['value']
             entry.setdefault('perimeter', {0: 'published_subject', 1: 'published_federal_district',
                                            2: 'published_national'}[level])
         observations.append(entry)
-    for group in groups.values():
-        require_consistent(group)
     if not observations:
         raise ValueError('No regional source observations.')
     dataset = SourceDataset(series, tuple(observations), issue_id=day.isoformat())
-    return native(dataset, 'R1' if series == LEGAL else 'R5')
+    return parsed(dataset)
 
 
 def audit_archive(series, day, data):
