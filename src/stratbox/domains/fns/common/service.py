@@ -1,0 +1,16 @@
+"""Registered series services. Planning is entirely local and independent of file access."""
+from stratbox.domains.fns.common.bindings import default_profile, plan_fields, profiles
+from stratbox.domains.fns.common.calendars import candidate
+from stratbox.domains.fns.common.indicators import LEGAL, MEMBERS, SME, SYNONYMS
+
+
+def product(series):
+    return series + '.regional'
+
+
+def codes(series):
+    return {key: member for key, member in MEMBERS.items() if member.indicator_id.startswith(series + '.')}
+
+
+def synonym(text):
+    return SYNONYMS.get(text.casefold())

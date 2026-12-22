@@ -1,4 +1,5 @@
 """The one continuing SME statistical table, specialized action by action."""
+from stratbox.domains.fns.common.bindings import EXTRACTIONS
 from stratbox.domains.lifecycle import SourceProfile, author_source
 from stratbox.domains.fns.errors.contracts.publications import METHODS_PUBLICATIONS_ASSESS, METHODS_PUBLICATIONS_PREPARE_REQUEST, METHODS_PUBLICATIONS_SCAN_SME, METHODS_PUBLICATIONS_SELECT_ISSUE
 from stratbox.domains.fns.errors.contracts.alignment import METHODS_SME_ALIGN_OBSERVATIONS
@@ -22,7 +23,8 @@ PROFILE = SourceProfile("published_register_snapshot_date", "Reviewed SME regist
 PUBLICATION_PROFILE = SourceProfile("publication_identity_only", "Observed publisher assets for this continuing source.", ("Discovery and physical decoding do not establish numerical table coverage.", "The public due window and authoritative revision ordering remain unknown."), status="observed_only")
 
 SME = author_source(SeriesSpec(
-    id="fns.sme",
+    id="fns.sme", extractions=EXTRACTIONS[-1:],
+    statistical_service='stratbox.domains.fns.common.service',
     publication=author_source(PublicationSpec("fns.sme", "Unified SME register statistics",
         SME_PUBLICATION.index_url, frozenset({"json"}), "monthly", settings=SME_PUBLICATION), PUBLICATION_PROFILE),
     semantics=ObservationSemantics(("subject_namespace", "subject", "metric", "period", "perimeter"),
@@ -37,9 +39,9 @@ SME = author_source(SeriesSpec(
         "command.source.assess": CommandSpec(MethodRef("stratbox.domains.fns.methods.publications.assessment:assess"),
             SME_PUBLICATION, Applicability(), parameters=parameter_contracts(('comparison_scope',)), direct_errors=METHODS_PUBLICATIONS_ASSESS),
         "command.table.extract": CommandSpec(MethodRef("stratbox.domains.fns.methods.tables.sme:select_records"),
-            SME_RULES, Applicability(formats={"json"}, source_ids={"fns.sme"}), direct_errors=METHODS_SME_SELECT_RECORDS),
+            SME_RULES, Applicability(formats={"json"}, source_ids={"fns.sme"}), parameters=parameter_contracts(('as_of', 'fields', 'statistical_selection')), direct_errors=METHODS_SME_SELECT_RECORDS),
         "command.table.interpret": CommandSpec(MethodRef("stratbox.domains.fns.methods.interpretation.sme:interpret_counters"),
-            SME_RULES, Applicability(source_ids={"fns.sme"}), parameters=parameter_contracts(('as_of',)), direct_errors=METHODS_SME_INTERPRET_COUNTERS),
+            SME_RULES, Applicability(source_ids={"fns.sme"}), parameters=parameter_contracts(('as_of', 'fields', 'statistical_selection')), direct_errors=METHODS_SME_INTERPRET_COUNTERS),
         "command.observations.validate": CommandSpec(MethodRef("stratbox.domains.fns.methods.validation.observations:validate"),
             SME_RULES, Applicability(source_ids={"fns.sme"}), direct_errors=METHODS_VALIDATION_VALIDATE),
         "command.observations.align": CommandSpec(MethodRef("stratbox.domains.fns.methods.alignment.sme:align_observations"),

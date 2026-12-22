@@ -1,4 +1,5 @@
 """Continuing Form 1-YUR; historical source rules are ordinary shared data."""
+from stratbox.domains.fns.common.bindings import EXTRACTIONS
 from stratbox.domains.lifecycle import SourceProfile, author_source
 from stratbox.domains.fns.errors.contracts.alignment import METHODS_LEGAL_ENTITIES_ALIGN
 from stratbox.domains.fns.errors.contracts.interpretation import METHODS_LEGAL_ENTITIES_INTERPRET
@@ -22,7 +23,8 @@ PROFILE = SourceProfile("per_table_stock_or_event_count_with_explicit_accumulati
 PUBLICATION_PROFILE = SourceProfile("publication_identity_only", "Observed publisher assets for this continuing source.", ("Discovery and physical decoding do not establish numerical table coverage.", "The public due window and authoritative revision ordering remain unknown."), status="observed_only")
 
 LEGAL_ENTITIES = author_source(SeriesSpec(
-    id="fns.1yur",
+    id="fns.1yur", extractions=EXTRACTIONS[:-1],
+    statistical_service='stratbox.domains.fns.common.service',
     publication=author_source(PublicationSpec("fns.1yur", "Form 1-YUR legal entities and registration statistics",
         LEGAL_PUBLICATION.index_url, frozenset({"xls", "xlsx", "zip", "rar"}), "monthly", settings=LEGAL_PUBLICATION), PUBLICATION_PROFILE),
     semantics=ObservationSemantics(("subject", "metric", "period", "perimeter", "legal_kind"),
@@ -41,9 +43,9 @@ LEGAL_ENTITIES = author_source(SeriesSpec(
                 'archive.selection_invalid', 'fns.source.multiple_part_i_workbooks',
                 'fns.source.part_i_workbook_unresolved', 'fns.source.source_only_part_ii_present'))),
         "command.table.extract": CommandSpec(MethodRef("stratbox.domains.fns.methods.tables.legal_entities:select_tables"),
-            LEGAL_RULES, Applicability(source_ids={"fns.1yur"}), parameters=parameter_contracts(('as_of',)), direct_errors=METHODS_LEGAL_ENTITIES_SELECT_TABLES),
+            LEGAL_RULES, Applicability(source_ids={"fns.1yur"}), parameters=parameter_contracts(('as_of', 'fields', 'statistical_selection')), direct_errors=METHODS_LEGAL_ENTITIES_SELECT_TABLES),
         "command.table.interpret": CommandSpec(MethodRef("stratbox.domains.fns.methods.interpretation.legal_entities:interpret"),
-            LEGAL_RULES, Applicability(source_ids={"fns.1yur"}), parameters=parameter_contracts(('as_of',)), direct_errors=METHODS_LEGAL_ENTITIES_INTERPRET),
+            LEGAL_RULES, Applicability(source_ids={"fns.1yur"}), parameters=parameter_contracts(('as_of', 'fields', 'statistical_selection')), direct_errors=METHODS_LEGAL_ENTITIES_INTERPRET),
         "command.observations.validate": CommandSpec(MethodRef("stratbox.domains.fns.methods.validation.observations:validate"),
             LEGAL_RULES, Applicability(source_ids={"fns.1yur"}), direct_errors=METHODS_VALIDATION_VALIDATE),
         "command.observations.align": CommandSpec(MethodRef("stratbox.domains.fns.methods.alignment.legal_entities:align"),

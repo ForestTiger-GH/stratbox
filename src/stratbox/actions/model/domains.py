@@ -267,6 +267,7 @@ class SeriesSpec:
     lifecycle: DataLifecycleSpec | None = field(default=None, kw_only=True)
     transition_bindings: tuple[TransitionBinding, ...] = field(default=(), kw_only=True)
 
+    statistical_service: str | None = field(default=None, kw_only=True)
     extractions: tuple[ExtractionSpec, ...] = field(default=(), kw_only=True)
     record_profile_ids: tuple[str, ...] = field(default=(), kw_only=True)
 

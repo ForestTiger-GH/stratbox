@@ -1,16 +1,10 @@
 """Reviewed FNS meanings and narrow settings for command methods."""
 from dataclasses import dataclass
 
-COUNTERS = ("cnt_total", "cnt_ul_total", "cnt_ip_total", "cnt_ul_micro",
-            "cnt_ul_mini", "cnt_ul_normal", "cnt_ip_micro", "cnt_ip_mini",
-            "cnt_ip_normal")
-COUNTER_ALIASES = (
-    ("cnt_total", "total"), ("cnt_ul_total", "ul_total"),
-    ("cnt_ip_total", "ip_total"), ("cnt_ul_micro", "ul_micro"),
-    ("cnt_ul_mini", "ul_small"), ("cnt_ul_normal", "ul_medium"),
-    ("cnt_ip_micro", "ip_micro"), ("cnt_ip_mini", "ip_small"),
-    ("cnt_ip_normal", "ip_medium"),
-)
+from stratbox.domains.fns.common.indicators import COUNTERS as _BINDINGS
+
+COUNTERS = tuple(key for key, *_ in _BINDINGS)
+COUNTER_ALIASES = tuple((key, alias) for key, alias, *_ in _BINDINGS)
 IDENTIFIERS = frozenset({"stat_date", "cnt_level", "cnt_name", "ssrf", "name"})
 
 
