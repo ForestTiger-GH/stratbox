@@ -14,7 +14,6 @@ if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 
 from stratbox.sdk.analytical.catalog import TASKS as SPECS
-from stratbox.sdk.notebook_requirements import installation_extras
 
 
 DEFAULT_PARALLELISM = 4
@@ -176,6 +175,8 @@ TASK_GUIDE = {
 }
 
 COMMON_SETTINGS = '''
+SHARED_DIRECTORY = r""  # Jupyter — впишите сетевую папку без слеша на конце. Colab — оставьте пустым.
+
 from os import environ
 from pathlib import Path
 import sys
@@ -183,19 +184,20 @@ import sys
 TASK = {task!r}
 REVISION = {revision!r}
 IN_COLAB = ("google.colab" in sys.modules or "google.colab._kernel" in sys.modules)
-SHARED_DIRECTORY = ''  # Raw directory address. Leave empty for the host default.
+READ_SHARED_INPUTS = True  # Проверять также файлы, добавленные вручную в originals.
+REQUIRE_SHARED = False  # Устанавливается автоматически при запуске.
 HOST_DIRECTORY = environ.get("STRATBOX_HOST_DIRECTORY") == "1"
 DATA_ROOT = Path(environ.get("STRATBOX_DATA_ROOT") or (
     "/content" if IN_COLAB else Path.home() / "stratbox-data"))
 NETWORK = "offline" if environ.get("STRATBOX_HOST_POLICY") == "offline" else "cbr"
 RUN_MODE = "offline" if NETWORK == "offline" else "update"
-REUSE = "missing"  # Choose "validate" for publisher checks.
+REUSE = "validate" if SHARED_DIRECTORY else "missing"  # "missing" — только заполнение пропусков.
 OPEN_RUN_ID = None  # Reopen saved results without installation or acquisition.
 RESUME_PUBLICATION = False  # Explicitly publish this saved run to the shared directory.
 PREFLIGHT_ONLY = environ.get("STRATBOX_PREVIEW_ONLY") == "1"
 MAX_PARALLEL = {parallelism}
 AUTO_DOWNLOAD = False  # Offer individual files to a Colab browser.
-RAISE_ON_FAILURE = IN_COLAB
+RAISE_ON_FAILURE = IN_COLAB or bool(SHARED_DIRECTORY)
 HTTP_POLICY = "auto"
 PROVIDER_DISCOVERY = True
 PROVIDERS = None
@@ -230,110 +232,125 @@ AS_OF = None  # Information cutoff, YYYY-MM-DD. Defaults to today in Moscow.
 DATE_TO = None  # Last closed month to display. Example: "2026-01-31".
 NETWORK_TARGETS = None  # Retry only listed targets, e.g. ["cbr.funding.funds_org"]. Preserve local inputs.
 COVERAGE_ZIP = False  # Export the books and coverage.json together to a temporary directory.
-ARCHIVE_FOLDER = None  # Optional dated CSV directory, Tabularium root or its data directory.
+ARCHIVE_FOLDER = None  # Colab — дополнительный каталог архивных CSV. В Jupyter используйте общую папку.
 ALLOW_PARTIAL = {allow_partial!r}  # Preserve earlier complete books if inputs are missing.
 REPLAY = False
 OPTIONS = {{}}
 '''
 
-START = '''
-def _start():
-    from importlib import invalidate_caches, metadata, util
-    import subprocess
+START = r'''
+def _hosted_source(home):
+    import tempfile
+    from urllib.request import urlopen
+    from zipfile import ZipFile
+    from shutil import copyfileobj
 
+    root = home / ("stratbox-" + REVISION)
+    if root.is_dir():
+        return root
+    if (NETWORK not in ("registered", "cbr") or RUN_MODE not in ("update", "refresh")
+            or HTTP_POLICY != "auto" or OPEN_RUN_ID is not None or RESUME_PUBLICATION
+            or SHARED_DIRECTORY or PREFLIGHT_ONLY):
+        raise RuntimeError("Для этого режима требуется распакованная публичная версия Stratbox.")
+    home.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=home) as tmp:
+        archive = Path(tmp) / "sources.zip"
+        url = "https://codeload.github.com/ForestTiger-GH/stratbox/zip/" + REVISION
+        with urlopen(url, timeout=90) as response, archive.open("xb") as out:
+            while chunk := response.read(1024 * 1024):
+                if out.tell() + len(chunk) > 128 * 1024**2:
+                    raise RuntimeError("Превышен размер публичной поставки.")
+                out.write(chunk)
+        with ZipFile(archive) as files:
+            total = 0
+            for row in files.infolist():
+                folder, _, name = row.filename.partition("/")
+                if folder != root.name or row.is_dir():
+                    continue
+                if name != "pyproject.toml" and not name.startswith("src/stratbox/"):
+                    continue
+                total += row.file_size
+                if (total > 256 * 1024**2 or "\\" in name or row.external_attr >> 28 == 10
+                        or any(p in ("", ".", "..") for p in name.split("/"))):
+                    raise RuntimeError("Неверная структура публичного ZIP.")
+                dest = Path(tmp, folder, name)
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                with files.open(row) as source, dest.open("xb") as out:
+                    copyfileobj(source, out)
+        candidate = Path(tmp) / root.name
+        if not (candidate / "src/stratbox/sdk/notebook_source.py").is_file():
+            raise RuntimeError("Неполный ZIP Stratbox.")
+        candidate.rename(root)
+    return root
+
+
+def _start():
+    import importlib.util
+    import re
     if sys.version_info < (3, 11):
-        raise RuntimeError("Select Python 3.11 or newer, then run all cells.")
+        raise RuntimeError("Выберите Python 3.11 или новее.")
+    import tomllib
     if TASK != @TASK@ or REVISION != @PIN@:
-        raise RuntimeError("Run Settings from this notebook first.")
-    choose = ("In Jupyter select Kernel > Change Kernel > Strategy Box (or your prepared Python "
-              "3.11+ kernel), then Run All. If missing, run the environment setup first.")
-    if IN_COLAB and "STRATBOX_HOST_POLICY" not in environ:
-        choose = "In hosted Colab disconnect and delete the runtime, reconnect, then Run All."
+        raise RuntimeError("Выполните первую ячейку этого блокнота.")
     hosted = (IN_COLAB and "google.colab._kernel" in sys.modules and Path("/content").is_dir()
               and bool(environ.get("COLAB_RELEASE_TAG") or environ.get("COLAB_BACKEND_VERSION"))
-              and "STRATBOX_HOST_POLICY" not in environ and "STRATBOX_APPROVED_BUILD" not in environ)
-    online = (NETWORK in ("registered", "cbr") and RUN_MODE in ("update", "refresh")
-              and HTTP_POLICY == "auto" and OPEN_RUN_ID is None and not SHARED_DIRECTORY and not RESUME_PUBLICATION)
-    provisioned = False
-    try:
-        dist = metadata.distribution("stratbox")
-    except metadata.PackageNotFoundError:
-        dist = None
-    if dist is None and environ.get("STRATBOX_DEVELOPMENT") != "1":
-        if not (hosted and online) or util.find_spec("stratbox") is not None:
-            raise RuntimeError("Stratbox is missing or shadowed. Select a prepared Python kernel. " + choose)
-        extras = @EXTRAS@
-        if TASK == "regional_mart" and PROFILE == "regional-mart-pilot-1":
-            extras = @PILOT@
-        formats = OPTIONS.get("format_preference")
-        if formats and "rar" not in formats:
-            extras = tuple(x for x in extras if x != "rar")
-        requirement = f"stratbox[{','.join(extras)}] @ git+https://github.com/ForestTiger-GH/stratbox.git@{REVISION}"
-        print("Preparing the public package in this hosted runtime...")
+              and not any(k in environ for k in ("STRATBOX_HOST_POLICY", "STRATBOX_APPROVED_BUILD",
+                                                   "STRATBOX_MANAGED_FORMAT", "STRATBOX_HOME")))
+    if (environ.get("STRATBOX_DEVELOPMENT") == "1" and "get_ipython" not in globals()
+            and not IN_COLAB and "stratbox" in sys.modules and "STRATBOX_HOST_POLICY" not in environ):
+        from stratbox.sdk import notebook
+        return notebook.open_client(globals(), task=TASK, interface=1, revision=REVISION)
+    if IN_COLAB and not hosted:
+        raise RuntimeError("Не удалось подтвердить размещённую сессию Colab. Загрузка отключена.")
+    if hosted:
+        if SHARED_DIRECTORY:
+            raise RuntimeError("Для Colab используйте чистый блокнот с пустым SHARED_DIRECTORY.")
+        project = _hosted_source(Path("/content/StrategyBox"))
+    else:
+        if not isinstance(SHARED_DIRECTORY, str) or not SHARED_DIRECTORY.strip():
+            raise RuntimeError("Заполните SHARED_DIRECTORY в первой ячейке и нажмите «Выполнить всё».")
+        home = Path(environ.get("STRATBOX_HOME") or Path.home() / "StrategyBox").expanduser()
+        if not home.is_absolute() or not home.is_dir():
+            raise RuntimeError("Распакуйте исходники в ~/StrategyBox или заданный STRATBOX_HOME.")
+        choices = [p for p in home.iterdir() if p.is_dir() and re.fullmatch("stratbox(-[0-9a-f]{40})?", p.name)]
+        if len(choices) != 1 or choices[0].is_symlink():
+            raise RuntimeError("В StrategyBox должна быть ровно одна распакованная папка stratbox.")
+        project = choices[0]
+    project = project.resolve()
+    source = project / "src/stratbox"
+    entry = source / "__init__.py"
+    if (not (source / "sdk/notebook_source.py").is_file() or not (project / "pyproject.toml").is_file()
+            or not entry.is_file() or source.resolve() != source or entry.is_symlink()
+            or tomllib.loads((project / "pyproject.toml").read_text(encoding="utf-8-sig"))["project"]["name"] != "stratbox"):
+        raise RuntimeError("Неполный или устаревший проект Stratbox. Обновите папку исходников.")
+    for key, loaded in tuple(sys.modules.items()):
+        if key == "stratbox" or key.startswith("stratbox."):
+            file = getattr(loaded, "__file__", None)
+            locations = [file] if file else tuple(getattr(loaded, "__path__", ()))
+            if not locations or not all(Path(p).resolve().is_relative_to(source) for p in locations):
+                raise RuntimeError("В памяти другая копия Stratbox. Перезапустите эту сессию и выполните всё.")
+    if "stratbox" not in sys.modules:
+        spec = importlib.util.spec_from_file_location("stratbox", entry)
+        module = importlib.util.module_from_spec(spec)
+        sys.modules["stratbox"] = module
         try:
-            from tempfile import TemporaryDirectory
-            with TemporaryDirectory() as temp:
-                # A loaded binary cannot be safely upgraded in this process.
-                loaded = {name.split(".")[0] for name in sys.modules}
-                owners = metadata.packages_distributions()
-                names = {name for mod in loaded for name in owners.get(mod, ())}
-                lock = Path(temp, "loaded.txt")
-                lock.write_text(chr(10).join(f"{n}=={metadata.version(n)}" for n in sorted(names)), encoding="utf-8")
-                subprocess.run([sys.executable, "-m", "pip", "install", "--disable-pip-version-check",
-                                "--no-input", "-q", "-c", str(lock), requirement],
-                               check=True, timeout=600, capture_output=True)
-        except (OSError, subprocess.SubprocessError):
-            raise RuntimeError("Hosted setup failed. Check Git and package index access in a fresh runtime.") from None
-        invalidate_caches()
-        dist = metadata.distribution("stratbox")
-        provisioned = True
-    if dist is not None and environ.get("STRATBOX_DEVELOPMENT") != "1":
-        # A saved notebook targets an interface generation, not one exact patch.
-        fields = str(dist.version).split(".")
-        if len(fields) != 3 or not all(f.isdecimal() and len(f) <= 8 for f in fields):
-            raise RuntimeError("Unrecognized Stratbox installation. " + choose)
-        version = tuple(map(int, fields))
-        if version < (26, 1222, 1145):
-            raise RuntimeError(f"Stratbox {dist.version} is too old for this notebook. " + choose)
-        copies = {(d.version, str(Path(d.locate_file("")).resolve()))
-                  for d in metadata.distributions(name="stratbox")}
-        if len(copies) > 1:
-            raise RuntimeError("Multiple Stratbox installations in this interpreter. " + choose)
-        expected = Path(dist.locate_file("stratbox/__init__.py")).resolve()
-        if "stratbox" in sys.modules:
-            loaded = sys.modules["stratbox"]
-            path = getattr(loaded, "__file__", None)
-            cached = str(getattr(loaded, "__version__", "")).split(".")
-            same = (len(cached) == 3 and all(f.isdecimal() and len(f) <= 8 for f in cached)
-                    and tuple(map(int, cached)) == version)
-            if not path or Path(path).resolve() != expected or not same:
-                raise RuntimeError("Stratbox changed in memory. Restart the kernel and Run All.")
-        spec = util.find_spec("stratbox")
-        if not spec or not spec.origin or Path(spec.origin).resolve() != expected:
-            raise RuntimeError("Another module hides Stratbox. Rename the local shadow. " + choose)
-        if not (expected.parent / "sdk" / "notebook.py").is_file():
-            raise RuntimeError("Incomplete Stratbox installation. Run the environment setup again. " + choose)
-    try:
-        from stratbox.sdk import notebook as interface
-    except ModuleNotFoundError as error:
-        missing = str(error.name or "").split(".")[0]
-        if not missing.isidentifier():
-            missing = "unknown"
-        raise RuntimeError(f"Required module missing ({missing}). Run the environment setup again. " + choose) from None
-    except ImportError:
-        raise RuntimeError("Notebook import failed. Repair the kernel dependencies. " + choose) from None
-    open_client = getattr(interface, "open_client", None)
-    if not callable(open_client) or not callable(getattr(interface, "install_location_resolver", None)):
-        raise RuntimeError("This build lacks notebook interface 1. " + choose)
-    return open_client(globals(), task=TASK, interface=1, revision=REVISION, provisioned=provisioned)
+            spec.loader.exec_module(module)
+        except BaseException:
+            sys.modules.pop("stratbox", None)
+            raise
+    version = getattr(sys.modules["stratbox"], "__version__", "")
+    if not re.fullmatch(r"\d+\.\d+\.\d+", version) or tuple(map(int, version.split("."))) < (26, 1222, 1430):
+        raise RuntimeError("Требуется Stratbox 26.1222.1430 или новее. Проверьте папку исходников и сессию.")
+    from stratbox.sdk.notebook_source import open_source
+    return open_source(globals(), project=project, hosted=hosted, task=TASK, revision=REVISION)
 
 
 if globals().get("client") is not None:
     client.close(globals())
 client = None
 INSTALL_VERIFIED = WORKSPACE_READY = False
-result = task_handle = preflight = run_id = None
-books = replay_books = ()
+result = task_handle = preflight = run_id = PUBLICATION = None
+books = replay_books = PUBLISHED_PATHS = ()
 INSTALLATION = {}
 client = _start()
 
@@ -342,7 +359,7 @@ def close_workspace():
     client.close(globals())
 '''
 
-CHECK = '## 2. Check the kernel\n\nIn Jupyter, choose **Kernel > Change Kernel > Strategy Box** or a prepared Python 3.11+ kernel and **Run All**. For a missing or outdated kernel, run the environment setup once. Only a clean hosted Colab runtime can install the pinned public source automatically. Offline runs and saved runs use the active installation.'
+CHECK = "## 2. Запуск из исходников\n\nВ Jupyter укажите в первой ячейке путь к доступной сетевой папке. Откройте каждый блокнот в отдельной сессии Python 3.11+ и нажмите **Выполнить всё**. Для проверки без публикации поставьте `PREFLIGHT_ONLY = True`. Вывод покажет результат проверки, а после расчёта — статус отправки и пути на диске. Если в памяти уже другая версия, перезапустите только эту сессию.\n\nВ Colab откройте чистый экземпляр с пустым `SHARED_DIRECTORY`. При первом онлайн-запуске загружается закреплённая версия открытых исходников. Библиотеки используются из текущего Python. Содержимое `/content` временное."
 
 WORKSPACE = '''
 if globals().get("client") is not None and globals().get("INSTALL_VERIFIED"):
@@ -367,10 +384,7 @@ else:
 
 
 def _source_setup(task, revision):
-    extras = installation_extras(task)
-    pilot = installation_extras("regional_mart", profile="regional-mart-pilot-1")
-    return (START.replace("@TASK@", repr(task)).replace("@PIN@", repr(revision))
-            .replace("@EXTRAS@", repr(extras)).replace("@PILOT@", repr(pilot)))
+    return START.replace("@TASK@", repr(task)).replace("@PIN@", repr(revision))
 
 
 def _regional_sources(revision):
@@ -379,19 +393,12 @@ def _regional_sources(revision):
          '`wiki/regional-mart`. All calendars start at 31 December 2019. Flows cover the entire month, quarter or year. '
          'Stocks use closing dates. Missing components leave a blank. The last 30 sheets cover SMEs. '
          'The standard profiles exclude mortgage breakdowns and bank offices.'),
-        ('markdown', '## 1. Choose a data root\n\nUse persistent storage in Jupyter. Colab defaults to '
-         '`/content`, which is temporary. Choose `cbr` for Bank of Russia access only or '
-         '`offline` for local data. Use `registered` only where other registered publishers are accessible. '
-         'The first online run can download many dated publications. Excluded files are identified by name and issue.'),
+        ('markdown', "## 1. Настройки\n\n**Jupyter** — впишите сетевую папку между кавычками в первой строке и нажмите **Выполнить всё**. **Colab** — оставьте строку пустой. Перед передачей блокнота другому человеку возьмите чистую копию из архива."),
         ('code', REGIONAL_SETTINGS.format(task='regional_mart', revision=revision, parallelism=_parallelism('regional_mart'),
                                          **SPECS['regional_mart'].defaults)),
         ('markdown', CHECK),
         ('code', _source_setup("regional_mart", revision)),
-        ('markdown', '## 3. Review manual destinations and choose history\n\nPlace original '
-         'documents directly in their displayed folders. To import existing regional CSVs, set '
-         '`ARCHIVE_FOLDER` to dated files or a local Tabularium root containing `data/records`. '
-         'Preflight reviews these inputs without importing them. The run admits the selected records. '
-         'Skip external import by leaving the setting at `None`.'),
+        ('markdown', "## 3. Исходные данные\n\nПроверьте папки оригиналов и даты. В Jupyter используются файлы с общего диска и ранее опубликованные наборы. В Colab можно задать каталог с архивными CSV в `ARCHIVE_FOLDER`. Для проверки состава данных выберите `PREFLIGHT_ONLY = True`."),
         ('code', WORKSPACE),
         ('markdown', '## 4. Build and list the three workbooks\n\nThe default macro profile includes '
          'project finance and comparable industrial indices in monthly and annual books. '
@@ -443,7 +450,7 @@ def build(output, *, revision, archive=None):
         options = textwrap.indent(textwrap.dedent(options).strip(), '    ')
         sources = (
             ('markdown', f'# {title}\n\n{description}'),
-            ('markdown', '## 1. Settings'),
+            ('markdown', "## 1. Настройки\n\n**Jupyter** — впишите сетевую папку между кавычками в первой строке и нажмите **Выполнить всё**. **Colab** — оставьте строку пустой. Перед передачей блокнота другому человеку возьмите чистую копию из архива."),
             ('code', SETTINGS.format(task=task, revision=revision, options=options,
                                     parallelism=_parallelism(task))),
             ('markdown', CHECK),
@@ -462,12 +469,10 @@ def build(output, *, revision, archive=None):
         '# Stratbox analytical notebooks\n\n'
         f'Target core revision: `{revision}`.\n\n'
         f'## [Regional mart]({REGIONAL_FILENAME})\n\n'
-        'Share one clean notebook per task. In Jupyter select Kernel > Change Kernel > Strategy Box or a prepared Python 3.11+ kernel, then Run All. If the kernel is missing or outdated, run the environment setup once. Restarting alone keeps the installed packages. '
-        'No package installation runs in Jupyter. A fresh hosted Colab runtime can install the pinned '
-        'public revision once. Offline and reopen modes always use the selected installation. '
+        "Open a clean notebook in Python 3.11+ with the required libraries available. In Jupyter extract one source directory under `~/StrategyBox` (or `STRATBOX_HOME`), enter `SHARED_DIRECTORY` in your private copy, then Run All. Use one session per task. Hosted Colab can fetch the pinned public sources on a fresh online run. Leave the address blank there. "
         'Use `NETWORK="cbr"` for Bank of Russia access, `"offline"` for local data only '
         'or `"registered"` for all supported publishers. '
-        'Set `ARCHIVE_FOLDER` to an optional Tabularium checkout or a folder of historical CSVs. '
+        'In Colab set `ARCHIVE_FOLDER` to an optional Tabularium checkout or a folder of historical CSVs. '
         'Use `NETWORK_TARGETS` to retry named sources while keeping all eligible local inputs. '
         'Set `COVERAGE_ZIP = True` for a verified three-book ZIP with coverage.json. '
         'Use `PREFLIGHT_ONLY` to review the plan without importing those files. Monthly, quarterly and annual '
@@ -480,7 +485,7 @@ def build(output, *, revision, archive=None):
         'The notebook reports HTTP 403 responses separately from local skips. '
         'After repeated denials, check access before retrying or provide local data. '
         'Colab raises on failed runs after diagnostics. Partial deliveries remain available. '
-        'The optional STRATBOX_DATA_ROOT environment variable sets a shared local root. '
+        'The optional STRATBOX_DATA_ROOT sets the local Colab root. '
         'Set `PREFLIGHT_ONLY = True` to skip processing and downloads. '
         'For source clients, `DISCOVER = True` allows publisher index requests during preflight. '
         '`REUSE = "missing"` fills gaps. Choose `"validate"` to check current publisher data. '
@@ -509,13 +514,8 @@ def build(output, *, revision, archive=None):
         '`PREFLIGHT_ONLY = True` skips publication and downloads. '
         'Reset both run settings before starting a new calculation.\n\n'
         '## One data root and optional downloads\n\n'
-        'A prepared host can bind a shared directory before the kernel starts. '
-        "In that case leave `SHARED_DIRECTORY = ''` to use the configured address, or supply an approved raw string. "
-        'This setting takes priority over `DATA_ROOT`. '
-        'A nonempty address requires the host binding. '
-        'Keep access details out of the notebook. '
-        'Use the same host scope and private state to reopen a saved run.\n\n'
-        'Colab uses `/content`. Local Jupyter uses `stratbox-data` under the home directory. '
+        'Jupyter requires the selected shared folder. Working copies and journals are private to the user and task. Check publication status, Run ID and `PUBLISHED_PATHS` before closing. A preview or a local calculation alone does not confirm delivery. Keep addresses out of distributed notebooks.\n\n'
+        'Colab uses `/content`. Jupyter publishes into the selected shared folder. '
         'Workspace previews source folders under `originals/`. For a manual delivery, create the required '
         'folder if absent and put the files directly inside it before Run. Online deliveries create their '
         'own folders and keep publisher filenames by default.\n\n'
@@ -539,21 +539,21 @@ def build(output, *, revision, archive=None):
         'Use `KEEP_OPEN=True` to inspect `workspace.folder(ZIP_FOLDER).members` interactively. '
         'After the transfer finishes, call `download_session.close()`. Use `close_workspace()` '
         'after an interactive run. The default releases the root automatically.\n\n'
-        '## Save and reopen a local run in another session\n\n'
+        '## Save and reopen a Colab run in another session\n\n'
         '1. Wait for tasks and downloads to finish. Close any interactive workspace. '
         'Record the task, run ID, core revision and absolute `DATA_ROOT`.\n'
         '2. Save the complete closed data root including hidden state and registries to durable storage '
         'outside the space. Verify file checksums. A product download alone cannot restore the run.\n'
         '3. Restore the complete root in a fresh session and set `DATA_ROOT` to its location. '
-        'Install the matching core, set `OPEN_RUN_ID` and run the cells in order. '
+        'Use the matching source tree, set `OPEN_RUN_ID` and run the cells in order. '
         'Compare the ID and the checksums of the verified products.\n', encoding='utf-8')
-    paths.append(readme)
+
     if archive is not None:
         archive = Path(archive)
         archive.parent.mkdir(parents=True, exist_ok=True)
         with ZipFile(archive, 'w', compression=ZIP_DEFLATED) as bundle:
             for path in sorted(paths):
-                entry = ZipInfo(path.name, date_time=(1980, 1, 1, 0, 0, 0))
+                entry = ZipInfo('notebooks/' + path.name, date_time=(1980, 1, 1, 0, 0, 0))
                 entry.compress_type = ZIP_DEFLATED
                 entry.create_system = 3
                 entry.external_attr = 0o644 << 16

@@ -11,6 +11,7 @@ from stratbox.sdk.analytical.formats import requested_formats
 EXTRA_MODULES = MappingProxyType({
     'http': ('requests', 'urllib3'), 'dataframe': ('numpy', 'pandas'),
     'excel': ('openpyxl', 'xlsxwriter'), 'excel-legacy': ('xlrd', 'olefile'),
+    'excel-binary': ('pyxlsb',),
     'dbf': ('dbfread',), 'rar': ('rarfile',), 'notebooks': ('packaging',),
 })
 

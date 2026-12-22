@@ -117,6 +117,7 @@ class DirectoryReceiver:
         self.step, self.ordinal, self.failure = "plan", 0, {}
         self.writes, self.verified, self.tried = set(), set(), set()
         self.routes = {}
+        self.collision = None
 
     def precondition(self, target, member):
         # A stable conditional request: accept matching bytes or create a missing
@@ -196,7 +197,10 @@ class DirectoryReceiver:
                     self.failure = diagnostic(exc)
                     raise MutationRejected("directory.access_denied") from None
                 except FileExistsError:
-                    # An intervening creator is never an overwrite grant.
+                    # Only a proven create collision may request a fresh
+                    # one-pass offer. Uncertain writes remain lookup-only.
+                    self.tried.discard(name)
+                    self.collision = path
                     raise MutationRejected("directory.concurrent_creation") from None
                 self.step = "verify_write"
                 if observed(self.directory, path, self.ids[name].size) != self.ids[name]:

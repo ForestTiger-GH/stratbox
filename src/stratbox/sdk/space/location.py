@@ -1,6 +1,7 @@
 """An external data directory and a separate, scope-specific local writer."""
 from __future__ import annotations
 
+from copy import copy
 from dataclasses import dataclass
 import json
 import os
@@ -10,6 +11,7 @@ from contextlib import contextmanager
 from threading import RLock
 
 from stratbox.shared.data.space.layout import DATA_ROLES, check_members
+from .coordination import wait_for_owner
 from .results.shared_directory import (
     observed, visible,
     DirectoryReceiver, Publication, PublicationError, diagnostic, digest,
@@ -92,13 +94,60 @@ class SharedRoot:
         self._publication, self._intake, self._partial = publication, intake, partial
         self.connect, self.conflict, self.emit = connect, conflict, emit
         self.last = None
+        self.published_paths = ()
         self.imported = 0
         self._publishing = RLock()
         self.state = Path(state).expanduser().resolve()
         with self.connect() as directory:
             self.identity = self._identity(directory)
-        self.cache = self.state / self.identity / "data"
-        self.journal = self.state / self.identity / "journal"
+        self._task = None
+        self._scope = self.state / self.identity
+        self.cache = self._scope / "data"
+        self.journal = self._scope / "journal"
+
+    def for_task(self, task):
+        """Keep separate local writers while preserving the remote scope and rights."""
+        from stratbox.sdk.analytical.catalog import TASKS
+
+        if type(task) is not str or task not in TASKS:
+            raise ValueError("directory.invalid_task")
+        if self._task == task:
+            return self
+        bound = copy(self)
+        bound._task = task
+        work = self._scope / "tasks" / task
+        bound.cache, bound.journal = work / "data", work / "journal"
+        bound.last, bound.imported = None, 0
+        bound.published_paths = ()
+        bound._publishing = RLock()
+        return bound
+
+    def acquire_task(self, timeout=3600):
+        """Hold across review, execution, optional replay and resource close."""
+        return wait_for_owner(self.cache.parent / "task.lock", timeout=timeout)
+
+    def _publication_lock(self, timeout=3600):
+        # Only coordinates processes sharing private state. Remote conditional
+        # creation remains mandatory even while the local owner holds this lock.
+        return wait_for_owner(self._scope / "publication.lock", timeout=timeout, label="publication")
+
+    @staticmethod
+    def _check_writer(directory):
+        if not all(callable(getattr(directory, key, None)) for key in ("ensure_parent", "write_new")):
+            raise PermissionError("directory.write_unavailable")
+        if callable(getattr(directory, "check_writer", None)):
+            directory.check_writer()
+
+    def check_access(self, *, write=False):
+        """Check scope and granted capabilities without writing a probe file."""
+        if type(write) is not bool:
+            raise TypeError("directory.invalid_access_request")
+        if write and self.publication == "never":
+            raise PermissionError("directory.publication_forbidden")
+        with self.connect() as directory:
+            self._check(directory)
+            if write:
+                self._check_writer(directory)
 
     @property
     def publication(self):
@@ -142,13 +191,22 @@ class SharedRoot:
     def refresh(self, space):
         if space.root != self.cache:
             raise ValueError("directory.foreign_cache")
-        with self.connect() as directory:
-            self._check(directory)
-            self.imported = restore(space, directory)
-            return self.imported
+        # Only the release list needs the local publication fence. A reader
+        # then restores that immutable selection without blocking another task.
+        releases = self.releases()
+        self.imported = 0
+        if releases:
+            collections = None
+            if self._task is not None:
+                from .intake.task_sources import source_collections
+                collections = source_collections(space, self._task)
+            with self.connect() as directory:
+                self._check(directory)
+                self.imported = restore(space, directory, releases=releases, collections=collections)
+        return self.imported
 
     def releases(self):
-        with self.connect() as directory:
+        with self._publication_lock(), self.connect() as directory:
             self._check(directory)
             return tuple(listing(directory))
 
@@ -164,6 +222,11 @@ class SharedRoot:
             raise ValueError("directory.invalid_folder")
         with self.connect() as directory:
             self._check(directory)
+            info = directory.stat(folder)
+            if info is None:
+                return ()
+            if not info.is_dir or info.is_symlink:
+                raise ValueError("directory.invalid_folder")
             claimed = {i["path"] for name in listing(directory)
                        for group in read_release(directory, name)["groups"] for i in group["members"]}
             result = []
@@ -237,6 +300,7 @@ class SharedRoot:
         if result.store is not space.store or result.outcome not in ("succeeded", "partial"):
             raise ValueError("directory.unconfirmed_run")
         self.last = None
+        self.published_paths = ()
         selected = result.primary() if primary else result.selection
         refs = tuple(r for r in selected if getattr(r, "role", None) in wanted
                      and not r.relative_path.startswith(".stratbox/")
@@ -276,23 +340,36 @@ class SharedRoot:
             return report
 
         try:
-            with self.connect() as directory:
+            with self._publication_lock(), self.connect() as directory:
                 self._check(directory)
                 receiver = DirectoryReceiver(directory, refs, self.conflict, self.emit)
                 step = "capabilities"
-                if callable(getattr(directory, "check_writer", None)):
-                    directory.check_writer()
+                self._check_writer(directory)
                 step = "journal"
                 db = TransferJournal(space.root, self.journal, create=True)
-                previous = db.load_plan(space.space_id, attempt, required=False)
-                if previous is not None:
+                plan = db.load_plan(space.space_id, attempt, required=False)
+                if plan is not None:
                     handoff = space.resume_transfer(receiver, journal=self.journal,
-                                                    plan=previous, lifetime=86400)
+                                                    plan=plan, lifetime=86400)
                 else:
                     with space.export_files(frozen, lifetime=86400) as lease:
                         plan = lease.plan_send(receiver, target="space", journal=self.journal,
                                                level="delivered", attempt_id=attempt)
                         handoff = lease.send(receiver, plan=plan, journal=self.journal)
+                # A concurrent creator proved a non-write. Reopen the original
+                # one-pass offer with the same journal and inspect the winner
+                # before accepting matching bytes or creating a version.
+                collisions = set()
+                while (handoff.status == "rejected" and receiver.collision is not None
+                       and receiver.collision not in collisions):
+                    self._check(directory)
+                    if directory.stat(receiver.collision) is None:
+                        break
+                    collisions.add(receiver.collision)
+                    receiver.collision = receiver.failure = None
+                    self._check_writer(directory)
+                    handoff = space.resume_transfer(receiver, journal=self.journal,
+                                                    plan=plan, lifetime=86400)
                 confirmed = len(handoff.confirmed)
                 step = receiver.step
                 if handoff.status != "confirmed":
@@ -314,6 +391,7 @@ class SharedRoot:
                 if result.outcome == "succeeded":
                     seal(directory, describe(space, refs, receiver.routes))
                 status = "confirmed" if result.outcome == "succeeded" else "partial"
+                self.published_paths = tuple(sorted(receiver.routes.values()))
                 step = "complete"
             return record({})
         except PublicationError:

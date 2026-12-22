@@ -1,8 +1,8 @@
-"""Run unchanged, forwarded notebooks on the selected interpreter before test installation.
+"""Check blank selection refusal and offline SDK previews on the installed interpreter.
 
 This controller stays outside the installation. Each task gets a fresh IPython kernel,
-a separate working directory and an empty data root. Only public offline and preview
-controls are supplied. Full task execution is checked separately by the example catalog.
+a separate working directory and an empty data root. The source loader refuses a blank target, then this fixture
+opens the installed SDK explicitly for the remainder of each preview. Full task execution is checked separately by the example catalog.
 """
 from __future__ import annotations
 
@@ -115,6 +115,17 @@ def _exercise(work, cells, task, expected):
                      "workspace_ready=WORKSPACE_READY))")
             for run in ('cold', 'warm'):
                 for index, code in enumerate(cells, start=1):
+                    if index == 2:
+                        # Production Jupyter requires a source tree and a destination.
+                        # Exercise the rejection, then test the installed SDK separately.
+                        code = (
+                            f"try:\n    exec({code!r}, globals())\n"
+                            "except RuntimeError as err:\n"
+                            "    assert 'SHARED_DIRECTORY' in str(err), str(err)\n"
+                            "else:\n    raise AssertionError('Blank shared directory accepted')\n"
+                            "from stratbox.sdk import notebook\n"
+                            "client = notebook.open_client(globals(), task=TASK, interface=1, revision=REVISION)"
+                        )
                     _execute(kernel, code, f'{task} {run} cell {index}')
                 _execute(kernel, check, f'{task} {run} postconditions', silent=True)
                 if marker.exists():

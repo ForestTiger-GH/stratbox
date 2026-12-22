@@ -61,6 +61,8 @@ def test_regional_profile_is_selected_before_provisioning():
 
 
 def _metadata(monkeypatch, *rows):
+    # Exercise the installed-distribution branch even when pytest imports src.
+    monkeypatch.setattr(kernel, 'source_project', lambda: None)
     actual = kernel.distribution
 
     def lookup(name):
@@ -85,6 +87,7 @@ def test_checks_use_full_markers_and_every_active_constraint(monkeypatch):
     with pytest.raises(MissingExtra) as failure:
         kernel.check_requirements(('notebooks',))
     assert failure.value.reason == 'version_incompatible'
+    assert version('packaging') in failure.value.detail and '<1' in failure.value.detail
 
 
 @pytest.mark.parametrize('row,detail', [
@@ -99,22 +102,53 @@ def test_unusable_requirement_blocks_before_execution(monkeypatch, row, detail):
     assert error.value.detail == detail
 
 
-def test_development_metadata_needs_explicit_consent_and_the_actual_source_layout(monkeypatch):
+def test_missing_installed_metadata_is_reported(monkeypatch):
     _metadata(monkeypatch)
-    monkeypatch.delenv('STRATBOX_DEVELOPMENT', raising=False)
     with pytest.raises(MissingExtra) as missing:
         kernel.check_requirements(('notebooks',))
     assert missing.value.reason == 'missing_distribution'
-    monkeypatch.setenv('STRATBOX_DEVELOPMENT', '1')
-    root = Path(__file__).resolve().parents[3]
-    relative = Path('stratbox/sdk/notebook_requirements.py')
-    monkeypatch.setattr(kernel, '__file__', str(root / 'other' / relative))
-    with pytest.raises(MissingExtra):
-        kernel.check_requirements(('notebooks',))
-    monkeypatch.setattr(kernel, '__file__', str(root / 'src' / relative))
+
+
+def test_source_project_wins_over_stale_distribution_and_cwd(tmp_path, monkeypatch):
+    monkeypatch.delenv('STRATBOX_DEVELOPMENT', raising=False)
+    root = tmp_path.resolve() / 'selected project'
+    package = root / 'src/stratbox'
+    (package / 'sdk').mkdir(parents=True)
+    (package / '__init__.py').touch()
+    (root / 'pyproject.toml').write_text(
+        '[project]\nname = "stratbox"\n[project.optional-dependencies]\n'
+        'notebooks = ["packaging>=23"]\nexcel = ["openpyxl", "XlsxWriter"]\n'
+        'excel-legacy = ["xlrd", "olefile"]\n', encoding='utf-8')
+    monkeypatch.setattr(kernel, '__file__', str(package / 'sdk/notebook_requirements.py'))
+    fake = tmp_path / 'pyproject.toml'
+    fake.write_text('broken', encoding='utf-8')
+    monkeypatch.chdir(tmp_path)
+    actual = kernel.distribution
+
+    def lookup(name):
+        if name == 'stratbox':
+            pytest.fail('A source checkout must not read an installed Stratbox record.')
+        return actual(name)
+
+    monkeypatch.setattr(kernel, 'distribution', lookup)
+    assert kernel.source_project() == root / 'pyproject.toml'
     versions = kernel.check_requirements(('notebooks', 'excel', 'excel-legacy'))
     assert set(versions) == {'packaging', 'openpyxl', 'xlsxwriter', 'xlrd', 'olefile'}
     assert versions['xlsxwriter'] == version('XlsxWriter')
+
+
+@pytest.mark.parametrize('content', [None, '[project]\nname = "other"', '[project]\nname = "stratbox"'])
+def test_invalid_source_metadata_never_falls_back_to_installed_data(tmp_path, monkeypatch, content):
+    package = tmp_path / 'src/stratbox'
+    (package / 'sdk').mkdir(parents=True)
+    (package / '__init__.py').touch()
+    monkeypatch.setattr(kernel, '__file__', str(package / 'sdk/notebook_requirements.py'))
+    if content is not None:
+        (tmp_path / 'pyproject.toml').write_text(content, encoding='utf-8')
+    monkeypatch.setattr(kernel, 'distribution', lambda _: pytest.fail('Used installed requirements'))
+    with pytest.raises(MissingExtra) as failure:
+        kernel._requirements(('notebooks',))
+    assert failure.value.detail == 'invalid_source_metadata'
 
 
 @pytest.mark.parametrize('status,ready', [

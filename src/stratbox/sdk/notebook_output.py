@@ -275,6 +275,9 @@ def present_result(state):
 
 
     def show_file(path):
+        if state.get("REQUIRE_SHARED") and path.is_relative_to(workspace.root):
+            print("Рабочая копия:", path.relative_to(workspace.root))
+            return
         print(path)
         if not IN_COLAB and display is not None and path.is_relative_to(Path.cwd()):
             display(FileLink(str(path.relative_to(Path.cwd()))))

@@ -46,14 +46,14 @@ def test_build_produces_seven_task_clients_and_regional_client(tmp_path):
     names = {*CLIENTS.values(), REGIONAL_FILENAME}
     with ZipFile(first) as bundle:
         assert bundle.testzip() is None
-        assert bundle.namelist() == sorted({'README.md', *names})
+        assert bundle.namelist() == sorted('notebooks/' + name for name in names)
         assert all(entry.date_time == (1980, 1, 1, 0, 0, 0) and entry.external_attr >> 16 == 0o644
                    for entry in bundle.infolist())
-        readme = bundle.read('README.md').decode('utf-8')
+        readme = (tmp_path / 'first/README.md').read_text(encoding='utf-8')
         assert all(name in readme for name in names)
         assert all(mode in readme for mode in ('update', 'rebuild', 'refresh', 'offline'))
         for task, (name, _, _, rar, _, _) in TASKS.items():
-            value = nbformat.reads(bundle.read(name).decode(), as_version=4)
+            value = nbformat.reads(bundle.read('notebooks/' + name).decode(), as_version=4)
             nbformat.validate(value)
             assert (value.nbformat, value.nbformat_minor) == (4, 5)
             expected_parallelism = 12 if task == 'cbr_originals' else 4
@@ -80,6 +80,9 @@ def test_build_produces_seven_task_clients_and_regional_client(tmp_path):
             assert all(token not in cell.source for cell in cells
                        for token in ("LOCAL_WHEEL", "release.json", "apt-get", "STRICT_INSTALL"))
             assert REVISION in cells[1].source
+            assert cells[0].source.startswith('SHARED_DIRECTORY = r""')
+            assert 'spec_from_file_location' in cells[1].source
+            assert not any(token in cells[1].source for token in ('"pip"', 'subprocess', '.whl', '.sbx'))
             assert not {'zip_output', 'max_archive_gib'} & settings['OPTIONS'].keys()
             assert 'DATA_ROOT' in settings and not {'WORK_DIR', 'OUTPUT_DIR'} & settings.keys()
             assert not {'input_dir', 'source', 'index', 'original_inputs', 'originals_dir'} & settings['OPTIONS'].keys()

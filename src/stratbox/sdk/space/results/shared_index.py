@@ -211,7 +211,11 @@ def seal(directory, doc):
         stamp = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S%f")
         saved = stamp + "-" + identity.sha256 + ".json"
         directory.ensure_parent(INDEX + "/" + saved)
-        directory.write_new(INDEX + "/" + saved, iter((data,)))
+        try:
+            directory.write_new(INDEX + "/" + saved, iter((data,)))
+        except FileExistsError:
+            # Confirmation below still requires an exact byte match.
+            pass
     if observed(directory, INDEX + "/" + saved, len(data)) != identity:
         raise ValueError("directory.manifest_changed")
     return saved
@@ -311,12 +315,15 @@ def _proof(role, meta, parent, files):
     return digest([parent, sorted(files), {key: value for key, value in meta.items() if key != "received_at"}])
 
 
-def _restore(space, directory, doc, known):
+def _restore(space, directory, doc, known, collections=None):
     # Validate every missing body before admitting the first edition. A release
     # may list its children first. Parent IDs always resolve to local references.
+    groups = [g for g in doc["groups"] if g["role"] in SOURCE_ROLES
+              and (collections is None or "/".join(g["prefix"].split("/")[:4]) in collections)]
+    if not groups:
+        return 0
     with TemporaryDirectory(prefix="stratbox-intake-") as tmp:
         pending, count = [], 0
-        groups = [g for g in doc["groups"] if g["role"] in SOURCE_ROLES]
         if doc["schema"] == 2:
             check_routes(space, groups)
         for group in sorted(groups, key=lambda g: SOURCE_ROLES.index(g["role"])):
@@ -356,7 +363,8 @@ def _restore(space, directory, doc, known):
         return count
 
 
-def restore(space, directory):
+def restore(space, directory, *, releases=None, collections=None):
     known = _Inventory()
-    return sum(_restore(space, directory, read_release(directory, name), known)
-               for name in listing(directory))
+    names = listing(directory) if releases is None else releases
+    return sum(_restore(space, directory, read_release(directory, name), known, collections)
+               for name in names)

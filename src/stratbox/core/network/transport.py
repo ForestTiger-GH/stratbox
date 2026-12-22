@@ -207,6 +207,27 @@ def _remaining(request: HttpRequest, deadline: float) -> float:
     return remaining
 
 
+def _raw_reader(raw):
+    """Use one bounded raw read. Never retry a failed read through another API."""
+    read = getattr(raw, "read1", None)
+    if not callable(read):
+        # Earlier response implementations only expose read(amt, decode_content).
+        read = getattr(raw, "read", None)
+
+    def bounded(size):
+        if not callable(read):
+            raise _ReadFailure("capability_missing")
+        try:
+            block = read(size, decode_content=False)
+        except (TypeError, NotImplementedError):
+            raise _ReadFailure("capability_missing") from None
+        if not isinstance(block, bytes) or len(block) > size:
+            raise _ReadFailure("invalid_http")
+        return block
+
+    return bounded
+
+
 def _read_body(read, headers, request, deadline, cancelled, write):
     max_bytes = request.max_response_bytes
     budget = request.budget
@@ -264,6 +285,9 @@ def _read_body(read, headers, request, deadline, cancelled, write):
         if budget is not None:
             budget.charge("wire_bytes", len(chunk))
         wire_size += len(chunk)
+        # A blocking read can outlive the deadline or a cancellation request.
+        # Charge received bytes but never decode or stage a late block.
+        checkpoint()
         if wire_size > wire_limit:
             raise _ReadFailure("response_too_large")
         if decoder is None:
@@ -521,7 +545,8 @@ class RequestsTransport:
             return HttpFailure("destination_forbidden", "admission")
         try:
             import requests
-            from urllib3 import Timeout, exceptions as urllib_errors
+            from urllib3 import exceptions as urllib_errors
+            from urllib3.util import Timeout
         except ImportError:
             return HttpFailure("capability_missing", "admission")
 
@@ -544,7 +569,7 @@ class RequestsTransport:
                         ) as response:
                             yield (
                                 response.status_code, response.headers,
-                                lambda size: response.raw.read1(size, decode_content=False),
+                                _raw_reader(response.raw),
                             )
 
                 if sink is None:
@@ -557,7 +582,7 @@ class RequestsTransport:
                 return _follow(request, open_response, cancelled, "tls_host", ObservedSink())
         except _ReadFailure as error:
             return HttpFailure(error.reason, "admission")
-        except (requests.Timeout, urllib_errors.TimeoutError):
+        except (requests.Timeout, urllib_errors.TimeoutError, TimeoutError):
             return HttpFailure("timeout", "connection")
         except urllib_errors.ProtocolError:
             return HttpFailure("truncated", "body")

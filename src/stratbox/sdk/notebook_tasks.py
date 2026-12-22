@@ -41,6 +41,41 @@ def _reopen(space, task, run_id, *, resume, preview):
     return result
 
 
+
+def _shared_inputs(state, workspace, target, folder):
+    """Review raw files in the chosen remote collection before importing them."""
+    root = workspace.location
+    relative = folder.relative_to(workspace.root).as_posix()
+    print("Общая папка для входных файлов:", relative)
+    if not root.intake or not state.get("READ_SHARED_INPUTS"):
+        return
+    allowed = {fmt.lower().lstrip(".") for row in workspace.routes.entries
+               if row.target == target for fmt in (row.formats or ())}
+    paths = [name for name, _, _ in root.candidates(relative)
+             if not name.rpartition("/")[2].startswith(("~$", "."))
+             and name.rpartition(".")[2].lower() in (allowed or {"xlsx", "xls", "pdf", "zip", "dbf", "rar", "html"})]
+    if not paths:
+        return
+    print("Входных файлов для проверки:", len(paths))
+    if state["PREFLIGHT_ONLY"]:
+        return
+    declared = {}
+    if state["TASK"] == "kep2" and state["OPTIONS"].get("issue"):
+        from pathlib import PurePosixPath
+        import re
+        issue = state["OPTIONS"]["issue"]
+        for path in paths:
+            name = PurePosixPath(path)
+            if re.fullmatch(r"(?:kep|кэп)[ _-]?2?", name.stem, re.I):
+                declared[name.name] = issue
+    with root.review_originals(workspace, target, paths, issues=declared) as plan:
+        if plan.unresolved:
+            print("Пропущенные или конфликтующие файлы:", len(plan.unresolved))
+            raise ValueError("Проверьте имена и периоды исходных файлов в общей папке.")
+        if any(item.status == "new" for item in plan.items):
+            workspace.import_originals(plan)
+
+
 def open_workspace(state, *, root):
     TASK, DATA_ROOT, OPTIONS = state["TASK"], root, state["OPTIONS"]
     OPEN_RUN_ID, REUSE = state["OPEN_RUN_ID"], state["REUSE"]
@@ -55,7 +90,7 @@ def open_workspace(state, *, root):
     state["workspace"] = workspace
     print("Data root:", DATA_ROOT)
     if isinstance(DATA_ROOT, SharedRoot):
-        print("Directory verified · imported", DATA_ROOT.imported, "· write access checked on publication")
+        print("Directory verified · imported", DATA_ROOT.imported, "· verification on delivery")
     print("Mode:", RUN_MODE, "| Publisher policy:", NETWORK, "| Reuse:", REUSE)
     if OPEN_RUN_ID is None and RUN_MODE != "rebuild":
         manual_targets = {
@@ -74,9 +109,14 @@ def open_workspace(state, *, root):
             manual_targets = OPTIONS.get("source_ids") or ()
             if not manual_targets:
                 print("Manual input folders are listed by source in preflight.items. Set PREFLIGHT_ONLY = True to preview.")
-        for directory in sorted({workspace.incoming(target, create=prepare_upload and not PREFLIGHT_ONLY) for target in manual_targets}):
+        checked = set()
+        for target in sorted(manual_targets):
+            directory = workspace.incoming(target, create=prepare_upload and not PREFLIGHT_ONLY)
+            if directory in checked:
+                continue
+            checked.add(directory)
             if isinstance(DATA_ROOT, SharedRoot):
-                print("Local intake folder:", directory.relative_to(workspace.root))
+                _shared_inputs(state, workspace, target, directory)
             else:
                 print("Source folder:", directory)
         if TASK == "escrow_history":
@@ -126,7 +166,7 @@ def run_task(state):
     if OPEN_RUN_ID is not None:
         result = _reopen(workspace, TASK, OPEN_RUN_ID, resume=resume, preview=PREFLIGHT_ONLY)
         if result is not None:
-            print(f"Reopened run {result.run_id}. Manifest: {result.manifest_path}")
+            print("Reopened run", result.run_id)
     elif PREFLIGHT_ONLY:
         print("Preflight only. Data root closed. Set PREFLIGHT_ONLY = False and rerun Workspace and Run to execute.")
     elif SHOW_PROGRESS:
@@ -174,7 +214,10 @@ def review_regional(state, *, root):
     with DataSpace.open(DATA_ROOT, mode="offline", network="offline", provider_policy=policy(state, "offline")) as space:
         for target in ("cbr.project_finance.escrow", "fns.1yur", "fns.sme", "rosstat.population_municipalities",
                        "rosstat.socioeconomic_regions.industrial_production"):
-            print(target, space.incoming(target, create=False))
+            folder = space.incoming(target, create=False)
+            print(target, folder.relative_to(space.root) if isinstance(root, SharedRoot) else folder)
+            if isinstance(root, SharedRoot) and state.get("RUN_MODE") != "rebuild":
+                _shared_inputs(state, space, target, folder)
         if ARCHIVE_FOLDER is not None:
             print("Historical records to review with the plan:", ARCHIVE_FOLDER)
 
@@ -243,7 +286,8 @@ def run_regional(state, *, root):
     state["books"] = books
     if result is not None:
         print("Outcome", result.outcome, "· Run", result.run_id)
-        print("Run manifest:", result.manifest_path)
+        if not isinstance(root, SharedRoot):
+            print("Run manifest:", result.manifest_path)
         from stratbox.sdk.notebook import publication_review
         for line in publication_review(result.manifest):
             print(line)
@@ -252,11 +296,12 @@ def run_regional(state, *, root):
         if books:
             print("Result snapshot", result.snapshot_id)
             print("Input snapshot", result.manifest.get("input_snapshot"))
-            print("Use books for the saved paths. Reopen the run inside DataSpace for additional verified reads.")
+            if not isinstance(root, SharedRoot):
+                print("Use books for the saved paths. Reopen the run inside DataSpace for additional verified reads.")
             if not COVERAGE_ZIP:
                 print("Set COVERAGE_ZIP = True and rerun to export the verified books with coverage.json.")
             for book in books:
-                print(book)
+                print(book.name if isinstance(root, SharedRoot) else book)
         else:
             print("No books delivered. Inspect the inputs and the run manifest.")
     else:

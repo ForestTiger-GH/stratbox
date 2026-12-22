@@ -26,7 +26,8 @@ import traceback
 
 
 CHILD = '''
-import json, pathlib, runpy, sys
+import json, os, pathlib, runpy, sys
+os.environ['STRATBOX_DEVELOPMENT'] = '1'
 runtime, repository, metadata_path = map(pathlib.Path, sys.argv[1:4])
 spec = json.loads(sys.argv[4])
 sys.path[:0] = [str(runtime), str(repository / 'examples'), str(repository),

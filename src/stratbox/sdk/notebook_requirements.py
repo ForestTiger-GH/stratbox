@@ -2,7 +2,6 @@
 
 from importlib.metadata import PackageNotFoundError, distribution
 import json
-import os
 from pathlib import Path
 import subprocess
 import sys
@@ -22,32 +21,39 @@ def installation_extras(task, *, local=False, options=None, profile=None, reopen
     return ('notebooks', *selected)
 
 
+def source_project() -> Path | None:
+    """Locate metadata belonging to this SDK, independently of the working directory."""
+    package = Path(__file__).resolve().parent.parent
+    if package.name != 'stratbox' or package.parent.name != 'src':
+        return None
+    project = package.parent.parent / 'pyproject.toml'
+    # Never silently combine a broken source tree with an unrelated distribution.
+    if project.is_symlink() or not project.is_file() or not (package / '__init__.py').is_file():
+        raise MissingExtra('stratbox', 'notebooks', reason='missing_distribution',
+                           detail='invalid_source_metadata')
+    return project
+
+
 def _requirements(extras):
     from packaging.requirements import Requirement
 
-    try:
-        rows = distribution('stratbox').requires or ()
-    except PackageNotFoundError as error:
-        # Only an explicitly selected source checkout can use project metadata.
-        source = Path(__file__).resolve().parent.parent
-        project = source.parent.parent / 'pyproject.toml'
-        if (os.environ.get('STRATBOX_DEVELOPMENT') != '1' or not project.is_file()
-                or source != project.parent / 'src' / 'stratbox'):
-            raise MissingExtra('stratbox', 'notebooks', reason='missing_distribution') from error
+    project = source_project()
+    if project is not None:
+        import tomllib
         try:
-            if sys.version_info >= (3, 11):
-                import tomllib
-            else:
-                import tomli as tomllib
             with project.open('rb') as stream:
                 metadata = tomllib.load(stream)['project']
             if metadata['name'] != 'stratbox':
                 raise ValueError('Wrong project metadata.')
-            return {extra: tuple(Requirement(row) for row in metadata['optional-dependencies'][extra])
-                    for extra in extras}
-        except (KeyError, OSError, TypeError, ValueError, ImportError) as invalid:
+            groups = metadata['optional-dependencies']
+            return {extra: tuple(Requirement(row) for row in groups[extra]) for extra in extras}
+        except (KeyError, OSError, TypeError, ValueError) as invalid:
             raise MissingExtra('stratbox', 'notebooks', reason='missing_distribution',
                                detail='invalid_source_metadata') from invalid
+    try:
+        rows = distribution('stratbox').requires or ()
+    except PackageNotFoundError as error:
+        raise MissingExtra('stratbox', 'notebooks', reason='missing_distribution') from error
     try:
         requirements = tuple(Requirement(row) for row in rows)
     except (ValueError, TypeError) as error:
@@ -67,6 +73,7 @@ def check_requirements(extras) -> dict[str, str]:
         raise ValueError('Select known notebook extras.')
     require_extra('packaging', 'notebooks', distribution_name='packaging')
     from packaging.utils import canonicalize_name
+    from packaging.version import Version
 
     result = {}
     for extra, rows in _requirements(extras).items():
@@ -77,7 +84,14 @@ def check_requirements(extras) -> dict[str, str]:
                 detail = 'inactive_marker' if matches else 'requirement_missing'
                 raise MissingExtra(module, extra, reason='missing_distribution', detail=detail)
             for requirement in active:
-                require_extra(module, extra, requirement=requirement)
+                try:
+                    require_extra(module, extra, requirement=requirement)
+                except MissingExtra as error:
+                    if error.detail != 'version_incompatible':
+                        raise
+                    current = Version(distribution(requirement.name).version)
+                    detail = f'version {current}, required {requirement.specifier}'
+                    raise MissingExtra(module, extra, reason=error.reason, detail=detail) from error
             result[module] = distribution(active[0].name).version
     return result
 

@@ -167,6 +167,87 @@ def test_bounded_gzip_and_truncated_length(monkeypatch):
     assert result.reason == "truncated"
 
 
+class ReadOnlyResponse(Response):
+    """The raw response API used before read1 was available."""
+
+    read1 = None
+
+    def read(self, size, *, decode_content):
+        assert decode_content is False
+        assert 0 < size <= 64 * 1024
+        return self._body.read(size)
+
+
+@pytest.mark.parametrize('kind', [ReadOnlyResponse, Response])
+def test_raw_readers_keep_wire_and_decoded_limits(monkeypatch, kind):
+    body = b'payload' * 40
+    packed = compress(body)
+    request = HttpRequest('GET', URL, (ENDPOINT,), max_response_bytes=len(body))
+    install_responses(monkeypatch, kind(200, {'Content-Encoding': 'gzip'}, packed),
+                      kind(200, {'Content-Length': '37'}, b'short'),
+                      kind(200, {'Content-Encoding': 'gzip'}, compress(body + b'!')))
+    sink = BytesIO()
+    with RequestsTransport() as transport:
+        streamed = exchange_into(request, sink, transport=transport)
+        assert streamed.response.wire_size == len(packed)
+        assert streamed.identity.size == len(body) and sink.getvalue() == body
+        for reason in ('truncated', 'response_too_large'):
+            assert exchange_into(request, sink, transport=transport).reason == reason
+            assert sink.getvalue() == b''
+
+
+def test_read_failure_never_retries_with_another_method(monkeypatch):
+    class BrokenResponse(ReadOnlyResponse):
+        def read1(self, size, *, decode_content):
+            raise TimeoutError
+
+        def read(self, size, *, decode_content):
+            pytest.fail('A timed-out read must not be repeated on the same connection.')
+
+    request = HttpRequest('GET', URL, (ENDPOINT,))
+    install_responses(monkeypatch, BrokenResponse(200, {}))
+    with RequestsTransport() as transport:
+        assert exchange(request, transport=transport).reason == 'timeout'
+        assert transport.statistics()['active_requests'] == 0
+
+
+def test_raw_reader_rejects_late_blocks_before_staging(monkeypatch):
+    from stratbox.core.network import transport as module
+
+    clock = [0.0]
+    monkeypatch.setattr(module, 'monotonic', lambda: clock[0])
+
+    class LateResponse(ReadOnlyResponse):
+        def read(self, size, *, decode_content):
+            clock[0] += 2
+            return super().read(size, decode_content=decode_content)
+
+    class Sink(BytesIO):
+        def write(self, data):
+            pytest.fail('A late block must not be staged.')
+
+    request = HttpRequest('GET', URL, (ENDPOINT,), deadline_seconds=1)
+    install_responses(monkeypatch, LateResponse(200, {}, b'late'))
+    with RequestsTransport() as transport:
+        assert exchange_into(request, Sink(), transport=transport).reason == 'timeout'
+
+
+def test_current_urllib3_response_reads_encoded_wire_bytes(monkeypatch):
+    from urllib3.response import HTTPResponse
+
+    body = b'compressed'
+    packed = compress(body)
+    headers = {'Content-Encoding': 'gzip', 'Content-Length': str(len(packed))}
+    raw = HTTPResponse(body=BytesIO(packed), headers=headers, preload_content=False)
+    response = Response(200, headers)
+    response.raw = raw
+    install_responses(monkeypatch, response)
+    request = HttpRequest('GET', URL, (ENDPOINT,))
+    with raw, RequestsTransport() as transport:
+        result = exchange(request, transport=transport)
+        assert result.body == body and result.wire_size == len(packed)
+
+
 def test_status_and_retry_after_preserve_http_response(monkeypatch):
     calls = install_responses(
         monkeypatch, Response(429, {"Retry-After": "600"}, b"wait")

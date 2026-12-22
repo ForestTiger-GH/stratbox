@@ -7,10 +7,22 @@ continuing table series.
 
 ## One notebook per task
 
-Use Python 3.11 or newer. [Prepare a kernel](docs/how/install-and-run-core.md)
-once and share a single [clean notebook](examples/notebooks/). In Jupyter select
-the prepared kernel and run all cells. Online hosted Colab can provision a missing
-public package once. Choose a durable data root to keep results across sessions.
+Use [a clean notebook](examples/notebooks/) with Python 3.11+ and the libraries
+available to its interpreter. In Jupyter extract one source directory under
+`~/StrategyBox` or the absolute `STRATBOX_HOME`. A source folder named
+`stratbox` or `stratbox-<commit>` is recognized. Keep the approved host
+extension under `extensions/default` in the same home.
+
+Enter `SHARED_DIRECTORY` in the first code cell of a private copy and run all
+cells. Use a separate session for each task. A blank selection stops the run.
+Preview with `PREFLIGHT_ONLY = True`. Check the publication status, run ID and
+`PUBLISHED_PATHS`. Private working copies support verification and recovery.
+A restart is needed if the session has already imported a different source.
+Keep addresses and saved output out of the clean templates.
+
+In hosted Colab leave the shared directory empty. A fresh online session can
+fetch the pinned public sources. Export results before closing the session.
+The notebook does not install or update packages.
 
 ## One data root
 

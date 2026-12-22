@@ -400,7 +400,7 @@ def test_forwarded_file_never_provisions_managed_kernel(cells, tmp_path, monkeyp
     monkeypatch.setattr(subprocess, "run", install)
     ns = {"result": object(), "run_id": "old"}
     exec(cells["settings"], ns)
-    with pytest.raises(RuntimeError, match="prepared Python"):
+    with pytest.raises(RuntimeError, match="Colab"):
         exec(cells["install"], ns)
     assert ns["client"] is ns["result"] is ns["run_id"] is None
     assert not ns["INSTALL_VERIFIED"] and not ns["WORKSPACE_READY"]
@@ -424,32 +424,21 @@ def test_preflight_only_never_executes_or_offers_stale_results(cells, runtime, c
     assert "'missing': 1" in capsys.readouterr().out
 
 
-def test_jupyter_uses_its_installed_package_without_network(cells, tmp_path, monkeypatch):
+def test_jupyter_requires_address_before_source_or_network(cells, tmp_path, monkeypatch):
     import subprocess
-    import stratbox
-    from importlib import metadata
-    from stratbox.sdk import notebook_client
+    from urllib import request
 
-    root = Path(stratbox.__file__).resolve().parents[1]
-    dist = SimpleNamespace(version=stratbox.__version__, read_text=lambda name: None,
-                           locate_file=root.joinpath)
     monkeypatch.delenv("STRATBOX_DEVELOPMENT")
     monkeypatch.chdir(tmp_path)
-    monkeypatch.setattr(notebook_client, "distribution", lambda name: dist)
-    monkeypatch.setattr(metadata, "distribution", lambda name: dist)
-    monkeypatch.setattr(notebook_client, "check_requirements", lambda extras: {})
-    monkeypatch.setattr(notebook_client, "check_rar", lambda: True)
-    installer = Mock(side_effect=AssertionError("unexpected installer"))
-    monkeypatch.setattr(subprocess, "run", installer)
+    monkeypatch.setattr(subprocess, "run", Mock(side_effect=AssertionError("unexpected installer")))
+    monkeypatch.setattr(request, "urlopen", Mock(side_effect=AssertionError("unexpected network")))
     ns = {}
     exec(cells["settings"], ns)
-    exec(cells["install"], ns)
-    exec(cells["install"], ns)
-    assert ns["INSTALL_VERIFIED"]
-    assert ns["INSTALLATION"]["source_revision"] is None
-    assert not ns["INSTALLATION"]["revision_verified"]
+    ns.update(IN_COLAB=False, SHARED_DIRECTORY="  ", DATA_ROOT=tmp_path)
+    with pytest.raises(RuntimeError, match="SHARED_DIRECTORY"):
+        exec(cells["install"], ns)
+    assert not ns["INSTALL_VERIFIED"] and ns["client"] is None
     assert not list(tmp_path.iterdir())
-    installer.assert_not_called()
 
 
 def test_denied_collection_and_local_pause_are_reported_separately(cells, tmp_path, capsys):
@@ -531,43 +520,37 @@ def test_hosted_local_request_does_not_provision(cells, tmp_path, monkeypatch, o
     ns = {}
     exec(cells['settings'], ns)
     ns.update(overrides)
-    with pytest.raises(RuntimeError, match="prepared Python"):
+    with pytest.raises(RuntimeError, match="Colab|публичная версия"):
         exec(cells['install'], ns)
     installer.assert_not_called()
 
 
-def test_hosted_provisions_pinned_source_once(cells, tmp_path, monkeypatch):
-    from importlib import metadata, util
-    import subprocess
-    import stratbox
-    from stratbox.sdk import notebook
+def test_hosted_fetches_only_pinned_public_source_once(cells, tmp_path, monkeypatch):
+    from io import BytesIO
+    from urllib import request
+    from zipfile import ZipFile
 
     monkeypatch.delenv("STRATBOX_DEVELOPMENT")
-    monkeypatch.delenv("STRATBOX_HOST_POLICY", raising=False)
-    monkeypatch.delenv("STRATBOX_APPROVED_BUILD", raising=False)
-    monkeypatch.setitem(sys.modules, "google.colab._kernel", ModuleType("google.colab._kernel"))
-    monkeypatch.setenv("COLAB_RELEASE_TAG", "hosted")
-    original_is_dir = Path.is_dir
-    monkeypatch.setattr(Path, "is_dir", lambda p: str(p) == "/content" or original_is_dir(p))
-    installed = SimpleNamespace(version=stratbox.__version__, locate_file=Path(stratbox.__file__).resolve().parents[1].joinpath)
-    monkeypatch.setattr(metadata, "distribution", Mock(side_effect=[
-        metadata.PackageNotFoundError, installed, installed]))
-    monkeypatch.setattr(util, "find_spec", Mock(side_effect=[
-        None, SimpleNamespace(origin=stratbox.__file__), SimpleNamespace(origin=stratbox.__file__)]))
-    monkeypatch.setattr(metadata, "packages_distributions", lambda: {})
-    installer = Mock()
-    monkeypatch.setattr(subprocess, "run", installer)
-    admit = Mock()
-    monkeypatch.setattr(notebook, "open_client", admit)
     ns = {}
-    for _ in range(2):
-        exec(cells["settings"], ns)
+    exec(cells["settings"], ns)
+    ns["IN_COLAB"] = False
+    with pytest.raises(RuntimeError, match="SHARED_DIRECTORY"):
         exec(cells["install"], ns)
-    installer.assert_called_once()
-    cmd = installer.call_args.args[0]
-    assert cmd[:4] == [sys.executable, "-m", "pip", "install"]
-    assert cmd[-1].endswith("stratbox.git@" + "a" * 40)
-    assert [entry.kwargs["provisioned"] for entry in admit.call_args_list] == [True, False]
+    ns["IN_COLAB"] = True
+    content = BytesIO()
+    prefix = "stratbox-" + ns["REVISION"]
+    with ZipFile(content, "w") as files:
+        files.writestr(prefix + "/src/stratbox/sdk/notebook_source.py", "# sample")
+        files.writestr(prefix + "/pyproject.toml", "[project]")
+        files.writestr(prefix + "/docs/other", "unused")
+    fetch = Mock(return_value=BytesIO(content.getvalue()))
+    monkeypatch.setattr(request, "urlopen", fetch)
+    for _ in range(2):
+        root = ns["_hosted_source"](tmp_path)
+        assert root == tmp_path / prefix and not (root / "docs").exists()
+        assert (root / "pyproject.toml").is_file()
+    fetch.assert_called_once()
+    assert fetch.call_args.args[0].endswith("/zip/" + ns["REVISION"])
 
 
 def test_changed_host_disposes_the_old_attempt(cells, runtime, monkeypatch):
@@ -591,42 +574,95 @@ def test_provider_change_requires_a_new_workspace(cells, runtime):
 
 
 @pytest.mark.parametrize("condition, message", [
-    ("old", "0.2.1 is too old"),
-    ("before_explicit_reopen", "26.1221.2053 is too old"),
-    ("duplicate", "Multiple Stratbox"),
-    ("stale", "changed in memory"),
-    ("shadow", "hides Stratbox"),
-    ("incomplete", "Incomplete Stratbox"),
+    ("duplicate", "ровно одна"),
+    ("stale", "другая копия"),
+    ("incomplete", "Неполный"),
+    ("missing", "ровно одна"),
 ])
-def test_jupyter_environment_errors_precede_import(cells, tmp_path, monkeypatch, condition, message):
-    from importlib import metadata, util
+def test_jupyter_source_errors_precede_processing(cells, tmp_path, monkeypatch, condition, message):
+    import subprocess
+
+    home = tmp_path / "Рабочая папка"
+    home.mkdir()
+    monkeypatch.delenv("STRATBOX_DEVELOPMENT")
+    monkeypatch.setenv("STRATBOX_HOME", str(home))
+    if condition != "missing":
+        project = home / "stratbox"
+        package = project / "src/stratbox"
+        (package / "sdk").mkdir(parents=True)
+        (package / "__init__.py").write_text("raise AssertionError()", encoding="utf-8")
+        (project / "pyproject.toml").write_text('[project]\nname = "stratbox"')
+        if condition != "incomplete":
+            (package / "sdk/notebook_source.py").touch()
+        if condition == "duplicate":
+            (home / ("stratbox-" + "a" * 40)).mkdir()
+    mock = Mock(side_effect=AssertionError("unexpected installer"))
+    monkeypatch.setattr(subprocess, "run", mock)
+    ns = {}
+    exec(cells["settings"], ns)
+    ns.update(IN_COLAB=False, SHARED_DIRECTORY="approved")
+    with pytest.raises(RuntimeError, match=message):
+        exec(cells["install"], ns)
+    mock.assert_not_called()
+    assert ns["client"] is None and not ns["INSTALL_VERIFIED"] and ns["result"] is None
+
+
+@pytest.mark.parametrize("version", [None, "0.2.1", "26.1221.1705"])
+def test_cold_interpreter_uses_extracted_sources_and_real_binding(tmp_path, version):
+    import os
+    from shutil import copytree, copyfile, ignore_patterns
     import subprocess
     import stratbox
 
-    monkeypatch.delenv("STRATBOX_DEVELOPMENT")
-    root = Path(stratbox.__file__).resolve().parents[1]
-    dist = SimpleNamespace(version=stratbox.__version__, locate_file=root.joinpath)
-    copies = [dist]
-    if condition == "old":
-        dist.version = "0.2.1"
-    if condition == "before_explicit_reopen":
-        dist.version = "26.1221.2053"
-    if condition == "duplicate":
-        copies.append(SimpleNamespace(version="0.2.1", locate_file=tmp_path.joinpath))
-    if condition == "stale":
-        monkeypatch.delattr(stratbox, "__version__")
-    if condition == "shadow":
-        monkeypatch.setattr(util, "find_spec", lambda name: SimpleNamespace(origin=tmp_path / "stratbox.py"))
-    if condition == "incomplete":
-        original = Path.is_file
-        monkeypatch.setattr(Path, "is_file", lambda p: p.name != "notebook.py" and original(p))
-    monkeypatch.setattr(metadata, "distribution", lambda name: dist)
-    monkeypatch.setattr(metadata, "distributions", lambda **kwargs: copies)
-    install = Mock(side_effect=AssertionError("unexpected installer"))
-    monkeypatch.setattr(subprocess, "run", install)
-    ns = {}
-    exec(cells["settings"], ns)
-    with pytest.raises(RuntimeError, match=message):
-        exec(cells["install"], ns)
-    install.assert_not_called()
-    assert ns["client"] is None and not ns["INSTALL_VERIFIED"] and ns["result"] is None
+    home = tmp_path / "Проекты с пробелами"
+    src = Path(stratbox.__file__).resolve().parents[2]
+    project = home / ("stratbox-" + "a" * 40)
+    copytree(src / "src/stratbox", project / "src/stratbox", ignore=ignore_patterns("__pycache__"))
+    copyfile(src / "pyproject.toml", project / "pyproject.toml")
+    provider = home / "extensions/default"
+    package = provider / "src/unit_host"
+    package.mkdir(parents=True)
+    (package / "__init__.py").touch()
+    (provider / "pyproject.toml").write_text(
+        '[project]\nname = "unit-host"\n[project.entry-points."stratbox.runtime"]\n'
+        'default = "unit_host.runtime:create"\n')
+    (package / "runtime.py").write_text(
+        'from stratbox.extensions import install_location_resolver\n'
+        'def create(): raise AssertionError("no discovery needed")\n'
+        'def resolve(address):\n'
+        '    assert address == "approved"\n'
+        '    raise RuntimeError("verified selector")\n'
+        'def activate(): install_location_resolver(resolve)\n')
+    shadow = tmp_path / "old"
+    shadow.mkdir()
+    if version:
+        (shadow / "stratbox.py").write_text('raise AssertionError("stale import")')
+        meta = shadow / ("stratbox-" + version + ".dist-info")
+        meta.mkdir()
+        (meta / "METADATA").write_text("Name: stratbox\nVersion: " + version + "\n")
+    path = build(home / "notebooks", revision="a" * 40)[0]
+    check = """
+import json, sys, pathlib
+sys.path.insert(0, sys.argv[1])
+cells = [c for c in json.loads(pathlib.Path(sys.argv[2]).read_text(encoding="utf-8"))["cells"]
+         if c["cell_type"] == "code"]
+ns = {}
+for run in range(2):
+    exec("".join(cells[0]["source"]), ns)
+    ns.update(IN_COLAB=False, SHARED_DIRECTORY="approved")
+    try:
+        exec("".join(cells[1]["source"]), ns)
+    except RuntimeError as err:
+        assert str(err) == "verified selector", str(err)
+    else:
+        raise AssertionError("selector not reached")
+    import stratbox
+    from stratbox.sdk.notebook_requirements import source_project
+    assert pathlib.Path(stratbox.__file__).resolve().is_relative_to(pathlib.Path(sys.argv[3]))
+    assert source_project() == pathlib.Path(sys.argv[3]) / "pyproject.toml"
+    assert ns["client"] is None and not ns["INSTALL_VERIFIED"]
+"""
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("STRATBOX_", "COLAB_"))}
+    env["STRATBOX_HOME"] = str(home)
+    subprocess.run([sys.executable, "-I", "-B", "-c", check, str(shadow), str(path), str(project)],
+                   cwd=tmp_path, env=env, check=True, timeout=90)

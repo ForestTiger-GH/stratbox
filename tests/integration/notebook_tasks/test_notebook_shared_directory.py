@@ -119,7 +119,7 @@ def test_resume_requires_a_boolean_and_a_shared_location(clients, tmp_path):
 
 def _saved_run(root, task):
     # Prepare a saved, unpublished receipt in the scope's private space.
-    with DataSpace.open(root.prepare(), mode="offline") as space:
+    with DataSpace.open(root.for_task(task).prepare(), mode="offline") as space:
         refs = space.store.publish("originals", "russia/authorities/cbr/category/rolling/basic",
                                    {"source.xlsx": b"data"},
                                    metadata={"original_names": {"source.xlsx": "00.xlsx"}}, basis="local")
@@ -195,3 +195,47 @@ def test_host_may_select_a_local_default_only_for_an_empty_address(tmp_path):
     assert notebook_client._location({"SHARED_DIRECTORY": ""}) is bound
     with pytest.raises(TypeError, match="SharedRoot"):
         notebook_client._location({"SHARED_DIRECTORY": "explicit"})
+
+
+def test_remote_manual_workbook_is_validated_without_rewriting_original(shared):
+    from stratbox.sdk.notebook_tasks import _shared_inputs
+    from tests.domains_target.rosstat.fixtures import synthetic_kep2_bytes
+
+    root, _, files = shared
+    target = "rosstat.short_term_indicators"
+    root = root.for_task("kep2")
+    state = dict(TASK="kep2", OPTIONS={"issue": "2025-01"},
+                 PREFLIGHT_ONLY=True, READ_SHARED_INPUTS=True)
+    with DataSpace.open(root, mode="offline") as space:
+        folder = space.incoming(target, create=False)
+        path = files.base / folder.relative_to(space.root) / "KEP2.xlsx"
+        path.parent.mkdir(parents=True)
+        body = synthetic_kep2_bytes()
+        path.write_bytes(body)
+        _shared_inputs(state, space, target, folder)
+        assert not space.inventory(target)
+        state["PREFLIGHT_ONLY"] = False
+        for _ in range(2):
+            _shared_inputs(state, space, target, folder)
+        original, = space.inventory(target, issue="2025-01")
+        assert space.read(original) == path.read_bytes() == body
+    assert not files.writes
+
+
+@pytest.mark.parametrize("role", ["read_only", "no_primary"])
+def test_shared_client_checks_primary_destination_before_task(clients, shared, role):
+    root, _, files = shared
+    if role == "read_only":
+        root._publication = "never"
+    else:
+        root._roles = frozenset({"originals"})
+    settings, start, review, *_ = clients["kep2"]
+    state = {}
+    exec(settings, state)
+    state.update(REQUIRE_SHARED=True, SHARED_DIRECTORY="approved", HTTP_POLICY="routed_only",
+                 NETWORK="offline", RUN_MODE="offline")
+    exec(start, state)
+    with pytest.raises(PermissionError):
+        exec(review, state)
+    assert not files.writes and not state["WORKSPACE_READY"]
+    assert state["result"] is None
