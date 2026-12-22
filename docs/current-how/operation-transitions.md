@@ -12,7 +12,7 @@ The function describes the work. The position describes what the user can infer 
 |---|---|---|
 | `external` | Publisher, local input or transfer boundary | Publisher issue, capture instant or recipient acknowledgement |
 | `originals` | Exact published material | Byte identity and occurrence |
-| `readables` | Technical representation | CSV with linked DBF preservation evidence |
+| `readables` | Admitted machine-readable transcription | Source identity and transcription evidence. The legacy DBF conversion discussed below supplies separate technical evidence. |
 | `records` | Values in the source's coordinate system | Issue, table, row grain, units and method |
 | `universe` | Integrated facts, contributions, conflicts or qualified derivations | Pinned snapshot, model, reference editions and parent facts |
 | `wiki` | Representation prepared for a particular use | Product profile, accepted inputs, completeness and member identities |
@@ -40,6 +40,102 @@ with StrategyBox(provider_discovery=False) as box:
 
 All constraints must match one alternative. An input from one case and an output from a second case cannot satisfy a query together. The catalog describes defined capabilities and applicable target bindings. Use managed preflight for inventory, policy and actual reachability. A client can page with `next_offset`, bound the answer with `max_bytes` and retain the catalog identity alongside a plan. Reinspect the plan when the snapshot changes.
 
+## Work with the monthly FNS registers
+
+A source date identifies an observation. A comparison date selects a boundary. The SME observation for 2026-11-10 retains its tenth-of-month date in every native record. Its additional comparison date is 2026-12-01. The 1-YUR release for 2026-12-01 uses that same boundary. A monthly workbook labels the column 2026-11-30. Only the display layer subtracts the day. The calendar inverse identifies a candidate issue. Publication and availability require separate evidence.
+
+| Target | Member or profile | Meaning |
+|---|---|---|
+| `fns.1yur` | `Y1`, `Y2`, `Y3` | Non-ceased entities, entities in bankruptcy proceedings and liquidations through bankruptcy, all legal forms. Y2 is absent in earlier layouts. Y3 is a published count with an unspecified accumulation interval. Keep it out of additive and stock comparisons. |
+| `fns.1yur` | `R1`, `R2` | Compact all-forms Part I or reviewed Part I archive. Dated bindings resolve printed codes. |
+| `fns.sme` | `M01`–`M03` | All registered subjects, legal entities and individual entrepreneurs. |
+| `fns.sme` | `M04`–`M06`, `M07`–`M09` | Micro, small and medium entities for each class. M04 is corporate microenterprises. |
+| `fns.sme` | `R3`, `R4`, `R5` | Corporate counters, seven regional counters or full register. A narrower requested selection has its own coverage. Controls can require extra cells. |
+| `fns.register_subtotals` | `M02`, `M03`, `M10`–`M12` | A separate derived result from disjoint same-scope operands. Preserve each operand, date and source identity. |
+
+The domain owns the [indicator and member definitions](../../src/stratbox/domains/fns/common/indicators.py), [dated field bindings and controls](../../src/stratbox/domains/fns/common/bindings.py) and [calendar](../../src/stratbox/domains/fns/common/calendars.py). Select the approved member and scope. A presentation cannot substitute an ad hoc unit conversion, territory match or indicator definition.
+
+### Direct operations and verification
+
+The following function takes a qualified native SME table with a resolved scope. For a regional archive use a verified R4 table. For corporate totals use a table with all required corporate operands. Direct calls return leased results. Keep their contexts open while passing values downstream.
+
+```python
+from contextlib import ExitStack
+from stratbox.sdk import StrategyBox
+
+
+def regional_csv(native):
+    with StrategyBox() as box, ExitStack() as stack:
+        def call(action, target, inputs, **parameters):
+            run = box.invoke(action, target=target, inputs=inputs, parameters=parameters)
+            return stack.enter_context(run).require()
+
+        dated = call("operation.observations.standardise", "fns.sme",
+                     {"dataset": native}, properties=("aligned_date",))
+        facts = call("operation.observations.align", "fns.sme",
+                     {"dataset": dated.output("dataset")}, use="regional",
+                     languages=("ru", "en"))
+        print(facts.output("assessment"), facts.output("unresolved"), facts.output("gaps"))
+        print(facts.output("applications"))
+        rendered = call("operation.product.render", "fns.sme.regional",
+                        {"dataset": facts.output("dataset")},
+                        format="csv", view_profile="aligned", allow_partial=False)
+        return rendered.output("representation").data
+```
+
+For these targets both observation operations expose `dataset`, `assessment`, `applications`, `unresolved` and `gaps`. Standardisation computes the requested properties and their prerequisite closure. A date alone gives no authority to compare quantities. Alignment evaluates comparability for the requested purpose. Each receipt binds its added column to the native identity, coverage, prerequisites and rule. Inspect the result's qualifications before using a value. A regional result gives no automatic right to model integration.
+
+Use `operation.calculate.formula` with `target="fns.register_subtotals"`, `inputs={"dataset": native}` and `parameters={"member": "M02"}` for the legal-entity subtotal. The result has its own `dataset` and lineage. A subtotal cannot overwrite a published count or recover a protected field by subtraction. A confirmed contradiction blocks the affected calculation.
+
+| Operation | Input | Result and obligations |
+|---|---|---|
+| `operation.product.prepare` | `dataset` and the target product's `view_profile` | One reusable `view`. No implicit harmonisation. |
+| `operation.product.render` | Exactly one of `dataset` or `view` | Prepares if needed, renders and calls `command.product.verify`. Returns the verified `representation` and its `assessment` together. Rendering requests no storage write. |
+| `operation.product.retain` | Verified bytes passed as `product`, plus a bound destination | Persists the requested output through its own effect boundary. |
+
+For `fns.1yur.regional` and `fns.sme.regional`, `native` retains source values, `standardised` asks for role, dimensions and indicator, and `aligned` also requires territory, quantity, aligned date, names and comparability. Use `allow_partial=True` to admit a qualified subset with explicit findings. Missing properties, duplicate cell coordinates or an empty useful set still fail. The transient `regional_mart` panel joins qualified columns on territory and aligned date. A source-date column accompanies each contribution. Its CSV is independent of the period workbook edition and its publication policy.
+
+### Share work and deliver an exact group
+
+The example requests published issues through registered network routes. It requires a network-enabled host. For a closed root, supply the matching retained inputs, set `network="offline"` and restrict `read_from` to the allowed positions. For a transient run, remove the two retention requests and select only the panel representation for delivery.
+
+```python
+from stratbox.sdk import Goal, Members, Ref, Request
+
+
+def register_package(space, consume):
+    boundary = "2026-12-01"
+    selected = Members(Ref("register", "group"), Ref("panel", "representation"))
+    request = Request(network="registered", forbid=("originals", "readables"), goals=(
+        Goal("legal", target="fns.1yur", result="aligned", aligned_date=boundary,
+             select=("Y2",)),
+        Goal("micro", target="fns.sme", result="aligned", aligned_date=boundary,
+             select=("M04",)),
+        Goal("register", target="fns.sme", result="records", issue="2026-11-10",
+             profile="R3", retain=("records",)),
+        Goal("panel", target="regional_mart", result="wiki", profile="aligned",
+             inputs={"columns": (Ref("legal", "dataset"), Ref("micro", "dataset"))},
+             retain=("wiki",)),
+        Goal("files", action="operation.delivery.files", inputs={"selection": selected}),
+        Goal("bundle", action="operation.delivery.zip", inputs={"selection": selected}),
+    ))
+    plan = space.prepare(request)
+    review = space.preflight(plan)
+    print(review.counts)
+    with space.run(plan) as result:
+        for key in ("files", "bundle"):
+            goal = result.goal(key)
+            if goal.accepted("offer"):
+                consume(key, goal.output("offer"))
+            else:
+                print(key, goal.outcome)
+        print(result.coverage())
+```
+
+The host consumes each offer inside the result context. For files iterate `offer.members` and read `offer.chunks(name)`. For ZIP use `offer.chunks()`. The retained statistical group includes its CSV and matching descriptor. The transient panel contributes its verified CSV. A shared membership decision can support independent offers and consumption states. Missing required members block that delivery while unrelated accepted results remain available. Temporary members expire with their lease. A durable group can be selected again from its registered references.
+
+The period routes `ru-core` and `ru-macro` pass the admitted register tables through the same domain rules. Explicitly pinned statistical groups reopen through the registered inverse. Historical wide archives retain their declared issue and limited scope. Ambiguous perimeters stay in coverage evidence. The period product controls sheet order, names and month-end labels. Use [the parity test](../../tests/integration/space/fns/test_regional_parity.py) to compare direct, managed and period coordinates, [the joint request tests](../../tests/integration/space/fns/test_goal_matrix.py) for shared work and [the transfer tests](../../tests/integration/space/fns/test_goal_delivery.py) for group lifetime.
+
 ## Prepare a form and inspect what happened
 
 The examples use an established local root. For a cold offline run, place the issued archive `101-20260401.zip` in the folder returned by `space.incoming("cbr.reporting_forms.f101")`.
@@ -65,7 +161,7 @@ with DataSpace.open(root, create=False, mode="offline") as space:
 
 Preparing freezes the caller's logical arguments. Preflight inspects the current selection. Passing a goal review to `run` requires the same inventory witness at execution. Passing the original plan resolves inventory afresh. For a single call, `space.build(target, output="records", issue=...)` combines these steps. For background work use `handle = space.submit(plan)`, inspect `handle.progress()` and retrieve `handle.result()`. Changing a bound request requires a new plan.
 
-On a cold technical route the converter retains every CSV with its preservation companion. A missing companion, incompatible encoding policy or an incomplete reconstruction blocks physical replay. The interpreter checks source meaning before committing records. Such a run can satisfy the records goal and a later technical request while leaving an exact original request open. Request `retain=("originals", "readables")` when all three must remain available.
+The DBF task uses the historical `readables` placement for technical files. The converter retains each selected CSV with its preservation companion. A mechanical conversion cannot qualify a transcription or grant independent statistical authority. A missing companion, incompatible encoding policy or an incomplete reconstruction blocks physical replay. The interpreter checks source meaning before committing records. Such a run can satisfy the records goal and a later technical request while leaving an exact original request open. Request `retain=("originals", "readables")` when all three must remain available.
 
 For a fixed conversion use `space.run("operation.dbf.export_csv", target=..., issue=..., execution="required")`. Required execution rejects a shortcut that would only reuse the result. The guarantee applies to the selected operation. Earlier compatible material can still be reused. A dated historical office request requires its own capture. A fresh live page cannot establish an earlier state.
 
