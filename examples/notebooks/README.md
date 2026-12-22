@@ -1,6 +1,6 @@
 # Stratbox analytical notebooks
 
-Target core revision: `b8df4785febcb40fcdecc70ff4eac997cbf575f3`.
+Target core revision: `dec0f8ef50164fd94256447c132f225df39ae51b`.
 
 ## [Regional mart](Stratbox_Regional_Mart.ipynb)
 
