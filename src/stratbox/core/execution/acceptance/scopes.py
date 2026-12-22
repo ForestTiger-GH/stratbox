@@ -79,6 +79,10 @@ class ScopeAcceptance:
                         context={'output': name, 'outcome': reported})
                 value = resolve(run, reference)
                 _validate(scope.output_contracts[name], value)
+                if scope.transition is not None:
+                    from stratbox.actions.model.transitions import check_representation
+                    output = next(item for item in scope.transition.outputs if item.port == name)
+                    check_representation(output, value)
                 values[name] = value
                 settled.add(name)
             except KeyError:
@@ -242,5 +246,3 @@ class ScopeAcceptance:
                 'members': tuple(self._binding(run, item, part) for item, part in zip(reference, value))}
         return {'kind': 'literal', 'value_identity': self.values.identity(value),
             'value_kind': type(value).__module__ + ':' + type(value).__qualname__}
-
-

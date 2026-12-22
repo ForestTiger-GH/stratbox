@@ -405,8 +405,8 @@ def test_reference_route_port_names_and_overlay_roles():
         'operation.series.extract_workbook': ('material physical tables issue', 'dataset assessment'),
         'operation.series.extract_structured.json': ('material physical tables issue', 'dataset assessment'),
         'operation.series.acquire': ('selection locator query transfers', 'materials outcomes observations'),
-        'operation.series.extract_any': ('material physical tables issue', 'dataset'),
-        'operation.series.extract_archive': ('material physical tables issue', 'dataset'),
+        'operation.series.extract_any': ('material physical tables issue', 'dataset assessment'),
+        'operation.series.extract_archive': ('material physical tables issue', 'dataset assessment'),
         'operation.series.extract_structured': ('material physical tables issue', 'dataset assessment'),
     }
     standard = catalog_snapshot().actions

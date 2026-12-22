@@ -198,7 +198,16 @@ def system_error_codes(definition, *, inputs=None, outputs=None,
     acceptance = definition.acceptance
     if getattr(definition, 'fulfillment', ()):
         codes.add('acceptance.fulfillment_blocked')
-    if acceptance.coherent_outputs:
+    alternatives = getattr(definition, 'transitions', ())
+    if any(need.targets for case in alternatives for need in case.needs):
+        codes.add('source.context_conflict')
+    if any(need.properties or need.representations or need.port == 'profile'
+           for case in alternatives for need in case.needs) or any(
+               item.properties or item.representation for case in alternatives for item in case.produces):
+        codes.add('acceptance.qualification_missing')
+    if any(port.collection for port in inputs.values()) and alternatives:
+        codes.add('acceptance.coverage_missing')
+    if acceptance.coherent_outputs or any(case.together for case in alternatives):
         codes.add('acceptance.coherent_outputs_missing')
     if obligations or acceptance.required_checks or acceptance.required_effects:
         codes.update(('acceptance.unknown_obligation', 'acceptance.required_obligation_failed'))

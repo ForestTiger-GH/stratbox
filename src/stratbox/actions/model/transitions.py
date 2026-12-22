@@ -15,6 +15,7 @@ class Function(str, Enum):
     ACQUISITION = 'acquisition'
     CONVERSION = 'conversion'
     EXTRACTION = 'extraction'
+    HARMONISATION = 'harmonisation'
     INTEGRATION = 'integration'
     CALCULATION = 'calculation'
     PROJECTION = 'projection'
@@ -82,7 +83,10 @@ def _rules(values):
     return entries(values, RuleRef, lambda rule: rule.rule_id)
 
 
-def _position(value):
+def _position(value, kind=None):
+    if value == Position.READABLES and kind in {
+            'physical', 'tables', 'csv', 'companion', 'technical_pair', 'csv_reference'}:
+        invalid()  # Readables are admitted transcriptions, never decoder evidence.
     if value is None:
         return None
     try:
@@ -114,14 +118,18 @@ class Need:
     required: bool = True
     targets: tuple[str, ...] = ()
     selection_positions: tuple[Position, ...] = ()
+    properties: tuple[str, ...] = ()
+    representations: tuple[str, ...] = ()
 
     def __post_init__(self):
         token(self.port)
         token(self.kind)
         token(self.use)
+        object.__setattr__(self, 'properties', tokens(self.properties))
+        object.__setattr__(self, 'representations', tokens(self.representations))
         if not isinstance(self.cardinality, Bounds) or type(self.required) is not bool:
             invalid()
-        object.__setattr__(self, 'position', _position(self.position))
+        object.__setattr__(self, 'position', _position(self.position, self.kind))
         object.__setattr__(self, 'target_relation', TargetRelation(self.target_relation))
         object.__setattr__(self, 'evidence', _rules(self.evidence))
         object.__setattr__(self, 'targets', tokens(self.targets))
@@ -141,15 +149,20 @@ class Produces:
     uses: tuple[str, ...] = ('return',)
     checks: tuple[RuleRef, ...] = ()
     required: bool = True
+    properties: tuple[str, ...] = ()
+    representation: str | None = None
 
     def __post_init__(self):
         token(self.port)
         token(self.kind)
+        object.__setattr__(self, 'properties', tokens(self.properties))
+        if self.representation is not None:
+            token(self.representation)
         if self.member is not None:
             token(self.member)
         if not self.uses or type(self.required) is not bool:
             invalid()
-        object.__setattr__(self, 'position', _position(self.position))
+        object.__setattr__(self, 'position', _position(self.position, self.kind))
         object.__setattr__(self, 'uses', tokens(self.uses))
         object.__setattr__(self, 'checks', _rules(self.checks))
 
@@ -207,12 +220,19 @@ class Transition:
     required_calls: tuple[str, ...] = ()
     formats: tuple[str, ...] = ()
     selector: TargetSelector | None = None
+    profiles: tuple[str, ...] = ()
+    required_checks: tuple[str, ...] = ()
+    allowed_effects: tuple[str, ...] | None = None
 
     def __post_init__(self):
         if self.selector is not None and not isinstance(self.selector, TargetSelector):
             invalid()
         token(self.id)
         token(self.body_case)
+        object.__setattr__(self, 'profiles', tokens(self.profiles))
+        object.__setattr__(self, 'required_checks', tokens(self.required_checks))
+        if self.allowed_effects is not None:
+            object.__setattr__(self, 'allowed_effects', tokens(self.allowed_effects))
         object.__setattr__(self, 'needs', entries(self.needs, Need, lambda value: value.port))
         object.__setattr__(self, 'produces', entries(self.produces, Produces, lambda value: value.port))
         object.__setattr__(self, 'guards', _rules(self.guards))
@@ -270,9 +290,9 @@ def validate_declarations(definition):
     object.__setattr__(definition, 'function', function)
     object.__setattr__(definition, 'transitions', alternatives)
     groups = {item.together for item in alternatives}
-    if len(groups) != 1:
+    if len(groups) > 1 and definition.acceptance.coherent_outputs:
         invalid()
-    together = alternatives[0].together
+    together = alternatives[0].together if len(groups) == 1 else ()
     if together:
         current = definition.acceptance.coherent_outputs
         if current and set(current) != set(together[0]):
@@ -282,6 +302,48 @@ def validate_declarations(definition):
                                replace(definition.acceptance, coherent_outputs=together[0]))
     if definition.recipe is None:
         validate_ports(definition)
+
+
+def check_representation(declaration, value):
+    """Use a competent statistical type for kind and property promises."""
+    if isinstance(declaration, Need):
+        kinds = declaration.representations
+    else:
+        kinds = (declaration.representation,) if declaration.representation else ()
+    if kinds or declaration.properties:
+        from stratbox.shared.data.datasets.models import dataset_kind
+        kind = dataset_kind(value)
+        if (kind is None or kinds and kind not in kinds or
+                set(declaration.properties) - set(getattr(value, 'properties', ()))):
+            raise StratboxValueError('acceptance.qualification_missing')
+
+
+def check_value(need, port, value, claim):
+    """Recheck substituted values after dispatch and canonical restoration."""
+    items = value if port.collection and isinstance(value, (tuple, list)) else (value,)
+    if port.collection and not need.cardinality.minimum <= len(items) <= need.cardinality.maximum:
+        raise StratboxValueError('acceptance.coverage_missing')
+    for item in items:
+        if need.targets and getattr(item, 'source_id', None) not in need.targets:
+            raise StratboxValueError('source.context_conflict')
+        check_representation(need, item)
+        if claim is None:
+            continue
+        if need.port == 'profile' and claim.profile and (
+                getattr(item, 'id', item) != claim.profile or
+                getattr(item, 'identity', claim.profile_identity) != claim.profile_identity):
+            raise StratboxValueError('acceptance.qualification_missing')
+        if claim.asset_id and need.target_relation == TargetRelation.SAME:
+            asset = item if need.port == 'asset_id' else getattr(item, 'asset_id', None)
+            if asset and asset != claim.asset_id:
+                raise StratboxValueError('source.context_conflict')
+
+
+def case_acceptance(definition, case):
+    """Apply case-local atomicity after resolving alternative output shapes."""
+    if case and case.together:
+        return replace(definition.acceptance, coherent_outputs=case.together[0])
+    return definition.acceptance
 
 
 def validate_ports(definition):

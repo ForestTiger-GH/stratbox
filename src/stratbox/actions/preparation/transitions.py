@@ -1,7 +1,13 @@
-"""Select the entrance once, then bind and verify the actual accepted projection."""
+"""Select, seal and revalidate the exact alternative that the compiler retained."""
+from datetime import date
+
 from stratbox.actions.catalog.closure import graph_calls
 from stratbox.actions.catalog.resolution import target_id
-from stratbox.actions.plan.models import PreparedTransition
+from stratbox.actions.catalog.transitions import matches_asset
+from stratbox.actions.model.contracts import canonical_input_refs
+from stratbox.actions.model.immutable import fingerprint
+from stratbox.actions.model.transitions import check_value
+from stratbox.actions.plan.models import PreparedTransition, TemplateInput, ValueRef
 from stratbox.shared.errors import StratboxValueError
 
 
@@ -9,34 +15,108 @@ def _fail(operation):
     raise StratboxValueError('definition.transition_unavailable', context={'subject': operation})
 
 
-def choose(snapshot, definition, target, supplied):
+def resolve_profile(snapshot, definition, values, parameters):
+    """Only registered IDs may stand in for typed, caller-owned profiles."""
+    if 'profile' not in definition.inputs:
+        return values
+    supplied = values.get('profile')
+    selected = parameters.get('record_profile')
+    if selected is None and not isinstance(supplied, str):
+        return values
+    identifier = selected if selected is not None else supplied
+    if not isinstance(identifier, str):
+        _fail(definition.id)
+    registered = snapshot.statistics.record_profiles.get(identifier)
+    if (registered is None or isinstance(supplied, str) and supplied != identifier
+            or supplied is not None and not isinstance(supplied, str)
+            and getattr(supplied, 'identity', None) != registered.identity):
+        _fail(definition.id)
+    return {**values, 'profile': registered}
+
+
+def _facts(snapshot, definition, values, parameters):
+    profile = values.get('profile') if 'profile' in definition.inputs else None
+    identifier = parameters.get('record_profile')
+    actual = getattr(profile, 'id', profile if isinstance(profile, str) else None)
+    if identifier and actual and identifier != actual:
+        _fail(definition.id)
+    identifier = identifier or actual
+    identity = getattr(profile, 'identity', None)
+    if identifier is not None:
+        if not isinstance(identifier, str):
+            _fail(definition.id)
+        known = snapshot.statistics.record_profiles.get(identifier)
+        if known is None and identity is None or known is not None and identity and known.identity != identity:
+            _fail(definition.id)
+        identity = known.identity if known is not None else identity
+    asset = parameters.get('asset_id')
+    supplied = values.get('asset_id')
+    if isinstance(supplied, str):
+        if asset and asset != supplied:
+            _fail(definition.id)
+        asset = supplied
+    period = next((value for value in (parameters.get('period'), parameters.get('as_of'),
+                    values.get('issue')) if type(value) is date), None)
+    fmt = parameters.get('format', parameters.get('representation'))
+    return dict(asset_id=asset if isinstance(asset, str) else None,
+                source_profile=parameters.get('source_profile'), profile=identifier, profile_identity=identity,
+                format=fmt.lower() if isinstance(fmt, str) else None,
+                period=period if type(period) is date else None, purpose=parameters.get('purpose'))
+
+
+def _fits(item, facts):
+    binding = item.binding
+    case = item.transition
+    if case.profiles and facts['profile'] not in case.profiles:
+        return False
+    if facts['source_profile'] and facts['source_profile'] != item.source_profile:
+        return False
+    if item.route and facts['asset_id'] and not matches_asset(item, facts['asset_id']):
+        return False
+    if item.route and item.route.digits and not facts['asset_id']:
+        return False
+    formats = binding.formats if binding and binding.formats else case.formats
+    if facts['format'] and formats and facts['format'] not in formats:
+        return False
+    if binding and facts['purpose'] and binding.uses and facts['purpose'] not in binding.uses:
+        return False
+    period = facts['period']
+    return not (binding and period and (binding.date_from and period < binding.date_from
+                                      or binding.date_until and period > binding.date_until))
+
+
+def choose(snapshot, definition, target, supplied, *, values=None, parameters=None, facts=None):
     if not getattr(definition, 'transitions', ()):
         return None
     unknown = set(supplied) - definition.inputs.keys() - definition.entrances.keys()
     if unknown:
         raise StratboxValueError('invocation.unknown_input', context={'subject': sorted(unknown)[0]})
+    parameters = parameters or {}
+    facts = facts or _facts(snapshot, definition, values or {}, parameters)
     candidates = snapshot.transitions.find(operation=definition.id, target=target)
     if not candidates and target is not None:
         record = snapshot.domains.get(target_id(target))
-        if any(binding.operation == definition.id for binding in record.transition_bindings):
+        if (any(binding.operation == definition.id for binding in record.transition_bindings)
+                or any(case.selector and (case.selector.needs_reader or case.selector.specialized)
+                       and case.allowed_effects is not None for case in definition.transitions)):
             _fail(definition.id)
         # A nested operation can inherit a product or calculation target.
         # Its direct value case conveys no managed binding to that target.
         candidates = snapshot.transitions.find(operation=definition.id)
-    matches = [item for item in candidates if item.transition.fits(set(supplied))]
+    case = parameters.get('transition_case')
+    digest = parameters.get('transition_digest')
+    matches = [item for item in candidates if item.transition.fits(set(supplied))
+               and (case is None or case == item.case) and (digest is None or digest == item.digest)
+               and _fits(item, facts)]
     if len(matches) != 1:
         _fail(definition.id)
     return matches[0]
 
 
-def check_input(need, port, value, operation):
-    if port.collection and isinstance(value, (tuple, list)):
-        if not need.cardinality.minimum <= len(value) <= need.cardinality.maximum:
-            _fail(operation)
-    if need.targets:
-        actual = getattr(value, 'source_id', None)
-        if actual and actual not in need.targets:
-            _fail(operation)
+def check_input(need, port, value, claim=None):
+    if isinstance(value, (TemplateInput, ValueRef)) or canonical_input_refs(value, port):
+        return  # The same guard runs against the concrete value in GraphEngine.
+    check_value(need, port, value, claim)
 
 
 def check_body(variant, definition, supplied, requested, authored):
@@ -53,7 +133,7 @@ def check_body(variant, definition, supplied, requested, authored):
                 continue
             port = definition.inputs.get(declaration.port)
             if port is not None:
-                check_input(declaration, port, supplied[declaration.port], definition.id)
+                check_input(declaration, port, supplied[declaration.port])
         else:
             if declaration.port not in definition.body.outputs and not declaration.required:
                 continue
@@ -69,23 +149,114 @@ def check_cut(definition, claim, steps, active):
     if claim is None:
         return
     case = next(item for item in definition.transitions if item.id == claim.case)
-    if not case.required_calls:
-        return
+    if case.required_checks:
+        for name in active:
+            step = steps[name]
+            if getattr(step, 'action_id', None) in case.required_checks and (
+                    not step.required or step.condition is not None
+                    or name not in {*definition.body.required_checks, *definition.acceptance.required_checks}):
+                _fail(definition.id)
     actual = {getattr(steps[name], 'action_id', None) for name in active}
     if set(case.required_calls) - actual:
         _fail(definition.id)
 
 
-def claim_for(variant, target, supplied, closed, requested):
+def claim_for(variant, target, supplied, closed, requested, *, facts):
     case = variant.transition
+    facts = {**facts, 'asset_id': facts['asset_id'] or variant.asset_id,
+             'source_profile': variant.source_profile}
+    identity = fingerprint((variant.digest, target_id(target), facts, tuple(sorted(supplied)),
+                            tuple(sorted(closed)), tuple(requested)))
     return PreparedTransition(variant.case, variant.digest, variant.function, target_id(target),
         variant.binding.method if variant.binding else None,
         tuple(item for item in case.needs if item.port in supplied),
         tuple(item for item in case.produces if item.port in closed),
-        tuple(item for item in case.obligations if item.port in closed), tuple(requested))
+        tuple(item for item in case.obligations if item.port in closed), tuple(requested),
+        binding_digest=identity, **facts)
 
 
-def verify_claim(scope, definition, snapshot, tasks):
+def _evidence(tasks, scopes, target):
+    """Effects are a union. A dispatch guarantee must hold in every retained branch."""
+    effects, methods, checks, rules = set(), set(), set(), set()
+    mandatory = {name for scope in scopes for name in scope.required_checks}
+    for task in tasks:
+        if hasattr(task, 'command'):
+            command = task.command
+            effects.update(command.effects)
+            if target_id(command.target) == target:
+                methods.add(command.id)
+                if task.task_id in mandatory:
+                    checks.add(command.id)
+                    rules.update(rule.ref for rule in command.semantic_rules)
+            continue
+        branches = tuple(getattr(task, 'alternatives', {}).values())
+        if hasattr(task, 'template'):
+            branches = (task.template,)
+        if branches:
+            paths = [_evidence(plan.tasks, plan.scopes, target) for plan in branches]
+            effects.update(*(path[0] for path in paths))
+            methods.update(set.intersection(*(path[1] for path in paths)))
+            if task.kind == 'dispatch':
+                checks.update(set.intersection(*(path[2] for path in paths)))
+                rules.update(set.intersection(*(path[3] for path in paths)))
+    return effects, methods, checks, rules
+
+
+def _witness(scope, tasks, scopes):
+    """Both ports must come from the validator of this exact dataset."""
+    dataset = scope.outputs.get('dataset')
+    assessment = scope.outputs.get('assessment')
+    if not isinstance(dataset, ValueRef) or not isinstance(assessment, ValueRef):
+        return False
+    task = next((item for item in tasks if item.task_id == dataset.task_id), None)
+    if task is None or dataset != ValueRef(task.task_id, 'dataset'):
+        return False
+    if task.kind == 'dispatch':
+        return (assessment == ValueRef(task.task_id, 'dataset', 'assessment')
+                and all(_witness(next(child for child in plan.scopes if child.parent_id is None),
+                                  plan.tasks, plan.scopes) for plan in task.alternatives.values()))
+    return (task.kind == 'command' and task.command.id == 'command.observations.validate'
+            and task.condition == scope.condition
+            and assessment == ValueRef(task.task_id, 'assessment')
+            and any(task.task_id in owner.required_checks for owner in scopes))
+
+
+def check_prepared(variant, scope, tasks, scopes):
+    case = variant.transition
+    if (case.allowed_effects is None and not case.required_checks and not case.guards
+            and not any(port.evidence for port in case.needs)
+            and not any(port.checks for port in case.produces)):
+        return
+    effects, methods, checks, rules = _evidence(tasks, scopes, scope.transition.target)
+    method = variant.binding.method if variant.binding else None
+    if (case.allowed_effects is not None and effects - set(case.allowed_effects)
+            or method and method != scope.action_id and method not in methods
+            or set(case.required_checks) - checks or set(case.guards) - rules):
+        _fail(scope.action_id)
+    direct = {child.action_id for child in scopes if child.parent_id == scope.scope_id
+              and child.condition == scope.condition
+              and child.scope_id in (*scope.required_tasks, *scope.required_scopes)}
+    direct.update(task.template.action_id for task in tasks if task.kind == 'map'
+                  and task.task_id in scope.required_tasks and task.condition == scope.condition)
+    if set(case.required_calls) - direct:
+        _fail(scope.action_id)
+    if ('command.observations.validate' in case.required_checks
+            and {'dataset', 'assessment'} <= scope.outputs.keys()
+            and not _witness(scope, tasks, scopes)):
+        _fail(scope.action_id)
+    for output in scope.transition.outputs:
+        if set(output.checks) - rules:
+            _fail(scope.action_id)
+    for need in scope.transition.inputs:
+        if need.evidence:
+            ports = [guard.contract for task in tasks for guard in task.input_guards
+                     if guard.owner == scope.scope_id and guard.port == need.port]
+            if not ports or any(set(need.evidence) - {req.rule for req in port.qualification_requirements}
+                                for port in ports):
+                _fail(scope.action_id)
+
+
+def verify_claim(scope, definition, snapshot, tasks, scopes):
     claim = scope.transition
     if not getattr(definition, 'transitions', ()):
         if claim is not None:
@@ -95,9 +266,9 @@ def verify_claim(scope, definition, snapshot, tasks):
         raise StratboxValueError('plan.catalog_mismatch')
     needs = {need.port: need for need in claim.inputs}
     supplied = set(needs)
-    for task in tasks.values():
-        if not task.task_id.startswith(scope.scope_id + '/'):
-            continue
+    nested = [task for task in tasks.values() if task.task_id.startswith(scope.scope_id + '/')]
+    children = [child for child in scopes.values() if child.scope_id.startswith(scope.scope_id + '/')]
+    for task in nested:
         guards = [guard for guard in task.input_guards if guard.owner == scope.scope_id]
         if (len(guards) != len(supplied) or {guard.port for guard in guards} != supplied
                 or any(guard.contract.type_id not in {definition.inputs[guard.port].type_id,
@@ -105,9 +276,21 @@ def verify_claim(scope, definition, snapshot, tasks):
                     for guard in guards if guard.port in definition.inputs)):
             raise StratboxValueError('plan.catalog_mismatch')
         for guard in guards:
-            check_input(needs[guard.port], guard.contract, guard.value, definition.id)
-    selected = choose(snapshot, definition, scope.target, supplied)
-    if (selected is None or claim != claim_for(selected, scope.target, supplied, scope.outputs, claim.requested)
+            check_input(needs[guard.port], guard.contract, guard.value, claim)
+    facts = {name: getattr(claim, name) for name in (
+        'asset_id', 'source_profile', 'profile', 'profile_identity', 'format', 'period', 'purpose')}
+    try:
+        selected = choose(snapshot, definition, scope.target, supplied, facts=facts,
+                          parameters={'transition_case': claim.case, 'transition_digest': claim.digest})
+        if claim.profile:
+            known = snapshot.statistics.record_profiles.get(claim.profile)
+            if known and known.identity != claim.profile_identity:
+                _fail(definition.id)
+        check_prepared(selected, scope, nested, (*children, scope))
+    except StratboxValueError as error:
+        raise StratboxValueError('plan.catalog_mismatch') from error
+    if (claim != claim_for(selected, scope.target, supplied, scope.outputs, claim.requested, facts=facts)
             or selected.transition.closure(scope.outputs) - scope.outputs.keys()
             or set(scope.acceptance.coherent_outputs) - scope.outputs.keys()):
         raise StratboxValueError('plan.catalog_mismatch')
+    return selected.transition

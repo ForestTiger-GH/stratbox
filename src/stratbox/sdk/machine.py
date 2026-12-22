@@ -282,6 +282,9 @@ def _variant_view(entry):
     case, binding = entry.transition, entry.binding
     return {'case': case.id, 'identity': entry.digest, 'availability': entry.status,
         'target': entry.target, 'method': binding.method if binding else None,
+        'asset_id': entry.asset_id, 'source_profile': entry.source_profile,
+        'profiles': case.profiles, 'required_calls': case.required_calls,
+        'required_checks': case.required_checks, 'allowed_effects': case.allowed_effects,
         'inputs': case.needs, 'outputs': case.produces,
         'together': case.together, 'obligations': case.obligations,
         'checks': tuple(ref.rule_id for ref in case.guards), 'body_case': case.body_case,
@@ -298,6 +301,10 @@ def _prepared_transition(claim, detail):
         return None
     return {'case': claim.case, 'identity': claim.digest, 'function': claim.function.value,
         'target': claim.target, 'method': claim.method, 'requested': detail(claim.requested),
+        'asset_id': claim.asset_id, 'source_profile': claim.source_profile,
+        'profile': claim.profile, 'profile_identity': claim.profile_identity,
+        'binding_digest': claim.binding_digest, 'format': claim.format,
+        'period': claim.period, 'purpose': claim.purpose,
         'inputs': detail(claim.inputs), 'outputs': detail(claim.outputs),
         'obligations': detail(claim.obligations)}
 

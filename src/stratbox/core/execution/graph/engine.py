@@ -190,6 +190,7 @@ class GraphEngine:
             finding = self.failure(run, ExecutionFailure('execution.dependency_failed', cause_refs=causes),
                 task, stage='dependency')
             return self._blocked(run, task, (finding,), deps)
+        guard_scopes = None
         for guard in getattr(task.spec, "input_guards", ()):
             try:
                 from stratbox.actions.model.contracts import canonical_input_refs
@@ -200,10 +201,17 @@ class GraphEngine:
                         continue
                     value = restore_binding(value, guard.contract, task.runtime.restored_input_values)
                 guard.contract.validate(value)
+                if guard.owner is not None:
+                    from stratbox.actions.model.transitions import check_value
+                    if guard_scopes is None:
+                        guard_scopes = self._scopes(run)
+                    claim = guard_scopes[guard.owner].transition
+                    need = next(item for item in claim.inputs if item.port == guard.port)
+                    check_value(need, guard.contract, value, claim)
             except (KeyError, ValueError, TypeError, ExecutionFailure) as error:
                 return self._blocked(run, task, (self.failure(run, error, task),))
         guards = getattr(task.spec, "guards", ())
-        scopes = self._scopes(run) if guards else {}
+        scopes = (guard_scopes or self._scopes(run)) if guards else {}
         for guard in guards:
             scope = scopes[guard.scope_id]
             values, errors, pending = self.scopes.assess(run, scope)
@@ -318,7 +326,7 @@ class GraphEngine:
             for child in plan.tasks:
                 changes = {'deps': tuple(task_key(key) for key in child.deps),
                     'guards': tuple(replace(guard, scope_id=scope_key(guard.scope_id)) for guard in child.guards),
-                    'input_guards': tuple(replace(guard, value=expression(guard.value)) for guard in child.input_guards)}
+                    'input_guards': tuple(replace(guard, owner=scope_key(guard.owner), value=expression(guard.value)) for guard in child.input_guards)}
                 for name in ('inputs', 'items', 'initial', 'selector', 'forwarded', 'condition'):
                     if hasattr(child, name): changes[name] = expression(getattr(child, name))
                 if hasattr(child, 'command'):
@@ -360,7 +368,7 @@ class GraphEngine:
                     for key, branch in original.alternatives.items()}
             updates["guards"] = tuple(replace(guard,scope_id=prefix+guard.scope_id) if guard.scope_id in local_scopes else guard
                 for guard in original.guards)
-            updates["input_guards"] = tuple(replace(guard,value=substitute(guard.value)) for guard in original.input_guards)
+            updates["input_guards"] = tuple(replace(guard, owner=substitute_scope(guard.owner), value=substitute(guard.value)) for guard in original.input_guards)
             if hasattr(original,"item_guards"):
                 updates["item_guards"] = {index:tuple(replace(guard,scope_id=prefix+guard.scope_id) if guard.scope_id in local_scopes else guard
                     for guard in guards) for index,guards in original.item_guards.items()}

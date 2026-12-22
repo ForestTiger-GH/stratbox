@@ -112,7 +112,8 @@ class Compiler:
         contracts = self.snapshot.parameters_for(identifier, target)
         if set(explicit) - contracts.keys():
             raise StratboxValueError('parameter.unknown')
-        return {**inherited, **explicit}
+        local = {'transition_case', 'transition_digest'}
+        return {**{key: value for key, value in inherited.items() if key not in local}, **explicit}
 
     def recipe_parameter_contracts(self, identifier, selected_target, values, parameters, target):
         # A concrete recipe target uses the same selected snapshot as its later
@@ -217,13 +218,20 @@ class Compiler:
                 raise StratboxValueError('recipe.bound_exceeded')
         from stratbox.actions.preparation.recipes import resolve_recipe
         record=_record(self.domains,target)
+        from stratbox.actions.preparation.transitions import resolve_profile
+        values = resolve_profile(self.snapshot, definition, values, parameters)
         missing = {name for name, port in definition.inputs.items() if port.required} - values.keys()
         if missing:
             raise StratboxValueError('invocation.input_required', context={'subject': sorted(missing)[0]})
         parameter_contracts = self.snapshot.parameters_for(identifier, target)
         parameters = dict(normalize_parameters(parameter_contracts, parameters, reject_unknown=False))
-        from stratbox.actions.preparation.transitions import choose, claim_for, check_body
-        variant = choose(self.snapshot, definition, target, values.keys())
+        from stratbox.actions.preparation.transitions import (
+            _facts, choose, claim_for, check_body, check_input, check_prepared,
+        )
+        from stratbox.actions.model.transitions import case_acceptance
+        facts = (_facts(self.snapshot, definition, _unwrap(values), _unwrap(parameters))
+                 if getattr(definition, 'transitions', ()) else None)
+        variant = choose(self.snapshot, definition, target, values.keys(), parameters=parameters, facts=facts)
         definition=resolve_recipe(definition,_unwrap(values),_unwrap(parameters),record,self.catalog,
             parameter_names=set(parameter_contracts),
             parameter_contracts_for=lambda child, selected_target: self.recipe_parameter_contracts(
@@ -233,7 +241,8 @@ class Compiler:
         requested=tuple(selected)
         if variant is not None:
             check_body(variant, definition, _unwrap(values), requested, self.catalog.get(identifier))
-        acceptance_outputs=set(definition.acceptance.coherent_outputs)
+        acceptance = case_acceptance(definition, variant.transition if variant else None)
+        acceptance_outputs=set(acceptance.coherent_outputs)
         for rule in definition.fulfillment:
             acceptance_outputs.update((rule.witness_port, *rule.controlled_ports))
         for predicate in definition.acceptance.predicates:
@@ -242,7 +251,7 @@ class Compiler:
         if variant is not None:
             acceptance_outputs.update(variant.transition.closure(set(requested) | acceptance_outputs))
         selected=tuple(dict.fromkeys((*selected,*sorted(acceptance_outputs))))
-        claim = claim_for(variant, target, values.keys(), selected, requested) if variant else None
+        claim = claim_for(variant, target, values.keys(), selected, requested, facts=facts) if variant else None
         if isinstance(definition,CommandDefinition):
             bound=self.bind(definition,target,_unwrap(parameters),_unwrap(values))
             if condition:
@@ -292,7 +301,12 @@ class Compiler:
         input_guards=tuple(InputGuard(_unwrap(value), contracts[name],
             owner=prefix if claim else None, port=name if claim else None)
             for name,value in supplied.items())
+        if claim is not None:
+            needs = {item.port: item for item in claim.inputs}
+            for guard in input_guards:
+                check_input(needs[guard.port], guard.contract, guard.value, claim)
         first_task=len(self.tasks)
+        first_scope=len(self.scopes)
         self.stack.append(identifier)
         try:
             outputs=self.graph(definition,values,parameters,target,selected,prefix,parent,required,
@@ -302,6 +316,8 @@ class Compiler:
                 self.tasks[index]=replace(task,
                     deps=tuple(sorted(set(task.deps)|_refs(supplied))),
                     input_guards=(*task.input_guards,*input_guards))
+            if variant is not None:
+                check_prepared(variant, self.scopes[-1], self.tasks[first_task:], self.scopes[first_scope:])
             guarded = {}
             for name in requested:
                 use = OutputGuard(prefix, name)
@@ -395,6 +411,11 @@ class Compiler:
                              else resolve(step.forwarded))
                 alternatives = {}
                 for fmt,action in step.alternatives.items():
+                    if (step.selector_kind == 'material_format'
+                            and getattr(self.catalog.get(action), 'transitions', ())
+                            and not self.snapshot.transitions.find(
+                                operation=action, target=resolve(step.target), format=fmt)):
+                        continue
                     nested=self.nested_compiler()
                     args={**resolve(step.inputs),step.input_name:TemplateInput(step.input_name)}
                     for omitted in step.omitted_inputs.get(fmt, ()):
@@ -455,8 +476,11 @@ class Compiler:
             if guard.scope_id in strict_scopes and any(guard.port in strict_scopes[guard.scope_id].fulfillment_ports(item.rule)
                 for item in strict_scopes[guard.scope_id].fulfillment)), key=lambda guard: (guard.scope_id, guard.port)))
             for name, output in outputs.items()} if strict_scopes else {}
+        from stratbox.actions.model.transitions import case_acceptance
+        case = (next(item for item in definition.transitions if item.id == transition.case)
+                if transition else None)
         self.scopes.append(PreparedScope(prefix,definition.id,definition.kind,parent,_unwrap(outputs),
-            output_contracts,definition.acceptance,tasks,children,required,
+            output_contracts,case_acceptance(definition, case),tasks,children,required,
             roots_tasks(checks),roots_tasks(effects), condition=inherited_condition, diagnostic_contract=diagnostic,
             action_stage=definition.action_stage,
             data_stages={name: stage for name, stage in definition.data_stages.items() if name in selected}, target=target,

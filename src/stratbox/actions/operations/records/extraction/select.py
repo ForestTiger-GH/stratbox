@@ -4,7 +4,7 @@ from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.shared.errors import ErrorRef
 from dataclasses import replace
 from stratbox.actions.model import MethodRef, OperationDefinition, PortContract
-from stratbox.actions.commands._contracts import P, DATASET, READABLE, PHYSICAL
+from stratbox.actions.commands._contracts import P, ASSESSMENT, DATASET, READABLE, PHYSICAL
 
 from stratbox.actions.operations._builders import operation
 
@@ -16,7 +16,7 @@ DEFINITION = operation(
         'tables': P('tables', required=False),
         'issue': P('issue', required=False),
     },
-    outputs={'dataset': DATASET},
+    outputs={'dataset': DATASET, 'assessment': ASSESSMENT},
     recipe=MethodRef('stratbox.actions.operations.records.extraction._extraction:any_representation'),
     summary='Select a supported physical route and produce qualified observations.',
     description='Select a supported physical route and produce qualified observations.',

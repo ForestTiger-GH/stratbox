@@ -166,7 +166,8 @@ def test_operation_order_is_canonical_but_operation_and_requiredness_change_iden
     with box_for(access=(read, scope)) as first, box_for(access=(scope, read)) as second:
         initial = first.prepare('command.test.intent', inputs={'value': 2})
         same = second.prepare('command.test.intent', inputs={'value': 2})
-        assert initial.schema_epoch == 5 and initial.fingerprint == same.fingerprint
+        from stratbox.actions.plan.models import PLAN_SCHEMA_EPOCH
+        assert initial.schema_epoch == PLAN_SCHEMA_EPOCH and initial.fingerprint == same.fingerprint
         task, = initial.tasks
         assert task.command.access_requirements == (read, scope)
         changed = (

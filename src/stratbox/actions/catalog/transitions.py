@@ -31,6 +31,9 @@ class Variant:
     digest: str
     effects: frozenset[str]
     providers: frozenset[str]
+    asset_id: str | None = None
+    source_profile: str | None = None
+    route: object = field(default=None, repr=False, compare=False)
 
     @property
     def case(self):
@@ -46,6 +49,10 @@ def _facets(item):
     yield 'function', item.function.value
     yield 'case', item.case
     yield 'target', item.target
+    yield 'asset_id', item.asset_id
+    yield 'source_profile', item.source_profile
+    for profile in item.transition.profiles:
+        yield 'profile', profile
     for need in item.transition.needs:
         if need.position is not None:
             yield 'input_role', need.position.value
@@ -96,7 +103,8 @@ class TransitionIndex:
 
     def find(self, *, operation=None, case=None, function=None, input_role=None, output_role=None,
              input_kind=None, output_kind=None, target=None, use=None, method=None, reader=None,
-             writer=None, effect=None, check=None, availability='defined', date=None, format=None):
+             writer=None, effect=None, check=None, availability='defined', date=None, format=None,
+             asset_id=None, source_profile=None, profile=None):
         """Intersect variant IDs before projecting results. Inventory statuses require a planner."""
         if availability not in {'defined', 'applicable', 'reachable', 'satisfied'}:
             _fail('availability')
@@ -110,7 +118,8 @@ class TransitionIndex:
             function = Function(function).value
         filters = dict(operation=operation, case=case, function=function, input_role=input_role,
             output_role=output_role, input_kind=input_kind, output_kind=output_kind, use=use,
-            method=method, reader=reader, writer=writer, check=check, effect=effect)
+            method=method, reader=reader, writer=writer, check=check, effect=effect,
+            source_profile=source_profile, profile=profile)
         pools = [self._lookup.get((key, value), frozenset()) for key, value in filters.items()
                  if value is not None]
         if target is not None:
@@ -118,12 +127,15 @@ class TransitionIndex:
             if not identifier:
                 _fail('target')
             pools.append(self._lookup.get(('target', identifier), frozenset()))
-        elif availability == 'defined' and method is None and reader is None and writer is None:
+        elif (availability == 'defined' and method is None and reader is None and writer is None
+              and asset_id is None and source_profile is None):
             pools.append(self._lookup.get(('target', None), frozenset()))
         candidates = sorted(frozenset.intersection(*sorted(pools, key=len))) if pools else range(len(self.entries))
         results = []
         for index in candidates:
             item = self.entries[index]
+            if asset_id is not None and not matches_asset(item, asset_id):
+                continue
             binding = item.binding
             if availability == 'applicable' and binding is None:
                 continue
@@ -135,6 +147,27 @@ class TransitionIndex:
                 continue
             results.append(item)
         return tuple(results)
+
+
+    def assess(self, *, operation, target=None, availability='applicable', **filters):
+        """A missing live observation cannot be interpreted as a capability denial."""
+        if availability not in {'defined', 'applicable', 'reachable', 'satisfied'}:
+            _fail('availability')
+        level = 'defined' if availability == 'defined' else 'applicable'
+        if not self.find(operation=operation, target=target, availability=level):
+            return 'no_capability'
+        if not self.find(operation=operation, target=target, availability=level, **filters):
+            return 'unsupported_profile'
+        return {'reachable': 'unknown_reachability', 'satisfied': 'unmet_evidence'}.get(availability, level)
+
+
+def matches_asset(item, asset):
+    if item.route is None:
+        return item.asset_id == asset
+    if type(asset) is not str:
+        return False
+    return (asset in item.route.aliases or
+            (item.route.for_asset(asset) is not None if item.route.digits else item.asset_id == asset))
 
 
 def _records(domains):
@@ -206,8 +239,8 @@ def compile_transitions(actions, domains, routes, rules, contracts):
                     not any(item.id == binding.case for item in getattr(action, 'transitions', ()))):
                 _fail(record.id)
             explicit[key] = binding
-        semantic_owner = fingerprint((record.id, profiles,
-            tuple((key, spec.method, spec.applicability, spec.semantic_rules)
+        semantic_owner = fingerprint((record.id, profiles, tuple(route.descriptor() for route in layouts[record.id]),
+            tuple((key, spec.method, spec.settings, spec.applicability, spec.semantic_rules)
                   for key, spec in sorted(commands.items()))))
         records.append((kind, record, commands, profiles, formats, explicit, semantic_owner))
     binding_digest = lru_cache(maxsize=4096)(fingerprint)
@@ -225,30 +258,43 @@ def compile_transitions(actions, domains, routes, rules, contracts):
             entries.append(Variant(operation, definition.function, case, None, None, identity,
                                    contract.effects, providers))
             for kind, record, commands, profiles, formats, explicit, owner in records:
-                binding = explicit.get((operation, case.id))
-                if binding is not None:
-                    _check_binding(record, binding, case, calls, profiles,
+                declared = explicit.get((operation, case.id))
+                if declared is not None:
+                    _check_binding(record, declared, case, calls, profiles,
                                    bool(profiles) or record.id in routes.products)
-                else:
-                    if any(key[0] == operation for key in explicit):
-                        continue
-                    method = _selector(operation, case, kind, commands, calls, profiles, record.id)
-                    if method is None:
-                        continue
-                    accepted = set(case.formats)
-                    if formats and accepted:
-                        accepted &= formats
-                        if not accepted:
+                elif any(key[0] == operation for key in explicit):
+                    continue
+                # One physical placement per migrated variant. A collective legacy
+                # operation retains its aggregate scope until its cases are migrated.
+                by_asset = (case.allowed_effects is not None or declared is not None
+                            or case.selector and case.selector.needs_reader)
+                placements = layouts[record.id] if by_asset else ()
+                for route in placements or (None,):
+                    profile = source_profile(route) if route else None
+                    local = (profile,) if profile else profiles
+                    binding = declared
+                    if binding is None:
+                        method = _selector(operation, case, kind, commands, calls, local, record.id)
+                        if method is None:
                             continue
-                    applicability = getattr(commands.get(method), 'applicability', None)
-                    profile = profiles[0] if profiles else None
-                    binding = TransitionBinding(operation, case.id, method,
-                        formats=tuple(accepted or (formats if case.id == 'material' else ())),
-                        reader=profile.reader if profile and case.selector.needs_reader else None,
-                        require_parent=case.selector.require_parent,
-                        date_from=getattr(applicability, 'date_from', None),
-                        date_until=getattr(applicability, 'date_until', None))
-                digest = sha256((identity + owner + binding_digest(binding)).encode()).hexdigest()
-                entries.append(Variant(operation, definition.function, case, record.id, binding, digest,
-                                       contract.effects, providers))
+                        applicability = getattr(commands.get(method), 'applicability', None)
+                        route_formats = route.formats if route else formats
+                        constraints = [set(items) for items in (
+                            case.formats, route_formats, getattr(applicability, 'formats', ())) if items]
+                        accepted = set.intersection(*constraints) if constraints else set()
+                        if constraints and not accepted:
+                            continue
+                        binding = TransitionBinding(operation, case.id, method,
+                            formats=tuple(accepted) if case.formats or case.id == 'material' else (),
+                            reader=profile.reader if profile and case.selector.needs_reader else None,
+                            require_parent=case.selector.require_parent,
+                            date_from=getattr(applicability, 'date_from', None),
+                            date_until=getattr(applicability, 'date_until', None))
+                    elif profile and (binding.reader and binding.reader != profile.reader
+                            or binding.formats and route.formats and not set(binding.formats) & set(route.formats)):
+                        continue
+                    asset = route.asset_id if route else None
+                    digest = sha256((identity + owner + binding_digest(binding) + (asset or '')).encode()).hexdigest()
+                    entries.append(Variant(operation, definition.function, case, record.id, binding, digest,
+                                           contract.effects, providers, asset, profile.family if profile else None, route))
     return TransitionIndex(tuple(entries))

@@ -415,7 +415,8 @@ def validate_catalog_binding(plan, snapshot, *, _iteration=None):
         else:
             definition = snapshot.actions.get(scope.action_id)
         from stratbox.actions.preparation.transitions import verify_claim
-        verify_claim(scope, definition, snapshot, tasks)
+        from stratbox.actions.model.transitions import case_acceptance
+        case = verify_claim(scope, definition, snapshot, tasks, scopes)
         parent = scopes.get(scope.parent_id)
         if parent is None:
             _own_condition(scope.condition, (), scope.scope_id)
@@ -432,7 +433,7 @@ def validate_catalog_binding(plan, snapshot, *, _iteration=None):
                 requirements = {'condition': own_condition.source.qualifications} if own_condition is not None else {}
                 verify_control_requirements(owner.recipe_control_requirements, name, requirements,
                                             code='plan.catalog_mismatch')
-        if (scope.kind != definition.kind or scope.acceptance != definition.acceptance
+        if (scope.kind != definition.kind or scope.acceptance != case_acceptance(definition, case)
                 or tuple(item.rule for item in scope.fulfillment) != definition.fulfillment):
             raise StratboxValueError('plan.catalog_mismatch')
         if scope.action_stage != definition.action_stage or scope.data_stages != {

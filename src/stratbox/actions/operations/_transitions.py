@@ -13,18 +13,8 @@ _FUNCTION = {
     'material.receive': 'acquisition',
     'series.acquire': 'acquisition',
     'dbf.export_csv': 'conversion',
-    'series.extract_workbook': 'extraction',
-    'series.extract_document': 'extraction',
-    'series.extract_structured.json': 'extraction',
-    'series.extract_structured.csv': 'extraction',
-    'series.extract_structured.dbf': 'extraction',
-    'series.extract_any': 'extraction',
-    'series.extract_archive': 'extraction',
-    'series.extract_structured': 'extraction',
     'rosstat.population.extract': 'extraction',
     'observations.merge': 'extraction',
-    'observations.validate': 'validation',
-    'observations.align': 'integration',
     'observations.history': 'extraction',
     'calculate.change': 'calculation',
     'calculate.ratio': 'calculation',
@@ -58,19 +48,11 @@ _FUNCTION = {
     'universe.integrate': 'integration',
     'universe.slice': 'extraction',
     'universe.derive': 'calculation',
-    'comparison.prepare': 'calculation',
     'delivery.files': 'delivery',
     'delivery.zip': 'delivery',
 }
 
 _FORMATS = {
-    'series.extract_workbook': ('xls', 'xlsb', 'xlsx', 'xlsm'),
-    'series.extract_document': ('doc', 'docx', 'pdf', 'html'),
-    'series.extract_structured.json': ('json',),
-    'series.extract_structured.csv': ('csv',),
-    'series.extract_structured.dbf': ('dbf',),
-    'series.extract_structured': ('json', 'csv', 'dbf'),
-    'series.extract_archive': ('rar', 'zip'),
     'dbf.export_csv': ('dbf', 'rar', 'zip'),
 }
 
@@ -80,7 +62,6 @@ _REQUIRED = {
     'universe.integrate': ('command.universe.integrate',),
     'universe.slice': ('command.universe.slice',),
     'universe.derive': ('command.universe.derive',),
-    'comparison.prepare': ('command.comparison.prepare',),
     'delivery.files': ('command.delivery.files',),
     'delivery.zip': ('command.delivery.zip',),
     'dbf.export_csv': ('command.dbf.export_csv', 'command.artifact.commit'),
@@ -94,7 +75,6 @@ _GROUPS = {
     'dbf.export_csv': ('csv_reference', 'evidence_reference', 'physical_assessment', 'summary', 'receipts'),
     'readables.restore_dbf': ('physical', 'evidence'),
     'records.open': ('rows', 'evidence'),
-    'comparison.prepare': ('numerator', 'denominator', 'proof', 'gaps'),
     'product.build': ('edition', 'manifest', 'assessment'),
 }
 
@@ -107,12 +87,7 @@ _WITNESSES = frozenset(('assessment', 'physical_assessment', 'summary', 'metadat
 def _cases(name, inputs):
     """Enumerate conjunctive input sets. Additional parameters never create new edges."""
     keys = set(inputs)
-    if name.startswith('series.extract_'):
-        entrances = {'material', 'physical', 'tables'}
-        for key in ('material', 'physical', 'tables'):
-            if key in keys and (key == 'material' or name != 'series.extract_archive'):
-                yield key, (keys - entrances) | {key}, {key}
-    elif name == 'product.retain':
+    if name == 'product.retain':
         for key in ('dataset', 'view', 'product', 'reference'):
             selected = keys - {'dataset', 'view', 'product', 'reference'}
             yield key, selected | {key}, {key}
@@ -120,9 +95,6 @@ def _cases(name, inputs):
         yield 'selection', {'selection'}, {'selection'}
         yield 'transfers', {'selection', 'transfers'}, {'selection', 'transfers'}
         yield 'request', keys - {'selection', 'transfers'}, set()
-    elif name == 'comparison.prepare':
-        yield 'records', keys - {'slice'}, {'offices', 'population', 'correspondence', 'scope'}
-        yield 'universe', {'slice', 'scope'}, {'slice', 'scope'}
     else:
         yield 'material' if name in {'dbf.export_csv', 'rosstat.population.extract'} else 'default', keys, set()
 
@@ -135,7 +107,7 @@ def _input(name, key):
     if key == 'material':
         return _R if name == 'records.open' else _O
     if key in {'physical', 'tables', 'csv', 'companion'}:
-        return _T
+        return None  # Technical evidence has no transcription authority.
     if name == 'universe.integrate' and key == 'request':
         return _R
     if name.startswith('universe.') or key == 'slice':
@@ -161,9 +133,9 @@ def _output(name, key):
     if name.startswith(('material.', 'series.acquire', 'analytical.')):
         return _O if key in {'material', 'materials', 'members', 'reference'} else None
     if name in {'dbf.export_csv', 'readables.restore_dbf'}:
-        return _T
-    if name.startswith(('series.extract_', 'observations.', 'rosstat.population.', 'records.')):
-        return None if name == 'observations.align' else _R
+        return None  # Technical evidence has no transcription authority.
+    if name.startswith(('observations.', 'rosstat.population.', 'records.')):
+        return _R
     if name.startswith('universe.'):
         return _U
     if name.startswith(('product.', 'regional_mart.', 'release.')):
@@ -214,7 +186,8 @@ def _obligations(name, outputs):
             yield Obligation(key, Trigger.ALWAYS, Disposition.PUBLISH, 'visibility')
         elif key == 'snapshot':
             yield Obligation(key, Trigger.ALWAYS, Disposition.RETAIN, 'snapshot')
-        elif item.position in {_O, _T, _R, _W}:
+        elif item.position in {_O, _T, _R, _W} and not name.startswith(
+                ('observations.', 'records.', 'rosstat.population.')):
             yield Obligation(key, Trigger.MANAGED, Disposition.RETAIN, 'writer')
         elif item.position == _E and name != 'source.check':
             yield Obligation(key, Trigger.DELIVERY, Disposition.EFFECT, 'acknowledgement')
@@ -228,8 +201,6 @@ def _selector(name):
     if name == 'rosstat.population.extract':
         return TargetSelector(('source',), method='command.rosstat.population.encode',
                               specialized=True, require_parent=True)
-    if name.startswith('series.extract_'):
-        return TargetSelector(('source',), method='command.table.interpret', specialized=True)
     if name == 'records.open':
         return TargetSelector(('source',), method='command.records.open', needs_reader=True)
     if name.startswith('observations.'):

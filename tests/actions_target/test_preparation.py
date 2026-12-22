@@ -358,3 +358,57 @@ def test_prepared_materials_keep_the_bounded_map():
     assert isinstance(plan.tasks[0], MapTask)
     assert plan.tasks[0].max_items == 1
     assert plan.tasks[0].template.action_id == 'scenario.series.refresh'
+
+
+def test_fns_table_entrance_binds_asset_and_keeps_the_validation_witness():
+    from stratbox.actions.catalog import catalog_snapshot
+    from stratbox.actions.preparation.verification import validate_catalog_binding
+
+    snapshot = catalog_snapshot()
+    action = 'operation.series.extract_any'
+    inputs = {'tables': TableEvidenceSet((), source_id='fns.sme')}
+    params = {'source_profile': 'sme', 'asset_id': 'statistics', 'transition_case': 'tables'}
+    plan = prepare(action, snapshot=snapshot, inputs=inputs, target='fns.sme',
+                   parameters=params, outputs=('assessment',))
+    validate_catalog_binding(plan, snapshot)
+    assert [task.command.id for task in plan.tasks] == [
+        'command.table.interpret', 'command.observations.validate']
+    assert tuple(plan.outputs) == ('assessment',)
+    scope = plan.scopes[-1]
+    assert set(scope.outputs) == {'dataset', 'assessment'}
+    assert scope.required_checks == ('root/validate',)
+    assert scope.transition.asset_id == 'statistics'
+    assert scope.transition.source_profile == 'sme'
+    assert len(scope.transition.binding_digest) == 64
+    for invalid in ({'source_profile': 'legal'}, {'asset_id': 'main'}, {'transition_digest': '0' * 64}):
+        with pytest.raises(ValueError, match='transition_unavailable'):
+            prepare(action, snapshot=snapshot, inputs=inputs, target='fns.sme',
+                    parameters={**params, **invalid})
+    with pytest.raises(ValueError, match='context_conflict'):
+        prepare(action, snapshot=snapshot, target='fns.sme', parameters=params,
+                inputs={'tables': TableEvidenceSet((), source_id='fns.1yur')})
+
+
+def test_cut_rejects_missing_validation_and_undeclared_writes():
+    method = leaf('command.test.check')
+    writer = leaf('command.test.persist', effects=frozenset({'storage.write'}))
+    call = Call('check', method.id, {'value': InputRef('value')})
+    save = Call('persist', writer.id, {'value': OutputRef('check', 'value')})
+    case = Transition('value', (Need('value', 'integer'),), (Produces('value', 'integer'),),
+                      required_checks=(method.id,), allowed_effects=())
+
+    def build(steps, *, checks=(), effects=()):
+        op = OperationDefinition('operation.test.checked', inputs={'value': INT},
+            outputs={'value': INT}, function=Function.VALIDATION, transitions=(case,),
+            body=GraphBody(steps, {'value': OutputRef('check', 'value')},
+                           required_checks=checks, required_effects=effects))
+        catalog = ActionCatalog({item.id: item for item in (method, writer, op)})
+        return prepare(op.id, catalog=catalog, inputs={'value': 2})
+
+    with pytest.raises(ValueError, match='transition_unavailable'):
+        build((call,))
+    with pytest.raises(ValueError, match='transition_unavailable'):
+        build((call, save), checks=('check',), effects=('persist',))
+    plan = build((call, save), checks=('check',))
+    assert [task.command.id for task in plan.tasks] == [method.id]
+    assert plan.scopes[-1].required_checks == ('root/check',)

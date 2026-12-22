@@ -25,7 +25,7 @@ def document(definition, values, parameters, record, catalog=None):
 def any_representation(definition, values, parameters, record, catalog=None):
     fmt = declared_format(values, parameters, record)
     if 'tables' in values:
-        return replace(definition, body=GraphBody((Call('interpret', 'command.table.interpret', {'tables': InputRef('tables'), 'issue': InputRef('issue')}), Call('validate', 'command.observations.validate', {'dataset': OutputRef('interpret', 'dataset')})), {'dataset': OutputRef('validate', 'dataset')}, required_checks=('validate',)))
+        return replace(definition, body=GraphBody((Call('interpret', 'command.table.interpret', {'tables': InputRef('tables'), 'issue': InputRef('issue')}), Call('validate', 'command.observations.validate', {'dataset': OutputRef('interpret', 'dataset')})), {'dataset': OutputRef('validate', 'dataset'), 'assessment': OutputRef('validate', 'assessment')}, required_checks=('validate',)))
     depth = int(parameters.get('archive_depth', 0))
     limit = int(parameters.get('max_archive_depth', 1))
     if not 0 <= depth <= limit or not 0 <= limit <= 8:
@@ -36,9 +36,9 @@ def any_representation(definition, values, parameters, record, catalog=None):
             if depth >= limit:
                 raise StratboxValueError('recipe.archive_depth_limit')
             child_parameters['archive_depth'] = depth + 1
-        return replace(definition, body=GraphBody((Call('extract', _FORMATS[fmt], {'material': InputRef('material'), 'physical': InputRef('physical'), 'issue': InputRef('issue')}, parameters=child_parameters),), {'dataset': OutputRef('extract', 'dataset')}))
+        return replace(definition, body=GraphBody((Call('extract', _FORMATS[fmt], {'material': InputRef('material'), 'physical': InputRef('physical'), 'issue': InputRef('issue')}, parameters=child_parameters),), {'dataset': OutputRef('extract', 'dataset'), 'assessment': OutputRef('extract', 'assessment')}))
     alternatives = {key: value for key, value in _FORMATS.items() if key not in {'zip', 'rar'} or depth < limit}
-    return replace(definition, body=GraphBody((Call('inspect', 'command.material.inspect', {'material': InputRef('material')}), DispatchCall('format', OutputRef('inspect', 'inspection'), alternatives, inputs={'issue': InputRef('issue')}, forwarded=InputRef('material'), alternative_parameters={fmt:{'format':fmt, **({'archive_depth': depth + 1} if fmt in {'zip','rar'} else {})} for fmt in alternatives})), {'dataset': OutputRef('format', 'dataset')}))
+    return replace(definition, body=GraphBody((Call('inspect', 'command.material.inspect', {'material': InputRef('material')}), DispatchCall('format', OutputRef('inspect', 'inspection'), alternatives, inputs={'issue': InputRef('issue')}, forwarded=InputRef('material'), alternative_parameters={fmt:{'format':fmt, **({'archive_depth': depth + 1} if fmt in {'zip','rar'} else {})} for fmt in alternatives})), {'dataset': OutputRef('format', 'dataset'), 'assessment': OutputRef('format', 'dataset', 'assessment')}))
 
 def archive(definition, values, parameters, record, catalog=None):
     depth = max(1, parameters.get('archive_depth', 1))
@@ -63,13 +63,15 @@ def archive(definition, values, parameters, record, catalog=None):
                 'tables': OutputRef('select', 'tables'), 'issue': InputRef('issue')}),
             Call('validate', 'command.observations.validate', {'dataset': OutputRef('interpret', 'dataset')}),
         )
-        return replace(definition, body=GraphBody(steps, {'dataset': OutputRef('validate', 'dataset')},
+        return replace(definition, body=GraphBody(steps, {'dataset': OutputRef('validate', 'dataset'), 'assessment': OutputRef('validate', 'assessment')},
             required_checks=('validate',)))
     if archive_mode in {'workbook_collection', 'dbf_collection'}:
         formats = ('dbf',) if archive_mode == 'dbf_collection' else ('xls', 'xlsx', 'xlsb', 'xlsm')
         decoder = 'command.dbf.decode' if archive_mode == 'dbf_collection' else 'command.workbook.decode'
-        return replace(definition, body=GraphBody((Call('unpack', 'command.archive.unpack', {'material': InputRef('material')}), Call('members', 'command.material.select', {'materials': OutputRef('unpack', 'members')}, {'formats': formats}), MapCall('decode', decoder, OutputRef('members', 'materials'), item_input='material', output_port='physical'), Call('select', 'command.table.extract', {'physical': OutputRef('decode', 'items')}), Call('interpret', 'command.table.interpret', {'tables': OutputRef('select', 'tables'), 'issue': InputRef('issue')}), Call('validate', 'command.observations.validate', {'dataset': OutputRef('interpret', 'dataset')})), {'dataset': OutputRef('validate', 'dataset')}, required_checks=('validate',)))
+        return replace(definition, body=GraphBody((Call('unpack', 'command.archive.unpack', {'material': InputRef('material')}), Call('members', 'command.material.select', {'materials': OutputRef('unpack', 'members')}, {'formats': formats}), MapCall('decode', decoder, OutputRef('members', 'materials'), item_input='material', output_port='physical'), Call('select', 'command.table.extract', {'physical': OutputRef('decode', 'items')}), Call('interpret', 'command.table.interpret', {'tables': OutputRef('select', 'tables'), 'issue': InputRef('issue')}), Call('validate', 'command.observations.validate', {'dataset': OutputRef('interpret', 'dataset')})), {'dataset': OutputRef('validate', 'dataset'), 'assessment': OutputRef('validate', 'assessment')}, required_checks=('validate',)))
     formats = ('xls', 'xlsx', 'xlsb', 'xlsm', 'pdf', 'doc', 'docx', 'json', 'csv', 'dbf')
     if depth < limit:
         formats += ('zip', 'rar')
-    return replace(definition, body=GraphBody((Call('unpack', 'command.archive.unpack', {'material': InputRef('material')}), Call('selected', 'command.material.select', {'materials': OutputRef('unpack', 'members')}, {'formats': formats}), MapCall('members', 'operation.series.extract_any', OutputRef('selected', 'materials'), item_input='material', output_port='dataset', parameters={'format': None, 'archive_depth': depth}), Call('merge', 'command.observations.merge', {'datasets': OutputRef('members', 'items')})), {'dataset': OutputRef('merge', 'dataset')}))
+    return replace(definition, body=GraphBody((Call('unpack', 'command.archive.unpack', {'material': InputRef('material')}), Call('selected', 'command.material.select', {'materials': OutputRef('unpack', 'members')}, {'formats': formats}), MapCall('members', 'operation.series.extract_any', OutputRef('selected', 'materials'), item_input='material', output_port='dataset', parameters={'format': None, 'archive_depth': depth}), Call('merge', 'command.observations.merge', {'datasets': OutputRef('members', 'items')}),
+        Call('validate', 'command.observations.validate', {'dataset': OutputRef('merge', 'dataset')})),
+        {'dataset': OutputRef('validate', 'dataset'), 'assessment': OutputRef('validate', 'assessment')}, required_checks=('validate',)))

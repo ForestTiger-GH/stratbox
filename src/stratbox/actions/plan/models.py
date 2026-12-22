@@ -18,7 +18,7 @@ from stratbox.actions.model.reuse import validate_command_reuse
 from stratbox.shared.execution import DEFAULT_PARALLELISM
 
 
-PLAN_SCHEMA_EPOCH = 6
+PLAN_SCHEMA_EPOCH = 7
 
 
 def _freeze_controls(task):
@@ -305,11 +305,20 @@ class PreparedTransition:
     outputs: tuple[Produces, ...]
     obligations: tuple[Obligation, ...]
     requested: tuple[str, ...]
+    asset_id: str | None = None
+    source_profile: str | None = None
+    profile: str | None = None
+    profile_identity: str | None = None
+    format: str | None = None
+    period: object = None
+    purpose: str | None = None
+    binding_digest: str = ''
 
     def __post_init__(self):
         for key in ('inputs', 'outputs', 'obligations', 'requested'):
             object.__setattr__(self, key, tuple(getattr(self, key)))
         if (not self.case or len(self.digest) != 64 or not isinstance(self.function, Function)
+                or len(self.binding_digest) != 64
                 or any(not isinstance(need, Need) for need in self.inputs)
                 or any(not isinstance(output, Produces) for output in self.outputs)
                 or any(not isinstance(item, Obligation) for item in self.obligations)):

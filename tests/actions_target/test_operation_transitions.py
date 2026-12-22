@@ -35,7 +35,9 @@ def test_position_matrix_is_complete_and_portable():
 def test_standard_declarations_and_analysis_allowlist():
     snapshot = catalog_snapshot()
     operations = snapshot.actions.list(kind='operation')
-    assert len(operations) == 52
+    added = {'operation.' + name for name in ('inventory.inspect', 'processing.assess',
+        'originals.open', 'originals.retain', 'records.encode', 'records.retain')}
+    assert len({op.id for op in operations} - added) == 52
     assert {variant.operation for variant in snapshot.transitions.find()} == {op.id for op in operations}
     for op in operations:
         assert isinstance(op.function, Function)
@@ -86,8 +88,13 @@ def test_target_binding_and_named_entrances():
     snapshot = catalog_snapshot()
     index = snapshot.transitions
     found = index.find(operation='operation.series.extract_any', target='cbr.reporting_forms.f101',
-                       input_role='readables', output_role='records', method='command.table.interpret')
-    assert {item.case for item in found} == {'physical', 'tables'}
+                       output_role='records', method='command.table.interpret')
+    assert {item.case for item in found} == {'material', 'physical', 'tables'}
+    assert not index.find(operation='operation.series.extract_any', input_role='readables')
+    assert not index.find(operation='operation.readables.restore_dbf', output_role='readables')
+    assert not index.find(operation='operation.dbf.export_csv', output_role='readables')
+    assert all(port.position is None for item in found for port in item.transition.needs
+               if port.port in {'physical', 'tables'})
     assert all(item.status == 'applicable' for item in found)
     assert not index.find(operation='operation.rosstat.population.extract', target='cbr.reporting_forms.f101')
     pair, = index.find(operation='operation.rosstat.population.extract', output_role='records')
@@ -166,3 +173,50 @@ def test_machine_filters_before_pagination_and_stays_bounded():
         assert len(json.dumps(compact.entries, separators=(',', ':')).encode()) <= 1024
     finally:
         box.close()
+
+
+def test_discovery_separates_authored_capability_from_live_evidence():
+    index = catalog_snapshot().transitions
+    query = {'operation': 'operation.series.extract_any', 'target': 'fns.sme'}
+    assert index.assess(**query, source_profile='legal') == 'unsupported_profile'
+    assert index.assess(**query, asset_id='statistics', source_profile='sme') == 'applicable'
+    assert index.assess(**query, availability='reachable') == 'unknown_reachability'
+    assert index.assess(**query, availability='satisfied') == 'unmet_evidence'
+    assert index.assess(operation='operation.unknown', target='fns.sme') == 'no_capability'
+    assert not index.find(**query, asset_id='main')
+    assert index.find(operation='operation.observations.align', function='harmonisation')
+    assert not index.find(operation='operation.observations.align', function='integration')
+    for item in index.find(**query):
+        assert item.transition.closure({'assessment'}) == {'dataset', 'assessment'}
+        assert item.transition.allowed_effects == ()
+        assert item.transition.required_checks == ('command.observations.validate',)
+        assert not any(rule.trigger.value == 'managed' for rule in item.transition.obligations)
+
+
+def test_same_port_candidates_need_an_exact_case_and_current_witness():
+    op = _pair()
+    first, = op.transitions
+    op = replace(op, transitions=(first, replace(first, id='other')))
+    snapshot = catalog_snapshot(actions=ActionCatalog({op.id: op}), domains=DomainCatalog({}))
+    with pytest.raises(StratboxValueError, match='transition_unavailable'):
+        choose(snapshot, op, None, {'value'})
+    item = choose(snapshot, op, None, {'value'}, parameters={'transition_case': 'other'})
+    assert item.case == 'other'
+    assert choose(snapshot, op, None, {'value'}, parameters={'transition_digest': item.digest}) == item
+    with pytest.raises(StratboxValueError, match='transition_unavailable'):
+        choose(snapshot, op, None, {'value'}, parameters={
+            'transition_case': first.id, 'transition_digest': item.digest})
+
+
+def test_unresolved_guards_and_false_transcription_claims_are_invalid():
+    from stratbox.shared.data.qualifications import RuleRef
+
+    op = _pair()
+    case, = op.transitions
+    op = replace(op, transitions=(replace(case, guards=(RuleRef('missing.rule', 'v1'),)),))
+    with pytest.raises(StratboxValueError, match='transition_binding'):
+        catalog_snapshot(actions=ActionCatalog({op.id: op}), domains=DomainCatalog({}))
+    with pytest.raises(StratboxValueError, match='invalid_transition'):
+        Need('tables', 'tables', Position.READABLES)
+    with pytest.raises(StratboxValueError, match='invalid_transition'):
+        Produces('physical', 'physical', Position.READABLES)
