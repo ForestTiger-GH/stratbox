@@ -8,6 +8,8 @@ import re
 from stratbox.actions.products.regional_mart.periods.catalog import ESCROW, INDUSTRY, POPULATION
 from stratbox.actions.products.regional_mart.periods.evidence import Source
 from stratbox.actions.products.regional_mart.contracts import PREPARED_SCHEMA
+from stratbox.domains.fns.common.calendars import aligned
+from stratbox.domains.fns.methods.products.requirements import SERIES as REGISTERS
 from stratbox.domains.cbr.common.escrow import escrow_issue_slot, record_method
 from stratbox.domains.cbr.series.regional_finance import FINANCIAL_TABLES
 from stratbox.domains.rosstat.common.population.editions import CHANNELS, LAYOUTS, OPERATIONAL
@@ -64,8 +66,9 @@ def _in_calendar(target, issue, cutoff):
     day = date.fromisoformat(issue)
     if target == ESCROW:
         day = escrow_issue_slot(day)
-    if target == 'fns.sme':
-        return date(2019, 12, 1) <= day < cutoff.replace(day=1)
+    if target in REGISTERS:
+        position = aligned(target, day)
+        return position is not None and date(2020, 1, 1) <= position <= cutoff.replace(day=1)
     first = date(2019, 2, 1) if target.endswith('issuance_0104a') else date(2020, 1, 1)
     return first <= day <= cutoff.replace(day=1)
 

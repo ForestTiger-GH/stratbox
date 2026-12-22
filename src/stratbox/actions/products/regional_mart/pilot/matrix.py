@@ -8,6 +8,7 @@ from ..prepared import PRESENT, read_prepared
 
 from stratbox.actions.products.regional_mart.contracts import PREPARED_SCHEMA, PRODUCT_ID, PROFILE_ID
 from stratbox.actions.products.regional_mart.pilot.profile import SHEETS
+from stratbox.domains.fns.methods.products.requirements import SME, boundary
 from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.datasets.models import SourceDataset
@@ -104,7 +105,8 @@ def assemble(snapshot: InputSnapshot, *, lower: date, upper: date, members: Iter
         prepared = asset.representation == 'dataset' and asset.format == 'csv' and asset.schema_id == PREPARED_SCHEMA
         if asset.date_basis != sheet.date_basis or not (prepared or asset.representation == 'original'):
             raise ValueError(f'Unsupported representation of {asset.series_id}: {asset.relative_path}.')
-        display_date = reporting_date(asset.source_date, sheet.date_basis)
+        display_date = (reporting_date(boundary(SME, asset.source_date), 'next_month_start')
+                        if asset.series_id == SME else reporting_date(asset.source_date, sheet.date_basis))
         if sheet.date_basis != 'snapshot' and display_date not in axes['monthly']:
             continue
         data = read(asset)

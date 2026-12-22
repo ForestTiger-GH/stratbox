@@ -13,7 +13,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from stratbox.domains.cbr.common.escrow import escrow_comparable
-from stratbox.domains.fns.common.mappings import PREFIXES, epoch
+from stratbox.domains.fns.methods.products.requirements import LEGAL_METRICS, applicable
 from stratbox.domains.rosstat.common.population.editions import LAYOUTS as POPULATION_LAYOUTS
 from stratbox.domains.rosstat.methods.interpretation.regional_industry import INDUSTRY_EDITIONS
 from stratbox.shared.errors import StratboxValueError
@@ -356,9 +356,8 @@ def _period(sheet, day, role='monthly', *, as_of=None):
     if INDUSTRY in sheet.targets:
         return any(day.isoformat()[:7] <= issue and (as_of is None or issue < as_of.isoformat()[:7])
                    for issue in INDUSTRY_EDITIONS)
-    if sheet.metric_id.startswith('fns.1yur.'):
-        issue = day + timedelta(days=1)
-        return sheet.metric_id.split('.')[-1] in PREFIXES[epoch(issue)].values()
+    if sheet.metric_id in LEGAL_METRICS:
+        return applicable(sheet.metric_id, day + timedelta(days=1))
     return True
 
 

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 
+from stratbox.domains.fns.methods.products.requirements import PREPARED as REGISTER, SME, boundary
 from stratbox.domains.cbr.common.escrow import escrow_comparable
 from stratbox.shared.reference.geography import ROWS, registry_digest
 from stratbox.shared.time.reporting_dates import reporting_date
@@ -18,7 +19,7 @@ from .qualification import assess_edition, decide_publication
 _PREPARED = {
     'cbr.project_finance.escrow': ('escrow_balance', 'rub_million', 'next_month_start',
                                    'project_finance.escrow_balance_mln_rub'),
-    'fns.sme': ('sme_entities', 'count', 'same_month_tenth', 'fns.sme.cnt_total'),
+    SME: REGISTER[1:],
 }
 
 
@@ -27,7 +28,8 @@ def _prepared(source, sink):
     if source.target not in _PREPARED or not source.day:
         raise ValueError('Unbound prepared regional series.')
     metric, unit, basis, output = _PREPARED[source.target]
-    period = reporting_date(source.day, basis)
+    period = (reporting_date(boundary(SME, source.day), 'next_month_start')
+              if source.target == SME else reporting_date(source.day, basis))
     for item in read_prepared(source.data()):
         if item.metric_id != metric or item.unit != unit:
             raise ValueError('Prepared observation differs from its declared series.')

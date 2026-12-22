@@ -6,6 +6,8 @@ from contextlib import ExitStack
 from datetime import date, timedelta
 
 from stratbox.actions.products.regional_mart.periods.catalog import ESCROW, sheets_for, targets_for
+from stratbox.domains.fns.common.calendars import candidate
+from stratbox.domains.fns.methods.products.requirements import SERIES as REGISTERS
 from stratbox.domains.cbr.common.escrow import escrow_issue_date
 from stratbox.domains.rosstat.common.population.editions import BULLETIN, OPERATIONAL
 from stratbox.shared.data.selection import IssueQuery
@@ -19,7 +21,7 @@ from stratbox.sdk.space.acquisition.indexes import IndexPool
 from stratbox.sdk.space.acquisition.failures import session_failed, source_failure
 
 _ISSUANCE = 'cbr.corporate_lending.issuance_0104a'
-_DATED = frozenset((_ISSUANCE, 'cbr.corporate_lending.debt_0105a', ESCROW, 'fns.sme', 'fns.1yur', *_REVIEWED))
+_DATED = frozenset((_ISSUANCE, 'cbr.corporate_lending.debt_0105a', ESCROW, *REGISTERS, *_REVIEWED))
 _UNAVAILABLE = (ExecutionFailure, ValueError, FileNotFoundError, TimeoutError, ConnectionError)
 
 
@@ -32,9 +34,10 @@ def _issues(target: str, cutoff: date, available=()) -> set[str]:
     result = set()
     while first <= boundary:
         stamp = escrow_issue_date(first) if target == ESCROW else first
-        if target == 'fns.sme':
-            stamp = (first - timedelta(days=1)).replace(day=10)
-        result.add(stamp.isoformat())
+        if target in REGISTERS:
+            stamp = candidate(target, first)
+        if stamp is not None:
+            result.add(stamp.isoformat())
         first = (first + timedelta(days=31)).replace(day=1)
     return result
 

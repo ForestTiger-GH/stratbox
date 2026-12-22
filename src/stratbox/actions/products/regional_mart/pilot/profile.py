@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 
+from stratbox.domains.fns.methods.products.requirements import PREPARED as REGISTER
 from stratbox.shared.time.reporting_dates import DateBasis
 
 from ..contracts import PROFILE_ID, ROLES
@@ -21,7 +22,7 @@ class SheetSpec:
 SHEETS = (
     SheetSpec('escrow_balance', 'Средства на счетах эскроу', 'cbr.project_finance.escrow',
               'rub_million', 'next_month_start'),
-    SheetSpec('sme_entities', 'Субъекты МСП', 'fns.sme', 'count', 'same_month_tenth'),
+    SheetSpec(REGISTER[1], 'Субъекты МСП', REGISTER[0], REGISTER[2], REGISTER[3]),
     SheetSpec('territorial_offices', 'Банковские офисы', 'cbr.service_network.territorial_offices',
               'count', 'snapshot'),
 )

@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from functools import lru_cache
 
+from stratbox.domains.fns.methods.products.requirements import LEGAL, LEGAL_METRICS, REGISTER_METRICS, SME
 from stratbox.shared.time.aggregation import PeriodRule
 from ..contracts import DEFAULT_PROFILE, PERIOD_PROFILES
 
@@ -106,24 +107,25 @@ def _funding():
 
 
 def _legal():
-    for metric, name, label in (
-        ('not_ceased', 'НеПрекратили', 'ЮЛ, не прекратившие деятельность'),
-        ('bankruptcy_proceedings', 'ВБанкротстве', 'ЮЛ в процедурах банкротства'),
-        ('ceased_bankruptcy_liquidation', 'ЛиквБанкротство', 'ЮЛ, ликвидированные в порядке банкротства · показатель формы на дату'),
-    ):
-        yield Sheet('fns.1yur.all.'+metric, 'ЮЛ_'+name, label, COUNT, 'ФНС · 1-ЮР', ('fns.1yur',))
+    for metric, (name, label) in zip(LEGAL_METRICS, (
+        ('НеПрекратили', 'ЮЛ, не прекратившие деятельность'),
+        ('ВБанкротстве', 'ЮЛ в процедурах банкротства'),
+        ('ЛиквБанкротство', 'ЮЛ, ликвидированные в порядке банкротства · показатель формы на дату'),
+    ), strict=True):
+        yield Sheet(metric, 'ЮЛ_'+name, label, COUNT, 'ФНС · 1-ЮР', (LEGAL,))
 
 
 def _register(role):
     basis = {'monthly': '10-е число месяца', 'quarterly': '10-е число последнего месяца квартала',
              'annual': '10 декабря'}[role]
     source = 'ФНС · ЕРМСП · ' + basis
-    for metric, name in (('cnt_total', 'Всего'), ('cnt_ul_total', 'ЮЛ'), ('cnt_ip_total', 'ИП')):
-        yield Sheet('fns.sme.'+metric, 'МСП_'+name, 'Субъекты МСП · '+name, COUNT, source, ('fns.sme',))
-    for code, segment in (('all_', ''), ('cnt_ul_', 'ЮЛ_'), ('cnt_ip_', 'ИП_')):
-        for size, name in (('micro', 'Микро'), ('mini', 'Малые'), ('normal', 'Средние')):
-            yield Sheet('fns.sme.'+code+size, 'МСП_'+segment+name,
-                        'МСП · '+segment.replace('_', ' · ')+name, COUNT, source, ('fns.sme',))
+    for metric, name in zip(REGISTER_METRICS[:3], ('Всего', 'ЮЛ', 'ИП'), strict=True):
+        yield Sheet(metric, 'МСП_'+name, 'Субъекты МСП · '+name, COUNT, source, (SME,))
+    for metrics, segment in ((REGISTER_METRICS[9:], ''), (REGISTER_METRICS[3:6], 'ЮЛ_'),
+                             (REGISTER_METRICS[6:9], 'ИП_')):
+        for metric, name in zip(metrics, ('Микро', 'Малые', 'Средние'), strict=True):
+            yield Sheet(metric, 'МСП_'+segment+name,
+                        'МСП · '+segment.replace('_', ' · ')+name, COUNT, source, (SME,))
 
 
 def _project_finance(role):
