@@ -382,9 +382,37 @@ def space_fixtures():
         pin, query, page, member, scope, goal, policy, profile)}
 
 
+def statistical_fixtures():
+    from stratbox.shared.data.datasets.statistical import RecordProfile, StatisticalCoverage, StatisticalTable
+    from stratbox.shared.data.harmonisation.proof import PropertyReceipt
+    from stratbox.shared.data.harmonisation.selection import StatisticalSelection
+    from stratbox.shared.data.harmonisation.specs import IndicatorSpec, MemberSpec, FieldBinding, ExtractionSpec, RuleSpec
+
+    titles = {'ru': 'ru-title', 'en': 'Number of units'}
+    concept = IndicatorSpec('sample.count', 'sample', 'counted', 'Units in scope', 'all units', 'stock',
+        'as_of', 'monthly', 'unit', 1, 'disjoint_only', titles, titles, titles)
+    member = MemberSpec(concept.id, {}, titles, titles)
+    binding = FieldBinding('sample.source', 'main', 's1', 'flat', 'amount', 'unit', 1, concept.id, 'counted')
+    extraction = ExtractionSpec('table', {'n': 'amount'})
+    rule = RuleSpec('sample.role', 'role', 'identify', binding.series)
+    selection = StatisticalSelection((concept.id,), properties=('role',))
+    profile = RecordProfile('sample.native', 'native', 's1', ('area', 'amount'), ('area',), ('amount',),
+                            'explicit', ('issue',), 'table', 'table', 'projection', ('source',))
+    coverage = StatisticalCoverage('all', ('A',), ('A',))
+    row = {'area': 'A', 'value': 12, 'raw_token': '12', 'unit': 'unit', 'scale': 1,
+           'value_status': 'reported', 'period': date(2026, 9, 1), 'evidence_ref': 'A:n'}
+    table = StatisticalTable('native', binding.series, '2026-09', 'a', 'table', (row,), ('area',), coverage,
+                             origin='observed', method='extract', definition=concept.definition_id)
+    receipt = PropertyReceipt(table.identity, coverage.scope, 'role', rule.identity, concept.definition_id,
+                              coverage.identity, exact_fingerprint(('amount',)))
+    return {value.__semantic_type_id__: value for value in (
+        concept, member, binding, extraction, rule, selection, profile, coverage, table, receipt)}
+
+
 SAMPLES = standard_fixtures()
 SAMPLES.update(space_fixtures())
 LIFECYCLE_SAMPLES = lifecycle_fixtures(SAMPLES)
+LIFECYCLE_SAMPLES.update(statistical_fixtures())
 SAMPLES.update(LIFECYCLE_SAMPLES)
 from product_lifecycle_fixtures import product_lifecycle_fixtures
 PRODUCT_LIFECYCLE_SAMPLES = product_lifecycle_fixtures()
