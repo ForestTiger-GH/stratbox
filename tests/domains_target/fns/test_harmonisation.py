@@ -99,6 +99,7 @@ def test_history_rebinds_codes_keeps_candidates_and_reports_breaks():
     editions = evaluate(resolved)
     assert len({table.edition for table in editions['dataset']}) == 2
     assert any(gap.startswith('revision_alternative/') for gap in editions['gaps'])
+    assert sorted(t.additions['comparable'][0] for t in editions['dataset']) == [False, True]
     with pytest.raises(ValueError):
         resolve_revisions((a, _source(_legal('2023-01-01', 244), 'corrected')), RevisionPolicy())
 

@@ -46,7 +46,8 @@ class Metrics:
         hits = []
         for series, service in self._services(domain):
             synonym = service.synonym(key)
-            for code, member in service.codes(series).items():
+            for code, binding in service.codes(series).items():
+                member = projection.members[binding.key]
                 concept = projection.indicators[member.indicator_id]
                 terms = [concept.id, code]
                 for lang in (language,) if language else ('en', 'ru'):

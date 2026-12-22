@@ -57,6 +57,7 @@ def _comparable(table, deps, use):
             if record.get('status') == 'conflict':
                 affected.add((record.get('subject'), record.get('field')))
     observed = set(table.coverage.observed)
+    alternatives = set(table.semantics.get('revision_alternatives', ()))
     for i, row in enumerate(table.rows):
         region = row['level'], row['region_code'] or row['region_name'], row['perimeter']
         subject = (row['region_code'] + ':' if row['region_code'] else '') + row['region_name']
@@ -65,7 +66,8 @@ def _comparable(table, deps, use):
         yield bool(deps['territory'][i] and deps['aligned_date'][i] and deps['quantity'][i] is not None
                    and use in concept.allowed_uses and concept.measure_kind == 'stock'
                    and row['value_status'] == 'reported' and multiplicity[keys[i]] == 1
-                   and not blocked and row['coordinate'] in observed)
+                   and not blocked and row['coordinate'] in observed
+                   and (row['metric'], row['evidence_ref']) not in alternatives)
 
 
 def evaluate(dataset, properties=(), languages=('ru', 'en'), use='regional', *, full=True):

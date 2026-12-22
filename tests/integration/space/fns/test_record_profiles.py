@@ -78,3 +78,17 @@ def test_repeated_field_selection_never_promotes_a_region_subset():
     assert narrow.coverage.scope != project(table, ('M04',), profile='R3').coverage.scope
     with pytest.raises(ValueError):
         project_regions(narrow, ('M04',), profile='R3', regions=('50',))
+
+
+def test_validation_rebuilds_control_values_and_scope():
+    from stratbox.domains.fns.methods.records.validate import verify
+
+    series, issue, data = fixture('R3')
+    table = read_wide(series, issue, data, 'R3', ('M04',))
+    assert verify(table).complete
+    with pytest.raises(ValueError):
+        verify(replace(table, coverage=replace(table.coverage, scope='unproved')))
+    with pytest.raises(ValueError):
+        verify(replace(table, rows=(dict(table.rows[0], value=0),)))
+    with pytest.raises(ValueError):
+        verify(replace(table, rows=(dict(table.rows[0], alias='ul_total'),)))

@@ -60,7 +60,7 @@ LEGAL_ENTITIES = author_source(SeriesSpec(
             MethodRef("stratbox.domains.fns.methods.records.validate:validate"), LEGAL_RULES),
         "command.observations.standardise": CommandSpec(
             MethodRef("stratbox.domains.fns.methods.alignment:standardise"),
-            LEGAL_RULES, Applicability(source_ids={"fns.1yur"})),
+            LEGAL_RULES, Applicability(source_ids={"fns.1yur"}), direct_errors=METHODS_LEGAL_ENTITIES_ALIGN),
         "command.observations.align": CommandSpec(MethodRef("stratbox.domains.fns.methods.alignment.legal_entities:align"),
             LEGAL_RULES, Applicability(source_ids={"fns.1yur"}), direct_errors=METHODS_LEGAL_ENTITIES_ALIGN),
     },

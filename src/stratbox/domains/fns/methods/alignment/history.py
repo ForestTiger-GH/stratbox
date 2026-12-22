@@ -1,7 +1,9 @@
 """Return separately proved release tables. No synthetic history key enters a date rule."""
 from collections import defaultdict
+from dataclasses import replace
 
 from stratbox.domains.fns.methods.alignment import evaluate
+from stratbox.domains.fns.methods.records import native
 from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.data.datasets.models import SourceDataset
 from stratbox.shared.data.history.ledger import history_for
@@ -21,14 +23,22 @@ def evaluate_history(dataset, properties, languages, use, *, full):
         member = members[key]
         semantics = {**stable_semantics(dataset),
                      **dataset.semantics.get('source_issues', {}).get(member.content_identity, {})}
-        cells = tuple(rows[item.row_identity] for item in sorted(candidates, key=lambda item: item.ordinal))
-        piece = SourceDataset(member.source_id, cells, semantics, member.issue_id, (member.content_identity,))
-        result = evaluate(piece, properties, languages, use, full=full)
+        ordered = sorted(candidates, key=lambda item: item.ordinal)
+        cells = tuple(rows[item.row_identity] for item in ordered)
+        piece = SourceDataset(member.source_id, cells, semantics, member.issue_id, (member.identity,))
+        table = native(piece)
+        # Revisions are selected per coordinate. An edition can contain both selected
+        # and superseded rows. Keep every native value and qualify only representatives.
+        alternatives = tuple((rows[item.row_identity]['metric'], rows[item.row_identity]['evidence_ref'])
+                             for item in ordered if item.identity not in selected)
+        if alternatives:
+            table = replace(table, semantics=dict(table.semantics, revision_alternatives=alternatives))
+        result = evaluate(table, properties, languages, use, full=full)
         releases.append(result['dataset'])
         proofs.extend(result['applications'])
         unresolved.extend(result['unresolved'])
         gaps.extend(result['gaps'])
-        if any(item.identity not in selected for item in candidates):
+        if alternatives:
             gaps.append('revision_alternative/' + key)
     if len({item.semantics.get('profile') for item in releases}) > 1:
         gaps.append('profile_break')

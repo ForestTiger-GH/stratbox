@@ -48,7 +48,7 @@ SME = author_source(SeriesSpec(
             MethodRef("stratbox.domains.fns.methods.records.validate:validate"), SME_RULES),
         "command.observations.standardise": CommandSpec(
             MethodRef("stratbox.domains.fns.methods.alignment:standardise"),
-            SME_RULES, Applicability(source_ids={"fns.sme"})),
+            SME_RULES, Applicability(source_ids={"fns.sme"}), direct_errors=METHODS_SME_ALIGN_OBSERVATIONS),
         "command.observations.align": CommandSpec(MethodRef("stratbox.domains.fns.methods.alignment.sme:align_observations"),
             SME_RULES, Applicability(source_ids={"fns.sme"}), direct_errors=METHODS_SME_ALIGN_OBSERVATIONS),
     },
