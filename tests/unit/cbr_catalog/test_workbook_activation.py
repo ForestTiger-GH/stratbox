@@ -52,3 +52,28 @@ def test_public_directory_lists_held_scopes_and_only_executable_formulas():
             plan = plan_table(Goal('calculation', target=item['series'], result='records', table=key))
             assert plan['profile'] in item['profiles']
             assert set(plan['fields'] + plan['controls']) <= set(item['tables'])
+
+
+def test_all_workbooks_inherit_standard_alignment_selectors_at_binding():
+    import pytest
+    from stratbox.actions.catalog import catalog_snapshot
+    from stratbox.actions.model.parameter_profiles import parameter_contracts
+    from stratbox.actions.preparation.binding import bind_command
+    from stratbox.domains.cbr.domain import _SERIES
+
+    snapshot = catalog_snapshot()
+    supplied = {'properties': ('quantity',), 'languages': ('en',), 'use': 'regional'}
+    expected = parameter_contracts(tuple(supplied))
+    originals = {series.id: series for series in _SERIES}
+    for key in BOOKS:
+        record = DOMAIN.series[key]
+        align = 'command.observations.align'
+        assert record.commands[align] == originals[key].commands[align]
+        for action in (align, 'command.observations.standardise'):
+            definition = snapshot.actions.get(action)
+            schema = snapshot.parameters_for(action, key)
+            assert all(schema[name] == contract for name, contract in expected.items())
+            bound = bind_command(definition, record, key, supplied, {}, rule_definitions=snapshot.rules)
+            assert all(bound.parameters[name] == value for name, value in supplied.items())
+            with pytest.raises(TypeError, match='parameter.type_mismatch'):
+                bind_command(definition, record, key, {'languages': 'en'}, {}, rule_definitions=snapshot.rules)

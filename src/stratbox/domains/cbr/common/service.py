@@ -67,8 +67,8 @@ def declare(record):
             commands['command.table.interpret'].settings, spec.applicability,
             parameters=parameter_contracts(('fields', 'statistical_selection')),
             direct_errors=(ErrorRef('statistics.invalid_selection'),))
-    commands['command.observations.align'] = replace(
-        spec, parameters=parameter_contracts(('properties', 'languages', 'use')))
+    # The standard action owns its selectors. Changing the authored alignment
+    # here would invalidate the rule reference attached by author_source.
     commands['command.observations.standardise'] = CommandSpec(
         MethodRef('stratbox.domains.cbr.methods.alignment.sheets:standardise'),
         spec.settings, spec.applicability, parameters=parameter_contracts(('properties', 'languages', 'use')))
