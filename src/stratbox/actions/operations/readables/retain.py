@@ -6,11 +6,12 @@ from stratbox.actions.model import Call, Function, InputRef, OutputRef
 from stratbox.actions.operations._builders import op
 from stratbox.actions.operations._ports import case
 
-_INPUTS = {**VERIFY.inputs, 'destination': replace(SAVE.inputs['destination'], required=True)}
+_INPUTS = {**VERIFY.inputs, 'review': replace(VERIFY.inputs['review'], required=True),
+           'destination': replace(SAVE.inputs['destination'], required=True)}
 _OUTPUTS = {**SAVE.outputs, 'evidence': VERIFY.outputs['evidence']}
 DEFINITION = op(
     'operation.readables.retain', _INPUTS,
-    (Call('verify', VERIFY.id, {key: InputRef(key) for key in VERIFY.inputs}),
+    (Call('verify', VERIFY.id, {key: InputRef(key) for key in VERIFY.inputs}, {'use': 'retention'}),
      Call('save', SAVE.id, {'material': OutputRef('verify', 'publication'),
                             'destination': InputRef('destination')})),
     {**{k: OutputRef('save', k) for k in SAVE.outputs}, 'evidence': OutputRef('verify', 'evidence')},

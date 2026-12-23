@@ -53,4 +53,7 @@ def open_rendition(inputs, settings, context):
     claim = inputs['claim']
     if context.parameters.get('source_id', claim.get('target')) != claim.get('target'):
         raise StratboxValueError('source.context_conflict')
-    return open_rendition(inputs['publication'], claim, inputs.get('review'))
+    result = open_rendition(inputs['publication'], claim, inputs.get('review'))
+    if context.parameters.get('use') == 'retention' and result['evidence']['review'] != 'accepted':
+        raise StratboxValueError('statistics.profile_invalid')
+    return result

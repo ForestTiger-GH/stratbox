@@ -88,3 +88,17 @@ def test_named_drafts_share_provider_and_review_retains_only_the_rendition(tmp_p
         with pytest.raises(ValueError, match='invalid_readable_pin'):
             space.prepare(Request((Goal('read', target=TARGET, result='readables', issue=issue,
                                         inputs={'reference': ref}),), read_from=('originals',)))
+
+
+def test_retention_rejects_reviewer_refusal_before_any_artifact_write():
+    from types import SimpleNamespace
+    from stratbox.core.commands.publications import open_rendition as verify
+
+    source = Material(b'abc', source_id=TARGET, metadata={'asset_id': 'a', 'issue_id': '2026-04-01'})
+    claim = request(source, PROFILE)
+    material = encode(LocalFixture().transcribe(source.data, claim), claim)['publication']
+    inputs = dict(publication=material, claim=claim,
+                  review=dict(sha256=material.identity.sha256, decision='rejected', reviewer='fixture'))
+    with pytest.raises(StratboxValueError):
+        verify(inputs, None, SimpleNamespace(parameters={'use': 'retention'}))
+    assert verify(inputs, None, SimpleNamespace(parameters={}))['evidence']['review'] == 'rejected'
