@@ -239,3 +239,25 @@ def test_locality_abbreviations_and_federal_city_groups():
     add("", "Городской округ Майкоп", "borough")
     assert rows[-1]["qualified_name"] == "Городской округ Майкоп"
     assert hierarchy.finish()["counts"]["unresolved"] == 0
+
+
+def test_printed_boundary_errors_do_not_attach_the_next_city_to_the_previous_district():
+    from types import SimpleNamespace
+    from stratbox.domains.rosstat.methods.population.values import Hierarchy, municipal_kind
+
+    items = []
+    outlet = SimpleNamespace(add=items.append)
+    hierarchy = Hierarchy({"municipalities": outlet, "localities": outlet}, "2024")
+    for number, name in enumerate(("Псковская область", "Локнянский муниципальный округ",
+                                   "Невельский муниипальный округ", "г Невель"), 1):
+        kind = "subject" if number == 1 else municipal_kind(name, False)
+        hierarchy.add(dict(source_label=name, row_kind=kind, source_row=number, quality_flags="[]",
+                           region_id="sb-ru:pskov@subject", total="1", total_status="reported",
+                           rural="0", rural_status="reported", urban="1", urban_status="reported"))
+    assert [item["qualified_name"] for item in items] == [
+        "Локнянский муниципальный округ", "Невельский муниипальный округ",
+        "Невельский муниипальный округ / г Невель"]
+    assert municipal_kind("Лаганский мунципальный район", False) == "district"
+    assert municipal_kind("Сельское посление Хапчерангинское", False) == "settlement"
+    assert municipal_kind("Межселённые территории района", False) == "inter_settlement"
+    assert municipal_kind("Ленинский", False) == "unknown"

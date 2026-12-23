@@ -64,8 +64,23 @@ def territory(label, issue, *, regional=False):
     return result if result.row_id else None
 
 
+# Classification aliases only. Output names and evidence retain publisher spelling.
+_PUBLISHED_SPELLINGS = {
+    "муниипальный": "муниципальный", "мунципальный": "муниципальный",
+    "муиципальный": "муниципальный", "селькое": "сельское",
+    "посление": "поселение", "поселегие": "поселение",
+    "cельское": "сельское",  # initial Latin c
+}
+_SHORT_DISTRICTS = frozenset({
+    "заводской", "ленинский", "октябрьский", "старопромысловский", "правобережный",
+    "падунский", "центральный", "демский", "калининский", "кировский", "орджоникидзевский",
+    "советский", "железнодорожный", "киевский", "промышленный",
+})
+
+
 def municipal_kind(label, empty):
-    key = " ".join(label.casefold().split())
+    key = " ".join(_PUBLISHED_SPELLINGS.get(word, word)
+                   for word in label.casefold().replace("ё", "е").split())
     if empty and (key.endswith(":") or key.startswith(("в том числе", "из них", "внутригородские районы"))):
         return "section"
     if key.startswith(("итого", "всего", "в том числе", "из них")):
@@ -74,18 +89,24 @@ def municipal_kind(label, empty):
         return "inter_settlement"
     if "внутригородск" in key or "внутригородское муниципальное образование" in key:
         return "intra_city"
-    if "муниципальный район" in key:
+    if (key == "коми-пермяцкий округ" or "территория с особым статусом" in key
+            or key.startswith("муниципальные образования территории с особым статусом")
+            or key.startswith("бежтинский участок")):
+        return "territorial_group"
+    if "муниципальный район" in key or key == "муниципальный чукотский район":
         return "district"
     if "городской округ" in key or "муниципальный округ" in key:
         return "borough"
     if ("сельское поселение" in key or "городское поселение" in key
-            or key.startswith(("cельское поселение ", "сельское национальное поселение "))
-            or key.endswith((" сельсовет", " городское муниципальное образование",
+            or key.startswith("сельское национальное юкагирское поселение ")
+            or key in {"вышетравинское сельское население", "большемордовско-пошатское сельское посел."}
+            or key.endswith((" сельсовет", " сельс. муниципальное образование", " городское муниципальное образование",
                              " сельское муниципальное образование"))):
         return "settlement"
     # Some releases close the abbreviation with a full stop and omit the space.
     if (re.match(r"^(?:г\.|п\.|пгт\.|р\.п\.)\s*[а-яё]", key)
-            or key.startswith(("п ", "пос. ", "населенный пункт ", "населённый пункт "))):
+            or key.startswith(("п ", "пос. ", "населенный пункт ", "н.п. ", "нп "))
+            or key in {"пгг. синдор", "птг. тальменка", "гсимферополь"}):
         return "locality"
     if re.match(r"^(г\.?|город|п\.?\s*г\.?\s*т\.?|р\.?\s*п\.?|рабочий пос[её]лок|"
                 r"пос[её]лок городского типа|пос[её]лок|село|деревня|станица)\s", key):
@@ -254,7 +275,7 @@ class Hierarchy:
             self.counts["controls"] += 1
             # The district heading is a subdivision of the preceding city.
             # A zero in its rural cell can make it a subtotal instead of a section.
-            if re.fullmatch(r"(?:в том числе )?(?:внутри)?городские (?:районы|округа)"
+            if re.fullmatch(r"(?:в том числе )?(?:муниципальные образования[- ]+)?(?:внутри)?городские (?:районы|округа)"
                             r"(?: в составе городского округа)?:?", label.casefold()):
                 self.city_block = self.previous_area
                 self.parent = self.settlement = ""
@@ -279,21 +300,35 @@ class Hierarchy:
         elif self.federal_parent:
             self.parent = self.federal_parent
             kind = "intra_city"
-        elif kind == "unknown" and key.startswith("гп ") and re.fullmatch(r"[0-9]{15}", code):
-            kind = "locality"
+        elif self.region == "sb-ru:amur@subject" and key == "благовещенский район":
+            kind = "district"
+        elif (self.region in {"sb-ru:irkutsk@subject", "sb-ru:sverdlovsk@subject"}
+              and (key.startswith("муниципальное образование ") or key.endswith(" муниципальное образование"))
+              and kind in {"unknown", "settlement"} and "сельское" not in key):
+            kind = "municipal_area"
+        elif kind == "unknown" and re.fullmatch(r"[0-9]{15}", code):
+            if key.startswith(("гп ", "пгт")) or (
+                    key == "балаклава" and self.region == "sb-ru:sevastopol@subject"):
+                kind = "locality"
+        # The 2012 Ryazan release places four districts after the named city
+        # without the subdivision heading used in later releases.
+        if (self.region == "sb-ru:ryazan@subject" and self.issue == "2012"
+                and self.previous_area == "г. Рязань" and key == "железнодорожный район"):
+            self.city_block = self.previous_area
         if row["row_kind"] != kind:
             row = dict(row, row_kind=kind)
         role = "localities" if kind in {"city", "locality"} else "municipalities"
         self.previous_area = label
         if self.city_block and (kind != "unknown" or not (
                 re.search(r"(?:^|\s)(район|округ)(?:\s|$)", key)
+                or key in _SHORT_DISTRICTS
                 or re.fullmatch(r"[0-9]{5}3[0-9]{2}0011000", code))):
             self.city_block = ""
         if self.city_block:
             kind = "intra_city"
             row = dict(row, row_kind=kind)
             names = (self.city_block, label)
-        elif kind in {"district", "borough"}:
+        elif kind in {"district", "borough", "territorial_group", "municipal_area"}:
             self.parent, self.settlement = label, ""
             names = (label,)
         elif role == "localities":
