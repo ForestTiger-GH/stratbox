@@ -250,6 +250,12 @@ def source(box, target, route, issue, supplied, filename, fmt, observed_at, *, l
             if native[0] != target or issue and native[1] != issue:
                 raise ValueError("intake.issue_conflict")
             issue = native[1]
+    if target.startswith("frg."):
+        from stratbox.domains.frank_rg.methods.publications.recognition import recognize
+        rule, native, carrier_format, reason = recognize(name)
+        if reason or rule.source_id != target or carrier_format != fmt or issue and native.text != issue:
+            raise ValueError("intake.issue_conflict")
+        issue = native.text
     if route.slot.startswith("form-0409"):
         from stratbox.sdk.space.intake.recognition import FORM_FILE
         match = FORM_FILE.fullmatch(name)

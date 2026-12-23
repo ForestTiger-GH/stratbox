@@ -87,7 +87,11 @@ def local(space, access, request, demand, route, position, pin, eligible):
                 or not eligible(meta, request.known_at)):
             continue
         if position == 'records':
-            if ref.member != demand.table + '/part-0001.csv':
+            if demand.codec == 'delivery':
+                from .records import record_eligible
+                if ref.member != 'observations/part-0001.csv' or not record_eligible(space, ref, demand.series):
+                    continue
+            elif ref.member != demand.table + '/part-0001.csv':
                 continue
             if demand.codec == 'matrix' and meta.get('writer') != 'compact_matrix':
                 continue
@@ -109,7 +113,7 @@ def local(space, access, request, demand, route, position, pin, eligible):
             return Entrance(position, rejection='unusable')
         return Entrance(position, fingerprint((demand.partition, ref.key, ref.sha256)),
                         ref, ref.size, pending=('verify_bytes',))
-    if (position == 'records' and not refs and not demand.edition and pin is None
+    if (position == 'records' and demand.codec != 'delivery' and not refs and not demand.edition and pin is None
             and request.known_at is None):
         found = _detached(space, demand, route)
         if found:
@@ -119,6 +123,12 @@ def local(space, access, request, demand, route, position, pin, eligible):
 
 def open_table(space, demand, ref):
     owner = service(space._catalog, demand.series)
+    if demand.codec == 'delivery':
+        from .records import records_dataset
+        if ref.size > LIMIT:
+            raise ValueError('records.invalid_size')
+        return dict(dataset=records_dataset(space, ref), source_hash=ref.metadata['source_sha256'],
+                    issue=ref.metadata['issue'])
     if isinstance(ref, Detached):
         if _stamp(space.root, ref.path) != ref.stamp:
             raise ValueError('space.binding_changed')
@@ -155,7 +165,9 @@ def project(space, demand, goal, parent):
     dataset = parent['dataset']
     if dataset.source_id != demand.series:
         raise ValueError('records.source_mismatch')
-    if goal.select or demand.periods:
+    if demand.codec == 'delivery':
+        dataset = owner.select(dataset, metrics=goal.select or (), periods=demand.periods, regions=demand.regions)
+    elif goal.select or demand.periods:
         dataset = owner.select(dataset, metrics=goal.select or (), periods=demand.periods)
     return dict(dataset=dataset, issue=parent['issue'], source_hash=parent.get('source_hash'))
 
@@ -172,6 +184,11 @@ def retain(space, demand, ref, item):
         return (ref,)
     if demand.codec == 'group':
         return retain_group(space, demand, [item])
+    if demand.codec == 'delivery':
+        from .writer import write_records
+        route = space.routes.resolve(demand.series, purpose='originals')
+        return write_records(space, space.capture, route, item['issue'], item['dataset'],
+                             source_sha256=item['source_hash'])
     owner = service(space._catalog, demand.series)
     data = owner.encode(item['dataset'])
     issue = item['issue']

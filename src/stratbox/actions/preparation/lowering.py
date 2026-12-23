@@ -118,6 +118,7 @@ def lower(request, demands, inventory, binding):
                                     context=goal.parameters['transcription'])
                     else:
                         extraction = {'group': 'operation.records.extract_group',
+                                      'delivery': 'operation.series.extract_workbook',
                                       'matrix': 'operation.series.extract_workbook'}.get(d.codec, 'operation.series.extract_any')
                         native = add('extract', key, (source,), action=extraction,
                                      context=route.mask)
@@ -134,6 +135,9 @@ def lower(request, demands, inventory, binding):
                         else:
                             writes.append(add('save_records', key, (value,), context=d.profile))
                     if d.properties:
+                        if d.codec in ('delivery', 'matrix'):
+                            value = add('validate_selection', key, (value,),
+                                        action='command.observations.validate', context=d.series)
                         action = ('operation.observations.align' if 'comparable' in d.properties
                                   else 'operation.observations.standardise')
                         options = property_parameters(goal, d)

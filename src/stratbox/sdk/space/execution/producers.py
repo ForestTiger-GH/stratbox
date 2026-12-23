@@ -30,6 +30,8 @@ def _source(ctx, demand):
 
 
 def _selection(selection, demand, cut, ctx=None):
+    if len(selection.entries) != 1:
+        raise ValueError('goals.revision_conflict' if selection.entries else 'goals.asset_missing')
     entry, = selection.entries
     allowed = {demand.series}
     if demand.codec and ctx:
@@ -240,6 +242,8 @@ def prepare(ctx, step):
             return {'group': (ref,)}
         stored = ctx.space.retain_records(profile=d.profile, dataset=table, selection=table.coverage.scope)
         return {'group': stored['references']}
+    if kind == 'validate_selection':
+        return Call(d.series, {'dataset': parent['dataset']}, {})
     if kind == 'align':
         if d.codec:
             return Call(d.series, {'dataset': parent['dataset']}, {})

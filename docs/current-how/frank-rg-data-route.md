@@ -4,7 +4,7 @@ The domain handles caller-delivered workbooks. A filesystem inventory or supplie
 bytes is the acquisition boundary. Automatic retrieval from a Frank RG website
 is outside the declared source method.
 
-The single catalog is [domain.py](https://github.com/ForestTiger-GH/stratbox/blob/39380804a4ac96987df7286991da20940c437794/src/stratbox/domains/frank_rg/domain.py).
+The single catalog is [domain.py](../../src/stratbox/domains/frank_rg/domain.py).
 Its immutable maps contain fourteen continuing series, one shared delivered-file
 publication channel, shared naming rules, and explicit scientific obligations.
 Series records directly bind standard command IDs to a method, typed settings and
@@ -18,7 +18,7 @@ applicability. Operations and scenarios remain in the shared actions layer.
 | Local acquisition | `command.material.read` | Selected asset locator → exact material and read evidence |
 | Attribution | `command.material.identify` | Material + source/issue claim → identified material |
 | Physical decoding | `command.workbook.decode` | Material → workbook cells and decoder qualifications |
-| Table selection | `command.table.extract` | Physical workbook + explicit table rules → selected evidence |
+| Table selection | `command.table.extract` | Physical workbook + exact anchors or a self-describing matrix → selected evidence |
 | Interpretation | `command.table.interpret` | Selected evidence + semantic cell rules → source dataset |
 | Qualification | `command.observations.validate` | Source dataset → checked dataset and assessment |
 | Placement | `command.observations.align` | Source dataset → integrated dataset retaining native semantics |
@@ -44,6 +44,25 @@ The rejection records the issue, file, digest and diagnostic under
 cannot displace May. The standalone directory archive reports
 `inventory_and_transfer_only` because its scope covers file selection and
 preserving bytes, without workbook decoding.
+
+## Automatic local execution
+
+A named records goal takes a supplied `filename` and `material` or a stored
+original. Use the complete issue key, including e.g. `2026-05 week 3` for a
+weekly report. The accepted full table can be retained once and reopened
+offline using `read_from=("records",)`. The 14 statistical roles are listed in
+[statistics](../../src/stratbox/domains/frank_rg/statistics/__init__.py).
+A selection can restrict metrics, regional subjects and period ends.
+
+The automatic grammar requires a single report title matching the declared
+Russian label, a money unit above the header and unique bank or regional rows.
+Bank and product axes may qualify regional observations. A date column holds
+a balance. Two explicit dates in one interval heading identify a flow. Unknown
+tabs, formulas, ambiguous titles, extra notes and duplicate keys block admission.
+The resulting qualification is `self_describing_matrix`. Publication layout
+review remains open. Supply `STRATBOX_FRANK_RG_CASES` to the opt-in edition
+test in `tests/domains_target/frank_rg/test_captioned_matrices.py` for a
+local JSON array with series, issue, file, sha256, rows and independent cells.
 
 ## Supplied workbook execution
 
@@ -72,7 +91,7 @@ perform neither network access nor storage effects.
 
 ## Explicit semantic rules
 
-`methods/tables.py` owns frozen `TableRules`, `CellRule` and `CellAnchor`.
+`common/layouts.py` owns frozen `TableRules`, `CellRule` and `CellAnchor`.
 A cell states its sheet/coordinate, metric, subject namespace, unit, scale,
 measure kind, economic period, frequency, perimeter and missing-token meanings.
 A stock requires an as-of date; a flow requires an interval.

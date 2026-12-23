@@ -11,7 +11,7 @@ _OUTPUTS = {key: OutputRef('align', key) for key in COMMAND.outputs}
 
 
 def prepare(definition, values, parameters, record, catalog=None):
-    if getattr(record, 'statistical_service', None):
+    if getattr(record, 'statistical_service', None) and 'command.observations.standardise' in record.commands:
         return definition
     outputs = {key: COMMAND.outputs[key] for key in ('dataset', 'assessment')}
     return replace(definition, outputs=outputs,
