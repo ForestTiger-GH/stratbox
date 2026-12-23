@@ -47,14 +47,6 @@ def _bindings():
 
 _BINDINGS = _bindings()
 TARGETS = frozenset(_BINDINGS)
-_CURRENCY = {
-    'итого': 'total', 'врублях': 'rub', 'винвалюте': 'source_fx',
-    'ввалюте': 'source_fx', 'виностраннойвалюте': 'source_fx',
-}
-_PREFIXES = {
-    CORP + 'sme_debt_subj_f': 'мсп', CORP + 'sme_new_loans_subj_f': 'мсп',
-    CORP + 'sme_debt_subj_i': 'ип', CORP + 'sme_new_loans_subj_i': 'ип',
-}
 _MISSING = {
     'dash': 'suppressed', 'withheld': 'suppressed', 'missing': 'unavailable',
     'blank': 'unavailable', 'not_applicable': 'not_applicable', 'unparsed': 'parse_error',
@@ -63,25 +55,9 @@ _MISSING = {
 
 @lru_cache(maxsize=256)
 def _metric(target, title):
-    """The unsuffixed household overdue tab represents all currencies."""
-    key = re.sub(r'[\s.*]+', '', normalize_text(title).lower())
-    prefix = _PREFIXES.get(target)
-    if prefix:
-        key = key.removeprefix(prefix)
-    bindings = _BINDINGS[target]
-    if ('debt', 'total') in bindings:
-        measure = 'debt'
-        for part, candidate in (
-            ('втчпросроченная', 'overdue'), ('втчпросроч', 'overdue'), ('втчпроср', 'overdue'),
-        ):
-            if key.startswith(part):
-                measure, key = candidate, key[len(part):]
-                if not key and candidate == 'overdue' and target.startswith('cbr.household_lending.'):
-                    key = 'итого'
-                break
-    else:
-        measure = next(iter(bindings))[0]
-    return bindings.get((measure, _CURRENCY.get(key)))
+    from stratbox.domains.cbr.methods.tables.statistics.matching import role
+    table = role(FINANCIAL_TABLES[target], title)
+    return _BINDINGS[target].get(tuple(table.split('.'))) if table else None
 
 
 def _flow(metric):

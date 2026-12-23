@@ -18,10 +18,8 @@ class SourceWorkbook:
 
 
 def sheet_variant(settings, name):
-    matches = tuple(item for item in settings.variants if re.fullmatch(item.sheet_pattern, name, re.I))
-    if len(matches) > 1:
-        raise StratboxValueError("cbr.statistics.sheet_variant_ambiguous")
-    return matches[0] if matches else None
+    from .matching import variant
+    return variant(settings, name)
 
 
 def extract(inputs, settings, context):

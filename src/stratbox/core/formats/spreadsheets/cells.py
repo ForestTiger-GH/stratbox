@@ -60,7 +60,7 @@ class WorkbookSheetSelector:
 
 def read_workbook_cells_stream(stream, identity: ByteIdentity, *, budget=None,
                                checkpoint=None, _profile=None, progress=None,
-                               selector: WorkbookSheetSelector | None = None) -> WorkbookCells | SelectedWorkbookCells:
+                               selector: WorkbookSheetSelector | None = None, _probe=None) -> WorkbookCells | SelectedWorkbookCells | tuple:
     """Preserve exact numeric lexemes and cached formulas from a seekable package.
 
     Cell materialization remains bounded independently of the original carrier.
@@ -121,6 +121,12 @@ def read_workbook_cells_stream(stream, identity: ByteIdentity, *, budget=None,
         if not inventory:
             raise WorkbookError("workbook.cells.sheets_invalid")
 
+        if _probe is not None:
+            rows, columns = _probe
+            if not (1 <= rows <= 32 and 1 <= columns <= 256):
+                raise ValueError('workbook.probe_bounds')
+            summary = []
+
         def read_sheet(name):
             index, path = paths[name]
             root = xml(path)
@@ -133,6 +139,8 @@ def read_workbook_cells_stream(stream, identity: ByteIdentity, *, budget=None,
                     row, column = coordinate_to_tuple(coordinate)
                     if (row, column) in positions or not 1 <= row <= 1_048_576 or not 1 <= column <= 16_384:
                         raise ValueError
+                    if _probe is not None and (row > _probe[0] or column > _probe[1]):
+                        continue
                     positions.add((row, column))
                     style_index = int(node.get("s", "0"))
                     if style_index < 0:
@@ -205,6 +213,20 @@ def read_workbook_cells_stream(stream, identity: ByteIdentity, *, budget=None,
             value = SheetCells(name, index, rows, columns, tuple(cells), merges)
             validate_sheet_cells(value, checkpoint=checkpoint)
             return value
+        if _probe is not None:
+            for name in inventory:
+                if checkpoint:
+                    checkpoint()
+                index, path = paths[name]
+                sheet = read_sheet(name)
+                node = declared_sheets[index]
+                summary.append(dict(name=name, part=path, ordinal=index,
+                                    visibility=node.get('state', 'visible'),
+                                    relation=node.get(_REL + 'id'), rows=sheet.rows,
+                                    columns=sheet.columns, merges=sheet.merges[:64],
+                                    anchors=tuple((c.coordinate, str(c.value)[:512])
+                                                  for c in sheet.cells if c.value is not None)))
+            return tuple(summary)
         if selector is None:
             if progress is not None:
                 progress(0, len(inventory))
@@ -237,3 +259,14 @@ def read_workbook_cells_stream(stream, identity: ByteIdentity, *, budget=None,
                 if progress is not None:
                     progress(completed, len(selected))
         return SelectedWorkbookCells(tuple(sheets), identity, inventory, selector.rule)
+
+
+def probe_workbook(data, *, rows=8, columns=32, checkpoint=None):
+    """Report sheet parts and bounded anchors after normal package admission.
+
+    The structural scan still covers the package. Probes never masquerade as
+    complete workbook evidence and cannot be passed to statistical readers.
+    """
+    identity = ByteIdentity.of(data)
+    return read_workbook_cells_stream(BytesIO(data), identity, checkpoint=checkpoint,
+                                      _probe=(rows, columns))

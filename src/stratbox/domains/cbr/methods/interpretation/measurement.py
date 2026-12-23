@@ -205,8 +205,11 @@ class FinancialMeasurement:
 def declared_kind(settings: StatisticalSettings, sheet: str) -> str:
     """Aliases selected by the consumer must share one declared measurement."""
     variants = [v for v in settings.variants if v.role == 'statistics']
-    exact = [v for v in variants if re.fullmatch(v.sheet_pattern, sheet, re.I)]
-    meanings = {(v.quantity_kind, v.period_basis) for v in exact or variants}
+    from stratbox.domains.cbr.methods.tables.statistics.matching import variant
+    from stratbox.domains.cbr.common.workbooks import BOOKS
+    item = variant(settings, sheet)
+    matches = (item,) if item else () if settings.series_id in BOOKS else variants
+    meanings = {(v.quantity_kind, v.period_basis) for v in matches}
     if meanings == {('stock', 'as_of')}:
         return 'stock'
     if meanings == {('flow', 'source_interval')}:
