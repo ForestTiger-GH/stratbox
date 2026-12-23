@@ -7,6 +7,7 @@ from datetime import date, datetime, timezone
 from types import MappingProxyType
 import re
 
+from stratbox.shared.data.space.occurrences import selector
 from .solver import Limits
 
 DELIVERY = frozenset({'operation.delivery.files', 'operation.delivery.zip'})
@@ -128,10 +129,10 @@ class Goal:
         if ((self.table or self.periods or self.edition) and self.action
                 or (self.table or self.periods) and self.result == 'originals'):
             raise ValueError('goals.invalid_table')
-        for key in ('issue', 'aligned_date'):
-            day = getattr(self, key)
-            if day is not None and not (key == 'issue' and day == 'rolling'):
-                object.__setattr__(self, key, date.fromisoformat(str(day)).isoformat())
+        if self.issue is not None:
+            object.__setattr__(self, 'issue', selector(self.issue))
+        if self.aligned_date is not None:
+            object.__setattr__(self, 'aligned_date', date.fromisoformat(str(self.aligned_date)).isoformat())
         for key in ('inputs', 'parameters'):
             value = getattr(self, key)
             if not isinstance(value, Mapping):

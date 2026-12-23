@@ -7,6 +7,7 @@ from datetime import date
 from importlib import import_module
 
 from stratbox.shared.data.codecs.identity import fingerprint
+from stratbox.shared.data.space.occurrences import partition as issue_partition, after_cutoff
 from .goals import DELIVERY, references
 
 
@@ -123,7 +124,9 @@ def close(catalog, request, goal):
     elif goal.table or goal.periods or goal.edition or day == 'rolling':
         if goal.result != 'originals' or day != 'rolling' or goal.edition:
             raise ValueError('goals.invalid_table')
-    if day != 'rolling' and request.known_at is not None and date.fromisoformat(day) > request.known_at.date():
+    slot = catalog.routes.resolve(goal.target, purpose='originals')
+    issue_partition(slot, day)
+    if after_cutoff(slot, day, request.known_at):
         return Demand(goal.key, problem='historical_input_required')
     entrance = {'material', 'reference', 'listing', 'selection', 'dataset'}.intersection(goal.inputs)
     if (len(entrance) > 1 or set(goal.inputs) - entrance - {'format', 'filename', 'sha256'}
