@@ -9,6 +9,7 @@ _FORMS = tuple(
     AssetBinding(PUBLICATIONS_SETTINGS.series_id, asset, asset, 'day',
                  uses=(series,), purposes=_FORM_PURPOSES,
                  profile=SourceProfile('forms', table='form-observations',
+                                       requires=('period', 'unit', 'scale') if series.endswith(('134', '803')) else (),
                                        calculable=not series.endswith(('134', '803'))))
     for asset, series in PUBLICATIONS_SETTINGS.memberships
 )

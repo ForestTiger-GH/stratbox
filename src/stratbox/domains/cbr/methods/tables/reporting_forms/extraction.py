@@ -52,6 +52,9 @@ def extract(inputs, settings, context):
             'required_value_fields': tuple(name for _, names in FIELDS[settings.code][2] for name in names)})
     metadata = {"form": settings.code, "all_members": tuple(item.material.identity for item in values),
         "source_uses": tuple(dict.fromkeys(retained_uses))}
+    if settings.code == "101":
+        from stratbox.domains.cbr.methods.tables.reporting_forms.layouts.accounts import bank_periods
+        metadata["bank_periods"] = bank_periods(values)
     tables = TableEvidenceSet(admitted, admitted[0].material, settings.series_id,
         next(iter(issue_ids), str(context.parameters.get("issue_id", ""))),
         Assessment('complete', qualifications=frozenset({'reviewed_form_geometry'})), metadata)

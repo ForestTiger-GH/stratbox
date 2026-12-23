@@ -2,10 +2,11 @@
 from __future__ import annotations
 from stratbox.shared.errors import StratboxValueError
 from types import MappingProxyType
+from stratbox.domains.cbr.methods.tables.reporting_forms.layouts.accounts import CHANNELS
 
 
 FIELDS = MappingProxyType({
-    "101": (("REGN",), ("NUM_SC",), (("VALUE", ("IITG",)),), ("PLAN", "A_P"), "balance"),
+    "101": (("REGN",), ("NUM_SC",), CHANNELS, ("PLAN", "A_P"), "balance"),
     "102": (("REGN",), ("CODE",), (("VALUE", ("SIM_ITOGO", "SIM_ITOG", "SIM_R")),), (), "pnl"),
     "123": (("REGN",), ("C1",), (("VALUE", ("C3",)),), (), "capital"),
     "134": (("REGN",), ("C1",), (("C3", ("C3",)),), (), "published_fields"),

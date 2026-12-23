@@ -22,7 +22,7 @@ F803_PUBLICATION = Publication(
 F803 = author_source(SeriesSpec(
     id=F803_PUBLICATION.series_id,
     publication=F803_PUBLICATION,
-    semantics=Semantics('reporting_period', ('report_date', 'credit_institution', 'form', 'record', 'field'), 'Source-local complete physical evidence; semantic coverage is independently qualified.'),
+    semantics=Semantics('reporting_period', ('report_date', 'banking_group', 'form', 'record', 'field'), 'Source-local complete physical evidence; semantic coverage is independently qualified.'),
     commands=MappingProxyType({
         "command.value.encode": CommandSpec(MethodRef("stratbox.domains.cbr.codecs:encode"), direct_errors=CODECS_ENCODE),
         "command.value.decode": CommandSpec(MethodRef("stratbox.domains.cbr.codecs:decode"), direct_errors=CODECS_DECODE),
@@ -61,11 +61,11 @@ F803 = author_source(SeriesSpec(
         "command.table.interpret": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.interpretation.reporting_forms:interpret"),
             F803_TABLE, Applicability(source_ids=frozenset({F803_PUBLICATION.series_id})),
-         parameters=parameter_contracts(('issue_id', 'period', 'scale', 'unit')), direct_errors=METHODS_INTERPRETATION_REPORTING_FORMS_INTERPRET),
+         parameters=parameter_contracts(('issue_id', 'period', 'scale', 'unit', 'subject_selection')), direct_errors=METHODS_INTERPRETATION_REPORTING_FORMS_INTERPRET),
     }),
 ), SourceProfile(
     measurement='explicit_published_measurement_required',
-    scientific_scope='Declared DBF geometry and published fields for form 803; per-bank membership is separately qualified.',
+    scientific_scope='Declared DBF geometry and published fields for form 803; per-group membership is separately qualified.',
     limitations=('Public issue absence requires independent closed membership and a current complete observation.', 'No publication due window or authoritative revision ordering is declared for this source.', 'Current reference contents do not prove historical subject or classification membership.', 'Published period, unit and scale are required; no unreviewed financial formula is claimed.'),
     quantities=('flow',),
     expected_members=('form-0409803',),

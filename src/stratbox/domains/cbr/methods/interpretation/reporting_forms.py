@@ -3,6 +3,9 @@ from __future__ import annotations
 from stratbox.shared.errors import StratboxValueError
 from stratbox.shared.errors.context import reference_context
 from decimal import Decimal, InvalidOperation
+from stratbox.domains.cbr.methods.tables.reporting_forms.layouts.accounts import (
+    AXES, disclosed, measurement, reporting_window,
+)
 from stratbox.domains.cbr.common.provenance import source_use
 from stratbox.domains.cbr.common.issues import issue_parameters, resolve_form_period, period_context
 from stratbox.domains.cbr.common.subjects import subject_choices
@@ -38,6 +41,10 @@ def interpret(inputs, settings, context):
         raise StratboxValueError("cbr.form_flow_period_invalid", context=period_context(settings, issue,
             rule='interval_required' if period_kind != 'interval' else 'period_must_precede_issue',
             period=period, kind=period_kind))
+    assertion = None
+    if settings.code == "101" and period_kind == "interval":
+        assertion = reporting_window(issue, None, period)
+        period, period_kind = issue, "as_of"
     if settings.code in {"101", "123", "135", "802", "805"} and (period_kind != "as_of" or str(period) != issue):
         raise StratboxValueError("cbr.form_stock_date_mismatch", context=period_context(settings, issue,
             rule='stock_date_mismatch', period=period, kind=period_kind))
@@ -63,6 +70,8 @@ def interpret(inputs, settings, context):
     }
     rows, findings, lineage = [], set(), []
     usable, observed = False, set()
+    periods = tables.metadata.get("bank_periods", {})
+    windows = {}
     for physical in tables.tables:
         shape = _shape(physical, settings)
         if shape is None:
@@ -103,7 +112,19 @@ def interpret(inputs, settings, context):
                 code = code.upper().replace("Н", "H").replace(" ", "")
                 if code in {"H20.2", "H20.4"}:
                     code = code.replace(".", "_")
+            identity = tuple((key, str(values[pos]).strip()) for key, pos in dimensions)
+            if settings.code == "101":
+                if "DT" in offsets:
+                    raw_day = str(values[offsets["DT"]]).strip()
+                    if raw_day and raw_day not in (issue, issue.replace("-", "")):
+                        raise StratboxValueError("cbr.form_stock_date_mismatch")
+                if subject not in windows:
+                    windows[subject] = reporting_window(issue, periods.get(subject), assertion)
+                window = windows[subject]
+                category = str(values[offsets["PRIZ"]]).strip() if "PRIZ" in offsets else ""
             for channel, field, index in channels:
+                if settings.code == "101" and not disclosed(channel, issue, category):
+                    continue
                 value, status = _number(values[index])
                 if status == "unparsed":
                     findings.add("cbr.form_numeric_token_unparsed")
@@ -118,7 +139,18 @@ def interpret(inputs, settings, context):
                     "form": settings.code, "source_dataset": dataset, "source_code": code,
                     "measure": channel, "reporting_date": issue,
                     "evidence_ref": f"sha256:{source_identity.sha256}#record={record.ordinal}&field={field}",
-                    "dimensions": tuple((key, str(values[pos])) for key, pos in dimensions)}
+                    "dimensions": identity}
+                if settings.code == "101":
+                    if AXES[channel][1] != "closing" and not window:
+                        if status not in {"missing", "blank", "dash"}:
+                            findings.add("cbr.form_flow_period_required")
+                        continue
+                    row.update(measurement(channel, issue, window))
+                    if row["movement"] != "closing":
+                        row["period_basis"] = periods[subject][1] if subject in periods else "explicit_interval"
+                    # Legacy depositary plans report quantities, not currency.
+                    if dict(identity).get("PLAN") in {"Д", "D"}:
+                        row.update(unit="piece", scale=Decimal(1))
                 if selected is not None:
                     ordinal, choice = selected[subject_key]
                     row.update(subject_order=ordinal, subject_label=choice.label or subject)

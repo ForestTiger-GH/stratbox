@@ -65,10 +65,10 @@ F101 = author_source(SeriesSpec(
          parameters=parameter_contracts(('issue_id', 'period', 'scale', 'unit', 'subject_selection')), direct_errors=METHODS_INTERPRETATION_REPORTING_FORMS_INTERPRET),
     }),
 ), SourceProfile(
-    measurement='published_stock_at_reporting_date',
+    measurement='published_balances_and_reporting_interval_turnover',
     scientific_scope='Declared DBF geometry and published fields for form 101; per-bank membership is separately qualified.',
-    limitations=('Public issue absence requires independent closed membership and a current complete observation.', 'No publication due window or authoritative revision ordering is declared for this source.', 'Current reference contents do not prove historical subject or classification membership.', 'The reviewed IITG projection is stock; turnover fields require separate measure-specific interval rules.'),
-    quantities=('stock',),
+    limitations=('Public issue absence requires independent closed membership and a current complete observation.', 'No publication due window or authoritative revision ordering is declared for this source.', 'Current reference contents do not prove historical subject or classification membership.', 'Opening and turnover require a bank period register or checked interval. The balance model uses closing total only.'),
+    quantities=('stock', 'flow'),
     expected_members=('form-0409101',),
     references=('banks',),
     status='partial_scope',

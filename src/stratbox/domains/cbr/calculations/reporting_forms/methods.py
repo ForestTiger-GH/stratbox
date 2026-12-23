@@ -86,17 +86,33 @@ def calculate(inputs, settings, context):
     spec = import_module("stratbox.domains.cbr.methods.tables.reporting_forms.layouts.form" + settings.code).DEFAULT_SPEC
     channels = {**spec.measure_fields, **spec.optional_measure_fields} if isinstance(spec, DirectDatasetSpec) else {"VALUE": ()}
     from stratbox.domains.cbr.common.subjects import subject_choices, select_subject_rows
+    # The reviewed chapter-A formulas operate on the closing total only.
+    operands = dataset.rows
+    if settings.code == "101":
+        from stratbox.domains.cbr.methods.tables.reporting_forms.layouts.accounts import AXES
+        if any(row.get("form") != "101" or row.get("measure") not in AXES for row in operands):
+            raise StratboxValueError("cbr.form_model_measure_unqualified")
+        operands = tuple(row for row in operands if row["measure"] == "VALUE"
+                         and dict(row.get("dimensions", ())).get("PLAN") not in {"Д", "D"})
+        if any(row.get("movement", "closing") != "closing" or row.get("currency_basis", "total") != "total"
+               for row in operands):
+            raise StratboxValueError("cbr.form_model_quantity_invalid")
     # Validate the supplied source scope before selecting independent subjects.
-    for row in dataset.rows:
+    for row in operands:
         _admit(row, settings, spec, channels)
-    choices = subject_choices(dataset.rows, context.parameters)
-    selected_rows, missing_subjects = select_subject_rows(dataset.rows, choices)
+    choices = subject_choices(operands, context.parameters)
+    selected_rows, missing_subjects = select_subject_rows(operands, choices)
     accepted, axes = {}, {}
     for row in selected_rows:
         context.checkpoint()
         day, subject, code, measure, extras = _admit(row, settings, spec, channels)
         namespace = row.get("source_subject_namespace", row["subject_namespace"])
-        key = day, namespace, subject, code, extras.get("PLAN"), extras.get("A_P")
+        plan, side = extras.get("PLAN"), extras.get("A_P")
+        if settings.code == "101":
+            if side not in ("1", "2"):
+                raise StratboxValueError("cbr.form_model_account_side_invalid")
+            plan = "А" if plan.upper() in ("А", "A") else plan
+        key = day, namespace, subject, spec.normalize_account(code) if plan else code, plan, side
         values = accepted.setdefault(key, {})
         if measure in values:
             raise StratboxValueError("cbr.form_model_duplicate_variable")
