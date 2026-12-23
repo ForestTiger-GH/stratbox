@@ -28,6 +28,10 @@ def test_managed_escrow_choices_are_independent(tmp_path, originals, records):
     with DataSpace.open(tmp_path, mode='offline') as space:
         delivery = space.incoming(SOURCE) / '01072022.xlsx'
         delivery.write_bytes(payload)
+        # Another delivery outside the requested window can still be in progress.
+        delivery.with_name('01082022.xlsx').write_bytes(b'incomplete')
+        assert not space.preflight('escrow_history', issues=(_JULY,), save_originals=originals,
+                                   save_records=records).gaps
         result = space.run('escrow_history', issues=(_JULY,), save_originals=originals,
                            save_records=records, allow_partial=False)
         _workbook(space, result)

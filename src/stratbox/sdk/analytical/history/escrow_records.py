@@ -2,7 +2,7 @@
 from stratbox.domains.cbr.common.escrow import record_method
 from stratbox.sdk.analytical.history.naming import SOURCE
 from stratbox.sdk.space.acquisition.records import record_eligible, records_dataset
-from stratbox.sdk.space.intake.managed import intake
+from stratbox.sdk.space.intake.recognition import native_issue
 from stratbox.sdk.space.planning.inventory import Candidate, InventoryAccess
 from stratbox.sdk.space.planning.resolution import Policy, availability
 
@@ -11,6 +11,23 @@ def _window(options):
     wanted = set(map(str, options.get('issues') or ()))
     first, last = str(options.get('date_from') or ''), str(options.get('date_to') or '9999-12-31')
     return lambda day: first <= day <= last and (not wanted or day in wanted)
+
+
+def deliveries(route, incoming, options):
+    """Exclude unrelated dated files before opening or admitting any body."""
+    from datetime import date
+
+    selected = _window(options)
+    for item in incoming:
+        observed = native_issue(route, item.path.name)
+        if observed is None:
+            try:
+                observed = date.fromisoformat(item.path.stem).isoformat()
+            except ValueError:
+                pass
+        dates = tuple(day for day in (item.declared, observed) if day)
+        if not dates or any(selected(day) for day in dates):
+            yield item
 
 
 def _heads(access, options, role):
@@ -63,17 +80,17 @@ def inputs(space, options):
     policy = Policy.for_source(space, SOURCE)
     save = options.get('save_originals', True)
     candidates = {}
-    if save:
-        intake(space, SOURCE, {})
-    elif not policy.refresh:
-        route = space.routes.resolve(SOURCE)
-        selected = _window(options)
-        for day, incoming, digest in space._candidates(
-                SOURCE, inspected=access.scan(route.prefix), locators=True):
-            if selected(day):
-                candidates[day] = Candidate(day, incoming, digest)
     if policy.refresh:
         return {}
+    route = space.routes.resolve(SOURCE)
+    selected = _window(options)
+    inspected = deliveries(route, access.scan(route.prefix), options)
+    if save:
+        space._admit(SOURCE, inspected=inspected)
+    else:
+        for day, incoming, digest in space._candidates(SOURCE, inspected=inspected, locators=True):
+            if selected(day):
+                candidates[day] = Candidate(day, incoming, digest)
     originals = _heads(access, options, 'originals')
     records = record_heads(access, options)
     selected = {}

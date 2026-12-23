@@ -1,4 +1,5 @@
 """Historical and comparable amounts stay separate after alignment."""
+from dataclasses import replace
 from decimal import Decimal
 from types import SimpleNamespace
 
@@ -49,3 +50,10 @@ def test_november_only_admits_active_contracts():
     count, balance = _align(_survey('2020-11-01', '100', '5')).rows
     assert count['metric'] == CONTRACTS.id
     assert balance['metric'] == 'escrow_balance_mln_rub'
+
+
+def test_row_dates_cannot_override_the_source_issue():
+    native = _survey('2020-12-01', '2026', '1019371.5')
+    with pytest.raises(StratboxValueError) as caught:
+        _align(replace(native, issue_id='2020-11-01'))
+    assert caught.value.code == 'cbr.issue_input_conflict'

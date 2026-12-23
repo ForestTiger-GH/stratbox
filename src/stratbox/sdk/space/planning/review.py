@@ -289,6 +289,9 @@ class _Review:
             archived = archive or {}
             if scope is not None:
                 raw = scope.candidates(route, raw)
+            if survey is not None:
+                from stratbox.sdk.analytical.history.escrow_records import deliveries
+                raw = tuple(deliveries(route, raw, survey))
             if archiver:
                 from stratbox.sdk.space.intake.managed import rolling_candidates
                 raw = rolling_candidates(space, target, raw)

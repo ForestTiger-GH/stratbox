@@ -28,6 +28,7 @@ def align(inputs, settings, context):
             continue
         issue = item.get('reporting_date')
         if (not issue or item.get('period_kind') != 'as_of' or item.get('period') != issue
+                or source.history_membership is None and source.issue_id != issue
                 or dict(item.get('dimensions', ())).get('source_period_basis') != 'as_of'):
             raise StratboxValueError('cbr.issue_input_conflict')
         try:
