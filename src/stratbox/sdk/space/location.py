@@ -410,7 +410,8 @@ class SharedRoot:
         if (not required or any(r.role != role or
                 (r.key, r.relative_path, r.sha256, r.size) not in admitted for r in required)):
             raise ValueError("directory.missing_primary")
-        if self._task == "regional_mart" and required[0].prefix.split("/")[-1] in {"ru-core", "ru-macro"}:
+        from stratbox.actions.products.regional_mart.contracts import PERIOD_PROFILES
+        if self._task == "regional_mart" and required[0].prefix.split("/")[-1] in PERIOD_PROFILES:
             from stratbox.actions.products.regional_mart.contracts import BOOK_NAMES
             from stratbox.actions.products.regional_mart.periods.publication import check_edition
             products = result.product_refs

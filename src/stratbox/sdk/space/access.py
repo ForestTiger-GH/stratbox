@@ -295,7 +295,8 @@ class SpaceAccess(CandidateAccess, PublicationAccess, TransferAccess):
         if not found:
             raise FileNotFoundError(prefix)
         refs = tuple(r for r in found if r.build == found[-1].build)
-        if target == 'regional_mart' and scope.removesuffix('-partial') in {'ru-core', 'ru-macro'}:
+        from stratbox.actions.products.regional_mart.contracts import PERIOD_PROFILES
+        if target == 'regional_mart' and scope.removesuffix('-partial') in PERIOD_PROFILES:
             from stratbox.actions.products.regional_mart.periods.publication import check_edition
             check_edition(self.store, refs)
         for ref in refs:

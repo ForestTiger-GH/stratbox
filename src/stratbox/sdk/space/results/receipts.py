@@ -152,7 +152,8 @@ def reopen(space, task, run_id, *, preview=False):
             space.store.verify(ref)
     if task == 'regional_mart':
         products = tuple(ref for ref in refs if ref.role == 'wiki')
-        if products and products[0].prefix.split('/')[-1].removesuffix('-partial') in {'ru-core', 'ru-macro'}:
+        from stratbox.actions.products.regional_mart.contracts import PERIOD_PROFILES
+        if products and products[0].prefix.split('/')[-1].removesuffix('-partial') in PERIOD_PROFILES:
             from stratbox.actions.products.regional_mart.periods.publication import check_edition
             index = check_edition(space.store, products)
             if (index['outcome']['execution'] != doc['outcome']['execution']

@@ -36,7 +36,8 @@ def _names(space, aliases, refs):
         slug, scope = ref.prefix.rsplit("/", 1)
         if space.routes.products[target] != slug:
             raise ValueError("Mismatched product route.")
-        if slug == "regional-mart" and scope.removesuffix("-partial") in {"ru-core", "ru-macro"}:
+        from stratbox.actions.products.regional_mart.contracts import PERIOD_PROFILES
+        if slug == "regional-mart" and scope.removesuffix("-partial") in PERIOD_PROFILES:
             from stratbox.actions.products.regional_mart.periods.publication import check_edition
             check_edition(space.store, refs)
         return aliases[slug].names(slug, scope, members, issue=issue)

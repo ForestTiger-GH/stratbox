@@ -98,3 +98,16 @@ def test_cancellation_precedes_commit(tmp_path, monkeypatch):
         with pytest.raises(TaskCancelled):
             space.run('regional_mart', as_of='2026-12-17', profile='ru-core')
         assert not space.store.list('wiki', 'regional-mart')
+
+
+@pytest.mark.parametrize('period', ('monthly', 'quarterly', 'annual'))
+def test_core_escrow_is_exactly_core_plus_project_finance(period):
+    from stratbox.actions.products.regional_mart.periods.catalog import ESCROW, INDUSTRY
+
+    base = sheets_for('ru-core', period)
+    plan = sheets_for('ru-core-escrow', period)
+    assert len(plan) + 1 == 91
+    assert tuple(s for s in plan if ESCROW not in s.targets) == base
+    assert tuple(s for s in sheets_for('ru-macro', period) if INDUSTRY not in s.targets) == plan
+    assert set(targets_for(plan)) == set(targets_for(base)) | {ESCROW}
+    assert INDUSTRY not in targets_for(sheets_for('ru-core-escrow'))

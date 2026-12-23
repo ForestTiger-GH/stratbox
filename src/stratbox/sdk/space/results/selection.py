@@ -140,7 +140,8 @@ def _regional(space, refs, include_coverage):
                     if r.prefix == first.prefix and r.build == first.build)
     if len(set(refs)) != len(refs) or not set(refs) <= set(edition) or not space.store.check_members(edition):
         raise ValueError('Unverified regional edition.')
-    if first.prefix.split('/')[-1].removesuffix('-partial') in {'ru-core', 'ru-macro'}:
+    from stratbox.actions.products.regional_mart.contracts import PERIOD_PROFILES
+    if first.prefix.split('/')[-1].removesuffix('-partial') in PERIOD_PROFILES:
         from stratbox.actions.products.regional_mart.periods.publication import check_edition
         check_edition(space.store, edition)
     extra = None

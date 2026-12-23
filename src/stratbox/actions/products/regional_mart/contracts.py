@@ -14,7 +14,7 @@ BOOK_NAMES = {
 TOC = 'Главная'
 
 
-PERIOD_PROFILES = ('ru-core', 'ru-macro')
+PERIOD_PROFILES = ('ru-core', 'ru-core-escrow', 'ru-macro')
 DEFAULT_PROFILE = 'ru-macro'
 
 
@@ -24,4 +24,4 @@ def regional_route(profile):
         return 'pilot'
     if profile in PERIOD_PROFILES:
         return 'periods'
-    raise ValueError('Unknown regional profile. Choose regional-mart-pilot-1, ru-core or ru-macro.')
+    raise ValueError('Unknown regional profile. Choose regional-mart-pilot-1, ru-core, ru-core-escrow or ru-macro.')

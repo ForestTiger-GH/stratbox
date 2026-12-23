@@ -165,7 +165,7 @@ def _catalog(profile, role):
     period = role or 'monthly'
     yield from _lending(('corp', 'households', 'apk'), period)
     yield from _funding()
-    if profile == 'ru-macro':
+    if profile in ('ru-core-escrow', 'ru-macro'):
         yield from _project_finance(period)
     yield from _legal()
     yield Sheet('population.permanent', 'Население', 'Численность постоянного населения',
@@ -180,7 +180,7 @@ def _catalog(profile, role):
 def sheets_for(profile=DEFAULT_PROFILE, role=None):
     """Return the active input union, or the exact ordered display plan for one book."""
     if profile not in PERIOD_PROFILES:
-        raise ValueError('Unknown regional profile. Choose ru-core or ru-macro.')
+        raise ValueError('Unknown regional profile. Choose ru-core, ru-core-escrow or ru-macro.')
     if role is not None and role not in _PERIODS:
         raise ValueError('Unknown regional frequency.')
     sheets = tuple(_catalog(profile, role))

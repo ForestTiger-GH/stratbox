@@ -114,7 +114,8 @@ class PublicationAccess:
         if limited and not scope.endswith('-partial'):
             scope += '-partial'
         info.update(target=target, scope=scope)
-        if slug == 'regional-mart' and scope.removesuffix('-partial') in {'ru-core', 'ru-macro'}:
+        from stratbox.actions.products.regional_mart.contracts import PERIOD_PROFILES
+        if slug == 'regional-mart' and scope.removesuffix('-partial') in PERIOD_PROFILES:
             from stratbox.actions.products.regional_mart.periods.publication import identities
             info['member_sha256'] = identities(members, scope, info)
         if parents:

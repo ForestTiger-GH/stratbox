@@ -99,15 +99,16 @@ observation into the composite and the narrower territory.
 | --- | ---: | ---: | ---: |
 | `ru-macro` (default) | 93 | 91 | 92 |
 | `ru-core` | 81 | 81 | 81 |
+| `ru-core-escrow` | 91 | 91 | 91 |
 
-The counts include the first navigation sheet. Both profiles exclude
+The counts include the first navigation sheet. All three profiles exclude
 mortgage breakdowns and all office series from acquisition, admission,
 calculation, expected coverage and publication. Total household lending
 retains the publisher's scope. The source identifier for household balances
 still contains `mortgage_debt_ind`. The catalog selects exact identifiers.
 
 The first sections cover lending to organizations and entrepreneurs,
-households, agribusiness and client funds. Macro adds project finance,
+households, agribusiness and client funds. Select `ru-core-escrow` for project finance with no industrial production dependency. Macro adds project finance,
 including escrow. Three 1-YUR measures and population follow. Industrial
 production comparisons are available in the monthly and annual macro books.
 The final block groups 30 SME sheets in all books: nine credit measures,
