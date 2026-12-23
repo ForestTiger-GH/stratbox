@@ -112,10 +112,10 @@ def _local(space, access, request, goal, demand, route, position, pin, joint_edi
                 eligible.add(fingerprint((demand.periods, demand.regions)))
             latest = next((r.metadata['descriptor']['edition'] for r in refs
                            if r.metadata.get('target') == demand.series
+                           and r.metadata.get('asset_id') == route.asset_id
                            and r.metadata.get('issue') == day and r.metadata.get('descriptor')
                            and r.metadata.get('selection_id') in eligible
-                           and (not request.known_at or r.metadata.get('known_at'))
-                           and _eligible_at(r.metadata, request.known_at)), None)
+                           and _local_at(r.metadata, request.known_at)), None)
             refs = tuple(r for r in refs if r.metadata.get('descriptor', {}).get('edition') == latest)
         refs = tuple(sorted(refs, key=lambda ref: ref.metadata.get('descriptor', {}).get('table') != demand.table))
     for ref in refs:

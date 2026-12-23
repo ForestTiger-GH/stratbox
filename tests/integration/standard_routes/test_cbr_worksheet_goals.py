@@ -295,3 +295,23 @@ def test_portable_group_names_and_delivery_order(tmp_path):
         assert [ref.metadata['edition'] for ref in restored] == [ref.metadata['edition'] for ref in ordered]
         (selected,), _ = _run(space, None, (DEBT,), retain=(), read_from=('records',))
         assert selected.edition == ordered[-1].metadata['edition']
+
+
+def test_record_only_and_joint_cut_use_the_same_availability_rule(tmp_path):
+    from datetime import datetime, timedelta
+    from stratbox.sdk.space.planning.named import _local_at
+
+    with DataSpace.open(tmp_path, mode='offline') as space:
+        tables, refs = _run(space, workbook(), (DEBT,))
+        observed = refs[0].metadata['known_at']
+        cut = datetime.fromisoformat(observed)
+        previous = cut - timedelta(microseconds=1)
+        assert _local_at({'received_at': observed}, cut)
+        assert not _local_at({'received_at': observed}, previous)
+        assert not _local_at({}, cut)
+        for positions in (('records',), ('records', 'originals')):
+            cold, _ = _run(space, None, (DEBT,), retain=(), read_from=positions, known_at=cut)
+            assert cold == tables
+            before = books.request(CORP, tables=(DEBT,), read_from=positions, known_at=previous)
+            with space.run(before) as result:
+                assert not result.goal(DEBT).accepted('dataset')
