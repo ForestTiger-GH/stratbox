@@ -7,7 +7,7 @@ LEGAL = 'fns.1yur'
 SME = 'fns.sme'
 FORMULA = 'fns.register_subtotals'
 USES = ('source', 'regional', 'model', 'model_candidate')
-COUNT = {'ru': '\u0435\u0434\u0438\u043d\u0438\u0446', 'en': 'count'}
+COUNT = {'ru': 'единиц', 'en': 'count'}
 
 
 def _concept(key, population, ru, en, short_ru, short_en, *synonyms, restricted=False):
@@ -23,17 +23,17 @@ def _concept(key, population, ru, en, short_ru, short_en, *synonyms, restricted=
 
 Y1, Y2, Y3, REGISTER = INDICATORS = (
     _concept(LEGAL + '.' + MEASURE_ORDER[0], 'registered_including_bankruptcy_proceedings',
-             '\u042e\u0440\u0438\u0434\u0438\u0447\u0435\u0441\u043a\u0438\u0435 \u043b\u0438\u0446\u0430, \u043d\u0435 \u043f\u0440\u0435\u043a\u0440\u0430\u0442\u0438\u0432\u0448\u0438\u0435 \u0434\u0435\u044f\u0442\u0435\u043b\u044c\u043d\u043e\u0441\u0442\u044c', 'Legal entities that have not ceased activity',
-             '\u042e\u041b, \u043d\u0435 \u043f\u0440\u0435\u043a\u0440\u0430\u0442\u0438\u0432\u0448\u0438\u0435 \u0434\u0435\u044f\u0442\u0435\u043b\u044c\u043d\u043e\u0441\u0442\u044c', 'Non-ceased entities', ('\u042e\u041b \u043f\u043e \u0440\u0435\u0435\u0441\u0442\u0440\u0443', 'Registered legal entities')),
+             'Юридические лица, не прекратившие деятельность', 'Legal entities that have not ceased activity',
+             'ЮЛ, не прекратившие деятельность', 'Non-ceased entities', ('ЮЛ по реестру', 'Registered legal entities')),
     _concept(LEGAL + '.' + MEASURE_ORDER[1], 'in_proceedings_as_defined_in_release',
-             '\u042e\u0440\u0438\u0434\u0438\u0447\u0435\u0441\u043a\u0438\u0435 \u043b\u0438\u0446\u0430 \u0432 \u043f\u0440\u043e\u0446\u0435\u0434\u0443\u0440\u0435 \u0431\u0430\u043d\u043a\u0440\u043e\u0442\u0441\u0442\u0432\u0430', 'Legal entities in bankruptcy proceedings',
-             '\u042e\u041b \u0432 \u043f\u0440\u043e\u0446\u0435\u0434\u0443\u0440\u0435 \u0431\u0430\u043d\u043a\u0440\u043e\u0442\u0441\u0442\u0432\u0430', 'In bankruptcy proceedings', ('\u0411\u0430\u043d\u043a\u0440\u043e\u0442\u0441\u0442\u0432\u043e', 'Bankruptcy')),
+             'Юридические лица в процедуре банкротства', 'Legal entities in bankruptcy proceedings',
+             'ЮЛ в процедуре банкротства', 'In bankruptcy proceedings', ('Банкротство', 'Bankruptcy')),
     _concept(LEGAL + '.' + MEASURE_ORDER[2], 'liquidated_through_bankruptcy',
-             '\u042e\u0440\u0438\u0434\u0438\u0447\u0435\u0441\u043a\u0438\u0435 \u043b\u0438\u0446\u0430, \u043b\u0438\u043a\u0432\u0438\u0434\u0438\u0440\u043e\u0432\u0430\u043d\u043d\u044b\u0435 \u0432\u0441\u043b\u0435\u0434\u0441\u0442\u0432\u0438\u0435 \u0431\u0430\u043d\u043a\u0440\u043e\u0442\u0441\u0442\u0432\u0430', 'Legal entities liquidated through bankruptcy',
-             '\u041b\u0438\u043a\u0432\u0438\u0434\u0430\u0446\u0438\u044f \u043f\u0440\u0438 \u0431\u0430\u043d\u043a\u0440\u043e\u0442\u0441\u0442\u0432\u0435', 'Bankruptcy liquidations', ('\u0411\u0430\u043d\u043a\u0440\u043e\u0442\u0441\u0442\u0432\u043e', 'Bankruptcy'), restricted=True),
+             'Юридические лица, ликвидированные вследствие банкротства', 'Legal entities liquidated through bankruptcy',
+             'Ликвидация при банкротстве', 'Bankruptcy liquidations', ('Банкротство', 'Bankruptcy'), restricted=True),
     _concept(SME + '.registered', 'subjects_in_unified_sme_register',
-             '\u0421\u0443\u0431\u044a\u0435\u043a\u0442\u044b \u043c\u0430\u043b\u043e\u0433\u043e \u0438 \u0441\u0440\u0435\u0434\u043d\u0435\u0433\u043e \u043f\u0440\u0435\u0434\u043f\u0440\u0438\u043d\u0438\u043c\u0430\u0442\u0435\u043b\u044c\u0441\u0442\u0432\u0430 \u0432 \u0440\u0435\u0435\u0441\u0442\u0440\u0435', 'Registered SME subjects',
-             '\u0421\u0443\u0431\u044a\u0435\u043a\u0442\u044b \u041c\u0421\u041f', 'Registered SMEs', ('\u0420\u0435\u0435\u0441\u0442\u0440 \u041c\u0421\u041f', 'SME register')),
+             'Субъекты малого и среднего предпринимательства в реестре', 'Registered SME subjects',
+             'Субъекты МСП', 'Registered SMEs', ('Реестр МСП', 'SME register')),
 )
 
 # Physical JSON key, archive alias, then the two independent statistical axes.
@@ -48,29 +48,60 @@ COUNTERS = (
     ('cnt_ip_mini', 'ip_small', 'individual_entrepreneur', 'small'),
     ('cnt_ip_normal', 'ip_medium', 'individual_entrepreneur', 'medium'),
 )
-_SIZE = {'micro': ('\u041c\u0438\u043a\u0440\u043e\u043f\u0440\u0435\u0434\u043f\u0440\u0438\u044f\u0442\u0438\u044f', 'Microenterprises'), 'small': ('\u041c\u0430\u043b\u044b\u0435 \u043f\u0440\u0435\u0434\u043f\u0440\u0438\u044f\u0442\u0438\u044f', 'Small enterprises'),
-         'medium': ('\u0421\u0440\u0435\u0434\u043d\u0438\u0435 \u043f\u0440\u0435\u0434\u043f\u0440\u0438\u044f\u0442\u0438\u044f', 'Medium-sized enterprises'), 'all': ('\u0421\u0443\u0431\u044a\u0435\u043a\u0442\u044b \u041c\u0421\u041f', 'Registered SMEs')}
-_CLASS = {'legal_entity': ('\u044e\u0440\u0438\u0434\u0438\u0447\u0435\u0441\u043a\u0438\u0435 \u043b\u0438\u0446\u0430', 'legal entities'),
-          'individual_entrepreneur': ('\u0438\u043d\u0434\u0438\u0432\u0438\u0434\u0443\u0430\u043b\u044c\u043d\u044b\u0435 \u043f\u0440\u0435\u0434\u043f\u0440\u0438\u043d\u0438\u043c\u0430\u0442\u0435\u043b\u0438', 'individual entrepreneurs'),
-          'all': ('\u0432\u0441\u0435 \u043a\u0430\u0442\u0435\u0433\u043e\u0440\u0438\u0438', 'all entity classes')}
-_KIND_NAMES = (
-    '\u0412\u0441\u0435 \u0444\u043e\u0440\u043c\u044b', '\u041a\u043e\u043c\u043c\u0435\u0440\u0447\u0435\u0441\u043a\u0438\u0435 \u043e\u0440\u0433\u0430\u043d\u0438\u0437\u0430\u0446\u0438\u0438', '\u041f\u043e\u043b\u043d\u044b\u0435 \u0442\u043e\u0432\u0430\u0440\u0438\u0449\u0435\u0441\u0442\u0432\u0430', '\u0422\u043e\u0432\u0430\u0440\u0438\u0449\u0435\u0441\u0442\u0432\u0430 \u043d\u0430 \u0432\u0435\u0440\u0435',
-    '\u041e\u041e\u041e, \u0432\u043a\u043b\u044e\u0447\u0430\u044f \u041e\u0414\u041e', '\u041e\u0414\u041e', '\u0410\u043a\u0446\u0438\u043e\u043d\u0435\u0440\u043d\u044b\u0435 \u043e\u0431\u0449\u0435\u0441\u0442\u0432\u0430', '\u041f\u0443\u0431\u043b\u0438\u0447\u043d\u044b\u0435 \u0410\u041e', '\u041d\u0435\u043f\u0443\u0431\u043b\u0438\u0447\u043d\u044b\u0435 \u0410\u041e', '\u041e\u0410\u041e', '\u0417\u0410\u041e',
-    '\u041f\u0440\u043e\u0438\u0437\u0432\u043e\u0434\u0441\u0442\u0432\u0435\u043d\u043d\u044b\u0435 \u043a\u043e\u043e\u043f\u0435\u0440\u0430\u0442\u0438\u0432\u044b', '\u0421\u0435\u043b\u044c\u0441\u043a\u043e\u0445\u043e\u0437\u044f\u0439\u0441\u0442\u0432\u0435\u043d\u043d\u044b\u0435 \u043f\u0440\u043e\u0438\u0437\u0432\u043e\u0434\u0441\u0442\u0432\u0435\u043d\u043d\u044b\u0435 \u043a\u043e\u043e\u043f\u0435\u0440\u0430\u0442\u0438\u0432\u044b', '\u041a\u0424\u0425',
-    '\u0423\u043d\u0438\u0442\u0430\u0440\u043d\u044b\u0435 \u043f\u0440\u0435\u0434\u043f\u0440\u0438\u044f\u0442\u0438\u044f', '\u0424\u0435\u0434\u0435\u0440\u0430\u043b\u044c\u043d\u044b\u0435 \u0423\u041f', '\u0420\u0435\u0433\u0438\u043e\u043d\u0430\u043b\u044c\u043d\u044b\u0435 \u0423\u041f', '\u041c\u0443\u043d\u0438\u0446\u0438\u043f\u0430\u043b\u044c\u043d\u044b\u0435 \u0423\u041f',
-    '\u0424\u0435\u0434\u0435\u0440\u0430\u043b\u044c\u043d\u044b\u0435 \u043a\u0430\u0437\u0451\u043d\u043d\u044b\u0435 \u043f\u0440\u0435\u0434\u043f\u0440\u0438\u044f\u0442\u0438\u044f', '\u0420\u0435\u0433\u0438\u043e\u043d\u0430\u043b\u044c\u043d\u044b\u0435 \u043a\u0430\u0437\u0451\u043d\u043d\u044b\u0435 \u043f\u0440\u0435\u0434\u043f\u0440\u0438\u044f\u0442\u0438\u044f', '\u041c\u0443\u043d\u0438\u0446\u0438\u043f\u0430\u043b\u044c\u043d\u044b\u0435 \u043a\u0430\u0437\u0451\u043d\u043d\u044b\u0435 \u043f\u0440\u0435\u0434\u043f\u0440\u0438\u044f\u0442\u0438\u044f',
-    '\u041f\u0440\u043e\u0447\u0438\u0435 \u043a\u043e\u043c\u043c\u0435\u0440\u0447\u0435\u0441\u043a\u0438\u0435 \u043e\u0440\u0433\u0430\u043d\u0438\u0437\u0430\u0446\u0438\u0438', '\u041e\u0441\u043e\u0431\u0430\u044f \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u044f \u0426\u0411, \u043a\u043e\u043c\u043c\u0435\u0440\u0447\u0435\u0441\u043a\u0438\u0435', '\u041d\u0435\u043a\u043e\u043c\u043c\u0435\u0440\u0447\u0435\u0441\u043a\u0438\u0435 \u043e\u0440\u0433\u0430\u043d\u0438\u0437\u0430\u0446\u0438\u0438',
-    '\u041f\u043e\u0442\u0440\u0435\u0431\u0438\u0442\u0435\u043b\u044c\u0441\u043a\u0438\u0435 \u043a\u043e\u043e\u043f\u0435\u0440\u0430\u0442\u0438\u0432\u044b', '\u0422\u043e\u0432\u0430\u0440\u0438\u0449\u0435\u0441\u0442\u0432\u0430 \u0441\u043e\u0431\u0441\u0442\u0432\u0435\u043d\u043d\u0438\u043a\u043e\u0432 \u043d\u0435\u0434\u0432\u0438\u0436\u0438\u043c\u043e\u0441\u0442\u0438', '\u0421\u0430\u0434\u043e\u0432\u043e\u0434\u0447\u0435\u0441\u043a\u0438\u0435 \u0442\u043e\u0432\u0430\u0440\u0438\u0449\u0435\u0441\u0442\u0432\u0430',
-    '\u0422\u0421\u0416', '\u0423\u0447\u0440\u0435\u0436\u0434\u0435\u043d\u0438\u044f', '\u0424\u0435\u0434\u0435\u0440\u0430\u043b\u044c\u043d\u044b\u0435 \u0443\u0447\u0440\u0435\u0436\u0434\u0435\u043d\u0438\u044f', '\u0420\u0435\u0433\u0438\u043e\u043d\u0430\u043b\u044c\u043d\u044b\u0435 \u0443\u0447\u0440\u0435\u0436\u0434\u0435\u043d\u0438\u044f', '\u041c\u0443\u043d\u0438\u0446\u0438\u043f\u0430\u043b\u044c\u043d\u044b\u0435 \u0443\u0447\u0440\u0435\u0436\u0434\u0435\u043d\u0438\u044f',
-    '\u041e\u0441\u043e\u0431\u0430\u044f \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u044f \u041d\u041a\u041e', '\u041e\u0441\u043e\u0431\u0430\u044f \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u044f \u041d\u041a\u041e \u0432 \u041c\u0438\u043d\u044e\u0441\u0442\u0435', '\u041e\u0441\u043e\u0431\u0430\u044f \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u044f \u041d\u041a\u041e \u0432 \u0426\u0411',
-    '\u041f\u0440\u043e\u0447\u0438\u0435 \u041d\u041a\u041e', '\u041b\u0438\u0447\u043d\u044b\u0435 \u0444\u043e\u043d\u0434\u044b',
-)
+_SIZE = {'micro': ('Микропредприятия', 'Microenterprises'), 'small': ('Малые предприятия', 'Small enterprises'),
+         'medium': ('Средние предприятия', 'Medium-sized enterprises'), 'all': ('Субъекты МСП', 'Registered SMEs')}
+_CLASS = {'legal_entity': ('юридические лица', 'legal entities'),
+          'individual_entrepreneur': ('индивидуальные предприниматели', 'individual entrepreneurs'),
+          'all': ('все категории', 'all entity classes')}
+_KIND_NAMES = {
+    '1000': ('Все формы', 'All legal forms'),
+    '1100': ('Коммерческие организации', 'Commercial organisations'),
+    '1110': ('Полные товарищества', 'General partnerships'),
+    '1120': ('Товарищества на вере', 'Limited partnerships'),
+    '1130': ('ООО, включая ОДО', 'Limited liability companies including additional liability companies'),
+    '1131': ('Общества с дополнительной ответственностью', 'Additional liability companies'),
+    '1140': ('Акционерные общества', 'Joint-stock companies'),
+    '1141': ('Публичные акционерные общества', 'Public joint-stock companies'),
+    '1142': ('Непубличные акционерные общества', 'Non-public joint-stock companies'),
+    '1143': ('Открытые акционерные общества', 'Open joint-stock companies'),
+    '1144': ('Закрытые акционерные общества', 'Closed joint-stock companies'),
+    '1150': ('Производственные кооперативы', 'Production cooperatives'),
+    '1151': ('Сельскохозяйственные производственные кооперативы', 'Agricultural production cooperatives'),
+    '1160': ('Крестьянские (фермерские) хозяйства', 'Peasant farms'),
+    '1170': ('Унитарные предприятия', 'Unitary enterprises'),
+    '1171': ('Федеральные унитарные предприятия', 'Federal unitary enterprises'),
+    '1172': ('Региональные унитарные предприятия', 'Regional unitary enterprises'),
+    '1173': ('Муниципальные унитарные предприятия', 'Municipal unitary enterprises'),
+    '1174': ('Федеральные казённые предприятия', 'Federal treasury enterprises'),
+    '1175': ('Региональные казённые предприятия', 'Regional treasury enterprises'),
+    '1176': ('Муниципальные казённые предприятия', 'Municipal treasury enterprises'),
+    '1180': ('Прочие коммерческие организации', 'Other commercial organisations'),
+    '1190': ('Коммерческие организации с особым порядком регистрации в Банке России',
+             'Commercial organisations subject to special registration by the Bank of Russia'),
+    '1200': ('Некоммерческие организации', 'Non-profit organisations'),
+    '1210': ('Потребительские кооперативы', 'Consumer cooperatives'),
+    '1220': ('Товарищества собственников недвижимости', 'Real estate owners associations'),
+    '1221': ('Садоводческие некоммерческие товарищества', 'Non-profit gardening associations'),
+    '1222': ('Товарищества собственников жилья', 'Homeowners associations'),
+    '1230': ('Учреждения', 'Institutions'),
+    '1231': ('Федеральные учреждения', 'Federal institutions'),
+    '1232': ('Региональные учреждения', 'Regional institutions'),
+    '1233': ('Муниципальные учреждения', 'Municipal institutions'),
+    '1240': ('НКО с особым порядком регистрации', 'Non-profits subject to special registration'),
+    '1241': ('НКО с особым порядком регистрации в Минюсте',
+             'Non-profits subject to special registration by the Ministry of Justice'),
+    '1242': ('НКО с особым порядком регистрации в Банке России',
+             'Non-profits subject to special registration by the Bank of Russia'),
+    '1250': ('Прочие НКО', 'Other non-profit organisations'),
+    '1251': ('Личные фонды', 'Personal foundations'),
+}
 
 
 def _members():
     for index, concept in enumerate((Y1, Y2, Y3), 1):
-        for (number, kind), ru in zip(KINDS.items(), _KIND_NAMES, strict=True):
-            suffix = {'ru': ru, 'en': kind.replace('_', ' ')}
+        for number, kind in KINDS.items():
+            ru, en = _KIND_NAMES[number]
+            suffix = {'ru': ru, 'en': en}
             code = 'Y' + str(index) + ('' if kind == 'all' else '.' + number)
             labels = {lang: concept.titles[lang] + ' / ' + title for lang, title in suffix.items()}
             yield code, MemberSpec(concept.id, {'legal_kind': kind}, labels,
@@ -80,11 +111,11 @@ def _members():
     for i, (entity, size) in enumerate(axes, 1):
         titles = {lang: _SIZE[size][j] + ' / ' + _CLASS[entity][j] for j, lang in enumerate(('ru', 'en'))}
         yield f'M{i:02}', MemberSpec(REGISTER.id, {'entity_class': entity, 'size': size}, titles,
-            {lang: title.replace('\u044e\u0440\u0438\u0434\u0438\u0447\u0435\u0441\u043a\u0438\u0435 \u043b\u0438\u0446\u0430', '\u042e\u041b').replace('\u0438\u043d\u0434\u0438\u0432\u0438\u0434\u0443\u0430\u043b\u044c\u043d\u044b\u0435 \u043f\u0440\u0435\u0434\u043f\u0440\u0438\u043d\u0438\u043c\u0430\u0442\u0435\u043b\u0438', '\u0418\u041f')
+            {lang: title.replace('юридические лица', 'ЮЛ').replace('индивидуальные предприниматели', 'ИП')
              for lang, title in titles.items()},
             status='computable' if i > 9 else 'reported', calculation=FORMULA if i > 9 else '')
 
 
 MEMBERS = dict(_members())
-SYNONYMS = {'corporate microenterprises': 'M04', '\u043c\u0438\u043a\u0440\u043e\u043f\u0440\u0435\u0434\u043f\u0440\u0438\u044f\u0442\u0438\u044f-\u044e\u0440\u043b\u0438\u0446\u0430': 'M04',
-            '\u043c\u0438\u043a\u0440\u043e\u043f\u0440\u0435\u0434\u043f\u0440\u0438\u044f\u0442\u0438\u044f \u044e\u0440\u043b\u0438\u0446\u0430': 'M04', 'legal entity microenterprises': 'M04'}
+SYNONYMS = {'corporate microenterprises': 'M04', 'микропредприятия-юрлица': 'M04',
+            'микропредприятия юрлица': 'M04', 'legal entity microenterprises': 'M04'}

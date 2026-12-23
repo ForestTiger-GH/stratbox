@@ -29,3 +29,17 @@ def test_catalog_members_and_dated_controls():
         assert [item['issue'] for item in pair] == ['2026-12-01', '2026-11-10']
         assert invoke(box, dict(action_id='metrics.explain', parameters=dict(
             members=['Y2', 'M04'], aligned_date='2026-12-01')))[1]['fields'][0] == 'cnt_ul_micro'
+
+
+def test_bilingual_legal_form_labels_are_bound_to_printed_codes():
+    from stratbox.domains.fns.common.indicators import MEMBERS, _KIND_NAMES
+    from stratbox.domains.fns.common.mappings import KINDS
+
+    assert _KIND_NAMES.keys() == KINDS.keys()
+    assert len(MEMBERS) == 123
+    for role, expected in (('1100', 'Коммерческие организации'), ('1200', 'Некоммерческие организации')):
+        for concept in ('Y1', 'Y2', 'Y3'):
+            item = MEMBERS[concept + '.' + role]
+            assert item.titles['ru'].endswith(expected)
+            assert item.titles['en'].endswith(_KIND_NAMES[role][1])
+            assert item.dimension_values['legal_kind'] == KINDS[role]
