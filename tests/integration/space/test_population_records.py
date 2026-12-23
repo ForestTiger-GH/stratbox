@@ -471,3 +471,32 @@ def test_legacy_import_is_verified_before_publication_and_replayable(tmp_path):
         with pytest.raises(ValueError):
             migrate({"regions": data.replace(b",501,300,", b",502,300,", 1)})
         assert destination.read(ref)
+
+
+def test_mapping_evidence_is_separate_and_preserves_terson_text():
+    from stratbox.sdk import StrategyBox
+    with StrategyBox() as box:
+        inputs = {"material": Material(january(), source_id=OPERATIONAL),
+                  "issue": {"issue_id": "2025", "roles": ("municipalities",), "mapping_evidence": True}}
+        with box.invoke("operation.records.extract_group", target=OPERATIONAL, inputs=inputs,
+                        parameters={"issue_id": "2025", "format": "xlsx"}) as result:
+            result.require()
+            raw = result.output("tables")["municipalities"]
+            evidence = result.output("metadata")["hierarchy"]["mapping"]
+            assert len(evidence) == 2 and evidence[0]["source_code"] == "00000000002"
+            assert evidence[0]["code_system"] == "TERSON-MO"
+            assert evidence[0]["date"] == "2025-01-01"
+            assert b"00000000002" not in raw and b"row_id" not in raw
+
+
+def test_metric_selection_distinguishes_channel_and_issue_from_mean_year():
+    from stratbox.domains.rosstat.common.population.compact import align, plan_fields
+    from stratbox.sdk.space.population import extract
+    raw = extract(BULLETIN, january(2024), issue=2024, roles=("averages",))["averages"]
+    code = "bulletin.population_mean.urban"
+    assert plan_fields(BULLETIN, "2024", (code,))["fields"] == ("urban",)
+    assert plan_fields(BULLETIN, "2017", (code,))["gaps"] == (code,)
+    model = align(BULLETIN, raw, issue=2024, table="averages", metrics=(code,))
+    assert len(model.rows) == 87 and model.rows[0]["period"] == ("2023-01-01", "2023-12-31")
+    with pytest.raises(ValueError, match="unknown_population_indicator"):
+        align(BULLETIN, raw, issue=2024, table="averages", metrics=("operational.population.total",))

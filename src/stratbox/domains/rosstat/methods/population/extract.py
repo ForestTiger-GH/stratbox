@@ -37,6 +37,7 @@ def encode(inputs, settings, context):
     fmt = context.parameters.get("format") or carrier.metadata.get("format") or (
         "rar" if carrier.data.startswith(b"Rar!") else "zip" if edition.members else "xlsx")
     roles = selection(target, issue, incoming.get("roles"))
+    require(type(incoming.get("mapping_evidence", False)) is bool, "rosstat.population_selection_incomplete")
     independent = incoming.get("independent") is True and len(roles) > 1
     need_regions = bool(set(roles) & {"regions", "averages"})
     need_details = bool(set(roles) & {"municipalities", "localities"}) or not edition.regional
@@ -118,7 +119,7 @@ def _evaluate(sheets, origins, carrier, target, settings, incoming, issue, fmt, 
         subjects, metadata["controls"], metadata["national_deltas"] = regional_rows(
             sheets, origin(edition.regional, "regions"), edition, regional)
     if need_municipal:
-        hierarchy = Hierarchy(details, issue) if details else None
+        hierarchy = Hierarchy(details, issue, mapping_evidence=incoming.get("mapping_evidence", False)) if details else None
         metadata["regional_differences"] = municipal_rows(sheets[edition.sheet],
             origin(edition.sheet, "municipalities"), edition, hierarchy,
             writers.get("regions"), subjects, context.checkpoint)

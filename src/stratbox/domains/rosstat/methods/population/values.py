@@ -201,8 +201,9 @@ def regional_rows(sheets, origin, edition, writers):
 class Hierarchy:
     """Track physical blocks independently of presentation order and selected outputs."""
 
-    def __init__(self, writers, issue):
+    def __init__(self, writers, issue, *, mapping_evidence=False):
         self.writers, self.issue = writers, issue
+        self.mapping = [] if mapping_evidence else None
         self.blocks, self.current = {}, []
         self.region = self.parent = self.settlement = self.section = ""
         self.counts = dict(input_rows=0, subject_rows=0, controls=0, duplicates=0,
@@ -266,6 +267,12 @@ class Hierarchy:
         self.counts[role] += 1
         if role in self.writers:
             self.writers[role].add(dict(row, region_id=self.region, qualified_name=name))
+            if self.mapping is not None:
+                # A period-local source key. Preserve text verbatim, including leading zeroes.
+                self.mapping.append(dict(channel=row["publication_channel"], date=row["as_of_date"],
+                    region_id=self.region, role=role, kind=kind, path=name, sheet=row["source_sheet"],
+                    source_row=row["source_row"], source_code=code, code_system="TERSON-MO" if code else "",
+                    row_id=row["row_id"]))
 
     def finish(self):
         self.finish_block()
@@ -273,7 +280,10 @@ class Hierarchy:
         require(counts["input_rows"] == sum(counts[k] for k in
                 ("subject_rows", "controls", "duplicates", "municipalities", "localities")),
                 "rosstat.population_selection_incomplete")
-        return dict(counts=counts, findings=self.exceptions, examples=self.examples, unresolved=self.unknown)
+        report = dict(counts=counts, findings=self.exceptions, examples=self.examples, unresolved=self.unknown)
+        if self.mapping is not None:
+            report["mapping"] = self.mapping
+        return report
 
 
 def municipal_rows(sheet, origin, edition, hierarchy, regional_writer, subjects, checkpoint):

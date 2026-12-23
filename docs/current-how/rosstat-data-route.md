@@ -167,6 +167,14 @@ join. Component discrepancies and non-integral local values surface in the
 assessment. The CSV has no evidence, code or status columns. Preserve the
 workbook for exact physical evidence.
 
+When a municipal crosswalk needs source codes, pass
+`issue={"issue_id": "2024", "roles": ("municipalities",), "mapping_evidence": True}`
+along with the material to `operation.records.extract_group` and set
+`parameters={"issue_id": "2024"}`. Read `metadata["hierarchy"]["mapping"]` for
+the dated channel, region, local path, physical row and verbatim TERSON-MO code.
+An absent code remains empty. This opt-in result neither changes the CSV nor
+establishes a historical or OKTMO correspondence.
+
 `space.select_population(issues="2023", roles=("regions",))` prefers an
 eligible bulletin. An unusable announced bulletin or multiple unresolved
 digests require a decision. Select a channel with `channels=`, a digest per

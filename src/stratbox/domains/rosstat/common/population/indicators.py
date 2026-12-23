@@ -63,23 +63,33 @@ def synonym(text):
 
 
 def candidate(target, aligned_date):
-    day = date.fromisoformat(aligned_date) if isinstance(aligned_date, str) else aligned_date
-    return day if (day.month, day.day) == (1, 1) and (target, str(day.year)) in LAYOUTS else None
+    if type(aligned_date) in (str, int) and (target, str(aligned_date)) in LAYOUTS:
+        return date(int(aligned_date), 1, 1)
+    if type(aligned_date) is str:
+        try:
+            aligned_date = date.fromisoformat(aligned_date)
+        except ValueError:
+            return None
+    if (type(aligned_date) is date and (aligned_date.month, aligned_date.day) == (1, 1)
+            and (target, str(aligned_date.year)) in LAYOUTS):
+        return aligned_date
+    return None
 
 
 def plan_fields(target, issue, members):
     known = codes(target)
+    day = candidate(target, issue)
     fields, profiles, gaps = [], [], []
     for code in members:
-        if code not in known or not candidate(target, issue):
+        if code not in known or day is None:
             gaps.append(code)
             continue
         mean = known[code].indicator_id.startswith("population_mean.")
-        if mean and not LAYOUTS[target, str(issue.year)].annual:
+        if mean and not LAYOUTS[target, str(day.year)].annual:
             gaps.append(code)
             continue
         profiles.append(SCHEMAS["averages" if mean else "regions"])
         fields.append(known[code].indicator_id.rsplit(".", 1)[-1])
-    return dict(fields=tuple(fields), controls=COMPONENTS, parser_controls=("regional_coverage",),
+    return dict(fields=tuple(dict.fromkeys(fields)), controls=COMPONENTS, parser_controls=("regional_coverage",),
                 checks=("person_count", "component_balance"), gaps=tuple(gaps),
                 profiles=tuple(dict.fromkeys(profiles)))

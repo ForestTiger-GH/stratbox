@@ -92,11 +92,13 @@ def align(target, data, *, issue, table, metrics=(), regions=()):
     from stratbox.shared.data.assessment import Assessment
     from stratbox.shared.data.datasets.models import IntegratedDataset
     prefix = "population_mean." if table == "averages" else "population."
-    wanted = {name if "." in name else prefix + name for name in metrics}
+    names = (name.removeprefix(CHANNELS[target] + ".") for name in metrics)
+    wanted = {name if "." in name else prefix + name for name in names}
     indicators = {i.id: i for i in INDICATORS if i.id.startswith(prefix)}
     if wanted - indicators.keys():
         raise ValueError("records.unknown_population_indicator")
     values, flags, found = [], set(), set()
+    issue = str(issue)
     for row in rows(data, table, target, issue):
         if regions and row["region"] not in regions:
             continue
