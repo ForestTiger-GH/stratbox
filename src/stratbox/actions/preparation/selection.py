@@ -139,18 +139,24 @@ def close(catalog, request, goal):
         return _readable(catalog, request, goal)
     if 'readables' in goal.retain or 'wiki' in goal.retain and goal.result != 'wiki':
         raise ValueError('space.inapplicable_retention')
-    if goal.result == 'records' and 'dataset' in goal.inputs and goal.target in {
-            'minfin.budget.period_flows', 'minfin.nwf.liquid_assets'}:
+    if goal.result == 'records' and goal.target in {
+            'minfin.budget.period_flows', 'minfin.nwf.liquid_assets', 'minfin.budget.changes',
+            'minfin.nwf.changes', 'minfin.budget.ratios'}:
         definition = catalog.domains.get(goal.target, kind='calculation')
-        action = 'operation.calculate.flow' if 'command.calculate.flow' in definition.commands else 'operation.calculate.formula'
-        if (set(goal.inputs) != {'dataset'} or goal.select or goal.regions or goal.issue or goal.parameters
+        command, = (name for name in definition.commands if name.startswith('command.calculate.'))
+        action = command.replace('command.', 'operation.', 1)
+        ports = {'numerator', 'denominator'} if command.endswith('.ratio') else {'dataset'}
+        if set(goal.inputs) == {'reference'} and 'records' in goal.read_from:
+            action, ports = 'reopen', {'reference'}
+        if (set(goal.inputs) != ports or goal.select or goal.regions or goal.issue or goal.parameters
                 or goal.profile or goal.aligned_date or goal.table or goal.edition or goal.periods
-                or set(goal.retain) - {'records'}):
+                or set(goal.retain) - {'records'} or action == 'reopen' and goal.retain):
             raise ValueError('goals.calculation_inputs')
         return Demand(goal.key, calculation=action)
     if goal.result == 'wiki' and 'reported' in goal.inputs:
         catalog.domains.get(goal.target, kind='product')
-        if (goal.target != 'minfin.budget.overview' or set(goal.inputs) != {'reported', 'flows'}
+        ports = {'minfin.budget.overview': {'reported', 'flows'}, 'minfin.nwf.overview': {'reported', 'residual'}}
+        if (set(goal.inputs) != ports.get(goal.target)
                 or set(goal.retain) - {'wiki'} or goal.select or goal.regions or goal.profile
                 or goal.parameters or goal.table or goal.issue or goal.periods):
             raise ValueError('goals.product_input_conflict')

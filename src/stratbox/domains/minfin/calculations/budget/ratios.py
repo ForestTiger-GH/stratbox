@@ -4,7 +4,7 @@ from stratbox.actions.model.domains import CalculationSpec, CommandSpec
 from stratbox.actions.model.methods import MethodRef
 
 
-_RATIO = {"semantic_profile": "scientific", "zero_policy": "undefined", "multiplier": 1, "required_measure_kind": "flow"}
+_RATIO = {"semantic_profile": "scientific", "zero_policy": "undefined", "multiplier": 1, "require_matched_grain": True, "same_release": True, "required_measure_kind": "flow"}
 
 
 BUDGET_RATIOS = author_calculation(CalculationSpec("minfin.budget.ratios", commands={

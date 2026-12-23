@@ -4,7 +4,7 @@ from stratbox.actions.model.domains import CalculationSpec, CommandSpec
 from stratbox.actions.model.methods import MethodRef
 
 
-_CHANGE = {"semantic_profile": "scientific", "mode": "absolute", "required_measure_kind": "stock"}
+_CHANGE = {"semantic_profile": "scientific", "mode": "absolute", "required_measure_kind": "stock", "calendar_lag_months": 1}
 
 
 FUND_CHANGES = author_calculation(CalculationSpec("minfin.nwf.changes", commands={

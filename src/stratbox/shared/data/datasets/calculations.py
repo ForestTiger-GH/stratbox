@@ -160,6 +160,29 @@ def _number(row):
     return number
 
 
+def _calendar_pairs(rows, lag):
+    """Match by calendar distance even when the input contains several years."""
+    def month(row):
+        value = row['period']
+        end = value[-1] if isinstance(value, tuple) else value
+        try:
+            day = date.fromisoformat(str(end))
+        except ValueError:
+            raise ExecutionFailure('calculation.change_selection_invalid') from None
+        return day.year * 12 + day.month
+
+    months = {month(row): row for row in rows}
+    if type(lag) is not int or lag < 1 or len(months) != len(rows):
+        raise ExecutionFailure('calculation.change_selection_invalid')
+    first = min(months)
+    for position, row in months.items():
+        previous = position - lag
+        if previous in months:
+            yield months[previous], row
+        elif previous >= first:
+            raise ExecutionFailure('calculation.selected_period_missing')
+
+
 def calculate_change(inputs, settings, parameters):
     dataset = inputs["observations"]
     required_kind = field_value(settings, "required_measure_kind")
@@ -177,11 +200,18 @@ def calculate_change(inputs, settings, parameters):
         periods = [row["period"] for row in rows]
         if len(periods) != len(set(periods)):
             raise ExecutionFailure("calculation.duplicate_period")
+        lag = field_value(settings, 'calendar_lag_months')
         if before is not None:
             by_period = {row['period']: row for row in rows}
             if before not in by_period or after not in by_period:
                 raise ExecutionFailure('calculation.selected_period_missing')
             pairs = [(by_period[before], by_period[after])]
+            if lag and list(_calendar_pairs(pairs[0], lag)) != pairs:
+                raise ExecutionFailure('calculation.selected_period_missing')
+        elif lag:
+            pairs = list(_calendar_pairs(rows, lag))
+            if len(rows) >= 2 and not pairs:
+                raise ExecutionFailure('calculation.accumulation_window_mismatch')
         else:
             pairs = list(zip(rows, rows[1:]))
         for first, last in pairs:
@@ -303,6 +333,16 @@ def calculate_ratio(inputs, settings, parameters):
 
 def _ratio(inputs, settings):
     numerator, denominator = inputs["numerator"], inputs["denominator"]
+    if field_value(settings, 'same_release', False):
+        if (numerator.source_id != denominator.source_id or numerator.issue_id != denominator.issue_id
+                or len({r.get('metric') for r in numerator.rows}) != 1
+                or len({r.get('metric') for r in denominator.rows}) != 1):
+            raise ExecutionFailure('ratio.incompatible_inputs')
+        def materials(dataset):
+            return {use.coordinate.material_identity for use in dataset.source_uses
+                    if use.coordinate.material_identity is not None}
+        if materials(numerator) != materials(denominator):
+            raise ExecutionFailure('ratio.incompatible_inputs')
     relation = field_value(settings, 'relation_signature')
     if relation is not None and not isinstance(relation, RatioSignature):
         raise ExecutionFailure('calculation.semantic_profile_invalid')

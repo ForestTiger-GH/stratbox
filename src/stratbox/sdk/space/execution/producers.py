@@ -136,14 +136,19 @@ def prepare(ctx, step):
         from ..acquisition.transcription import _publish
         return {'group': (_publish(ctx.space, parent, goal.inputs['review']),)}
     if kind == 'calculate':
-        key = 'observations' if d.calculation == 'operation.calculate.flow' else 'dataset'
-        dataset = ctx.resolve(goal.inputs['dataset'])
-        if d.calculation == 'operation.calculate.flow':
-            if not dataset.source_id.startswith(('minfin.fedbud.', 'minfin.conbud.', 'minfin.subbud.')):
-                raise ValueError('goals.incompatible_budget')
-        elif dataset.source_id != 'minfin.nwf.flows':
-            raise ValueError('goals.incompatible_fund')
-        return Call(goal.target, {key: dataset}, {})
+        from .fiscal import operands
+        values = ctx.resolve(goal.inputs)
+        if d.calculation == 'reopen':
+            from ..acquisition.records import records_dataset
+            ref = ctx.space.store.inspect_member(values['reference'])
+            from ..planning.named import _local_at
+            if (ref.role != 'records' or ref.space_id != ctx.space.space_id
+                    or ref.metadata.get('calculation') != goal.target
+                    or ref.metadata.get('schema') != 'minfin.calculated'
+                    or not _local_at(ref.metadata, ctx.request.known_at)):
+                raise ValueError('records.pin_mismatch')
+            return {'dataset': records_dataset(ctx.space, ref, box=ctx.box)}
+        return Call(goal.target, operands(goal.target, values), {})
     if kind == 'save_calculation':
         from .fiscal import retain_calculation
         return {'group': retain_calculation(ctx.space, goal.target, parent['dataset'])}
