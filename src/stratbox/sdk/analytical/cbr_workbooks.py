@@ -72,6 +72,8 @@ def request(series, *, issue='rolling', tables=None, material=None, filename=Non
 
 def _scope(series, issue, wanted, selection, use):
     from stratbox.shared.data.codecs.identity import fingerprint
+    if isinstance(wanted, str):
+        raise ValueError('cbr.sheet.invalid_request')
     keys = tuple(sorted(wanted))
     if not keys or len(set(keys)) != len(keys) or series not in BOOKS:
         raise ValueError('cbr.sheet.invalid_request')
@@ -86,6 +88,8 @@ def promote(space, refs, *, expected_candidate='', tables=None, use='source'):
         raise ValueError('records.empty_release')
     target, issue, edition, selection = (refs[0].metadata['descriptor'][k]
                                         for k in ('target', 'issue', 'edition', 'selection_id'))
+    if isinstance(tables, str):
+        raise ValueError('cbr.sheet.invalid_request')
     wanted = BOOKS[target].roles if tables is None else tuple(tables)
     scope = _scope(target, issue, wanted, selection, use)
     members = {}

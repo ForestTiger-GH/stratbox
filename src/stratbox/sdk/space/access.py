@@ -193,6 +193,17 @@ class SpaceAccess(CandidateAccess, PublicationAccess, TransferAccess):
         if profile is not None or selection is not None:
             if role != 'records' or not profile or not selection:
                 raise ValueError('records.selection_mismatch')
+            if (edition is None and revision is None and build is None and snapshot_id is None
+                    and table is not None):
+                # Determine the edition before filtering by the requested role.
+                # A partial correction must not resurrect one superseded tab.
+                latest = {}
+                for ref in refs:
+                    meta = ref.metadata
+                    if meta.get('known_at') and meta.get('selection_id') == selection and meta.get('descriptor'):
+                        latest[meta['issue']] = meta['descriptor']['edition']
+                refs = tuple(r for r in refs if r.metadata.get('issue') not in latest or
+                             r.metadata.get('descriptor', {}).get('edition') == latest[r.metadata['issue']])
             version = getattr(profile, 'identity', None)
             if isinstance(profile, str) and profile in self._catalog.statistics.record_profiles:
                 version = self._catalog.statistics.record_profiles[profile].identity

@@ -121,6 +121,12 @@ def test_corrections_and_separate_visibility(tmp_path):
             books.promote(space, partial, tables=PAIR)
         two = books.promote(space, partial, tables=PAIR, expected_candidate=one)
         assert books.heads(space, CORP, tables=PAIR) == (two, one)
+        args = dict(role='records', issue='rolling', profile='cbr.sheet.native',
+                    selection='full', table=OVERDUE)
+        with pytest.raises(FileNotFoundError):
+            space.resolve(CORP, **args)
+        assert space.resolve(CORP, edition=old[0].edition, **args).key == refs[1].key
+        assert space.resolve(CORP, snapshot_id=one, **args).key == refs[1].key
         with pytest.raises(ValueError, match='incoherent_edition'):
             books.promote(space, (partial[0], refs[1]), tables=PAIR, expected_candidate=two)
         pinned, _ = _run(space, None, retain=(), read_from=('records',), edition=old[0].edition)
