@@ -1,0 +1,118 @@
+"""Source-specific planning and projection behind the common named-goal interface."""
+from dataclasses import replace
+from datetime import timedelta
+
+from stratbox.actions.model import MethodRef
+from stratbox.actions.model.domains import CommandSpec
+from stratbox.actions.model.parameter_profiles import parameter_contracts
+from stratbox.domains.cbr.methods.records.workbooks import PROFILE, native_tables, project, verify
+from stratbox.shared.data.codecs.identity import fingerprint
+from stratbox.shared.data.datasets.statistical import StatisticalTable
+from .indicators import FIELDS, candidates, extraction
+from .workbooks import BOOKS
+
+
+DERIVED = 'cbr.industry.derived'
+
+
+def profiles(series):
+    return (PROFILE.id, DERIVED) if BOOKS[series].layout == 'X' else (PROFILE.id,)
+
+
+def declare(record):
+    book = BOOKS.get(record.id)
+    if not book:
+        return record
+    commands = dict(record.commands)
+    spec = commands['command.observations.align']
+    commands['command.observations.standardise'] = CommandSpec(
+        MethodRef('stratbox.domains.cbr.methods.alignment.sheets:standardise'),
+        spec.settings, spec.applicability, parameters=parameter_contracts(('properties', 'languages', 'use')))
+    commands['command.records.validate'] = CommandSpec(
+        MethodRef('stratbox.domains.cbr.methods.records.workbooks:validate'), spec.settings, spec.applicability)
+    return replace(record, statistical_service=__name__, commands=commands, extractions=extraction(book),
+                   record_profile_ids=profiles(record.id))
+
+
+def codes(series):
+    return {(table if len(candidates(BOOKS[series], table)) == 1 else table + '.' + str(index)): member
+            for (source, table, index), (member, _) in FIELDS.items() if source == series}
+
+
+def synonym(key):
+    return None
+
+
+def candidate(series, aligned_date):
+    book = BOOKS[series]
+    if book.rolling:
+        return None
+    return aligned_date + timedelta(days=1)
+
+
+def plan_fields(series, issue, members, profile=None):
+    known = codes(series)
+    fields = tuple(dict.fromkeys(known[m].dimension_values['table'] for m in members if m in known))
+    return dict(fields=fields, controls=(), checks=('sheet',), parser_controls=(),
+                gaps=tuple(m for m in members if m not in known), profiles=profiles(series))
+
+
+def check_issue(series, issue):
+    if (issue == 'rolling') != BOOKS[series].rolling:
+        raise ValueError('cbr.sheet.issue_model_mismatch')
+
+
+def plan_table(goal):
+    book = BOOKS[goal.target]
+    if goal.select and (len(goal.select) != 1 or goal.table):
+        raise ValueError('cbr.sheet.one_table_per_goal')
+    table = goal.table or (goal.select[0] if goal.select else None)
+    if not table and len(book.roles) == 1:
+        table, = book.roles
+    if not table:
+        raise ValueError('cbr.sheet.table_required')
+    parent = table
+    profile = PROFILE.id
+    if table.startswith(('apk.', 'lpk.')) and book.layout == 'X':
+        parent = table.split('.', 1)[1]
+        profile = DERIVED
+        if goal.result != 'records' or goal.periods or goal.regions:
+            raise ValueError('cbr.sheet.derived_scope_required')
+    if parent not in book.roles or goal.profile and goal.profile != profile:
+        raise ValueError('cbr.sheet.unknown_table')
+    return dict(table=table, profile=profile, fields=(parent,), checks=('sheet',), periods=goal.periods,
+                regions=goal.regions or (), edition=goal.edition or '')
+
+
+def project_table(source, demand):
+    if isinstance(source, StatisticalTable):
+        source = (source,)
+    elif not isinstance(source, tuple):
+        source = native_tables(source)
+    matches = tuple(t for t in source if t.table in (demand.table, demand.fields[0])
+                    and t.issue == demand.issue and t.series == demand.series
+                    and (not demand.edition or t.edition == demand.edition))
+    if len(matches) != 1:
+        raise ValueError('cbr.sheet.missing_or_ambiguous')
+    table, = matches
+    verify(table)
+    if table.kind == 'derived':
+        if table.table != demand.table or table.semantics['use'] != 'regional':
+            raise ValueError('cbr.sheet.derived_scope_required')
+        return table
+    if table.kind != 'native':
+        raise ValueError('cbr.sheet.native_required')
+    if demand.profile == DERIVED:
+        from stratbox.domains.cbr.calculations.industry.records import derive
+        return derive(table, demand.table.split('.')[0], use='regional')
+    if table.coverage.scope == 'full':
+        return project(table, demand.periods, demand.regions)
+    if not (demand.periods or demand.regions) or table.coverage.scope != fingerprint((demand.periods, demand.regions)):
+        raise ValueError('cbr.sheet.full_parent_required')
+    return table
+
+
+def filename(target, issue, table, selection, edition):
+    book = BOOKS[target]
+    part = '' if selection == 'full' else '-part-' + fingerprint(selection)[:12]
+    return f"{book.stem}-{issue}-{table.replace('.', '-')}{part}-{edition[:12]}.csv"

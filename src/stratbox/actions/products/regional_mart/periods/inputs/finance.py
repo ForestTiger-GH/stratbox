@@ -12,7 +12,7 @@ import json
 import re
 
 from stratbox.core.formats.spreadsheets.cells import WorkbookSheetSelector, read_workbook_cells_stream
-from stratbox.domains.cbr.common.regional_finance import territory_note
+from stratbox.domains.cbr.common.regional_finance import territory_note, territory_roles as _territory_roles
 from stratbox.domains.cbr.methods.interpretation.measurement import (
     FinancialMeasurement, MeasurementError, parse_header, period_columns, qualify_measurement,
 )
@@ -99,32 +99,6 @@ def _value(value, status=None):
     if not number.is_finite() or abs(number.adjusted()) > 99 or len(number.as_tuple().digits) > 256:
         return None, 'parse_error'
     return number, 'observed'
-
-
-def _territory_roles(labels):
-    """Disambiguate the two oblasts only if this table shows their explicit breakdown."""
-    roles = {}
-    forms = {label: normalize_text(label).casefold().rstrip(' *:') for label in labels}
-    for province, districts in (('архангельская область', (r'ненецк|\bнао\b',)),
-                                 ('тюменская область', ('ханты|хмао', 'ямало|янао'))):
-        exclusive = [label for label, text in forms.items()
-                     if text.startswith(province) and 'без' in text
-                     and all(re.search(part, text) for part in districts)]
-        for label in exclusive:
-            roles[label] = 'exclusive'
-        children = [label for label, text in forms.items() if not text.startswith(province)
-                    and any(re.search(part, text) for part in districts)]
-        if exclusive or all(any(re.search(part, forms[k]) and 'в том числе' in forms[k]
-                                for k in children) for part in districts):
-            for label, text in forms.items():
-                if text == province:
-                    roles[label] = 'inclusive'
-            for label in children:
-                if forms[label].startswith('в том числе'):
-                    roles[label] = 'included_autonomous_area'
-    if forms and next(iter(forms.values())) == 'итого':
-        roles[next(iter(forms))] = 'rf_total'
-    return roles
 
 
 def _publish(sink, metric, rows, basis, notes, currencies):

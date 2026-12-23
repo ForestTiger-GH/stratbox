@@ -225,7 +225,9 @@ def compile_statistics(domains):
                     or binding.quantity_rule == 'native' and concept.scale != binding.native_scale):
                 raise StratboxValueError('statistics.invalid_quantity')
             plans = domain.series[binding.series].extractions
-            if plans and not any(binding.native_role in part.column_roles.values() for part in plans):
+            if plans and not any(binding.native_role in part.column_roles.values()
+                                 and binding.qualifiers.get('table_id', part.part) == part.part
+                                 for part in plans):
                 raise StratboxValueError('statistics.invalid_selection')
             begin, end = _span(binding)
             for other in by_address[binding.address]:

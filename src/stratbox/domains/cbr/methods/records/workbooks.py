@@ -105,10 +105,13 @@ def native_tables(dataset):
         problems.update(code for sheet, code in meta.get('sheet_findings', ()) if sheet == name)
         if industry or 'sheet_findings' not in meta:
             problems.update(map(str, dataset.assessment.findings))
+        if industry:
+            # Missing tokens and component disputes are qualified per operand below the book level.
+            problems.difference_update(('missing_values', 'industry_subcomponent_exceeds_parent'))
         selected = meta.get('industry_selection')
         scope = fingerprint(selected) if selected else 'full'
         controls = ('sheet',) if not problems else ()
-        if industry and not problems and not selected and not getattr(dataset.native, 'validation_issues', ()):
+        if industry and not problems:
             controls += ('workbook',)
         coverage = _coverage(rows, scope, controls, tuple(problems))
         semantics = dict(meta, source_size=identity.size, source_sha256=identity.sha256,

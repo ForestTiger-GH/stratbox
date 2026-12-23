@@ -8,6 +8,11 @@ from stratbox.shared.data.codecs.identity import fingerprint
 
 def align(inputs, settings, context):
     dataset = inputs["dataset"]
+    from stratbox.shared.data.datasets.statistical import StatisticalTable
+    from stratbox.domains.cbr.common.workbooks import BOOKS
+    if isinstance(dataset, StatisticalTable):
+        from .sheets import execute
+        return execute(inputs, settings, context)
     if not isinstance(dataset, SourceDataset) or dataset.source_id != settings.series_id:
         raise StratboxValueError("cbr.dataset_source_mismatch")
     subjects = {(namespace, source): target for namespace, source, target in settings.subjects}
@@ -56,4 +61,7 @@ def align(inputs, settings, context):
         ("cbr.source_local_identities_retained",) if unresolved else (), observed=tuple(sorted(unresolved)))
     result = IntegratedDataset(dataset.source_id, tuple(rows), dataset.semantics, dataset.issue_id,
         (*dataset.lineage, fingerprint(settings)), assessment, dataset.native, source_uses=dataset.source_uses)
+    if dataset.source_id in BOOKS:
+        return dict(dataset=result, assessment=assessment, applications=(),
+                    unresolved=tuple(sorted(unresolved)), gaps=())
     return {"dataset": result, "assessment": assessment}

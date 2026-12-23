@@ -44,3 +44,31 @@ def territory(target, label, notes):
                          for note in notes)):
         return None
     return label[:-1], 'legacy' if label.startswith('КРЫМСКИЙ') else 'federal_district', changed
+
+
+def territory_roles(labels):
+    """Disambiguate the two oblasts only if this table shows their explicit breakdown."""
+    import re
+    from stratbox.domains.cbr.methods.tables.corporate_lending.observations import normalize_text
+    roles = {}
+    forms = {label: normalize_text(label).casefold().rstrip(' *:') for label in labels}
+    for province, districts in (('архангельская область', (r'ненецк|\bнао\b',)),
+                                 ('тюменская область', ('ханты|хмао', 'ямало|янао'))):
+        exclusive = [label for label, text in forms.items()
+                     if text.startswith(province) and 'без' in text
+                     and all(re.search(part, text) for part in districts)]
+        for label in exclusive:
+            roles[label] = 'exclusive'
+        children = [label for label, text in forms.items() if not text.startswith(province)
+                    and any(re.search(part, text) for part in districts)]
+        if exclusive or all(any(re.search(part, forms[k]) and 'в том числе' in forms[k]
+                                for k in children) for part in districts):
+            for label, text in forms.items():
+                if text == province:
+                    roles[label] = 'inclusive'
+            for label in children:
+                if forms[label].startswith('в том числе'):
+                    roles[label] = 'included_autonomous_area'
+    if forms and next(iter(forms.values())) == 'итого':
+        roles[next(iter(forms))] = 'rf_total'
+    return roles
