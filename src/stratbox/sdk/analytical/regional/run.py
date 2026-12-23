@@ -168,7 +168,16 @@ def run(space, options, observe, progress, *, register_host=None):
     options = {k: v for k, v in options.items() if k != 'archive_folder'}
     refs, selected = sources(space, targets, selection_cutoff, pinned, as_of=as_of,
                              bulletin_years=bulletin_years)
-    metadata = {**settings, 'notices': notices, 'policy': policy}
+    if pinned:
+        rejected = previous.get('record_rejections', ())
+        if any(ref.role != 'records' for ref in refs):
+            raise ValueError('Select a new regional records snapshot before replay.')
+    else:
+        from .record_inputs import seal
+        from .inputs import bind_sources
+        refs, rejected = seal(space, refs, selected, progress.check, notices)
+        refs, selected = bind_sources(space, refs, pinned=True)
+    metadata = {**settings, 'notices': notices, 'policy': policy, 'record_rejections': rejected}
     if not pinned:
         from stratbox.domains.rosstat.common.population.editions import BULLETIN
         if BULLETIN in targets:
@@ -186,6 +195,7 @@ def run(space, options, observe, progress, *, register_host=None):
     with TemporaryDirectory(dir=space.store.directory('.stratbox/staging')) as path, registers as operations:
         with closing(Matrix(path, settings['profile'], end, snapshot, progress.check,
                             as_of=as_of, registers=operations)) as matrix:
+            matrix.rejected.extend(rejected)
             for msg in notices:
                 matrix.warn(msg)
             return _publish(space, matrix, refs, selected, Path(path), settings, options, progress, failures, policy)

@@ -83,8 +83,9 @@ def test_registered_sources_to_three_workbooks_and_offline_replay_after_revision
         assert result.outcome == 'partial'
         assert len(targets) == 22
         assert len(resources) == 28 and Counter(http.requests) == Counter(resources.keys())
-        assert len(result.original_refs) == 19
-        assert [ref.member for ref in result.records_refs] == ["regions/part-0001.csv"] * 2
+        assert not result.original_refs and len(result.records_refs) == 21
+        assert sum(ref.member == 'regions/part-0001.csv' for ref in result.records_refs) == 2
+        assert all(ref.role == 'records' for ref in result.records_refs)
         assert set(result.manifest['missing']) == {
             'cbr.corporate_lending.debt_0105a', 'cbr.corporate_lending.issuance_0104a',
         }

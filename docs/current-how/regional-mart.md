@@ -1,5 +1,18 @@
 # Regional workbooks
 
+The [economic cascade](../../README.md#economic-workbooks) uses a records-only
+selection. Its regional scenario builds the standard three books. The managed
+regional task below also offers an earlier preparation stage. A first run can
+admit source publications and retain tables before freezing a records snapshot.
+A previous mixed-role snapshot requires a new selection. The Excel projection
+has no fallback to publisher workbooks.
+
+The first tab is **Содержание**. Its six columns show the indicator, unit,
+publishing agency, report link, filled positions versus plan and missing positions.
+Each detail sheet links back from yellow A1. B1 contains the full indicator,
+B2 its unit, and row 3 the territory heading and dates. Values begin at B4.
+The territory identifiers and the technical audit stay in the evidence files.
+
 Open one [data space](data-space.md). A single call reads the relevant local
 files, acquires allowed missing inputs, and publishes one edition under
 `wiki/regional-mart/`. In a notebook, collect the paths before closing the
@@ -186,7 +199,7 @@ In `coverage.json`, `required` counts planned territory slots and `satisfied`
 counts distinct filled slots. Status flags on an input cannot shrink the plan.
 `supplementary` counts other numerical cells, including additional perimeters.
 `latest_in_scope` is the latest filled planned date and `latest` includes
-supplementary values. The workbook index shows the former. `source_date`
+supplementary values. Both dates stay in the evidence. `source_date`
 retains the input date. Sheet counts exclude the navigation page.
 `qualifications` retains header, geography and reconciliation evidence from
 admitted issues. Integer counts of 16 or more digits use exact text in Excel.
@@ -199,7 +212,7 @@ Inspect `result.manifest["metrics"]["acquisition"]` before retrying.
 | --- | --- |
 | `policy` | Publisher eligibility for each target, including an explicit subset, local mode and provider restrictions. |
 | `available_targets`, `missing_targets`, `out_of_scope` | Distinct accepted, missing and unplanned series. Acceptance alone says nothing about the number of usable cells. |
-| `selected` | Counts of accepted inputs by role, `originals` and `records`. |
+| `selected` | Accepted record counts. Acquisition decisions are tracked separately. |
 | `failed_targets` | Counts by target and error code. Several targets can share one failed index request. |
 | `denied_targets` | Sources affected by a publisher's HTTP 403 response. |
 | `paused_targets` | Sources affected by a local pause. Those requests never reached the publisher. |
@@ -258,7 +271,7 @@ Arkhangelsk and Tyumen alternatives each count once per period. An
 unqualified source row leaves its perimeter unresolved. See the
 [escrow calendar](cbr-escrow.md#publication-calendar).
 
-The input snapshot retains rejected originals. The source ordinals in
+The records snapshot carries rejection details and the source digests. The source ordinals in
 the observation file refer to admitted inputs. The edition index and
 `coverage.json` both carry the list of rejected issues with their digests.
 

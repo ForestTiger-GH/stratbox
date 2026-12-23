@@ -321,6 +321,10 @@ def _open_table(space, ref):
 
 def sources(space, targets, cutoff, pinned, *, as_of=None, bulletin_years=()):
     refs = _select(space, targets, cutoff, pinned, as_of, bulletin_years)
+    return bind_sources(space, refs, pinned=bool(pinned))
+
+
+def bind_sources(space, refs, *, pinned):
     # Missing inputs can remain in the catalog after an unsuccessful
     # acquisition. Do not mix the surviving parts of an incomplete delivery
     # with a different build, and never relax a pinned selection.

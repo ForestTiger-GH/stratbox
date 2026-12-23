@@ -5,6 +5,72 @@ numerical data. The same command contracts serve notebooks, applications and
 machine clients. Domain records supply the methods and exact rules for each
 continuing table series.
 
+## Economic workbooks
+
+Use `stratbox.sdk.economic_originals.collect_originals` for the first stage alone.
+Supply an existing originals folder and a separate empty staging folder. The default
+preview inspects retained issues and the available publication indexes. With
+`preview=False` the collector stages accepted publisher bytes and reports the previous
+and proposed hashes. It never writes to the originals directory. Current workbooks
+are rechecked each time. Use `refresh=True` to recheck dated issues too. A separate
+host step controls installation. The default scope excludes the optional budget
+extension, direct register observations and banking office snapshots.
+
+The Excel stage is offline. `cascade.marts.build` calls `scenario.macro_mart.build`
+and then `scenario.regional_mart.build`. The latter verifies the first scenario's
+snapshot identity. The diagnostic pilot is available as `scenario.regional_mart.pilot`.
+The cascade reads selected records only. It never opens a remote endpoint or
+initializes a data space in a plain corpus. XlsxWriter is required for rendering.
+
+```python
+import json
+from pathlib import Path
+from stratbox.sdk.economic_marts import pin_records, build_marts, publish_marts
+
+root = Path("data")
+entries = json.loads(Path("approved-inputs.json").read_text(encoding="utf-8"))
+snapshot = pin_records(root / "records", entries, through="2026-11", as_of="2026-12-23")
+edition = build_marts(snapshot)
+for role, product in edition.items():
+    audit = json.loads(product["audit"])
+    print(role, audit["snapshot"], audit["missing"])
+if all(product["complete"] for product in edition.values()):
+    paths = publish_marts(edition, root / "wiki" / "2026-11")
+```
+
+The selection can be an in-memory list. The example uses a caller-owned manifest.
+Each entry names a CSV under `records`. Use its verified availability date, source
+identifier, source issue and optional expected SHA-256 digest. These example
+coordinates illustrate a small partial selection.
+
+```json
+[
+  {"path":"national/2026-08.csv","target":"rosstat.short_term_indicators","issue":"2026-08","available_on":"2026-09-10"},
+  {"path":"russia/authorities/fns/sme/2025-12-10_SME-REG.csv","target":"fns.sme","issue":"2025-12-10","available_on":"2025-12-11","schema":"regional-archive.v1"}
+]
+```
+
+| Input | Admission |
+| --- | --- |
+| Source observations | Default `source-observations.v1`, one full release per target and issue. Use `rolling` for current bank workbooks. Use ISO dates for bank survey and register issues, calendar months for industrial and national releases. |
+| Direct FNS captures | `regional-archive.v1` through the dated register rules. |
+| Population | Select a single January release per year with the bulletin taking priority. Supply the actual filename, year, `rosstat.population_municipalities` and `rosstat.population.regions.compact`. Historical wide evidence tables require a separate rebuild from the corresponding originals. |
+| Managed bank sheets and registers | Use `pin_space_records(space, [(ref, availability_date), ...], through=..., as_of=...)`. Each selected records reference needs a verified receipt. Choose full native worksheets or approved agricultural calculations from one edition. |
+
+The first catalogue covers 31 Rosstat measures in four groups. All frequencies
+share the same 37 rows including titles and headings. Values are native intervals.
+Monthly investment after the change in frequency stays blank. A later selected
+release supersedes an earlier value for the same interval. Keep the revision and
+cell evidence in the returned audit. The regional edition covers 92 monthly,
+90 quarterly and 91 annual measures. The regional evidence includes
+`observations.jsonl.gz` and `gaps.jsonl.gz`. Each gap identifies the frequency,
+sheet, metric, territorial slot, eligible rows, period, reason and input evidence.
+
+For standalone inspection pass `scenario="macro"` or `scenario="regional"` to
+`build_marts`. Publication requires both results and a new destination. A partial set
+requires explicit `allow_partial=True`. The four Excel files appear together after
+readback and digest checks. Audits remain available separately to the caller.
+
 ## One notebook per task
 
 Use [a clean notebook](examples/notebooks/) with Python 3.11+ and the libraries

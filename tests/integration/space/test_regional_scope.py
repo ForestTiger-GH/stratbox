@@ -28,7 +28,7 @@ def test_retrospective_edition_uses_reviewed_archive_without_extending_axis(tmp_
         assert result.manifest['dates']['monthly'][-1] == '2026-01-31'
         path = next(p for p in result.downloads() if p.name == BOOK_NAMES['monthly'])
         with closing(load_workbook(path, read_only=True)) as book:
-            assert book['ИПП_кПредМес']['BX11'].value == 101
+            assert book['ИПП_кПредМес']['BW6'].value == 101
         replay = space.run('regional_mart', snapshot_id=result.snapshot_id)
         assert replay.downloads() == result.downloads()
         assert any(i.target == INDUSTRY for i in space.preflight(
@@ -56,8 +56,8 @@ def test_country_only_values_are_supplementary_and_are_not_coverage(tmp_path):
         cell = coverage['coverage']['annual']['fns.sme.cnt_total']
         assert cell['latest'] == '2025-12-31' and cell['latest_in_scope'] == ''
         with closing(load_workbook(result.downloads()[-1], read_only=True)) as book:
-            assert 'Последняя дата в плане —' in book[TOC]['B5'].value
-            assert 'Сверх плана' in book[TOC]['B5'].value
+            assert book[TOC]['B5'].value.startswith('0 / ')
+            assert book[TOC]['F7'].value == 'Пропуски'
         assert any('supplementary' in line for line in publication_review(result.manifest))
 
 

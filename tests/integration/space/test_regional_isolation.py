@@ -43,14 +43,16 @@ def test_one_unreviewed_html_keeps_the_other_issues_and_their_provenance(tmp_pat
         assert len(result.downloads()) == 3 and result.manifest['scope'] == 'ru-macro-partial'
         assert ESCROW not in result.manifest['missing']
         assert result.manifest['metrics']['rejected'] == 1
-        assert result.manifest['rejected'] == rejected and _UNKNOWN in result.manifest['warnings'][0]
+        assert result.manifest['rejected'] == rejected and any(_UNKNOWN in msg for msg in result.manifest['warnings'])
         assert space.read(bad) == html
-        assert {r.key for r in result.original_refs} == {bad.key, good.key}
+        assert not result.original_refs
+        retained, = result.records_refs
+        assert retained.metadata['source_sha256'] == good.sha256
         private = {r.member: r for r in result.product_refs}
         coverage = json.loads(space.read(private['coverage.json']))
         index = json.loads(space.read(private[INDEX_NAME]))
         assert coverage['rejected'] == index['rejected'] == rejected
-        assert [s['key'] for s in index['sources']] == [good.key]
+        assert [s['key'] for s in index['sources']] == [retained.key]
         lines = gzip.decompress(space.read(private['observations.jsonl.gz'])).splitlines()
         monthly = [r for r in map(json.loads, lines) if r['frequency'] == 'monthly']
         assert monthly and {r['source_index'] for r in monthly} == {0}

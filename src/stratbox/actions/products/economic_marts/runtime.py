@@ -6,12 +6,12 @@ from hashlib import sha256
 import json
 
 from . import national, regional as territory
-from .snapshot import horizon, validate
+from .snapshot import horizon, unpack, validate
 
 
 def _edition(records, identity, books, audit, evidence=None):
     missing = sum(item['missing'] for group in audit['coverage'].values() for item in group.values())
-    manifest = [dict((k, v) for k, v in item.items() if k != 'data') for item in records['tables']]
+    manifest = [dict((k, v) for k, v in item.items() if k not in ('data', 'descriptor')) for item in records['tables']]
     audit.update(snapshot=identity, through=records['through'][:7], as_of=records['as_of'],
                  records=manifest, missing=missing,
                  workbooks={key: sha256(value).hexdigest() for key, value in books.items()})
@@ -21,14 +21,14 @@ def _edition(records, identity, books, audit, evidence=None):
 
 
 def macro(inputs, settings, context):
-    records = inputs['records']
+    records = unpack(inputs['records'])
     identity = validate(records)
     books, audit = national.render(records['tables'], horizon(records), context.checkpoint)
     return dict(macro=_edition(records, identity, books, audit), proof=identity)
 
 
 def regional(inputs, settings, context):
-    records = inputs['records']
+    records = unpack(inputs['records'])
     identity = validate(records)
     if inputs.get('proof', identity) != identity:
         raise ValueError('The two scenarios refer to different snapshots.')

@@ -140,9 +140,12 @@ def register_table(source, sink, records=None):
         raise ValueError('Register issue and source dates disagree.')
     operations = getattr(sink, 'registers', None)
     if source.schema == 'statistical_csv':
-        if operations is None:
+        if operations is not None:
+            table = operations.open(source.key)
+        elif source.role == 'records' and source.table is not None:
+            table = source.table
+        else:
             raise ValueError('The retained statistical table requires its verified reference.')
-        table = operations.open(source.key)
     elif records is not None:
         table = original(source.target, source.day, records)
     elif source.name.casefold().endswith('.csv'):

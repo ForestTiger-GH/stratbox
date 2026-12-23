@@ -162,7 +162,10 @@ def _existing(root, candidates, target, issue):
             if not path.is_file() or path.stat().st_size > LIMIT:
                 raise ValueError('Invalid retained publication.')
             data = path.read_bytes()
-            _verify(target, issue, fmt, data)
+            try:
+                _verify(target, issue, fmt, data)
+            except _INVALID as exc:
+                return Delivery(target, issue, 'invalid_retained', name, reason=source_failure(exc))
             matches.append(Delivery(target, issue, 'retained', name, sha256(data).hexdigest(), len(data)))
     if len(matches) > 1:
         raise ValueError('Multiple retained formats require review.')
@@ -205,7 +208,7 @@ def _batch(space, box, pool, wanted, root, stage, refresh, preview, budget):
                 if owner != (target, issue):
                     raise ValueError(f'Conflicting source paths for {owner} and {(target, issue)}.')
             previous = _existing(root, candidates, target, issue)
-            if previous and not refresh and route.partition != 'rolling':
+            if previous and (previous.status == 'invalid_retained' or not refresh and route.partition != 'rolling'):
                 yield previous
                 continue
             if formats is None and failure is None:

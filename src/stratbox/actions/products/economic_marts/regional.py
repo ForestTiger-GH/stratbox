@@ -3,7 +3,8 @@ from __future__ import annotations
 
 from collections import Counter
 from contextlib import closing
-from datetime import date
+from dataclasses import replace
+from functools import partial
 import gzip
 import json
 from pathlib import Path, PurePosixPath
@@ -15,24 +16,57 @@ from ..regional_mart.periods.assembly import assemble
 from ..regional_mart.periods.catalog import INDUSTRY, POPULATION
 from ..regional_mart.periods.evidence import Matrix, Source, _NUMERIC, _applicable, _period, _scope_key
 from ..regional_mart.periods.workbooks import render as workbook
-from .snapshot import _day
+from .snapshot import GROUP, _day
+
+
+def _restore(item):
+    from stratbox.domains.cbr.calculations.industry.records import PROFILE as industry
+    from stratbox.domains.cbr.methods.records.workbooks import PROFILE as sheet, verify as check_bank
+    from stratbox.domains.fns.common.record_profiles import PROFILES
+    from stratbox.domains.fns.methods.records.validate import verify as check_register
+    from stratbox.shared.data.space.statistical_csv import verify_group
+    descriptor = item['descriptor']
+    profile = {sheet.id: sheet, industry.id: industry, **PROFILES}[descriptor['profile_id']]
+    group = dict(data=item['data'], descriptor=descriptor, identity=item['group_identity'])
+    table = verify_group(group, profile, 'full', purpose='regional')['dataset']
+    if table.coverage.pending_controls:
+        raise ValueError('Unresolved checks on a selected statistical table.')
+    if table.series.startswith('cbr.'):
+        check_bank(table)
+    else:
+        check_register(table)
+    return table
 
 
 def _sources(tables, directory):
-    for i, item in enumerate(sorted(tables, key=lambda x: (x['target'], x['issue']))):
+    groups = {}
+    for i, item in enumerate(sorted(tables, key=lambda x: (x['target'], x['issue'], x['path']))):
         target, issue = item['target'], item['issue']
         if target == TARGET:
             continue
         path = directory / f'{i}.csv'
-        path.write_bytes(item['data'])
+        loader = None
+        if item['schema'] == GROUP:
+            loader = partial(_restore, item)
+        else:
+            path.write_bytes(item['data'])
         day = None if target in (INDUSTRY, POPULATION) else _day(target, issue)
-        yield Source(target, item['schema'], 'records', PurePosixPath(item['path']).name,
-                     issue, path, day=day, key=item['path'], sha256=item['sha256'],
-                     source_sha256=item.get('source_sha256', ''))
+        source = Source(target, item['schema'], 'records', PurePosixPath(item['path']).name,
+                        issue, path, day=day, key=item['path'], sha256=item['sha256'],
+                        source_sha256=item.get('source_sha256', ''), open_table=loader)
+        if loader and target.startswith('fns.'):
+            source = source.loaded()
+        if loader and target.startswith('cbr.') and day is None:
+            groups.setdefault((target, issue), []).append(source)
+        else:
+            yield source
+    for siblings in groups.values():
+        yield replace(siblings[0], siblings=tuple(siblings[1:]))
 
 
 def _gaps(matrix, out):
     present = {source.target for source in matrix.sources}
+    failed = {item['target'] for item in matrix.rejected}
     for role, sheets in matrix.plans.items():
         for spec in sheets:
             matrix.checkpoint()
@@ -60,7 +94,8 @@ def _gaps(matrix, out):
                     seen = [states[r, stamp] for r in rows if (r, stamp) in states]
                     if any(s in _NUMERIC for s, _ in seen):
                         continue
-                    reason = ('missing_source' if not present.intersection(spec.targets) else
+                    reason = ('rejected_source' if failed.intersection(spec.targets) and not seen else
+                              'missing_source' if not present.intersection(spec.targets) else
                               'no_record' if not seen else '+'.join(sorted({s for s, _ in seen})))
                     counts[reason] += 1
                     line = [role, spec.name, metric, group, rows, stamp, reason, seen]

@@ -9,7 +9,7 @@ from openpyxl import load_workbook
 
 from stratbox.actions.cascades.marts.build import DEFINITION
 from stratbox.actions.products.economic_marts.national import BOOK, BY_KEY, TARGET, _REQUIRED, project, render
-from stratbox.actions.products.economic_marts.snapshot import WIDE
+from stratbox.actions.products.economic_marts.snapshot import WIDE, pack, unpack, validate
 from stratbox.actions.products.regional_mart.contracts import BOOK_NAMES
 from stratbox.actions.products.regional_mart.periods.catalog import calendar
 from stratbox.sdk.economic_marts import build_marts, pin_records, publish_marts
@@ -88,6 +88,7 @@ def test_registered_cascade_offline_and_atomic(tmp_path):
     with pytest.raises(ValueError, match='cut'):
         pin_records(root, entries, through='2026-06', as_of='2026-08-31')
     records = pin_records(root, entries, through='2026-11', as_of='2026-12-23')
+    assert validate(unpack(pack(records))) == validate(records)
     assert len(DEFINITION.body.steps) == 2
     assert [s.step_id for s in DEFINITION.body.steps] == ['macro', 'regional']
     result = build_marts(records)
@@ -107,3 +108,14 @@ def test_registered_cascade_offline_and_atomic(tmp_path):
     records['tables'][0]['data'] += b'changed'
     with pytest.raises(ValueError, match='digest'):
         build_marts(records)
+
+
+def test_old_population_csv_cannot_be_used_as_current(tmp_path):
+    root = tmp_path / 'records'
+    root.mkdir()
+    name = '2024-01-01_POPULATION.csv'
+    (root / name).write_bytes(b'publication_channel,publication_id,asset_id,issue_id,layout_id\n')
+    entry = dict(target='rosstat.population_municipalities', path=name, issue='2024',
+                 schema='rosstat.population.regions.compact', available_on='2024-12-01')
+    with pytest.raises(ValueError, match='population.rebuild_required'):
+        pin_records(root, [entry], through='2024-12', as_of='2025-01-01')

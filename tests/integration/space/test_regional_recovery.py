@@ -66,10 +66,10 @@ def test_refused_refresh_keeps_valid_original_and_archived_records_and_freezes_t
         (space.incoming(ESCROW) / '01082026.xlsx').write_bytes(project_finance_workbook())
         result = space.run('regional_mart', as_of=_AS_OF, prepare='refresh')
         assert result.outcome == 'partial' and len(result.downloads()) == 3
-        assert {ref.metadata['target'] for ref in result.original_refs} == {ESCROW}
-        assert {ref.metadata['target'] for ref in result.records_refs} == {'fns.1yur'}
+        assert not result.original_refs
+        assert {ref.metadata['target'] for ref in result.records_refs} == {'fns.1yur', ESCROW}
         access = result.manifest['metrics']['acquisition']
-        assert access['selected'] == {'originals': 1, 'records': 1}
+        assert access['selected'] == {'originals': 0, 'records': 2}
         assert access['fallback_targets'] == [ESCROW]
         assert ESCROW in access['denied_targets']
         assert ESCROW not in result.manifest['missing']
@@ -112,7 +112,9 @@ def test_missing_record_can_fall_back_to_the_exact_original_but_never_override_a
         assert chosen.action == 'compute' and chosen.role == 'originals'
         result = space.run('regional_mart', as_of=_AS_OF)
         assert result.outcome == 'partial'
-        assert len(result.downloads()) == 3 and result.original_refs == (original,)
+        assert len(result.downloads()) == 3 and not result.original_refs
+        rebuilt, = result.records_refs
+        assert rebuilt.metadata['source_sha256'] == original.sha256
         assert any('Using verified originals' in item for item in result.manifest['warnings'])
 
 

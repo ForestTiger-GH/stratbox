@@ -1,14 +1,14 @@
 """Pin portable CSV records, run the two projection scenarios, publish a complete edition atomically."""
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime
 from hashlib import sha256
 import json
 from pathlib import Path, PurePosixPath
 from tempfile import TemporaryDirectory
 
 from stratbox.actions.products.economic_marts.national import BOOK
-from stratbox.actions.products.economic_marts.snapshot import NATIVE, validate
+from stratbox.actions.products.economic_marts.snapshot import GROUP, NATIVE, pack, validate
 from stratbox.actions.products.regional_mart.contracts import BOOK_NAMES
 from stratbox.sdk.client import StrategyBox
 from stratbox.sdk.space.acquisition.sources import invoke
@@ -38,6 +38,47 @@ def pin_records(records_root, entries, *, through, as_of):
         tables.append(dict(path=name, target=entry['target'], issue=entry['issue'],
                            schema=entry.get('schema', NATIVE), available_on=str(entry['available_on']),
                            source_sha256=entry.get('source_sha256', ''), sha256=digest, data=data))
+    return _seal(tables, through, as_of)
+
+
+def pin_space_records(space, selections, *, through, as_of):
+    """Select (records FileRef, availability date) pairs without acquiring or rebuilding any tables."""
+    from stratbox.domains.rosstat.common.national_display import TARGET
+    from stratbox.sdk.analytical.regional.inputs import _description, _compatible_escrow
+    from stratbox.sdk.space.acquisition.groups import qualify
+
+    tables = []
+    for ref, available_on in selections:
+        if ref.role != 'records' or not ref.member.endswith('.csv') or not _compatible_escrow(ref):
+            raise ValueError('Expected confirmed records under the current interpretation.')
+        meta = ref.metadata
+        if meta.get('known_at'):
+            known_at = datetime.fromisoformat(meta['known_at'])
+            if known_at.date() > date.fromisoformat(str(available_on)):
+                raise ValueError('The declared availability precedes the retained publication.')
+        if meta.get('period_selection'):
+            raise ValueError('Select the full retained release.')
+        if meta.get('target') == TARGET:
+            target, schema, issue = TARGET, meta.get('schema_id') or meta.get('schema'), meta['issue']
+            name = Path(ref.member).name
+        else:
+            target, schema, _, name, issue, _, _ = _description(ref)
+        extra = {}
+        digest = meta.get('source_sha256') or ''
+        if meta.get('group_identity'):
+            qualify(space, ref, meta['profile_id'], 'full', 'regional')
+            schema = GROUP
+            digest = meta['descriptor']['edition']
+            extra = dict(descriptor=meta['descriptor'], group_identity=meta['group_identity'])
+        if not name.lower().endswith('.csv'):
+            name = ref.member
+        tables.append(dict(path=f'{target}/{issue}/{PurePosixPath(name).name}', target=target,
+                           issue=issue, schema=schema, available_on=str(available_on),
+                           source_sha256=digest, sha256=ref.sha256, data=space.read(ref), **extra))
+    return _seal(tables, through, as_of)
+
+
+def _seal(tables, through, as_of):
     records = dict(as_of=str(as_of), through=date.fromisoformat(through + '-01').isoformat(),
                    tables=tuple(sorted(tables, key=lambda x: x['path'])))
     validate(records)
@@ -48,7 +89,7 @@ def build_marts(records, *, scenario='both'):
     """Build in memory. Partial results remain inspectable and require an explicit publication override."""
     identity = validate(records)
     with StrategyBox(providers={'http': None}, provider_discovery=False) as box:
-        result = invoke(box, ACTIONS[scenario], {'records': records})
+        result = invoke(box, ACTIONS[scenario], {'records': pack(records)})
     result.pop('proof', None)
     if set(result) != ({'macro', 'regional'} if scenario == 'both' else {scenario}):
         raise ValueError('Unexpected economic projection outputs.')

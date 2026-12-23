@@ -37,7 +37,7 @@ _SME = 'Малое и среднее предпринимательство'
 
 @dataclass(frozen=True, slots=True)
 class _Row:
-    """A formatted prefix followed by optional numeric cells. Links occupy column A."""
+    """A formatted prefix followed by optional numeric cells and typed links."""
 
     values: tuple
     styles: tuple[str, ...]
@@ -79,8 +79,8 @@ def _home(matrix, role, axis):
     sections = tuple(_sections(plan, entries))
     jump = next((i for i, row in enumerate(sections, 8) if row.values[0] == _SME), None)
     yield _Row(('К разделу МСП' if jump else 'Как читать',
-                'Для суммы нужны все месяцы. Пропуск пуст. Целые числа от 16 цифр сохранены текстом.'),
-               ('back' if jump else 'tag', 'text'), 29, link=f"'{TOC}'!A{jump}" if jump else None, merge_to=5)
+                'Итог включает все месяцы периода. Пустая ячейка означает, что значения нет.'),
+               ('link' if jump else 'tag', 'text'), 29, link=f"'{TOC}'!A{jump}" if jump else None, merge_to=5)
     total = {k: sum(c[k] for c in entries) for k in ('required', 'satisfied', 'missing')}
     yield _Row(('Заполнено / план', _coverage(total)), ('tag', 'text'), 26, merge_to=5)
     notice = ('Есть пропуски. Сверьте строки с отчётами ведомств.' if total['missing'] or matrix.warnings
@@ -111,7 +111,7 @@ def _sections(plan, entries):
 
 
 def _detail(matrix, role, axis, spec, audit):
-    span = 8
+    span = min(9, max(6, len(axis)))
     yield _Row(('ГЛАВНАЯ', spec.title), ('back', 'subtitle'), 40, link=_target(TOC), merge_to=span)
     yield _Row(('Единица измерения', spec.unit), ('tag', 'text'), 24, merge_to=span)
     yield _Row(('Территория', *axis), ('head',) + ('day',) * len(axis), 27)
@@ -361,7 +361,7 @@ def _verify_sheet(stream, name, rows, columns, date_styles, checkpoint, reports,
                 links[f'A{row_no}'] = expected.link
             if expected.report:
                 links[f'D{row_no}'] = expected.report
-            for col, destination in getattr(expected, 'jumps', ()):
+            for col, destination in expected.jumps:
                 links[f'{columns[col]}{row_no}'] = destination
             pending = {f'{columns[i]}{row_no}': value for i, value in enumerate(expected.values)
                        if value is not None}

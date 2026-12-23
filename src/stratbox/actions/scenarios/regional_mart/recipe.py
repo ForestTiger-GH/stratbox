@@ -141,6 +141,9 @@ def prepare_period_edition(matrix, matrix_inputs, failures, policy, *, allow_par
     from stratbox.actions.products.regional_mart.periods.assembly import assemble
     from stratbox.actions.products.regional_mart.periods.catalog import targets_for
 
+    matrix_inputs = tuple(matrix_inputs)
+    if any(source.role != 'records' for source in matrix_inputs):
+        raise ValueError('Regional publication requires records.')
     totals = assemble(matrix, matrix_inputs)
     assessment, decision = publication_decision(matrix, totals, failures, allow_partial)
     missing = assessment.missing_sources

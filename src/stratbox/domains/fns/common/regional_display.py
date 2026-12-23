@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from stratbox.domains.fns.common.access import LEGAL_INDEX, SME_INDEX
+from stratbox.domains.fns.common.indicators import MEMBERS, Y1, Y2, Y3
 from stratbox.domains.fns.methods.products.requirements import LEGAL, LEGAL_METRICS, REGISTER_METRICS, SME
 from stratbox.shared.data.indicator import Sheet
 
@@ -9,20 +10,15 @@ COUNT = 'ед.'
 
 
 def legal():
-    for metric, (name, label) in zip(LEGAL_METRICS, (
-        ('НеПрекратили', 'Юридические лица, не прекратившие деятельность'),
-        ('ВБанкротстве', 'Юридические лица в процедурах банкротства'),
-        ('ЛиквБанкротство', 'Юридические лица, ликвидированные в порядке банкротства'),
-    ), strict=True):
-        yield Sheet(metric, 'ЮЛ_'+name, label, COUNT, 'ФНС России', (LEGAL,), report=LEGAL_INDEX)
+    names = ('НеПрекратили', 'ВБанкротстве', 'ЛиквБанкротство')
+    for metric, name, concept in zip(LEGAL_METRICS, names, (Y1, Y2, Y3), strict=True):
+        yield Sheet(metric, 'ЮЛ_'+name, concept.titles['ru'], COUNT, 'ФНС России', (LEGAL,), report=LEGAL_INDEX)
 
 
 def register(role):
-    source = 'ФНС России'
-    for metric, name in zip(REGISTER_METRICS[:3], ('Всего', 'ЮЛ', 'ИП'), strict=True):
-        yield Sheet(metric, 'МСП_'+name, 'Число субъектов МСП · '+name, COUNT, source, (SME,), report=SME_INDEX)
-    for metrics, segment in ((REGISTER_METRICS[9:], ''), (REGISTER_METRICS[3:6], 'ЮЛ_'),
-                             (REGISTER_METRICS[6:9], 'ИП_')):
-        for metric, name in zip(metrics, ('Микро', 'Малые', 'Средние'), strict=True):
-            yield Sheet(metric, 'МСП_'+segment+name,
-                        'Число субъектов МСП · '+segment.replace('_', ' · ')+name+' предприятий', COUNT, source, (SME,), report=SME_INDEX)
+    names = ('Всего', 'ЮЛ', 'ИП', 'ЮЛ_Микро', 'ЮЛ_Малые', 'ЮЛ_Средние',
+             'ИП_Микро', 'ИП_Малые', 'ИП_Средние', 'Микро', 'Малые', 'Средние')
+    for ordinal in (1, 2, 3, 10, 11, 12, 4, 5, 6, 7, 8, 9):
+        member = MEMBERS[f'M{ordinal:02}']
+        yield Sheet(REGISTER_METRICS[ordinal-1], 'МСП_'+names[ordinal-1], member.titles['ru'],
+                    COUNT, 'ФНС России', (SME,), report=SME_INDEX)

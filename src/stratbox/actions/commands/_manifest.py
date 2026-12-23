@@ -124,7 +124,7 @@ from stratbox.actions.commands.readables.open import DEFINITION as OPEN_TRANSCRI
 from stratbox.actions.commands.marts.macro import DEFINITION as _MART_0
 from stratbox.actions.commands.marts.regional import DEFINITION as _MART_1
 
-DEFINITIONS = (_MART_0, _MART_1, 
+DEFINITIONS = (_MART_0, _MART_1,
     OPEN_TRANSCRIPTION,
     STANDARDISE,
     VERIFY_PRODUCT,

@@ -66,3 +66,16 @@ def test_stage_exact_bytes_once_and_skip_missing(tmp_path, monkeypatch):
     second = api.collect_originals(stage, root, **opts)
     assert second[0].status == 'retained' and second[0].sha256 == first.sha256
     assert not list(root.iterdir())
+
+
+def test_invalid_existing_issue_is_never_replaced_on_refresh(tmp_path, monkeypatch):
+    root, stage = tmp_path / 'originals', tmp_path / 'stage'
+    path = root / 'russia/authorities/rosstat/short-term-indicators/2026-01.xlsx'
+    path.parent.mkdir(parents=True)
+    path.write_bytes(b'broken')
+    stage.mkdir()
+    monkeypatch.setattr(api, '_index', lambda *args: pytest.fail('must quarantine the damaged issue'))
+    item, = api.collect_originals(root, stage, start='2026-01', stop='2026-01', refresh=True,
+                                  families=('national',), today=TODAY, preview=False)
+    assert item.status == 'invalid_retained' and path.read_bytes() == b'broken'
+    assert not list(stage.iterdir())

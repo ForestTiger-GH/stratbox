@@ -18,10 +18,11 @@ from tests.integration.standard_routes.test_regional_economy import (
 
 
 def _cell(book, sheet, territory, day):
-    rows = book[sheet].iter_rows(min_row=8, values_only=True)
+    from stratbox.shared.reference.geography import ROWS
+    rows = book[sheet].iter_rows(min_row=3, values_only=True)
     headings = next(rows)
-    column = [stamp.date() for stamp in headings[2:]].index(day) + 2
-    return next(row[column] for row in rows if row[0] == territory)
+    column = next(i for i, stamp in enumerate(headings[1:], 1) if stamp and stamp.date() == day)
+    return next(row[column] for spec, row in zip(ROWS, rows) if spec.row_id == territory)
 
 
 def test_local_regional_edition_admits_manual_originals_without_prior_series_runs(tmp_path):
@@ -41,8 +42,9 @@ def test_local_regional_edition_admits_manual_originals_without_prior_series_run
             (space.incoming(target) / filename).write_bytes(payload)
         result = space.run('regional_mart', profile='ru-macro', prepare='local', as_of='2026-12-17')
         assert result.outcome == 'partial'
-        assert len(result.original_refs) == 4
-        assert [ref.member for ref in result.records_refs] == ["regions/part-0001.csv"]
+        assert not result.original_refs
+        assert len(result.records_refs) == 5
+        assert {ref.metadata['target'] for ref in result.records_refs} == materials.keys()
         paths = {path.name: path for path in result.files()}
         assert paths.keys() == set(BOOK_NAMES.values())
         assert all(path.is_relative_to(tmp_path / 'wiki') for path in paths.values())
@@ -84,7 +86,7 @@ def test_mixed_escrow_layouts_isolate_rejected_file_and_replay_only_the_verified
         settings = dict(prepare='local', as_of='2026-12-17')
         run = space.run('regional_mart', **settings)
         assert run.outcome == 'partial'
-        assert len(run.downloads()) == 3 and len(run.original_refs) == 2
+        assert len(run.downloads()) == 3 and not run.original_refs and len(run.records_refs) == 1
         rejected, = run.manifest['rejected']
         assert rejected['target'] == ESCROW and rejected['issue'] == '2026-07-01'
         assert rejected['code'] == 'cbr.escrow_table_unresolved'

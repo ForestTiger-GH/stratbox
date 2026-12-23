@@ -66,6 +66,8 @@ def project(tables, axes, checkpoint):
             raise ValueError('Expected native KEP observation columns.')
         seen = set()
         for row in reader:
+            if row.get('metric') not in BY_KEY or row.get('frequency') not in TABS:
+                raise ValueError(f'Unrecognised national indicator or frequency on row {reader.line_num}.')
             if reader.line_num % 1024 == 0:
                 checkpoint()
             if None in row or None in row.values():
@@ -90,7 +92,7 @@ def project(tables, axes, checkpoint):
             facts[cell] = fact
         if not seen:
             raise ValueError('Empty national table.')
-    if not facts:
+    if not any(fact[0] is not None for fact in facts.values()):
         raise ValueError('No national records in scope.')
     coverage, traces = {}, []
     for role, axis in axes.items():
