@@ -263,6 +263,13 @@ def test_consumer_release_keeps_previous_accepted_with_pending_controls(tmp_path
         assert books.heads(space, CORP, tables=PAIR, use='regional') == (one, one)
         changed, partial = _run(space, workbook(100))
         assert 'arrears_exceed_principal' in changed[1].coverage.pending_controls
+        plan = books.request(CORP, tables=PAIR, read_from=('records',))
+        with space.run(plan) as result:
+            assert result.outcome == 'succeeded'
+            assert result.manifest['outcome']['coverage'] == 'partial'
+            row, = (r for r in result.manifest['goals'] if r['table'] == OVERDUE)
+            assert row['assessment_status'] == 'partial' and row['edition'] == changed[1].edition
+            assert 'arrears_exceed_principal' in row['pending_controls']
         two = books.promote(space, partial, tables=PAIR, use='regional', expected_candidate=one)
         assert books.heads(space, CORP, tables=PAIR, use='regional') == (two, one)
 

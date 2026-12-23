@@ -7,6 +7,7 @@ from threading import RLock
 
 from stratbox.actions.preparation.goals import PORTS
 from stratbox.shared.data.codecs.identity import fingerprint
+from stratbox.shared.data.datasets.statistical import StatisticalTable
 
 
 def identity(port, value):
@@ -46,6 +47,16 @@ def goal_row(ctx, output, ordinal):
                writes=list(goal.retain), group_complete='group' in accepted,
                primary_keys=[r.key for r in refs if r.role == goal.result],
                group_keys=[r.key for r in refs])
+    # A records goal exposes the dataset alone. Preserve the table's proof
+    # after its lease expires and count restricted data independently of success.
+    dataset = accepted.get('dataset')
+    if route.demand.table and isinstance(dataset, StatisticalTable):
+        coverage = dataset.coverage
+        row.update(table=dataset.table, edition=dataset.edition, selection_id=coverage.scope,
+                   periods=list(route.demand.periods), pending_controls=list(coverage.pending_controls))
+        if row['assessment_status'] in (None, 'complete'):
+            row['assessment_status'] = ('complete' if coverage.complete else
+                                        'partial' if coverage.expected is not None else 'unknown')
     return row, accepted, refs
 
 
