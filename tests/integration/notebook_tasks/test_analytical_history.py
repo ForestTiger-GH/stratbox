@@ -151,7 +151,8 @@ def test_escrow_latest_geography_stays_anchored_when_its_publication_is_missing(
         original_inputs={observed: original})
     assert result.manifest['outcome'] == {'execution': 'failed', 'coverage': 'unknown'}
     fulfillment = result.manifest['coverage']['fulfillment']
-    publications = next(row for row in fulfillment['records'] if row['rule_id'] == 'publications')
+    assert fulfillment['inventory_links']['publications'][2] == 'population'
+    publications = next(row for row in fulfillment['records'] if row['rule_id'] == 'population')
     assert publications['coverage']['counts']['satisfied'] == 1
     assert publications['coverage']['counts']['not_observed'] == 1
     assert publications['coverage']['counts']['missing'] == 0
@@ -342,7 +343,8 @@ def test_escrow_confirmed_gap_is_shared_by_strict_partial_and_reopened_runs(tmp_
 
     def publication_coverage(result):
         fulfillment = result.manifest['coverage']['fulfillment']
-        return next(record['coverage'] for record in fulfillment['records'] if record['rule_id'] == 'publications')
+        assert fulfillment['inventory_links']['publications'][2] == 'population'
+        return next(record['coverage'] for record in fulfillment['records'] if record['rule_id'] == 'population')
 
     assert strict.manifest['outcome'] == {'execution': 'failed', 'coverage': 'partial'}
     assert partial.manifest['outcome'] == {'execution': 'partial', 'coverage': 'partial'}

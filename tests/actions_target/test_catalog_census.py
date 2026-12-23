@@ -318,6 +318,7 @@ rosstat.index_growth
 EXPECTED_PRODUCTS = frozenset("""
 cbr.escrow.history
 cbr.forms.workbook
+cbr.industries.issue_workbook
 cbr.industries.workbook
 cbr.offices.table
 cbr.sors.workbook
