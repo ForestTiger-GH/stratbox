@@ -52,12 +52,16 @@ def regional_alias(book, compact):
 def variant(settings, name):
     book = BOOKS.get(settings.series_id)
     folded, compact = keys(name)
-    if book and not compact:
+    from stratbox.domains.cbr.common.survey_roles import ROLES, variant_key
+    survey = settings.series_id in ROLES
+    if survey:
+        compact = variant_key(settings.series_id, compact)
+    if (book or survey) and not compact:
         return None
     found = []
     for item in settings.variants:
         pattern = item.sheet_pattern
-        if re.fullmatch(pattern, name, re.I) or (book and (
+        if re.fullmatch(pattern, name, re.I) or ((book or survey) and (
                 re.fullmatch(pattern, folded, re.I) or compact_pattern(pattern).fullmatch(compact))):
             found.append(item)
     alias = regional_alias(book, compact) if book else None
@@ -113,6 +117,9 @@ def agrees(book, table, heading):
 
 
 def role(settings, name, heading=''):
+    if settings.series_id not in BOOKS:
+        from stratbox.domains.cbr.common.survey_roles import role as survey_role
+        return survey_role(settings, variant(settings, name), name)
     book = BOOKS[settings.series_id]
     if book.layout == 'F':
         return district_role(heading)

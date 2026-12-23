@@ -22,6 +22,7 @@ from stratbox.domains.cbr.series.household_lending._manifest import SERIES as HO
 from stratbox.domains.cbr.series.securities._manifest import SERIES as SECURITIES
 
 from stratbox.domains.cbr.common.service import declare
+from stratbox.domains.cbr.common.surveys import declare as declare_survey, PROFILE as SURVEY_PROFILE
 from stratbox.domains.cbr.common.indicators import CONCEPTS, FIELDS, RULES
 from stratbox.domains.cbr.common.escrow_indicators import (
     INDICATORS as ESCROW_INDICATORS, MEMBERS as ESCROW_MEMBERS, BINDINGS as ESCROW_BINDINGS,
@@ -48,11 +49,11 @@ _SERIES = (
 DOMAIN = assemble_domain(DomainSpec(
     id="cbr", collections=COLLECTIONS,
     common={"access": CBR_ACCESS, "publications": {PUBLICATIONS.id: PUBLICATIONS}},
-    series={record.id: declare(record) for record in _SERIES},
+    series={record.id: declare_survey(declare(record)) for record in _SERIES},
     indicators=(*CONCEPTS.values(), *ESCROW_INDICATORS),
     members=(*(member for member, _ in FIELDS.values()), *ESCROW_MEMBERS),
     field_bindings=(*(binding for _, binding in FIELDS.values()), *ESCROW_BINDINGS),
-    record_profiles=(PROFILE, SHARE, *PROFILES),
+    record_profiles=(PROFILE, SURVEY_PROFILE, SHARE, *PROFILES),
     property_rules=tuple(rule for group in RULES.values() for rule in group.values()),
     calculations={record.id: record for record in CALCULATIONS},
     products={record.id: record for record in PRODUCTS},

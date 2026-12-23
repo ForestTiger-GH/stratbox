@@ -63,6 +63,15 @@ def interpret(inputs, settings, context):
         from stratbox.domains.cbr.common.workbooks import BOOKS
         selected = BOOKS[settings.series_id].roles
     roster = {}
+    from stratbox.domains.cbr.common.survey_roles import ROLES, inventory
+    survey = settings.series_id in ROLES
+    tabs = ()
+    if survey:
+        tabs = tuple(inventory(settings, native.sheets, tables.assessment.expected))
+        if not selected:
+            selected = tuple(k for _, k, state in tabs if k and state == 'candidate')
+        if not selected:
+            raise StratboxValueError('cbr.statistics.layout_unrecognized')
     if selected:
         from dataclasses import replace
         from stratbox.domains.cbr.methods.tables.statistics.matching import census
@@ -138,6 +147,7 @@ def interpret(inputs, settings, context):
         qualifications=frozenset({"source_local_semantics"}))
     dataset = SourceDataset(settings.series_id, rows,
         {"interpretation": "source_labels", "source_identity": tables.material.identity.sha256,
+         **(dict(sheet_inventory=tabs) if survey else {}),
          **(dict(sheet_roles=roster, sheet_failures=failures, filename=parameters.get('source_name', ''),
                  sheet_findings=tuple((item.sheet, item.code) for item in diagnostics)) if selected else {})},
         issue_id, (tables.material.identity,), assessment, native=model_input,
@@ -477,6 +487,8 @@ def _interpret(flakes, settings, *, row_bindings=(), period_bindings=(), strict=
         raise StratboxValueError("cbr.statistics.alignment_request_invalid")
     row_map, period_map = _validate_bindings(row_bindings, period_bindings)
     all_observations, diagnostics, used_rows, used_periods = [], [], set(), set()
+    from stratbox.domains.cbr.common.survey_roles import ROLES, role as survey_role
+    survey = settings.series_id in ROLES
     for flake in flakes:
         descriptor = flake
         if settings.series_id != flake.series_id:
@@ -487,7 +499,7 @@ def _interpret(flakes, settings, *, row_bindings=(), period_bindings=(), strict=
         from stratbox.domains.cbr.common.workbooks import BOOKS
         book = BOOKS.get(settings.series_id)
         for sheet in flake.sheets:
-            if book and getattr(sheet, 'visibility', 'visible') != 'visible':
+            if (book or survey) and getattr(sheet, 'visibility', 'visible') != 'visible':
                 continue
             if book and book.layout == 'F':
                 from stratbox.domains.cbr.methods.tables.statistics.matching import district_role
@@ -640,7 +652,11 @@ def _interpret(flakes, settings, *, row_bindings=(), period_bindings=(), strict=
                                   "source_hierarchy": row_path, "measure_basis": _basis(variant, section),
                                   "seasonal_adjustment": "adjusted" if "с.к" in sheet.name.lower() else "unadjusted",
                                   "mapping_status": "explicit" if binding else "source_identity"}
-                    if (book or flake.series_id in ISSUANCE
+                    if survey:
+                        table_key = survey_role(settings, variant, sheet.name)
+                        dimensions["seasonal_adjustment"] = ("adjusted" if table_key and table_key.endswith(".sa")
+                                                             else "unadjusted")
+                    if (book or survey or flake.series_id in ISSUANCE
                             or (variant.quantity_kind == "stock" and (unit, scale) == MILLION_RUBLES)):
                         # observation_row writes this evidence to annotations, outside the semantic grain.
                         dimensions["source_measurement_header"] = header_text
@@ -672,7 +688,9 @@ def _interpret(flakes, settings, *, row_bindings=(), period_bindings=(), strict=
                             cell_dimensions["source_period_label"] = period_cell.value
                         if isinstance(token, str) and token.strip().endswith("*"):
                             cell_dimensions["source_value_qualification"] = "annotated"
-                        if book and cell is not None:
+                        if survey and period_cell is not None:
+                            cell_dimensions['source_period_label'] = str(period_cell.value)
+                        if (book or survey) and cell is not None:
                             if unit == 'percent' or cell.formula is not None:
                                 cell_dimensions['source_number_format'] = cell.number_format
                             if cell.formula is not None:
