@@ -126,3 +126,32 @@ def test_overlapping_vintages_need_a_domain_revision_choice():
     assert a.table != b.table
     with pytest.raises(ValueError, match='worksheet_required'):
         cbr_surveys.request(series, tables=('vintage',))
+
+
+def test_hidden_and_duplicate_aliases_are_never_combined():
+    series = MONETARY + 'survey_cb'
+    book = Workbook()
+    book.active.title = 'ММ_%'
+    book.create_sheet('MM_%')
+    book.create_sheet('Операции').sheet_state = 'veryHidden'
+    stream = BytesIO()
+    book.save(stream)
+    facts = cbr_surveys.inspect_workbook(series, stream.getvalue())
+    assert tuple(item['state'] for item in facts['sheets']) == ('ambiguous', 'ambiguous', 'hidden')
+    assert not facts['tables']
+    with pytest.raises(ValueError, match='invalid_selection'):
+        parse(series, stream.getvalue(), ('growth.mom',))
+
+
+def test_measurement_proof_and_balance_qualifications_are_repeated():
+    from dataclasses import replace
+    series = MONETARY + 'balance_odc'
+    table, = parse(series, workbook(series), ('balances',))
+    changed = replace(table, rows=(table.rows[0], dict(table.rows[1], value=-1)))
+    with pytest.raises(ValueError, match='coverage_mismatch'):
+        surveys.verify(changed)
+    series = DEBT + 'debt_new'
+    table, = parse(series, workbook(series), ('vintage.2014-2022',))
+    changed = replace(table, rows=(dict(table.rows[0], period='2026-01-01'),))
+    with pytest.raises(ValueError, match='vintage_period'):
+        surveys.verify(changed)
