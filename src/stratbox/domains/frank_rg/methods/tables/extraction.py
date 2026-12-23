@@ -32,6 +32,8 @@ def _check_geometry(physical, rules):
         cell = cells.get((anchor.sheet, anchor.row, anchor.column))
         if cell is None or type(cell.value) is not type(anchor.value) or cell.value != anchor.value or cell.formula != anchor.formula:
             raise StratboxValueError("frg.table_anchor_mismatch")
+    if rules.reviewed_originals and physical.material.identity not in rules.reviewed_originals:
+        raise StratboxValueError("frg.table_rules_material_conflict")
     if rules.reviewed_originals and (not rules.anchors or not rules.sheet_shapes or not rules.review_evidence):
         raise StratboxValueError("frg.reviewed_layout_evidence_required")
 
@@ -39,6 +41,8 @@ def _check_geometry(physical, rules):
 def extract(inputs, settings: TableRules, context):
     rules = _rules(settings, context)
     physical = _physical(inputs["physical"])
+    from stratbox.domains.frank_rg.statistics import resolve
+    rules = resolve(rules, physical, context)
     context.checkpoint()
     _check_geometry(physical, rules)
     assessment = physical.assessment if rules.cells else Assessment("unknown", ("reviewed_semantic_table_rules_required",))

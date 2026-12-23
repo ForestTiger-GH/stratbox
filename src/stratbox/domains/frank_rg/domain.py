@@ -1,4 +1,5 @@
 """Delivered Frank RG identities and independently reviewed numeric layouts."""
+from dataclasses import replace
 from stratbox.actions.model.domains import DomainSpec
 from stratbox.domains.lifecycle import assemble_domain
 from stratbox.domains.frank_rg.routes import COLLECTIONS
@@ -13,5 +14,6 @@ DOMAIN = assemble_domain(DomainSpec(id="frank_rg", collections=COLLECTIONS, comm
         "publisher_layouts": "All fourteen file identities are recognized; reviewed built-in cell maps require retained publisher workbooks.",
         "cross_period_methods": "Filename periods and weekly or quarterly labels do not establish numerical intervals or accumulation.",
         "source_delivery": "FileStore inventories and supplied bytes are supported; public website acquisition remains outside declared competence.",
-    }}, series={record.id: record for record in SERIES},
+    }}, series={record.id: replace(record,
+        statistical_service="stratbox.domains.frank_rg.statistics") for record in SERIES},
     calculations={}, products={}, errors=_ERRORS))

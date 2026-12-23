@@ -45,6 +45,11 @@ def interpret(inputs, settings: TableRules, context):
     rules = _rules(settings, context)
     tables = inputs["tables"]
     physical = _physical(tables)
+    from stratbox.domains.frank_rg.statistics import resolve
+    discovered = not rules.cells and 'table_rules' not in context.parameters
+    rules = resolve(rules, physical, context)
+    if discovered and tables.metadata.get('rules_basis') != fingerprint(rules):
+        raise StratboxValueError("frg.table_rules_material_conflict")
     _check_geometry(physical, rules)
     if not rules.cells or (rules.original_identity is None and not rules.reviewed_originals):
         raise StratboxValueError("frg.reviewed_table_rules_required")
@@ -76,18 +81,24 @@ def interpret(inputs, settings: TableRules, context):
             "raw_token": raw, "source_id": rules.source_id, "issue_id": issue,
             "source_sheet": rule.sheet, "source_row": rule.row, "source_column": rule.column,
             "evidence_ref": f"sha256:{physical.material.identity.sha256}#sheet={quote(rule.sheet, safe='')}&row={rule.row}&column={rule.column}"})
+    qualification = ("self_describing_matrix" if discovered else "reviewed_layout"
+                     if rules.reviewed_originals else "caller_supplied_exact_material_rules")
+    if discovered and not any(row["value_status"] == "reported" for row in rows):
+        raise StratboxValueError("frg.numeric_value_invalid")
+    if not discovered and tables.metadata.get("rules_basis") not in (None, fingerprint(rules)):
+        raise StratboxValueError("frg.table_rules_material_conflict")
     assessment = Assessment("complete", qualifications=frozenset({"explicit_coordinate_semantics",
-        "reviewed_layout" if rules.reviewed_originals else "caller_supplied_exact_material_rules"}))
+        qualification}))
     dataset = SourceDataset(rules.source_id, tuple(rows),
         {"rules_basis": fingerprint(rules), "review_evidence": rules.review_evidence,
          "grain": ("metric", "subject_namespace", "subject", "period", "frequency", "perimeter", "dimensions")},
         issue, (*physical.material.lineage, physical.material.identity), assessment,
         source_uses=(SourceUse(SourceCoordinate(source_id=rules.source_id,
-            family_id="frank_rg.delivered_reports", source_group_id="reviewed_cells", issue_id=issue,
+            family_id="frank_rg.delivered_reports", source_group_id="captioned_matrix" if discovered else "reviewed_cells", issue_id=issue,
             asset_id=str(physical.material.metadata.get("asset_id", "main")),
             material_identity=physical.material.identity,
             layout_identity=fingerprint((rules.sheet_shapes, rules.anchors, tuple((cell.sheet, cell.row, cell.column) for cell in rules.cells))),
             semantic_identity=fingerprint(rules.cells)),
-            "table_interpretation", "reviewed_layout" if rules.reviewed_originals else "caller_supplied_exact_material_rules",
+            "table_interpretation", qualification,
             "sha256:" + physical.material.identity.sha256),))
     return {"dataset": dataset, "assessment": assessment}
