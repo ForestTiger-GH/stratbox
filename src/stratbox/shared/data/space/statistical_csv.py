@@ -82,6 +82,17 @@ def supports_profile(profile):
             and all(len(name) <= MAX_FIELD for name in profile.order))
 
 
+_FORMULA_CHECKS = {}
+
+
+def register_formula_verifier(profile, verifier):
+    """Only locally declared profiles supply code. A descriptor can never supply an import path."""
+    if not supports_profile(profile) or profile.kind != 'derived' or not profile.formulas:
+        raise ValueError('records.profile_mismatch')
+    if _FORMULA_CHECKS.setdefault(profile.identity, verifier) is not verifier:
+        raise ValueError('records.duplicate_verifier')
+
+
 def verify_sum(table, profile):
     """Check declared disjoint operands, row origins and arithmetic before any derived replay."""
     meta = table.semantics
@@ -127,7 +138,7 @@ def _admit(table, profile, selection, purpose):
     if not set(profile.projected_roles) <= set(profile.order) | set(table.additions):
         raise ValueError('records.role_mismatch')
     if profile.formulas:
-        verify_sum(table, profile)
+        _FORMULA_CHECKS.get(profile.identity, verify_sum)(table, profile)
     if profile.wide:
         from stratbox.shared.data.space.wide import admit
         admit(table, profile)

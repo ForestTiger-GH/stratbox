@@ -17,13 +17,13 @@ SME_BY_ACTIVITY_TABLE = StatisticalSettings(
 SME_BY_ACTIVITY = author_source(SeriesSpec(
     id=SME_BY_ACTIVITY_PUBLICATION.series_id,
     publication=SME_BY_ACTIVITY_PUBLICATION,
-    semantics=Semantics('credit_debt_stock', ('report_date', 'territory', 'activity', 'currency', 'measure'), 'Source-local complete physical evidence; semantic coverage is independently qualified.'),
+    semantics=Semantics('credit_issuance_flow', ('report_date', 'territory', 'activity', 'currency', 'measure'), 'Source-local complete physical evidence; semantic coverage is independently qualified.'),
     commands=statistics_commands(
         SME_BY_ACTIVITY_PUBLICATION, SME_BY_ACTIVITY_TABLE,
         interpretation_parameters=('issue_id', 'period_bindings', 'row_bindings', 'corporate_period', 'corporate_model_period'),
     ),
 ), SourceProfile(
-    measurement='credit_debt_stock',
+    measurement='credit_issuance_flow',
     scientific_scope='Reviewed declared table variants; each measure retains published quantity, unit and perimeter.',
     limitations=('Public issue absence requires independent closed membership and a current complete observation.', 'No publication due window or authoritative revision ordering is declared for this source.', 'Current reference contents do not prove historical subject or classification membership.', 'Workbook observation periods do not define a publication issue calendar.'),
     quantities=('flow',),

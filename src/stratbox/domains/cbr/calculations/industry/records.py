@@ -201,3 +201,7 @@ def verify(table, profile=PROFILE):
     except (KeyError, TypeError, IndexError, ValueError, ArithmeticError) as error:
         raise ValueError('records.operand_basis_required') from error
     _require(table.identity == replay.identity)
+
+
+from stratbox.shared.data.space.statistical_csv import register_formula_verifier
+register_formula_verifier(PROFILE, verify)

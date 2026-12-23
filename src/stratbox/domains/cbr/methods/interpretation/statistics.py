@@ -57,6 +57,17 @@ def interpret(inputs, settings, context):
     issue_id = str(parameters.get("issue_id", ""))
     native = SourceWorkbook(settings.series_id, issue_id, tables.material.identity,
         tables.tables, str(tables.metadata.get("asset_id", "main")), (receipt,))
+    selected = parameters.get('sheet_roles')
+    roster = {}
+    if selected:
+        from dataclasses import replace
+        from stratbox.domains.cbr.methods.tables.statistics.matching import census
+        scanned = census(settings, native.sheets)
+        roster = {item['name']: item['table'] for item in scanned
+                  if item['state'] == 'candidate' and item['table'] in selected}
+        native = replace(native, sheets=tuple(sheet for sheet in native.sheets if sheet.name in roster))
+        if not native.sheets:
+            raise StratboxValueError('cbr.statistics.layout_unrecognized')
     model_period = parameters.get('corporate_model_period')
     if model_period is not None:
         from stratbox.domains.cbr.methods.tables.corporate_lending.observations import extract_observations
@@ -85,7 +96,7 @@ def interpret(inputs, settings, context):
     context.checkpoint()
     findings = {item.code for item in diagnostics}
     model_input = None
-    if settings.corporate is not None:
+    if settings.corporate is not None and not selected:
         from stratbox.domains.cbr.methods.tables.corporate_lending.observations import extract_observations
         period = context.parameters.get('corporate_period')
         try:
@@ -100,7 +111,9 @@ def interpret(inputs, settings, context):
         tuple(sorted(findings)),
         qualifications=frozenset({"source_local_semantics"}))
     dataset = SourceDataset(settings.series_id, tuple(observation_row(v) for v in observations),
-        {"interpretation": "source_labels", "source_identity": tables.material.identity.sha256},
+        {"interpretation": "source_labels", "source_identity": tables.material.identity.sha256,
+         **(dict(sheet_roles=roster, filename=parameters.get('source_name', ''),
+                 sheet_findings=tuple((item.sheet, item.code) for item in diagnostics)) if selected else {})},
         issue_id, (tables.material.identity,), assessment, native=model_input,
         source_uses=(source_use(settings.series_id, issue_id, tables.material.identity, asset_id=native.asset_id),))
     return {"dataset": dataset, "assessment": assessment}
@@ -392,7 +405,14 @@ def _interpret(flakes, settings, *, row_bindings=(), period_bindings=(), strict=
         finding_start = len(diagnostics)
         cause_refs = deque(maxlen=32)
         for sheet in flake.sheets:
-            variant = sheet_variant(settings, sheet.name)
+            from stratbox.domains.cbr.common.workbooks import BOOKS
+            book = BOOKS.get(settings.series_id)
+            if book and book.layout == 'F':
+                from stratbox.domains.cbr.methods.tables.statistics.matching import district_role
+                heading = next((str(c.value) for c in sheet.cells if c.row == c.column == 1), '')
+                variant = settings.variants[0] if district_role(heading) else None
+            else:
+                variant = sheet_variant(settings, sheet.name)
             if variant is None:
                 diagnostics.append(TableDiagnostic("cbr.statistics.layout_unrecognized", sheet.name))
                 continue
@@ -533,7 +553,7 @@ def _interpret(flakes, settings, *, row_bindings=(), period_bindings=(), strict=
                                   "source_hierarchy": row_path, "measure_basis": _basis(variant, section),
                                   "seasonal_adjustment": "adjusted" if "с.к" in sheet.name.lower() else "unadjusted",
                                   "mapping_status": "explicit" if binding else "source_identity"}
-                    if (flake.series_id in ISSUANCE
+                    if (book or flake.series_id in ISSUANCE
                             or (variant.quantity_kind == "stock" and (unit, scale) == MILLION_RUBLES)):
                         # observation_row writes this evidence to annotations, outside the semantic grain.
                         dimensions["source_measurement_header"] = header_text
