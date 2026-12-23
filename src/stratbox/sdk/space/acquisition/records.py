@@ -82,6 +82,8 @@ def _offices(data, ref):
             or meta.get('issue') and utc_instant(meta['issue']) != observed):
         raise ValueError('records.capture_mismatch')
     official = date.fromisoformat(meta['official_as_of']) if meta.get('official_as_of') else None
+    if official and official > captured:
+        raise ValueError('office.publisher_date_after_capture')
     parsed = decoded_csv(data, max_rows=MAX_ROWS)
     header = next(parsed)
     for record in parsed:
@@ -125,6 +127,9 @@ def _rows(data, ref, schema, use, max_rows):
                 yield from observations(row, role, target)
             else:
                 yield row
+    elif schema == 'regional.office-density.annual.v1' and use == 'source':
+        from stratbox.sdk.space.execution.density import decoded_rows
+        yield from decoded_rows(data, ref)
     elif schema == 'cbr.bank-offices.wide.v1':
         yield from _offices(data, ref)
     elif schema == 'external' and use == 'universe':
@@ -172,6 +177,9 @@ def records_dataset(space, ref, box=None):
         with space.box() as selected:
             return records_dataset(space, ref, box=selected)
     meta = ref.metadata
+    if meta.get('schema') == 'cbr.bank-offices.wide.v1':
+        from stratbox.sdk.space.acquisition.tables import office_dataset
+        return office_dataset(box, space.read(ref), meta)
     if meta.get('schema') == 'minfin.calculated':
         from ..execution.fiscal import reopen
         return reopen(meta, space.read(ref))

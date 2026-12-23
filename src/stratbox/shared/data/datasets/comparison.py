@@ -343,3 +343,63 @@ def _prepare(inputs, context):
 
     return {'numerator': operand(left, 'numerator'), 'denominator': operand(right, 'denominator'),
             'proof': proof, 'gaps': tuple(gaps)}
+
+
+def verified_density_terms(row, evidence, method):
+    """Check all four or seven facts against the same dated component binding as direct R."""
+    from decimal import Context, localcontext
+    from stratbox.shared.data.calculations import FORMULA_ARITHMETIC_PROFILE
+    day, entity, perimeter = row["period"], row["subject"], row["perimeter"]
+    if (date.fromisoformat(day).strftime("%m-%d") != "01-01"
+            or row["period_kind"] != "as_of" or row["frequency"] != "annual"
+            or row["metric"] != method or row["unit"] != "offices/100000-persons"
+            or row["measure_kind"] != "ratio" or row["value_status"] != "derived"
+            or row["subject_namespace"] != "stratbox.regional" or Decimal(row["scale"]) != 1
+            or not all(row.get(k) for k in ("definition_identity", "methodology_identity",
+                                             "reference_identity", "perimeter", "subject"))):
+        raise ValueError("universe.derived_measure_invalid")
+    parents = row["parent_fact_ids"]
+    required = set(required_office_metrics(day))
+    numbers, links = {}, []
+    if len(parents) != len(required) + 1 or len(set(parents)) != len(parents):
+        raise ValueError("universe.derived_coverage_invalid")
+    for fact_id in sorted(parents):
+        source = evidence.get(fact_id)
+        if (not source or source["entity"] != entity or source["period_kind"] != "as_of"
+                or source["period_start"] != day or source["period_end"] != day
+                or source["measure_kind"] != "count" or Decimal(source["scale"]) != 1):
+            raise ValueError("universe.derived_parent_invalid")
+        raw = source["observation"]
+        if source["source"] == OFFICES and source["unit"] == "count":
+            role = office_metric(raw["metric"])
+            if (role not in required or source["perimeter"] not in {"territorial", perimeter}
+                    or source["measure"] != "offices." + role):
+                raise ValueError("universe.derived_component_invalid")
+        elif (source["source"] in POPULATION and source["unit"] == "person"
+              and raw["metric"] == source["measure"] == "population.total" and source["perimeter"] == perimeter):
+            role = "population"
+        else:
+            raise ValueError("universe.derived_parent_invalid")
+        number = Decimal(source["value"])
+        if role in numbers or number < 0 or number != number.to_integral_value():
+            raise ValueError("universe.derived_parent_invalid")
+        numbers[role] = number
+        links.append((fact_id, source["value"]))
+    population = numbers.pop("population", None)
+    if not population or population != Decimal(row["denominator_value"]) or set(numbers) != required:
+        raise ValueError("universe.derived_denominator_invalid")
+    profile = FORMULA_ARITHMETIC_PROFILE
+    with localcontext(Context(prec=profile.precision, rounding=profile.rounding,
+                              Emin=profile.emin, Emax=profile.emax, clamp=profile.clamp)):
+        numerator = sum(numbers.values())
+        amount = numerator / population * 100000
+    if row["value"] != amount:
+        raise ValueError("universe.derived_value_mismatch")
+    terms = {k: row[k] for k in ("subject", "subject_namespace", "metric", "period", "period_kind",
+             "frequency", "perimeter", "definition_identity", "methodology_identity", "reference_identity",
+             "measure_kind", "value_status", "unit", "scale", "value", "denominator_value")}
+    terms.update(dimensions=row.get("dimensions", {}), numerator_value=numerator, components=numbers,
+                 derivation_basis=row["derivation_basis"], numerator_evidence=row["evidence_ref"],
+                 denominator_evidence=row["denominator_evidence_ref"],
+                 multiplier=100000, arithmetic=profile.revision, parent_fact_ids=sorted(parents))
+    return terms, links

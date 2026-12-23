@@ -46,10 +46,22 @@ def bounded(values, *, scalar=False):
 def normalize_operation(space, task, options):
     """Distinguish named members, scalar references and ordered reference sets."""
     if task == TABLE_ID:
-        if (set(options) != {'snapshot_id'} or TABLE_ID not in space.routes.products
-                or type(options['snapshot_id']) is not str or not options['snapshot_id']):
+        if TABLE_ID not in space.routes.products:
+            raise ValueError('space.density_product_required')
+        if set(options) == {'snapshot_id'} and type(options['snapshot_id']) is str and options['snapshot_id']:
+            return
+        if set(options) == {'reference'} and isinstance(options['reference'], FileRef):
+            if options['reference'].space_id != space.space_id or options['reference'].role != 'records':
+                raise ValueError('space.density_records_required')
+            return
+        if options.keys() - {'offices', 'population', 'scope', 'correspondence'}:
             raise ValueError('space.density_snapshot_required')
-        return
+        return normalize_operation(space, DENSITY, options)
+    if task == DENSITY:
+        if options.keys() - {'offices', 'population', 'scope', 'correspondence', 'snapshot', 'retain_records'}:
+            raise ValueError('space.invalid_comparison_input')
+        if type(options.get('retain_records', False)) is not bool:
+            raise ValueError('space.invalid_comparison_input')
     if task in {'universe.integrate', 'operation.universe.integrate'} and 'refs' not in options:
         raise ValueError('universe.record_set_required')
     if task.startswith(('operation.universe.', 'universe.')):

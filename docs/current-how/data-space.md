@@ -466,3 +466,26 @@ The low-level `StrategyBox` action API remains available for explicitly
 addressed work. Use `DataSpace` for automatic placement. A source route
 defines an address. Each domain's actual interpretation, accepted formats
 and analytical coverage still depend on the registered methods.
+
+### January office density with an offline denominator
+
+Use the territorial publication, never a bank capture. Select a January regional stock from
+the bulletin or operational channel. The regional member can be retained independently.
+The comparison matches a dated regional perimeter, rejects duplicate or absent components
+and zero denominators, and excludes mobile units on both sides of 1 April 2022.
+
+```python
+method = "regional.stationary_offices_per_100k"
+query = dict(scope={"coordinates": [{"date": "2024-01-01", "entity": region_id,
+                                    "perimeter": perimeter_id}]},
+             offices=territorial_ref, population=regional_ref)
+result = space.stationary_offices_per_100k(**query)  # value only
+saved, = space.build(method, output="records", **query).primary()
+rows = space.open_records(saved)["rows"]
+wiki = space.build(method + ".table", reference=saved)
+```
+
+A direct `space.build(method + ".table", **query)` omits derived file retention.
+Alternatively supply the exact ID of a complete derivation via `snapshot_id`.
+A saved derived CSV carries period, regional entity, perimeter, stationary count,
+persons and rate. Its checked receipt pins the inputs and comparison scope.

@@ -134,6 +134,7 @@ def _obtain(space, box, route, issue, *, material=None, filename=None, format=No
             outputs["technical_refs"] = dbf_technical(box, space, route, item, policy)
     elif role == "records" and target == OFFICES:
         raw, receipt = office_rows(box, item, captured_on, official_as_of)
+        outputs["_capture_bytes"] = raw
         outputs["records_refs"] = space.capture(target, item.issue, None, role="records",
             members={"offices/part-0001.csv": raw}, asset_id=route.asset_id, parent=cached,
             metadata=receipt, basis=fingerprint(("office-records", receipt)))
@@ -234,7 +235,8 @@ def _interpret(space, box, route, item, outputs, parameters, *, parsed=None):
         if "records_refs" not in outputs:
             raise ValueError("A bank office refresh requires the observation route.")
         ref, = outputs["records_refs"]
-        return office_dataset(box, space.read(ref), ref.metadata)
+        raw = outputs.pop("_capture_bytes", None)
+        return office_dataset(box, space.read(ref) if raw is None else raw, ref.metadata)
     if "technical_refs" in outputs:
         from stratbox.sdk.space.acquisition.dbf import technical_dataset
         item, dataset = technical_dataset(space, box, route, outputs["technical_refs"], parameters)

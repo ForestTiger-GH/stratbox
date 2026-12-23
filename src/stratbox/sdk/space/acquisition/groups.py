@@ -106,6 +106,11 @@ def reopen(space, reference, profile, selection, purpose):
     if (profile is None) != (selection is None) or profile is None and purpose != 'source':
         raise ValueError('records.selection_mismatch')
     metadata = reference.metadata
+    if profile is None and metadata.get('schema') == 'regional.office-density.annual.v1':
+        from stratbox.sdk.space.acquisition.records import read_records
+        if space.store.member(reference.key) != reference:
+            raise ValueError('space.density_records_required')
+        return {'rows': read_records(space, reference)}
     if profile is None:
         descriptor = _descriptor(space, reference)
         options = {}

@@ -242,6 +242,16 @@ def test_qualified_regional_density_both_routes_and_immutable_derivations(tmp_pa
         target_id = "regional.stationary_offices_per_100k.table"
         with pytest.raises(ValueError, match="complete_density_derivation_required"):
             space.build(target_id, output="wiki", snapshot_id=primary.snapshot_id)
+        query = dict(scope=scope, offices=offices, population=pop)
+        derived = space.build(target_id.removesuffix(".table"), output="records", **query)
+        saved, = derived.primary()
+        assert saved.metadata["kind"] == "derived" and saved.role == "records"
+        saved_row, = space.open_records(saved)["rows"]
+        assert Decimal(saved_row["value"]) == row["value"] and saved_row["offices"] == "30"
+        assert not tuple(space.store.list(role="wiki"))
+        direct_wiki, = space.build(target_id, output="wiki", **query).primary()
+        replayed, = space.build(target_id, output="wiki", reference=saved).primary()
+        assert space.read(direct_wiki) == space.read(replayed)
         publication = space.build(target_id, output="wiki", snapshot_id=result.snapshot_id)
         table, = publication.primary()
         assert table.role == "wiki" and table.prefix.startswith("office-density/")

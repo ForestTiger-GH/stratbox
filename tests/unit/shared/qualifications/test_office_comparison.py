@@ -207,3 +207,16 @@ def test_scientific_qualification_requires_both_definitions_and_unique_keys():
     with pytest.raises(ExecutionFailure) as failure:
         ratio(valid)
     assert failure.value.code == 'ratio.incompatible_inputs'
+
+
+def test_direct_density_product_excludes_invalid_coordinates():
+    from stratbox.actions.products.office_density import direct_content
+    prepared = prepare_comparison(records())
+    data = direct_content(dict(dataset=ratio(prepared), proof=prepared['proof'], gaps=(),
+                               assessment=prepared['proof']['assessment']))
+    item, = data.rows
+    assert (item['offices'], item['population'], Decimal(item['value'])) == ('30', '150000', 20)
+    rejected = prepare_comparison(records(residents=0))
+    with pytest.raises(ValueError, match='complete_density_derivation_required'):
+        direct_content(dict(dataset=ratio(prepared), proof=rejected['proof'], gaps=rejected['gaps'],
+                            assessment=rejected['proof']['assessment']))

@@ -98,7 +98,16 @@ def execute_operation(space, run):
         outputs = space.open_records(**args)
     elif action == 'regional.stationary_offices_per_100k':
         from stratbox.sdk.space.comparison import stationary_offices_per_100k
-        outputs = stationary_offices_per_100k(space, run=run, **args)
+        query = dict(args)
+        retain = query.pop('retain_records', False)
+        outputs = stationary_offices_per_100k(space, run=run, **query)
+        if retain and outputs['assessment'].status == 'complete':
+            from stratbox.sdk.space.execution.density import retain_density
+            refs = retain_density(space, run, outputs, query)
+            return receipt(space, task, refs, request=args, dataset=outputs['dataset'],
+                           assessment=outputs['assessment'], manifest={
+                               'comparison_scope': outputs['proof']['scope_identity'],
+                               'outcome': {'execution': 'succeeded', 'coverage': 'complete'}})
     else:
         with run.open_box(extra_providers=providers) as box:
             plan = box.prepare(action, inputs=inputs)

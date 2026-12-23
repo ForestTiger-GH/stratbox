@@ -42,14 +42,15 @@ def _records(space, refs, *, offices, box, run):
             if target != OFFICES or ref.metadata.get('schema') != 'source-observations.v1':
                 raise ValueError('comparison.territorial_records_required')
         else:
-            if target not in POPULATION or ref.member != 'regions/part-0001.csv':
+            from stratbox.domains.rosstat.common.population.records import MEMBERS
+            if target not in POPULATION or ref.member != MEMBERS['regions']:
                 raise ValueError('comparison.regions_required')
             # Validate the release cohort, then decode only the requested member.
             from stratbox.sdk.space.acquisition.population import qualified
             group = tuple(item for item in space.store.list(role='records', prefix=ref.prefix)
                           if (item.prefix, item.revision, item.build) == (ref.prefix, ref.revision, ref.build))
             if ref not in group or not qualified(group) or space.store.check_receipts(group):
-                raise ValueError('comparison.paired_release_required')
+                raise ValueError('comparison.qualified_release_required')
         seen.add(ref.key)
         rows = iter_records(space, ref, use='universe', max_rows=_LIMIT, box=box)
         for ordinal, row in enumerate(rows, 1):

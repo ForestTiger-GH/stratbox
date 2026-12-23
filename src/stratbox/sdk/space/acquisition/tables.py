@@ -33,7 +33,13 @@ def office_dataset(box, raw, metadata):
             or metadata.get("row_count") != count or not metadata.get("observed_at")
             or not metadata.get("source_sha256")):
         raise ValueError("A matching office observation receipt is required.")
-    issue = {"captured_on": _iso_day(metadata["captured_on"])}
+    observed = utc_instant(metadata["observed_at"])
+    day = observed.astimezone(timezone(timedelta(hours=3))).date()
+    if (str(day) != _iso_day(metadata["captured_on"])
+            or metadata.get("issue") and utc_instant(metadata["issue"]) != observed
+            or metadata.get("official_as_of") and _iso_day(metadata["official_as_of"]) > str(day)):
+        raise ValueError("records.capture_mismatch")
+    issue = {"captured_on": str(day)}
     if metadata.get("official_as_of"):
         issue["official_as_of"] = _iso_day(metadata["official_as_of"])
     rows = tuple(tuple(row) for row in csv.reader(StringIO(raw.decode("utf-8"), newline=""), strict=True))
@@ -58,6 +64,8 @@ def office_rows(box, source, captured_on, official_as_of):
     day = observed.astimezone(timezone(timedelta(hours=3))).date()
     if captured_on is not None and _iso_day(captured_on) != str(day):
         raise ValueError("Observation instant and capture date disagree.")
+    if official_as_of and _iso_day(official_as_of) > str(day):
+        raise ValueError("office.publisher_date_after_capture")
     metadata = {**source.evidence, "observed_at": observed.isoformat(),
                 "schema": "cbr.bank-offices.wide.v1", "row_count": count, "value_count": cells,
                 "table_sha256": sha256(raw).hexdigest(), "captured_on": str(day),

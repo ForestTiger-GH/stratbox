@@ -129,3 +129,21 @@ def test_sdk_standard_document_route_keeps_both_dates():
         assert dataset.semantics["captured_on"] == str(CAPTURED)
         assert dataset.semantics["official_as_of"] == str(OFFICIAL)
         assert all(row["period"] == str(OFFICIAL) for row in dataset.rows)
+
+
+def test_two_same_day_deliveries_are_exact_and_later_capture_cannot_fill_history(tmp_path):
+    from types import SimpleNamespace
+    from stratbox.sdk.space.intake.offices import select_capture
+    from stratbox.sdk.space.acquisition.tables import office_rows
+
+    raw = (Path(__file__).parents[2] / "fixtures/universal_core/offices-basic.csv").read_bytes()
+    stamp = "2026-11-22T13:00:00+00:00"
+    captures = tuple(SimpleNamespace(path=tmp_path / f"c20261122t{hour}0000z.csv", declared=None)
+                     for hour in ("13", "19"))
+    assert select_capture(captures, stamp)[1] is captures[0]
+    assert select_capture(captures, None)[1] is captures[1]
+    assert select_capture(captures[1:], stamp) is None
+    source = SimpleNamespace(format="csv", issue=stamp, material=Material(raw), evidence={})
+    assert office_rows(None, source, CAPTURED, OFFICIAL)[1]["observed_at"] == stamp
+    with pytest.raises(ValueError, match="publisher_date_after_capture"):
+        office_rows(None, source, CAPTURED, "2026-11-23")

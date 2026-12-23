@@ -134,6 +134,9 @@ class DataSpace(SpaceSession, SpaceAccess, SpaceImports, ManagedExecution):
             task = 'operation.universe.integrate' if target == 'universe' else target
             expected = ('universe' if target == 'universe' else 'value' if target == DENSITY else
                         'wiki' if target == TABLE_ID else TASKS[target].output)
+            if target == DENSITY and options.get('output') == 'records':
+                expected = 'records'
+                options['retain_records'] = True
             if options.pop('output', expected) != expected:
                 raise ValueError('space.inapplicable_goal')
         if task == 'build':
@@ -239,10 +242,10 @@ class DataSpace(SpaceSession, SpaceAccess, SpaceImports, ManagedExecution):
         return self.run('build', observe=observe, **options)
 
     def stationary_offices_per_100k(self, *, scope, offices=None, population=None,
-                                    correspondence=None, snapshot=None, observe=None):
+                                    correspondence=None, snapshot=None, retain_records=False, observe=None):
         """Compare two territorial selections, or consume one integrated snapshot."""
         values = dict(scope=scope, offices=offices, population=population,
-                      correspondence=correspondence, snapshot=snapshot)
+                      correspondence=correspondence, snapshot=snapshot, retain_records=retain_records)
         return self.run(DENSITY, observe=observe, **{k: v for k, v in values.items() if v is not None})
 
     def acquire(self, target, issue=None, **options):
