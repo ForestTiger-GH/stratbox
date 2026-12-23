@@ -3,6 +3,7 @@ from decimal import Decimal
 from hashlib import sha256
 import json
 import os
+import sys
 from pathlib import Path
 from time import perf_counter
 import tracemalloc
@@ -25,12 +26,48 @@ def _cases():
             for case in cases]
 
 
+def _rss():
+    # Process high water since startup. On other platforms avoid assuming ru_maxrss units.
+    if sys.platform in ('linux', 'darwin'):
+        import resource
+        return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * (1024 if sys.platform == 'linux' else 1)
+    return None
+
+
 def _exercise(space, case, payload, tables):
+    from stratbox.core.formats.spreadsheets import cells, workbook_input
+
+    profiles, reads = [], []
+    profile = workbook_input.workbook_profile_stream
+    read = cells.read_workbook_cells_stream
+
+    def admission(*args, **kwargs):
+        result = profile(*args, **kwargs)
+        profiles.append(result.observed_cells)
+        return result
+
+    def decode(*args, **kwargs):
+        result = read(*args, **kwargs)
+        if hasattr(result, 'sheets'):
+            reads.append([(s.name, len(s.cells)) for s in result.sheets])
+        return result
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(workbook_input, 'workbook_profile_stream', admission)
+        patch.setattr(cells, 'read_workbook_cells_stream', decode)
+        values, work = _measure(space, case, payload, tables)
+    work.update(admissions=profiles, decoded=reads, package_bytes=len(payload),
+                materialized_cells=sum(size for group in reads for _, size in group))
+    return values, work
+
+
+def _measure(space, case, payload, tables):
     request = books.request(case['series'], issue=case['issue'], tables=tables, material=payload,
                             filename=Path(case['file']).name, edition=case['sha256'])
     tracing = tracemalloc.is_tracing()
     if not tracing:
         tracemalloc.start()
+    before = _rss()
     start = perf_counter()
     try:
         with space.run(request) as run:
@@ -38,6 +75,7 @@ def _exercise(space, case, payload, tables):
             values = {key: run.goal(key).output('dataset') for key in tables}
         measurements = dict(seconds=perf_counter() - start, rows=sum(len(t.rows) for t in values.values()),
                             peak_python_bytes=None if tracing else tracemalloc.get_traced_memory()[1],
+                            process_peak_before=before, process_peak_after=_rss(),
                             identities={key: t.identity for key, t in values.items()})
     finally:
         if not tracing:
@@ -61,9 +99,19 @@ def test_qualified_edition(reviewed, tmp_path, record_property):
     with DataSpace.open(tmp_path, mode='offline') as space:
         tables, work = _exercise(space, case, payload, accepted)
         record_property('combined', json.dumps(work))
+        assert len(work['decoded']) == 1, work
+        combined = work['materialized_cells']
+        report = books.reconcile(tables.values())
+        record_property('currency', json.dumps(report, default=str))
+        if 'currency_counts' in case:
+            assert report['counts'] == case['currency_counts']
+        if 'currency_warnings' in case:
+            assert report['warnings'] == case['currency_warnings']
         for key in accepted:
             selected, work = _exercise(space, case, payload, (key,))
             record_property(key, json.dumps(work))
+            assert len(work['decoded']) == 1, work
+            assert work['materialized_cells'] <= combined
             assert selected[key].identity == tables[key].identity
             assert not tables[key].coverage.pending_controls
     assert set(accepted) == {check['table'] for check in case['checks']}

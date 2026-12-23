@@ -4,13 +4,19 @@ from contextlib import closing
 from dataclasses import replace
 from datetime import date
 from decimal import Decimal
+from hashlib import sha256
 from io import BytesIO
+from itertools import zip_longest
+import json
+import os
+from pathlib import Path
 
 from openpyxl import load_workbook
 import pytest
 
 from stratbox.actions.products.regional_mart.periods.assembly import assemble
 from stratbox.actions.products.regional_mart.periods.catalog import CORP, RETAIL, sheets_for
+from stratbox.actions.products.regional_mart.periods.evidence import Matrix, Source
 from stratbox.actions.products.regional_mart.periods.inputs.finance import TARGETS
 from stratbox.domains.cbr.common.workbooks import BOOKS
 from stratbox.sdk import DataSpace
@@ -154,3 +160,71 @@ def test_pending_correction_cannot_restore_an_old_worksheet_or_reinterpret_its_o
                 mixed = (*previous, *space.inventory(_SERIES, role='originals'))
                 with pytest.raises(ValueError, match='conflicting_sheet_edition'):
                     validate_pinned(mixed, (_SERIES,), _CUTOFF, None)
+
+
+def _publisher_inputs(manifest):
+    rows = json.loads(manifest.read_text(encoding='utf-8'))
+    assert len(rows) == 17 and {row['series'] for row in rows} == TARGETS
+    inputs = []
+    for row in rows:
+        series, issue = row['series'], row['issue']
+        path = manifest.parent / row['file']
+        assert sha256(path.read_bytes()).hexdigest() == row['sha256']
+        day = None if BOOKS[series].rolling else date.fromisoformat(issue)
+        assert day is not None or issue == 'rolling'
+        inputs.append(Source(series, '', 'originals', path.name, issue, path, day))
+    dates = {source.day for source in inputs if source.day}
+    assert len(dates) == 1
+    cutoff, = dates
+    assert cutoff.day == 1
+    return inputs, cutoff
+
+
+def _publication_matrix(directory, cutoff, inputs):
+    from datetime import timedelta
+    directory.mkdir()
+    with closing(Matrix(directory, 'ru-core', cutoff - timedelta(days=1), 'publisher', lambda: None)) as matrix:
+        assemble(matrix, inputs)
+        assert not matrix.rejected and not matrix.unresolved, (matrix.rejected, matrix.unresolved)
+        assert {k for k, in matrix.db.execute('SELECT DISTINCT metric FROM cells')} == _METRICS
+        assert len(_METRICS) == 64
+        matrix.db.commit()
+        return matrix.coverage
+
+
+def _compare_rows(left, right, table, query):
+    # Compare in key order without loading both historical ledgers into memory.
+    import sqlite3
+
+    def comparable(row):
+        return (*row[:5], None if row[5] is None else Decimal(row[5]), *row[6:])
+
+    with closing(sqlite3.connect(left / 'matrix.sqlite')) as a, closing(sqlite3.connect(right / 'matrix.sqlite')) as b:
+        count = 0
+        for expected, actual in zip_longest(a.execute(query), b.execute(query)):
+            assert expected is not None and actual is not None, (table, count)
+            assert comparable(expected) == comparable(actual), (table, expected, actual)
+            count += 1
+        assert count
+        return count
+
+
+@pytest.mark.skipif(not os.environ.get('STRATBOX_CBR_REGIONAL_CASES'), reason='No regional publisher corpus supplied')
+def test_regional_publisher_parity(tmp_path, record_property):
+    originals, cutoff = _publisher_inputs(Path(os.environ['STRATBOX_CBR_REGIONAL_CASES']))
+    direct, replay = tmp_path / 'direct', tmp_path / 'cold'
+    coverage = _publication_matrix(direct, cutoff, originals)
+    root = tmp_path / 'space'
+    with DataSpace.open(root, mode='offline') as space:
+        for original in originals:
+            _records(space, original)
+        assert len(space.store.list('records')) == 73 and not space.store.list('originals')
+    with DataSpace.open(root, mode='offline', create=False) as space:
+        refs, inputs = sources(space, sorted(TARGETS), cutoff, None)
+        assert len(refs) == 64
+        assert all(r.role == 'records' for r in refs)
+        assert _publication_matrix(replay, cutoff, inputs) == coverage
+    record_property('cells', _compare_rows(direct, replay, 'cells',
+        'SELECT metric,territory,day,status,asof,number,method FROM cells ORDER BY metric,territory,day'))
+    record_property('periods', _compare_rows(direct, replay, 'periods',
+        'SELECT * FROM periods ORDER BY frequency,metric,territory,day'))
