@@ -112,8 +112,11 @@ def _sections(plan, entries):
 
 def _detail(matrix, role, axis, spec, audit):
     span = min(9, max(6, len(axis)))
-    yield _Row(('ГЛАВНАЯ', spec.title), ('back', 'subtitle'), 40, link=_target(TOC), merge_to=span)
+    yield _Row(('ГЛАВНАЯ', None), ('back', 'title'), 29, link=_target(TOC), merge_to=span)
+    yield _Row((None,), ('space',), 6, merge_to=span)
+    yield _Row(('Показатель', spec.title), ('tag', 'subtitle'), 45, merge_to=span)
     yield _Row(('Единица измерения', spec.unit), ('tag', 'text'), 24, merge_to=span)
+    yield _Row((None,), ('space',), 6, merge_to=span)
     yield _Row(('Территория', *axis), ('head',) + ('day',) * len(axis), 27)
     for region in matrix.territories:
         values = (expected(matrix, spec.metric_id, region.row_id, role, axis) if audit else
@@ -142,6 +145,9 @@ def _styles(book):
                                 'valign': 'vcenter', 'bg_color': background, **options})
 
     formats = {
+        'space': fmt(),
+        'section_start': fmt('#DDF3E9', bold=True, font_size=11, text_wrap=True, indent=1,
+                             top=2, top_color=teal),
         'back': fmt('#FFEA00', navy, bold=True, underline=True, align='center'),
         'title': fmt(navy, white, bold=True, font_size=15, indent=1),
         'subtitle': fmt('#F2FAF6', bold=True, font_size=11, text_wrap=True, indent=1),
@@ -191,21 +197,21 @@ def _write(sheet, rows, formats, axis, home, checkpoint, *, national=False):
     sheet.fit_to_pages(1 if home else 0, 0)
     sheet.set_tab_color('#087454' if home else '#104D42')
     if national:
-        sheet.freeze_panes(2, 0 if home else 3)
-        sheet.repeat_rows(0, 1)
-        widths = (72, 20, 20, 20) if home else (68, 20, 18)
+        sheet.freeze_panes(2 if home else 6, 0 if home else 3)
+        sheet.repeat_rows(0, 1 if home else 5)
+        widths = (72, 20, 20, 20) if home else (66, 22, 21)
         for col, width in enumerate(widths):
             sheet.set_column(col, col, width)
         if not home:
-            sheet.set_column(3, len(axis) + 2, 16)
+            sheet.set_column(3, max(5, len(axis) + 2), 20)
             sheet.repeat_columns(0, 2)
     elif home:
         sheet.freeze_panes(7, 0)
         for col, width in enumerate((68, 17, 21, 21, 20, 14)):
             sheet.set_column(col, col, width)
     else:
-        sheet.freeze_panes(3, 1)
-        sheet.repeat_rows(0, 2)
+        sheet.freeze_panes(6, 1)
+        sheet.repeat_rows(0, 5)
         sheet.repeat_columns(0, 0)
         sheet.set_column(0, 0, 53)
         sheet.set_column(1, max(8, len(axis)), 16)
@@ -407,6 +413,6 @@ def verify(matrix, role: str, data: bytes, *, checkpoint) -> None:
             for i, (name, rows) in enumerate(_sheets(matrix, role, audit=True), 1):
                 with archive.open(f'xl/worksheets/sheet{i}.xml') as part:
                     _verify_sheet(part, name, rows, columns, date_styles, checkpoint,
-                                  _reports(archive) if i == 1 else {}, 'A8' if i == 1 else 'B4')
+                                  _reports(archive) if i == 1 else {}, 'A8' if i == 1 else 'B7')
     except (BadZipFile, ET.ParseError) as exc:
         raise ValueError('Invalid regional XLSX package.') from exc

@@ -57,8 +57,12 @@ coordinates illustrate a small partial selection.
 | Population | Select a single January release per year with the bulletin taking priority. Supply the actual filename, year, `rosstat.population_municipalities` and `rosstat.population.regions.compact`. Historical wide evidence tables require a separate rebuild from the corresponding originals. |
 | Managed bank sheets and registers | Use `pin_space_records(space, [(ref, availability_date), ...], through=..., as_of=...)`. Each selected records reference needs a verified receipt. Choose full native worksheets or approved agricultural calculations from one edition. |
 
-The first catalogue covers 31 Rosstat measures in four groups. All frequencies
-share the same 37 rows including titles and headings. Values are native intervals.
+The catalogue covers 31 Rosstat measures in four groups and, when selected,
+nine Ministry of Finance measures in a fifth group. Fiscal intervals are cumulative
+from January, including the reported signed balance. All frequencies use the same
+indicator rows. Both products freeze rows 1–6, display dates in row 6 and begin
+the observations in row 7. A1 returns to the contents. Use `compress=True` in
+`pin_records` for large corpora. Every digest covers the original CSV bytes.
 Monthly investment after the change in frequency stays blank. A later selected
 release supersedes an earlier value for the same interval. Keep the revision and
 cell evidence in the returned audit. The regional edition covers 92 monthly,

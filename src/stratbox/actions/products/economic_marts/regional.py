@@ -16,7 +16,7 @@ from ..regional_mart.periods.assembly import assemble
 from ..regional_mart.periods.catalog import INDUSTRY, POPULATION
 from ..regional_mart.periods.evidence import Matrix, Source, _NUMERIC, _applicable, _period, _scope_key
 from ..regional_mart.periods.workbooks import render as workbook
-from .snapshot import GROUP, _day
+from .snapshot import GROUP, _day, fiscal, payload
 
 
 def _restore(item):
@@ -27,7 +27,7 @@ def _restore(item):
     from stratbox.shared.data.space.statistical_csv import verify_group
     descriptor = item['descriptor']
     profile = {sheet.id: sheet, industry.id: industry, **PROFILES}[descriptor['profile_id']]
-    group = dict(data=item['data'], descriptor=descriptor, identity=item['group_identity'])
+    group = dict(data=payload(item), descriptor=descriptor, identity=item['group_identity'])
     table = verify_group(group, profile, 'full', purpose='regional')['dataset']
     if table.coverage.pending_controls:
         raise ValueError('Unresolved checks on a selected statistical table.')
@@ -42,14 +42,14 @@ def _sources(tables, directory):
     groups = {}
     for i, item in enumerate(sorted(tables, key=lambda x: (x['target'], x['issue'], x['path']))):
         target, issue = item['target'], item['issue']
-        if target == TARGET:
+        if target == TARGET or target in fiscal.TARGETS:
             continue
         path = directory / f'{i}.csv'
         loader = None
         if item['schema'] == GROUP:
             loader = partial(_restore, item)
         else:
-            path.write_bytes(item['data'])
+            path.write_bytes(payload(item))
         day = None if target in (INDUSTRY, POPULATION) else _day(target, issue)
         source = Source(target, item['schema'], 'records', PurePosixPath(item['path']).name,
                         issue, path, day=day, key=item['path'], sha256=item['sha256'],

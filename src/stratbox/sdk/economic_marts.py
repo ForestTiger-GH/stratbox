@@ -4,6 +4,7 @@ from __future__ import annotations
 from datetime import date, datetime
 from hashlib import sha256
 import json
+import zlib
 from pathlib import Path, PurePosixPath
 from tempfile import TemporaryDirectory
 
@@ -17,7 +18,7 @@ ACTIONS = {'both': 'cascade.marts.build', 'macro': 'scenario.macro_mart.build',
            'regional': 'scenario.regional_mart.build'}
 
 
-def pin_records(records_root, entries, *, through, as_of):
+def pin_records(records_root, entries, *, through, as_of, compress=False):
     """Seal only explicitly selected CSVs. The same mapping can be replayed offline."""
     root = Path(records_root).absolute()
     if root.name != 'records' or root.resolve(strict=True) != root or not root.is_dir():
@@ -35,9 +36,15 @@ def pin_records(records_root, entries, *, through, as_of):
         digest = sha256(data).hexdigest()
         if entry.get('sha256', digest) != digest:
             raise ValueError(f'Records digest mismatch: {name}')
+        extra = {}
+        if compress and len(data) > 256 * 1024:
+            encoded = zlib.compress(data, level=4)
+            if len(encoded) < len(data):
+                extra['zlib_size'] = len(data)
+                data = encoded
         tables.append(dict(path=name, target=entry['target'], issue=entry['issue'],
                            schema=entry.get('schema', NATIVE), available_on=str(entry['available_on']),
-                           source_sha256=entry.get('source_sha256', ''), sha256=digest, data=data))
+                           source_sha256=entry.get('source_sha256', ''), sha256=digest, data=data, **extra))
     return _seal(tables, through, as_of)
 
 
@@ -85,10 +92,10 @@ def _seal(tables, through, as_of):
     return records
 
 
-def build_marts(records, *, scenario='both'):
+def build_marts(records, *, scenario='both', settings=None):
     """Build in memory. Partial results remain inspectable and require an explicit publication override."""
     identity = validate(records)
-    with StrategyBox(providers={'http': None}, provider_discovery=False) as box:
+    with StrategyBox(settings=settings, providers={'http': None}, provider_discovery=False) as box:
         result = invoke(box, ACTIONS[scenario], {'records': pack(records)})
     result.pop('proof', None)
     if set(result) != ({'macro', 'regional'} if scenario == 'both' else {scenario}):

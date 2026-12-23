@@ -19,7 +19,7 @@ from tests.integration.standard_routes.test_regional_economy import (
 
 def _cell(book, sheet, territory, day):
     from stratbox.shared.reference.geography import ROWS
-    rows = book[sheet].iter_rows(min_row=3, values_only=True)
+    rows = book[sheet].iter_rows(min_row=6, values_only=True)
     headings = next(rows)
     column = next(i for i, stamp in enumerate(headings[1:], 1) if stamp and stamp.date() == day)
     return next(row[column] for spec, row in zip(ROWS, rows) if spec.row_id == territory)

@@ -64,18 +64,18 @@ def test_regional_books_share_calendar_projections_navigation_and_sparse_values(
                 sheet = book[spec.name]
                 assert sheet['A1'].hyperlink.location == f"'{TOC}'!A1"
                 assert sheet['A1'].value == 'ГЛАВНАЯ' and sheet['A1'].fill.fgColor.rgb.endswith('FFEA00')
-                assert sheet.freeze_panes == 'B4'
-                assert [sheet['B1'].value, sheet['B2'].value] == [spec.title, spec.unit]
-                assert [c.value.date() for c in sheet[3][1:1+len(dates)]] == list(dates)
-                assert all(c.number_format == 'dd.mm.yyyy' for c in sheet[3][1:1+len(dates)])
-                assert [r[0] for r in sheet.iter_rows(min_row=4, max_col=1, values_only=True)] == [
+                assert sheet.freeze_panes == 'B7'
+                assert [sheet['B3'].value, sheet['B4'].value] == [spec.title, spec.unit]
+                assert [c.value.date() for c in sheet[6][1:1+len(dates)]] == list(dates)
+                assert all(c.number_format == 'dd.mm.yyyy' for c in sheet[6][1:1+len(dates)])
+                assert [r[0] for r in sheet.iter_rows(min_row=7, max_col=1, values_only=True)] == [
                     r.display_ru for r in ROWS]
-            assert book[first.name]['B4'].value == 0
-            assert book[last.name]['B4'].value is None
-            assert book[first.name].cell(4, len(dates) + 1).value == 189432.08
+            assert book[first.name]['B7'].value == 0
+            assert book[last.name]['B7'].value is None
+            assert book[first.name].cell(7, len(dates) + 1).value == 189432.08
             if role == 'monthly':
-                assert book[first.name]['C4'].value is None
-                assert book[first.name]['D4'].value == 12.375
+                assert book[first.name]['C7'].value is None
+                assert book[first.name]['D7'].value == 12.375
         finally:
             book.close()
 
@@ -84,7 +84,7 @@ def test_regional_books_share_calendar_projections_navigation_and_sparse_values(
     ('xl/worksheets/sheet2.xml', b'<v>0</v>', b'<v>7</v>'),
     ('xl/worksheets/sheet2.xml', b'<v>0</v>', b'<f>1-1</f><v>0</v>'),
     ('xl/worksheets/sheet1.xml', b'!A1"', b'!B1"'),
-    ('xl/worksheets/sheet2.xml', b'topLeftCell="B4"', b'topLeftCell="D9"'),
+    ('xl/worksheets/sheet2.xml', b'topLeftCell="B7"', b'topLeftCell="D9"'),
     ('xl/worksheets/_rels/sheet1.xml.rels', b'www.cbr.ru', b'example.net'),
     ('xl/styles.xml', b'dd.mm.yyyy', b'mm/dd/yyyy'),
     ('xl/workbook.xml', b'sheetId="2"', b'state="hidden" sheetId="2"'),
@@ -144,7 +144,7 @@ def test_regional_invalid_axis_and_bounded_warnings():
     data = workbooks.render(matrix, 'annual', checkpoint=_checkpoint)
     book = load_workbook(BytesIO(data))
     try:
-        assert book[matrix.sheets[0].name]['C3'].value == datetime(2020, 12, 31)
+        assert book[matrix.sheets[0].name]['C6'].value == datetime(2020, 12, 31)
         assert not any('Issue #' in str(cell.value) for row in book[TOC] for cell in row)
         assert book[TOC].max_row == 12
     finally:

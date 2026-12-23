@@ -50,20 +50,22 @@ def test_independent_national_readback_and_revision():
         assert book.sheetnames == ['Содержание', 'Месячные', 'Квартальные', 'Годовые']
         home, month, quarter, year = book.worksheets
         for sheet in (month, quarter, year):
-            assert sheet.freeze_panes == 'D3' and sheet.max_row == 37
+            assert sheet.freeze_panes == 'D7' and sheet.max_row == 37
             assert sheet['A1'].value == 'ГЛАВНАЯ' and sheet['A1'].fill.fgColor.rgb.endswith('FFEA00')
             assert sheet['A1'].hyperlink.location == "'Содержание'!A1"
-            for row in range(3, 38):
-                assert sheet.cell(row, 1).value == home.cell(row, 1).value
-                if row not in (3, 11, 15, 34):
-                    assert sheet.cell(row, 2).value == 'Росстат' and not sheet.cell(row, 2).hyperlink
-                    assert sheet.cell(row, 3).value == month.cell(row, 3).value
-                    jump = home.cell(row, book.index(sheet) + 1).hyperlink
-                    assert jump.location == f"'{sheet.title}'!A{row}"
+            assert sheet['A6'].value == 'Показатель'
+            entries = [r for r in range(3, home.max_row + 1) if home.cell(r, 2).hyperlink]
+            assert len(entries) == 31
+            for row, entry in enumerate(entries, 7):
+                assert sheet.cell(row, 1).value == home.cell(entry, 1).value
+                assert sheet.cell(row, 2).value == 'Росстат' and not sheet.cell(row, 2).hyperlink
+                assert sheet.cell(row, 3).value == month.cell(row, 3).value
+                jump = home.cell(entry, book.index(sheet) + 1).hyperlink
+                assert jump.location == f"'{sheet.title}'!A{row}"
         assert [s.max_column for s in (month, quarter, year)] == [87, 31, 10]
-        assert all(cell.value is None for cell in month[4][3:])
-        col = next(cell.column for cell in quarter[2][3:] if cell.value.date() == date(2026, 3, 31))
-        assert [quarter.cell(row, col).value for row in (4, 16, 35)] == [6634.6, 15347.8, 106979]
+        assert all(cell.value is None for cell in month[7][3:])
+        col = next(cell.column for cell in quarter[6][3:] if cell.value.date() == date(2026, 3, 31))
+        assert [quarter.cell(row, col).value for row in (7, 17, 35)] == [6634.6, 15347.8, 106979]
     finally:
         book.close()
 
@@ -119,3 +121,15 @@ def test_old_population_csv_cannot_be_used_as_current(tmp_path):
                  schema='rosstat.population.regions.compact', available_on='2024-12-01')
     with pytest.raises(ValueError, match='population.rebuild_required'):
         pin_records(root, [entry], through='2024-12', as_of='2025-01-01')
+
+
+def test_transport_rejects_trailing_truncated_or_oversized_data():
+    import zlib
+    from stratbox.actions.products.economic_marts.snapshot import payload
+
+    csv = b'col\n' * 100000
+    body = zlib.compress(csv)
+    assert payload(dict(data=body, zlib_size=len(csv))) == csv
+    for data, size in ((body[:-1], len(csv)), (body + b'x', len(csv)), (body, len(csv) - 1)):
+        with pytest.raises(ValueError):
+            payload(dict(data=data, zlib_size=size))

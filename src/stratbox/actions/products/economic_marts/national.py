@@ -11,6 +11,7 @@ from zipfile import ZipFile
 
 from stratbox.domains.rosstat.common.national_display import BY_KEY, INDICATORS, TARGET
 
+from .snapshot import catalogue, fiscal, payload
 from ..regional_mart.contracts import TOC
 from ..regional_mart.periods.catalog import calendar
 from ..regional_mart.periods.workbooks import (
@@ -57,10 +58,22 @@ def project(tables, axes, checkpoint):
     facts, totals = {}, Counter()
     revisions = []
     for table in sorted(tables, key=lambda x: x['issue']):
+        if table['target'] in fiscal.TARGETS:
+            checkpoint()
+            for cell, fact in fiscal.headlines(table['target'], payload(table), table['available_on']):
+                totals['input'] += 1
+                _, role, day = cell
+                if day not in axes[role]:
+                    totals['outside'] += 1
+                elif cell in facts:
+                    raise ValueError(f'Competing budget observations: {cell}')
+                else:
+                    facts[cell] = fact
+            continue
         if table['target'] != TARGET:
             continue
         issue = table['issue']
-        reader = csv.DictReader(StringIO(table['data'].decode('utf-8-sig'), newline=''), strict=True)
+        reader = csv.DictReader(StringIO(payload(table).decode('utf-8-sig'), newline=''), strict=True)
         headers = reader.fieldnames or ()
         if not _REQUIRED.issubset(headers) or len(headers) != len(set(headers)):
             raise ValueError('Expected native KEP observation columns.')
@@ -97,7 +110,7 @@ def project(tables, axes, checkpoint):
     coverage, traces = {}, []
     for role, axis in axes.items():
         coverage[role] = {}
-        for spec in INDICATORS:
+        for spec in catalogue(tables):
             reasons = Counter()
             for day in axis:
                 if not spec.applicable(role, day):
@@ -119,31 +132,46 @@ def project(tables, axes, checkpoint):
     return facts, dict(coverage=coverage, totals=dict(totals), revisions=tuple(revisions), evidence=tuple(traces))
 
 
-def rows(role, axes, facts):
+_INTERVAL = {
+    'monthly': 'За месяц',
+    'quarterly': 'За квартал',
+    'annual': 'За календарный год',
+}
+
+
+def rows(role, axes, facts, indicators):
     if role:
         axis = axes[role]
         yield _Row(('ГЛАВНАЯ', TABS[role] + ' данные'), ('back', 'title'), 33, link=_target(TOC), merge_to=5)
+        yield _Row((None,), ('space',), 6, merge_to=5)
+        yield _Row(('Период наблюдения', _INTERVAL[role]), ('tag', 'text'), 24, merge_to=5)
+        if any(s.publisher == 'Минфин России' for s in indicators):
+            yield _Row(('Государственные финансы', 'С начала года по конец отчётного периода'),
+                       ('tag', 'text'), 24, merge_to=5)
+        else:
+            yield _Row((None,), ('space',), 6, merge_to=5)
+        yield _Row((None,), ('space',), 6, merge_to=5)
         yield _Row(('Показатель', 'Ведомство', 'Единица измерения', *axis),
                    ('head', 'head', 'head') + (role,) * len(axis), 30)
     else:
         yield _Row(('Макроэкономическая витрина',), ('title',), 34, merge_to=3)
         yield _Row(('Показатель', *TABS.values()), ('head',) * 4, 30)
     previous = None
-    position = 2
-    for ordinal, spec in enumerate(INDICATORS):
-        if previous != spec.group:
-            previous = spec.group
-            position += 1
-            yield _Row((spec.group,), ('group',), 25, merge_to=3 if not role else 2)
-        position += 1
+    for ordinal, spec in enumerate(indicators):
+        first = previous != spec.group
+        previous = spec.group
         style = 'odd' if ordinal % 2 else 'even'
+        height = 60 if len(spec.title) > 95 else 48
         if not role:
-            jumps = tuple((n, f"'{tab}'!A{position}") for n, tab in enumerate(TABS.values(), 1))
-            yield _Row((spec.title, *TABS.values()), ('subtitle', 'link', 'link', 'link'), 54, jumps=jumps)
+            if first:
+                yield _Row((spec.group,), ('group',), 25, merge_to=3)
+            jumps = tuple((n, f"'{tab}'!A{ordinal + 7}") for n, tab in enumerate(TABS.values(), 1))
+            yield _Row((spec.title, *TABS.values()), ('subtitle', 'link', 'link', 'link'), height, jumps=jumps)
         else:
             values = tuple(facts.get((spec.key, role, day), (None,))[0] for day in axis)
             yield _Row((spec.title, spec.publisher, spec.unit, *values),
-                       ('subtitle', style + '_label', style + '_label'), 54, number=style + '_decimal')
+                       ('section_start' if first else 'subtitle', style + '_label', style + '_label'),
+                       height, number=style + '_decimal')
 
 
 def render(tables, through, checkpoint):
@@ -151,6 +179,7 @@ def render(tables, through, checkpoint):
     from xlsxwriter.utility import xl_col_to_name
     axes = calendar(through)
     facts, diagnostics = project(tables, axes, checkpoint)
+    indicators = catalogue(tables)
     target = BytesIO()
     tabs = {None: TOC, **TABS}
     with xlsxwriter.Workbook(target, {'constant_memory': True, 'strings_to_formulas': False,
@@ -158,7 +187,7 @@ def render(tables, through, checkpoint):
         book.set_properties({'title': 'Макроэкономическая витрина', 'created': datetime(2000, 1, 1)})
         formats = _styles(book)
         for role, name in tabs.items():
-            _write(book.add_worksheet(name), rows(role, axes, facts), formats, axes.get(role, ()),
+            _write(book.add_worksheet(name), rows(role, axes, facts, indicators), formats, axes.get(role, ()),
                    role is None, checkpoint, national=True)
     data = target.getvalue()
     columns = tuple(xl_col_to_name(i) for i in range(len(axes['monthly']) + 4))
@@ -166,6 +195,6 @@ def render(tables, through, checkpoint):
         for i, (role, name) in enumerate(tabs.items(), 1):
             styles = inspect_layout(archive, list(tabs.values()), date_format=DATES.get(role, 'dd.mm.yyyy'))
             with archive.open(f'xl/worksheets/sheet{i}.xml') as part:
-                _verify_sheet(part, name, rows(role, axes, facts), columns, styles, checkpoint,
-                              {}, 'D3' if role else 'A3')
+                _verify_sheet(part, name, rows(role, axes, facts, indicators), columns, styles, checkpoint,
+                              {}, 'D7' if role else 'A3')
     return {BOOK: data}, diagnostics

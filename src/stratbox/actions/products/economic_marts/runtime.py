@@ -4,6 +4,7 @@ from __future__ import annotations
 from datetime import date
 from hashlib import sha256
 import json
+import logging
 
 from . import national, regional as territory
 from .snapshot import horizon, unpack, validate
@@ -20,10 +21,18 @@ def _edition(records, identity, books, audit, evidence=None):
                 evidence=evidence or {})
 
 
+def _render(renderer, *args):
+    try:
+        return renderer(*args)
+    except Exception:
+        logging.getLogger(__name__).exception('Failed to project records in %s', renderer.__module__)
+        raise
+
+
 def macro(inputs, settings, context):
     records = unpack(inputs['records'])
     identity = validate(records)
-    books, audit = national.render(records['tables'], horizon(records), context.checkpoint)
+    books, audit = _render(national.render, records['tables'], horizon(records), context.checkpoint)
     return dict(macro=_edition(records, identity, books, audit), proof=identity)
 
 
@@ -32,6 +41,6 @@ def regional(inputs, settings, context):
     identity = validate(records)
     if inputs.get('proof', identity) != identity:
         raise ValueError('The two scenarios refer to different snapshots.')
-    books, audit, evidence = territory.render(records['tables'], horizon(records), date.fromisoformat(records['as_of']),
+    books, audit, evidence = _render(territory.render, records['tables'], horizon(records), date.fromisoformat(records['as_of']),
                                               identity, context.checkpoint)
     return dict(regional=_edition(records, identity, books, audit, evidence))

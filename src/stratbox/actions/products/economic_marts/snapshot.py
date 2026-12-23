@@ -6,8 +6,10 @@ from hashlib import sha256
 import json
 from pathlib import PurePosixPath
 import re
+import zlib
 
 from stratbox.domains.cbr.common.workbooks import BOOKS
+from stratbox.domains.minfin.common import national_display as fiscal
 from stratbox.domains.fns.methods.products.requirements import SERIES
 from stratbox.domains.rosstat.common.national_display import INDICATORS, TARGET
 from stratbox.domains.rosstat.common.population.compact import identify
@@ -23,11 +25,37 @@ from ..regional_mart.periods.catalog import (
 NATIVE = 'source-observations.v1'
 WIDE = 'regional-archive.v1'
 GROUP = 'statistical_csv'
-TARGETS = frozenset((*targets_for(sheets_for()), TARGET))
+TARGETS = frozenset((*targets_for(sheets_for()), TARGET, *fiscal.TARGETS))
+
+
+def payload(item):
+    """Restore at most one CSV. Snapshot identity always uses the uncompressed digest."""
+    data = item['data']
+    if type(data) is not bytes or not 0 < len(data) <= 256 * 1024**2:
+        raise ValueError('Invalid records payload')
+    if 'zlib_size' not in item:
+        return data
+    size = item['zlib_size']
+    if type(size) is not int or not 0 < size <= 256 * 1024**2:
+        raise ValueError('Invalid uncompressed table size')
+    decoder = zlib.decompressobj()
+    try:
+        body = decoder.decompress(data, size + 1)
+    except zlib.error as exc:
+        raise ValueError('Damaged compressed table') from exc
+    if len(body) != size or not decoder.eof or decoder.unused_data or decoder.unconsumed_tail:
+        raise ValueError('Incomplete table or trailing data')
+    return body
+
+
+def catalogue(tables):
+    if any(item['target'] in fiscal.TARGETS for item in tables):
+        return INDICATORS + fiscal.INDICATORS
+    return INDICATORS
 
 
 def _day(target, issue):
-    if target in BOOKS and BOOKS[target].rolling:
+    if target in fiscal.TARGETS or (target in BOOKS and BOOKS[target].rolling):
         if issue != 'rolling':
             raise ValueError('A current publication has no historical issue date.')
         return None
@@ -50,7 +78,7 @@ def validate(records):
     paths, members, index, revisions = set(), set(), [], {}
     for item in records['tables']:
         target, issue, schema = item['target'], item['issue'], item['schema']
-        name, data = item['path'], item['data']
+        name, data = item['path'], payload(item)
         path = PurePosixPath(name)
         if (target not in TARGETS or path.is_absolute() or path.as_posix() != name
                 or any(p.startswith('.') or ':' in p or chr(92) in p for p in path.parts)
@@ -58,7 +86,7 @@ def validate(records):
                 or type(data) is not bytes or not 0 < len(data) <= 256 * 1024**2
                 or sha256(data).hexdigest() != item['sha256']):
             raise ValueError(f'Invalid records member or digest: {name}')
-        permitted = {NATIVE}
+        permitted = {fiscal.SCHEMA} if target in fiscal.TARGETS else {NATIVE}
         if target in SERIES:
             permitted.add(WIDE)
         if target == POPULATION:
@@ -102,7 +130,7 @@ def validate(records):
         paths.add(name.casefold())
         members.add((target, issue, member))
     scope = dict(version=1, through=str(through), as_of=str(as_of), tables=sorted(index),
-                 geography=registry_digest(), national=[vars(s) for s in INDICATORS],
+                 geography=registry_digest(), national=[vars(s) for s in catalogue(records['tables'])],
                  regional={role: [dict(vars(s), rule=s.rule.value) for s in sheets_for(role=role)] for role in ROLES})
     return sha256(json.dumps(scope, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 
