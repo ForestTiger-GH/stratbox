@@ -56,6 +56,7 @@ class WorkbookSheetSelector:
     rule: str
     first_sheet: Callable[[tuple[str, ...]], str]
     related_sheets: Callable[[SheetCells, tuple[str, ...]], tuple[str, ...]]
+    visible_only: bool = False
 
 
 def read_workbook_cells_stream(stream, identity: ByteIdentity, *, budget=None,
@@ -223,7 +224,7 @@ def read_workbook_cells_stream(stream, identity: ByteIdentity, *, budget=None,
                 summary.append(dict(name=name, part=path, ordinal=index,
                                     visibility=node.get('state', 'visible'),
                                     relation=node.get(_REL + 'id'), rows=sheet.rows,
-                                    columns=sheet.columns, merges=sheet.merges[:64],
+                                    columns=sheet.columns, merges=sheet.merged_ranges[:64],
                                     anchors=tuple((c.coordinate, str(c.value)[:512])
                                                   for c in sheet.cells if c.value is not None)))
             return tuple(summary)
@@ -237,14 +238,16 @@ def read_workbook_cells_stream(stream, identity: ByteIdentity, *, budget=None,
                     progress(len(sheets), len(inventory))
             return WorkbookCells(tuple(sheets), identity)
 
-        first_name = selector.first_sheet(inventory)
-        if first_name not in paths:
+        available = tuple(name for name in inventory if not selector.visible_only
+                          or declared_sheets[paths[name][0]].get('state', 'visible') == 'visible')
+        first_name = selector.first_sheet(available)
+        if first_name not in available:
             raise WorkbookError("workbook.cells.sheets_invalid")
         if progress is not None:
             progress(0, None)
         first = read_sheet(first_name)
-        selected = set(selector.related_sheets(first, inventory)) | {first_name}
-        if not selected <= paths.keys():
+        selected = set(selector.related_sheets(first, available)) | {first_name}
+        if not selected <= set(available):
             raise WorkbookError("workbook.cells.sheets_invalid")
         if progress is not None:
             progress(1, len(selected))

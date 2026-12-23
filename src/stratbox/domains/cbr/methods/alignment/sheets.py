@@ -53,6 +53,14 @@ def block(book, table, row):
     return None
 
 
+def _scale(row):
+    # A numeric OOXML value with an Excel percentage mask is stored as a fraction.
+    import re
+    mask = row.get('annotations', {}).get('source_number_format', '')
+    stripped = re.sub(r'"[^"]*"|\\.', '', mask)
+    return 100 if row['unit'] == 'percent' and '%' in stripped else row['scale']
+
+
 def _resolve(book, table, row):
     index = block(book, table, row)
     entry = FIELDS.get((book.series, table, index))
@@ -96,7 +104,7 @@ def evaluate(table, properties=(), languages=('ru', 'en'), use='regional', *, fu
                                         for lang in languages}))
         options = {}
         if key == 'quantity':
-            units = {(r['unit'], r['scale'], m[1].unit, m[1].scale)
+            units = {(r['unit'], _scale(r), m[1].unit, m[1].scale)
                      for r, m in zip(rows, mapped) if m}
             inp, scale, out, target = next(iter(units)) if len(units) == 1 else ('row', 1, 'row', 1)
             options.update(input_unit=inp, input_scale=scale, output_unit=out, output_scale=target,
@@ -138,7 +146,7 @@ def evaluate(table, properties=(), languages=('ru', 'en'), use='regional', *, fu
                 yield mapped_field[1].id
             elif key == 'quantity':
                 concept = mapped_field[1]
-                yield convert(row['value'], row['unit'], row['scale'], concept.unit,
+                yield convert(row['value'], row['unit'], _scale(row), concept.unit,
                               concept.scale) if row['value_status'] == 'reported' else None
             elif key == 'names':
                 yield {lang: mapped_field[1].titles[lang] for lang in languages}

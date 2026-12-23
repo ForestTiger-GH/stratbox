@@ -49,6 +49,9 @@ def _body(ctx, goal, route, parent):
             raise ValueError('goals.format_mismatch')
         fmt = entry.format
         name = d.issue + '.json' if fmt == 'json' else asset_filename(entry)
+    if d.table and not name and material is not None:
+        owner = service(ctx.space._catalog, d.series)
+        name = getattr(material, 'metadata', {}).get('filename') or owner.supplied_filename(d.series, d.issue)
     item = accepted_original(ctx.space, ctx.box, slot, d.issue, material, name, fmt, inputs.get('sha256'),
                              decode=bool(route.mask))
     if d.edition and d.edition != item.material.identity.sha256:

@@ -22,6 +22,12 @@ PROFILE = RecordProfile('cbr.sheet.native', 'native', 'cbr.sheet.v1', _COLUMNS, 
 
 
 def _coordinate(row):
+    if row['subject_namespace'] == 'cbr.source_row':
+        from stratbox.domains.cbr.methods.tables.statistics.matching import keys
+        dims = dict(row['dimensions'])
+        if 'source_hierarchy' in dims:
+            return fingerprint((row['subject_namespace'], keys(dims['source_hierarchy'])[0],
+                                dims.get('source_activity'), row['period'], row['perimeter']))
     return fingerprint((row['subject_namespace'], row['subject'], row['metric'], row['period'],
                         row['perimeter'], row['dimensions']))
 
@@ -116,7 +122,8 @@ def native_tables(dataset):
             problems.update(map(str, dataset.assessment.findings))
         if industry:
             # Missing tokens and component disputes are qualified per operand below the book level.
-            problems.difference_update(('missing_values', 'industry_subcomponent_exceeds_parent'))
+            problems.difference_update(('missing_values', 'industry_subcomponent_exceeds_parent',
+                                        'overdue_exceeds_debt'))
         selected = meta.get('industry_selection')
         scope = fingerprint(selected) if selected else 'full'
         controls = ('sheet',) if not problems else ()

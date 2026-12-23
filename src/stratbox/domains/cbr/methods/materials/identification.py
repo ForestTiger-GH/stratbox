@@ -183,7 +183,9 @@ def identify(inputs, settings, context):
         "verified" if verified else "recognized" if transport_verified else "asserted")
     if not isinstance(claim, SourceClaim) or claim.source_id != origin or value.source_id not in {None, origin}:
         raise StratboxValueError("cbr.material_source_mismatch")
-    if claim.issue_id or settings.issue_required:
+    rolling = (claim.issue_id == 'rolling' and settings.publication_kind == 'fixed'
+               and not settings.issue_required)
+    if not rolling and (claim.issue_id or settings.issue_required):
         if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", claim.issue_id) or _date(claim.issue_id) != claim.issue_id:
             raise StratboxValueError("cbr.issue_date_invalid")
     if claim.issue_id != issue or claim.asset_id != asset_id:

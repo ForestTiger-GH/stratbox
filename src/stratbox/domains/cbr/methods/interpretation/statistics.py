@@ -28,7 +28,7 @@ def observation_row(value):
     interval = (period.start.isoformat(), period.end.isoformat()) if period.start else None
     annotations = {key: item for key, item in value.dimensions
         if key in {"source_period_label", "source_value_qualification", "source_measurement_header",
-                   "source_territory_notes"}}
+                   "source_territory_notes", "source_number_format", "source_formula"}}
     return {"subject_namespace": value.subject.namespace, "subject": value.subject.id,
         "metric": value.metric.id, "unit": value.metric.unit, "scale": value.metric.scale,
         "measure_kind": value.metric.quantity_kind, "period": point or interval,
@@ -497,7 +497,7 @@ def _interpret(flakes, settings, *, row_bindings=(), period_bindings=(), strict=
                     context_start = max(prior_facts, default=previous.header) + 1
                 header_text = _measurement_header(
                     (cell for row in range(context_start, axis.header + 1) for cell in rows[row]), variant)
-                accumulated = flake.series_id in ISSUANCE and year_to_date(header_text)
+                accumulated = (flake.series_id in ISSUANCE or book and variant.quantity_kind == 'flow') and year_to_date(header_text)
                 table_units = unit_candidates(header_text)
                 anchor = getattr(variant, "unit_anchor", None)
                 if anchor is not None:
@@ -626,6 +626,11 @@ def _interpret(flakes, settings, *, row_bindings=(), period_bindings=(), strict=
                             cell_dimensions["source_period_label"] = period_cell.value
                         if isinstance(token, str) and token.strip().endswith("*"):
                             cell_dimensions["source_value_qualification"] = "annotated"
+                        if book and cell is not None:
+                            if unit == 'percent' or cell.formula is not None:
+                                cell_dimensions['source_number_format'] = cell.number_format
+                            if cell.formula is not None:
+                                cell_dimensions['source_formula'] = cell.formula or 'shared'
                         if metric.quantity_kind == "flow" and actual_period.kind == "as_of":
                             cell_dimensions["period_qualification"] = "reported_date_interval_unresolved"
                         coordinate = cell.coordinate if cell else f"row{row}.column{column}"

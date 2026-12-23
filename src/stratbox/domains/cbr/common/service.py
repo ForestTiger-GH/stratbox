@@ -146,6 +146,15 @@ def filename(target, issue, table, selection, edition):
     return f"{book.stem}-{issue}-{table.replace('.', '-')}{part}-{edition[:12]}.csv"
 
 
+def supplied_filename(series, issue):
+    book = BOOKS[series]
+    if book.rolling:
+        return None
+    prefix = {'C07': '01_05_A_Debt_corp', 'C08': '01_04_A_New_loans_corp',
+              'C17': '01_03_C_Loans_corp_by_fd_activity', 'C18': '01_12_A_Loans_sme_by_fd_activity'}
+    return prefix[book.code] + '_' + issue.replace('-', '') + '.xlsx'
+
+
 def extraction_options(series, mask, issue):
     book = BOOKS[series]
     if book.layout == 'X':
