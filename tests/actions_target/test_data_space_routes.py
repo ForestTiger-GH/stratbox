@@ -46,7 +46,7 @@ def test_shared_physical_material_has_one_address_and_distinct_purposes():
     assert source == replace(routes.resolve(feed, 'form-0409101'), target=source.target, aliases=('main',))
     assert source.publication_id == feed
     assert source.entry_role == 'originals'
-    assert routes.resolve(feed, 'form-0409101', purpose='dbf_csv').entry_role == 'readables'
+    assert routes.resolve(feed, 'form-0409101', purpose='dbf_csv').entry_role == 'technical'
     assert routes.resolve(source.target, purpose='source-observations').entry_role == 'records'
     # Forms outside the reviewed numerical set remain valid physical publications.
     assert routes.resolve(feed, 'form-0409099', purpose='dbf-to-csv').slot == 'form-0409099'

@@ -4,7 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import date
 
-_SOURCE = frozenset(('originals', 'readables', 'records', 'wiki'))
+_SOURCE = frozenset(('originals', 'readables', 'technical', 'records', 'wiki'))
 
 
 def _names(values):

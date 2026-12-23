@@ -152,7 +152,7 @@ class _Delivery:
             return
         effective = issue_policy(policy, form.asset.asset_id, form.asset.issue_id)
         inventory = fingerprint(self.digests)
-        self.publish('readables', {'encoding': policy.encoding, 'include_deleted': policy.include_deleted,
+        self.publish('technical', {'encoding': policy.encoding, 'include_deleted': policy.include_deleted,
             'dbf_inventory': inventory, 'schema': 'dbf-csv.v1', 'policy': fingerprint(effective)},
             basis=fingerprint(('dbf-csv.v1', form.reference.identity.sha256, effective)))
         form.manifest.update(files=files, dbf_inventory=inventory)

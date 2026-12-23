@@ -87,7 +87,7 @@ references carry originals and scientific evidence between phases.
 | `cbr_originals` | Publish selected workbooks under `originals/` and retain coverage against the requested inventory |
 | `escrow_history` | Admit selected issues, validate each dated extract and render the ten-measure workbook from verified columns |
 | `industry_apk` | Share a bounded pipeline for debt and issuance, preserving independent inventories and targets |
-| `dbf_csv` | Receive selected forms and dates, unpack the publisher files and publish CSV with preservation evidence under `readables/` |
+| `dbf_csv` | Receive selected forms and dates, unpack the publisher files and publish CSV with preservation evidence under `.stratbox/technical/` |
 | `banking_forms` | Resolve compatible records, technical tables or original files per issue, calculate independently and prepare each workbook when its own issues settle and publish the verified set together |
 | `frank_rg` | Select and retain report versions concurrently while preserving manually supplied files |
 | `kep2` | Retain the single original, reuse or extract accepted observations, then independently encode requested representations |

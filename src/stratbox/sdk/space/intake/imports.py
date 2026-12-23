@@ -103,11 +103,38 @@ def _preview(space, target, folder, asset_id, issues, paths=None):
 
 
 class SpaceImports:
-    def import_dbf_readables(self, folder):
-        """Check technical pairs against a collection report before adopting complete issues."""
-        from stratbox.sdk.space.intake.dbf import import_readables
+    def migrate_dbf_technical(self, refs, *, policy=None, apply=False):
+        """Verify one legacy DBF edition. Copy to technical storage only on request."""
+        from stratbox.sdk.space.acquisition.dbf import verify_edition, verified_technical
+        from stratbox.shared.data.codecs.identity import fingerprint
         with self._gate:
-            return import_readables(self, folder)
+            self._check()
+            selected = tuple(refs)
+            if (type(apply) is not bool or not selected
+                    or any(r.role != 'readables' for r in selected)
+                    or not self.store.check_members(selected)):
+                raise ValueError('dbf.import_incomplete_issue')
+            old = verify_edition(self, selected, policy, dry_run=True, _role="readables")
+            if not old:
+                raise ValueError('dbf.import_incompatible_policy')
+            meta = dict(old[0].metadata)
+            asset, day = meta['asset_id'], meta['issue']
+            hashes = {ref.member: ref.sha256 for ref in old}
+            existing = verified_technical(self, asset[-3:], day, policy, dry_run=True)
+            if existing and {r.member: r.sha256 for r in existing} != hashes:
+                raise ValueError('dbf.import_different_revision')
+            if not apply or existing:
+                return existing or old
+            meta.update(member_sha256=hashes, dbf_inventory=fingerprint(hashes))
+            return self.capture(meta['target'], day, asset_id=asset, role='technical',
+                                members={r.member: self.store.path(r) for r in old},
+                                metadata=meta, basis=meta['dbf_inventory'])
+
+    def import_dbf_technical(self, folder):
+        """Check technical pairs against a collection report before adopting complete issues."""
+        from stratbox.sdk.space.intake.dbf import import_technical
+        with self._gate:
+            return import_technical(self, folder)
 
     def plan_import(self, target, directory, *, asset_id=None, issues=None, paths=None):
         """Inspect a separate single-target legacy tree without publishing or touching its files."""

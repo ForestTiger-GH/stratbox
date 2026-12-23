@@ -62,7 +62,7 @@ def test_companions_are_verified_once_and_reports_survive_failed_runs(tmp_path):
     manifest = {'task': {'name': 'dbf_csv', 'run_id': 'current'}, 'reused_from': 'previous',
                 'artifacts': [artifact, {**artifact, 'name': '../report.json'}], 'space_roles': {},
                 'outcome': {'execution': 'succeeded'}}
-    refs = tuple(SimpleNamespace(role='readables', member=name, relative_path=name, key='readables/' + name,
+    refs = tuple(SimpleNamespace(role='technical', member=name, relative_path=name, key='technical/' + name,
                                  space_id='space', prefix='tables', revision=1, build=1, basis='fixture',
                                  parent_path=None, sha256=sha256(name.encode()).hexdigest(), size=len(name))
                  for name in ('x.csv', 'x.csv.preservation.json'))

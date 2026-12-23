@@ -17,7 +17,7 @@ _FEED = "cbr.reporting_forms.publications"
 def dbf_inventory(space, *, access=None):
     """Read the whole reporting-forms collection once, in source delivery order."""
     prefix = space.routes.resolve("cbr.reporting_forms.f101").prefix
-    refs = tuple(r for role in ("originals", "readables")
+    refs = tuple(r for role in ("originals", "technical")
                  for r in (access.inventory(prefix, role) if access else space.store.list(role, prefix)))
     sequence = space.store.delivery_order(refs)
     grouped = defaultdict(list)
@@ -26,15 +26,15 @@ def dbf_inventory(space, *, access=None):
     return {key: tuple(value) for key, value in grouped.items()}
 
 
-def _pairs(refs):
+def _pairs(refs, *, role="technical"):
     files = {ref.member: ref for ref in refs}
     names = sorted(name for name in files if name.endswith(".csv"))
     if (len(files) != len(refs) or len({(r.space_id, r.prefix, r.revision, r.build, r.basis, r.parent_path)
                                            for r in refs}) != 1
-            or any(r.role != 'readables' or r.metadata.get('schema') != 'dbf-csv.v1' for r in refs)):
+            or any(r.role != role or r.metadata.get('schema') != 'dbf-csv.v1' for r in refs)):
         raise ValueError('DBF conversion members must belong to one verified build.')
     if not names or files.keys() != set(names) | {name + ".preservation.json" for name in names}:
-        raise ValueError("Every readable DBF requires one CSV and one preservation sidecar.")
+        raise ValueError("Every technical DBF requires one CSV and one preservation sidecar.")
     return [(files[name], files[name + ".preservation.json"]) for name in names]
 
 
@@ -71,7 +71,7 @@ def _validate_pair(member_path, metadata, digest, size, evidence, policy):
         raise ValueError("Incomplete or incompatible DBF preservation evidence.")
 
 
-def verify_edition(space, refs, policy=None, *, dry_run=False, states=None):
+def verify_edition(space, refs, policy=None, *, dry_run=False, states=None, _role="technical"):
     """Return one whole attested conversion, never a partial set or a mix of builds."""
     if not refs:
         return ()
@@ -79,7 +79,7 @@ def verify_edition(space, refs, policy=None, *, dry_run=False, states=None):
     meta = refs[0].metadata
     if meta.get("schema") != "dbf-csv.v1" or meta.get("policy") != fingerprint(policy):
         return ()
-    pairs = _pairs(refs)
+    pairs = _pairs(refs, role=_role)
     if ("dbf_inventory" in meta and meta["dbf_inventory"] != fingerprint(
             {ref.member: ref.sha256 for ref in refs}) or "dbf_inventory" not in meta and not space.store.check_members(refs)):
         raise ValueError("DBF preservation evidence belongs to another table or an incomplete inventory.")
@@ -104,7 +104,7 @@ def verify_edition(space, refs, policy=None, *, dry_run=False, states=None):
     return tuple(refs)
 
 
-def verified_readables(space, code, issue, policy=None, *, source_sha256=None, inventory=None, dry_run=False):
+def verified_technical(space, code, issue, policy=None, *, source_sha256=None, inventory=None, dry_run=False):
     """Resolve the latest build for the requested source and technical policy."""
     inventory = dbf_inventory(space) if inventory is None else inventory
     refs = inventory.get((str(code)[-3:], str(issue)), ())
@@ -112,11 +112,11 @@ def verified_readables(space, code, issue, policy=None, *, source_sha256=None, i
         return ()
     digest = source_sha256 or refs[-1].metadata.get("source_sha256", refs[-1].sha256)
     signature = fingerprint(policy or DBFPreservationPolicy())
-    latest = next((r for r in reversed(refs) if r.role == "readables"
+    latest = next((r for r in reversed(refs) if r.role == "technical"
                    and r.metadata.get("source_sha256") == digest and r.metadata.get("policy") == signature), None)
     if not latest:
         return ()
-    selected = tuple(r for r in refs if r.role == "readables" and r.prefix == latest.prefix
+    selected = tuple(r for r in refs if r.role == "technical" and r.prefix == latest.prefix
                      and r.revision == latest.revision and r.build == latest.build)
     return verify_edition(space, selected, policy, dry_run=dry_run)
 
@@ -133,7 +133,7 @@ def analytical_fit(space, refs):
     return True
 
 
-def readable_physical(space, route, refs, *, box):
+def technical_physical(space, route, refs, *, box):
     """Reconstruct qualified physical evidence only on explicit downstream demand."""
     pairs = _pairs(refs)
     if not space.store.check_members(refs):
@@ -146,7 +146,7 @@ def readable_physical(space, route, refs, *, box):
         claim = dict(target=route.target, publication_id=route.publication_id, asset_id=route.asset_id,
                      issue=info['issue'], source_sha256=info['source_sha256'], member=ref.member,
                      csv_sha256=ref.sha256, companion_sha256=companion.sha256)
-        result = invoke(box, 'operation.readables.restore_dbf', {
+        result = invoke(box, 'operation.technical.restore_dbf', {
             'csv': Material(space.read(ref), 'text/csv', route.target),
             'companion': Material(space.read(companion), 'application/json', route.target),
             'claim': claim})
@@ -154,9 +154,9 @@ def readable_physical(space, route, refs, *, box):
     return tuple(physical)
 
 
-def readable_dataset(space, box, route, refs, parameters):
+def technical_dataset(space, box, route, refs, parameters):
     """Use the same geometry, interpretation and validation actions as a physical DBF."""
-    physical = readable_physical(space, route, refs, box=box)
+    physical = technical_physical(space, route, refs, box=box)
     first = _pairs(refs)[0][0]
     issue = first.metadata["issue"]
     source = Source(physical[0].material, issue, first.metadata.get("filename", first.member),

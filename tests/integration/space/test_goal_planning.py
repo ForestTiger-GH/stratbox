@@ -94,17 +94,17 @@ def test_live_endpoint_cannot_supply_a_historical_observation(tmp_path):
 
 def test_exact_review_refuses_new_candidate_and_normal_plan_rebinds(tmp_path):
     with DataSpace.open(tmp_path, mode='offline') as space:
-        plan = space.prepare('build', target=FORM, output='readables', issue=DAY)
+        plan = space.prepare('build', target=FORM, output='technical', issue=DAY)
         review = space.preflight(plan)
         assert review.counts == {'missing': 1}
         (space.incoming(FORM) / '101-20260401.zip').write_bytes(form_archive())
         with pytest.raises(ValueError, match='preview_changed'):
             space.run(review)
-        assert not space.store.list('readables')
+        assert not space.store.list('technical')
         result = space.run(plan)
         assert result.outcome == 'succeeded'
         csv, = result.primary()
-        assert csv.member.endswith('.csv') and len(result.readable_refs) == 2
+        assert csv.member.endswith('.csv') and len(result.technical_refs) == 2
         assert sum(row['action'] == CONVERT for row in result.actions()) == 1
 
 
@@ -112,13 +112,13 @@ def test_form_records_cold_and_warm_and_fixed_reexecution(tmp_path):
     with DataSpace.open(tmp_path, mode='offline') as space:
         file = space.incoming(FORM) / '101-20260401.zip'
         file.write_bytes(form_archive())
-        plan = space.prepare('build', target=FORM, issue=DAY, output='records', retain=('readables',))
+        plan = space.prepare('build', target=FORM, issue=DAY, output='records', retain=('technical',))
         review = space.preflight(plan)
         assert review.counts == {'admit': 1} and review.witness
         result = space.run(review)
         assert result.primary() == result.records_refs
-        assert len(result.members(position='readables')) == 2
-        assert result.records_refs[0].parent_path == result.readable_refs[0].key
+        assert len(result.members(position='technical')) == 2
+        assert result.records_refs[0].parent_path == result.technical_refs[0].key
         assert not result.original_refs
         file.unlink()
         repeated = space.submit(plan)
@@ -137,9 +137,9 @@ def test_ordered_goals_share_one_cold_conversion_and_keep_distinct_uses(tmp_path
     with DataSpace.open(tmp_path, mode='offline') as space:
         body = form_archive()
         result = space.build(goals=[dict(target=FORM, issue=DAY, output=role,
-                material=body, filename='101-20260401.zip') for role in ('originals', 'records', 'readables')])
+                material=body, filename='101-20260401.zip') for role in ('originals', 'records', 'technical')])
         assert result.outcome == 'succeeded'
-        assert [ref.role for ref in result.primary()] == ['originals', 'records', 'readables']
+        assert [ref.role for ref in result.primary()] == ['originals', 'records', 'technical']
         assert sum(row['action'] == CONVERT for row in result.actions()) == 1
         assert len(result.manifest['goals']) == 3
         assert result.manifest['work']['units']['shared'] == 2

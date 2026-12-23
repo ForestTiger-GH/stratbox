@@ -5,9 +5,9 @@ from datetime import date, datetime, timezone
 import re
 from unicodedata import normalize
 
-SOURCE_ROLES = ("originals", "readables", "records")
+SOURCE_ROLES = ("originals", "readables", "technical", "records")
 DATA_ROLES = (*SOURCE_ROLES, "wiki")
-ROOTS = ("_registry", *SOURCE_ROLES, "universe", "wiki", ".stratbox")
+ROOTS = ("_registry", "originals", "readables", "records", "universe", "wiki", ".stratbox")
 LAYOUT_VERSION = 1
 
 _RESERVED = re.compile(r"(?:con|prn|aux|nul|conin\$|conout\$|(?:com|lpt)[0-9¹²³])", re.I)

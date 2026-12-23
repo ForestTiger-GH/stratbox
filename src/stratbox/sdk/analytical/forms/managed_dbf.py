@@ -10,7 +10,7 @@ from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.dbf import DBFPreservationPolicy
 from stratbox.shared.errors import StratboxError
 
-from stratbox.sdk.space.acquisition.dbf import dbf_inventory, verified_readables
+from stratbox.sdk.space.acquisition.dbf import dbf_inventory, verified_technical
 from stratbox.sdk.space.planning.resolution import Policy
 from stratbox.sdk.analytical.forms.calendar import form_calendar, form_now
 from stratbox.sdk.analytical.forms.reporting_forms_originals import FEED, local_publications, select_originals
@@ -70,7 +70,7 @@ def conversion_input(space, inventory, key, policy, *, digest, formats=None, sav
     """Match one exact conversion plus all additional carrier obligations."""
     code, day = key
     effective = issue_policy(policy, 'form-0409' + code, day)
-    refs = verified_readables(space, code, day, effective, source_sha256=digest, inventory=inventory,
+    refs = verified_technical(space, code, day, effective, source_sha256=digest, inventory=inventory,
                               dry_run=dry_run)
     if not refs or formats is not None and refs[0].metadata.get('format') not in formats:
         return (), ()
@@ -91,7 +91,7 @@ def _reuse_manifest(space, refs):
     return {'report_date': meta['issue'], 'form_code': meta['asset_id'].removeprefix('form-'),
             'files': files, 'status': 'processed', 'failures': [], 'acquisition_attempts': [],
             'source': {'sha256': meta['source_sha256'], 'format': meta.get('format'),
-                       'filename': meta.get('filename'), 'discovery': 'registered_readables'},
+                       'filename': meta.get('filename'), 'discovery': 'registered_technical'},
             'dbf_inventory': fingerprint({r.member: r.sha256 for r in refs}),
             'reused': True, 'freshness': 'not_checked'}
 
@@ -165,7 +165,7 @@ def select_managed(context, query, forms, exact, first, last, formats, *, files,
     local = {(asset.asset_id[-3:], asset.issue_id): asset for asset in local_publications(context, files or {}).entries
              if asset.format in formats and wanted((asset.asset_id[-3:], asset.issue_id))}
     known = {key for key, refs in inventory.items() if wanted(key) and
-             any(r.role == 'readables' and r.metadata.get('format') in formats for r in refs)}
+             any(r.role == 'technical' and r.metadata.get('format') in formats for r in refs)}
     selected.expected.update(known | local.keys() | blocked.keys())
     if len(selected.expected) > max_publications:
         raise ValueError('The selected publication count exceeds max_publications.')

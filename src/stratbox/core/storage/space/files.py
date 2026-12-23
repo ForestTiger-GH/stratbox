@@ -85,7 +85,12 @@ class LocalTree:
         self._files = _SpaceFiles(str(_guard(root)))
 
     def checked(self, relative_path: str) -> Path:
-        return _guard(self._files.checked_file_path(_relative(relative_path)))
+        # A technical address is portable for explicit transfer. It is not a
+        # statistical stage or a public top-level directory in a managed space.
+        name = _relative(relative_path)
+        if name.split("/", 1)[0] == "technical":
+            name = ".stratbox/" + name
+        return _guard(self._files.checked_file_path(name))
 
     def directory(self, relative_path: str) -> Path:
         path = self.checked(relative_path)

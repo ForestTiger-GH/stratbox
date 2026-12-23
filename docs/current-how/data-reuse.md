@@ -314,7 +314,7 @@ Set `PREFLIGHT_ONLY = True` to skip processing. In the source notebooks,
 `DISCOVER = True` allows optional index reads. Set `FILE_PREVIEW_LIMIT` to
 control path output. `None` lists all paths. The result retains the full
 selection regardless of preview length. View primary files with
-`result.files()`, both CSV and JSON with `result.files(role="readables")`,
+`result.files()`, both CSV and JSON with `result.files(role="technical")`,
 and verified diagnostic reports with `result.reports()`, including available
 reports from a failed run.
 

@@ -21,10 +21,10 @@ ACQUIRE = 'operation.series.acquire'
 EXTRACT = 'operation.series.extract_any'
 OPERATIONS = frozenset((TABLE_ID, DENSITY, 'universe.integrate', 'operation.universe.integrate',
     'operation.universe.slice', 'operation.universe.derive', 'operation.comparison.prepare',
-    'operation.readables.restore_dbf', 'operation.records.open', 'operation.records.encode',
+    'operation.technical.restore_dbf', 'operation.records.open', 'operation.records.encode',
     'operation.records.retain'))
 GOAL_TASKS = frozenset(('build', PAIR))
-FIXED_TASKS = {EXTRACT: 'records', CONVERT: 'readables', ACQUIRE: 'originals'}
+FIXED_TASKS = {EXTRACT: 'records', CONVERT: 'technical', ACQUIRE: 'originals'}
 EXPLICIT = frozenset(('select', 'retain', 'coverage', 'forbid', 'execution', 'selection', 'case',
                       'output', 'issues', 'targets', 'years', 'restore', 'use', 'goal_id'))
 MAX_UNITS = 10000
@@ -89,8 +89,8 @@ def normalize_operation(space, task, options):
                 if (not isinstance(options[name], (tuple, list)) or len(options[name]) > 5000000
                         or not all(isinstance(row, Mapping) for row in options[name])):
                     raise ValueError('space.invalid_comparison_input')
-    if task == 'operation.readables.restore_dbf' and not {'csv', 'companion', 'claim'} <= options.keys():
-        raise ValueError('space.complete_readable_pair_required')
+    if task == 'operation.technical.restore_dbf' and not {'csv', 'companion', 'claim'} <= options.keys():
+        raise ValueError('space.complete_technical_pair_required')
     if task == 'operation.records.open':
         if 'reference' in options:
             if (not isinstance(options['reference'], FileRef) or options['reference'].role != 'records'
@@ -178,7 +178,7 @@ def _expand(item):
 def _declaration(space, task, item, target, issues, selection, policy, ordinal):
     population = target in CHANNELS or target == FAMILY
     output = item.get('output', 'wiki' if item.get('product') else 'records')
-    if output not in {'originals', 'readables', 'records', 'wiki'}:
+    if output not in {'originals', 'technical', 'records', 'wiki'}:
         raise ValueError('space.source_goal_required')
     select = bounded(item.get('select', ()), scalar=True)
     retain = bounded(item.get('retain', ()), scalar=True)
@@ -192,8 +192,8 @@ def _declaration(space, task, item, target, issues, selection, policy, ordinal):
         raise ValueError('space.retention_conflict')
     if set(policy.forbid).intersection((*retain, output)):
         raise ValueError('space.retention_conflict')
-    possible = {'originals': (), 'readables': ('originals',), 'records': ('originals', 'readables'),
-                'wiki': ('originals', 'readables', 'records')}
+    possible = {'originals': (), 'technical': ('originals',), 'records': ('originals', 'technical'),
+                'wiki': ('originals', 'technical', 'records')}
     if set(retain) - set(possible[output]) - {output}:
         raise ValueError('space.inapplicable_retention')
     typed = 'profile' in item or 'record_scope' in item
@@ -235,17 +235,17 @@ def _declaration(space, task, item, target, issues, selection, policy, ordinal):
                 raise ValueError('space.historical_capture_cannot_refresh')
         for issue in issues:
             partition(route, issue)
-        if ('readables' in retain or output == 'readables') and 'dbf-to-csv' not in dict(route.purposes):
+        if ('technical' in retain or output == 'technical') and 'dbf-to-csv' not in dict(route.purposes):
             raise ValueError('space.inapplicable_retention')
-        if output in ('originals', 'readables') and any(item.get(k) is not None for k in (
+        if output in ('originals', 'technical') and any(item.get(k) is not None for k in (
                 'align', 'parameters', 'product', 'scope', 'view_parameters', 'product_format')):
             raise ValueError('space.interpretation_not_requested')
     if 'parameters' in item and not isinstance(item['parameters'], Mapping):
         raise ValueError('space.invalid_parameters')
-    if item.get('case') == 'material' and 'readables' in retain and output == 'records':
+    if item.get('case') == 'material' and 'technical' in retain and output == 'records':
         raise ValueError('space.conflicting_representation')
     operation = item.get('operation')
-    expected = {'originals': ACQUIRE, 'readables': CONVERT, 'records': PAIR if population else EXTRACT,
+    expected = {'originals': ACQUIRE, 'technical': CONVERT, 'records': PAIR if population else EXTRACT,
                 'wiki': REFRESH}[output]
     if task in FIXED_TASKS:
         if expected != task or operation not in (None, task):
@@ -333,13 +333,13 @@ def series_request(space, goal, options, target, issue, policy):
             raise ValueError('space.product_required')
     elif args.get('product'):
         raise ValueError('space.unrequested_product')
-    if 'readables' in goal.retain:
-        args['representation'] = 'readables'
+    if 'technical' in goal.retain:
+        args['representation'] = 'technical'
     elif goal.case == 'material' and goal.output == 'records':
         args['representation'] = 'originals'
     if goal.output == 'originals':
         args['representation'] = 'originals'
-    task = {'originals': ACQUIRE, 'readables': CONVERT,
+    task = {'originals': ACQUIRE, 'technical': CONVERT,
             'records': PAIR if target in CHANNELS else EXTRACT, 'wiki': REFRESH}[goal.output]
     normalize_series(task, args, space.routes)
     transient = target == ESCROW and goal.output == 'records' and 'originals' in policy.forbid

@@ -326,7 +326,7 @@ def _replay(space, refs, limit):
     from stratbox.shared.data.codecs.identity import fingerprint
     groups, closed = set(), []
     for ref in refs:
-        if ref.role != 'readables' or ref.metadata.get('schema') != 'dbf-csv.v1':
+        if ref.role != 'technical' or ref.metadata.get('schema') != 'dbf-csv.v1':
             raise ValueError('Replay requires a supported technical edition.')
         group = ref.prefix, ref.revision, ref.build
         if group in groups:
@@ -373,7 +373,7 @@ def _collect(space, request, limit):
         if run.outcome == 'partial':
             status = 'partial'
         if mode == 'replay' and task in ('dbf_csv', 'cbr_originals'):
-            refs = run.readable_refs if task == 'dbf_csv' else run.original_refs
+            refs = run.technical_refs if task == 'dbf_csv' else run.original_refs
             name = 'dbf_collection_report.json' if task == 'dbf_csv' else 'collection_report.json'
             report = _report(run, name)
             attachment = ArchiveEntry(None, name, ByteIdentity.of(report))

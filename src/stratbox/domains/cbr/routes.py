@@ -4,7 +4,7 @@ from stratbox.shared.data.space.routes import AssetBinding, SourceCollection
 from stratbox.domains.cbr.series.reporting_forms.publications import PUBLICATIONS_SETTINGS
 
 
-_FORM_PURPOSES = (('dbf-to-csv', 'readables'),)
+_FORM_PURPOSES = (('dbf-to-csv', 'technical'),)
 _FORMS = tuple(
     AssetBinding(PUBLICATIONS_SETTINGS.series_id, asset, asset, 'day',
                  uses=(series,), purposes=_FORM_PURPOSES,

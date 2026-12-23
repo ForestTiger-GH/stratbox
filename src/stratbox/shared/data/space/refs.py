@@ -69,7 +69,7 @@ class FileRef:
                 if len(parts) != 1:
                     raise ValueError("An original must have one filename.")
                 return "/".join(("originals", *self.prefix.split("/")[:4], name))
-            if self.role in {"readables", "records"}:
+            if self.role in {"readables", "technical", "records"}:
                 if len(parts) > 2 or (len(parts) == 2 and not re.fullmatch(r"[0-9]{4}", parts[0])):
                     raise ValueError("A readable needs a filename and at most one year directory.")
                 return "/".join((self.role, *self.prefix.split("/")[:4], name))

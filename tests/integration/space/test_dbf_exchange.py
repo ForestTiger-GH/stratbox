@@ -33,14 +33,14 @@ def test_manual_ambiguity_blocks_only_that_pair_and_cannot_fall_back_to_register
         assert space.preflight('dbf_csv', **options).counts == {'admit': 1, 'conflict': 1}
         result = space.run('dbf_csv', **options)
         assert result.outcome == 'partial'
-        assert {ref.metadata['issue'] for ref in result.readable_refs} == {DAY}
+        assert {ref.metadata['issue'] for ref in result.technical_refs} == {DAY}
         report = _exchange(space, result, exchange)
         assert report['ambiguous_publications'] == [MAY_KEY]
         assert report['processed_publications'] == report['invalid_publications'] == 1
         assert report['selected_publications'] == 2 and not http.requests
         (folder / '101-20260501.dbf').unlink()
         complete = space.run('dbf_csv', **options)
-        assert complete.outcome == 'succeeded' and len(complete.readable_refs) == 8
+        assert complete.outcome == 'succeeded' and len(complete.technical_refs) == 8
         (folder / '101-20260501.dbf').write_bytes(dbf_bytes(b'0002.40'))
         assert space.preflight('dbf_csv', **options).counts == {'reuse': 1, 'conflict': 1}
         replay = space.run('dbf_csv', **options)
@@ -52,7 +52,7 @@ def test_manual_ambiguity_blocks_only_that_pair_and_cannot_fall_back_to_register
             assert blocked.manifest['metrics']['publication_diagnostic'] == diagnostic
         assert not http.requests
     with DataSpace.open(tmp_path / 'receiver', mode='offline') as space:
-        imported = space.import_dbf_readables(exchange)
+        imported = space.import_dbf_technical(exchange)
         assert imported.outcome == 'partial' and imported.manifest['transfer']['complete']
         assert imported.manifest['source_coverage']['ambiguous_publications'] == [MAY_KEY]
 
@@ -65,7 +65,7 @@ def test_conflicting_manual_partition_survives_as_an_independent_gap(tmp_path):
         result = space.run('dbf_csv', **BOTH, strict=False)
         assert result.outcome == 'partial'
         assert 'intake.issue_conflict' in result.manifest['metrics']['invalid_pairs'][MAY_KEY]['message']
-        assert {ref.metadata['issue'] for ref in result.readable_refs} == {DAY}
+        assert {ref.metadata['issue'] for ref in result.technical_refs} == {DAY}
 
 
 @pytest.mark.parametrize('overrides', (
@@ -89,14 +89,14 @@ def test_encoding_policy_is_independent_of_parameter_order_on_both_sides(tmp_pat
             assert not report['encoding_overrides']
             assert space.preflight('dbf_csv', **QUERY).counts == {'reuse': 1}
     with DataSpace.open(tmp_path / 'receiver', mode='offline') as space:
-        imported = space.import_dbf_readables(exchange)
+        imported = space.import_dbf_technical(exchange)
         assert imported.outcome == 'succeeded' and imported.manifest['transfer']['complete']
         for policy in (overrides, reverse):
             assert space.preflight('dbf_csv', **QUERY, encoding_overrides=policy).counts == {'reuse': 1}
             result = space.run('dbf_csv', **QUERY, encoding_overrides=policy)
-            assert result.outcome == 'succeeded' and result.readable_refs == imported.readable_refs
+            assert result.outcome == 'succeeded' and result.technical_refs == imported.technical_refs
             assert result.manifest['metrics']['reused_publications'] == 1
-        assert {r.sha256 for r in result.readable_refs} == {r.sha256 for r in first.readable_refs}
+        assert {r.sha256 for r in result.technical_refs} == {r.sha256 for r in first.technical_refs}
 
 
 def test_complete_transfer_preserves_missing_publications_without_inventing_a_transfer_error(tmp_path):
@@ -107,7 +107,7 @@ def test_complete_transfer_preserves_missing_publications_without_inventing_a_tr
         assert result.outcome == 'partial'
         report = _exchange(space, result, exchange)
     with DataSpace.open(tmp_path / 'receiver', mode='offline') as space:
-        imported = space.import_dbf_readables(exchange)
+        imported = space.import_dbf_technical(exchange)
         assert imported.outcome == 'partial' and not imported.manifest['findings']
         assert imported.manifest['transfer'] == {
             'expected_publications': 1, 'accepted_publications': 1, 'expected_dbf_members': 2,
@@ -119,7 +119,7 @@ def test_complete_transfer_preserves_missing_publications_without_inventing_a_tr
         report['complete'] = True
         (exchange / 'dbf_collection_report.json').write_text(json.dumps(report))
         with pytest.raises(ValueError, match='dbf.import_inventory'):
-            space.import_dbf_readables(exchange)
+            space.import_dbf_technical(exchange)
 
 
 @pytest.mark.parametrize('suspended, reason', ((False, 'http.forbidden'), (True, 'http.origin_suspended')))
@@ -129,7 +129,7 @@ def test_failed_and_unattempted_source_pairs_are_distinct_from_transfer_failures
         run = space.run('dbf_csv', **BOTH)
         _exchange(space, run, exchange)
     with DataSpace.open(tmp_path / 'receiver', mode='offline') as space:
-        imported = space.import_dbf_readables(exchange)
+        imported = space.import_dbf_technical(exchange)
         assert imported.outcome == 'partial' and imported.manifest['transfer']['complete']
         coverage = imported.manifest['source_coverage']
         assert coverage['source_failures'] == {reason: 1}

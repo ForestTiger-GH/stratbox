@@ -94,8 +94,8 @@ def records(space, target, route, source, dataset, *, parameters=None):
                          progress=run.progress if run else None)
 
 
-def dbf_readables(box, space, route, source, policy):
-    """One readable build contains the verified CSV and sidecar for each DBF member."""
+def dbf_technical(box, space, route, source, policy):
+    """One technical build contains the verified CSV and sidecar for each DBF member."""
     policy = policy or DBFPreservationPolicy()
     if source.format == "dbf":
         dbfs = (source.material,)
@@ -104,7 +104,7 @@ def dbf_readables(box, space, route, source, policy):
         dbfs = invoke(box, "command.archive.unpack", {"material": source.material, "selection": selected},
                       placement="buffered")["members"]
     else:
-        raise ValueError("The readable form requires a DBF or a DBF collection.")
+        raise ValueError("The technical conversion requires a DBF or a DBF collection.")
     members = {}
     for value in dbfs:
         name = relative_path(value.metadata.get("member") or source.filename)
@@ -120,5 +120,5 @@ def dbf_readables(box, space, route, source, policy):
                 "dbf_inventory": fingerprint({name: sha256(value).hexdigest() for name, value in members.items()}),
                 "source_sha256": source.material.identity.sha256}
     basis = fingerprint((metadata["schema"], metadata["source_sha256"], policy))
-    return space.capture(route.target, source.issue, None, role="readables", asset_id=route.asset_id,
+    return space.capture(route.target, source.issue, None, role="technical", asset_id=route.asset_id,
                          members=members, parent=source.parent, metadata=metadata, basis=basis)

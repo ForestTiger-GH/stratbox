@@ -4,8 +4,15 @@ A reporting form is identified by its three-digit code and reporting date.
 One publication can contain several DBFs. Each table needs a CSV and a companion
 ending in `.csv.preservation.json`. Both files share the same stem, for example
 `2026/2026-04-01__101__names.csv` in
-`readables/russia/authorities/cbr/reporting-forms/`. An issue may contain a
+`technical/russia/authorities/cbr/reporting-forms/`. An issue may contain a
 different number of tables from its predecessor. Keep the collection report.
+
+This is a transfer address. In a managed space the technical files live
+under `.stratbox/technical/`. Use `space.store.path(ref)` or
+`result.files(role="technical")` for actual local paths. An older collection
+can be inspected with `space.migrate_dbf_technical(refs)` using one full
+legacy edition. Review it before repeating with `apply=True`. Source files
+are preserved. A verified collection report also supports detached import.
 
 ## Fill missing dates
 
@@ -60,7 +67,7 @@ freshness. A rebuild requires the registered inputs for the requested stage.
 
 For a successful or partial run, `space.export_zip(result)` packages
 `dbf_collection_report.json` together with **all** CSV and preservation
-companions in `result.readable_refs`. Copy the ZIP while the export context
+companions in `result.technical_refs`. Copy the ZIP while the export context
 is open and unpack it into a separate exchange directory. A manual transfer
 needs the same report and files with their public names. Year subdirectories
 are optional. A copy of the complete data root already retains the registry
@@ -75,7 +82,7 @@ identity unchanged. A different encoding still requires its own conversion.
 from stratbox.sdk import DataSpace
 
 with DataSpace.open("receiving-root", mode="offline") as space:
-    imported = space.import_dbf_readables("exchange")
+    imported = space.import_dbf_technical("exchange")
     print(imported.outcome, imported.manifest["findings"])
     print(imported.manifest["transfer"])
     print(imported.manifest["source_coverage"])

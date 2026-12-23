@@ -6,7 +6,7 @@ from pathlib import Path
 from stratbox.shared.data.selection import IssueQuery
 from stratbox.shared.errors import StratboxError
 
-from stratbox.sdk.space.acquisition.dbf import analytical_fit, dbf_inventory, verified_readables
+from stratbox.sdk.space.acquisition.dbf import analytical_fit, dbf_inventory, verified_technical
 from stratbox.sdk.analytical.history.replay import history_dependencies, reference_key
 from stratbox.sdk.analytical.forms.calendar import form_calendar, window_complete
 from stratbox.sdk.analytical.forms.reporting_forms_originals import FEED, local_publications, select_originals, source_key
@@ -17,7 +17,7 @@ from stratbox.sdk.analytical._retained import retained_materials
 class FormInput:
     asset: object = None
     digest: str | None = None
-    readables: tuple = ()
+    technical: tuple = ()
     record: object = None
     parent: object = None
     material: object = None
@@ -147,10 +147,10 @@ class FormInventory:
             return item
         item.record = self.record(coordinate, digest, choices)
         if not item.record or self.context.mode == 'rebuild':
-            item.readables = verified_readables(self.space, *coordinate, source_sha256=digest,
+            item.technical = verified_technical(self.space, *coordinate, source_sha256=digest,
                                                  inventory=self.sources)
-            if item.readables and not analytical_fit(self.space, item.readables):
-                item.readables = ()
+            if item.technical and not analytical_fit(self.space, item.technical):
+                item.technical = ()
         return item
 
 
@@ -186,7 +186,7 @@ def plan_forms(context, subjects, first, last, evaluated_at, *, open_end, format
                 item = inventory.resolve(coordinate, local.get(coordinate), subjects[code], save_originals)
             except (RuntimeError, ValueError, OSError, StratboxError) as error:
                 item = FormInput(error=error)
-            if item.error or item.record or item.readables or item.asset:
+            if item.error or item.record or item.technical or item.asset:
                 items[coordinate] = item
 
     closed = True

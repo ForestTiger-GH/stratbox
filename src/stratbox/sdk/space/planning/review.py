@@ -382,7 +382,7 @@ class _Review:
                     refs = groups[day]
                     ref = refs[-1]
                     members = tuple(r for r in refs if (r.role, r.revision, r.build) == (ref.role, ref.revision, ref.build))
-                    if role == 'readables':
+                    if role == 'technical':
                         from stratbox.sdk.space.acquisition.dbf import verify_edition
                         verify_edition(space, members, None, dry_run=True)
                     states = tuple(space.store.probe(ref) for ref in members)

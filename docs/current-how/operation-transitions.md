@@ -12,7 +12,7 @@ The function describes the work. The position describes what the user can infer 
 |---|---|---|
 | `external` | Publisher, local input or transfer boundary | Publisher issue, capture instant or recipient acknowledgement |
 | `originals` | Exact published material | Byte identity and occurrence |
-| `readables` | Admitted machine-readable transcription | Source identity and transcription evidence. The legacy DBF conversion discussed below supplies separate technical evidence. |
+| `readables` | Admitted machine-readable transcription | Source identity and transcription evidence. The DBF conversion discussed below supplies separate technical evidence. |
 | `records` | Values in the source's coordinate system | Issue, table, row grain, units and method |
 | `universe` | Integrated facts, contributions, conflicts or qualified derivations | Pinned snapshot, model, reference editions and parent facts |
 | `wiki` | Representation prepared for a particular use | Product profile, accepted inputs, completeness and member identities |
@@ -147,21 +147,21 @@ root = "stratbox-data"
 with DataSpace.open(root, create=False, mode="offline") as space:
     plan = space.prepare(
         "build", target="cbr.reporting_forms.f101", issue="2026-04-01",
-        output="records", retain=("readables",), goal_id="balances",
+        output="records", retain=("technical",), goal_id="balances",
     )
     review = space.preflight(plan)
     print(review.counts, review.gaps)
     result = space.run(review)
     print(result.outcome, result.coverage("balances"))
     print(result.primary("balances"))
-    print(result.members(position="readables"))
+    print(result.members(position="technical"))
     print(result.evidence("balances"))
     run_id = result.run_id
 ```
 
 Preparing freezes the caller's logical arguments. Preflight inspects the current selection. Passing a goal review to `run` requires the same inventory witness at execution. Passing the original plan resolves inventory afresh. For a single call, `space.build(target, output="records", issue=...)` combines these steps. For background work use `handle = space.submit(plan)`, inspect `handle.progress()` and retrieve `handle.result()`. Changing a bound request requires a new plan.
 
-The DBF task uses the historical `readables` placement for technical files. The converter retains each selected CSV with its preservation companion. A mechanical conversion cannot qualify a transcription or grant independent statistical authority. A missing companion, incompatible encoding policy or an incomplete reconstruction blocks physical replay. The interpreter checks source meaning before committing records. Such a run can satisfy the records goal and a later technical request while leaving an exact original request open. Request `retain=("originals", "readables")` when all three must remain available.
+The DBF task uses the `technical` artifact role under `.stratbox/technical/`. The converter retains each selected CSV with its preservation companion. A mechanical conversion cannot qualify a transcription or grant independent statistical authority. A missing companion, incompatible encoding policy or an incomplete reconstruction blocks physical replay. The interpreter checks source meaning before committing records. Such a run can satisfy the records goal and a later technical request while leaving an exact original request open. Request `retain=("originals", "technical")` when all three must remain available.
 
 For a fixed conversion use `space.run("operation.dbf.export_csv", target=..., issue=..., execution="required")`. Required execution rejects a shortcut that would only reuse the result. The guarantee applies to the selected operation. Earlier compatible material can still be reused. A dated historical office request requires its own capture. A fresh live page cannot establish an earlier state.
 

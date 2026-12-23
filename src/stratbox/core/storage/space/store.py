@@ -400,7 +400,7 @@ class SpaceStore(PublicationTree):
         check_members(files)
         if display is not None:
             display = dict(display)
-            if set(display) != set(files) or role not in {"readables", "wiki"}:
+            if set(display) != set(files) or role not in {"readables", "technical", "wiki"}:
                 raise ValueError("Expected one public name per member.")
             check_members(display.values())
         if not isinstance(metadata, Mapping):
@@ -457,7 +457,7 @@ class SpaceStore(PublicationTree):
                 row = self._db.execute("SELECT source FROM editions e JOIN members m ON m.edition=e.id "
                                        "WHERE m.path=?", (parent.key,)).fetchone()
                 if (source is not None and row["source"] != source
-                        and not (parent.role == "readables" and parent.metadata.get("source_sha256") == source)
+                        and not (parent.role in ("readables", "technical") and parent.metadata.get("source_sha256") == source)
                         and ("original_names" not in parent.metadata or row["source"] != _digest(
                             {"source": source, "names": parent.metadata["original_names"]}))):
                     raise ValueError("Source identity contradicts parent")
@@ -480,7 +480,7 @@ class SpaceStore(PublicationTree):
                    "parent": parent.key if parent else None}
             intent = _digest(key)
             edition = self._db.execute("SELECT id FROM editions WHERE intent=?", (intent,)).fetchone()
-            direct = role in ("readables", "records") and parent is None
+            direct = role in ("readables", "technical", "records") and parent is None
             if edition is not None:
                 refs = self._finish(edition["id"])
                 if role != "originals":
@@ -513,7 +513,7 @@ class SpaceStore(PublicationTree):
             return tuple(existing[name] for name in sorted(existing))
 
     def _plan_sources(self, prefix):
-        for role in ("readables", "records"):
+        for role in ("readables", "technical", "records"):
             self._plan_current(role, prefix)
 
     def _current_group(self, role, prefix):

@@ -91,7 +91,7 @@ def test_dbf_companion_cannot_be_substituted(tmp_path):
         source = space.incoming(target) / '101-20260401.zip'
         source.write_bytes(form_archive())
         result = space.run('scenario.series.refresh', target=target, issue=issue)
-        raw, companion = result.readable_refs
+        raw, companion = result.technical_refs
         route = space.routes.resolve(target)
         pins = dict(target=target, issue=issue, asset_id=route.asset_id, member=raw.member,
                     publication_id=route.publication_id, source_sha256=raw.metadata['source_sha256'],

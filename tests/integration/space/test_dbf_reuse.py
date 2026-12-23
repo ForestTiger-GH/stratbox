@@ -6,7 +6,7 @@ import shutil
 import pytest
 
 from stratbox.sdk import DataSpace
-from stratbox.sdk.space.acquisition.dbf import dbf_inventory, verified_readables
+from stratbox.sdk.space.acquisition.dbf import dbf_inventory, verified_technical
 from stratbox.sdk.analytical.forms.managed_dbf import dbf_calendar
 from tests.integration.notebook_tasks.test_dbf_exports import HTTP, INDEX, archive_bytes
 from tests.integration.standard_routes.test_selective_form_exports_example import dbf_bytes
@@ -26,17 +26,17 @@ def test_managed_reuse_restores_pairs_and_requires_each_original_obligation(tmp_
     http = HTTP({APRIL: _body()})
     with DataSpace.open(tmp_path, providers={'http': http}) as space:
         first = space.run('dbf_csv', **QUERY)
-        assert first.outcome == 'succeeded' and len(first.readable_refs) == 4
+        assert first.outcome == 'succeeded' and len(first.technical_refs) == 4
         assert http.requests == [INDEX, APRIL]
         http.requests.clear()
-        evidence = next(r for r in first.readable_refs if r.member.endswith('.json'))
+        evidence = next(r for r in first.technical_refs if r.member.endswith('.json'))
         path = space.store.path(evidence)
         path.unlink()
         inventory = dbf_inventory(space)
-        assert verified_readables(space, '101', '2026-04-01', inventory=inventory, dry_run=True)
+        assert verified_technical(space, '101', '2026-04-01', inventory=inventory, dry_run=True)
         assert not path.exists()
         direct = space.prepare('operation.series.acquire', target=FORM, issue='2026-04-01',
-                               representation='readables')
+                               representation='technical')
         assert space.preflight(direct).counts == {'restore': 1}
         assert space.preflight('dbf_csv', **QUERY).counts == {'restore': 1}
         assert not path.exists()
@@ -45,7 +45,7 @@ def test_managed_reuse_restores_pairs_and_requires_each_original_obligation(tmp_
         assert again.manifest['metrics']['reused_publications'] == 1
         assert again.manifest['metrics']['reused_dbf_members'] == 2
         assert not http.requests
-        assert space.acquire(FORM, issue='2026-04-01', representation='readables').selection == first.selection
+        assert space.acquire(FORM, issue='2026-04-01', representation='technical').selection == first.selection
         preserved = space.run('dbf_csv', save_originals=True, save_dbf=True, **QUERY)
         assert preserved.outcome == 'succeeded'
         assert http.requests == [INDEX, APRIL]
@@ -58,7 +58,7 @@ def test_managed_reuse_restores_pairs_and_requires_each_original_obligation(tmp_
         assert not http.requests
 
 
-def test_known_range_merges_registered_readables_manual_input_and_only_missing_http(tmp_path):
+def test_known_range_merges_registered_technical_manual_input_and_only_missing_http(tmp_path):
     june = APRIL.replace('0401', '0601')
     http = HTTP({APRIL: _body(), MAY: _body(b'0002.40'), june: _body(b'0003.60')})
     scope = {'form_codes': ('101',), 'date_from': '2026-04-01', 'date_to': '2026-06-01'}
@@ -72,13 +72,13 @@ def test_known_range_merges_registered_readables_manual_input_and_only_missing_h
         assert combined.outcome == 'succeeded'
         assert combined.manifest['metrics']['selected_publications'] == 3
         assert combined.manifest['metrics']['reused_publications'] == 1
-        assert set(first.readable_refs).issubset(combined.readable_refs)
+        assert set(first.technical_refs).issubset(combined.technical_refs)
         http.requests.clear()
         path.write_bytes(_body(b'0007.00'))
         changed = space.run('dbf_csv', **scope)
         assert changed.outcome == 'succeeded'
         assert changed.manifest['metrics']['reused_publications'] == 2
-        assert any(b'0007.00' in space.read(ref) for ref in changed.readable_refs if ref.member.endswith('.csv'))
+        assert any(b'0007.00' in space.read(ref) for ref in changed.technical_refs if ref.member.endswith('.csv'))
         path.unlink()
         assert not http.requests
     with DataSpace.open(tmp_path, mode='offline', providers={'http': http}) as space:
@@ -101,7 +101,7 @@ def test_diagonal_is_two_out_of_four_even_when_every_form_and_date_is_present(tm
         assert (group['expected'], group['processed'], group['missing']) == (4, 2, 2)
         assert result.manifest['metrics']['missing_pairs'] == ['2026-04-01/form-0409123', '2026-05-01/form-0409101']
         assert not result.manifest['metrics']['complete']
-        assert len(result.readable_refs) == 8
+        assert len(result.technical_refs) == 8
 
 
 def test_open_and_quarterly_windows_do_not_infer_monthly_completeness(tmp_path):
@@ -121,15 +121,15 @@ def test_invalid_or_partial_edition_is_never_an_available_dbf(tmp_path):
         source = space.incoming(FORM) / '101-20260401.zip'
         source.write_bytes(_body())
         first = space.run('dbf_csv', **QUERY)
-        ref, companion = first.readable_refs[:2]
+        ref, companion = first.technical_refs[:2]
         bad = {ref.member: space.read(ref), companion.member: space.read(companion)}
-        space.capture(FORM, '2026-04-01', role='readables', basis='one-of-two', metadata=dict(ref.metadata),
+        space.capture(FORM, '2026-04-01', role='technical', basis='one-of-two', metadata=dict(ref.metadata),
                       members=bad)
         with pytest.raises(ValueError, match='incomplete inventory'):
-            verified_readables(space, '101', '2026-04-01')
+            verified_technical(space, '101', '2026-04-01')
         source.unlink()
         blocked = space.run('dbf_csv', **QUERY)
-        assert blocked.outcome == 'failed' and not blocked.readable_refs
+        assert blocked.outcome == 'failed' and not blocked.technical_refs
         reports = blocked.files(role='report')
         assert reports and '2026-04-01/form-0409101' in json.loads(reports[0].read_bytes())['invalid_pairs']
 
@@ -143,12 +143,12 @@ def test_validate_rechecks_and_does_not_accept_a_changed_csv_as_a_hit(tmp_path):
     with DataSpace.open(tmp_path, reuse='validate', providers={'http': http}) as space:
         assert space.run('dbf_csv', **QUERY).outcome == 'succeeded'
         assert http.requests == [INDEX, APRIL]
-        path = space.store.path(first.readable_refs[0])
+        path = space.store.path(first.technical_refs[0])
         path.write_bytes(b'changed manually')
     http.requests.clear()
     with DataSpace.open(tmp_path, providers={'http': http}) as space:
         result = space.run('dbf_csv', **QUERY)
-        assert result.outcome == 'failed' and not result.readable_refs
+        assert result.outcome == 'failed' and not result.technical_refs
         assert path.read_bytes() == b'changed manually' and not http.requests
 
 
@@ -159,31 +159,31 @@ def test_import_requires_report_and_exact_pairs_then_works_offline(tmp_path):
         (space.incoming(FORM) / '101-20260401.zip').write_bytes(_body())
         result = space.run('dbf_csv', **QUERY)
         report, = result.files(role='report')
-        for ref in result.readable_refs:
+        for ref in result.technical_refs:
             shutil.copyfile(space.store.path(ref), external / space.store.path(ref).name)
         backup = report.read_bytes()
     with DataSpace.open(tmp_path / 'second', mode='offline') as space:
         with pytest.raises(ValueError, match='dbf_collection_report.json'):
-            space.import_dbf_readables(external)
+            space.import_dbf_technical(external)
         (external / report.name).write_bytes(backup)
         companion = next(external.glob('*.preservation.json'))
         data = companion.read_bytes()
         companion.unlink()
-        rejected = space.import_dbf_readables(external)
+        rejected = space.import_dbf_technical(external)
         assert rejected.outcome == 'failed' and rejected.manifest['findings']
-        assert not space.inventory(FORM, role='readables')
+        assert not space.inventory(FORM, role='technical')
         companion.write_bytes(data)
-        imported = space.import_dbf_readables(external)
+        imported = space.import_dbf_technical(external)
         assert imported.outcome == 'succeeded', imported.manifest['findings']
-        assert len(imported.readable_refs) == 4 and not space.inventory(FORM)
-        assert space.run('dbf_csv', **QUERY).readable_refs == imported.readable_refs
-        assert space.import_dbf_readables(external).readable_refs == imported.readable_refs
+        assert len(imported.technical_refs) == 4 and not space.inventory(FORM)
+        assert space.run('dbf_csv', **QUERY).technical_refs == imported.technical_refs
+        assert space.import_dbf_technical(external).technical_refs == imported.technical_refs
         orphan = external / 'orphan.csv'
         orphan.write_bytes(b'code,value\n')
-        check = space.import_dbf_readables(external)
+        check = space.import_dbf_technical(external)
         assert check.outcome == 'partial'
         assert check.manifest['findings'] == [{'file': 'orphan.csv', 'reason': 'dbf.import_unclaimed'}]
-        assert len(space.inventory(FORM, role='readables')) == 4
+        assert len(space.inventory(FORM, role='technical')) == 4
 
 
 def test_undated_rolling_book_is_local_until_validation_requested(tmp_path):
@@ -216,7 +216,7 @@ def test_staged_pairs_are_published_once_and_a_partial_group_is_never_delivered(
         source = space.incoming(FORM) / '101-20260401.zip'
         source.write_bytes(_body())
         first = space.run('dbf_csv', **QUERY)
-        assert first.outcome == 'succeeded' and len(first.readable_refs) == 4
+        assert first.outcome == 'succeeded' and len(first.technical_refs) == 4
         assert calls.count('command.archive.unpack') == 1 and calls.count('command.dbf.export_csv') == 2
         assert 'operation.analytical.retain_archive_members' not in calls
         assert 'operation.dbf.export_csv' not in calls
@@ -225,13 +225,13 @@ def test_staged_pairs_are_published_once_and_a_partial_group_is_never_delivered(
         assert space.preflight('dbf_csv', **QUERY).counts == {'reuse': 1}
         calls.clear()
         hit = space.run('dbf_csv', **QUERY)
-        assert hit.readable_refs == first.readable_refs
+        assert hit.technical_refs == first.technical_refs
         assert 'command.archive.unpack' not in calls and 'command.dbf.export_csv' not in calls
         source.write_bytes(archive_bytes({'good.dbf': dbf_bytes(b'0003.40'), 'bad.dbf': b'broken'}))
         assert space.preflight('dbf_csv', **QUERY).counts == {'admit': 1}
         failed = space.run('dbf_csv', **QUERY)
-        assert failed.outcome == 'failed' and not failed.readable_refs
-        assert verified_readables(space, '101', '2026-04-01') == first.readable_refs
+        assert failed.outcome == 'failed' and not failed.technical_refs
+        assert verified_technical(space, '101', '2026-04-01') == first.technical_refs
         assert all('_FormExport' not in p.read_text() for p in tmp_path.rglob('stages.jsonl'))
 
 
@@ -260,7 +260,7 @@ def test_forbidden_issue_preserves_verified_pairs_reopens_and_retries_only_the_g
         report, = result.reports()
         assert json.loads(report.read_bytes())['forms']['2026-05-01'][0]['failures'][0]['code'] == 'http.forbidden'
         paths = result.downloads()
-        assert len(result.readable_refs) == 4 and len(paths) == 2
+        assert len(result.technical_refs) == 4 and len(paths) == 2
         assert all(path.suffix == '.csv' for path in paths)
         with space.export_zip(result) as bundle, ZipFile(bundle.path) as archive:
             assert len(archive.namelist()) == 5
@@ -271,7 +271,7 @@ def test_forbidden_issue_preserves_verified_pairs_reopens_and_retries_only_the_g
         assert rejected.outcome == 'failed' and not rejected.downloads()
         assert rejected.manifest['metrics']['publication_status'] == 'blocked'
         assert rejected.manifest['metrics']['reused_publications'] == 1
-        assert rejected.readable_refs == result.readable_refs
+        assert rejected.technical_refs == result.technical_refs
         assert rejected.reports()
 
     recovered = HTTP({APRIL: _body(), MAY: _body(b'0007.00')})
@@ -290,7 +290,7 @@ def test_invalid_dbf_with_original_cannot_count_as_a_partial_conversion(tmp_path
         source.write_bytes(archive_bytes({'bad.dbf': b'broken', 'valid.dbf': dbf_bytes(b'0003.40')}))
         failed = space.run('dbf_csv', **QUERY, save_originals=True, strict=False)
         assert failed.outcome == 'failed' and not failed.downloads()
-        assert failed.original_refs and not failed.readable_refs
+        assert failed.original_refs and not failed.technical_refs
         assert failed.manifest['metrics']['publication_status'] == 'no_exports'
         assert failed.manifest['metrics']['exported_dbf_members'] == 0
         assert failed.reports()
@@ -308,21 +308,21 @@ def test_partial_zip_import_counts_only_committed_issues_and_checks_the_inventor
         result = space.run('dbf_csv', form_codes=('101',), dates_override=('2026-04-01', '2026-05-01'),
                            strict=False)
         assert result.outcome == 'partial'
-        assert len(result.readable_refs) == 4 and len(result.downloads()) == 2
+        assert len(result.technical_refs) == 4 and len(result.downloads()) == 2
         with space.export_zip(result) as bundle, ZipFile(bundle.path) as archive:
             archive.extractall(exchange)
     with DataSpace.open(tmp_path / 'receiver', mode='offline') as space:
-        imported = space.import_dbf_readables(exchange)
+        imported = space.import_dbf_technical(exchange)
         assert imported.outcome == 'partial'
-        assert len(imported.readable_refs) == 4
-        assert {ref.metadata['issue'] for ref in imported.readable_refs} == {'2026-04-01'}
+        assert len(imported.technical_refs) == 4
+        assert {ref.metadata['issue'] for ref in imported.technical_refs} == {'2026-04-01'}
         report = exchange / 'dbf_collection_report.json'
         data = json.loads(report.read_bytes())
         assert (data['selected_dbf_members'], data['exported_dbf_members']) == (4, 2)
         data['exported_dbf_members'] = 1
         report.write_text(json.dumps(data))
         with pytest.raises(ValueError, match='dbf.import_inventory'):
-            space.import_dbf_readables(exchange)
+            space.import_dbf_technical(exchange)
 
 
 def test_denied_discovery_preserves_index_diagnostics_and_only_returns_existing_pairs(tmp_path):

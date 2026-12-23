@@ -22,12 +22,12 @@ def test_interpretation_and_conversion_share_members_but_keep_their_own_primary(
         first = space.run(REFRESH, target=FORM, issue=ISSUE)
         source.unlink()
         assert first.primary() == first.records_refs
-        assert first.members(position='readables') == first.readable_refs
-        assert first.members(purpose='evidence') == (first.readable_refs[1],)
+        assert first.members(position='technical') == first.technical_refs
+        assert first.members(purpose='evidence') == (first.technical_refs[1],)
         assert not first.original_refs
         technical = space.run('operation.dbf.export_csv', target=FORM, issue=ISSUE)
-        assert technical.primary() == (first.readable_refs[0],)
-        assert technical.evidence()[0]['key'] == first.readable_refs[1].key
+        assert technical.primary() == (first.technical_refs[0],)
+        assert technical.evidence()[0]['key'] == first.technical_refs[1].key
         restored = space.open_result(REFRESH, first.run_id)
         assert restored.primary() == first.primary()
         assert restored.files() == tuple(space.store.path(ref) for ref in first.records_refs)
@@ -124,11 +124,11 @@ def test_mixed_value_and_file_batch_preserves_occurrences(tmp_path):
         members = space.capture('fns.sme', '2026-11-10', role='records',
                                 members={'counters/part-0001.csv': data.encode()})
         child = {'action_id': 'operation.universe.integrate', 'refs': members, 'required': False}
-        form = {'action_id': 'build', 'target': FORM, 'issue': ISSUE, 'output': 'readables',
+        form = {'action_id': 'build', 'target': FORM, 'issue': ISSUE, 'output': 'technical',
                 'material': form_archive(), 'filename': '101-20260401.zip'}
         batch = space.run('sources_batch', members=(form, child))
         assert batch.outcome == 'partial'
-        assert batch.primary(child=0)[0].role == 'readables'
+        assert batch.primary(child=0)[0].role == 'technical'
         snapshot, = batch.primary(child=1)
         assert snapshot['coverage'] == 'partial'
         assert space.open_batch_child(batch.run_id, 1).primary() == (snapshot,)

@@ -11,7 +11,7 @@ from stratbox.shared.data.state_evidence import AcceptedUseRef
 from stratbox.shared.errors import StratboxError
 
 from stratbox.sdk.space.acquisition.sources import asset_filename
-from stratbox.sdk.space.acquisition.dbf import readable_physical
+from stratbox.sdk.space.acquisition.dbf import technical_physical
 from stratbox.sdk.analytical._archive import json_material
 from stratbox.sdk.analytical.history.replay import cached_dataset, cached_product, history_request, product_basis, remember_dataset, remember_product
 from stratbox.sdk.analytical.forms.calendar import form_now
@@ -105,10 +105,10 @@ def _receive(context, plan, key, formats, save_originals):
         raise item.error
     asset = item.asset
     group = f'form_{code}_issues'
-    if (item.record or item.readables) and (not save_originals or item.parent):
+    if (item.record or item.technical) and (not save_originals or item.parent):
         if save_originals:
             context.capture.select(item.parent)
-        kind = 'records' if item.record else 'readables'
+        kind = 'records' if item.record else 'technical'
         issue['original'] = {'kind': kind, 'sha256': item.digest}
         context.stage(group, day, kind)
         return
@@ -180,12 +180,12 @@ def _extract(context, key, item, choices):
     code, day = key
     target = f'cbr.reporting_forms.f{code}'
     context.stage(f'form_{code}_issues', day, 'extraction')
-    if item.readables:
+    if item.technical:
         space = context.capture.space
         route = space.routes.resolve(target)
         with phase(context, 'extraction'):
-            physical = readable_physical(space, route, item.readables, box=context.box)
-        for ref in item.readables:
+            physical = technical_physical(space, route, item.technical, box=context.box)
+        for ref in item.technical:
             context.capture.select(ref)
         tables = yield from _request(context, key, 'extraction', 'command.table.extract',
             {'target': target, 'inputs': {'physical': physical}, 'parameters': {'issue_id': day}})

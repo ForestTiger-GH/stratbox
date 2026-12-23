@@ -46,7 +46,7 @@ def _metadata(refs):
 
 
 def _display(ref):
-    return ref.display_name if ref.role in ("readables", "wiki") else None
+    return ref.display_name if ref.role in ("readables", "technical", "wiki") else None
 
 
 def _local_pin(ref):
@@ -108,7 +108,7 @@ def _check_links(groups):
     sources = {}
     for group in groups:
         role, prefix, meta = group["role"], group["prefix"], group["metadata"]
-        if role in ("originals", "readables"):
+        if role in ("originals", "readables", "technical"):
             for item in group["members"]:
                 pin = _pin(role, prefix, meta, item["name"], item["sha256"], item["size"])
                 sources[pin] = (role, prefix, meta.get("issue"), meta.get("source_sha256", item["sha256"]))
@@ -116,7 +116,7 @@ def _check_links(groups):
         parent = group["parent"]
         if parent is None:
             continue
-        allowed = {"readables": ("originals",), "records": ("originals", "readables")}
+        allowed = {"readables": ("originals",), "technical": ("originals",), "records": ("originals", "readables", "technical")}
         if (set(parent) != {"role", "pin", "included"} or type(parent["included"]) is not bool
                 or parent["role"] not in allowed.get(group["role"], ()) or not _HEX.fullmatch(parent["pin"])):
             raise ValueError("directory.invalid_parent")
@@ -141,7 +141,7 @@ def _aliases(group):
         raise ValueError("directory.invalid_location")
     aliases = meta.get("original_names" if role == "originals" else "record_names")
     displays = [m["display"] for m in members if m["display"] is not None]
-    if displays and (role != "readables" or len(displays) != len(members)):
+    if displays and (role not in ("readables", "technical") or len(displays) != len(members)):
         raise ValueError("directory.invalid_location")
     for item in members:
         alias = aliases[item["name"]] if aliases is not None else item["display"]
@@ -251,7 +251,7 @@ class _Inventory:
 
     def remember(self, refs):
         ref = refs[0]
-        if ref.role in ("originals", "readables"):
+        if ref.role in ("originals", "readables", "technical"):
             for member in refs:
                 self.parents[_local_pin(member)] = member
         meta = _metadata(refs)
@@ -356,7 +356,7 @@ def _restore(space, directory, doc, known, collections=None):
             meta = dict(group["metadata"], member_sha256={i["name"]: i["sha256"] for i in members})
             refs = space.store.publish(group["role"], group["prefix"], files, metadata=meta,
                                        basis=basis, parent=parent,
-                                       display=display if group["role"] == "readables" and display else None)
+                                       display=display if group["role"] in ("readables", "technical") and display else None)
             known.remember(refs)
             if not known.match(space.store, group)[0]:
                 raise ValueError("directory.local_evidence_mismatch")

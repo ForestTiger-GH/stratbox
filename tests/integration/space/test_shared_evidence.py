@@ -6,7 +6,7 @@ from hashlib import sha256
 import pytest
 
 from stratbox.sdk import DataSpace
-from stratbox.sdk.space.acquisition.dbf import verified_readables
+from stratbox.sdk.space.acquisition.dbf import verified_technical
 from stratbox.sdk.space.acquisition.records import record_eligible, records_dataset
 from stratbox.sdk.space.acquisition.writer import write_records
 from stratbox.sdk.space.results.shared_index import describe, preview, restore, seal
@@ -102,8 +102,8 @@ def test_dbf_pair_precedes_child_and_rebinds_to_local_build(tmp_path):
         (space.incoming(target) / "101-20260401.zip").write_bytes(form_archive())
         first = space.run(REFRESH, target=target, issue=issue)
         with pytest.raises(ValueError, match="incomplete_edition"):
-            preview(space, first.readable_refs[:1])
-        directory, doc = _release(tmp_path, space, (*first.records_refs, *first.readable_refs))
+            preview(space, first.technical_refs[:1])
+        directory, doc = _release(tmp_path, space, (*first.records_refs, *first.technical_refs))
     bad = deepcopy(doc)
     bad["groups"][1]["metadata"]["dbf_inventory"] = "0" * 64
     _rejected(directory, bad)
@@ -111,7 +111,7 @@ def test_dbf_pair_precedes_child_and_rebinds_to_local_build(tmp_path):
         # Force different local revision numbers for the same publication.
         reader.capture(target, issue, b"earlier", filename="101-20260401.zip")
         assert restore(reader, directory) == 3
-        pair = verified_readables(reader, "101", issue)
+        pair = verified_technical(reader, "101", issue)
         record, = reader.inventory(target, role="records")
         assert len(pair) == 2 and record.parent_path == pair[0].key
         assert record.parent_path != first.records_refs[0].parent_path

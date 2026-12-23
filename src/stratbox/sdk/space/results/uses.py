@@ -35,7 +35,7 @@ class OutputUse:
 def _purpose(ref, roles):
     role = roles.get(ref.relative_path)
     if role in {'metadata', 'marker', 'evidence'} or (
-            ref.role == 'readables' and ref.member.endswith('.preservation.json')):
+            ref.role == 'technical' and ref.member.endswith('.preservation.json')):
         return 'evidence'
     if role in {'diagnostic', 'report'}:
         return 'diagnostic'
@@ -45,7 +45,7 @@ def _purpose(ref, roles):
 
 
 def _port(ref, purpose):
-    if ref.role == 'readables':
+    if ref.role == 'technical':
         return 'evidence_reference' if purpose == 'evidence' else 'csv_reference'
     if ref.role == 'records':
         return ref.member.partition('/')[0] if ref.metadata.get('tables') else 'dataset'
@@ -59,7 +59,7 @@ def _objective(task, request, refs):
                 'scenario.series.refresh'}:
         return 'wiki' if request.get('product') else 'records'
     if task in {'operation.dbf.export_csv', 'dbf_csv'}:
-        return 'readables'
+        return 'technical'
     if task in {'operation.series.acquire', 'operation.material.acquire', 'operation.material.receive'}:
         # Managed normalization chooses a role for each source and purpose.
         if request.get('representation'):

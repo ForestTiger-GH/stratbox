@@ -28,6 +28,10 @@ class PublicationAccess:
         key = '/'.join((route.prefix, partition(route, day), route.slot))
         for field in ('original_names', 'record_names', 'readable_names', 'naming_method'):
             info.pop(field, None)
+        if role == 'technical' and 'dbf-to-csv' not in dict(route.purposes):
+            raise ValueError('space.technical_profile_required')
+        if role == 'readables' and info.get('schema') == 'dbf-csv.v1':
+            raise ValueError('space.dbf_is_technical')
         if role != 'originals':
             info.pop('member_filenames', None)
         if role == 'records':
@@ -90,7 +94,7 @@ class PublicationAccess:
                 extracted = [key for key in members if key.startswith('members/') and key.lower().endswith('.dbf')]
                 names.update(readable_names(route, day, extracted, extracted=info.get('member_filenames', {})))
             info['original_names'] = names
-        elif role == 'readables':
+        elif role in ('readables', 'technical'):
             display = readable_names(route, day, members)
         elif role == 'records':
             info['record_names'] = record_names(self.routes, route, day, members, primary_table)

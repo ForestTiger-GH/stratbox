@@ -50,6 +50,8 @@ class PublicationTree(LocalTree):
     def is_projection(self, path: Path, stamp) -> bool:
         """Skip managed copies, but notice a manual replacement at the same name."""
         location = path.relative_to(self.root).as_posix()
+        if location.startswith(".stratbox/technical/"):
+            location = location.removeprefix(".stratbox/")
         with self._mutex:
             self.ensure_open()
             row = self._db.execute(
@@ -99,7 +101,7 @@ class PublicationTree(LocalTree):
             seen.add(alias)
             if row and row["active"]:
                 old = json.loads(row["metadata"])
-                if ref.role in {"readables", "wiki"}:
+                if ref.role in {"readables", "technical", "wiki"}:
                     if ref.prefix != row["prefix"] or old.get("issue") != ref.metadata.get("issue"):
                         raise FileExistsError(f"Different editions share a filename: {location}")
                 elif ref.role == "records":

@@ -18,7 +18,7 @@ from stratbox.sdk.space.intake.tree import _tree
 from stratbox.sdk.space.intake.recognition import _stamp
 from stratbox.sdk.space.layout.naming import readable_names
 from stratbox.sdk.space.results.receipts import receipt
-from stratbox.sdk.space.acquisition.dbf import _validate_pair, dbf_inventory, verified_readables
+from stratbox.sdk.space.acquisition.dbf import _validate_pair, dbf_inventory, verified_technical
 
 
 _FEED = 'cbr.reporting_forms.publications'
@@ -107,7 +107,7 @@ def _admit(space, inventory, files, doc, day, form):
             policy = DBFPreservationPolicy(encoding=doc['encoding'], overrides=tuple(overrides))
         _validate_pair(name, metadata, hashes[name], items[name].size, evidence, policy)
         _check_rows(items[name], evidence)
-    published = verified_readables(space, code, day, policy, inventory=inventory)
+    published = verified_technical(space, code, day, policy, inventory=inventory)
     if published:
         if {ref.member: ref.sha256 for ref in published} != hashes:
             raise ValueError('dbf.import_conflicting_build')
@@ -128,7 +128,7 @@ def _admit(space, inventory, files, doc, day, form):
         metadata.update(schema='dbf-csv.v1', policy=fingerprint(policy), dbf_inventory=identity,
                         member_sha256=hashes, encoding=policy.encoding, include_deleted=True,
                         format=source['format'], filename=filename, channel='import')
-        published = space.capture(_FEED, day, role='readables', asset_id=asset,
+        published = space.capture(_FEED, day, role='technical', asset_id=asset,
             members={name: item.path for name, item in items.items()}, metadata=metadata,
             basis=fingerprint(('dbf-csv.v1', source['sha256'], policy)))
     return published, {item.path for item in items.values()}
@@ -173,7 +173,7 @@ def _source_coverage(doc, entries):
     return coverage
 
 
-def import_readables(space, folder):
+def import_technical(space, folder):
     space._check()
     folder = Path(folder).absolute()
     if (folder.resolve(strict=True) != folder or folder.is_relative_to(space.root)
@@ -219,6 +219,6 @@ def import_readables(space, folder):
                 'expected_dbf_members': exported, 'accepted_dbf_members': len(accepted) // 2,
                 'complete': not findings and admitted == doc['processed_publications']}
     outcome = 'failed' if not accepted else 'partial' if findings or not coverage['complete'] else 'succeeded'
-    return receipt(space, 'import.dbf_readables', accepted, outcome=outcome,
+    return receipt(space, 'import.dbf_technical', accepted, outcome=outcome,
                    manifest={'findings': findings, 'report_sha256': sha256(report).hexdigest(),
                              'source_coverage': coverage, 'transfer': transfer})

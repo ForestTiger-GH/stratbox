@@ -98,7 +98,7 @@ from stratbox.actions.commands.timeseries.aggregate import DEFINITION as AGGREGA
 
 from stratbox.actions.commands.rosstat.population import DEFINITION as POPULATION_RECORDS
 
-from stratbox.actions.commands.readables.restore_dbf import DEFINITION as READABLES_RESTORE_DBF
+from stratbox.actions.commands.technical.restore_dbf import DEFINITION as TECHNICAL_RESTORE_DBF
 from stratbox.actions.commands.records.open import DEFINITION as RECORDS_OPEN
 from stratbox.actions.commands.universe.integrate import DEFINITION as UNIVERSE_INTEGRATE
 from stratbox.actions.commands.universe.slice import DEFINITION as UNIVERSE_SLICE
@@ -127,7 +127,7 @@ DEFINITIONS = (
     RECORDS_ENCODE,
     RECORDS_COMMIT,
     RECORDS_RECONSTRUCT,
-    READABLES_RESTORE_DBF,
+    TECHNICAL_RESTORE_DBF,
     RECORDS_OPEN,
     UNIVERSE_INTEGRATE,
     UNIVERSE_SLICE,

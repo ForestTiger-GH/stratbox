@@ -33,7 +33,7 @@ def test_preparation_detaches_nested_input_and_does_not_inspect_or_reserve(tmp_p
         assert plan.arguments['parameters']['groups'][0]['names'] == ('a', 'b')
         with pytest.raises(TypeError):
             plan.arguments['parameters']['groups'][0]['names'] = ('replacement',)
-        equivalent = space.prepare(REFRESH, target=FORM, issue=DAY, representation='readables',
+        equivalent = space.prepare(REFRESH, target=FORM, issue=DAY, representation='technical',
                                    parameters={'groups': [{'names': ['a', 'b']}]})
         assert plan.digest == equivalent.digest
         assert _files(tmp_path) == before
@@ -80,11 +80,11 @@ def test_direct_conversion_cannot_imply_an_original(tmp_path):
     with DataSpace.open(tmp_path, mode='offline', providers={'http': http}) as space:
         converted = space.run('operation.dbf.export_csv', target=FORM, issue=DAY,
                               filename='101-20260401.zip', material=form_archive())
-        assert len(converted.readable_refs) == 2 and not converted.original_refs
+        assert len(converted.technical_refs) == 2 and not converted.original_refs
         plan = space.prepare(REFRESH, target=FORM, issue=DAY)
         item, = space.preflight(plan).items
-        assert (item.action, item.role, item.members) == ('compute', 'readables', 2)
-        assert space.run(plan).readable_refs == converted.readable_refs
+        assert (item.action, item.role, item.members) == ('compute', 'technical', 2)
+        assert space.run(plan).technical_refs == converted.technical_refs
         for task, extra in ((ACQUIRE, {}), (REFRESH, {'representation': 'originals'}),
                             (REFRESH, {'retain_original': True})):
             original = space.prepare(task, target=FORM, issue=DAY, **extra)
@@ -99,9 +99,9 @@ def test_writer_rechecks_each_member_after_review(tmp_path, state):
     with DataSpace.open(tmp_path, mode='offline') as space:
         result = space.run('operation.dbf.export_csv', target=FORM, issue=DAY,
                            filename='101-20260401.zip', material=form_archive())
-        plan = space.prepare(ACQUIRE, target=FORM, issue=DAY, representation='readables')
+        plan = space.prepare(ACQUIRE, target=FORM, issue=DAY, representation='technical')
         assert space.preflight(plan).counts == {'reuse': 1}
-        sidecar = next(ref for ref in result.readable_refs if ref.member.endswith('.json'))
+        sidecar = next(ref for ref in result.technical_refs if ref.member.endswith('.json'))
         path = space.store.path(sidecar)
         if state == 'conflict':
             path.write_bytes(b'changed')

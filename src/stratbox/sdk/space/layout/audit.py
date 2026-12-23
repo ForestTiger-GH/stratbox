@@ -75,7 +75,7 @@ def _names(space, aliases, refs):
                 raise ValueError("No verified publisher filename. Review the original delivery.")
             names[item.member] = name
         return names
-    if ref.role == "readables":
+    if ref.role in ("readables", "technical"):
         return readable_names(route, issue, members)
     from stratbox.shared.data.space.source_profiles import source_profile
     if route.partition == "capture" and meta.get("date_basis") == "archive":

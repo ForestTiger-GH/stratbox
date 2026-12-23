@@ -37,8 +37,8 @@ def _members(resolution, goal):
     required = set(goal.retain) - {goal.output}
     if not requested or required - {ref.role for ref in refs}:
         return ()
-    if goal.output == 'readables':
-        required.add('readables')
+    if goal.output == 'technical':
+        required.add('technical')
     return tuple(ref for ref in refs if ref in requested or ref.role in required)
 
 
@@ -62,7 +62,7 @@ def bind(snapshot, goal, task, profile, resolution, policy):
         answer = solve('goal', {'goal': choices or (Choice(task, rejection='unsupported'),)})
         digest = dict(answer.binding.steps)['goal'] if answer.binding else ''
         return RouteChoice(task, digest, answer, resolution.records)
-    technical = route.entry_role == 'readables'
+    technical = route.entry_role == 'technical'
     capture = profile.family == 'capture' and requirement.interpret
     operation = EXTRACT if task == REFRESH else task
     case = {EXTRACT: 'tables' if capture or technical else 'material',
@@ -113,14 +113,14 @@ def bind(snapshot, goal, task, profile, resolution, policy):
             technical_choices.append(Choice('verified_pair', use(pair)))
         for method in methods:
             technical_choices.append(Choice(method.digest, ('source',),
-                rejection='policy_blocked' if 'readables' in policy.forbid else '',
+                rejection='policy_blocked' if 'technical' in policy.forbid else '',
                 work=(Work('convert', decodes=1, writes=2),), pending=('csv_companion',),
                 priority=int(bool(pair))))
-        graph['readables'] = tuple(technical_choices)
+        graph['technical'] = tuple(technical_choices)
     direct = []
     if known and policy.execution == 'allow_reuse' and goal.output != 'wiki':
         direct.append(Choice('accepted', use(known)))
-    dependencies = ('readables',) if technical else ('source',)
+    dependencies = ('technical',) if technical else ('source',)
     if task == ACQUIRE:
         dependencies = ('originals',)
     if task == PAIR:

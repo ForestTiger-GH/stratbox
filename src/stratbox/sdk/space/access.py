@@ -146,7 +146,7 @@ class SpaceAccess(CandidateAccess, PublicationAccess, TransferAccess):
             raise ValueError('inventory.invalid_query')
         roles = tuple(roles)
         issues = tuple(issue_key(value) for value in issues)
-        if set(roles) - set(SOURCE_ROLES) or not roles or len(roles) > 3 or len(issues) > 4096:
+        if set(roles) - set(SOURCE_ROLES) or not roles or len(roles) > len(SOURCE_ROLES) or len(issues) > 4096:
             raise ValueError('inventory.invalid_query')
         candidates = []
         for role in roles:

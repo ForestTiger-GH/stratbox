@@ -67,6 +67,10 @@ class SpaceResult:
         return self._members('readables')
 
     @property
+    def technical_refs(self):
+        return self._members('technical')
+
+    @property
     def records_refs(self):
         return self._members('records')
 
@@ -80,7 +84,7 @@ class SpaceResult:
 
     def member_role(self, ref):
         """Classify a verified member without changing its storage layer."""
-        if ref.role == 'readables' and ref.member.endswith('.preservation.json'):
+        if ref.role == 'technical' and ref.member.endswith('.preservation.json'):
             return 'metadata'
         return self.manifest['space_roles'].get(ref.relative_path, ref.role)
 

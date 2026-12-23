@@ -147,7 +147,7 @@ def test_preflight_sees_year_and_reports_actual_path_without_touching_disk(tmp_p
         assert set(tmp_path.rglob('*')) == before
         run = space.run(plan)
         assert run.outcome == 'succeeded'
-        assert {len(ref.relative_path.split('/')) for ref in run.readable_refs} == {7}
+        assert {len(ref.relative_path.split('/')) for ref in run.technical_refs} == {7}
         assert not any(path.name in {'incoming', 'rolling', DAY} for path in tmp_path.rglob('*')
                        if path.is_dir() and '.stratbox' not in path.parts)
 

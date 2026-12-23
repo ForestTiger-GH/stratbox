@@ -106,8 +106,10 @@ def normalize_series(task, options, routes):
             selected = route
     elif 'issue' in options:
         options['issue'] = publisher_issue(route, issue_key(options['issue']))
-    if selected.entry_role == 'readables' and 'dbf-to-csv' not in dict(route.purposes):
-        raise ValueError(f'No conversion to readables declared for {route.target}.')
+    if selected.entry_role == 'readables':
+        raise ValueError('Transcriptions require an explicit rendition profile.')
+    if selected.entry_role == 'technical' and 'dbf-to-csv' not in dict(route.purposes):
+        raise ValueError(f'No conversion to technical declared for {route.target}.')
     options['representation'] = selected.entry_role
 
 

@@ -44,20 +44,20 @@ def _convert(space):
     raw = space.incoming(TARGET) / NAME
     raw.write_bytes(_dbf())
     result = space.run('dbf_csv', form_codes=('135',), dates_override=(DAY,), format_preference=('dbf',))
-    assert len(result.readable_refs) == 2 and not result.original_refs
+    assert len(result.technical_refs) == 2 and not result.original_refs
     raw.unlink()
 
 
-def test_complete_readables_resume_model_without_archive_or_record_serialization(tmp_path, monkeypatch):
+def test_complete_technical_resume_model_without_archive_or_record_serialization(tmp_path, monkeypatch):
     http = Index({})
     with DataSpace.open(tmp_path, providers={'http': http}) as space:
         _convert(space)
         decision, = space.preflight('banking_forms', **OPTIONS).items
-        assert (decision.action, decision.role) == ('compute', 'readables')
+        assert (decision.action, decision.role) == ('compute', 'technical')
         assert not http.requests and not http.indexes
         books = space.run('banking_forms', **OPTIONS)
         assert books.outcome == 'succeeded' and len(books.records_refs) == 1
-        assert _issue(books)['original']['kind'] == 'readables'
+        assert _issue(books)['original']['kind'] == 'technical'
         with space.box() as box:
             assert preview_records(space, box, OPTIONS, ('135',)) == {('135', DAY): books.records_refs[0]}
             assert preview_records(space, box, {**OPTIONS, 'banks': (('3000', 'Other'),)}, ('135',)) == {}
@@ -335,7 +335,7 @@ def test_preview_and_forms_use_verified_csv_even_when_the_selected_download_form
         options = dict(OPTIONS, format_preference=('rar',))
         assert space.preflight('banking_forms', **options).counts == {'compute': 1}
         result = space.run('banking_forms', **options)
-        assert result.outcome == 'succeeded' and _issue(result)['original']['kind'] == 'readables'
+        assert result.outcome == 'succeeded' and _issue(result)['original']['kind'] == 'technical'
         assert not http.requests and not http.indexes
 
 

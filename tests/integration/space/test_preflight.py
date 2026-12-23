@@ -47,21 +47,21 @@ def test_one_discovery_for_preview_and_run_then_verify_pair_and_restore(tmp_path
         assert first.outcome == 'succeeded' and http.requests == [INDEX, url]
         assert space.preflight(plan).counts == {'reuse': 1}
         assert space.preflight('dbf_csv', **{**args, 'save_originals': True}).counts == {'fetch': 1}
-        companion = next(r for r in first.readable_refs if r.member.endswith('.json'))
+        companion = next(r for r in first.technical_refs if r.member.endswith('.json'))
         path = space.store.path(companion)
         body = path.read_bytes()
         path.unlink()
         assert space.preflight(plan).counts == {'restore': 1}
         assert not path.exists()
         again = space.run(plan)
-        assert path.read_bytes() == body and again.readable_refs == first.readable_refs
+        assert path.read_bytes() == body and again.technical_refs == first.technical_refs
         from zipfile import ZipFile
         exchange = tmp_path.parent / (tmp_path.name + '-exchange')
         with space.export_zip(again) as transfer, ZipFile(transfer.path) as archive:
             assert len(archive.namelist()) == 3 and 'dbf_collection_report.json' in archive.namelist()
             archive.extractall(exchange)
         with DataSpace.open(tmp_path.parent / (tmp_path.name + '-copy'), mode='offline') as other:
-            moved = other.import_dbf_readables(exchange)
+            moved = other.import_dbf_technical(exchange)
             assert moved.outcome == 'succeeded', moved.manifest
             assert other.preflight('dbf_csv', **args).counts == {'reuse': 1}
         path.write_bytes(b'changed')

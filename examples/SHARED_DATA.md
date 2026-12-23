@@ -53,7 +53,7 @@ Set the policy when constructing `SharedRoot`, before calling `run`, `submit` or
 | `publication="manual"` | Publish only on an explicit `location.publish(space, result)` call. |
 | `publication="never"` | Keep all outputs local. Explicit publication raises `PermissionError`. The external directory can be read-only. |
 | `roles=None` | Allow all four public roles. A nonempty collection such as `("wiki",)` restricts both automatic and explicit transfers. |
-| `partial="sources"` | By default, partial runs may transfer complete groups in `originals`, `readables` and `records`. They cannot publish products or seal a release. |
+| `partial="sources"` | By default, partial runs may transfer complete groups in `originals`, `readables`, `technical` and `records`. They cannot publish products or seal a release. |
 | `partial="never"` | Keep partial runs local, including their source files. |
 
 To narrow an explicit transfer, supply `roles=("wiki",)` or `primary=True`. A transfer must include every public member of each selected edition. If a selection contains only one member of a pair, the SDK never silently adds its companion. Automatic publication skips the whole selection and returns the computation. Inspect `location.last.status == "skipped"` and `location.last.details["code"]` for `directory.incomplete_edition`, `directory.no_public_files` or `directory.partial_forbidden`. A skip creates no transfer attempt. Explicit publication rejects an incomplete selection. Tree mode preserves the data root hierarchy. Browser ZIP downloads retain their independent naming. Databases, temporary files and private evidence stay local.

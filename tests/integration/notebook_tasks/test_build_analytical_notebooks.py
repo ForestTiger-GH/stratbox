@@ -539,7 +539,7 @@ def _inspect_dbf(result, paths, originals):
     assert metrics['selected_publications'] == 1 and not metrics['missing_pairs']
     assert metrics['processed_publications'] == 1
     assert metrics['selected_dbf_members'] == 1
-    assert all('readables' in path.parts for path in paths)
+    assert all('technical' in path.parts for path in paths)
     csv_path, = (path for path in paths if path.suffix == '.csv')
     evidence, = (path for path in paths if path.suffix == '.json')
     assert evidence.name == csv_path.name + '.preservation.json'
@@ -580,7 +580,7 @@ def _inspect_route(task, result, paths, originals, options, providers):
         _inspect_industry(result, paths, options['issues'])
         return
     if task == 'dbf_csv':
-        _inspect_dbf(result, result.files(role='readables'), originals)
+        _inspect_dbf(result, result.files(role='technical'), originals)
         return
     path, = (item for item in paths if item.suffix == '.xlsx')
     if task == 'banking_forms':
@@ -734,9 +734,9 @@ def smoke_generated_notebook(tmp_path, task, *, installed_dist=None, client=None
     if task == 'dbf_csv':
         from stratbox.sdk import DataSpace
         with DataSpace.open(tmp_path / 'receiver', mode='offline') as receiver:
-            moved = receiver.import_dbf_readables(tmp_path / 'exchange')
-            assert moved.outcome == 'succeeded' and len(moved.readable_refs) == 2
-            _inspect_dbf(result, moved.files(role='readables'), originals)
+            moved = receiver.import_dbf_technical(tmp_path / 'exchange')
+            assert moved.outcome == 'succeeded' and len(moved.technical_refs) == 2
+            _inspect_dbf(result, moved.files(role='technical'), originals)
     return evidence
 
 

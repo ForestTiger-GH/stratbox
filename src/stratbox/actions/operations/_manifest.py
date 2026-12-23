@@ -29,7 +29,7 @@ from stratbox.actions.operations.calculations.formula import DEFINITION as _26
 from stratbox.actions.operations.calculations.index import DEFINITION as _27
 from stratbox.actions.operations.calculations.flow import DEFINITION as _28
 from stratbox.actions.operations.delivery.archive.retain import DEFINITION as _29
-from stratbox.actions.operations.readables.dbf.export_csv import DEFINITION as _30
+from stratbox.actions.operations.technical.dbf.export_csv import DEFINITION as _30
 from stratbox.actions.operations.records.selection.history import DEFINITION as _31
 
 from stratbox.actions.operations.processing.apply import DEFINITION as _32
@@ -51,7 +51,7 @@ from stratbox.actions.operations.calculations.timeseries.aggregate import DEFINI
 
 from stratbox.actions.operations.records.extraction.population import DEFINITION as POPULATION_RECORDS
 
-from stratbox.actions.operations.readables.dbf.restore import DEFINITION as READABLES_RESTORE_DBF
+from stratbox.actions.operations.technical.dbf.restore import DEFINITION as TECHNICAL_RESTORE_DBF
 from stratbox.actions.operations.records.interpretation.open import DEFINITION as RECORDS_OPEN
 from stratbox.actions.operations.universe.integration.commit import DEFINITION as UNIVERSE_INTEGRATE
 from stratbox.actions.operations.universe.selection.slice import DEFINITION as UNIVERSE_SLICE
@@ -72,7 +72,10 @@ from stratbox.actions.operations.wiki.product.render import DEFINITION as RENDER
 
 from stratbox.actions.operations.records.harmonisation.standardise import DEFINITION as STANDARDISE
 
+from stratbox.actions.operations.technical.dbf.convert import DEFINITION as DBF_CONVERT
+
 DEFINITIONS = (
+    DBF_CONVERT,
     STANDARDISE,
     RENDER_PRODUCT,
     RECORDS_ENCODE,
@@ -81,7 +84,7 @@ DEFINITIONS = (
     PROCESSING_ASSESS,
     ORIGINALS_OPEN,
     ORIGINALS_RETAIN,
-    READABLES_RESTORE_DBF,
+    TECHNICAL_RESTORE_DBF,
     RECORDS_OPEN,
     UNIVERSE_INTEGRATE,
     UNIVERSE_SLICE,

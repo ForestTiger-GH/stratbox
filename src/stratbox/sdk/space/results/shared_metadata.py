@@ -152,7 +152,7 @@ def project(role, metadata):
             allowed |= _CAPTURE
         elif meta.get("publication_channel") in ("bulletin", "operational"):
             allowed |= _PAIR
-    elif role == "readables" and meta.get("schema") == "dbf-csv.v1":
+    elif role == "technical" and meta.get("schema") == "dbf-csv.v1":
         allowed |= _DBF
     result = {}
     for key in allowed & meta.keys():
@@ -259,7 +259,7 @@ def validate(group):
         _require(role == "records")
         _offices(meta, members)
     elif schema == "dbf-csv.v1":
-        _require(role == "readables")
+        _require(role == "technical")
         _dbf(meta, members)
     elif meta.get("publication_channel") in ("bulletin", "operational") and role == "records":
         _require(group["parent"] and group["parent"]["role"] == "originals")
@@ -293,7 +293,7 @@ def check_routes(space, groups):
                         target, issue, meta['table'], meta['selection_id'], meta['edition'])})
             _require(group['prefix'] == '/'.join((route.prefix, partition(route, issue), route.slot, 'profiles', scope)))
             continue
-        if group["role"] not in ("records", "readables") or (
+        if group["role"] not in ("records", "technical") or (
                 meta.get("schema") not in (SCHEMA, "cbr.bank-offices.wide.v1", "dbf-csv.v1")
                 and "layout_id" not in meta):
             continue

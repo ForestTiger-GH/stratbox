@@ -39,7 +39,7 @@ the host's installation, process and environment directories separate.
 | --- | --- | --- |
 | `_registry/` | Compiled routes, dictionaries, mappings and model editions | Manifest identity or edition token |
 | `originals/` | Direct manual deliveries and confirmed publisher bytes | Collection, issue, physical slot, revision |
-| `readables/` | Technical conversions preserving source semantics | Collection, year and table filename for dated conversions |
+| `readables/` | Reviewed machine-readable transcriptions with anchored evidence | Source, profile and observation scope |
 | `records/` | Source-specific observations and evidence | Collection, year and issue filename for dated series |
 | `universe/` | Shared database and economic integration snapshots | Pinned records, model, mappings and dictionaries |
 | `wiki/` | Derived workbooks, views, marts and rendered reports | Current product or named profile, separate partial results and marker-bound regional editions |
@@ -95,7 +95,7 @@ pins. A new calculation publishes its dated CSV without moving old files.
 
 A reporting form places its CSV and preservation evidence in the same year
 directory. For the 1 June 2023 issue of form 101 the two paths under
-`readables/russia/authorities/cbr/reporting-forms/` are
+`.stratbox/technical/russia/authorities/cbr/reporting-forms/` are
 `2023/2023-06-01__101__052023b1.csv` and
 `2023/2023-06-01__101__052023b1.csv.preservation.json`.
 The date comes from the issue. If archive subdirectories contain identically
@@ -316,7 +316,7 @@ with DataSpace.open(root) as space:
     print(capture.table("offices").relative_path)
     form = space.run("scenario.series.refresh", target="cbr.reporting_forms.f101",
                      issue="2026-04-01")
-    print(form.readable_refs, form.records_refs)
+    print(form.technical_refs, form.records_refs)
 ```
 
 The purpose determines the role, including for online data. A literal form

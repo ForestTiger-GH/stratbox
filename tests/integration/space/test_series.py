@@ -51,7 +51,7 @@ def test_manual_office_capture_date_and_no_html_replay(tmp_path):
         assert space.preflight(REFRESH, target=BANK).counts == {'admit': 1}
         first = space.run(REFRESH, target=BANK, official_as_of="2026-10-01", product="cbr.offices.table")
         rows = first.table("offices")
-        assert first.original_refs == first.readable_refs == ()
+        assert first.original_refs == first.technical_refs == ()
         assert rows.metadata["observed_at"] == OFFICE_TIME
         assert rows.metadata["captured_on"] == "2026-10-13"
         assert rows.metadata["official_as_of"] == "2026-10-01"
@@ -85,7 +85,7 @@ def test_office_csv_source_requires_an_observation_and_checks_conflicts(tmp_path
         assert len(space.inventory(BANK, role="records")) == 1
 
 
-def test_cbr_download_to_readables_and_direct_office_records(tmp_path):
+def test_cbr_download_to_technical_and_direct_office_records(tmp_path):
     url = "https://www.cbr.ru/vfs/credit/forms/101-20260401.zip"
     data = archive_bytes({"tables/B1.dbf": dbf_bytes(b"0001.20")})
     http = ResourceHTTP({OFFICES_PAGE: (HTML.read_bytes(), "text/html"),
@@ -94,7 +94,11 @@ def test_cbr_download_to_readables_and_direct_office_records(tmp_path):
     with DataSpace.open(tmp_path, providers={"http": http}) as space:
         result = space.run("operation.dbf.export_csv", target=FORM, issue=DAY)
         assert {file.member for file in result} == {"tables/b1.csv", "tables/b1.csv.preservation.json"}
-        assert all(file.role == "readables" for file in result)
+        assert all(file.role == "technical" for file in result)
+        assert not space.store.list("readables")
+        assert not (tmp_path / "technical").exists()
+        assert all(space.store.path(ref).is_relative_to(tmp_path / ".stratbox" / "technical")
+                   for ref in result)
         assert not space.inventory(FORM)
         assert any(path.suffix == ".csv" for path in result.files())
         offices = space.acquire(BANK)
@@ -102,24 +106,24 @@ def test_cbr_download_to_readables_and_direct_office_records(tmp_path):
         assert space.read(offices.table("offices")) == HTML.with_suffix(".csv").read_bytes()
         assert http.requests == [FORMS_INDEX, url, OFFICES_PAGE]
     with DataSpace.open(tmp_path, mode="offline") as space:
-        replay = space.acquire(FORM, issue=DAY, representation="readables")
+        replay = space.acquire(FORM, issue=DAY, representation="technical")
         assert replay.selection == result.selection
         with pytest.raises(FileNotFoundError):
             space.acquire(FORM, issue=DAY)
         assert space.run(REFRESH, target=BANK).records_refs == offices.records_refs
 
 
-def test_incoming_form_readables_by_default_for_conversion_then_explicit_original(tmp_path):
+def test_incoming_form_technical_by_default_for_conversion_then_explicit_original(tmp_path):
     raw = dbf_bytes(b"0001.20")
     with DataSpace.open(tmp_path, mode="offline") as space:
         (space.incoming(FORM) / "101-20260401.dbf").write_bytes(raw)
-        readable = space.acquire(FORM, issue=DAY, representation="readables")
+        readable = space.acquire(FORM, issue=DAY, representation="technical")
         assert not space.inventory(FORM)
-        assert len(readable.readable_refs) == 2
+        assert len(readable.technical_refs) == 2
         original = space.acquire(FORM, issue=DAY)
         assert space.read(original.original_ref) == raw
-        assert original.original_ref.revision == readable.readable_refs[0].revision
-        assert original.original_ref.prefix == readable.readable_refs[0].prefix
+        assert original.original_ref.revision == readable.technical_refs[0].revision
+        assert original.original_ref.prefix == readable.technical_refs[0].prefix
 
 
 def test_offline_legal_entities_requires_issue_and_indexes_part_one(tmp_path):
@@ -155,30 +159,30 @@ def test_form_refresh_from_readable_archive_and_verified_offline_replay(tmp_path
         manual.unlink()
         assert result.original_refs == ()
         assert not space.inventory(FORM)
-        assert len(result.readable_refs) == 2
+        assert len(result.technical_refs) == 2
         ref = result.table("form-observations")
         assert ref.metadata["source_sha256"] == sha256(data).hexdigest()
-        assert ref.parent_path == result.readable_refs[0].key
-        assert space.store.member(ref.parent_path) == result.readable_refs[0]
+        assert ref.parent_path == result.technical_refs[0].key
+        assert space.store.member(ref.parent_path) == result.technical_refs[0]
         row, = result.dataset.rows
         assert row["source_code"] == "30102" and row["raw_token"] == "10"
-        assert row["evidence_ref"].startswith("sha256:" + result.readable_refs[0].sha256)
+        assert row["evidence_ref"].startswith("sha256:" + result.technical_refs[0].sha256)
         assert result.dataset.source_uses[0].input_role == "source_dbf_csv"
     with DataSpace.open(tmp_path, mode="rebuild") as space:
         replay = space.run(REFRESH, target=FORM, issue=DAY)
         assert replay.selection == result.selection
         assert replay.dataset == result.dataset
-        raw, companion = result.readable_refs
+        raw, companion = result.technical_refs
         evidence = json.loads(space.read(companion))
         evidence["csv"]["sha256"] = "0" * 64
-        space.capture(FORM, DAY, role="readables", basis="unrelated-sidecar", metadata=dict(raw.metadata),
+        space.capture(FORM, DAY, role="technical", basis="unrelated-sidecar", metadata=dict(raw.metadata),
                       members={raw.member: space.read(raw), companion.member: json.dumps(evidence).encode()})
         with pytest.raises(ValueError, match="another table"):
-            space.run(REFRESH, target=FORM, issue=DAY, representation="readables")
+            space.run(REFRESH, target=FORM, issue=DAY, representation="technical")
         assert space.inventory(FORM, role="records") == result.records_refs
 
 
-def test_analytical_readables_preserve_deleted_ordinals_and_archive_selection(tmp_path):
+def test_analytical_technical_preserve_deleted_ordinals_and_archive_selection(tmp_path):
     from tests.unit.macrobanks.cbr_forms.support import dbf
     forms = dbf((("REGN", "C", 4, 0), ("NUM_SC", "C", 5, 0), ("IITG", "C", 8, 0)), (
         (b"*", (b"1000", b"30101", b"999")),
@@ -193,8 +197,8 @@ def test_analytical_readables_preserve_deleted_ordinals_and_archive_selection(tm
         manual.unlink()
     with DataSpace.open(tmp_path, mode="rebuild") as space:
         assert space.read(space.acquire(FORM, issue=DAY).original_ref) == archive
-        replay = space.run(REFRESH, target=FORM, issue=DAY, representation="readables")
-        assert replay.readable_refs == result.readable_refs
+        replay = space.run(REFRESH, target=FORM, issue=DAY, representation="technical")
+        assert replay.technical_refs == result.technical_refs
         row, = replay.dataset.rows
         assert row["raw_token"] == "0001.20"
         assert "#record=2&field=IITG" in row["evidence_ref"]

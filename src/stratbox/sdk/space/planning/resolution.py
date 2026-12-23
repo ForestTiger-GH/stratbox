@@ -189,7 +189,7 @@ def direct_records(req, access, policy):
     if not req.options.get('_records_only'):
         if access.scan(route.prefix):
             return None
-        for role in ('originals', 'readables'):
+        for role in ('originals', 'technical'):
             newer = _edition(access.inventory(route.prefix, role), route, req.issue)
             if newer and (newer[0].prefix, newer[0].revision) != (ref.prefix, ref.revision):
                 return None

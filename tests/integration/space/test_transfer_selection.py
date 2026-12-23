@@ -148,7 +148,7 @@ def test_form_records_reopened_as_files_and_zip(tmp_path):
     with DataSpace.open(tmp_path, mode='offline') as space:
         (space.incoming(target) / '101-20260401.zip').write_bytes(form_archive())
         run = space.run(task, target=target, issue='2026-04-01')
-        assert len(run.readable_refs) == 2 and len(run.records_refs) == 1
+        assert len(run.technical_refs) == 2 and len(run.records_refs) == 1
         exact = run.records_refs[0]
         (tmp_path / exact.relative_path).unlink()
     before = _inventory(tmp_path)
@@ -161,8 +161,8 @@ def test_form_records_reopened_as_files_and_zip(tmp_path):
             with ZipFile(bundle.path) as archive:
                 assert archive.namelist() == list(files.members)
                 assert archive.read(files.members[0]) == files.path.read_bytes() == reader.read(exact)
-        with reader.export_zip(opened.readable_refs[:1], mode='replay') as companion:
-            assert set(companion.sources) == set(opened.readable_refs)
+        with reader.export_zip(opened.technical_refs[:1], mode='replay') as companion:
+            assert set(companion.sources) == set(opened.technical_refs)
     assert before == _inventory(tmp_path)
 
 

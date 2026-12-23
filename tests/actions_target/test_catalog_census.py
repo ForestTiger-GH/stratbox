@@ -75,7 +75,7 @@ command.product.representation_coverage
 command.product.seal
 command.publication.scan
 command.publication.transcribe
-command.readables.restore_dbf
+command.technical.restore_dbf
 command.records.open
 command.regional_mart.admit_inputs
 command.regional_mart.assemble
@@ -141,7 +141,7 @@ operation.product.member
 operation.product.prepare
 operation.product.representation_coverage
 operation.product.retain
-operation.readables.restore_dbf
+operation.technical.restore_dbf
 operation.records.open
 operation.regional_mart.admit_inputs
 operation.regional_mart.assemble
@@ -341,7 +341,8 @@ P4_ADDITIONS = frozenset({
 })
 P13_ADDITIONS = frozenset({'command.product.verify', 'operation.product.render'})
 P10_ADDITIONS = frozenset({'command.observations.standardise', 'operation.observations.standardise'})
-ACTIVE_ADDITIONS = P10_ADDITIONS | P3_ADDITIONS | P4_ADDITIONS | P13_ADDITIONS
+P20_ADDITIONS = frozenset({'operation.dbf.convert'})
+ACTIVE_ADDITIONS = P20_ADDITIONS | P10_ADDITIONS | P3_ADDITIONS | P4_ADDITIONS | P13_ADDITIONS
 
 
 def _ports(ports):
@@ -472,7 +473,7 @@ def test_neutral_competence_requires_both_owners():
 def test_task_presets_and_output_roles():
     assert {key: (task.recipe, task.output) for key, task in TASKS.items()} == {
         'cbr_originals': ('originals', 'originals'), 'frank_rg': ('delivered', 'originals'),
-        'dbf_csv': ('forms', 'readables'), 'banking_forms': ('forms', 'wiki'),
+        'dbf_csv': ('forms', 'technical'), 'banking_forms': ('forms', 'wiki'),
         'industry_apk': ('history', 'wiki'), 'escrow_history': ('history', 'wiki'),
         'kep2': ('main_workbook', 'wiki'), 'regional_mart': ('regional', 'wiki'),
     }

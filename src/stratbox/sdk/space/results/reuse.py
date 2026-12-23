@@ -75,7 +75,7 @@ def _sources(space, task, request):
     """Bind the head of each source, including redeliveries and late manual inputs."""
     refs = []
     only_records = task == 'escrow_history' and request.get('records_only')
-    roles = ('records',) if only_records else ('originals', 'readables', 'records')
+    roles = ('records',) if only_records else ('originals', 'readables', 'technical', 'records')
     for prefix in _prefixes(space, task, request):
         for role in roles:
             refs.extend(space.store.list(role, prefix))

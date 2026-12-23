@@ -13,6 +13,7 @@ _FUNCTION = {
     'material.receive': 'acquisition',
     'series.acquire': 'acquisition',
     'dbf.export_csv': 'conversion',
+    'dbf.convert': 'conversion',
     'rosstat.population.extract': 'extraction',
     'observations.merge': 'extraction',
     'observations.history': 'extraction',
@@ -43,7 +44,7 @@ _FUNCTION = {
     'analytical.retain_file': 'persistence',
     'analytical.receive_file': 'acquisition',
     'analytical.retain_archive_members': 'persistence',
-    'readables.restore_dbf': 'conversion',
+    'technical.restore_dbf': 'conversion',
     'universe.integrate': 'integration',
     'universe.slice': 'extraction',
     'universe.derive': 'calculation',
@@ -52,11 +53,13 @@ _FUNCTION = {
 }
 
 _FORMATS = {
+    'dbf.convert': ('dbf',),
     'dbf.export_csv': ('dbf', 'rar', 'zip'),
 }
 
 _REQUIRED = {
-    'readables.restore_dbf': ('command.readables.restore_dbf',),
+    'dbf.convert': ('command.dbf.export_csv',),
+    'technical.restore_dbf': ('command.technical.restore_dbf',),
     'universe.integrate': ('command.universe.integrate',),
     'universe.slice': ('command.universe.slice',),
     'universe.derive': ('command.universe.derive',),
@@ -69,9 +72,10 @@ _REQUIRED = {
 }
 
 _GROUPS = {
+    'dbf.convert': ('csv', 'evidence', 'assessment'),
     'rosstat.population.extract': ('regions', 'municipalities', 'metadata', 'assessment'),
     'dbf.export_csv': ('csv_reference', 'evidence_reference', 'physical_assessment', 'summary', 'receipts'),
-    'readables.restore_dbf': ('physical', 'evidence'),
+    'technical.restore_dbf': ('physical', 'evidence'),
     'product.build': ('edition', 'manifest', 'assessment'),
 }
 
@@ -129,7 +133,7 @@ def _output(name, key):
         return _E
     if name.startswith(('material.', 'series.acquire', 'analytical.')):
         return _O if key in {'material', 'materials', 'members', 'reference'} else None
-    if name in {'dbf.export_csv', 'readables.restore_dbf'}:
+    if name in {'dbf.export_csv', 'technical.restore_dbf'}:
         return None  # Technical evidence has no transcription authority.
     if name == 'calculate.formula' and key == 'dataset':
         return _R
@@ -196,8 +200,10 @@ def _obligations(name, outputs):
 def _selector(name):
     if name.startswith(('material.', 'source.', 'series.acquire', 'analytical.')):
         return TargetSelector(('source', 'feed'), remote=name in {'material.acquire_http', 'material.receive'})
-    if name in {'dbf.export_csv', 'readables.restore_dbf'}:
+    if name in {'dbf.export_csv', 'technical.restore_dbf'}:
         return TargetSelector(('source', 'feed'), family='forms', method='command.' + name)
+    if name == 'dbf.convert':
+        return TargetSelector(('source', 'feed'), family='forms', method='command.dbf.export_csv')
     if name == 'rosstat.population.extract':
         return TargetSelector(('source',), method='command.rosstat.population.encode',
                               specialized=True, require_parent=True)

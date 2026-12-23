@@ -945,7 +945,7 @@ def build(output, *, revision, archive=None):
         'For a per-source choice, set `ORIGINAL_NAMING = {"cbr.project_finance.escrow": "month"}`. '
         'Other sources keep their names. '
         'Manual uploads stay in place.\n\n'
-        'The task routes publisher bytes to `originals/`, technical conversions to `readables/`, '
+        'The task routes publisher bytes to `originals/`, DBF pairs to the technical artifact store, '
         'source-specific tables to `records/` and finished products to `wiki/`. '
         'Escrow records use `records/russia/authorities/cbr/project-finance/YYYY/YYYY-MM-DD.csv` '
         'regardless of the workbook naming preset. The `_registry/` folder '

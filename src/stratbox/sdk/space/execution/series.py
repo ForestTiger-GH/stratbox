@@ -11,7 +11,7 @@ from stratbox.sdk.space.acquisition.failures import session_failed
 from stratbox.sdk.space.acquisition.sources import (
     OFFICES, Source, accepted_original, as_text, invoke, open_original, original, retain_source, source,
 )
-from stratbox.sdk.space.acquisition.tables import dbf_readables, office_dataset, office_rows, records
+from stratbox.sdk.space.acquisition.tables import dbf_technical, office_dataset, office_rows, records
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.datasets.models import SourceDataset
 from stratbox.shared.data.dbf import DBFPreservationPolicy
@@ -36,11 +36,11 @@ def _obtain(space, box, route, issue, *, material=None, filename=None, format=No
             retain_original=False, listing=None, resolution=None, _observations=None, _alongside=None):
     """Reuse a confirmed input or receive exactly one body and publish its declared outputs."""
     target, role = route.target, route.entry_role
-    if role == "readables" and "dbf-to-csv" not in dict(route.purposes):
-        raise ValueError(f"No conversion to readables declared for {target}.")
+    if role == "technical" and "dbf-to-csv" not in dict(route.purposes):
+        raise ValueError(f"No conversion to technical declared for {target}.")
     if target != OFFICES and (captured_on is not None or official_as_of is not None):
         raise ValueError("An office capture date requires a bank offices target.")
-    if policy is not None and (role != "readables" or not isinstance(policy, DBFPreservationPolicy)):
+    if policy is not None and (role != "technical" or not isinstance(policy, DBFPreservationPolicy)):
         raise ValueError("A DBF preservation policy requires a DBF conversion.")
     network = material is None and space.network_allowed(target)
     cached = None
@@ -85,7 +85,7 @@ def _obtain(space, box, route, issue, *, material=None, filename=None, format=No
         if resolution.derived:
             for ref in resolution.derived:
                 space.store.verify(ref)
-            key = 'readable_refs' if role == 'readables' else 'records_refs'
+            key = 'technical_refs' if role == 'technical' else 'records_refs'
             return {'original_refs': (cached,) if cached else (), key: resolution.derived}, None
     if cached is not None:
         item = original(space, target, cached, route.asset_id)
@@ -128,10 +128,10 @@ def _obtain(space, box, route, issue, *, material=None, filename=None, format=No
             if transfer and (digest := transfer.publish(cached or (pin[0] if pin else None))):
                 report['observation'] = digest
     outputs = {"original_refs": (cached,) if cached else ()}
-    if role == "readables":
+    if role == "technical":
         from stratbox.sdk.space.execution.staged import stage_conversions
         with stage_conversions(space):
-            outputs["readable_refs"] = dbf_readables(box, space, route, item, policy)
+            outputs["technical_refs"] = dbf_technical(box, space, route, item, policy)
     elif role == "records" and target == OFFICES:
         raw, receipt = office_rows(box, item, captured_on, official_as_of)
         outputs["records_refs"] = space.capture(target, item.issue, None, role="records",
@@ -235,9 +235,9 @@ def _interpret(space, box, route, item, outputs, parameters, *, parsed=None):
             raise ValueError("A bank office refresh requires the observation route.")
         ref, = outputs["records_refs"]
         return office_dataset(box, space.read(ref), ref.metadata)
-    if "readable_refs" in outputs:
-        from stratbox.sdk.space.acquisition.dbf import readable_dataset
-        item, dataset = readable_dataset(space, box, route, outputs["readable_refs"], parameters)
+    if "technical_refs" in outputs:
+        from stratbox.sdk.space.acquisition.dbf import technical_dataset
+        item, dataset = technical_dataset(space, box, route, outputs["technical_refs"], parameters)
     else:
         dataset = parsed if parsed is not None else _extract(box, route, item, parameters)
     outputs["records_refs"] = records(space, route.target, route, item, dataset, parameters=parameters)
@@ -256,7 +256,7 @@ def acquire(space, target, issue=None, *, asset_id=None, representation=None, **
             else:
                 _interpret(space, box, route, item, refs, {})
         key = {"originals": "original_refs", "records": "records_refs",
-               "readables": "readable_refs"}[route.entry_role]
+               "technical": "technical_refs"}[route.entry_role]
         if options.get("retain_original") and key != "original_refs":
             return (*refs["original_refs"], *refs[key])
         return refs[key]
@@ -293,7 +293,7 @@ def refresh(space, target, issue=None, *, asset_id=None, product=None, scope=Non
                 space.store.verify(ref)
             outputs = {"original_refs": (resolution.original,) if resolution.original else ()}
             if resolution.derived:
-                outputs["readable_refs"] = resolution.derived
+                outputs["technical_refs"] = resolution.derived
             outputs["records_refs"] = resolution.records
             dataset = records_dataset(space, resolution.records[0], box=box)
         else:

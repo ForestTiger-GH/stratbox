@@ -214,10 +214,10 @@ def _share(space, units, policy):
         outputs = {units[i].goal.output for i in indices}
         if len(outputs) < 2:
             continue
-        highest = 'records' if 'records' in outputs else 'readables'
+        highest = 'records' if 'records' in outputs else 'technical'
         head = next(i for i in indices if units[i].goal.output == highest)
         owner = units[head]
-        if 'readables' in outputs and owner.arguments.get('representation') != 'readables':
+        if 'technical' in outputs and owner.arguments.get('representation') != 'technical':
             continue
         if any(units[i].arguments.get('retain_original') is False for i in indices):
             continue

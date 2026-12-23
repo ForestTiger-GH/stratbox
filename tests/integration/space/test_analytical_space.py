@@ -32,7 +32,7 @@ def test_online_dbf_conversion_has_no_implicit_original_or_archive_and_reopens_o
         assert not result.product_refs
         assert {ref.member for ref in result.selection} == {
             'tables/original.csv', 'tables/original.csv.preservation.json'}
-        assert {ref.role for ref in result.selection} == {'readables'}
+        assert {ref.role for ref in result.selection} == {'technical'}
         assert {ref.metadata['source_sha256'] for ref in result.selection} == {sha256(data).hexdigest()}
         csv, = (file for file in result.files() if file.suffix == '.csv')
         assert b'0001.20' in csv.read_bytes()
@@ -56,14 +56,14 @@ def test_explicit_dbf_and_container_preservation_share_the_readable_revision(tmp
             'source.zip': source, 'members/tables/original.dbf': dbf}
         assert registered in result.original_refs
         assert len({(ref.prefix, ref.revision) for ref in result.selection}) == 1
-        assert len(result.readable_refs) == 2 and not result.product_refs
-        assert all(str(tmp_path).encode() not in space.read(ref) for ref in result.readable_refs)
+        assert len(result.technical_refs) == 2 and not result.product_refs
+        assert all(str(tmp_path).encode() not in space.read(ref) for ref in result.technical_refs)
         assert inbox.read_bytes() == source
     with DataSpace.open(tmp_path, mode='rebuild') as space:
         again = space.run('dbf_csv', save_originals=True, **QUERY)
         assert again.outcome == 'succeeded', again.manifest['failure']
         assert again.original_refs == (registered,)
-        assert again.readable_refs == result.readable_refs
+        assert again.technical_refs == result.technical_refs
         assert space.open_result('dbf_csv', result.run_id).selection == result.selection
 
 

@@ -46,7 +46,7 @@ def test_strict_conversion_keeps_verified_csv_after_forbidden_response(tmp_path)
         # Open discovery, as used in the default notebook.
         result = space.run('dbf_csv')
         assert result.outcome == 'partial'
-        assert len(result.readable_refs) == 2 and len(result.downloads()) == 1
+        assert len(result.technical_refs) == 2 and len(result.downloads()) == 1
         report = _report(result)
         assert report['strict'] and report['allow_partial'] and not report['inventory_closed']
         assert report['publication_status'] == 'eligible' and report['publication_diagnostic'] is None
@@ -59,7 +59,7 @@ def test_strict_conversion_keeps_verified_csv_after_forbidden_response(tmp_path)
             assert json.loads(archive.read('dbf_collection_report.json')) == report
         http.requests.clear()
         replay = space.run('dbf_csv', form_codes=('101',), dates_override=('2026-04-01',))
-        assert replay.outcome == 'succeeded' and replay.readable_refs == result.readable_refs
+        assert replay.outcome == 'succeeded' and replay.technical_refs == result.technical_refs
         assert not http.requests
 
 
@@ -86,7 +86,7 @@ def test_require_complete_coverage_blocks_missing_date_even_without_strict_conve
 def test_no_success_is_a_failure_even_when_allowing_partial_coverage(tmp_path):
     with DataSpace.open(tmp_path, providers={'http': _Publisher()}) as space:
         result = space.run('dbf_csv', form_codes=('101',), dates_override=('2026-05-01',))
-        assert result.outcome == 'failed' and not result.readable_refs
+        assert result.outcome == 'failed' and not result.technical_refs
         assert _report(result)['publication_diagnostic'] == 'dbf.no_eligible_exports'
         assert 'http.forbidden' in result.manifest['failure']['message']
 

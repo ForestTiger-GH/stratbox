@@ -169,7 +169,7 @@ def _specs():
             Parameter('max_unpacked_bytes', 'integer', None),
         ),),
         TaskSpec('dbf_csv', 'stratbox.sdk.analytical.forms.exports',
-                 'forms', 'readables', None, 'form_issue_members',
+                 'forms', 'technical', None, 'form_issue_members',
                  ('cbr.reporting_forms.publications',), ('http', 'rar'), (
             Parameter('date_from', 'date', '2023-01-01'),
             Parameter('date_to', 'date', '2028-01-01'),

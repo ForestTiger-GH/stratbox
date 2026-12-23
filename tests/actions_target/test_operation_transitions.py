@@ -91,7 +91,7 @@ def test_target_binding_and_named_entrances():
                        output_role='records', method='command.table.interpret')
     assert {item.case for item in found} == {'material', 'physical', 'tables'}
     assert not index.find(operation='operation.series.extract_any', input_role='readables')
-    assert not index.find(operation='operation.readables.restore_dbf', output_role='readables')
+    assert not index.find(operation='operation.technical.restore_dbf', output_role='readables')
     assert not index.find(operation='operation.dbf.export_csv', output_role='readables')
     assert all(port.position is None for item in found for port in item.transition.needs
                if port.port in {'physical', 'tables'})

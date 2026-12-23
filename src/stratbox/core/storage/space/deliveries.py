@@ -30,7 +30,7 @@ def ensure_delivery_index(db):
                 FROM sightings
                 UNION ALL
                 SELECT id, NULL, id FROM editions
-                WHERE role IN ('readables','records') AND parent_path IS NULL
+                WHERE role IN ('readables','technical','records') AND parent_path IS NULL
             )
             INSERT INTO deliveries(edition, sighting, prefix, source, carrier)
             SELECT e.id, h.sighting, e.prefix, e.source, m.path

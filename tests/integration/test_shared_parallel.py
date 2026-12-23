@@ -101,7 +101,7 @@ def test_selective_intake_preserves_parents_and_avoids_unrelated_bytes(tmp_path,
         (writer.incoming(target) / "101-20260401.zip").write_bytes(form_archive())
         first = writer.run("scenario.series.refresh", target=target, issue="2026-04-01")
         unrelated = original(writer)
-        refs = (*first.records_refs, unrelated, *first.readable_refs)
+        refs = (*first.records_refs, unrelated, *first.technical_refs)
         files, _ = _release(tmp_path, writer, refs)
     read = files.open_read
 
@@ -114,7 +114,7 @@ def test_selective_intake_preserves_parents_and_avoids_unrelated_bytes(tmp_path,
     with DataSpace.open(reader, mode="offline") as space:
         assert reader.imported == 3
         record, = space.inventory(target, role="records")
-        assert space.store.member(record.parent_path).role == "readables"
+        assert space.store.member(record.parent_path).role == "technical"
         assert reader.refresh(space) == 0
 
 

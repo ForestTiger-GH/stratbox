@@ -102,7 +102,7 @@ def inspect_inputs(requirement, access):
     chosen = _edition(originals, route, issue)
     original = next((ref for ref in chosen if ref.member.startswith('source.')), None)
     derived = ()
-    if role == 'readables' or role == 'records' and target == OFFICES:
+    if role == 'technical' or role == 'records' and target == OFFICES:
         rows = access.inventory(route.prefix, role)
         if role == 'records':
             rows = tuple(r for r in rows if r.metadata.get('schema') == 'cbr.bank-offices.wide.v1'
@@ -135,12 +135,12 @@ def inspect_inputs(requirement, access):
         original = None
     refs = ((original,) if original else ()) + derived
     states = {ref.key: space.store.probe(ref) for ref in refs}
-    if derived and role == 'readables' and all(
+    if derived and role == 'technical' and all(
             states[ref.key] not in {'missing', 'conflict'} for ref in derived):
         from stratbox.sdk.space.acquisition.dbf import verify_edition
         if not original or newer or original.sha256 == derived[0].metadata.get('source_sha256'):
             derived = verify_edition(space, derived, requirement.options.get('policy'), dry_run=True, states=states)
-    if derived and role == 'readables' and requirement.interpret:
+    if derived and role == 'technical' and requirement.interpret:
         from stratbox.sdk.space.acquisition.dbf import analytical_fit
         if not any(states[r.key] in {'missing', 'conflict'} for r in derived) and not analytical_fit(space, derived):
             derived = ()

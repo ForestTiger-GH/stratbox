@@ -6,7 +6,7 @@ from stratbox.shared.data.dbf import DbfEvidence
 
 
 DEFINITION = C(
-    'command.readables.restore_dbf',
+    'command.technical.restore_dbf',
     {
         'csv': P('csv', Material),
         'companion': P('companion', Material),
