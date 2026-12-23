@@ -156,7 +156,11 @@ def _district(native, settings, context, roster, parameters):
                 for sheet in native.sheets}
     shell = SourceDataset(settings.series_id, (), dict(interpretation='corporate_model_input'),
                           native.issue_id, (native.source_identity,), native=grid)
-    accepted, problems = [], list(grid.diagnostics)
+    from stratbox.domains.cbr.common.workbooks import BOOKS
+    from stratbox.domains.cbr.methods.tables.statistics.districts import roster_reason
+    book = BOOKS[settings.series_id]
+    by_sheet = defaultdict(list)
+    accepted, problems, failures = [], list(grid.diagnostics), {}
     for row in record_rows(shell):
         dims = dict(row['dimensions'])
         name = dims['source_sheet']
@@ -167,13 +171,28 @@ def _district(native, settings, context, roster, parameters):
         if (roster.get(name) != 'district.' + measure + '.total' or dims['currency'] != 'total'
                 or unit_candidates(headings[name]) != {MILLION_RUBLES}
                 or native.issue_id and native.issue_id != expected):
-            problems.append((name, 'cbr.statistics.layout_unrecognized'))
+            failures[roster[name]] = 'cbr.statistics.layout_unrecognized'
         else:
-            accepted.append(row)
+            by_sheet[name].append(row)
+    for name, rows in by_sheet.items():
+        key = roster[name]
+        reason = roster_reason(book, headings[name], rows)
+        if reason == 'district_duplicate':
+            failures[key] = 'cbr.observation_duplicate'
+        if key in failures:
+            problems.append((name, failures[key]))
+            continue
+        if reason:
+            problems.append((name, reason))
+        accepted.extend(rows)
+    for name, key in roster.items():
+        if name not in by_sheet:
+            failures.setdefault(key, 'cbr.statistics.layout_unrecognized')
+            problems.append((name, failures[key]))
     if not accepted:
         raise StratboxValueError('cbr.statistics.no_admitted_observations')
     status = Assessment('partial' if problems else 'complete', tuple(sorted({c for _, c in problems})))
-    meta = dict(interpretation='district_activity', sheet_roles=roster,
+    meta = dict(interpretation='district_activity', sheet_roles=roster, sheet_failures=failures,
                 sheet_findings=tuple(problems), filename=parameters.get('source_name', ''))
     dataset = replace(shell, rows=tuple(accepted), semantics=meta, assessment=status,
                       source_uses=(source_use(settings.series_id, native.issue_id, native.source_identity),))

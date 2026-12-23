@@ -93,3 +93,46 @@ def test_local_component_qualification(tmp_path, series, caption, heading, first
             assert axes.items() <= result.additions['dimensions'][0].items()
             assert result.rows[1]['value'] == 120
             assert not space.store.list()
+
+
+def district_material(*, trim=False):
+    book = Workbook()
+    book.remove(book.active)
+    regions = ('ЦЕНТРАЛЬНЫЙ', 'СЕВЕРО-ЗАПАДНЫЙ', 'ЮЖНЫЙ', 'СЕВЕРО-КАВКАЗСКИЙ',
+               'ПРИВОЛЖСКИЙ', 'УРАЛЬСКИЙ', 'СИБИРСКИЙ', 'ДАЛЬНЕВОСТОЧНЫЙ')
+    for caption, heading, date_text, coefficient in (
+        ('объем', 'Объем кредитов', 'за май 2026', 3),
+        ('задолженность', 'Задолженность по кредитам', 'на 01.06.2026', 10),
+        ('в т.ч.просроч.', 'Просроченная задолженность по кредитам', 'на 01.06.2026', 1),
+    ):
+        page = book.create_sheet(caption)
+        page.append([heading + ', предоставленным юридическим лицам и индивидуальным предпринимателям '
+                     'в рублях, иностранной валюте и драгоценных металлах, ' + date_text +
+                     '\\n(в разрезе федеральных округов и разделов ОКВЭД2), млн руб.'])
+        labels = [letter + '. Sector' for letter in 'ABCDEFGHIJKLMPR'] + ['Прочее']
+        if coefficient == 1:
+            labels.reverse()
+        page.append(['Округ', *labels])
+        for number, name in enumerate(regions, 1):
+            if trim and number == 8 and coefficient == 1:
+                continue
+            page.append([name + ' ФЕДЕРАЛЬНЫЙ ОКРУГ',
+                         *(number * coefficient * ord(label[0]) for label in labels)])
+    return buffered(book)
+
+
+@pytest.mark.parametrize('trim', [False, True])
+def test_district_roster_and_measures_are_independent(tmp_path, trim):
+    keys = ('district.debt.total', 'district.overdue.total', 'district.issued.total')
+    request = books.request(DISTRICT, issue='2026-06-01', material=district_material(trim=trim),
+                            filename='01_03_C_Loans_corp_by_fd_activity_20260601.xlsx', tables=keys)
+    with DataSpace.open(tmp_path, mode='offline') as space:
+        with space.run(request) as run:
+            debt, overdue, flow = (run.goal(k).output('dataset') for k in keys)
+            assert len(debt.rows) == len(flow.rows) == 128
+            assert not debt.coverage.pending_controls and not flow.coverage.pending_controls
+            assert debt.rows[0]['period'] == '2026-06-01'
+            assert flow.rows[0]['period'] == ('2026-05-01', '2026-05-31')
+            assert ('district_incomplete' in overdue.coverage.pending_controls) == trim
+            assert len(overdue.rows) == (112 if trim else 128)
+            assert all(row['principal'][0] == 10 * row['value'] for row in overdue.rows)

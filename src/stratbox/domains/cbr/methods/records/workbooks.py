@@ -225,6 +225,12 @@ def verify(table):
                    or table.rows[0].get('annotations', {}).get('source_measurement_header', ''))
         if role(settings, table.semantics['sheet'], heading) != table.table:
             raise ValueError('cbr.sheet.role_mismatch')
+    if book.layout == 'F' and table.semantics.get('source') != 'corporate_model_slice':
+        from stratbox.domains.cbr.methods.tables.statistics.districts import roster_reason
+        if table.coverage.scope == 'full':
+            reason = roster_reason(book, heading, table.rows)
+            if reason == 'district_duplicate' or reason and reason not in table.coverage.pending_controls:
+                raise ValueError('cbr.sheet.district_roster')
     if 'principal' in table.coverage.controls and not table.semantics.get('principal_identity'):
         raise ValueError('cbr.sheet.principal_required')
     for row in table.rows:

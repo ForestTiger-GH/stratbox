@@ -143,7 +143,8 @@ def evaluate(table, properties=(), languages=('ru', 'en'), use='regional', *, fu
                 if book.layout == 'X':
                     axes['activity'] = row['metric']
                 elif book.layout == 'F':
-                    axes['activity'] = dict(row['dimensions'])['source_activity']
+                    from stratbox.domains.cbr.methods.tables.statistics.districts import section
+                    axes['activity'] = section(dict(row['dimensions'])['source_activity'])
                 elif book.layout != 'R':
                     axes['component'] = label(row)
                     if book.code in ('C20', 'F09'):

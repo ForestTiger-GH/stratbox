@@ -133,7 +133,7 @@ GRAPH = {'role': (), 'dimensions': ('role',), 'indicator': ('role', 'dimensions'
          'territory': (), 'quantity': ('indicator',), 'aligned_date': (),
          'names': ('indicator', 'dimensions'),
          'comparable': ('role', 'dimensions', 'indicator', 'territory', 'quantity', 'aligned_date', 'names')}
-RULES = {series: {key: RuleSpec(series + '.' + key, key, 'cbr.' + key + ('.v2' if BOOKS[series].code in ('C19', 'C20', 'F09') else '.v1'), series,
+RULES = {series: {key: RuleSpec(series + '.' + key, key, 'cbr.' + key + ('.v2' if BOOKS[series].code in ('C17', 'C18', 'C19', 'C20', 'F09') else '.v1'), series,
          prerequisites=parents, output_kind='aligned' if key == 'comparable' else 'enriched',
          conflict_policy='unresolved') for key, parents in GRAPH.items()} for series in BOOKS}
 
