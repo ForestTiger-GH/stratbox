@@ -1,6 +1,6 @@
 # Stratbox analytical notebooks
 
-Target core revision: `ddbffb25d18cd4598e991c4b8510a38f8b065f27`.
+Target core revision: `0db2bf2c28e6455faaa27b417838fcf0ff53f253`.
 
 ## First run in the trial set
 
