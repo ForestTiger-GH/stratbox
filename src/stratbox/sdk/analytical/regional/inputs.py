@@ -1,6 +1,7 @@
 """Bind reviewed source formats to exact, versioned data-space deliveries."""
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import date
 from pathlib import Path
 import re
@@ -12,6 +13,7 @@ from stratbox.domains.fns.common.calendars import aligned
 from stratbox.domains.fns.methods.products.requirements import SERIES as REGISTERS
 from stratbox.domains.cbr.common.escrow import escrow_issue_slot, record_method
 from stratbox.domains.cbr.series.regional_finance import FINANCIAL_TABLES
+from stratbox.domains.cbr.common.workbooks import BOOKS
 from stratbox.domains.rosstat.common.population.editions import CHANNELS, LAYOUTS, OPERATIONAL
 from stratbox.domains.rosstat.common.population.records import MEMBERS, SCHEMAS, table_metadata
 from stratbox.domains.rosstat.methods.interpretation.regional_industry import INDUSTRY_EDITIONS
@@ -36,15 +38,24 @@ def _target(ref):
     return meta.get('target')
 
 
+def _sheet(ref):
+    return (_target(ref) in BOOKS and ref.role == 'records'
+            and ref.metadata.get('profile_id') in ('cbr.sheet.native', 'cbr.industry.derived'))
+
+
 def _description(ref):
     meta = ref.metadata
     target, issue = _target(ref), meta['issue'] or 'rolling'
     schema = meta.get('schema_id') or meta.get('schema', '')
+    if _sheet(ref):
+        schema = 'statistical_csv'
     if target in REGISTERS and ref.role == 'records' and meta.get('writer') == 'statistical_csv':
         schema = 'statistical_csv'
     if target == POPULATION and ref.role == 'records' and meta.get('tables'):
         schema = table_metadata(ref)['schema']
     name = meta.get('source_name') or meta.get('filename') or Path(ref.member).name
+    if _sheet(ref):
+        name = meta['record_names'][ref.member]
     if ref.role == 'originals':
         name = meta.get('member_filenames', {}).get(ref.member, name)
     day = None
@@ -112,6 +123,19 @@ def _eligible(ref, targets, cutoff, *, as_of=None):
             if (descriptor.get('kind') != 'native' or descriptor.get('target') != _target(ref)
                     or descriptor.get('issue') != ref.metadata.get('issue')):
                 return False
+        elif _sheet(ref):
+            desc = ref.metadata.get('descriptor') or {}
+            book = BOOKS[_target(ref)]
+            table = desc.get('table', '')
+            if (desc.get('target') != book.series or desc.get('issue') != ref.metadata.get('issue')
+                    or desc.get('selection_id') != 'full'
+                    or not (table in book.roles and desc.get('kind') == 'native'
+                            or book.layout == 'X' and table.startswith('apk.')
+                            and table[4:] in book.roles and desc.get('kind') == 'derived')):
+                return False
+            from stratbox.shared.data.space.statistical_csv import coverage_proof
+            if 'regional' not in coverage_proof(desc).eligible_uses:
+                return False
         elif regional_profile(ref) not in _SCHEMAS:
             return False
         if not ref.member.endswith('.csv'):
@@ -139,6 +163,15 @@ def _compatible_escrow(ref):
 def validate_pinned(refs, targets, cutoff, as_of):
     if any(not _eligible(r, targets, cutoff, as_of=as_of) for r in refs):
         raise ValueError('Pinned input no longer matches the specified regional scope.')
+    cuts, roles = {}, set()
+    for ref in refs:
+        if _sheet(ref):
+            d = ref.metadata['descriptor']
+            key = (d['target'], d['issue'])
+            role = key, d['table'].removeprefix('apk.')
+            if cuts.setdefault(key, d['edition']) != d['edition'] or role in roles:
+                raise ValueError('regional.conflicting_sheet_edition')
+            roles.add(role)
     if any(not _compatible_escrow(r) for r in refs):
         raise ValueError('Pinned escrow observations require their original interpretation. '
                          'Start an unpinned run to interpret the original with current rules.')
@@ -176,10 +209,14 @@ def _select(space, targets, cutoff, pinned, as_of, bulletin_years=()):
 
 
 def _bundle(ref):
+    if _sheet(ref):
+        return ref.role, _target(ref), ref.metadata['issue'], _carrier(ref)
     return ref.role, ref.prefix, ref.revision, ref.build
 
 
 def _carrier(ref):
+    if _sheet(ref):
+        return ref.metadata['descriptor']['edition']
     return ref.sha256 if ref.role == 'originals' else ref.metadata.get('source_sha256')
 
 
@@ -197,7 +234,10 @@ def _current(space, refs, *, warnings=None):
             continue
         priority = (int(schema != 'regional-archive.v1'),
                     rank.get(ref.key, 0), ref.revision, ref.build, role)
-        groups.setdefault(key, {}).setdefault(_bundle(ref), (priority, []))[1].append(ref)
+        group = groups.setdefault(key, {})
+        score, siblings = group.get(_bundle(ref), (priority, []))
+        siblings.append(ref)
+        group[_bundle(ref)] = max(score, priority), siblings
 
     selected = []
     for key in sorted(groups):
@@ -207,8 +247,21 @@ def _current(space, refs, *, warnings=None):
         # exact other representation can still serve the same source bytes.
         # Never roll back to a different revision or hide a changed file.
         digest = _carrier(members[0])
+        # Only sibling tables from the chosen byte edition may share a release.
+        sheets = [item for _, group in options for item in group if _sheet(item) and _carrier(item) == digest]
+        if sheets:
+            chosen = {}
+            for item in sorted(sheets, key=lambda r: (r.metadata['descriptor']['kind'] == 'derived',
+                                                       rank.get(r.key, 0))):
+                chosen[item.metadata['descriptor']['table'].removeprefix('apk.')] = item
+            required = set(BOOKS[key[0]].roles)
+            same = [group for _, group in options if group[0].role == 'originals' and _carrier(group[0]) == digest]
+            if set(chosen) == required or not same:
+                members = list(chosen.values())
+            else:
+                members = same[0]
         alternatives = [other for _, other in options[1:]
-                        if digest and other[0].role != members[0].role
+                        if digest and not _sheet(other[0]) and other[0].role != members[0].role
                         and all(_carrier(r) == digest and _compatible_escrow(r) for r in other)]
         if any(not _compatible_escrow(r) for r in members):
             if warnings is not None:
@@ -221,7 +274,7 @@ def _current(space, refs, *, warnings=None):
             states = {space.store.probe(r) for r in members}
             # Earlier financial records can lack evidence of the published measurement.
             # Prefer the verified workbook for the very same revision, never an older one.
-            original = key[0] in FINANCIAL_TABLES and members[0].role == 'records'
+            original = key[0] in FINANCIAL_TABLES and members[0].role == 'records' and not _sheet(members[0])
             if ('missing' in states or original) and 'conflict' not in states:
                 for other in alternatives:
                     if all(space.store.probe(r) in {'ready', 'restorable'} for r in other):
@@ -250,7 +303,20 @@ def sources(space, targets, cutoff, pinned, *, as_of=None, bulletin_years=()):
             unavailable.add(_bundle(ref))
             continue
         findings = tuple(ref.metadata.get('findings', ())) if target == ESCROW and role == 'records' else ()
+        table = None
+        if _sheet(ref):
+            table = space.open_records(ref, profile=ref.metadata['profile_id'], selection='full',
+                                       purpose='regional')['dataset']
         bound.append((ref, Source(target, schema, role, name, issue, path,
-                                  day, basis, ref.key, ref.sha256, findings, _carrier(ref) or '')))
+                                  day, basis, ref.key, ref.sha256, findings, _carrier(ref) or '', table)))
     complete = [(ref, item) for ref, item in bound if _bundle(ref) not in unavailable]
-    return tuple(ref for ref, _ in complete), [item for _, item in complete]
+    # Currency checks and cumulative differences run once on the selected sibling set.
+    combined, history = [], {}
+    for _, item in complete:
+        if item.table is None or item.target not in FINANCIAL_TABLES:
+            combined.append(item)
+        else:
+            history.setdefault((item.target, item.issue, item.source_sha256), []).append(item)
+    for siblings in history.values():
+        combined.append(replace(siblings[0], table=tuple(item.table for item in siblings)))
+    return tuple(ref for ref, _ in complete), combined

@@ -36,6 +36,7 @@ class Source:
     sha256: str = ''
     findings: tuple[str, ...] = ()
     source_sha256: str = ''
+    table: object = None
 
     def data(self):
         from hashlib import sha256

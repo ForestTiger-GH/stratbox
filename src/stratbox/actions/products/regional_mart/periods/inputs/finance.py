@@ -194,6 +194,17 @@ def _original(source, sink, currencies):
 
 
 def _records(source):
+    if getattr(source, 'table', None) is not None:
+        tables = source.table if isinstance(source.table, tuple) else (source.table,)
+        for table in tables:
+            if (table.series != source.target or table.edition != source.source_sha256
+                    or table.kind != 'native' or table.coverage.scope != 'full'):
+                raise ValueError('regional.sheet_scope_mismatch')
+            for item in table.rows:
+                row = dict(item)
+                row['value_status'] = row.get('source_status', row['value_status'])
+                yield row, dict(row['dimensions'])
+        return
     reader = csv.reader(StringIO(source.data().decode('utf-8-sig'), newline=''), strict=True)
     header = next(reader, [])
     required = {'dimensions', 'period', 'period_kind', 'value', 'value_status',
@@ -221,7 +232,7 @@ def _record_period(row):
             raise ValueError('Unexpected interval on a CBR point date.')
         return PeriodRef('as_of', as_of=date.fromisoformat(row['period']))
     if row['period_kind'] == 'interval':
-        dates = json.loads(row['period'])
+        dates = list(row['period']) if isinstance(row['period'], tuple) else json.loads(row['period'])
         if not isinstance(dates, list) or len(dates) != 2 or not all(isinstance(d, str) for d in dates):
             raise ValueError('Invalid CBR measurement interval.')
         start, end = dates
@@ -250,7 +261,8 @@ def _history(source, sink, currencies):
             raise ValueError(f'Unexpected CBR measure kind at {coordinate}.')
         if not label or not coordinate:
             raise ValueError('Unqualified regional CBR record.')
-        annotations = json.loads(row.get('annotations') or '{}')
+        raw_annotations = row.get('annotations') or '{}'
+        annotations = json.loads(raw_annotations) if isinstance(raw_annotations, str) else dict(raw_annotations)
         if not isinstance(annotations, dict):
             raise ValueError('Unexpected regional CBR record annotations.')
         text = annotations.get('source_measurement_header', '')
@@ -300,7 +312,7 @@ def extract(source, sink):
         raise ValueError('Unsupported regional CBR finance source.')
     try:
         if source.target in INDUSTRY:
-            records = _records(source) if source.role == 'records' else None
+            records = _records(source) if source.role == 'records' and getattr(source, 'table', None) is None else None
             extract_industry(source, sink, records)
             return
         currencies = CurrencyCheck()

@@ -64,6 +64,8 @@ def native_tables(dataset):
     identity = dataset.lineage[0]
     meta = dataset.semantics
     industry = book.layout == 'X'
+    if industry and 'layout' in meta:
+        meta = {**meta, **meta['layout']}
     roster = meta.get('sheet_roles')
     if not industry and not roster:
         from stratbox.domains.cbr.domain import DOMAIN
