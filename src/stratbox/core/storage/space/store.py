@@ -700,6 +700,35 @@ class SpaceStore(PublicationTree):
                 self._finish(row["id"])
             finish_migration(self)
 
+    def record_heads(self, scope):
+        """Read the latest attempted and latest accepted immutable record snapshots."""
+        with self._mutex:
+            self.ensure_open()
+            exists = self._db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='record_heads'")
+            if not exists.fetchone():
+                return '', ''
+            return self._db.execute("SELECT candidate, accepted FROM record_heads WHERE scope=?",
+                                    (scope,)).fetchone() or ('', '')
+
+    def publish_record_snapshot(self, scope, refs, *, metadata, expected_candidate, complete):
+        """Commit both pointers in one transaction. Orphan snapshots never change visibility."""
+        with self._mutex:
+            self.ensure_open()
+            if type(complete) is not bool or not scope or not refs or any(r.role != 'records' for r in refs):
+                raise ValueError('records.invalid_release')
+            candidate, accepted = self.record_heads(scope)
+            identity = self.snapshot(refs, metadata=dict(metadata, complete=complete, scope=scope))
+            if identity == candidate:
+                return identity
+            if candidate != expected_candidate:
+                raise ValueError('records.stale_generation')
+            with self._db:
+                self._db.execute('CREATE TABLE IF NOT EXISTS record_heads (scope TEXT PRIMARY KEY, '
+                                 'candidate TEXT NOT NULL, accepted TEXT NOT NULL)')
+                self._db.execute('INSERT OR REPLACE INTO record_heads VALUES (?, ?, ?)',
+                                 (scope, identity, identity if complete else accepted))
+            return identity
+
     def snapshot(self, refs, *, metadata: Mapping) -> str:
         """Freeze an ordered set of confirmed inputs together with its selection evidence."""
         with self._mutex:

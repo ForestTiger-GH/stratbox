@@ -13,7 +13,7 @@ _COLUMNS = tuple("""
     coordinate period period_kind period_start period_end reporting_date reference_period
     subject_namespace subject subject_label subject_kind subject_order subject_parent
     metric metric_label metric_order measure_kind perimeter value unit scale value_status
-    source_status raw_token evidence_ref dimensions annotations source_sheet_title
+    principal source_status raw_token evidence_ref dimensions annotations source_sheet_title
     industry_source_name region_source_name
 """.split())
 PROFILE = RecordProfile('cbr.sheet.native', 'native', 'cbr.sheet.v1', _COLUMNS, ('coordinate',), (),
@@ -129,12 +129,44 @@ def native_tables(dataset):
             semantics=semantics)
         validate_table(table)
         result.append(table)
-    return tuple(result)
+    return _controls(result)
+
+
+def _controls(tables):
+    from stratbox.domains.cbr.calculations.arrears import compare
+    indexed = {t.table: t for t in tables}
+    for table in tables:
+        if not table.table.startswith('overdue.'):
+            continue
+        principal = indexed.get(table.table.replace('overdue.', 'debt.'))
+        problems = set(table.coverage.pending_controls)
+        checks = table.coverage.controls
+        rows, meta = [], dict(table.semantics)
+        if principal is None or principal.coverage.pending_controls:
+            problems.add('principal')
+        else:
+            meta['principal_identity'] = principal.identity
+            for row, control in compare(principal, table):
+                rows.append(dict(row, principal=control))
+                if control is None:
+                    problems.add('principal')
+                elif row['value'] is not None and (control[0] is None or not 0 <= row['value'] <= control[0]):
+                    problems.add('arrears_exceed_principal')
+            if 'principal' not in problems:
+                checks += ('principal',)
+        values = tuple(rows) or table.rows
+        cov = _coverage(values, table.coverage.scope, checks, tuple(problems))
+        indexed[table.table] = replace(table, rows=values, coverage=cov, semantics=meta)
+    return tuple(indexed.values())
 
 
 def verify(table):
     book = BOOKS[table.series]
     if table.kind == 'derived':
+        if table.table.startswith('overdue_share.'):
+            from stratbox.domains.cbr.calculations.arrears import verify_share
+            verify_share(table)
+            return validate_table(table)
         from stratbox.domains.cbr.calculations.industry.records import verify as check, PROFILE as derived
         check(table, derived)
         return validate_table(table)

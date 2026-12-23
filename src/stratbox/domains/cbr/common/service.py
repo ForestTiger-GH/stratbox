@@ -8,6 +8,7 @@ from stratbox.actions.model.reuse import WorkDependency
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.domains.cbr.methods.records.workbooks import PROFILE, native_tables, project, verify
 from stratbox.shared.data.codecs.identity import fingerprint
+from stratbox.shared.errors import ErrorRef
 from stratbox.shared.data.datasets.statistical import StatisticalTable
 from .indicators import FIELDS, candidates, extraction
 from .workbooks import BOOKS
@@ -17,7 +18,13 @@ DERIVED = 'cbr.industry.derived'
 
 
 def profiles(series):
-    return (PROFILE.id, DERIVED) if BOOKS[series].layout == 'X' else (PROFILE.id,)
+    book = BOOKS[series]
+    ids = [PROFILE.id]
+    if book.layout == 'X':
+        ids.append(DERIVED)
+    if 'overdue.rub' in book.roles:
+        ids.append('cbr.overdue_share')
+    return tuple(ids)
 
 
 def declare(record):
@@ -31,7 +38,8 @@ def declare(record):
             'stratbox.domains.cbr.methods.tables.statistics.extraction:decode',
             work_dependencies=(WorkDependency('workbook_parser', 'revision', 'workbook.physical.v2'),)),
             commands['command.table.interpret'].settings, spec.applicability,
-            parameters=parameter_contracts(('fields', 'statistical_selection')))
+            parameters=parameter_contracts(('fields', 'statistical_selection')),
+            direct_errors=(ErrorRef('statistics.invalid_selection'),))
     commands['command.observations.standardise'] = CommandSpec(
         MethodRef('stratbox.domains.cbr.methods.alignment.sheets:standardise'),
         spec.settings, spec.applicability, parameters=parameter_contracts(('properties', 'languages', 'use')))
@@ -85,9 +93,15 @@ def plan_table(goal):
         profile = DERIVED
         if goal.result != 'records' or goal.periods or goal.regions:
             raise ValueError('cbr.sheet.derived_scope_required')
+    if table.startswith('overdue_share.'):
+        parent = table.replace('overdue_share.', 'overdue.')
+        profile = 'cbr.overdue_share'
+        if goal.result != 'records' or goal.periods or goal.regions:
+            raise ValueError('cbr.sheet.derived_scope_required')
     if parent not in book.roles or goal.profile and goal.profile != profile:
         raise ValueError('cbr.sheet.unknown_table')
-    return dict(table=table, profile=profile, fields=(parent,), checks=('sheet',), periods=goal.periods,
+    controls = (parent.replace('overdue.', 'debt.'),) if parent.startswith('overdue.') else ()
+    return dict(table=table, profile=profile, fields=(parent,), controls=controls, checks=('sheet',), periods=goal.periods,
                 regions=goal.regions or (), edition=goal.edition or '')
 
 
@@ -104,11 +118,14 @@ def project_table(source, demand):
     table, = matches
     verify(table)
     if table.kind == 'derived':
-        if table.table != demand.table or table.semantics['use'] != 'regional':
+        if table.table != demand.table or table.semantics.get('use', 'regional') != 'regional':
             raise ValueError('cbr.sheet.derived_scope_required')
         return table
     if table.kind != 'native':
         raise ValueError('cbr.sheet.native_required')
+    if demand.profile == 'cbr.overdue_share':
+        from stratbox.domains.cbr.calculations.arrears import share
+        return share(table)
     if demand.profile == DERIVED:
         from stratbox.domains.cbr.calculations.industry.records import derive
         return derive(table, demand.table.split('.')[0], use='regional')

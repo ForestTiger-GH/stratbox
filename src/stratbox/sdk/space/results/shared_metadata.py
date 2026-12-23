@@ -108,9 +108,40 @@ def _field(key, part, meta):
     return part is None or type(part) in (str, bool, int)
 
 
+def _statistical(meta):
+    """Transport only a sealed statistical descriptor. Never export writer capabilities."""
+    from stratbox.shared.data.space.statistical_csv import coverage_proof, MAX_DESCRIPTOR
+    d = meta['descriptor']
+    _require(len(canonical_manifest_bytes(d)) <= MAX_DESCRIPTOR
+             and fingerprint(d) == meta['group_identity'] and d['sha256'] == meta['table_sha256']
+             and all(d[k] == meta[k] for k in ('writer', 'issue', 'target', 'schema', 'profile_id',
+                                                'selection_id', 'table', 'edition', 'row_count')))
+    proof = coverage_proof(d)
+    _require(proof.complete == meta['coverage_complete'] and list(proof.controls) == meta['controls'])
+    # Basis is canonical JSON with table metadata only. Inspect leaf strings, not escaped JSON syntax.
+    def safe(tree):
+        if isinstance(tree, dict):
+            return all(safe(k) and safe(v) for k, v in tree.items())
+        if isinstance(tree, list):
+            return all(map(safe, tree))
+        if isinstance(tree, str):
+            return not (tree.startswith(('/', '\\')) or re.search(r'^[A-Za-z]:[\\/]', tree)
+                        or '://' in tree or '..' in tree.split('/'))
+        return True
+    _require(safe(json.loads(d['basis'])) and safe({k: v for k, v in d.items() if k != 'basis'}))
+    names = ('writer', 'issue', 'issue_id', 'target', 'asset_id', 'schema', 'profile_id', 'selection_id',
+             'table', 'edition', 'descriptor', 'group_identity', 'row_count', 'table_sha256',
+             'coverage_complete', 'controls', 'denominator_identity', 'record_names', 'member_sha256')
+    result = {k: meta[k] for k in names}
+    _require(safe({k: v for k, v in result.items() if k != 'descriptor'}))
+    return result
+
+
 def project(role, metadata):
     """Export a closed profile, including restrictions that prevent improper reuse."""
     meta = json.loads(canonical_manifest_bytes(metadata))
+    if role == 'records' and meta.get('writer') == 'statistical_csv':
+        return _statistical(meta)
     allowed = _COMMON
     if role == "originals":
         allowed |= {"observed_at", "captured_on", "official_as_of"}
@@ -204,6 +235,10 @@ def validate(group):
     role, meta, members = group["role"], group["metadata"], group["members"]
     _require(project(role, meta) == meta)
     schema = meta.get("schema")
+    if meta.get('writer') == 'statistical_csv':
+        _require(role == 'records' and len(members) == 1 and members[0]['sha256'] == meta['table_sha256']
+                 and members[0]['name'] == 'table/part-0001.csv')
+        return
     if "source_sha256" in meta:
         _require(_hash(meta["source_sha256"]))
     if role != "wiki" and meta.get("received_at"):
@@ -242,6 +277,22 @@ def check_routes(space, groups):
 
     for group in groups:
         meta = group["metadata"]
+        if group['role'] == 'records' and meta.get('writer') == 'statistical_csv':
+            from stratbox.actions.preparation.selection import service
+            from stratbox.sdk.space.acquisition.groups import _profile
+            target, issue = meta['target'], meta['issue']
+            route = space.routes.resolve(target, meta['asset_id'])
+            profile = _profile(space, target, meta['profile_id'])
+            _require(profile.identity == meta['descriptor']['profile_identity'])
+            scope = fingerprint((target, route.asset_id, issue, meta['table'], profile.identity, meta['selection_id']))
+            if getattr(space._catalog.domains.get(target), 'statistical_service', None):
+                owner = service(space._catalog, target)
+                if hasattr(owner, 'filename'):
+                    scope = fingerprint((scope, meta['edition']))
+                    _require(meta['record_names'] == {'table/part-0001.csv': owner.filename(
+                        target, issue, meta['table'], meta['selection_id'], meta['edition'])})
+            _require(group['prefix'] == '/'.join((route.prefix, partition(route, issue), route.slot, 'profiles', scope)))
+            continue
         if group["role"] not in ("records", "readables") or (
                 meta.get("schema") not in (SCHEMA, "cbr.bank-offices.wide.v1", "dbf-csv.v1")
                 and "layout_id" not in meta):

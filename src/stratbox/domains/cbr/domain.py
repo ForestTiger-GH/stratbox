@@ -28,6 +28,7 @@ from stratbox.domains.cbr.common.escrow_indicators import (
 )
 from stratbox.domains.cbr.methods.records.workbooks import PROFILE
 from stratbox.domains.cbr.calculations.industry.records import PROFILES
+from stratbox.domains.cbr.calculations.arrears import PROFILE as SHARE
 
 _SERIES = (
     *SERVICE_NETWORK,
@@ -51,7 +52,7 @@ DOMAIN = assemble_domain(DomainSpec(
     indicators=(*CONCEPTS.values(), *ESCROW_INDICATORS),
     members=(*(member for member, _ in FIELDS.values()), *ESCROW_MEMBERS),
     field_bindings=(*(binding for _, binding in FIELDS.values()), *ESCROW_BINDINGS),
-    record_profiles=(PROFILE, *PROFILES),
+    record_profiles=(PROFILE, SHARE, *PROFILES),
     property_rules=tuple(rule for group in RULES.values() for rule in group.values()),
     calculations={record.id: record for record in CALCULATIONS},
     products={record.id: record for record in PRODUCTS},
