@@ -30,7 +30,7 @@ PUBLISHER = 'Prilozhenie_3_dannye_109-111_demo_mes.xlsx'
 def test_methods_retain_publisher_spelling_and_exact_issue(tmp_path, method, expected):
     with DataSpace.open(tmp_path, original_naming=method) as space:
         ref, = space.capture(FEDERAL, '2026-11-12', b'table', filename='Federal_Budget.XLSX')
-        assert space.store.path(ref) == tmp_path / 'originals/russia/authorities/minfin/fedbud' / expected
+        assert space.store.path(ref) == tmp_path / 'originals/russia/authorities/minfin' / expected
         assert ref.metadata['filename'] == 'Federal_Budget.XLSX'
         assert ref.metadata['issue'] == '2026-11-12'
         assert space.read(ref) == b'table'

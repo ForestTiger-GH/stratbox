@@ -142,7 +142,7 @@ def _short_leaf(path, filename, *, disambiguate=False):
     return leaf
 
 
-def readable_names(route, issue, members, *, extracted=None):
+def readable_names(route, issue, members, *, extracted=None, technical=False):
     """Assign one portable leaf to each table and the same leaf to its companion."""
     suffix = ".preservation.json"
     period = _period(issue, route.partition)
@@ -151,7 +151,7 @@ def readable_names(route, issue, members, *, extracted=None):
     if not period and issue:
         label += "__" + sha256(issue.encode()).hexdigest()[:12]
     prefix = f"{period}__{label}__" if period else f"{label}__"
-    folder = f"{period[:4]}/" if period and extracted is None else ""
+    folder = f"{period[:4]}/" if period and technical and extracted is None else ""
     files = {}
     groups = {}
     for member in members:

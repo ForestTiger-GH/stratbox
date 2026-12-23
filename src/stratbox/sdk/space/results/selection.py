@@ -76,7 +76,8 @@ def folder(space, path: str) -> Folder:
     role = base.parts[0]
     # Restrict the catalog query to a source collection or product before
     # applying the complete revision, build and optional member directory.
-    prefix = '/'.join(base.parts[1:(2 if role == 'wiki' else 5)]) or None
+    end = 2 if role == 'wiki' else 4 if role in ('originals', 'readables') else 5
+    prefix = '/'.join(base.parts[1:end]) or None
     # A regional directory represents one specific release, never a mixture
     # of the full, partial and separately requested profiles.
     regional = role == 'wiki' and prefix == 'regional-mart'

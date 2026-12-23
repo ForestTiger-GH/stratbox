@@ -87,7 +87,7 @@ def _names(space, aliases, refs):
             raise ValueError('records.pin_mismatch')
         return {ref.member: owner.filename(target, issue)}
     if ref.role in ("readables", "technical"):
-        return readable_names(route, issue, members)
+        return readable_names(route, issue, members, technical=ref.role == "technical")
     from stratbox.shared.data.space.source_profiles import source_profile
     if route.partition == "capture" and meta.get("date_basis") == "archive":
         route = replace(route, partition="day")
@@ -130,6 +130,10 @@ def migration(space, *, apply, inventory=None):
 
 def _unknown(space, location):
     parts = PurePosixPath(location).parts
+    if parts[0] == "originals":
+        from stratbox.shared.data.space.publication import folder
+        if "/".join(parts[1:-1]) in {folder(space.routes, r) for r in space.routes.entries}:
+            return "manual", "Publisher file awaiting identification."
     if len(parts) < 6 or parts[0] != "originals" or "/".join(parts[1:5]) not in space.routes.by_prefix:
         return "review", "Unregistered file outside a manual source collection."
     directories = parts[5:-1]

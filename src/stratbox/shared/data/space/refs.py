@@ -8,6 +8,7 @@ from types import MappingProxyType
 from typing import Mapping
 
 from stratbox.shared.data.space.layout import SpaceLayout, relative_path
+from stratbox.shared.data.space.publication import projected
 from stratbox.shared.identity import ByteIdentity, canonical_manifest_bytes
 
 
@@ -68,11 +69,11 @@ class FileRef:
             if self.role == "originals":
                 if len(parts) != 1:
                     raise ValueError("An original must have one filename.")
-                return "/".join(("originals", *self.prefix.split("/")[:4], name))
+                return projected(self.role, self.prefix, self.metadata, name)
             if self.role in {"readables", "technical", "records"}:
                 if len(parts) > 2 or (len(parts) == 2 and not re.fullmatch(r"[0-9]{4}", parts[0])):
                     raise ValueError("A readable needs a filename and at most one year directory.")
-                return "/".join((self.role, *self.prefix.split("/")[:4], name))
+                return projected(self.role, self.prefix, self.metadata, name)
             if self.role == "wiki":
                 return "/".join(("wiki", self.prefix.rsplit("/", 1)[0], name))
             raise ValueError("Unexpected display name on this role.")
@@ -80,7 +81,7 @@ class FileRef:
             name = self.metadata["original_names"][self.member]
             if "/" in relative_path(name) or name.startswith("."):
                 raise ValueError("An original must have a single portable filename")
-            return "/".join(("originals", *self.prefix.split("/")[:4], name))
+            return projected(self.role, self.prefix, self.metadata, name)
         if self.role == "records" and "record_names" in self.metadata:
             name = relative_path(self.metadata["record_names"][self.member])
             parts = name.split("/")

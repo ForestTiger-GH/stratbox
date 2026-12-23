@@ -113,10 +113,11 @@ with DataSpace.open("stratbox-data", mode="offline") as space:
     print(result.files())
 ```
 
-The same publisher and collection identify a source in `originals/`,
-`readables/` and `records/`. Original files keep their publisher names directly
-in the collection, for example
-`originals/russia/authorities/cbr/household-lending/02_14_Debt_mortgage.xlsx`.
+Logical collections remain stable across source roles. Rolling originals and
+readables go directly in the publisher folder. Only a series of separately
+dated releases gets one child folder, with the issue in the filename.
+For example, the household lending workbook is stored at
+`originals/russia/authorities/cbr/02_14_Debt_mortgage.xlsx`.
 Choose `original_naming="month"` or `"prefix-day"` for dated sources. The
 [operator guide](docs/current-how/data-space.md) lists the available methods
 and per-source options.

@@ -48,11 +48,10 @@ class Incoming:
         return data
 
 
-def scan(incoming, *, max_files=10000, issue=None):
+def scan(incoming, *, max_files=10000, issue=None, domain=False):
     """Inspect flat files, one year, declared issues and older dated deliveries."""
-    # The first four address components belong to the route. Below those, a
-    # year and an issue may be traversed. Asset and revision directories are
-    # excluded by construction, including pending publications after a crash.
+    # Shared domain roots must never recurse into adjacent dated series.
+    # A user can still explicitly declare a dated manual intake.
     todo = [(incoming, None, None)]
     result = []
     visited = 0
@@ -71,6 +70,8 @@ def scan(incoming, *, max_files=10000, issue=None):
                 relative_path(name)
                 info = entry.stat(follow_symlinks=False)
                 if stat.S_ISDIR(info.st_mode):
+                    if domain and not re.fullmatch(r'[0-9]{4}(?:-[0-9]{2}(?:-[0-9]{2})?)?', name):
+                        continue
                     if declared is not None:
                         continue
                     if year is None:

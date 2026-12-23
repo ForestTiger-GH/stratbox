@@ -149,6 +149,8 @@ def project(role, metadata):
     if role == 'records' and meta.get('writer') == 'statistical_csv':
         return _statistical(meta)
     allowed = _COMMON
+    if role in ("originals", "readables"):
+        allowed = allowed | {"publication_mode"}
     if role == "originals":
         allowed |= {"observed_at", "captured_on", "official_as_of"}
     elif role == "records":
@@ -340,6 +342,12 @@ def check_routes(space, groups):
 
     for group in groups:
         meta = group["metadata"]
+        if 'publication_mode' in meta:
+            from stratbox.shared.data.space.publication import mode
+            route = space.routes.resolve(meta['target'], meta['asset_id'])
+            _require(group['role'] in ('originals', 'readables')
+                     and meta['publication_mode'] == mode(space.routes, route)
+                     and group['prefix'] == '/'.join((route.prefix, partition(route, meta['issue']), route.slot)))
         if group['role'] == 'records' and meta.get('writer') == 'statistical_csv':
             from stratbox.actions.preparation.selection import service
             from stratbox.sdk.space.acquisition.groups import _profile

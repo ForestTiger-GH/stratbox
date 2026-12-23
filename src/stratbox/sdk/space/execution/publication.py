@@ -5,6 +5,7 @@ from hashlib import sha256
 from pathlib import Path
 import re
 from stratbox.shared.data.space.layout import SOURCE_ROLES, coordinate, relative_path
+from stratbox.shared.data.space.publication import mode
 from stratbox.sdk.space.intake.recognition import issue_key, partition
 from stratbox.sdk.space.layout.naming import ProductAliases, readable_names, record_names
 from stratbox.sdk._requests import request_digest
@@ -28,6 +29,9 @@ class PublicationAccess:
         key = '/'.join((route.prefix, partition(route, day), route.slot))
         for field in ('original_names', 'record_names', 'readable_names', 'naming_method'):
             info.pop(field, None)
+        info.pop('publication_mode', None)
+        if role in ('originals', 'readables'):
+            info['publication_mode'] = mode(self.routes, route)
         if role == 'technical' and 'dbf-to-csv' not in dict(route.purposes):
             raise ValueError('space.technical_profile_required')
         if role == 'readables' and info.get('schema') == 'dbf-csv.v1':
@@ -95,7 +99,7 @@ class PublicationAccess:
                 names.update(readable_names(route, day, extracted, extracted=info.get('member_filenames', {})))
             info['original_names'] = names
         elif role in ('readables', 'technical'):
-            display = readable_names(route, day, members)
+            display = readable_names(route, day, members, technical=role == 'technical')
         elif role == 'records':
             if info.get('writer') == 'compact_matrix':
                 from stratbox.actions.preparation.selection import service

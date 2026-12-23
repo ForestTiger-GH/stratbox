@@ -83,7 +83,7 @@ def _admit(space, inventory, files, doc, day, form):
     identity = fingerprint(hashes)
     if form.get('dbf_inventory', identity) != identity:
         raise ValueError('dbf.import_inventory')
-    items = _source_items(files, readable_names(route, day, hashes))
+    items = _source_items(files, readable_names(route, day, hashes, technical=True))
     metadata = {'source_sha256': source['sha256'], 'issue': day, 'asset_id': asset}
     # Keep the exact issue policy, including scopes absent from this revision.
     # Older exchange reports only carry effective choices on each sidecar.

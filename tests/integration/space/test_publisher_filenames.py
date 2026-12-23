@@ -29,7 +29,7 @@ def test_archiver_uses_only_the_selected_collection_and_keeps_the_published_exte
     body = BytesIO()
     workbook.save(body)
     http = ResourceHTTP({MORTGAGE_URL: (body.getvalue(), 'application/vnd.ms-excel')})
-    path = tmp_path / CBR / 'household-lending' / '02_02_Mortgage.xlsx'
+    path = tmp_path / CBR / '02_02_Mortgage.xlsx'
     with DataSpace.open(tmp_path, providers={'http': http}) as space:
         result = space.run('cbr_originals', source_ids=[MORTGAGE])
         assert result.outcome == 'succeeded', result.manifest['failure']
@@ -37,7 +37,6 @@ def test_archiver_uses_only_the_selected_collection_and_keeps_the_published_exte
         assert result.original_ref.metadata['filename'] == path.name
         assert result.files() == (path,)
         assert path.read_bytes() == body.getvalue()
-        assert list((tmp_path / CBR).iterdir()) == [path.parent]
         assert list(path.parent.iterdir()) == [path]
     with DataSpace.open(tmp_path, mode='offline') as space:
         again = space.run('cbr_originals', source_ids=[MORTGAGE])
@@ -49,7 +48,7 @@ def test_archiver_uses_only_the_selected_collection_and_keeps_the_published_exte
 def test_archiver_and_series_decode_the_same_publisher_filename(tmp_path, archiver):
     body = book('original')
     http = ResourceHTTP({OBS_URL: (body, 'application/octet-stream')})
-    path = tmp_path / CBR / 'banking-sector-structure' / 'obs_tabl20\u0441.xlsx'
+    path = tmp_path / CBR / 'obs_tabl20\u0441.xlsx'
     with DataSpace.open(tmp_path, providers={'http': http}) as space:
         result = space.run('cbr_originals', source_ids=[OBS]) if archiver else space.acquire(OBS)
         assert result.outcome == 'succeeded', result.manifest['failure']
@@ -111,7 +110,7 @@ def test_unnamed_supplied_workbooks_get_distinct_route_names(tmp_path):
     with DataSpace.open(tmp_path, mode='offline') as space:
         first = space.acquire(MORTGAGE, material=book('full'))
         second = space.acquire('cbr.household_lending.mortgage_debt', material=book('debt'))
-        folder = tmp_path / CBR / 'household-lending'
+        folder = tmp_path / CBR
         assert first.files() == (folder / 'mortgage-full.xlsx',)
         assert second.files() == (folder / 'mortgage-debt.xlsx',)
 

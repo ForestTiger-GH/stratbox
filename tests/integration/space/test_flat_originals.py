@@ -10,7 +10,7 @@ from tests.integration.notebook_tasks.test_originals import workbook_bytes
 
 TARGET = "cbr.household_lending.mortgage_full"
 NEIGHBOR = "cbr.household_lending.mortgage_debt"
-BRANCH = Path("originals/russia/authorities/cbr/household-lending")
+BRANCH = Path("originals/russia/authorities/cbr")
 NAME = "02_02_Mortgage.xlsx"
 KEP = "rosstat.short_term_indicators"
 

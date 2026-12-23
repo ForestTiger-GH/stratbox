@@ -9,6 +9,7 @@ import re
 from tempfile import TemporaryDirectory
 
 from stratbox.shared.data.space.layout import DATA_ROLES, SOURCE_ROLES, coordinate, check_members
+from stratbox.shared.data.space.publication import projected
 from stratbox.shared.data.space.transfer import MAX_BYTES, MAX_MEMBERS
 from stratbox.shared.identity import ByteIdentity, canonical_manifest_bytes
 from .shared_directory import digest, observed, visible, versioned
@@ -148,7 +149,7 @@ def _aliases(group):
         if alias is None:
             continue
         parts = visible(alias).split("/")
-        expected = "/".join((role, *group["prefix"].split("/")[:4], alias))
+        expected = projected(role, group["prefix"], meta, alias)
         if (item["public"] != expected or len(parts) > 2
                 or len(parts) == 2 and (role == "originals" or not re.fullmatch("[0-9]{4}", parts[0]))):
             raise ValueError("directory.invalid_location")

@@ -659,7 +659,7 @@ def _inspect_route(task, result, paths, originals, options, providers):
         assert _group_evidence(result, 'publications')['coverage']['counts']['satisfied'] == 2
     elif task == 'cbr_originals':
         body = originals['workbook']
-        assert path == result.store.root / 'originals/russia/authorities/cbr/funding/02_05_Dep_corp.xlsx'
+        assert path == result.store.root / 'originals/russia/authorities/cbr/02_05_Dep_corp.xlsx'
         assert path.read_bytes() == body
     elif task == 'frank_rg':
         assert 'originals' in path.parts and path.read_bytes() == originals[_FRANK_SELECTED]

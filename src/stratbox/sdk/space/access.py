@@ -2,6 +2,7 @@
 from __future__ import annotations
 from datetime import datetime
 import re
+from stratbox.shared.data.space.publication import folder as source_folder
 from stratbox.shared.data.space.layout import SOURCE_ROLES, coordinate
 from stratbox.shared.data.space.refs import FileRef
 from stratbox.sdk.space.intake.recognition import identify, issue_key, partition
@@ -73,11 +74,11 @@ class SpaceAccess(CandidateAccess, PublicationAccess, TransferAccess):
             # Form carriers already encode the full reporting date.
             issue = datetime.fromisoformat(issue).strftime('%Y')
         if asset_id is None:
-            prefixes = {r.prefix for r in self.routes.entries if r.target == target}
+            prefixes = {source_folder(self.routes, r) for r in self.routes.entries if r.target == target}
             if len(prefixes) == 1:
                 return self.store.incoming(prefixes.pop(), issue=issue, create=create)
         route = self.routes.resolve(target, asset_id)
-        return self.store.incoming(route.prefix, issue=issue, create=create)
+        return self.store.incoming(source_folder(self.routes, route), issue=issue, create=create)
 
     def inventory(self, target, *, role='originals', issue=None, asset_id=None):
         """Chronological members of a registered physical source, including prior builds."""

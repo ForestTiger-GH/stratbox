@@ -11,7 +11,7 @@ from stratbox.sdk.space.results.receipts import receipt
 FORM = 'cbr.reporting_forms.f101'
 DAY = '2023-06-01'
 BASE = 'readables/russia/authorities/cbr/reporting-forms'
-YEAR = BASE + '/2023'
+YEAR = BASE
 FIRST = YEAR + '/2023-06-01__101__052023b1.csv'
 COMPANION = '.preservation.json'
 PRODUCT = 'cbr.forms.workbook'

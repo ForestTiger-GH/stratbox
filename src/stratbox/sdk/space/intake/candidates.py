@@ -3,6 +3,7 @@ from __future__ import annotations
 from collections import defaultdict
 from hashlib import sha256
 import re
+from stratbox.shared.data.space.publication import folder as source_folder
 from stratbox.sdk.space.intake.recognition import attachment_rule, identify, issue_key, kep_workbook, native_issue, scan
 
 
@@ -14,11 +15,16 @@ class CandidateAccess:
         return self._scan_collection(route.prefix, issue=issue_key(issue), max_files=max_files)
 
     def _scan_collection(self, prefix, **options):
-        folder = self.store.incoming(prefix, create=False)
-        if not folder.exists():
-            return ()
-        return tuple(item for item in scan(folder, **options)
-                     if not self.store.is_projection(item.path, item.stamp))
+        roots = {source_folder(self.routes, route) for route in self.routes.by_prefix[prefix]}
+        items = []
+        for directory in sorted(roots):
+            folder = self.store.incoming(directory, create=False)
+            if folder.exists():
+                items.extend(item for item in scan(folder, domain=directory.count('/') == 2, **options)
+                             if not self.store.is_projection(item.path, item.stamp))
+                if len(items) > options.get('max_files', 10000):
+                    raise ValueError('intake.limit: incomplete inventory')
+        return tuple(items)
 
     def candidates(self, target, *, issue=None, asset_id=None):
         """Identify exact, stable copies. Conflicting revisions require explicit selection."""
@@ -34,9 +40,15 @@ class CandidateAccess:
         kept_inputs = None
         if inspected is None:
             inspected = self.inspect(target, issue=day, asset_id=asset_id)
-        root = self.store.incoming(route.prefix, create=False)
+        directory = source_folder(self.routes, route)
+        root = self.store.incoming(directory, create=False)
+        siblings = {self.store.incoming(source_folder(self.routes, entry), create=False)
+                    for entry in self.routes.by_prefix[route.prefix]} - {root}
         for item in inspected:
-            if not item.path.is_relative_to(root):
+            if (not item.path.is_relative_to(root) or
+                    any(p.is_relative_to(root) and item.path.is_relative_to(p) for p in siblings)):
+                if any(item.path.is_relative_to(p) for p in siblings):
+                    continue
                 raise ValueError("An inspected file belongs to another collection.")
             if day is not None and item.declared is not None and item.declared != day:
                 continue
@@ -46,11 +58,13 @@ class CandidateAccess:
             attachment = attachment_rule(self._catalog, route, item.path.name)
             if attachment and attachment.source_id != target:
                 continue
-            if len(slots) > 1 and not attachment and not route.slot.startswith('form-0409'):
+            if (len(slots) > 1 or directory.count('/') == 2) and not attachment and not route.slot.startswith('form-0409'):
                 # A collection with multiple eligible workbooks needs positive evidence.
                 allowed = {route.slot, route.asset_id, *route.aliases} - {'main'}
                 if (item.path.stem.lower().replace('_', '-') not in allowed
                         and not native_issue(route, item.path.name)
+                        and not (route.partition == 'capture' and re.fullmatch(
+                            r'c[0-9]{8}t[0-9]{6}(?:-[0-9]{6})?z', item.path.stem, re.I))
                         and not matches_publisher(self._catalog, route, item.path.name)
                         and not (route.slot == 'main-workbook' and (
                             re.fullmatch(r'[0-9]{4}-[0-9]{2}', item.path.stem)

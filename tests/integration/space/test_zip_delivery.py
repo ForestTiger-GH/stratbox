@@ -56,7 +56,7 @@ def test_folder_is_frozen_and_explicit_selection_preserves_paths(space):
 
 
 def test_original_folder_exports_current_name_and_frozen_selection_pins_old_bytes(tmp_path):
-    path = 'originals/russia/authorities/cbr/funding'
+    path = 'originals/russia/authorities/cbr'
     target = 'cbr.funding.dep_corp'
     with DataSpace.open(tmp_path, mode='offline') as profile:
         old, = profile.capture(target, '', b'old', filename='Foo.XLSX')

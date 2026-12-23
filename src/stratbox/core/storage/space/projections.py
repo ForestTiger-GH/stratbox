@@ -101,6 +101,8 @@ class PublicationTree(LocalTree):
             seen.add(alias)
             if row and row["active"]:
                 old = json.loads(row["metadata"])
+                if ref.role == 'originals' and ref.prefix.split('/')[:4] != row['prefix'].split('/')[:4]:
+                    raise FileExistsError(f"Different source collections share a filename: {location}")
                 if ref.role in {"readables", "technical", "wiki"}:
                     if ref.prefix != row["prefix"] or old.get("issue") != ref.metadata.get("issue"):
                         raise FileExistsError(f"Different editions share a filename: {location}")

@@ -94,17 +94,19 @@ def matches_publisher(catalog, route, filename):
         return False
     series = source_records(catalog.domains, include_feeds=False)
     matches = set()
-    for candidate in catalog.routes.by_prefix[route.prefix]:
+    for candidate in catalog.routes.entries:
+        if candidate.prefix.rsplit('/', 1)[0] != route.prefix.rsplit('/', 1)[0]:
+            continue
         if candidate.target not in series or candidate.partition != "rolling":
             continue
         _, record = series[candidate.target]
         locator = getattr(record.publication, "locator", None)
         if (locator and publication_descriptor(record).delivery_mode == "fixed_url"
                 and publisher_filename(locator).casefold() == filename.casefold()):
-            matches.add(candidate.slot)
-    if route.slot in matches and len(matches) > 1:
+            matches.add((candidate.prefix, candidate.slot))
+    if (route.prefix, route.slot) in matches and len(matches) > 1:
         raise ValueError(f"intake.ambiguous_publication: {filename}")
-    return matches == {route.slot}
+    return matches == {(route.prefix, route.slot)}
 
 
 def original(space, target, ref, asset_id):
