@@ -79,3 +79,42 @@ def test_invalid_existing_issue_is_never_replaced_on_refresh(tmp_path, monkeypat
                                   families=('national',), today=TODAY, preview=False)
     assert item.status == 'invalid_retained' and path.read_bytes() == b'broken'
     assert not list(stage.iterdir())
+
+
+def test_registered_bank_acquisition_and_clean_retry(tmp_path, monkeypatch):
+    """Use the ordinary catalog, selector, downloader and material inspection against a local HTTP double."""
+    from collections import Counter
+    from stratbox.domains.cbr.domain import DOMAIN
+    from tests.integration.notebook_tasks.http_fixture import ResourceHTTP
+    from tests.integration.space.test_regional_online import _rolling
+
+    urls = {key: DOMAIN.series[key].publication.locator for key in api.SCOPE['bank']}
+    assets = {url: _rolling(key) for key, url in urls.items()}
+    server = ResourceHTTP(assets)
+    original_open = api.DataSpace.open
+
+    def open_space(*args, **kwargs):
+        return original_open(*args, providers={'http': server}, **kwargs)
+
+    monkeypatch.setattr(api.DataSpace, 'open', staticmethod(open_space))
+    originals = tmp_path / 'corpus' / 'data' / 'originals'
+    originals.mkdir(parents=True)
+    stage = tmp_path / 'stage'
+    retry = tmp_path / 'retry'
+    stage.mkdir()
+    retry.mkdir()
+    options = dict(today=TODAY, families=('bank',), start='2026-11', stop='2026-11')
+    planned = api.collect_originals(originals, stage, **options)
+    assert len(planned) == 15 and all(item.status == 'planned' for item in planned)
+    assert not server.requests and not list(stage.iterdir())
+    first = api.collect_originals(originals, stage, preview=False, **options)
+    assert len(first) == 15 and all(item.status == 'new' for item in first)
+    assert Counter(server.requests) == Counter(urls.values())
+    for item in first:
+        assert (stage / item.path).read_bytes() == assets[urls[item.target]][0]
+    again = api.collect_originals(stage, retry, preview=False, **options)
+    assert [(i.path, i.sha256) for i in again] == [(i.path, i.sha256) for i in first]
+    assert all(i.status == 'retained' for i in again)
+    assert not list(retry.iterdir()) and not list(originals.iterdir())
+    assert set((tmp_path / 'corpus').rglob('*')) == {originals.parent, originals}
+    assert set(tmp_path.iterdir()) == {originals.parent.parent, stage, retry}
