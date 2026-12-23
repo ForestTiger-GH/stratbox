@@ -341,7 +341,8 @@ P4_ADDITIONS = frozenset({
 })
 P13_ADDITIONS = frozenset({'command.product.verify', 'operation.product.render'})
 P10_ADDITIONS = frozenset({'command.observations.standardise', 'operation.observations.standardise'})
-P20_ADDITIONS = frozenset({'operation.dbf.convert'})
+P20_ADDITIONS = frozenset({'operation.dbf.convert', 'operation.publication.transcribe',
+                           'command.readables.open', 'operation.readables.open', 'operation.readables.retain'})
 ACTIVE_ADDITIONS = P20_ADDITIONS | P10_ADDITIONS | P3_ADDITIONS | P4_ADDITIONS | P13_ADDITIONS
 
 

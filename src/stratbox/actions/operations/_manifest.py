@@ -74,7 +74,14 @@ from stratbox.actions.operations.records.harmonisation.standardise import DEFINI
 
 from stratbox.actions.operations.technical.dbf.convert import DEFINITION as DBF_CONVERT
 
+from stratbox.actions.operations.readables.generate import DEFINITION as TRANSCRIBE
+from stratbox.actions.operations.readables.verify import DEFINITION as OPEN_TRANSCRIPTION
+from stratbox.actions.operations.readables.retain import DEFINITION as SAVE_TRANSCRIPTION
+
 DEFINITIONS = (
+    TRANSCRIBE,
+    OPEN_TRANSCRIPTION,
+    SAVE_TRANSCRIPTION,
     DBF_CONVERT,
     STANDARDISE,
     RENDER_PRODUCT,

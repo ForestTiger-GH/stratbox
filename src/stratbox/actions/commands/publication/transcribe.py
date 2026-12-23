@@ -1,18 +1,21 @@
-"""command.publication.transcribe: authored command contract."""
-from stratbox.actions.model import SourceBindingPolicy
-from stratbox.actions.model.parameter_profiles import parameter_contracts
-from stratbox.actions.commands._contracts import C, P, PHYSICAL
+"""Generate a machine-readable rendition from source bytes using a local provider."""
+from collections.abc import Mapping
+
+from stratbox.actions.commands._contracts import C, MATERIAL, P
+from stratbox.shared.data.materials.carriers import Material
+from stratbox.shared.errors import ErrorRef
+
+OUTPUTS = {'publication': P('material', Material), 'evidence': P('transcription_evidence', Mapping)}
+ERRORS = tuple(ErrorRef(key) for key in ('statistics.profile_invalid', 'source.context_conflict',
+                                         'material.bytes_required', 'provider.capability_missing'))
 
 DEFINITION = C(
     'command.publication.transcribe',
-    {'physical': PHYSICAL},
-    {'publication': P('readable')},
+    {'material': MATERIAL, 'profile': P('transcription_profile', Mapping)},
+    OUTPUTS,
     handler='stratbox.core.commands.publications:publication_transcribe',
-    summary='Transcribe physical publication evidence into a readable intermediate.',
-    description='Transcribe physical publication evidence into a readable intermediate.',
-    parameters=parameter_contracts(('format', 'issue_id', 'source_id')),
-    source_binding=SourceBindingPolicy(specialization_inputs=('dataset', 'view')),
-    data_stages={},
-    action_stage='readable',
-    direct_errors=(),
+    providers=('transcription',),
+    summary='Generate anchored text through a local transcription provider.',
+    description='Check the requested model, source identity, confidence scores and byte anchors.',
+    action_stage='readable', direct_errors=ERRORS,
 )

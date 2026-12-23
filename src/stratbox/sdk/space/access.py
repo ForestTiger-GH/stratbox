@@ -116,6 +116,26 @@ class SpaceAccess(CandidateAccess, PublicationAccess, TransferAccess):
         self._check()
         return reopen(self, reference, profile, selection, purpose)
 
+    def transcribe(self, target, issue=None, **options):
+        """Generate a draft using a configured local provider and explicit profile."""
+        from stratbox.sdk.space.acquisition.transcription import generate
+        self._check()
+        with self._gate:
+            return generate(self, target, issue, **options)
+
+    def retain_readable(self, publication, *, claim, review):
+        """Store an independently reviewed transcription without retaining its source."""
+        from stratbox.sdk.space.acquisition.transcription import retain
+        self._check()
+        with self._gate:
+            return retain(self, publication, claim, review)
+
+    def open_readable(self, reference):
+        """Reopen a reviewed rendition without its provider, network or original."""
+        from stratbox.sdk.space.acquisition.transcription import reopen
+        self._check()
+        return reopen(self, reference)
+
     def open_original(self, target, issue=None, **options):
         """Read a pinned original or select the registered local occurrence."""
         from stratbox.sdk.space.acquisition.sources import open_original

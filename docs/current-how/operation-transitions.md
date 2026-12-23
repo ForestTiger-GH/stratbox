@@ -288,3 +288,36 @@ Historical run manifests without verifiable output assignments remain audit evid
 ## Implementation and verification references
 
 The [transition compiler](https://github.com/ForestTiger-GH/stratbox/blob/c147c04997af1f4719a446149fdd91159fe24758/src/stratbox/actions/catalog/transitions.py), [bounded planner](https://github.com/ForestTiger-GH/stratbox/blob/c147c04997af1f4719a446149fdd91159fe24758/src/stratbox/sdk/space/planning/solver.py), [goal tests](https://github.com/ForestTiger-GH/stratbox/blob/c147c04997af1f4719a446149fdd91159fe24758/tests/integration/space/test_goal_planning.py), [transfer tests](https://github.com/ForestTiger-GH/stratbox/blob/c147c04997af1f4719a446149fdd91159fe24758/tests/integration/space/test_transfer_selection.py) and [model tests](https://github.com/ForestTiger-GH/stratbox/blob/c147c04997af1f4719a446149fdd91159fe24758/tests/integration/space/test_universe_transitions.py) document the implemented boundaries and the assertions intended to protect them. These examples describe local execution. No external delivery provider is provisioned automatically.
+
+## Anchored local transcription
+
+`operation.publication.transcribe` requires an explicitly configured local
+`transcription` provider. Its `local_only` attribute must be true. It implements
+`transcribe(data, claim)`, returning a mapping with the identical `claim`
+and an ordered list of `blocks`. Each block supplies the source byte range
+`[start, stop)`, nonempty `text` and integer `confidence` in basis points.
+The adapter is trusted host code. No model is downloaded and no service is
+called by default. A provider must never send publication bytes outside the
+authorised host.
+
+```python
+with DataSpace.open(root, mode="offline", providers={"transcription": adapter}) as space:
+    draft = space.transcribe(target, issue, reference=source_ref, profile={
+        "profile": "table", "model": model_id, "provider": adapter_id,
+        "minimum_confidence": 9800})
+    # Inspect the draft and its below_threshold block indices before accepting it.
+    review = review_in_host(draft)
+    ref = space.retain_readable(draft["publication"], claim=draft["claim"], review=review)
+
+with DataSpace.open(root, mode="offline") as space:
+    checked = space.open_readable(ref)
+```
+
+The independent review supplies `sha256` of the exact transcription bytes,
+`reviewer` and `decision` (accepted or rejected). Review attribution is an
+assertion by the host. A rejected or pending rendition cannot be admitted
+through the managed writer. Reopening verifies the source identity and
+rendition digest without the provider. A transcription confers no statistical
+authority. The low-level `operation.readables.open` can inspect a draft
+and `operation.readables.retain` can export verified rendition bytes to
+an explicit artifact destination independently of managed admission.

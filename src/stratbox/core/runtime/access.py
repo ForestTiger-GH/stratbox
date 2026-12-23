@@ -77,6 +77,7 @@ _CONTRACTS = MappingProxyType({
         }),
     'http': _access('exchange exchange_into fetch request send'),
     'seasonal_adjustment': _access('adjust'),
+    'transcription': _access('transcribe'),
     'secrets': _access('get_secret'),
     'excel_styles': _access('registry'),
 })

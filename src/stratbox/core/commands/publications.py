@@ -29,4 +29,28 @@ def source_assess(inputs, settings, context):
 
 
 def publication_transcribe(inputs, settings, context):
-    return {"publication": inputs["physical"]}
+    from stratbox.shared.data.transcription import encode, request
+    from stratbox.shared.data.materials.attribution import resolve_material_semantics
+    from stratbox.shared.data.materials.carriers import Material
+    from stratbox.shared.errors import StratboxValueError
+    carrier = resolve_material_semantics(inputs['material']).carrier
+    if not isinstance(carrier, Material):
+        raise StratboxValueError('material.bytes_required')
+    claim = request(carrier, inputs['profile'])
+    if context.parameters.get('source_id', claim['target']) != claim['target']:
+        raise StratboxValueError('source.context_conflict')
+    provider = context.provider('transcription')
+    if getattr(provider, 'local_only', False) is not True:
+        raise ExecutionFailure('provider.capability_missing', context={'subject': 'transcription'})
+    response = provider.transcribe(carrier.data, dict(claim))
+    context.checkpoint()
+    return encode(response, claim)
+
+
+def open_rendition(inputs, settings, context):
+    from stratbox.shared.data.transcription import open_rendition
+    from stratbox.shared.errors import StratboxValueError
+    claim = inputs['claim']
+    if context.parameters.get('source_id', claim.get('target')) != claim.get('target'):
+        raise StratboxValueError('source.context_conflict')
+    return open_rendition(inputs['publication'], claim, inputs.get('review'))

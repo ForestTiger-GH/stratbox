@@ -95,6 +95,8 @@ def _field(key, part, meta):
         return _shell(part, meta)
     if not portable(part):
         return False
+    if key in {"transcription", "review"}:
+        return isinstance(part, dict) and portable(part, shell=True)
     if key in _NAMES:
         return isinstance(part, dict) and all(type(v) is str for v in part.values())
     if key == "tables":
@@ -152,6 +154,8 @@ def project(role, metadata):
             allowed |= _CAPTURE
         elif meta.get("publication_channel") in ("bulletin", "operational"):
             allowed |= _PAIR
+    elif role == "readables" and meta.get("schema") == "anchored-transcription":
+        allowed |= {"transcription", "review"}
     elif role == "technical" and meta.get("schema") == "dbf-csv.v1":
         allowed |= _DBF
     result = {}
@@ -258,6 +262,16 @@ def validate(group):
     elif schema == "cbr.bank-offices.wide.v1":
         _require(role == "records")
         _offices(meta, members)
+    elif schema == "anchored-transcription":
+        from stratbox.shared.data.transcription import validate_claim
+        claim = meta["transcription"]
+        validate_claim(claim)
+        review = meta["review"]
+        _require(role == "readables" and len(members) == 1
+                 and set(review) == {"reviewer", "decision", "sha256"}
+                 and review["decision"] == "accepted" and review["sha256"] == members[0]["sha256"]
+                 and type(review["reviewer"]) is str and 0 < len(review["reviewer"].strip()) <= 256
+                 and all(claim[k] == meta[k] for k in ("source_sha256", "target", "issue_id", "asset_id")))
     elif schema == "dbf-csv.v1":
         _require(role == "technical")
         _dbf(meta, members)
@@ -293,8 +307,8 @@ def check_routes(space, groups):
                         target, issue, meta['table'], meta['selection_id'], meta['edition'])})
             _require(group['prefix'] == '/'.join((route.prefix, partition(route, issue), route.slot, 'profiles', scope)))
             continue
-        if group["role"] not in ("records", "technical") or (
-                meta.get("schema") not in (SCHEMA, "cbr.bank-offices.wide.v1", "dbf-csv.v1")
+        if group["role"] not in ("records", "technical", "readables") or (
+                meta.get("schema") not in (SCHEMA, "cbr.bank-offices.wide.v1", "dbf-csv.v1", "anchored-transcription")
                 and "layout_id" not in meta):
             continue
         route = space.routes.resolve(meta["target"], meta["asset_id"])

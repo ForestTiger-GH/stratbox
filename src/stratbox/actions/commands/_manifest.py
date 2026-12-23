@@ -119,7 +119,10 @@ from stratbox.actions.commands.product.verify import DEFINITION as VERIFY_PRODUC
 
 from stratbox.actions.commands.observations.standardise import DEFINITION as STANDARDISE
 
+from stratbox.actions.commands.readables.open import DEFINITION as OPEN_TRANSCRIPTION
+
 DEFINITIONS = (
+    OPEN_TRANSCRIPTION,
     STANDARDISE,
     VERIFY_PRODUCT,
     RECORDS_VALIDATE,
