@@ -78,7 +78,7 @@ def identities(members, scope, info):
         try:
             carrier = members[name]
             with ZipFile(BytesIO(carrier) if isinstance(carrier, bytes) else carrier) as archive:
-                inspect_layout(archive, sheets)
+                inspect_layout(archive, sheets, reports=[s.report for s in sheets_for(index['profile'], role)])
         except (BadZipFile, ElementTree.ParseError, KeyError) as error:
             raise ValueError('Invalid regional workbook layout.') from error
     return hashes

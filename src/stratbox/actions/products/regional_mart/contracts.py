@@ -11,7 +11,7 @@ BOOK_NAMES = {
     'quarterly': 'Региональная_витрина_квартальная.xlsx',
     'annual': 'Региональная_витрина_годовая.xlsx',
 }
-TOC = 'Главная'
+TOC = 'Содержание'
 
 
 PERIOD_PROFILES = ('ru-core', 'ru-core-escrow', 'ru-macro')

@@ -99,8 +99,8 @@ def test_excel_precision_boundary_is_checked_against_exact_evidence():
     raw = render(matrix, 'annual', checkpoint=lambda: None)
     with closing(load_workbook(BytesIO(raw), read_only=True)) as book:
         sheet = book.worksheets[1]
-        assert sheet['C9'].value == 999999999999999
-        assert sheet['D9'].data_type == 's' and sheet['D9'].value == '9007199254740993'
+        assert sheet['B4'].value == 999999999999999
+        assert sheet['C4'].data_type == 's' and sheet['C4'].value == '9007199254740993'
 
 
 def test_native_register_records_use_the_same_six_operand_check(tmp_path):

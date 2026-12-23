@@ -53,27 +53,29 @@ def test_regional_books_share_calendar_projections_navigation_and_sparse_values(
             assert book.sheetnames == [TOC, first.name, last.name]
             home = book[TOC]
             assert home['A9'].hyperlink.location == f"'{first.name}'!A1"
-            assert home['D9'].value == datetime(2020, 12, 31)
-            assert [home[key].value for key in ('E9', 'F9', 'G9')] == [3, 1, 3]
-            assert home['B14'].value == '=2+3' and home['B14'].data_type == 's'
+            assert home['A9'].value == first.title
+            assert home['C9'].value == first.source and not home['C9'].hyperlink
+            assert home['D9'].hyperlink.target == first.report
+            assert home['F9'].value == 3 and home['E9'].value.startswith('4 /')
             assert home['A4'].hyperlink.location == f"'{TOC}'!A10"
             assert home['A10'].value == 'Малое и среднее предпринимательство'
-            assert book[last.name].sheet_properties.tabColor.rgb.endswith('75499E')
+            assert book[last.name].sheet_properties.tabColor.rgb.endswith('075940')
             for spec in matrix.sheets:
                 sheet = book[spec.name]
                 assert sheet['A1'].hyperlink.location == f"'{TOC}'!A1"
-                assert sheet.freeze_panes == 'C9'
-                assert [sheet[f'B{i}'].value for i in (2, 3, 4)] == [spec.title, spec.unit, spec.source]
-                assert [c.value.date() for c in sheet[8][2:]] == list(dates)
-                assert all(c.number_format == 'dd.mm.yyyy' for c in sheet[8][2:])
-                assert list(sheet.iter_rows(min_row=9, max_col=2, values_only=True)) == [
-                    (r.row_id, r.display_ru) for r in ROWS]
-            assert book[first.name]['C9'].value == 0
-            assert book[last.name]['C9'].value is None
-            assert book[first.name].cell(9, len(dates) + 2).value == 189432.08
+                assert sheet['A1'].value == 'ГЛАВНАЯ' and sheet['A1'].fill.fgColor.rgb.endswith('FFEA00')
+                assert sheet.freeze_panes == 'B4'
+                assert [sheet['B1'].value, sheet['B2'].value] == [spec.title, spec.unit]
+                assert [c.value.date() for c in sheet[3][1:1+len(dates)]] == list(dates)
+                assert all(c.number_format == 'dd.mm.yyyy' for c in sheet[3][1:1+len(dates)])
+                assert [r[0] for r in sheet.iter_rows(min_row=4, max_col=1, values_only=True)] == [
+                    r.display_ru for r in ROWS]
+            assert book[first.name]['B4'].value == 0
+            assert book[last.name]['B4'].value is None
+            assert book[first.name].cell(4, len(dates) + 1).value == 189432.08
             if role == 'monthly':
-                assert book[first.name]['D9'].value is None
-                assert book[first.name]['E9'].value == 12.375
+                assert book[first.name]['C4'].value is None
+                assert book[first.name]['D4'].value == 12.375
         finally:
             book.close()
 
@@ -82,7 +84,8 @@ def test_regional_books_share_calendar_projections_navigation_and_sparse_values(
     ('xl/worksheets/sheet2.xml', b'<v>0</v>', b'<v>7</v>'),
     ('xl/worksheets/sheet2.xml', b'<v>0</v>', b'<f>1-1</f><v>0</v>'),
     ('xl/worksheets/sheet1.xml', b'!A1"', b'!B1"'),
-    ('xl/worksheets/sheet2.xml', b'topLeftCell="C9"', b'topLeftCell="D9"'),
+    ('xl/worksheets/sheet2.xml', b'topLeftCell="B4"', b'topLeftCell="D9"'),
+    ('xl/worksheets/_rels/sheet1.xml.rels', b'www.cbr.ru', b'example.net'),
     ('xl/styles.xml', b'dd.mm.yyyy', b'mm/dd/yyyy'),
     ('xl/workbook.xml', b'sheetId="2"', b'state="hidden" sheetId="2"'),
     ('xl/_rels/workbook.xml.rels', b'worksheets/sheet2.xml', b'worksheets/sheet3.xml'),
@@ -141,8 +144,8 @@ def test_regional_invalid_axis_and_bounded_warnings():
     data = workbooks.render(matrix, 'annual', checkpoint=_checkpoint)
     book = load_workbook(BytesIO(data))
     try:
-        assert book[matrix.sheets[0].name].max_column == 4
-        assert book[TOC]['B63'].value == 'Issue #49'
-        assert book[TOC].max_row == 63
+        assert book[matrix.sheets[0].name]['C3'].value == datetime(2020, 12, 31)
+        assert not any('Issue #' in str(cell.value) for row in book[TOC] for cell in row)
+        assert book[TOC].max_row == 12
     finally:
         book.close()

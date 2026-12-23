@@ -45,6 +45,8 @@ class _Row:
     number: str | None = None
     link: str | None = None
     merge_to: int = 0
+    report: str | None = None
+    jumps: tuple = ()
 
 
 def _topic(metric):
@@ -69,44 +71,24 @@ def _coverage(counts):
 
 
 def _home(matrix, role, axis):
-    yield _Row((TOC, 'Региональная витрина   /   ' + _ROLES[role]), ('back', 'title'),
-               34, link=_target(TOC), merge_to=7)
-    yield _Row(('Период', _period(axis) + '. ' + _PERIODS[role]), ('tag', 'text'), 25, merge_to=7)
-    yield _Row(('Выпуск', f'{matrix.profile}   ·   {matrix.snapshot_id}'), ('tag', 'text'), 25, merge_to=7)
+    yield _Row(('Региональная витрина   /   ' + _ROLES[role],), ('title',), 34, merge_to=5)
+    yield _Row(('Период', _period(axis)), ('tag', 'text'), 25, merge_to=5)
+    yield _Row(('Что входит в период', _PERIODS[role]), ('tag', 'text'), 25, merge_to=5)
     plan = matrix.plans[role]
     entries = [matrix.coverage[role][s.metric_id] for s in plan]
     sections = tuple(_sections(plan, entries))
     jump = next((i for i, row in enumerate(sections, 8) if row.values[0] == _SME), None)
     yield _Row(('К разделу МСП' if jump else 'Как читать',
                 'Для суммы нужны все месяцы. Пропуск пуст. Целые числа от 16 цифр сохранены текстом.'),
-               ('back' if jump else 'tag', 'text'), 29, link=f"'{TOC}'!A{jump}" if jump else None, merge_to=7)
-    total = {k: sum(c[k] for c in entries) for k in ('required', 'satisfied', 'calculated')}
-    latest = max((c.get('latest_in_scope', c['latest']) for c in entries), default='')
-    extra = sum(c.get('supplementary', 0) for c in entries)
-    seen = date.fromisoformat(latest).strftime('%d.%m.%Y') if latest else '—'
-    yield _Row(('Охват книги', f"{_coverage(total)}   ·   Сверх плана {extra}   ·   "
-                f"Последняя дата в плане {seen}"),
-               ('tag', 'text'), 26, merge_to=7)
-    warnings = matrix.warnings
-    missing = {spec.source for spec, counts in zip(plan, entries, strict=True)
-               if counts['required'] and not counts['satisfied'] and spec.source.startswith(('ФНС', 'Росстат'))}
-    notice = f'Замечаний к сборке {len(warnings)}. ' if warnings else ''
-    if missing:
-        notice += 'Проверьте местные файлы для пустых рядов. ' + ', '.join(sorted(missing)) + '.'
-    if warnings:
-        notice += ' Подробности под указателем' + (' (первые 50).' if len(warnings) > 50 else '.')
-    yield _Row(('Проверка входов', notice or 'Проверьте охват нужных показателей в указателе.'),
-               ('tag', 'notice' if warnings or missing else 'text'), 34, merge_to=7)
-    yield _Row(('Лист', 'Показатель', 'Единица', 'Дата в плане', 'Наблюдения',
-                'Расчёты', 'Пропуски', 'Заполнено / план'), ('head',) * 8, 32)
+               ('back' if jump else 'tag', 'text'), 29, link=f"'{TOC}'!A{jump}" if jump else None, merge_to=5)
+    total = {k: sum(c[k] for c in entries) for k in ('required', 'satisfied', 'missing')}
+    yield _Row(('Заполнено / план', _coverage(total)), ('tag', 'text'), 26, merge_to=5)
+    notice = ('Есть пропуски. Сверьте строки с отчётами ведомств.' if total['missing'] or matrix.warnings
+              else 'Все предусмотренные наблюдения заполнены.')
+    yield _Row(('Полнота данных', notice), ('tag', 'notice' if total['missing'] else 'text'), 26, merge_to=5)
+    yield _Row(('Показатель', 'Единица измерения', 'Ведомство', 'Отчёт', 'Заполнено / план', 'Пропуски'),
+               ('head',) * 6, 32)
     yield from sections
-    if warnings:
-        yield _Row(('Замечания к исходным данным и сборке',), ('group',), 24, merge_to=7)
-        for i, message in enumerate(warnings[:50], 1):
-            text = ' '.join(message.split())
-            if text:
-                yield _Row((f'№ {i}', text if len(text) <= 320 else text[:319] + '…'),
-                           ('tag', 'notice'), 48, merge_to=7)
 
 
 def _sections(plan, entries):
@@ -114,37 +96,25 @@ def _sections(plan, entries):
     previous = None
     for spec, counts in zip(plan, entries, strict=True):
         if spec.sme and not in_sme:
-            yield _Row((_SME,), ('sme',), 30, merge_to=7)
+            yield _Row((_SME,), ('sme',), 30, merge_to=5)
             in_sme = True
         topic = _topic(spec.metric_id)
         if topic != previous:
-            yield _Row((topic,), ('group',), 24, merge_to=7)
+            yield _Row((topic,), ('group',), 24, merge_to=5)
             previous = topic
-        last = counts.get('latest_in_scope', counts['latest'])
-        status = 'ok' if counts['required'] and counts['satisfied'] == counts['required'] else 'gap'
-        yield _Row((spec.name, spec.title, spec.unit, date.fromisoformat(last) if last else '—',
-                    counts['observed'], counts['calculated'], counts['missing'], _coverage(counts)),
-                   ('link', 'text', 'text', 'date' if last else 'text', 'count', 'count', 'count', status),
-                   39, link=_target(spec.name))
+        status = 'ok' if not counts['missing'] else 'gap'
+        if not spec.report.startswith('https://') or not spec.source or not spec.title:
+            raise ValueError('Missing domain display metadata.')
+        yield _Row((spec.title, spec.unit, spec.source, 'Открыть отчёт', _coverage(counts), counts['missing']),
+                   ('link', 'text', 'text', 'link', status, 'count'), 49,
+                   link=_target(spec.name), report=spec.report)
 
 
 def _detail(matrix, role, axis, spec, audit):
-    counts = matrix.coverage[role][spec.metric_id]
-    span = min(7, len(axis) + 1)
-    yield _Row((TOC, _topic(spec.metric_id) + '   /   ' + _ROLES[role]),
-               ('back', 'title'), 31, link=_target(TOC), merge_to=span)
-    yield _Row(('Показатель', spec.title), ('tag', 'subtitle'), 40, merge_to=span)
-    yield _Row(('Единица измерения', spec.unit), ('tag', 'text'), merge_to=span)
-    yield _Row(('Источник', spec.source), ('tag', 'text'), 27, merge_to=span)
-    yield _Row(('Период книги', _period(axis)), ('tag', 'text'), merge_to=span)
-    extra = counts.get('supplementary', 0)
-    yield _Row(('Заполнено / план в этой книге', f'{_coverage(counts)}   ·   Сверх плана {extra}'),
-               ('tag', 'text'), merge_to=span)
-    source_day = counts['source_date']
-    last = date.fromisoformat(source_day).strftime('%d.%m.%Y') if source_day else '—'
-    yield _Row(('Последняя дата в исходном ряду', last + '   ·   ' + matrix.snapshot_id),
-               ('tag', 'text'), 28, merge_to=span)
-    yield _Row(('Код территории', 'Территория', *axis), ('head', 'head') + ('day',) * len(axis), 27)
+    span = 8
+    yield _Row(('ГЛАВНАЯ', spec.title), ('back', 'subtitle'), 40, link=_target(TOC), merge_to=span)
+    yield _Row(('Единица измерения', spec.unit), ('tag', 'text'), 24, merge_to=span)
+    yield _Row(('Территория', *axis), ('head',) + ('day',) * len(axis), 27)
     for region in matrix.territories:
         values = (expected(matrix, spec.metric_id, region.row_id, role, axis) if audit else
                   matrix.values(spec.metric_id, region.row_id, axis, role))
@@ -153,7 +123,7 @@ def _detail(matrix, role, axis, spec, audit):
         style = {'country': 'country', 'federal_district': 'district', 'other': 'special',
                  'statistical_aggregate': 'special'}.get(region.kind, 'odd' if region.display_order % 2 else 'even')
         number = style + ('_integer' if spec.unit in ('ед.', 'чел.') else '_decimal')
-        yield _Row((region.row_id, region.display_ru, *values), (style + '_id', style + '_label'),
+        yield _Row((region.display_ru, *values), (style + '_label',),
                    23 if style in ('country', 'district') else 19, number=number)
 
 
@@ -165,32 +135,32 @@ def _sheets(matrix, role, *, audit=False):
 
 
 def _styles(book):
-    navy, teal, white = '#16334F', '#006E71', '#FFFFFF'
+    navy, teal, white = '#104D42', '#087454', '#FFFFFF'
 
     def fmt(background=white, color=navy, **options):
         return book.add_format({'font_name': 'Arial', 'font_size': 10, 'font_color': color,
                                 'valign': 'vcenter', 'bg_color': background, **options})
 
     formats = {
-        'back': fmt(teal, white, bold=True, underline=True, align='center'),
+        'back': fmt('#FFEA00', navy, bold=True, underline=True, align='center'),
         'title': fmt(navy, white, bold=True, font_size=15, indent=1),
-        'subtitle': fmt('#EFF5F9', bold=True, font_size=11, text_wrap=True, indent=1),
-        'tag': fmt('#E6EFF5', bold=True, indent=1),
+        'subtitle': fmt('#F2FAF6', bold=True, font_size=11, text_wrap=True, indent=1),
+        'tag': fmt('#CFECE0', bold=True, indent=1),
         'text': fmt(text_wrap=True, indent=1),
         'notice': fmt('#FFF3DA', '#7D4707', text_wrap=True, indent=1),
         'head': fmt(navy, white, bold=True, text_wrap=True, align='center'),
         'group': fmt(teal, white, bold=True, indent=1),
-        'link': fmt('#EFF5F9', '#005C86', underline=True, indent=1),
+        'link': fmt('#F2FAF6', '#075940', text_wrap=True, underline=True, indent=1),
         'day': fmt(navy, white, bold=True, num_format=_DATE_FORMAT, align='center'),
         'date': fmt(num_format=_DATE_FORMAT, align='center'),
         'count': fmt(num_format='#,##0', align='right', indent=1),
-        'sme': fmt('#75499E', white, bold=True, indent=1),
+        'sme': fmt('#075940', white, bold=True, indent=1),
         'ok': fmt('#DFF3EC', '#005844', align='center'),
         'gap': fmt('#FFF3DA', '#7D4707', align='center'),
     }
     for kind, background, ink in (
-        ('country', '#245679', white), ('district', '#D3EAE8', '#084C4B'),
-        ('even', white, navy), ('odd', '#F3F7FA', navy), ('special', '#F0ECE5', '#554635'),
+        ('country', '#104D42', white), ('district', '#CFECE0', '#084C4B'),
+        ('even', white, navy), ('odd', '#F2FAF6', navy), ('special', '#F0ECE5', '#554635'),
     ):
         strong = kind in ('country', 'district')
         formats[kind + '_id'] = fmt(background, ink, font_size=8, indent=1)
@@ -216,19 +186,17 @@ def _write(sheet, rows, formats, axis, home, checkpoint):
     sheet.set_zoom(85)
     sheet.set_landscape()
     sheet.fit_to_pages(1 if home else 0, 0)
-    sheet.set_tab_color('#006E71' if home else '#245679')
+    sheet.set_tab_color('#087454' if home else '#104D42')
     if home:
         sheet.freeze_panes(7, 0)
-        for col, width in enumerate((33, 53, 17, 17, 15, 13, 12, 21)):
+        for col, width in enumerate((68, 17, 21, 21, 20, 14)):
             sheet.set_column(col, col, width)
     else:
-        sheet.freeze_panes(8, 2)
-        sheet.repeat_rows(0, 7)
-        sheet.repeat_columns(0, 1)
-        sheet.set_column(0, 0, 40)
-        sheet.set_column(1, 1, 53)
-        if axis:
-            sheet.set_column(2, len(axis) + 1, 16)
+        sheet.freeze_panes(3, 1)
+        sheet.repeat_rows(0, 2)
+        sheet.repeat_columns(0, 0)
+        sheet.set_column(0, 0, 53)
+        sheet.set_column(1, max(8, len(axis)), 16)
     for index, row in enumerate(rows):
         checkpoint()
         default = formats.get(row.number)
@@ -241,6 +209,8 @@ def _write(sheet, rows, formats, axis, home, checkpoint):
             style = formats[row.styles[col]] if col < len(row.styles) else default
             if col == 0 and row.link:
                 status = sheet.write_url(index, col, 'internal:' + row.link, style, value)
+            elif home and col == 3 and row.report:
+                status = sheet.write_url(index, col, row.report, style, value)
             elif isinstance(value, str):
                 status = sheet.write_string(index, col, value, style)
             elif (literal := _exact_integer(value)) is not None:
@@ -273,14 +243,13 @@ def render(matrix, role: str, *, checkpoint) -> bytes:
             sheet = book.add_worksheet(name)
             _write(sheet, rows, formats, axis, name == TOC, checkpoint)
             if name in sme:
-                sheet.set_tab_color('#75499E')
+                sheet.set_tab_color('#075940')
     body = target.getvalue()
     verify(matrix, role, body, checkpoint=checkpoint)
     return body
 
 
-# The renderer uses inline text and internal links only. Its container has exactly
-# one worksheet part per profile entry and no VBA, external links or shared strings.
+# Only the contents sheet may carry external report relationships.
 _XML = '{http://schemas.openxmlformats.org/spreadsheetml/2006/main}'
 _REL = '{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id'
 _FIXED = {'[Content_Types].xml', '_rels/.rels', 'xl/_rels/workbook.xml.rels',
@@ -289,14 +258,33 @@ _CELL, _VALUE, _INLINE, _TEXT = (_XML + name for name in ('c', 'v', 'is', 't'))
 _ROW, _LINK, _PANE, _FORMULA = (_XML + name for name in ('row', 'hyperlink', 'pane', 'f'))
 
 
-def inspect_layout(archive, names):
+_REPORTS = 'xl/worksheets/_rels/sheet1.xml.rels'
+
+
+def _reports(archive):
+    rels = ET.fromstring(archive.read(_REPORTS))
+    links = {}
+    for rel in rels:
+        key, url = rel.get('Id'), rel.get('Target', '')
+        if (not key or key in links or rel.get('TargetMode') != 'External'
+                or rel.get('Type') != _REL[1:].split('}')[0] + '/hyperlink' or not url.startswith('https://')):
+            raise ValueError('Invalid report relationship.')
+        links[key] = url
+    return links
+
+
+def inspect_layout(archive, names, *, reports=None):
     expected = _FIXED | {f'xl/worksheets/sheet{i}.xml' for i in range(1, len(names) + 1)}
+    if reports is not None:
+        expected.add(_REPORTS)
     entries = archive.infolist()
     if len(entries) != len(expected) or set(archive.namelist()) != expected:
         raise ValueError('Unexpected XLSX package members.')
     if (sum(entry.file_size for entry in entries) > _MAX_EXPANDED
             or any(entry.file_size > (2 if entry.filename in _FIXED else 32) * 1024**2 for entry in entries)):
         raise ValueError('Expanded XLSX exceeds the regional workbook budget.')
+    if reports is not None and sorted(_reports(archive).values()) != sorted(reports):
+        raise ValueError('Report destinations differ from the regional catalogue.')
     metadata = {path: ET.fromstring(archive.read(path)) for path in _FIXED}
     workbook = metadata['xl/workbook.xml']
     properties = workbook.find(_XML + 'workbookPr')
@@ -342,7 +330,7 @@ def _matches(cell, target, date_styles):
             and (value.text or '').upper() == format(float(target), '.16G'))
 
 
-def _verify_sheet(stream, name, rows, columns, date_styles, checkpoint):
+def _verify_sheet(stream, name, rows, columns, date_styles, checkpoint, reports, pane, *, home=TOC):
     row_no = 0
     links = {}
     panes = []
@@ -357,6 +345,10 @@ def _verify_sheet(stream, name, rows, columns, date_styles, checkpoint):
                 raise ValueError(f'Unexpected row in {name} at {row_no}.')
             if expected.link:
                 links[f'A{row_no}'] = expected.link
+            if expected.report:
+                links[f'D{row_no}'] = expected.report
+            for col, destination in getattr(expected, 'jumps', ()):
+                links[f'{columns[col]}{row_no}'] = destination
             pending = {f'{columns[i]}{row_no}': value for i, value in enumerate(expected.values)
                        if value is not None}
             for cell in element:
@@ -372,11 +364,16 @@ def _verify_sheet(stream, name, rows, columns, date_styles, checkpoint):
             panes.append((element.get('state'), element.get('topLeftCell')))
         elif tag == _LINK:
             ref = element.get('ref')
-            if ref not in links or links.pop(ref) != element.get('location') or _REL in element.attrib:
+            target = links.pop(ref, None)
+            if target and target.startswith('https://'):
+                if (name != home or element.get('location') is not None
+                        or reports.pop(element.get(_REL), None) != target):
+                    raise ValueError(f'Wrong report in {name} at {ref}.')
+            elif not target or target != element.get('location') or _REL in element.attrib:
                 raise ValueError(f'Wrong internal link in {name} at {ref}.')
         elif tag == _FORMULA:
             raise ValueError(f'Formula found in {name}.')
-    if links or panes != [('frozen', 'A8' if name == TOC else 'C9')] or next(rows, None) is not None:
+    if reports or links or panes != [('frozen', pane)] or next(rows, None) is not None:
         raise ValueError(f'Incomplete sheet or navigation in {name}.')
 
 
@@ -392,9 +389,10 @@ def verify(matrix, role: str, data: bytes, *, checkpoint) -> None:
     checkpoint()
     try:
         with ZipFile(BytesIO(data)) as archive:
-            date_styles = inspect_layout(archive, names)
+            date_styles = inspect_layout(archive, names, reports=[s.report for s in matrix.plans[role]])
             for i, (name, rows) in enumerate(_sheets(matrix, role, audit=True), 1):
                 with archive.open(f'xl/worksheets/sheet{i}.xml') as part:
-                    _verify_sheet(part, name, rows, columns, date_styles, checkpoint)
+                    _verify_sheet(part, name, rows, columns, date_styles, checkpoint,
+                                  _reports(archive) if i == 1 else {}, 'A8' if i == 1 else 'B4')
     except (BadZipFile, ET.ParseError) as exc:
         raise ValueError('Invalid regional XLSX package.') from exc
