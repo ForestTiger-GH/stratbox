@@ -688,8 +688,8 @@ def _start():
             sys.modules.pop("stratbox", None)
             raise
     version = getattr(sys.modules["stratbox"], "__version__", "")
-    if not re.fullmatch(r"\d+\.\d+\.\d+", version) or tuple(map(int, version.split("."))) < (26, 1223, 1540):
-        raise LaunchError("SOURCE_INCOMPATIBLE", "Требуется Stratbox 26.1223.1540 или новее. Проверьте выбранную ветку и сессию.")
+    if not re.fullmatch(r"\d+\.\d+\.\d+", version) or tuple(map(int, version.split("."))) < (26, 1223, 1555):
+        raise LaunchError("SOURCE_INCOMPATIBLE", "Требуется Stratbox 26.1223.1555 или новее. Проверьте выбранную ветку и сессию.")
     STARTUP["Stratbox"] = version
     if hosted or launch != "shared":
         for label in (*_FILE_CHECKS, "Параметры Git", "Доступ Git", "Расширение"):

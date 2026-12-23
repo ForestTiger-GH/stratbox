@@ -46,6 +46,8 @@ def _line(check):
         fields.append(check.probe)
     if check.status == 'blocked':
         fields.append(f'проверка заблокирована ({check.blocked_by})')
+    elif check.status == 'deferred':
+        fields.append('метаданные проверены · чтение при выборе входного файла')
     elif check.status == 'optional':
         fields.extend(('необязательно', _REASONS[check.reason]))
     elif check.status == 'failed':
@@ -128,6 +130,19 @@ def record_outcome(state, result):
                        ("Выпуск выборки", metrics.get("publication_status"))):
         if isinstance(value, str) and value.isascii() and len(value) <= 48 and value.replace("_", "").isalnum():
             report[key] = value
+    reader_errors = archive_diagnostics(metrics)
+    if reader_errors:
+        report["Чтение архивов"] = "\n".join(reader_errors)
+    access = manifest.get("publisher_access") or {}
+    if isinstance(access, Mapping) and access:
+        rows = [item for item in access.values() if isinstance(item, Mapping)]
+
+        def number(key):
+            return sum(item[key] for item in rows if type(item.get(key)) is int and item[key] >= 0)
+
+        scope = "сохранённый запуск" if manifest.get("reused_from") else "текущий запуск"
+        report["Доступ к публикациям"] = (f"{scope} · HTTP 403 = {number('forbidden')} · "
+                                         f"пропущено без отправки = {number('skipped')}")
     messages = failure_details(manifest)
     if messages:
         report["Причины"] = "\n".join(messages)
@@ -161,7 +176,8 @@ def record_outcome(state, result):
 
 
 def clear_outcome(report):
-    for key in ("Причины", "Итог расчёта", "Покрытие", "Выпуск выборки", "Публикации источника",
+    for key in ("Чтение архивов", "Доступ к публикациям", "Причины", "Итог расчёта",
+                "Покрытие", "Выпуск выборки", "Публикации источника",
                 "Проверено файлов", "Выдача", "Отправка в браузер"):
         report.pop(key, None)
 
@@ -187,9 +203,8 @@ def failure_details(manifest):
         code = event.get("code")
         if not isinstance(code, str):
             continue
-        try:
-            definition = standard_error_catalog()[code]
-        except KeyError:
+        definition = standard_error_catalog().get(code)
+        if definition is None and code not in hints:
             continue
         message = code
         if code == "source_state.capacity_exhausted":
@@ -205,4 +220,40 @@ def failure_details(manifest):
             lines.append(message)
         if len(lines) == 8:
             break
+    return tuple(lines)
+
+
+def archive_diagnostics(metrics):
+    """Report only validated dates, form codes and reader errors, without paths."""
+    from collections.abc import Mapping
+    import re
+
+    def entries():
+        failures = metrics.get('reader_failures')
+        if isinstance(failures, Mapping):
+            yield from failures.items()
+        forms = metrics.get('forms')
+        if not isinstance(forms, Mapping):
+            return
+        for code, report in forms.items():
+            issues = report.get('issues') if isinstance(report, Mapping) else None
+            if isinstance(issues, Mapping):
+                for day, issue in issues.items():
+                    if isinstance(issue, Mapping):
+                        for diagnostic in issue.get('diagnostics') or ():
+                            yield f'{day}/form-0409{code}', diagnostic
+
+    lines = []
+    for coordinate, reason in entries():
+        if (isinstance(coordinate, str)
+                and re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}/form-0409[0-9]{3}', coordinate)
+                and reason in ('archive.rar_extractor_unavailable', 'archive.rar_provider_missing')):
+            line = f'{coordinate} | {reason}'
+            if line not in lines:
+                lines.append(line)
+            if len(lines) == 8:
+                break
+    if lines:
+        lines.append('RAR unavailable for selected inputs. Use an admitted ZIP, DBF or verified '
+                     'technical CSV pair for the same issue, or a kernel with the required reader.')
     return tuple(lines)

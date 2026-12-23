@@ -134,7 +134,7 @@ class DependencyCheck:
                             installed=self.installed, loaded=self.loaded)
 
 
-def _check_module(check, rows, blocked_by):
+def _check_module(check, rows, blocked_by, *, deferred=False):
     from packaging.utils import canonicalize_name
     from packaging.specifiers import SpecifierSet
 
@@ -150,11 +150,13 @@ def _check_module(check, rows, blocked_by):
         check = replace(check, required=spec)
     try:
         extra = inspect_extra(check.module, check.group, check.distribution, specifier=constraint,
-                              load=blocked_by is None)
+                              load=blocked_by is None and not deferred)
     except MissingExtra as error:
         return check.failure(error)
     checked = replace(check, installed=_version(extra.installed), loaded=_version(extra.loaded))
-    return checked.blocked(blocked_by) if blocked_by else checked
+    if blocked_by:
+        return checked.blocked(blocked_by)
+    return replace(checked, status='deferred') if deferred else checked
 
 
 def inspect_requirements(extras, *, rar_required=None) -> tuple[DependencyCheck, ...]:
@@ -177,10 +179,11 @@ def inspect_task(task, *, local=False, options=None, profile=None, reopen=False)
     selected = [DependencyCheck(item.group, item.module, item.module, purpose=item.purpose,
                                 conditional=item.conditional) for item in modules]
     # Even RAR-only download preferences may be satisfied by verified local evidence.
-    return _inspect_modules(selected, rar_required=False)
+    # The regional inventory may be all records. Leave input opening to the selected parser.
+    return _inspect_modules(selected, rar_required=False, defer_readers=task == 'regional_mart')
 
 
-def _inspect_modules(selected, *, rar_required):
+def _inspect_modules(selected, *, rar_required, defer_readers=False):
     extras = tuple(dict.fromkeys(row.group for row in selected))
     if not selected or any(row.module not in EXTRA_MODULES.get(row.group, ()) for row in selected):
         raise ValueError('Select known notebook modules.')
@@ -205,7 +208,8 @@ def _inspect_modules(selected, *, rar_required):
         else:
             blocked = prerequisite if prerequisite in results and results[prerequisite].status != 'ready' else None
             try:
-                checked = _check_module(row, groups[row.group], blocked)
+                checked = _check_module(row, groups[row.group], blocked,
+                                        deferred=defer_readers and row.conditional)
             except (ImportError, OSError, TypeError, ValueError, AttributeError, RuntimeError):
                 checked = replace(row, status='failed', reason='import_failed')
         if row.group == 'rar' and rar_required is not None:

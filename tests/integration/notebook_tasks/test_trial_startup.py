@@ -136,6 +136,37 @@ def test_form_totals_distinguish_reused_subject_data_and_unattempted_work():
     counts = state['STARTUP']['Публикации источника']
     for item in ('selected=3', 'reused=1', 'processed=1', 'failed=1', 'not_attempted=1'):
         assert item in counts
+    assert '2026-05-01/form-0409101' in state['STARTUP']['Чтение архивов']
     lines = publication_review(manifest)
     assert '2026-05-01/form-0409101 | archive.rar_provider_missing' in lines
     assert not any('HTTP 403' in line for line in lines)
+
+
+def test_regional_readers_wait_for_real_inputs(monkeypatch):
+    from types import SimpleNamespace
+    seen = {}
+
+    def inspect(module, group, name, *, specifier, load):
+        seen[module] = load
+        return SimpleNamespace(installed='4.2', loaded=None)
+
+    monkeypatch.setattr(kernel, 'inspect_extra', inspect)
+    monkeypatch.setattr(kernel, 'rar_diagnostic', lambda: pytest.fail('unexpected extractor probe'))
+    rows = kernel.inspect_task('regional_mart', local=True, profile='ru-core-escrow')
+    assert {row.module for row in rows if row.status == 'deferred'} == {'xlrd', 'olefile', 'rarfile'}
+    assert all(not seen[name] for name in ('xlrd', 'olefile', 'rarfile'))
+    assert seen['xlsxwriter'] and seen['openpyxl']
+
+
+def test_saved_http_summary_omits_host_names_and_resets_before_retry():
+    from types import SimpleNamespace
+    from stratbox.sdk.notebook_diagnostics import clear_outcome, record_outcome
+    state = {}
+    manifest = {'publisher_access': {'unused.example': {'forbidden': 3, 'skipped': 12}},
+                'reused_from': 'previous'}
+    record_outcome(state, SimpleNamespace(manifest=manifest))
+    saved = state['STARTUP']['Доступ к публикациям']
+    assert 'HTTP 403 = 3' in saved and 'без отправки = 12' in saved
+    assert 'сохранённый' in saved and 'unused.example' not in saved
+    clear_outcome(state['STARTUP'])
+    assert not state['STARTUP']

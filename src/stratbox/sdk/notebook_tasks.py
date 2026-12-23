@@ -86,7 +86,7 @@ def _task_providers(state):
     if state.get("OPEN_RUN_ID") is not None:
         return None
     providers = state.get("PROVIDERS")
-    if state.get("TASK") not in {"banking_forms", "dbf_csv"} or "archive_reader" in (providers or {}):
+    if state.get("TASK") not in {"banking_forms", "dbf_csv", "regional_mart"} or "archive_reader" in (providers or {}):
         return providers
     for row in state.get("DEPENDENCY_CHECKS", ()):
         if row["group"] == "rar" and row["status"] == "optional":
@@ -286,7 +286,7 @@ def run_regional(state, *, root):
     print("Regional data root:", DATA_ROOT, "| Publisher policy:", NETWORK, "| Reuse:", REUSE, flush=True)
     with DataSpace.open(DATA_ROOT, create=opening is None and not isinstance(root, SharedRoot), mode=mode, network=NETWORK, reuse=REUSE,
                         parallelism=MAX_PARALLEL, provider_policy=policy(state, mode),
-                        providers=state.get("PROVIDERS") if opening is None else None) as space:
+                        providers=_task_providers(state) if opening is None else None) as space:
         if opening is not None:
             state.setdefault("STARTUP", {})["Этап"] = "Открытие выпуска"
             result = _reopen(space, "regional_mart", opening, resume=resume, preview=PREFLIGHT_ONLY)
