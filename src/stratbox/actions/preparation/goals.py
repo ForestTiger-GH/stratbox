@@ -122,7 +122,8 @@ class Goal:
         if self.edition is not None and not re.fullmatch('[a-f0-9]{64}', self.edition):
             raise ValueError('goals.invalid_edition')
         if self.periods:
-            days = tuple(date.fromisoformat(str(d)).isoformat() for d in self.periods)
+            days = tuple(selector(d) if self.target and self.target.startswith('minfin.')
+                         else date.fromisoformat(str(d)).isoformat() for d in self.periods)
             if len(set(days)) != len(days):
                 raise ValueError('goals.duplicate_period')
             object.__setattr__(self, 'periods', tuple(sorted(days)))

@@ -62,7 +62,10 @@ def lower(request, demands, inventory, binding):
     sources = [g for g in logical if by_key[g.key].demand.series]
     rest = [g for g in logical if not by_key[g.key].demand.series]
     chains = {}
-    for goal in (*sorted(sources, key=lambda g: len(by_key[g.key].demand.properties)), *rest):
+    groups = {}
+    sources.sort(key=lambda g: len(by_key[g.key].demand.properties))
+    last_source = sources[-1].key if sources else None
+    for goal in (*sources, *rest):
         key = goal.key
         route = by_key[key]
         d, entry = route.demand, route.entrance
@@ -76,6 +79,10 @@ def lower(request, demands, inventory, binding):
                 parents.append(source.value)
         if route.rejection:
             value = add('gap', key, share=False)
+        elif d.calculation:
+            value = add('calculate', key, parents, action=d.calculation, context=(goal.target, goal.inputs))
+            if 'records' in goal.retain:
+                writes.append(add('save_calculation', key, (value,), context=goal.target))
         elif goal.action:
             kind = 'deliver' if goal.action in DELIVERY else 'call'
             value = add(kind, key, parents, action=goal.action, share=False)
@@ -87,23 +94,35 @@ def lower(request, demands, inventory, binding):
                 else:
                     if entry.case == 'external':
                         if 'selection' not in goal.inputs:
-                            check = 'command.issue.select' if 'listing' in goal.inputs else 'operation.source.check'
-                            parents.append(add('check', key, action=check, context=context))
+                            if d.landing and 'listing' not in goal.inputs:
+                                page = add('index', key, action='operation.source.check',
+                                           context=(d.landing, request.known_at, request.network, goal.read_from))
+                                parents.append(add('check', key, (page,), action='command.issue.select', context=context))
+                            else:
+                                check = 'command.issue.select' if 'listing' in goal.inputs else 'operation.source.check'
+                                parents.append(add('check', key, action=check, context=context))
                         fetch = add('fetch', key, parents, action='operation.series.acquire', context=context)
                         parents = [fetch]
-                    source = add('original', key, parents, context=context)
+                    source = parents[0] if entry.case == 'linked' else add('original', key, parents, context=context)
                     if goal.result == 'originals':
                         value = source
                     else:
-                        native = add('extract', key, (source,), action='operation.series.extract_any',
+                        extraction = {'group': 'operation.records.extract_group',
+                                      'matrix': 'operation.series.extract_workbook'}.get(d.codec, 'operation.series.extract_any')
+                        native = add('extract', key, (source,), action=extraction,
                                      context=route.mask)
                     if 'originals' in goal.retain:
                         writes.append(add('save_original', key, (source,)))
                 if d.fields:
                     value = add('project', key, (native,), context=(d.profile, d.fields, d.controls, d.regions,
-                                                                  d.table, d.periods, d.edition))
+                                                                  d.table, d.periods, d.edition, goal.select if d.codec else ()))
                     if 'records' in goal.retain:
-                        writes.append(add('save_records', key, (value,), context=d.profile))
+                        if d.codec == 'group' and entry.case not in ('records', 'dataset'):
+                            # Save all requested siblings in one publication. A role requested
+                            # only in memory never joins this writer.
+                            groups.setdefault(native, []).append((key, value))
+                        else:
+                            writes.append(add('save_records', key, (value,), context=d.profile))
                     if d.properties:
                         action = ('operation.observations.align' if 'comparable' in d.properties
                                   else 'operation.observations.standardise')
@@ -124,6 +143,15 @@ def lower(request, demands, inventory, binding):
                 if 'wiki' in goal.retain:
                     writes.append(add('save_product', key, (value,), context=(goal.scope, d.product)))
         outputs[key] = Output(key, value, tuple(writes))
+        # A downstream delivery can reference a group. Seal its writer before
+        # processing the first non-source consumer.
+        if sources and key == last_source:
+            for native, members in groups.items():
+                index = add('save_group', members[0][0], (native, *(v for _, v in members)),
+                            context=tuple(k for k, _ in members))
+                for member, _ in members:
+                    old = outputs[member]
+                    outputs[member] = Output(member, old.value, (*old.writes, index))
     final = tuple(outputs[g.key] for g in request.goals)
     proof = tuple((r.demand, r.rejection, r.mask, r.eliminated,
                    (r.entrance.case, r.entrance.identity, r.entrance.pending) if r.entrance else ())

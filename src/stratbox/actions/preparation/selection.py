@@ -8,7 +8,7 @@ from importlib import import_module
 
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.space.occurrences import partition as issue_partition, after_cutoff
-from .goals import DELIVERY, references
+from .goals import DELIVERY, Ref, references
 
 
 @dataclass(frozen=True, slots=True)
@@ -28,6 +28,9 @@ class Demand:
     table: str = ''
     periods: tuple[str, ...] = ()
     edition: str = ''
+    codec: str = ''
+    landing: str = ''
+    calculation: str = ''
 
 
 def service(catalog, series):
@@ -82,7 +85,8 @@ def close(catalog, request, goal):
                 'operation.observations.align', 'operation.observations.standardise',
                 'operation.series.extract_any', 'operation.product.render', 'operation.calculate.formula',
                 'command.publication.scan', 'command.issue.select', 'command.material.inspect',
-                'command.product.verify', 'operation.records.open'}:
+                'command.product.verify', 'operation.records.open', 'operation.calculate.flow',
+                'operation.calculate.change', 'operation.calculate.ratio', 'operation.records.extract_group'}:
             raise ValueError('goals.explicit_action_requires_bound_authority')
         if goal.action in DELIVERY:
             if set(goal.parameters) - {'compression', 'max_bytes', 'max_members', 'max_output_bytes',
@@ -91,6 +95,22 @@ def close(catalog, request, goal):
         return Demand(goal.key)
     if 'readables' in goal.retain or 'wiki' in goal.retain and goal.result != 'wiki':
         raise ValueError('space.inapplicable_retention')
+    if goal.result == 'records' and 'dataset' in goal.inputs and goal.target in {
+            'minfin.budget.period_flows', 'minfin.nwf.liquid_assets'}:
+        definition = catalog.domains.get(goal.target, kind='calculation')
+        action = 'operation.calculate.flow' if 'command.calculate.flow' in definition.commands else 'operation.calculate.formula'
+        if (set(goal.inputs) != {'dataset'} or goal.select or goal.regions or goal.issue or goal.parameters
+                or goal.profile or goal.aligned_date or goal.table or goal.edition or goal.periods
+                or set(goal.retain) - {'records'}):
+            raise ValueError('goals.calculation_inputs')
+        return Demand(goal.key, calculation=action)
+    if goal.result == 'wiki' and 'reported' in goal.inputs:
+        catalog.domains.get(goal.target, kind='product')
+        if (goal.target != 'minfin.budget.overview' or set(goal.inputs) != {'reported', 'flows'}
+                or set(goal.retain) - {'wiki'} or goal.select or goal.regions or goal.profile
+                or goal.parameters or goal.table or goal.issue or goal.periods):
+            raise ValueError('goals.product_input_conflict')
+        return Demand(goal.key, product=goal.target)
     if goal.result == 'wiki' and ('columns' in goal.inputs or 'dataset' in goal.inputs):
         catalog.domains.get(goal.target, kind='product')
         if len(goal.inputs) != 1 or set(goal.retain) - {'wiki'} or goal.select or goal.regions:
@@ -119,9 +139,10 @@ def close(catalog, request, goal):
         day = owner.default_issue(goal.target)
     if not day:
         raise ValueError('goals.exact_issue_required')
+    codec = getattr(owner, 'COMPACT', '')
     if hasattr(owner, 'check_issue'):
         owner.check_issue(goal.target, day)
-    elif goal.table or goal.periods or goal.edition or day == 'rolling':
+    elif not codec and (goal.table or goal.periods or goal.edition or day == 'rolling'):
         if goal.result != 'originals' or day != 'rolling' or goal.edition:
             raise ValueError('goals.invalid_table')
     slot = catalog.routes.resolve(goal.target, purpose='originals')
@@ -129,18 +150,43 @@ def close(catalog, request, goal):
     if after_cutoff(slot, day, request.known_at):
         return Demand(goal.key, problem='historical_input_required')
     entrance = {'material', 'reference', 'listing', 'selection', 'dataset'}.intersection(goal.inputs)
+    linked = isinstance(goal.inputs.get('material'), Ref)
+    if linked:
+        ref = goal.inputs['material']
+        source = next((g for g in request.goals if g.key == ref.goal), None)
+        if (not codec or goal.result == 'originals' or ref.port != 'material' or not source
+                or source.target != goal.target or source.result != 'originals'
+                or (source.issue or day) != day):
+            raise ValueError('goals.material_reference_mismatch')
     if (len(entrance) > 1 or set(goal.inputs) - entrance - {'format', 'filename', 'sha256'}
-            or any(references(goal.inputs)) or any(goal.inputs[k] is None for k in entrance)):
+            or (any(references(goal.inputs)) and (not linked or set(goal.inputs) != {'material'})) or any(goal.inputs[k] is None for k in entrance)):
         raise ValueError('goals.ambiguous_entrance')
     if (goal.result == 'originals' and (set(goal.retain) - {'originals'} or goal.select or goal.profile)
             or 'dataset' in entrance and ('originals' in goal.retain or goal.result == 'originals')):
         raise ValueError('space.inapplicable_retention')
-    product = product_for(catalog, goal.target) if goal.result == 'wiki' else ''
+    product = product_for(catalog, goal.target) if goal.result == 'wiki' and not codec else ''
     # The source occurrence, supplied pins and read authority form one access partition.
     partition = fingerprint((goal.target, day, goal.inputs, goal.read_from,
                              request.network, request.known_at, goal.edition))
+    landing = getattr(getattr(record.publication, 'settings', None), 'index_url', '') if codec == 'matrix' else ''
     if goal.result == 'originals':
-        return Demand(goal.key, goal.target, day, partition=partition, edition=goal.edition or '')
+        return Demand(goal.key, goal.target, day, partition=partition, edition=goal.edition or '',
+                      codec=codec, landing=landing)
+    if codec:
+        roles = owner.table_roles(goal.target)
+        role = goal.table or roles[0]
+        if (role not in roles or goal.profile or goal.parameters or goal.aligned_date
+                or goal.result not in ('records', 'aligned')
+                or goal.result == 'aligned' and not hasattr(owner, 'align')
+                or codec == 'group' and (goal.select or goal.periods)
+                or codec == 'matrix' and goal.regions
+                or 'records' in goal.retain and (goal.regions or goal.periods or goal.select)
+                or 'dataset' in entrance):
+            raise ValueError('goals.invalid_compact_selection')
+        return Demand(goal.key, goal.target, day, profile=role, fields=(role,), table=role,
+                      partition=partition, periods=goal.periods, regions=goal.regions or (),
+                      properties=('comparable',) if goal.result == 'aligned' else (),
+                      edition=goal.edition or '', codec=codec, landing=landing)
     if hasattr(owner, 'plan_table'):
         return Demand(goal.key, goal.target, day, partition=partition, **owner.plan_table(goal),
                       properties=_properties(catalog, goal, day, product))

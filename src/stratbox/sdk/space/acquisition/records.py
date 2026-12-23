@@ -106,7 +106,17 @@ def _rows(data, ref, schema, use, max_rows):
         material, claim = _material(ref, data, max_rows)
         verify_claim(material, claim)
         yield from decode_rows(data, claim, lexical=use == 'universe')
-    elif schema in {'rosstat.population.regions.v1', 'rosstat.population.municipalities.v1'}:
+    elif schema == 'minfin.calculated':
+        if use != 'source':
+            raise ValueError('records.profile_required')
+        from ..execution.fiscal import reopen
+        yield from reopen(meta, data).rows
+    elif schema == 'statistical.matrix' and meta.get('writer') == 'compact_matrix':
+        if use != 'source':
+            raise ValueError('records.profile_required')
+        from stratbox.domains.minfin.records import decode
+        yield from decode(meta['target'], data, issue=meta['issue']).rows
+    elif schema and schema.startswith('rosstat.population.') and (schema.endswith('.compact') or schema.endswith('.v1')):
         from stratbox.domains.rosstat.common.population.records import observations, rows, table_metadata
         role, target = ref.member.partition('/')[0], meta['target']
         for row in rows(data, role, target, meta['issue'], metadata=table_metadata(ref),
@@ -162,6 +172,12 @@ def records_dataset(space, ref, box=None):
         with space.box() as selected:
             return records_dataset(space, ref, box=selected)
     meta = ref.metadata
+    if meta.get('schema') == 'minfin.calculated':
+        from ..execution.fiscal import reopen
+        return reopen(meta, space.read(ref))
+    if meta.get('writer') == 'compact_matrix':
+        from stratbox.domains.minfin.records import decode
+        return decode(meta['target'], space.read(ref), issue=meta['issue'])
     if not meta.get('dataset_shell'):
         raise ValueError('records.basis_required')
     if not space.store.check_members((ref,)):

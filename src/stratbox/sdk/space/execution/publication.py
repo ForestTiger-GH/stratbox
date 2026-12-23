@@ -97,7 +97,15 @@ class PublicationAccess:
         elif role in ('readables', 'technical'):
             display = readable_names(route, day, members)
         elif role == 'records':
-            info['record_names'] = record_names(self.routes, route, day, members, primary_table)
+            if info.get('writer') == 'compact_matrix':
+                from stratbox.actions.preparation.selection import service
+                owner = service(self._catalog, target)
+                if (getattr(owner, 'COMPACT', None) != 'matrix' or len(members) != 1
+                        or filename != owner.filename(target, day)):
+                    raise ValueError('records.invalid_matrix')
+                info['record_names'] = {next(iter(members)): filename}
+            else:
+                info['record_names'] = record_names(self.routes, route, day, members, primary_table)
         info.update(target=target, publication_id=route.publication_id, asset_id=route.asset_id,
                     issue=day, issue_id=day, slot=route.slot)
         info.setdefault('received_at', datetime.now(timezone.utc).isoformat())

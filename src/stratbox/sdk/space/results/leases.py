@@ -31,7 +31,8 @@ def goal_row(ctx, output, ordinal):
             state = 'cancelled'
     accepted = {k: ports[k] for k in PORTS.get(goal.result, ports) if k in ports}
     hashes = {k: identity(k, v) for k, v in accepted.items()}
-    refs = tuple(ref for index in output.writes for ref in ctx.values.get(index, {}).get('group', ()))
+    from ..execution.producers import written_refs
+    refs = written_refs(ctx, output)
     if refs and all(i not in ctx.failures for i in output.writes):
         accepted['group'] = refs
     assessment = accepted.get('assessment')

@@ -185,6 +185,9 @@ def _observe(space, access, request, goal, demand):
         return (Entrance('provided', rejection='historical_input_required'),)
     for case in ('material', 'dataset'):
         if case in inputs:
+            from stratbox.actions.preparation.goals import Ref
+            if isinstance(inputs[case], Ref):
+                return (Entrance('linked', demand.partition),)
             return (Entrance(case, demand.partition, pending=('validate_' + case,)),)
     route = space.routes.resolve(goal.target, purpose='originals')
     pin = inputs.get('reference')
@@ -196,7 +199,7 @@ def _observe(space, access, request, goal, demand):
     local = not force_remote and (space.mode != 'refresh' or pin is not None or request.network == 'offline')
     choices = []
     joint = None
-    if local and pin is None:
+    if local and pin is None and not demand.codec:
         try:
             joint = _joint_edition(access, request, goal, demand, route)
         except ValueError as error:
@@ -209,7 +212,11 @@ def _observe(space, access, request, goal, demand):
             allows = False
         if allows:
             try:
-                local_entry = _local(space, access, request, goal, demand, route, position, pin, joint)
+                if demand.codec:
+                    from ..acquisition.compact import local as compact_entry
+                    local_entry = compact_entry(space, access, request, demand, route, position, pin, _local_at)
+                else:
+                    local_entry = _local(space, access, request, goal, demand, route, position, pin, joint)
             except (FileNotFoundError, KeyError, ValueError, StratboxError) as error:
                 if str(error).startswith('space.inventory_limit'):
                     raise ValueError('goals.budget_exhausted') from error
@@ -217,6 +224,8 @@ def _observe(space, access, request, goal, demand):
             choices.append(local_entry)
         else:
             choices.append(Entrance(position, rejection='policy_blocked'))
+    if demand.codec and any(e.rejection in ('unusable', 'revision_conflict') for e in choices):
+        return tuple(Entrance(e.case, rejection=e.rejection or 'unresolved_edition') for e in choices)
     online = (not (request.known_at and (demand.table or demand.issue == 'rolling'))
               and pin is None and 'external' in goal.read_from and request.network != 'offline'
               and (request.network == 'registered' or goal.target.startswith('cbr.'))
@@ -242,7 +251,11 @@ def bind(space, plan):
             continue
         selected = next((e.reference for e in inventory[demand.key]
                          if e.case == 'records' and not e.rejection), None)
-        if selected:
+        if selected and demand.codec:
+            meta = getattr(selected, 'metadata', {})
+            if meta.get('source_sha256'):
+                batches.setdefault(demand.partition, set()).add(meta['source_sha256'])
+        elif selected:
             batches.setdefault(demand.partition, set()).add(selected.metadata['descriptor']['edition'])
     for demand in demands:
         if demand.partition not in batches:

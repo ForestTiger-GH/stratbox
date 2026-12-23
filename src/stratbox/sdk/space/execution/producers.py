@@ -21,9 +21,25 @@ class Call:
     parameters: Mapping
 
 
-def _selection(selection, demand, cut):
+def _source(ctx, demand):
+    slot = ctx.space.routes.resolve(demand.series, purpose='originals')
+    if demand.codec == 'group' and slot.publication_id != demand.series:
+        from stratbox.actions.model.targets import FeedTarget
+        return FeedTarget(slot.publication_id)
+    return demand.series
+
+
+def _selection(selection, demand, cut, ctx=None):
     entry, = selection.entries
-    if (entry.source_id != demand.series or (entry.issue_id or 'rolling') != demand.issue
+    allowed = {demand.series}
+    if demand.codec and ctx:
+        slot = ctx.space.routes.resolve(demand.series, purpose='originals')
+        allowed.add(slot.publication_id)
+        if entry.asset_id != slot.asset_id:
+            raise ValueError('goals.asset_mismatch')
+    if (entry.source_id not in allowed
+            or not (demand.landing and demand.issue == 'rolling')
+            and (entry.issue_id or 'rolling') != demand.issue
             or not _eligible_at(entry.metadata, cut)):
         raise ValueError('goals.asset_mismatch')
     return entry
@@ -49,17 +65,24 @@ def _body(ctx, goal, route, parent):
             raise ValueError('goals.format_mismatch')
         fmt = entry.format
         name = d.issue + '.json' if fmt == 'json' else asset_filename(entry)
+    if d.codec == 'group' and parent:
+        # Asset attribution is checked against the feed. Keep the approved
+        # publisher filename, including historical carrier exceptions.
+        name = entry.metadata.get('filename') or name
     if not name and material is not None:
         name = getattr(material, 'metadata', {}).get('filename')
         record = ctx.space._catalog.domains.get(d.series, kind='series')
         if not name and record.statistical_service:
             owner = service(ctx.space._catalog, d.series)
             if hasattr(owner, 'supplied_filename'):
-                name = owner.supplied_filename(d.series, d.issue)
+                name = owner.supplied_filename(d.series, d.issue) if fmt in (None, 'xlsx') or not d.codec else None
                 if not name and d.issue == 'rolling' and getattr(record.publication, 'locator', None):
                     from ..acquisition.sources import publisher_filename
                     name = publisher_filename(record.publication.locator)
-    item = accepted_original(ctx.space, ctx.box, slot, d.issue, material, name, fmt, inputs.get('sha256'),
+    issue = d.issue
+    if d.landing and issue == 'rolling':
+        issue = entry.issue_id if parent else getattr(material, 'metadata', {}).get('issue_id') or 'rolling'
+    item = accepted_original(ctx.space, ctx.box, slot, issue, material, name, fmt, inputs.get('sha256'),
                              decode=bool(route.mask))
     if d.edition and d.edition != item.material.identity.sha256:
         raise ValueError('goals.edition_mismatch')
@@ -77,7 +100,10 @@ def _body(ctx, goal, route, parent):
 
 
 def _render(ctx, goal, d, parent):
-    if d.series:
+    if 'reported' in goal.inputs:
+        from .fiscal import combine
+        dataset = combine(**ctx.resolve(goal.inputs))
+    elif d.series:
         dataset = parent['dataset']
     else:
         dataset = ctx.resolve(goal.inputs.get('columns', goal.inputs.get('dataset')))
@@ -94,25 +120,45 @@ def prepare(ctx, step):
     parent = ctx.values[step.requires[0]] if step.requires else {}
     if kind == 'gap':
         raise ValueError('goals.' + route.rejection)
+    if kind == 'calculate':
+        key = 'observations' if d.calculation == 'operation.calculate.flow' else 'dataset'
+        dataset = ctx.resolve(goal.inputs['dataset'])
+        if d.calculation == 'operation.calculate.flow':
+            if not dataset.source_id.startswith(('minfin.fedbud.', 'minfin.conbud.', 'minfin.subbud.')):
+                raise ValueError('goals.incompatible_budget')
+        elif dataset.source_id != 'minfin.nwf.flows':
+            raise ValueError('goals.incompatible_fund')
+        return Call(goal.target, {key: dataset}, {})
+    if kind == 'save_calculation':
+        from .fiscal import retain_calculation
+        return {'group': retain_calculation(ctx.space, goal.target, parent['dataset'])}
     if kind == 'call':
         return Call(goal.target, ctx.resolve(goal.inputs), goal.parameters)
     if kind == 'deliver':
         return ctx.deliver(goal)
+    if kind == 'index':
+        return Call(d.series, {'query': IssueQuery(mode='observed')}, {})
     if kind == 'check':
         query = IssueQuery(mode='rolling' if d.issue == 'rolling' else 'exact',
                            issues=() if d.issue == 'rolling' else (d.issue,), evaluated_at=ctx.request.known_at,
                            formats=(goal.inputs['format'],) if goal.inputs.get('format') else ())
+        if d.codec:
+            slot = ctx.space.routes.resolve(d.series, purpose='originals')
+            query = replace(query, asset_ids=(slot.asset_id,),
+                            mode='observed' if d.issue == 'rolling' else 'exact')
         args = {'query': query}
+        if 'listing' in parent:
+            args['listing'] = parent['listing']
         if 'listing' in goal.inputs:
             args['listing'] = goal.inputs['listing']
-        return Call(d.series, args, {})
+        return Call(_source(ctx, d), args, {})
     if kind == 'fetch':
         selection = goal.inputs.get('selection', parent.get('selection'))
-        entry = _selection(selection, d, ctx.request.known_at)
+        entry = _selection(selection, d, ctx.request.known_at, ctx)
         if parent.get('material') is not None:
             return dict(materials=(parent['material'],), asset=entry,
                         acquisition_evidence=parent.get('acquisition_evidence'))
-        return Call(d.series, {'selection': selection}, {})
+        return Call(_source(ctx, d), {'selection': selection}, {})
     if kind == 'original':
         source = _body(ctx, goal, route, parent)
         return {'source': source, 'material': source.material}
@@ -125,6 +171,14 @@ def prepare(ctx, step):
         payload = ({'physical': item.physical} if getattr(item, 'physical', None) is not None
                    else {'material': item.material})
         issue = {'issue_id': d.issue, 'source_name': item.filename, 'as_of': d.issue}
+        if d.codec:
+            if d.edition and item.material.identity.sha256 != d.edition:
+                raise ValueError('goals.edition_mismatch')
+            if d.codec == 'group':
+                return Call(d.series, {'material': item.material, 'issue': dict(issue, roles=route.mask)},
+                            {'issue_id': d.issue, 'format': item.format})
+            return Call(d.series, {'material': item.material, 'issue': {
+                'issue_id': item.issue, 'source_name': item.filename}}, {})
         if d.table:
             owner = service(ctx.space._catalog, d.series)
             options = owner.extraction_options(d.series, route.mask, issue)
@@ -132,12 +186,18 @@ def prepare(ctx, step):
         return Call(d.series, dict(payload, issue=issue), {'format': item.format, 'fields': route.mask})
     if kind == 'records':
         ref = route.entrance.reference
+        if d.codec:
+            from ..acquisition.compact import open_table
+            return open_table(ctx.space, d, ref)
         opened = ctx.space.open_records(ref, profile=ref.metadata['profile_id'],
                                         selection=ref.metadata['selection_id'])
         return {'dataset': opened['dataset']}
     if kind == 'dataset':
         return {'dataset': goal.inputs['dataset']}
     if kind == 'project':
+        if d.codec:
+            from ..acquisition.compact import project
+            return project(ctx.space, d, goal, parent)
         owner = service(ctx.space._catalog, d.series)
         source = parent['dataset']
         if d.table:
@@ -153,7 +213,13 @@ def prepare(ctx, step):
                 or not owner.covers(d.series, d.issue, table.coverage, d.profile, members=goal.select or ())):
             raise ValueError('goals.projection_failed')
         return {'dataset': table}
+    if kind == 'save_group':
+        from ..acquisition.compact import retain_group
+        return {'group': retain_group(ctx.space, d, [ctx.values[n] for n in step.requires[1:]])}
     if kind == 'save_records':
+        if d.codec:
+            from ..acquisition.compact import retain
+            return {'group': retain(ctx.space, d, route.entrance.reference, parent)}
         table = parent['dataset']
         ref = route.entrance.reference
         if (route.entrance.case == 'records' and ref.metadata['selection_id'] == table.coverage.scope
@@ -162,6 +228,8 @@ def prepare(ctx, step):
         stored = ctx.space.retain_records(profile=d.profile, dataset=table, selection=table.coverage.scope)
         return {'group': stored['references']}
     if kind == 'align':
+        if d.codec:
+            return Call(d.series, {'dataset': parent['dataset']}, {})
         return Call(d.series, {'dataset': parent['dataset']}, property_parameters(goal, d))
     if kind == 'render':
         return _render(ctx, goal, d, parent)
@@ -183,8 +251,12 @@ def finish(ctx, step, call, result):
     route = ctx.routes[step.owner]
     d = route.demand
     if step.kind == 'fetch':
-        outputs['asset'] = _selection(call.inputs['selection'], d, ctx.request.known_at)
+        outputs['asset'] = _selection(call.inputs['selection'], d, ctx.request.known_at, ctx)
     if step.kind == 'extract':
+        if d.codec:
+            item = ctx.values[step.requires[0]]['source']
+            outputs.update(issue=item.issue, source_hash=item.material.identity.sha256)
+            return outputs
         owner = service(ctx.space._catalog, d.series)
         if d.table:
             failures = {}
@@ -205,7 +277,7 @@ def substitute(ctx, value):
     if isinstance(value, Ref):
         output = ctx.outputs[value.goal]
         if value.port == 'group':
-            return tuple(ref for index in output.writes for ref in ctx.values[index]['group'])
+            return written_refs(ctx, output)
         return ctx.values[output.value][value.port]
     if isinstance(value, Members):
         return tuple(substitute(ctx, ref) for ref in value.refs)
@@ -214,3 +286,12 @@ def substitute(ctx, value):
     if isinstance(value, tuple):
         return tuple(substitute(ctx, item) for item in value)
     return value
+
+
+def written_refs(ctx, output):
+    """Expose just this goal's member even after an atomic multi-table commit."""
+    demand = ctx.routes[output.goal].demand
+    return tuple(ref for index in output.writes
+                 for ref in ctx.values.get(index, {}).get('group', ())
+                 if ctx.graph.steps[index].kind != 'save_group'
+                 or ref.member.partition('/')[0] == demand.table)
