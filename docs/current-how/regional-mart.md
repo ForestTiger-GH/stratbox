@@ -117,7 +117,7 @@ The subgroup is already included in the wider total.
 
 ## Interpret publication decisions
 
-The profiles `ru-core` and `ru-macro` use the period-specific sheet
+The profiles `ru-core`, `ru-core-escrow` and `ru-macro` use the period-specific sheet
 plans. The diagnostic profile `regional-mart-pilot-1` has a separate
 prepared-input contract. Select the same profile when previewing and
 executing the request.
@@ -265,7 +265,7 @@ the observation file refer to admitted inputs. The edition index and
 ## Publish and reopen a confirmed set
 
 The default public directory is `wiki/regional-mart/`. Incomplete results
-go under `partial/`. The core profile adds `ru-core/` under the corresponding
+go under `partial/`. The core profiles add `ru-core/` or `ru-core-escrow/` under the corresponding
 directory. Each public set contains just the three workbooks. A failed
 strict request (`allow_partial=False`) or an empty selection supplies no new
 books. Keep the last complete edition until a complete replacement is ready.

@@ -1,5 +1,7 @@
 # DataSpace operator guide
 
+See [Running and qualifying statistical routes](statistical-routes-completion.md) for compact population CSV, fiscal calculations, regional profiles and offline replay.
+
 See [Build, verify and deliver a data selection](operation-transitions.md) for goal planning, result roles, model snapshots, transient files and ZIP delivery.
 
 One resolved data root is the only storage address a managed call needs.
