@@ -1,5 +1,5 @@
 """cbr.project_finance.escrow source definition and explicit competence scope."""
-from stratbox.domains.cbr.errors.bindings.project_finance import METHODS_ESCROW_COVERAGE_OBSERVE, METHODS_ESCROW_DOCUMENT_DECODE, METHODS_TABLES_PROJECT_FINANCE_EXTRACTION_EXTRACT, METHODS_INTERPRETATION_PROJECT_FINANCE_INTERPRET
+from stratbox.domains.cbr.errors.bindings.project_finance import METHODS_ESCROW_ALIGNMENT, METHODS_ESCROW_COVERAGE_OBSERVE, METHODS_ESCROW_DOCUMENT_DECODE, METHODS_TABLES_PROJECT_FINANCE_EXTRACTION_EXTRACT, METHODS_INTERPRETATION_PROJECT_FINANCE_INTERPRET
 from stratbox.domains.cbr.errors.bindings.statistics import METHODS_ALIGNMENT_OBSERVATIONS_ALIGN, METHODS_VALIDATION_OBSERVATIONS_VALIDATE, CODECS_DECODE, CODECS_ENCODE
 from stratbox.domains.cbr.errors.bindings.publications import METHODS_PUBLICATIONS_ASSESSMENT_ASSESS, METHODS_MATERIALS_IDENTIFICATION_IDENTIFY, METHODS_PUBLICATIONS_REQUESTS_PREPARE_REQUEST, METHODS_PUBLICATIONS_DISCOVERY_SCAN, METHODS_PUBLICATIONS_SELECTION_SELECT
 from stratbox.actions.model.parameter_profiles import parameter_contracts
@@ -59,9 +59,9 @@ ESCROW = author_source(SeriesSpec(
             SourceRequirement(ESCROW_PUBLICATION.series_id, ESCROW_PUBLICATION.formats, issue_required=ESCROW_PUBLICATION.issue_model == 'dated', locator=ESCROW_PUBLICATION.locator, filename_pattern=ESCROW_PUBLICATION.filename_pattern, publication_kind=ESCROW_PUBLICATION.kind), Applicability(source_ids=frozenset({ESCROW_PUBLICATION.series_id})),
          direct_errors=METHODS_VALIDATION_OBSERVATIONS_VALIDATE),
         "command.observations.align": CommandSpec(
-            MethodRef("stratbox.domains.cbr.methods.alignment.observations:align"),
+            MethodRef("stratbox.domains.cbr.methods.alignment.project_finance:align"),
             MappingRules(ESCROW_PUBLICATION.series_id), Applicability(source_ids=frozenset({ESCROW_PUBLICATION.series_id})),
-         direct_errors=METHODS_ALIGNMENT_OBSERVATIONS_ALIGN),
+         direct_errors=METHODS_ALIGNMENT_OBSERVATIONS_ALIGN + METHODS_ESCROW_ALIGNMENT),
         "command.table.extract": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.tables.project_finance.extraction:extract"),
             ESCROW_TABLE, Applicability(source_ids=frozenset({ESCROW_PUBLICATION.series_id})),

@@ -76,6 +76,11 @@ _APPLICABILITY = {
 }
 
 
+def indicator_span(metric):
+    """Expose the same dated assertion to extraction, coverage and alignment."""
+    return tuple(date.fromisoformat(day) if day else None for day in _APPLICABILITY[metric])
+
+
 def escrow_comparable(metric, issue):
     """Regional books admit a closing value or a publisher-declared monthly flow."""
     first, last = _APPLICABILITY[metric]
