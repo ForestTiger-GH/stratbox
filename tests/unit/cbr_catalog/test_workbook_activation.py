@@ -32,3 +32,22 @@ def test_workbook_services_and_survey_have_disjoint_activation():
     assert binding.applicability.source_ids == {survey.id}
     assert set(binding.settings.values()) == {'publications', 'geography', 'workbook_indicators'}
     assert callable(binding.method.resolve())
+
+
+def test_public_directory_lists_held_scopes_and_only_executable_formulas():
+    from stratbox.domains.cbr.common.service import plan_table
+    from stratbox.sdk import Goal
+    from stratbox.sdk.analytical import cbr_workbooks as books
+
+    items = {item['code']: item for item in books.catalog()}
+    assert len(items) == 40
+    assert {k for k, item in items.items() if not item['rolling']} == {'C07', 'C08', 'C17', 'C18'}
+    assert {k for k, item in items.items() if item['alignment'] == 'native_only'} == {'F09', 'C20'}
+    assert 'overdue_share.rub' in items['C01']['calculated']
+    assert 'apk.debt.total' in items['C07']['calculated']
+    assert 'lpk.issued.source_fx' in items['C08']['calculated']
+    for item in items.values():
+        for key in item['calculated']:
+            plan = plan_table(Goal('calculation', target=item['series'], result='records', table=key))
+            assert plan['profile'] in item['profiles']
+            assert set(plan['fields'] + plan['controls']) <= set(item['tables'])

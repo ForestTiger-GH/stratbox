@@ -17,6 +17,33 @@ from .workbooks import BOOKS
 DERIVED = 'cbr.industry.derived'
 
 
+def calculated_tables(series):
+    """Report exactly the named derived requests supplied by this workbook family."""
+    book = BOOKS[series]
+    ratios = tuple(key.replace('overdue.', 'overdue_share.') for key in book.roles
+                   if key.startswith('overdue.'))
+    industry = tuple(member + '.' + key for member in ('apk', 'lpk') for key in book.roles
+                     if book.layout == 'X')
+    return ratios + industry
+
+
+def alignment_scope(series):
+    book = BOOKS[series]
+    if book.code == 'F09':
+        return 'native_only', 'budget_level_and_account_scope'
+    if book.code == 'C20':
+        return 'native_only', 'benchmark_structure'
+    if book.code == 'C16':
+        return 'conditional', 'issuance_heading_and_interval'
+    if book.code == 'F06':
+        return 'conditional', 'from_2019_07_01'
+    if book.layout == 'F':
+        return 'conditional', 'district_heading_date_and_activity_band'
+    if book.layout == 'M' or book.code == 'F08':
+        return 'conditional', 'reviewed_components_only'
+    return 'declared', ''
+
+
 def profiles(series):
     book = BOOKS[series]
     ids = [PROFILE.id]
@@ -94,6 +121,8 @@ def plan_table(goal):
         raise ValueError('cbr.sheet.table_required')
     parent = table
     profile = PROFILE.id
+    if table not in book.roles and table not in calculated_tables(goal.target):
+        raise ValueError('cbr.sheet.unknown_table')
     if table.startswith(('apk.', 'lpk.')) and book.layout == 'X':
         parent = table.split('.', 1)[1]
         profile = DERIVED

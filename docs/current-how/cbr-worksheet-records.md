@@ -2,13 +2,6 @@
 
 Use `stratbox.sdk.analytical.cbr_workbooks` for one worksheet, an explicit list or all declared worksheets from a publication. Each successful goal returns its own statistical table. Each retained table has an independently addressable CSV and an associated descriptor. Original bytes, native values, calculated values and formatted workbooks have separate lifetimes.
 
-- [Read a workbook](#read-a-workbook)
-- [Reuse records and align values](#reuse-records-and-align-values)
-- [Publish a coherent set](#publish-a-coherent-set)
-- [Series and role directory](#series-and-role-directory)
-- [Qualification and limits](#qualification-and-limits)
-- [APK and LPK](cbr-industry-records.md), [SORS](cbr-sors-snapshots.md) and [project finance](cbr-escrow.md)
-
 ## Read a workbook
 
 This example starts with an existing publisher file. The data root is a separate, initially empty directory or an existing Stratbox space. Inspect the workbook when reviewing a new format. Ordinary execution can skip this inspection call.
@@ -115,6 +108,8 @@ The native filename uses the public stem, occurrence, role, optional selection d
 ## Series and role directory
 
 The directory covers 40 series. The 38 non-district books declare 156 roles. Each of the two district books has three candidate roles subject to heading, period and grid checks. These numbers count declarations. They do not measure verified publisher coverage.
+
+Use `books.catalog()` to retrieve `tables`, `calculated`, `profiles`, `rolling` and `requires_heading` for each series. The `alignment` field reports the declared policy. A `conditional` entry carries an additional restriction. A `native_only` entry preserves the source and withholds automatic indicator mapping. The `restriction` field explains the decision. Every edition still needs its own validation.
 
 R denotes regional time series, A an activity or component history, X a dated industry matrix, M a mixed sheet and F a dated district grid. The three denomination suffixes are `total`, `rub` and `source_fx`. The latter follows the publication's foreign-currency perimeter, including precious metals where specified. The measurement unit can still be RUB.
 

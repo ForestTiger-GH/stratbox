@@ -4,9 +4,16 @@ from stratbox.domains.cbr.common.workbooks import BOOKS
 
 def catalog():
     """Enumerate registered roles independently of observed publisher editions."""
-    return tuple(dict(code=spec.code, series=spec.series, stem=spec.stem, layout=spec.layout, tables=spec.roles,
-                      rolling=spec.rolling, requires_heading=spec.layout in ('F', 'X'))
-                 for spec in BOOKS.values())
+    from stratbox.domains.cbr.common.service import alignment_scope, calculated_tables, profiles
+
+    def describe(spec):
+        scope, restriction = alignment_scope(spec.series)
+        return dict(code=spec.code, series=spec.series, stem=spec.stem, layout=spec.layout,
+                    tables=spec.roles, calculated=calculated_tables(spec.series), profiles=profiles(spec.series),
+                    rolling=spec.rolling, requires_heading=spec.layout in ('F', 'X') or spec.code == 'C16',
+                    alignment=scope, restriction=restriction)
+
+    return tuple(describe(spec) for spec in BOOKS.values())
 
 
 def inspect_workbook(target, data, *, checkpoint=None):
