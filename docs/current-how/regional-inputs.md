@@ -46,11 +46,29 @@ February and March flows unknown. An observed April can still use the
 observed March accumulation. A negative derived flow triggers a data check.
 The quarter or year requires every monthly flow in its calendar interval.
 
-Newly interpreted issuance records preserve the measurement header. The
-regional reader prefers a verified original of the same revision when
-available. If the record lacks this evidence, a `regional_flow_header_missing`
-diagnostic calls for a new extraction from the source workbook. Preserve the
-old snapshot when reproducing an earlier selection.
+The regional reader selects one delivery for each series and issue before
+it checks worksheet eligibility. A complete set of typed worksheet records
+takes precedence over the original from the same edition. Retained APK
+results take precedence over their industry operands. If a sheet was never
+retained, an identical verified original can supply the missing coverage.
+A pending worksheet control blocks that role, including fallback through
+the original or an older delivery. Use an explicit snapshot to reproduce
+an earlier selection. Mixed editions or duplicate worksheet roles in a
+pinned selection are rejected.
+
+The reader opens each selected table on demand and checks currencies
+across the selected siblings. Each monthly observation carries the index
+of its own input in the release evidence. Issuance records preserve the
+measurement header. A `regional_flow_header_missing` diagnostic calls for
+a new extraction from the source workbook.
+
+The offline regression in
+`tests/integration/space/test_regional_worksheet_parity.py` compares the
+64 lending and funding measures from 17 synthetic publications, in-memory
+tables and a reopened records-only space. It checks values, gaps, reporting
+dates, calculation methods, period inputs, coverage and worksheet identity.
+This comparison covers the fixture layouts. Historical publisher editions
+still require their own replay.
 
 The `currency_reconciliation` entry counts signed differences between
 published totals and the sum of ruble and foreign-currency groups over
