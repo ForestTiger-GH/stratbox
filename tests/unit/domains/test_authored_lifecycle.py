@@ -60,3 +60,19 @@ def test_assembly_rejects_unqualified_and_noncanonical_publications():
     mismatched_feed = replace(record.publication, title='Different publication contract')
     with pytest.raises(ValueError, match='lifecycle_rule_scope'):
         assemble_domain(replace(domain(record), common={'publications': {mismatched_feed.id: mismatched_feed}}))
+
+
+def test_parameters_are_part_of_the_authored_rule_even_if_the_base_contract_accepts_them():
+    from stratbox.actions.model.parameter_profiles import parameter_contracts
+
+    record = source()
+    key = 'command.table.extract'
+    before = record.commands[key]
+    updated = replace(before, parameters=parameter_contracts(('issue_id',)))
+    stale = replace(record, commands={key: updated})
+    assert before.semantic_rules == updated.semantic_rules
+    with pytest.raises(ValueError, match='domain.lifecycle_rule_scope'):
+        assemble_domain(domain(stale))
+    refreshed = author_source(stale, PROFILE)
+    assert refreshed.commands[key].semantic_rules != before.semantic_rules
+    assert assemble_domain(domain(refreshed)).series[record.id] == refreshed
