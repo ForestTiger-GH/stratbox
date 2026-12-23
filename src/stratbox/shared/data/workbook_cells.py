@@ -38,6 +38,7 @@ class SheetCells:
     columns: int
     cells: tuple[WorkbookCell, ...]
     merged_ranges: tuple[str, ...] = ()
+    visibility: str = 'visible'
 
     def cell(self, row: int, column: int) -> WorkbookCell | None:
         return next((cell for cell in self.cells if cell.row == row and cell.column == column), None)
@@ -81,6 +82,7 @@ class SelectedWorkbookCells:
 def validate_sheet_cells(sheet: SheetCells, *, checkpoint=None) -> None:
     """Validate retained cell evidence independently of an Excel decoder."""
     if (not isinstance(sheet, SheetCells) or not sheet.name or len(sheet.name) > 255
+            or sheet.visibility not in ('visible', 'hidden', 'veryHidden')
             or type(sheet.index) is not int or sheet.index < 0 or type(sheet.rows) is not int
             or type(sheet.columns) is not int or not 0 <= sheet.rows <= 1_048_576
             or not 0 <= sheet.columns <= 16_384 or len(sheet.cells) > 5_000_000):

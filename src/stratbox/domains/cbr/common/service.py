@@ -36,7 +36,7 @@ def declare(record):
     if book.layout in ('A', 'R', 'M'):
         commands['command.workbook.decode'] = CommandSpec(MethodRef(
             'stratbox.domains.cbr.methods.tables.statistics.extraction:decode',
-            work_dependencies=(WorkDependency('workbook_parser', 'revision', 'workbook.physical.v2'),)),
+            work_dependencies=(WorkDependency('workbook_parser', 'revision', 'workbook.physical.v3.' + book.code),)),
             commands['command.table.interpret'].settings, spec.applicability,
             parameters=parameter_contracts(('fields', 'statistical_selection')),
             direct_errors=(ErrorRef('statistics.invalid_selection'),))

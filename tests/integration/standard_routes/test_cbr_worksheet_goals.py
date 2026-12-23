@@ -199,3 +199,21 @@ def test_damaged_table_does_not_discard_valid_sibling(tmp_path):
             assert result.outcome != 'succeeded'
             assert result.goal(DEBT).output('dataset').table == DEBT
         assert [ref.metadata['table'] for ref in space.inventory(CORP, role='records')] == [DEBT]
+
+
+def test_hidden_duplicate_is_only_inventory_evidence(tmp_path):
+    from openpyxl import load_workbook
+    from stratbox.core.formats.spreadsheets.cells import read_workbook_cells
+    from stratbox.domains.cbr.methods.tables.decoded_workbooks import decoded_sheets
+    book = load_workbook(BytesIO(workbook(duplicate=True)))
+    book['врублях'].sheet_state = 'veryHidden'
+    data = BytesIO()
+    book.save(data)
+    payload = data.getvalue()
+    decoded = read_workbook_cells(payload)
+    names = {name for name, _ in decoded_sheets(decoded, payload, visible_only=True)}
+    assert 'врублях' not in names and 'в\u202fрублях' in names
+    assert {s.name for s in decoded.sheets if s.visibility == 'veryHidden'} == {'врублях'}
+    with DataSpace.open(tmp_path, mode='offline') as space:
+        tables, _ = _run(space, payload, retain=())
+        assert tables[0].semantics['sheet'] == 'в\u202fрублях'

@@ -178,7 +178,7 @@ def _original(source, sink, currencies):
         return matches
 
     selector = WorkbookSheetSelector('regional_finance', lambda names: selected(names)[0],
-                                     lambda first, names: selected(names))
+                                     lambda first, names: selected(names), visible_only=True)
     data = source.data()
     identity = ByteIdentity.of(data)
     book = read_workbook_cells_stream(BytesIO(data), identity,

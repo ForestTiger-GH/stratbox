@@ -129,7 +129,7 @@ def interpreted(workbook, material, settings, parameters, checkpoint):
     # and physical captions from the shared semantic signature across dates.
     layout = {"filename": source_name, "source_size": source_identity.size,
               "source_sha256": source_identity.sha256, "stream_sha256": seal.output.sha256,
-              "sheet_names": tuple(sheet.name for sheet in workbook.sheets),
+              "sheet_names": tuple(sheet.name for sheet in workbook.sheets if sheet.visibility == 'visible'),
               "currency_warnings_in_selection": warnings}
     semantics = {"source": settings.kind, "release_schema": "cbr.industry.v1", "layout": layout,
                  "industry_selection": selection.industry_codes,

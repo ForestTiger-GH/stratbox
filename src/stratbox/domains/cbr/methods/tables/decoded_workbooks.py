@@ -4,7 +4,7 @@ from stratbox.shared.data.workbook_cells import WorkbookCells, validate_sheet_ce
 from stratbox.shared.identity import ByteIdentity
 
 
-def decoded_sheets(workbook, original, *, formulas=False, checkpoint=None):
+def decoded_sheets(workbook, original, *, formulas=False, checkpoint=None, visible_only=False):
     """Return named row iterators without opening or converting a workbook.
 
     Cached mode exposes the decoder's typed cached values. Formula mode exposes
@@ -37,5 +37,6 @@ def decoded_sheets(workbook, original, *, formulas=False, checkpoint=None):
     result = []
     for sheet in workbook.sheets:
         validate_sheet_cells(sheet, checkpoint=checkpoint)
-        result.append((sheet.name, rows(sheet)))
+        if not visible_only or sheet.visibility == 'visible':
+            result.append((sheet.name, rows(sheet)))
     return tuple(result)

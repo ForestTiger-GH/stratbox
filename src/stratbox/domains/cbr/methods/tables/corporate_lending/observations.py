@@ -158,6 +158,8 @@ def extract_observations(flake, settings, *, periods=None, checkpoint=None, budg
     selected = set(periods) if periods else None
     records, diagnostics, available = [], [], set()
     for sheet in flake.sheets:
+        if getattr(sheet, 'visibility', 'visible') != 'visible':
+            continue
         if checkpoint is not None:
             checkpoint()
         selective_history = selected is not None and settings.layout == 'history'

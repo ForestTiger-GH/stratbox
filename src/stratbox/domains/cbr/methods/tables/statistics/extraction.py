@@ -60,6 +60,8 @@ def decode(inputs, settings, context):
             raise StratboxValueError('statistics.invalid_selection')
         return chosen[0]
 
-    selector = WorkbookSheetSelector('cbr.sheet.v1', first, lambda primary, names: selected(names), visible_only=True)
+    from stratbox.shared.data.codecs.identity import fingerprint
+    rule = 'cbr.sheet.v2.' + fingerprint((settings.series_id, tuple(sorted(fields))))
+    selector = WorkbookSheetSelector(rule, first, lambda primary, names: selected(names), visible_only=True)
     return workbook_decode(inputs, settings, context, sheet_selector=selector,
                            parameters=dict(context.parameters, workbook_sheet_scope='method'))

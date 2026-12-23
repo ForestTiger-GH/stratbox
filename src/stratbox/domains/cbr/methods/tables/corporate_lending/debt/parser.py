@@ -194,10 +194,11 @@ def parse_cbr_0105a_debt_corp_excel_bytes(
                 category=UserWarning,
             )
             workbook = open_ooxml_workbook(file_bytes, reset_dimensions=True)
-        sheets = tuple((worksheet.title, worksheet.iter_rows(values_only=True)) for worksheet in workbook.worksheets)
+        sheets = tuple((worksheet.title, worksheet.iter_rows(values_only=True)) for worksheet in workbook.worksheets
+                       if worksheet.sheet_state == 'visible')
     else:
         from stratbox.domains.cbr.methods.tables.decoded_workbooks import decoded_sheets
-        sheets = decoded_sheets(decoded, file_bytes, checkpoint=checkpoint)
+        sheets = decoded_sheets(decoded, file_bytes, checkpoint=checkpoint, visible_only=True)
     try:
         if not sheets:
             raise StratboxValueError('cbr.corporate_table_invalid', context={'condition': 'sheets_empty', 'series': 'debt', 'actual_count': len(sheets)})

@@ -66,7 +66,8 @@ def interpret(inputs, settings, context):
     if selected:
         from dataclasses import replace
         from stratbox.domains.cbr.methods.tables.statistics.matching import census
-        scanned = census(settings, native.sheets)
+        scanned = census(settings, (sheet for sheet in native.sheets
+                                    if getattr(sheet, 'visibility', 'visible') == 'visible'))
         roster = {item['name']: item['table'] for item in scanned
                   if item['state'] == 'candidate' and item['table'] in selected}
         native = replace(native, sheets=tuple(sheet for sheet in native.sheets if sheet.name in roster))
@@ -445,9 +446,11 @@ def _interpret(flakes, settings, *, row_bindings=(), period_bindings=(), strict=
         observations = []
         finding_start = len(diagnostics)
         cause_refs = deque(maxlen=32)
+        from stratbox.domains.cbr.common.workbooks import BOOKS
+        book = BOOKS.get(settings.series_id)
         for sheet in flake.sheets:
-            from stratbox.domains.cbr.common.workbooks import BOOKS
-            book = BOOKS.get(settings.series_id)
+            if book and getattr(sheet, 'visibility', 'visible') != 'visible':
+                continue
             if book and book.layout == 'F':
                 from stratbox.domains.cbr.methods.tables.statistics.matching import district_role
                 heading = next((str(c.value) for c in sheet.cells if c.row == c.column == 1), '')

@@ -232,7 +232,8 @@ def read_workbook_cells_stream(stream, identity: ByteIdentity, *, budget=None,
                 statistics[name] = dict(occupied=occupied, formulas=formulas, cell_types=types,
                     used_bounds=(min_row, min_col, max_row, max_col) if occupied else (),
                     merge_count=len(merges), dimension=dimension.get('ref', '') if dimension is not None else '')
-            value = SheetCells(name, index, rows, columns, tuple(cells), merges)
+            value = SheetCells(name, index, rows, columns, tuple(cells), merges,
+                               visibility=declared_sheets[index].get('state', 'visible'))
             validate_sheet_cells(value, checkpoint=checkpoint)
             return value
         if _probe is not None:

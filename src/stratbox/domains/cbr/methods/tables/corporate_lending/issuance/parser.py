@@ -140,10 +140,11 @@ def parse_workbook(content: bytes | ByteIdentity, *, source_name: str, source_ur
         with warnings.catch_warnings():
             warnings.filterwarnings("ignore", message="Workbook contains no default style.*", category=UserWarning)
             workbook = open_ooxml_workbook(content, reset_dimensions=True)
-        sheets = tuple((worksheet.title, worksheet.iter_rows(values_only=True)) for worksheet in workbook.worksheets)
+        sheets = tuple((worksheet.title, worksheet.iter_rows(values_only=True)) for worksheet in workbook.worksheets
+                       if worksheet.sheet_state == 'visible')
     else:
         from stratbox.domains.cbr.methods.tables.decoded_workbooks import decoded_sheets
-        sheets = decoded_sheets(decoded, content, checkpoint=checkpoint)
+        sheets = decoded_sheets(decoded, content, checkpoint=checkpoint, visible_only=True)
     try:
         seen: set[str] = set()
         records: list[dict[str, object]] = []
