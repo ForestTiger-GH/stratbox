@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from collections import Counter, defaultdict, deque
 from contextlib import ExitStack
-from time import sleep
+from time import monotonic_ns, sleep
 
 from stratbox.sdk.analytical.execution.progress import TaskCancelled
 from ..planning.named import bind
@@ -23,6 +23,9 @@ class Execution:
         self.payloads = Payloads(space.space_id, lease)
         self.selection_cache = {}
         self.calls, self.peak, self.released = Counter(), 0, 0
+        self.started = monotonic_ns()
+        self.measured = Counter()
+        self.settled = 0
         self.causes = {}
         self.consumers, self.pending = defaultdict(list), {}
         self.ready, self.users = deque(), Counter()
@@ -62,12 +65,41 @@ class Execution:
                         self.live[index][1][0].cancel()
                     stack.extend(self.graph.steps[index].requires)
 
+    def _measure(self, step, value):
+        """Count observed producer outputs once, regardless of logical fan-out."""
+        if step.kind == 'fetch':
+            materials = value.get('materials', ())
+            self.measured['acquired_materials'] += len(materials)
+            self.measured['acquired_bytes'] += sum(getattr(getattr(m, 'identity', None), 'size', 0)
+                                                  for m in materials)
+        elif step.kind in ('records', 'original'):
+            route = self.routes[step.owner]
+            if route.entrance and route.entrance.case in ('records', 'originals'):
+                self.measured['opened_members'] += 1
+                self.measured['opened_bytes'] += route.entrance.size
+        elif step.kind == 'extract':
+            if 'tables' in value:
+                self.measured['extracted_tables'] += len(value['tables'])
+                self.measured['extracted_csv_bytes'] += sum(len(b) for b in value['tables'].values())
+            elif isinstance(value.get('dataset'), dict):
+                self.measured['extracted_tables'] += len(value['dataset'])
+            else:
+                self.measured['extracted_tables'] += 1
+        elif step.kind in ('project', 'calculate', 'align_group'):
+            dataset = value.get('dataset')
+            rows = dataset if isinstance(dataset, tuple) else getattr(dataset, 'rows', None)
+            if isinstance(rows, (list, tuple)):
+                self.measured[step.kind + '_rows'] += len(rows)
+
     def _done(self, step, value=None, failure=None):
+        self.settled += 1
         if failure is not None:
             self.failures[step.index] = failure
             self.causes.setdefault(step.index, step.index)
-        elif self.users[step.index]:
-            self.values[step.index] = value
+        else:
+            self._measure(step, value)
+            if self.users[step.index]:
+                self.values[step.index] = value
         for parent in step.requires:
             self.users[parent] -= 1
             if not self.users[parent]:
@@ -167,7 +199,10 @@ class Execution:
                            len(r.eliminated) for r in self.graph.routes),
                        retained_bytes=sum(ref.size for ref in members.values()),
                        scratch_bytes=sum(v['offer'].size for v in values.values() if 'offer' in v))
-        metrics.update(membership_decisions=len(self.selection_cache),
+        metrics.update(logical_goals=len(rows), planned_steps=len(self.graph.steps),
+                       admitted_steps=sum(self.calls.values()), settled_steps=self.settled, verified_goals=verified,
+                       elapsed_ns=monotonic_ns() - self.started, observed=dict(self.measured),
+                       failed_steps=len(self.failures), membership_decisions=len(self.selection_cache),
                        coordinator=self.run.progress.terminal_work())
         restricted = sum(row['assessment_status'] not in (None, 'complete') for row in rows)
         coverage = ('unknown' if status == 'unknown' else

@@ -92,7 +92,8 @@ def lower(request, demands, inventory, binding):
                 writes.append(add('save_calculation', key, (value,), context=goal.target))
         elif goal.action:
             kind = 'deliver' if goal.action in DELIVERY else 'call'
-            value = add(kind, key, parents, action=goal.action, share=False)
+            value = add(kind, key, parents, action=goal.action,
+                        context=(goal.target, goal.inputs, goal.parameters), share=kind == 'call')
         else:
             if entry:
                 context = d.partition, entry.identity

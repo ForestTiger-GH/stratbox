@@ -9,6 +9,7 @@ from importlib import import_module
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.space.occurrences import partition as issue_partition, after_cutoff
 from .goals import DELIVERY, Ref, references
+from .composition import COMPUTE, check_composition
 
 
 @dataclass(frozen=True, slots=True)
@@ -123,11 +124,15 @@ def close(catalog, request, goal):
         definition = catalog.actions.get(goal.action)
         if set(goal.inputs) - definition.inputs.keys():
             raise ValueError('goals.unknown_input')
+        if goal.action in COMPUTE:
+            check_composition(goal, request.limits)
+            return Demand(goal.key)
         if goal.action not in DELIVERY and goal.action not in {
                 'operation.observations.align', 'operation.observations.standardise',
                 'operation.series.extract_any', 'operation.product.render', 'operation.calculate.formula',
                 'command.publication.scan', 'command.issue.select', 'command.material.inspect',
-                'command.product.verify', 'operation.records.open', 'operation.calculate.flow',
+                'command.product.verify', 'operation.series.extract_workbook', 'operation.observations.validate',
+                'operation.records.open', 'operation.calculate.flow',
                 'operation.calculate.change', 'operation.calculate.ratio', 'operation.records.extract_group'}:
             raise ValueError('goals.explicit_action_requires_bound_authority')
         if goal.action in DELIVERY:
