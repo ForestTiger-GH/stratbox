@@ -50,9 +50,9 @@ class DataLifecycleSpec:
             if not isinstance(self.calendar, CalendarRule) or not isinstance(self.revision, RevisionRule):
                 raise StratboxTypeError('domain.lifecycle_rules_required')
             if self.calendar.source_id != self.target_id or self.revision.source_id != self.target_id:
-                raise StratboxValueError('domain.lifecycle_rule_scope')
+                raise StratboxValueError('domain.lifecycle_rule_scope', context={'reason': 'calendar_scope'})
         elif self.calendar is not None or self.revision is not None:
-            raise StratboxValueError('domain.lifecycle_rule_scope')
+            raise StratboxValueError('domain.lifecycle_rule_scope', context={'reason': 'non_source_calendar'})
         for name in ('limitations', 'expected_members', 'reference_dependencies', 'retained_entrances', 'quantity_kinds'):
             values = tuple(getattr(self, name))
             if any(not isinstance(value, str) or not value for value in values) or len(values) != len(set(values)):
@@ -399,7 +399,7 @@ class DomainSpec:
         object.__setattr__(self, 'errors', tuple(self.errors))
         from stratbox.shared.data.qualifications import RuleDefinition
         if any(not isinstance(value, RuleDefinition) or key != value.ref.rule_id for key, value in self.rules.items()):
-            raise StratboxValueError('domain.lifecycle_rule_scope')
+            raise StratboxValueError('domain.lifecycle_rule_scope', context={'reason': 'rule_key'})
         object.__setattr__(self, 'rules', freeze(self.rules))
         collections = tuple(self.collections)
         if not all(isinstance(item, SourceCollection) for item in collections):

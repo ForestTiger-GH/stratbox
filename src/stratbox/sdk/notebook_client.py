@@ -17,7 +17,7 @@ from stratbox.shared.build import implementation_identity
 from stratbox.sdk.launch_settings import LaunchError
 from stratbox.sdk.binding import ObjectGrant, RootRequest
 from stratbox.sdk.notebook_output import clear_transfer, present_result
-from stratbox.sdk.notebook_diagnostics import record_requirements
+from stratbox.sdk.notebook_diagnostics import catalog_failure, clear_outcome, record_requirements
 from stratbox.sdk.notebook_requirements import DependencyCheck, inspect_task
 from stratbox.sdk.notebook_tasks import (
     open_workspace, publication_request, replay_regional, review_regional, run_regional, run_task,
@@ -429,22 +429,30 @@ class NotebookClient:
 
     def review(self, state):
         report = state["STARTUP"]
-        for key in ("Повторная проверка", "Блокировка", "План"):
+        _require_idle(state)
+        clear_outcome(report)
+        for key in ("Повторная проверка", "Блокировка", "План", "Каталог", "Сбой проверки", "Закрытие"):
             report.pop(key, None)
         report.update({"Этап": "Проверка", "Готовность": "проверка не завершена",
                        "Чтение": "не проверено", "Право публикации": "не проверено", "Публикация": "не запрошена"})
-        requested = self._check(state, reviewing=True)
-        self.close(state)
-        _reset(state)
-        self.phase = "checking"
-        self.request = requested
         try:
+            requested = self._check(state, reviewing=True)
+            self.close(state)
+            _reset(state)
+            self.phase = "checking"
+            self.request = requested
             if self.request != self.checked or self.selection != _selection(state):
                 report["Этап"] = "Библиотеки"
                 extras, versions = _validate(state, self.request)
                 state["INSTALLATION"].update(extras=extras, versions=versions)
                 self.selection = _selection(state)
                 self.checked = self.request
+            if not (self.regional and self.request.opening):
+                report["Этап"] = "Каталог"
+                from stratbox.actions.catalog import catalog_snapshot
+                catalog_snapshot()  # Shared cached snapshot used by DataSpace.open.
+                report["Каталог"] = "готов"
+            report["Этап"] = "Рабочая область"
             if isinstance(self.request.root, Path):
                 state["DATA_ROOT"] = self.request.root
             if isinstance(self.request.root, SharedRoot):
@@ -466,11 +474,26 @@ class NotebookClient:
         except BaseException as exc:
             self.phase = "failed"
             report["Готовность"] = "остановлено"
-            self.close(state)
+            report["Сбой проверки"] = report["Этап"]
+            if report["Этап"] == "Каталог":
+                report["Каталог"] = catalog_failure(exc)
+                print("Каталог ·", report["Каталог"], flush=True)
+            try:
+                self.close(state)
+            except Exception:
+                report["Закрытие"] = "Проверьте освобождение рабочей области."
+            state["workspace"] = None
+            try:
+                _reset(state)
+            except Exception:
+                report["Закрытие"] = "Проверьте освобождение рабочей области."
+            if report["Этап"] == "Каталог":
+                raise
             if isinstance(exc, LaunchError):
                 if exc.code.startswith("STATE_"):
                     report["Этап"] = "Рабочее состояние"
                 report.update(exc.checks)
+                report["Сбой проверки"] = report["Этап"]
                 report[report["Этап"]] = str(exc)
             elif self._shared and isinstance(exc, OSError) and report["Этап"] not in ("Чтение", "Право публикации"):
                 message = "STORAGE_ACCESS_FAILED · Проверьте рабочий каталог и доступ к данным."
@@ -491,6 +514,7 @@ class NotebookClient:
         startup["Готовность"] = "повторная проверка"
         requested = self._check(state)
         _reset(state)
+        clear_outcome(startup)
         if (not state["WORKSPACE_READY"] or requested != self.request
                 or self.phase not in {"reviewed", "completed", "presented"}
                 or (self._shared and self.phase != "reviewed")):
@@ -603,7 +627,9 @@ class NotebookClient:
             self.close(state, transfers=False)
             return
         try:
+            state["STARTUP"]["Этап"] = "Проверка файлов и выдача"
             present_result(state)
+            state["STARTUP"]["Этап"] = "Результаты"
         finally:
             if not state.get("KEEP_OPEN", False):
                 self.close(state, transfers=False)

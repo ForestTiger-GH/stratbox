@@ -94,3 +94,50 @@ def record_requirements(state, checks):
     if any(check.group == 'rar' and check.status == 'optional' for check in checks):
         print('Сжатый RAR недоступен. Можно использовать ZIP и DBF. Подробности в проверке 6.')
     return {check.module: check.installed for check in checks if check.status == 'ready'}
+
+
+def catalog_failure(error):
+    """Use only the public code and declared, validated lifecycle identifiers."""
+    from stratbox.shared.errors import StratboxError, standard_error_catalog
+
+    code, details = "CATALOG_ASSEMBLY_FAILED", ""
+    if isinstance(error, StratboxError):
+        try:
+            definition = standard_error_catalog()[error.code]
+            code = error.code
+            if code == "domain.lifecycle_rule_scope":
+                safe = definition.validate_context(error.context)
+                details = "".join(f" · {key}={safe[key]}" for key in
+                    ("reason", "domain_ref", "record_ref", "action_ref", "rule_ref") if key in safe)
+        except Exception:
+            # Even a broken error catalog must not replace the first failure.
+            pass
+    return (code + details + " · Обработка данных не началась. "
+            "Проверьте версию исходников и откройте исправленный комплект в чистой сессии.")
+
+
+def record_outcome(state, result):
+    from collections.abc import Mapping
+
+    manifest = getattr(result, "manifest", None)
+    if not isinstance(manifest, Mapping):
+        return
+    report = state.setdefault("STARTUP", {})
+    outcome, metrics = manifest.get("outcome") or {}, manifest.get("metrics") or {}
+    for key, value in (("Итог расчёта", outcome.get("execution")), ("Покрытие", outcome.get("coverage")),
+                       ("Выпуск выборки", metrics.get("publication_status"))):
+        if isinstance(value, str) and value.isascii() and len(value) <= 48 and value.replace("_", "").isalnum():
+            report[key] = value
+    counts = []
+    for key in ("selected", "reused", "processed", "failed", "missing", "not_attempted"):
+        count = metrics.get(key + "_publications")
+        if type(count) is int and count >= 0:
+            counts.append(f"{key}={count}")
+    if counts:
+        report["Публикации источника"] = " · ".join(counts)
+
+
+def clear_outcome(report):
+    for key in ("Итог расчёта", "Покрытие", "Выпуск выборки", "Публикации источника",
+                "Проверено файлов", "Выдача", "Отправка в браузер"):
+        report.pop(key, None)

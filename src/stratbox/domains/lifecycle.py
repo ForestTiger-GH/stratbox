@@ -15,6 +15,7 @@ from stratbox.shared.data.history.policy import RevisionRule
 from stratbox.shared.data.qualifications import RuleDefinition, RuleRef, ScopeRef
 from stratbox.shared.time.calendars import CalendarRule
 from stratbox.shared.errors import StratboxValueError, StratboxTypeError
+from stratbox.shared.errors.context import reference_context
 
 
 @dataclass(frozen=True, slots=True)
@@ -141,6 +142,12 @@ def author_product(record, *, scientific_scope, limitations, status='partial_sco
         limitations=limitations, status=status, mode='not_applicable')
 
 
+def _scope_error(domain, record, reason, action_id=None, ref=None):
+    context = reference_context(domain_ref=domain.id, record_ref=record.id,
+        action_ref=action_id, rule_ref=getattr(ref, 'rule_id', None))
+    return StratboxValueError('domain.lifecycle_rule_scope', context={'reason': reason, **context})
+
+
 def assemble_domain(domain):
     """Collect authored rule references; never repair or enrich declarations."""
     rules = dict(domain.rules)
@@ -155,7 +162,7 @@ def assemble_domain(domain):
         if isinstance(publication, PublicationSpec):
             canonical = publications.get(publication.id)
             if canonical is not None and publication != canonical:
-                raise StratboxValueError('domain.lifecycle_rule_scope')
+                raise _scope_error(domain, record, 'publication_conflict')
             if publication.lifecycle is None:
                 raise StratboxValueError('domain.invalid_lifecycle')
             seen[(type(publication), publication.id)] = publication
@@ -172,20 +179,21 @@ def assemble_domain(domain):
                 refs.add(ref)
                 if kind is None:
                     if ref.rule_id not in rules:
-                        raise StratboxValueError('domain.lifecycle_rule_scope')
+                        raise _scope_error(domain, record, 'missing_rule', action_id, ref)
                     continue
-                if (ref.rule_id != record.id + '.' + action_id.removeprefix('command.')
-                        or ref.identity != _rule_identity(record.id, action_id, spec,
-                            _declaration_identity(record, record.lifecycle))):
-                    raise StratboxValueError('domain.lifecycle_rule_scope')
+                if ref.rule_id != record.id + '.' + action_id.removeprefix('command.'):
+                    raise _scope_error(domain, record, 'rule_id', action_id, ref)
+                if ref.identity != _rule_identity(record.id, action_id, spec,
+                        _declaration_identity(record, record.lifecycle)):
+                    raise _scope_error(domain, record, 'stale_identity', action_id, ref)
                 definition = RuleDefinition(ref, kind, ScopeRef('source', record.id),
                     (spec.method.locator,), ('value.canonical', 'value.manifest'))
                 existing = rules.get(ref.rule_id)
                 if existing is not None and existing != definition:
-                    raise StratboxValueError('domain.lifecycle_rule_scope')
+                    raise _scope_error(domain, record, 'definition_conflict', action_id, ref)
                 rules[ref.rule_id] = definition
         if set(record.lifecycle.qualification_rules) != refs:
-            raise StratboxValueError('domain.lifecycle_rule_scope')
+            raise _scope_error(domain, record, 'reference_set')
     return replace(domain, rules=rules)
 
 

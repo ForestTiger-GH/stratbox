@@ -179,6 +179,20 @@ def publication_review(manifest):
             lines.insert(0, 'Access details for the saved run:')
         lines.append('Keep the same data root. Check publisher access before retrying. '
                      'For local processing supply the original files and choose NETWORK = "offline".')
+    failures = dict(metrics.get('reader_failures') or {})
+    for code, report in (metrics.get('forms') or {}).items():
+        for day, issue in (report.get('issues') or {}).items():
+            for diagnostic in issue.get('diagnostics') or ():
+                if diagnostic in ('archive.rar_extractor_unavailable', 'archive.rar_provider_missing'):
+                    failures[f'{day}/form-0409{code}'] = diagnostic
+    if failures:
+        import re
+        for coordinate, reason in list(failures.items())[:8]:
+            if (re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}/form-0409[0-9]{3}', coordinate)
+                    and reason in ('archive.rar_extractor_unavailable', 'archive.rar_provider_missing')):
+                lines.append(f'{coordinate} | {reason}')
+        lines.append('RAR unavailable for selected inputs. Use an admitted ZIP, DBF or verified '
+                     'technical CSV pair for the same issue, or a kernel with the required reader.')
     lines.extend(_regional_review(metrics))
     if acquisition.get('selected'):
         lines.append(f"Accepted inputs: {dict(acquisition['selected'])}")

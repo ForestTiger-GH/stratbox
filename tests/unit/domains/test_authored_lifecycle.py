@@ -71,8 +71,12 @@ def test_parameters_are_part_of_the_authored_rule_even_if_the_base_contract_acce
     updated = replace(before, parameters=parameter_contracts(('issue_id',)))
     stale = replace(record, commands={key: updated})
     assert before.semantic_rules == updated.semantic_rules
-    with pytest.raises(ValueError, match='domain.lifecycle_rule_scope'):
+    with pytest.raises(ValueError, match='domain.lifecycle_rule_scope') as caught:
         assemble_domain(domain(stale))
+    from stratbox.shared.errors import standard_error_catalog
+    context = standard_error_catalog()[caught.value.code].validate_context(caught.value.context)
+    assert context == {'reason': 'stale_identity', 'record_ref': record.id,
+        'domain_ref': domain(stale).id, 'action_ref': key, 'rule_ref': before.semantic_rules[0].rule_id}
     refreshed = author_source(stale, PROFILE)
     assert refreshed.commands[key].semantic_rules != before.semantic_rules
     assert assemble_domain(domain(refreshed)).series[record.id] == refreshed

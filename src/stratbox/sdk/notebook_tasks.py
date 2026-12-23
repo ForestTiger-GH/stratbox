@@ -177,7 +177,9 @@ def run_task(state):
     result = None
     task_handle = None
     preflight = None
+    report = state.setdefault("STARTUP", {})
     if OPEN_RUN_ID is None:
+        report["Этап"] = "Проверка задания"
         try:
             if TASK == "banking_forms":
                 from stratbox.sdk.analytical.forms.banking import selected_subjects
@@ -185,6 +187,8 @@ def run_task(state):
                 print("Selected registrations per form and namespace:",
                       {code: dict(Counter(row[0] for row in rows)) for code, rows in subjects.items()})
             plan = workspace.prepare(TASK, **OPTIONS)
+            if DISCOVER:
+                report["Этап"] = "Поиск публикаций"
             preflight = workspace.preflight(plan, discover=True) if DISCOVER else workspace.preflight(plan)
             state["preflight"] = preflight
             print("Preflight:", preflight.summary(), flush=True)
@@ -202,7 +206,10 @@ def run_task(state):
                 workspace.close()
                 state["WORKSPACE_READY"] = False
 
+    if not PREFLIGHT_ONLY:
+        report["Этап"] = "Выполнение"
     if OPEN_RUN_ID is not None:
+        report["Этап"] = "Открытие выпуска"
         result = _reopen(workspace, TASK, OPEN_RUN_ID, resume=resume, preview=PREFLIGHT_ONLY)
         if result is not None:
             print("Reopened run", result.run_id)
@@ -241,6 +248,8 @@ def run_task(state):
 
     state["result"] = result
     if result is not None:
+        from stratbox.sdk.notebook_diagnostics import record_outcome
+        record_outcome(state, result)
         status = (result.manifest.get("outcome") or {}).get("execution")
         if status in ("failed", "cancelled", "unknown", "partial"):
             print("STRATBOX", status.upper(), "· Check Results for diagnostics and verified files.")
@@ -279,8 +288,10 @@ def run_regional(state, *, root):
                         parallelism=MAX_PARALLEL, provider_policy=policy(state, mode),
                         providers=state.get("PROVIDERS") if opening is None else None) as space:
         if opening is not None:
+            state.setdefault("STARTUP", {})["Этап"] = "Открытие выпуска"
             result = _reopen(space, "regional_mart", opening, resume=resume, preview=PREFLIGHT_ONLY)
         else:
+            state.setdefault("STARTUP", {})["Этап"] = "Проверка задания"
             inputs = {} if ARCHIVE_FOLDER is None else {"archive_folder": ARCHIVE_FOLDER}
             inputs.update({key: value for key, value in (("as_of", AS_OF), ("date_to", DATE_TO),
                            ("network_targets", NETWORK_TARGETS)) if value is not None})
@@ -306,10 +317,16 @@ def run_regional(state, *, root):
                     print(item.target, item.issue, item.action, "" if isinstance(root, SharedRoot) else item.path)
                 print("Full review: preflight.items | Gaps: preflight.gaps")
             if not PREFLIGHT_ONLY:
+                state["STARTUP"]["Этап"] = "Выполнение"
                 result = space.run(plan)
         if result is not None:
+            from stratbox.sdk.notebook_diagnostics import record_outcome
             state["result"] = result
+            record_outcome(state, result)
+            state["STARTUP"]["Этап"] = "Проверка файлов и выдача"
             books = result.downloads()
+            state["STARTUP"]["Проверено файлов"] = len(books)
+            state["STARTUP"]["Выдача"] = f"книг доступно = {len(books)}"
             if IN_COLAB and AUTO_DOWNLOAD and books and not COVERAGE_ZIP:
                 from stratbox.sdk.notebook_output import offer_files
                 offer_paths = offer_files(state, space, result)
@@ -346,15 +363,21 @@ def run_regional(state, *, root):
     else:
         print("Preflight only. No archive import or edition requested.")
     if IN_COLAB and AUTO_DOWNLOAD and books:
+        offered = 0
+        state["STARTUP"]["Отправка в браузер"] = "недоступна"
         try:
             from google.colab import files
         except ImportError:
             print("Browser downloads are unavailable. Use the verified paths or reopen the run.")
             files = None
         paths = (coverage_zip,) if COVERAGE_ZIP else offer_paths
+        if files:
+            state["STARTUP"]["Отправка в браузер"] = f"0/{len(paths)}"
         for book in (paths if files else ()):
             try:
                 files.download(str(book))
+                offered += 1
+                state["STARTUP"]["Отправка в браузер"] = f"{offered}/{len(paths)} · получение не подтверждено"
                 print("Offered to the browser. Receipt is unconfirmed.")
             except Exception as error:
                 print(f"Browser download failed ({type(error).__name__}). Reopen run {result.run_id}.")

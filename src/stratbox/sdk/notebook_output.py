@@ -185,6 +185,8 @@ def present_result(state):
     print("Run ID:", run_id, "| Execution:", outcome["execution"], "| Coverage:", outcome["coverage"], flush=True)
 
     files, downloads = result.presentation()
+    startup = state.setdefault("STARTUP", {})
+    startup["Проверено файлов"] = len(files)
     main_products, reports = [], []
     if "space_members" in manifest:
         # The verified paths follow the saved selection. Earlier revisions can share a public name.
@@ -231,7 +233,8 @@ def present_result(state):
 
     delivery_counts = Counter(product["delivery"] for product in main_products)
     delivery_summary = ", ".join(f"{count} {status}" for status, count in sorted(delivery_counts.items()))
-    print("Delivery (main products):", delivery_summary or "no main products")
+    startup["Выдача"] = delivery_summary or "no main products"
+    print("Delivery (main products):", startup["Выдача"])
     from stratbox.sdk.notebook import publication_review
     for line in publication_review(manifest):
         print(line)
@@ -337,14 +340,19 @@ def present_result(state):
         if workspace is not None and not state.get("DOWNLOAD_ZIP", False):
             downloads = offer_files(state, workspace, result)
         try:
+            startup["Отправка в браузер"] = "недоступна"
             from google.colab import files as colab_files
         except Exception as error:
             print(f"Browser downloads unavailable ({type(error).__name__}). Run ID {run_id}. "
                   "Use the paths shown above.")
         else:
+            offered = 0
+            startup["Отправка в браузер"] = f"0/{len(downloads)}"
             for path in downloads:
                 try:
                     colab_files.download(str(path))
+                    offered += 1
+                    startup["Отправка в браузер"] = f"{offered}/{len(downloads)} · получение не подтверждено"
                     print("Offered to the browser. Receipt is unconfirmed.")
                 except Exception as error:
                     print(f"Browser download failed ({type(error).__name__}). Run ID {run_id}. "

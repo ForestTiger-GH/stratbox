@@ -282,14 +282,18 @@ def _hosted_source(home):
     root = home / ("stratbox-" + REVISION)
     if home.resolve() != home:
         raise LaunchError("SOURCE_INCOMPATIBLE", "Проверьте каталог исходников.")
-    if root.exists():
-        if globals().get("_STRATBOX_HOSTED_TREE") != (REVISION, _tree_digest(root)):
+    marker = globals().get("_STRATBOX_HOSTED_TREE")
+    if marker is not None:
+        previous = globals().get("_STRATBOX_HOSTED_ROOT")
+        if (not isinstance(previous, Path) or previous.name != root.name
+                or previous.resolve() != previous or not previous.is_relative_to(home)
+                or not previous.is_dir() or marker != (REVISION, _tree_digest(previous))):
             raise LaunchError("SOURCE_INCOMPATIBLE", "Копия исходников не подтверждена. Начните чистую сессию Colab.")
-        return root
+        return previous
     if (NETWORK not in ("registered", "cbr") or RUN_MODE not in ("update", "refresh")
             or HTTP_POLICY != "auto" or OPEN_RUN_ID is not None or RESUME_PUBLICATION
             or PREFLIGHT_ONLY):
-        raise LaunchError("SOURCE_INCOMPATIBLE", "Для этого режима требуется распакованная публичная версия Stratbox.")
+        raise LaunchError("SOURCE_INCOMPATIBLE", "Для этого режима требуется распакованная публичная версия Stratbox. В Colab начните с онлайн-запуска в чистой сессии.")
     home.mkdir(mode=0o700, parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=home) as tmp:
         archive = Path(tmp) / "sources.zip"
@@ -319,7 +323,11 @@ def _hosted_source(home):
         if not (candidate / "src/stratbox/sdk/notebook_source.py").is_file():
             raise LaunchError("SOURCE_INCOMPATIBLE", "Неполный ZIP Stratbox.")
         digest = _tree_digest(candidate)
+        # A previous kernel's files are neither trusted nor removed.
+        if root.exists() or root.is_symlink():
+            root = Path(tempfile.mkdtemp(prefix="session-", dir=home)) / root.name
         candidate.rename(root)
+        globals()["_STRATBOX_HOSTED_ROOT"] = root
         globals()["_STRATBOX_HOSTED_TREE"] = (REVISION, digest)
     return root
 
@@ -680,8 +688,8 @@ def _start():
             sys.modules.pop("stratbox", None)
             raise
     version = getattr(sys.modules["stratbox"], "__version__", "")
-    if not re.fullmatch(r"\d+\.\d+\.\d+", version) or tuple(map(int, version.split("."))) < (26, 1222, 2010):
-        raise LaunchError("SOURCE_INCOMPATIBLE", "Требуется Stratbox 26.1222.2010 или новее. Проверьте выбранную ветку и сессию.")
+    if not re.fullmatch(r"\d+\.\d+\.\d+", version) or tuple(map(int, version.split("."))) < (26, 1223, 1540):
+        raise LaunchError("SOURCE_INCOMPATIBLE", "Требуется Stratbox 26.1223.1540 или новее. Проверьте выбранную ветку и сессию.")
     STARTUP["Stratbox"] = version
     if hosted or launch != "shared":
         for label in (*_FILE_CHECKS, "Параметры Git", "Доступ Git", "Расширение"):
@@ -794,14 +802,18 @@ else:
 '''
 
 RUN = '''
-if globals().get("client") is not None and globals().get("INSTALL_VERIFIED"):
+if globals().get("STARTUP", {}).get("Сбой проверки"):
+    print("Пропущено. Причина остановки сохранена в шаге 6. После исправления повторите шаг 3.")
+elif globals().get("client") is not None and globals().get("INSTALL_VERIFIED"):
     client.run_or_reopen(globals())
 else:
     print("Skipped. Resolve the environment check in step 2 first.")
 '''
 
 RESULTS = '''
-if globals().get("client") is not None and globals().get("INSTALL_VERIFIED"):
+if globals().get("STARTUP", {}).get("Сбой проверки"):
+    print("Пропущено. Причина остановки сохранена в шаге 6. После исправления повторите шаг 3.")
+elif globals().get("client") is not None and globals().get("INSTALL_VERIFIED"):
     client.present(globals())
 else:
     print("Skipped. Resolve the environment check in step 2 first.")

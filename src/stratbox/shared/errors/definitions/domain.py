@@ -12,5 +12,10 @@ DEFINITIONS = (
     ErrorDefinition('domain.record_identity', ErrorCategory.CATALOG, 'Record identity', 'The record identity condition is established by DomainSpec.__post_init__ when any((not isinstance(value, cls) or key != value.id for key, value in values.items())).', 'stratbox.actions.model.domains', context_schema={'subject': ContextField('reference')}),
     ErrorDefinition('domain.invalid_lifecycle', ErrorCategory.CATALOG, 'Lifecycle declaration is invalid', 'Lifecycle declarations require typed scope and valid supported roles.', 'stratbox.actions.model.domains'),
     ErrorDefinition('domain.lifecycle_rules_required', ErrorCategory.CATALOG, 'Typed lifecycle rules are required', 'Lifecycle and command rule references must use the selected typed definitions.', 'stratbox.actions.model.domains'),
-    ErrorDefinition('domain.lifecycle_rule_scope', ErrorCategory.CATALOG, 'Lifecycle rule scope mismatch', 'A declared lifecycle rule must belong to its exact source scope.', 'stratbox.actions.model.domains'),
+    ErrorDefinition('domain.lifecycle_rule_scope', ErrorCategory.CATALOG, 'Lifecycle rule scope mismatch', 'A declared lifecycle rule must belong to its exact source scope.', 'stratbox.actions.model.domains',
+        context_schema={'domain_ref': ContextField('reference'), 'record_ref': ContextField('reference'),
+            'action_ref': ContextField('reference'), 'rule_ref': ContextField('reference'),
+            'reason': ContextField('enum', allowed_values=('calendar_scope', 'non_source_calendar',
+                'rule_key', 'publication_conflict', 'missing_rule', 'rule_id', 'stale_identity',
+                'definition_conflict', 'reference_set'))}),
 )

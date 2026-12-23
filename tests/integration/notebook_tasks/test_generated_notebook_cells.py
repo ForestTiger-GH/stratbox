@@ -556,6 +556,18 @@ def test_hosted_fetches_only_pinned_public_source_once(cells, tmp_path, monkeypa
     (root / "src/stratbox/sdk/notebook_source.py").write_text("changed")
     with pytest.raises(RuntimeError, match="Colab"):
         ns["_hosted_source"](tmp_path)
+    ns.pop("_STRATBOX_HOSTED_TREE")
+    ns["NETWORK"] = "offline"
+    with pytest.raises(RuntimeError, match="Colab"):
+        ns["_hosted_source"](tmp_path)
+    fetch.assert_called_once()
+    ns["NETWORK"] = "cbr"
+    fetch.return_value = BytesIO(content.getvalue())
+    fresh = ns["_hosted_source"](tmp_path)
+    assert fresh != root and ns["_hosted_source"](tmp_path) == fresh
+    assert (fresh / "src/stratbox/sdk/notebook_source.py").read_text() == "# sample"
+    assert (root / "src/stratbox/sdk/notebook_source.py").read_text() == "changed"
+    assert fetch.call_count == 2
 
 
 def test_changed_host_disposes_the_old_attempt(cells, runtime, monkeypatch):
@@ -822,3 +834,30 @@ def test_missing_project_addresses_after_successful_read(cells, tmp_path, monkey
     file.unlink()
     exec(cells["diagnostics"], ns)
     assert "opaque-marker" not in capsys.readouterr().out
+
+
+def test_catalog_failure_survives_run_all_and_repeated_diagnostics(cells, runtime, monkeypatch, capsys):
+    from stratbox.actions import catalog
+    from stratbox.shared.errors import StratboxValueError
+
+    state, space, _, old_result = runtime
+    state.update(result=old_result, downloads=("stale",))
+    broken = Mock(side_effect=StratboxValueError("domain.lifecycle_rule_scope", context={
+        "reason": "stale_identity", "record_ref": "cbr.sample", "action_ref": "command.observations.align"}))
+    with monkeypatch.context() as patch:
+        patch.setattr(catalog, "catalog_snapshot", broken)
+        with pytest.raises(StratboxValueError, match="domain.lifecycle_rule_scope"):
+            exec(cells["workspace"], state)
+        assert not state["WORKSPACE_READY"] and state["workspace"] is None
+        assert state["result"] is None and not state.get("downloads")
+        space.close.assert_called_once()
+        saved = dict(state["STARTUP"])
+        assert saved["Этап"] == "Каталог" and "stale_identity" in saved["Каталог"]
+        for cell in ("run", "results", "diagnostics", "diagnostics"):
+            exec(cells[cell], state)
+        assert state["STARTUP"] == saved and "domain.lifecycle_rule_scope" in capsys.readouterr().out
+        broken.assert_called_once()
+        space.run.assert_not_called()
+        space.submit.assert_not_called()
+    exec(cells["workspace"], state)
+    assert state["WORKSPACE_READY"] and "Сбой проверки" not in state["STARTUP"]
