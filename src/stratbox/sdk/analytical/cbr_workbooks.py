@@ -79,6 +79,12 @@ def request(series, *, issue='rolling', tables=None, material=None, filename=Non
                    network=network, known_at=known_at)
 
 
+def reconcile(tables, *, examples=16):
+    """Compare monetary totals with their currency components for one native edition and scope."""
+    from stratbox.domains.cbr.calculations.arrears import currency_report
+    return currency_report(tables, examples=examples)
+
+
 def _scope(series, issue, wanted, selection, use):
     from stratbox.shared.data.codecs.identity import fingerprint
     from stratbox.domains.cbr.common.service import calculated_tables, check_issue

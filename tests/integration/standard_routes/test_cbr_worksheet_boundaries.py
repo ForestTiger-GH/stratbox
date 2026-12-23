@@ -136,3 +136,39 @@ def test_district_roster_and_measures_are_independent(tmp_path, trim):
             assert ('district_incomplete' in overdue.coverage.pending_controls) == trim
             assert len(overdue.rows) == (112 if trim else 128)
             assert all(row['principal'][0] == 10 * row['value'] for row in overdue.rows)
+
+
+def test_currency_reconciliation_preserves_reported_figures(tmp_path):
+    book = Workbook()
+    book.remove(book.active)
+    keys = ('debt.total', 'debt.rub', 'debt.source_fx')
+    for title, amounts in (
+        ('итого', (300, 300, 300, 300)),
+        ('в рублях', (200, 200, 200, 200)),
+        ('в инвалюте', (99, 101, 98, 100)),
+    ):
+        page = book.create_sheet(title)
+        page.append(['Задолженность, млн руб.'])
+        page.append(['Территория', *(date(2026, m, 1) for m in range(1, 5))])
+        page.append(['Москва', *amounts])
+    payload = buffered(book)
+    with DataSpace.open(tmp_path, mode='offline') as space:
+        with space.run(books.request(CORP, tables=keys, material=payload)) as run:
+            tables = tuple(run.goal(k).output('dataset') for k in keys)
+        with space.run(books.request(CORP, tables=(keys[0],), material=payload,
+                                     periods=('2026-02-01',))) as run:
+            partial = run.goal(keys[0]).output('dataset')
+        report = books.reconcile(reversed(tables))
+        assert report['checked'] == 4
+        assert report['counts'] == dict(exact=1, one_million=2, other=1, unevaluated=0)
+        assert report['warnings'] == 0 and report['threshold_million_rub'] is None
+        assert {s['residual'] for s in report['samples']['one_million']} == {-1, 1}
+        assert report['samples']['other'][0]['operands'][0][0] == 300
+        assert books.reconcile(tables[:2], examples=0)['counts']['unevaluated'] == 4
+        assert books.reconcile(tables[:2], examples=0)['samples'] == {}
+        with pytest.raises(ValueError, match='incompatible_currency'):
+            books.reconcile((partial, *tables[1:]))
+        with pytest.raises(ValueError, match='incompatible_currency'):
+            books.reconcile(tables + tables[:1])
+        assert all(r['value'] == 300 for r in tables[0].rows)
+        assert not space.store.list()
