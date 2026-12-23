@@ -206,6 +206,8 @@ class Hierarchy:
         self.mapping = [] if mapping_evidence else None
         self.blocks, self.current = {}, []
         self.region = self.parent = self.settlement = self.section = ""
+        self.previous_area = self.city_block = ""
+        self.qualifiers = []
         self.counts = dict(input_rows=0, subject_rows=0, controls=0, duplicates=0,
                            municipalities=0, localities=0, unresolved=0, nonempty_totals=0)
         self.exceptions = {}
@@ -236,19 +238,35 @@ class Hierarchy:
             self.finish_block()
             self.region = row["region_id"]
             self.parent = self.settlement = self.section = ""
+            self.previous_area = self.city_block = ""
             self.counts["subject_rows"] += 1
             return
         label = " ".join(row["source_label"].split()).replace("/", "∕")
         if kind in {"section", "subtotal"} or not any(row.get(k + "_status") in {"reported", "unparsed"}
                                                       for k in COMPONENTS):
             self.counts["controls"] += 1
-            if kind == "section":
+            # The district heading is a subdivision of the preceding city.
+            # A zero in its rural cell can make it a subtotal instead of a section.
+            if re.fullmatch(r"(?:в том числе )?(?:внутри)?городские (?:районы|округа)"
+                            r"(?: в составе городского округа)?:?", label.casefold()):
+                self.city_block = self.previous_area
+                self.parent = self.settlement = ""
+            elif kind == "section":
+                self.city_block = ""
                 self.section = label
                 self.parent = self.settlement = ""
             return
         require(self.region and label, "rosstat.population_selection_incomplete")
         role = "localities" if kind in {"city", "locality"} else "municipalities"
-        if kind in {"district", "borough"}:
+        self.previous_area = label
+        if self.city_block and (kind != "unknown" or not re.search(
+                r"(?:^|\s)(район|округ)(?:\s|$)", label.casefold())):
+            self.city_block = ""
+        if self.city_block:
+            kind = "intra_city"
+            row = dict(row, row_kind=kind)
+            names = (self.city_block, label)
+        elif kind in {"district", "borough"}:
             self.parent, self.settlement = label, ""
             names = (label,)
         elif role == "localities":
@@ -260,7 +278,22 @@ class Hierarchy:
             self.counts["unresolved"] += 1
             if len(self.unknown) < 20:
                 self.unknown.append((row["source_row"], self.region, self.parent, label, code))
+        # Two unnumbered homonyms in the 2013 bulletin disagree. The two
+        # Inkerman rows in 2021 have different published codes. Retain both
+        # observations in each case without inventing territorial equivalence.
+        key = self.issue, self.region, label
+        qualifier = ""
+        if (key == ("2013", "sb-ru:adygea@subject", "Хакуринохабльское сельское поселение")
+                and row["source_row"] in (73, 74) and not code):
+            qualifier = f'строка {row["source_row"]}'
+        elif (self.issue == "2021" and label.endswith("город Инкерман")
+              and code in ("6736500000", "673650000011000")):
+            names = (label,)
+            qualifier = "код " + code
         name = " / ".join(n for n in names if n)
+        if qualifier:
+            name += " [" + qualifier + "]"
+            self.qualifiers.append(dict(region=self.region, row=row["source_row"], label=label, code=code))
         self.current.append((kind, name, code, tuple((row[k], row[k + "_status"]) for k in COMPONENTS)))
         if self.region in self.blocks:
             return
@@ -281,6 +314,8 @@ class Hierarchy:
                 ("subject_rows", "controls", "duplicates", "municipalities", "localities")),
                 "rosstat.population_selection_incomplete")
         report = dict(counts=counts, findings=self.exceptions, examples=self.examples, unresolved=self.unknown)
+        if self.qualifiers:
+            report["qualified_homonyms"] = self.qualifiers
         if self.mapping is not None:
             report["mapping"] = self.mapping
         return report

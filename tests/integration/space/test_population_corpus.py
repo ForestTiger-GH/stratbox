@@ -181,3 +181,30 @@ def test_early_bulletins(year, digest, subjects, totals):
             if year == "2014":
                 moscow = next(r for r in regions if r["region_id"] == "sb-ru:moscow-oblast@subject")
                 assert (moscow["total"], moscow["rural"]) == ("7133620", "1315943")
+
+
+def test_intra_city_block_and_reviewed_homonyms():
+    from types import SimpleNamespace
+    from stratbox.domains.rosstat.methods.population.values import Hierarchy
+
+    items = []
+    hierarchy = Hierarchy({"municipalities": SimpleNamespace(add=items.append)}, "2025")
+
+    def add(label, kind, number, code=""):
+        hierarchy.add(dict(source_label=label, row_kind=kind, source_row=number, quality_flags="[]",
+                           region_id="sb-ru:adygea@subject", total="1", total_status="reported",
+                           rural="0", rural_status="reported", urban="1", urban_status="reported"), code)
+
+    add("Край", "subject", 1)
+    for count, (city, header) in enumerate((("г Новороссийск", "section"), ("г Сочи", "subtotal"))):
+        add(city, "locality", 10 * count + 2)
+        add("в том числе городские районы:", header, 10 * count + 3)
+        add("Центральный район", "unknown", 10 * count + 4)
+    assert [r["qualified_name"] for r in items] == [
+        "г Новороссийск / Центральный район", "г Сочи / Центральный район"]
+    hierarchy = Hierarchy({"municipalities": SimpleNamespace(add=items.append)}, "2013")
+    add("Адыгея", "subject", 8)
+    for number in (73, 74):
+        add("Хакуринохабльское сельское поселение", "settlement", number)
+    assert items[-1]["qualified_name"] != items[-2]["qualified_name"]
+    assert [d["row"] for d in hierarchy.finish()["qualified_homonyms"]] == [73, 74]
