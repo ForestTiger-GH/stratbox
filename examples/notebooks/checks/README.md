@@ -12,3 +12,5 @@ The [eight analytical notebooks](../) are the normal entry points for hosted Col
 | [05_Regional_Mart.ipynb](05_Regional_Mart.ipynb) | Build three deliberately partial workbooks and verify the saved run against their checksums. |
 
 The five data examples default to synthetic inputs. `MODE = "file"` accepts the local format documented in each notebook. Use only material approved for the selected environment. Source downloads, publisher access and package availability depend on that environment. Keep real data, credentials and executed cell outputs out of version control.
+
+The start notebook uses the same task-specific checks as the trial clients. Optional input readers and required output writers are shown separately. Run the independent local catalog check even when a particular task is missing a library.
