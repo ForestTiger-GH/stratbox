@@ -31,9 +31,10 @@ def _encode(rules):
 
 
 POPULATION = author_source(SeriesSpec(id='rosstat.population_municipalities', publication=POPULATION_PUBLICATION,
+    statistical_service='stratbox.domains.rosstat.common.population.compact',
     semantics=ObservationSemantics(("metric", "subject_namespace", "subject", "period", "frequency", "perimeter"), 'January population stocks and preceding calendar year means in the bulletin.'),
     commands={
-        'command.rosstat.population.encode': _encode(RULES),
+        'command.records.extract_group': _encode(RULES),
         "command.material.identify": CommandSpec(MethodRef("stratbox.domains.rosstat.methods.identification.materials:identify"),
             RULES, Applicability(source_ids=frozenset({'rosstat.population_municipalities', 'rosstat.population_municipalities.publications'})), parameters=parameter_contracts(('format', 'issue_id')), direct_errors=METHODS_MATERIALS_IDENTIFY),
         "command.table.extract": CommandSpec(MethodRef("stratbox.domains.rosstat.methods.tables.extraction:extract"),
@@ -48,6 +49,7 @@ POPULATION = author_source(SeriesSpec(id='rosstat.population_municipalities', pu
 
 OPERATIONAL_RULES = TableRules(OPERATIONAL, OPERATIONAL_PUBLICATION.id, 'population')
 OPERATIVE = author_source(SeriesSpec(id=OPERATIONAL, publication=OPERATIONAL_PUBLICATION,
+    statistical_service='stratbox.domains.rosstat.common.population.compact',
     semantics=ObservationSemantics(("metric", "subject_namespace", "subject", "period", "frequency", "perimeter"),
         "January stocks published on the municipal sheet, without annual averages."),
     commands={
@@ -55,7 +57,7 @@ OPERATIVE = author_source(SeriesSpec(id=OPERATIONAL, publication=OPERATIONAL_PUB
             MethodRef("stratbox.domains.rosstat.methods.identification.materials:identify"),
             OPERATIONAL_RULES, Applicability(source_ids=frozenset({OPERATIONAL, OPERATIONAL_PUBLICATION.id})),
             parameters=parameter_contracts(('format', 'issue_id')), direct_errors=METHODS_MATERIALS_IDENTIFY),
-        "command.rosstat.population.encode": _encode(OPERATIONAL_RULES),
+        "command.records.extract_group": _encode(OPERATIONAL_RULES),
     }), SourceProfile("annual_stock_at_january_1", "Operational January estimates for 2020–2025.",
         ("Source names do not prove municipal continuity.", "No annual mean is supplied."),
         quantities=("stock",), references=("geography",)))

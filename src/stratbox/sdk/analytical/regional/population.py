@@ -7,7 +7,7 @@ from stratbox.shared.errors.failures import ExecutionFailure
 
 
 def ensure_records(space, cutoff, warnings, checkpoint, *, bulletin_years=()):
-    for choice in space.select_population():
+    for choice in space.select_population(roles=("regions",)):
         if not _in_calendar(BULLETIN, choice.issue, cutoff):
             continue
         checkpoint()
@@ -30,7 +30,7 @@ def ensure_records(space, cutoff, warnings, checkpoint, *, bulletin_years=()):
             route = space.routes.resolve(choice.target)
             item = original(space, choice.target, choice.original, route.asset_id)
             with space.box() as box:
-                publish(space, box, route, item, {"original_refs": (choice.original,)})
+                publish(space, box, route, item, {"original_refs": (choice.original,)}, roles=("regions",))
         except (ExecutionFailure, FileNotFoundError, ValueError) as error:
             checkpoint()
             reason = getattr(error, "code", type(error).__name__)

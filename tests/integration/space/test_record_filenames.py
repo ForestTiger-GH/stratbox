@@ -41,7 +41,7 @@ def test_record_paths_use_only_year_directories_and_calendar_precision(tmp_path)
     ("cbr.funding.dep_corp", "", "funding/dep-corp.csv"),
     ("fns.sme", DAY, "sme/2022/2022-07-01.csv"),
     ("rosstat.short_term_indicators", "2022-07", "short-term-indicators/2022/main-workbook-2022-07.csv"),
-    ("rosstat.population_municipalities", "2022", "population-municipalities/2022/population-workbook-2022.csv"),
+    ("rosstat.population_municipalities", "2022", "population-municipalities/2022-01-01_POPULATION.csv"),
     ("cbr.service_network.bank_offices", "2022-07-01T01:02:03.456789+03:00",
      "service-network/2022/bank-offices-2022-06-30T220203-456789Z.csv"),
 ])

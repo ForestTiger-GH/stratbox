@@ -24,27 +24,27 @@ def require(test, code="rosstat.population_columns_unreviewed"):
         raise StratboxValueError(code)
 
 
-def _members(material, edition, context):
+def _members(material, paths, context):
     options = dict(max_members=1000, max_member_bytes=32 * 1024**2, max_unpacked_bytes=128 * 1024**2)
     inventory = archive_inspect({"material": material}, None, options, context)["inventory"]
-    for path in edition.members:
+    for path in paths:
         matches = [item for item in inventory.members
                    if PurePosixPath(item.name).name.casefold() == PurePosixPath(path).name.casefold()]
         require(len(matches) == 1 and matches[0].name == path and matches[0].kind == "file"
                 and not matches[0].encrypted, "rosstat.population_table_missing")
     if inventory.format == "rar" and any(
-            item.name in edition.members and item.compression not in {"48", "0", "stored"}
+            item.name in paths and item.compression not in {"48", "0", "stored"}
             for item in inventory.members):
         probe = getattr(context.provider("archive_reader"), "verify_compressed_support", None)
         if probe:
             probe()
-    selection = ArchiveMemberSelection(names=edition.members, allow_empty=False)
+    selection = ArchiveMemberSelection(names=paths, allow_empty=False)
     extracted = archive_unpack({"material": material, "selection": selection}, None, options, context)
     books = {item.metadata["member"]: item for item in extracted["members"]}
-    require(set(books) == set(edition.members) and all(
+    require(set(books) == set(paths) and all(
         item.metadata["parent"] == material.identity.sha256 for item in books.values()),
         "rosstat.population_series_mismatch")
-    return tuple(books[path] for path in edition.members)
+    return tuple(books[path] for path in paths)
 
 
 def _xlsx(book, first, others, context):
@@ -57,31 +57,39 @@ def _xlsx(book, first, others, context):
     return {sheet.name: sheet for sheet in cells.sheets}
 
 
-def bind(material, fmt, edition, context):
+def bind(material, fmt, edition, context, *, regions=True, municipal=True):
     require(fmt in ({"rar", "zip"} if edition.members else {"xlsx"}), "rosstat.population_layout_unsupported")
     detect_bytes(material.data, expected=fmt)
+    sheets, origins = {}, {}
     if edition.members:
-        books = _members(material, edition, context)
-        municipalities = books[-1]
-        if edition.members[-1].endswith(".xls"):
-            sheets = {sheet.name: sheet for sheet in
-                      _xls(municipalities.data, context.budget, context.checkpoint)}
-        else:
-            sheets = _xlsx(municipalities, edition.sheet, (), context)
-        origins = {edition.sheet: municipalities}
-        if edition.regional:
-            regions = books[0]
-            legacy = _xls(regions.data, context.budget, context.checkpoint)
+        paths = []
+        if regions and edition.regional:
+            paths.append(edition.members[0])
+        if municipal:
+            paths.append(edition.members[-1])
+        books = _members(material, tuple(paths), context)
+        if municipal:
+            book = books[-1]
+            if edition.members[-1].endswith(".xls"):
+                sheets = {sheet.name: sheet for sheet in _xls(book.data, context.budget, context.checkpoint)}
+            else:
+                sheets = _xlsx(book, edition.sheet, (), context)
+            origins[edition.sheet] = book
+        if regions and edition.regional:
+            legacy = _xls(books[0].data, context.budget, context.checkpoint)
             for name in edition.balance_sheets or (edition.regional,):
                 matches = [s for s in legacy if s.name == name]
                 require(len(matches) == 1, "rosstat.population_table_missing")
                 sheets[name] = matches[0]
-                origins[name] = regions
+                origins[name] = books[0]
     else:
-        related = (edition.regional, "Титул") if edition.regional else ()
-        sheets = _xlsx(material, edition.sheet, related, context)
-        origins = {}
-    require(edition.sheet in sheets and (not edition.regional or edition.regional in sheets),
+        first = edition.sheet if municipal else edition.regional
+        related = ["Титул"] if edition.regional else []
+        if regions and edition.regional and municipal:
+            related.append(edition.regional)
+        sheets = _xlsx(material, first, related, context)
+    require((not municipal or edition.sheet in sheets)
+            and (not regions or not edition.regional or edition.regional in sheets),
             "rosstat.population_table_missing")
     return sheets, origins
 
@@ -94,14 +102,14 @@ def headers(sheets, edition, issue):
     if edition.regional and not edition.members:
         require("Титул" in sheets, "rosstat.population_title_missing")
         require(issue in clean(sheets["Титул"].cell(14, 2)), "rosstat.population_issue_date_mismatch")
-    if edition.balance_sheets:
+    if edition.balance_sheets and edition.regional in sheets:
         labels = ("все население", "городское население", "сельское население")
         for name, label in zip(edition.balance_sheets, labels):
             header = _header(sheets[name], edition.start)
             require(header.get((6, 1)) == label and header.get((6, 7)) == "на 1 января")
             require(header.get((7, 7), "").startswith(issue + " "), "rosstat.population_issue_date_mismatch")
             require(header.get((8, 7)) == "человек", "rosstat.population_units_unreviewed")
-    elif edition.regional:
+    elif edition.regional in sheets:
         header = _header(sheets[edition.regional], edition.start)
         require("1 января " + issue in header.get((4, 2), "") and
                 "в среднем за " + str(int(issue) - 1) in header.get((4, 5), ""),
@@ -111,6 +119,8 @@ def headers(sheets, edition, issue):
             require(header.get((5, start)) == "все население")
             require(header.get((edition.start - 1, start + 1), "").startswith("городское"))
             require(header.get((edition.start - 1, start + 2), "").startswith("сельское"))
+    if edition.sheet not in sheets:
+        return
     header = _header(sheets[edition.sheet], edition.first)
     dates = {match[1] for text in header.values()
              if (match := re.search(r"муниципальным образованиям на 1 января (\d{4})", text))}

@@ -113,7 +113,9 @@ def inspect_inputs(requirement, access):
         from stratbox.sdk.space.acquisition.population import eligible_pair
         records = access.inventory(route.prefix, 'records')
         pair = _edition(records, route, issue or (original.metadata['issue'] if original else None))
-        if eligible_pair(pair) and (not original or original.sha256 == pair[0].metadata.get('source_sha256')):
+        requested = set(requirement.options.get('_population_roles', ()))
+        if (eligible_pair(pair) and requested <= {r.member.partition('/')[0] for r in pair}
+                and (not original or original.sha256 == pair[0].metadata.get('source_sha256'))):
             derived = pair
     newer = False
     if original and derived:

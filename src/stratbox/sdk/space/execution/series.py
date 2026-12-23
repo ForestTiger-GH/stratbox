@@ -264,7 +264,7 @@ def acquire(space, target, issue=None, *, asset_id=None, representation=None, **
 
 def refresh(space, target, issue=None, *, asset_id=None, product=None, scope=None,
             representation=None, align=False, parameters=None, product_format=None, view_parameters=None,
-            _accepted=None, **options):
+            _accepted=None, _population_roles=None, **options):
     """Publish native observations and optionally align, render and publish a scoped product."""
     route = options["resolution"].requirement.route
     if product is True:
@@ -312,7 +312,7 @@ def refresh(space, target, issue=None, *, asset_id=None, product=None, scope=Non
                 _accepted.extend(ref for key, group in outputs.items() if key.endswith("_refs") for ref in group)
             if route.target in POPULATION_CHANNELS:
                 from stratbox.sdk.space.acquisition.population import publish
-                return publish(space, box, route, item, outputs)
+                return publish(space, box, route, item, outputs, roles=_population_roles)
             if parsed is not None:
                 # The managed refresh contract still requires its requested original.
                 # Preserve accepted refs and never advertise a failed write as confirmed.

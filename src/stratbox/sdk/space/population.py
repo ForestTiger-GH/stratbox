@@ -1,4 +1,4 @@
-"""Plan mixed imports and select whole release pairs without touching file bodies."""
+"""Plan mixed imports and select qualified releases without touching file bodies."""
 from __future__ import annotations
 
 from collections import defaultdict
@@ -25,22 +25,26 @@ class PopulationChoice:
     regions_ref: FileRef | None = None
     municipalities_ref: FileRef | None = None
 
+    averages_ref: FileRef | None = None
+    localities_ref: FileRef | None = None
+
     @property
     def publication_channel(self):
         return CHANNELS.get(self.target)
 
     @property
     def records_refs(self):
-        if self.restriction or not (self.regions_ref and self.municipalities_ref):
+        if self.restriction:
             raise ValueError(f"Unresolved population release {self.issue}: {self.restriction}")
-        return self.regions_ref, self.municipalities_ref
+        return tuple(r for r in (self.regions_ref, self.municipalities_ref,
+                                 self.averages_ref, self.localities_ref) if r is not None)
 
     def evidence(self):
-        regions, municipalities = self.records_refs
+        first = self.records_refs[0]
         return dict(issue=self.issue, target=self.target, source_sha256=self.digest,
-                    publication_channel=self.publication_channel, revision=regions.revision,
-                    build=regions.build, reason=self.reason, alternatives=self.alternatives,
-                    members=[(r.key, r.sha256) for r in (regions, municipalities)])
+                    publication_channel=self.publication_channel, revision=first.revision,
+                    build=first.build, reason=self.reason, alternatives=self.alternatives,
+                    members=[(r.key, r.sha256) for r in self.records_refs])
 
 
 def import_plans(space, directory):
@@ -60,7 +64,11 @@ def import_plans(space, directory):
 
 
 def select_population(space, issues=None, *, known_at=None, published_by=None, revisions=None, pinned=None,
-                      channels=None, preview=False):
+                      channels=None, preview=False, roles=()):
+    if isinstance(roles, str):
+        roles = (roles,)
+    if set(roles) - set(MEMBERS):
+        raise ValueError("population.invalid_member")
     if channels is None:
         channels = tuple(CHANNELS)
     if isinstance(channels, str):
@@ -77,7 +85,7 @@ def select_population(space, issues=None, *, known_at=None, published_by=None, r
             raise ValueError("population.invalid_snapshot")
         decisions = {item["issue"]: item for item in saved["decisions"]}
         refs = (space.store.inspect_snapshot if preview else space.store.load_snapshot)(pinned)
-        if len(refs) != 2 * len(decisions) or set(decisions) != {r.metadata["issue"] for r in refs}:
+        if len(refs) != sum(len(d['members']) for d in decisions.values()) or set(decisions) != {r.metadata["issue"] for r in refs}:
             raise ValueError("population.invalid_snapshot")
         if any(r.metadata.get("target") not in channels or r.role != "records" for r in refs):
             raise ValueError("population.invalid_snapshot")
@@ -95,9 +103,13 @@ def select_population(space, issues=None, *, known_at=None, published_by=None, r
     for year in keys:
         sources = [r for r in grouped[year] if r.role == "originals"]
         records = [r for r in grouped[year] if r.role == "records"]
+        # A detached record cannot provide a missing publisher timestamp.
+        origins = {(r.metadata["target"], r.sha256) for r in sources}
+        evidence = sources + [r for r in records if
+            (r.metadata["target"], r.metadata.get("source_sha256")) not in origins]
         candidates = [(r.metadata["target"], r.metadata.get("source_sha256", r.sha256),
                        r.metadata.get("received_at"), r.metadata.get("published_on") or
-                       r.metadata.get("publication_date")) for r in (records if pinned else sources)]
+                       r.metadata.get("publication_date")) for r in evidence]
         decision = choose(year, candidates, known_at=known_at, published_by=published_by,
                           preferred=(revisions or {}).get(year))
         result = PopulationChoice(**vars(decision))
@@ -108,17 +120,20 @@ def select_population(space, issues=None, *, known_at=None, published_by=None, r
             for ref in records:
                 if (ref.metadata["target"] == result.target
                         and ref.metadata.get("source_sha256") == result.digest
-                        and (pinned or original and original.revision == ref.revision)):
+                        and (not ref.parent_path or pinned or original is None or original.key == ref.parent_path)):
                     versions[ref.revision, ref.build].append(ref)
-            latest = versions[max(versions)] if versions else ()
+            complete = [key for key, group in versions.items()
+                        if set(roles) <= {r.member.partition("/")[0] for r in group}]
+            latest = versions[max(complete)] if complete else ()
             if ((qualified if pinned else eligible_pair)(latest)
-                    and space.store.check_members(latest)
-                    and (pinned or latest[0].parent_path == original.key)):
+                    and space.store.check_members(latest)):
                 members = {r.member: r for r in latest}
                 result = replace(result, original=original,
                     reason="pinned" if pinned else result.reason,
-                    regions_ref=members[MEMBERS["regions"]],
-                    municipalities_ref=members[MEMBERS["municipalities"]])
+                    regions_ref=members.get(MEMBERS["regions"]),
+                    municipalities_ref=members.get(MEMBERS["municipalities"]),
+                    averages_ref=members.get(MEMBERS["averages"]),
+                    localities_ref=members.get(MEMBERS["localities"]))
             else:
                 result = replace(result, original=original, restriction="records_required")
         if pinned:
@@ -151,3 +166,38 @@ def population_model(universe):
                                      unit="person", scale="1", measure_kind="count"))
     model = universe.register("models", "rosstat-population", {"measures": measures})
     return dict(model=model, mappings=(mapping,), dictionaries=(dictionary,))
+
+
+def extract(target, data, *, issue, roles=("regions",), box=None):
+    """Return one or more statistical CSVs without opening a data space."""
+    from stratbox.domains.rosstat.common.population import compact
+    if box is not None:
+        return compact.extract(target, data, issue=issue, roles=roles, box=box)
+    from stratbox.sdk import StrategyBox
+    with StrategyBox() as engine:
+        return compact.extract(target, data, issue=issue, roles=roles, box=engine)
+
+
+def import_records(space, directory):
+    """Explicit local intake of copied statistical CSVs. No originals or network required."""
+    from stratbox.domains.rosstat.common.population.compact import bound_file
+    from stratbox.sdk.space.acquisition.population import retain_tables
+    from stratbox.domains.rosstat.common.population.editions import COLLECTION
+    root = Path(directory)
+    if root.is_symlink() or root.parts[-4:] != tuple(COLLECTION.split("/")):
+        raise ValueError("population.path_invalid")
+    grouped = defaultdict(list)
+    for path in sorted(root.glob("*.csv")):
+        from stratbox.domains.rosstat.common.population.compact import identify
+        target, issue, role = identify(path.name)
+        grouped[target, issue].append(path)
+    refs = []
+    for (target, issue), paths in grouped.items():
+        tables = {}
+        for path in paths:
+            (source, year, role), raw = bound_file(path)
+            if (source, year) != (target, issue) or role in tables:
+                raise ValueError("population.ambiguous_member")
+            tables[role] = raw
+        refs.extend(retain_tables(space, target, issue, tables))
+    return tuple(refs)

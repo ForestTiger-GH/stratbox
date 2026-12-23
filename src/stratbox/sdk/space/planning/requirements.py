@@ -25,7 +25,7 @@ SERIES_ACTIONS = MappingProxyType({
     'operation.dbf.export_csv': ManagedBinding(False, 'dbf-to-csv'),
     'scenario.series.refresh': ManagedBinding(True),
     'operation.series.extract_any': ManagedBinding(True),
-    'operation.rosstat.population.extract': ManagedBinding(True),
+    'operation.records.extract_group': ManagedBinding(True),
 })
 _ACQUIRE = frozenset(name for name, spec in SERIES_ACTIONS.items() if not spec.interpret)
 _REFRESH = frozenset(name for name, spec in SERIES_ACTIONS.items() if spec.interpret)
@@ -67,7 +67,7 @@ class Requirement:
     @property
     def writes_original(self):
         """A survey interpretation can consume a checked body directly."""
-        if (self.route.target == ESCROW and self.interpret
+        if ((self.route.target == ESCROW or self.route.target in POPULATION_CHANNELS) and self.interpret
                 and self.options.get('retain_original') is False):
             return False
         return self.route.entry_role == 'originals' or self.retain_original
@@ -82,17 +82,16 @@ def normalize_series(task, options, routes):
     if spec.interpret and purpose is None and 'dbf-to-csv' in dict(route.purposes):
         purpose = 'dbf-to-csv'
     selected = route.for_purpose(purpose)
-    if task == 'operation.rosstat.population.extract' and route.target not in POPULATION_CHANNELS:
+    if task == 'operation.records.extract_group' and route.target not in POPULATION_CHANNELS:
         raise ValueError('population.channel_required')
     if route.target in POPULATION_CHANNELS and (spec.interpret or selected.entry_role == 'records'):
         if task == 'operation.series.extract_any':
             raise ValueError('population.paired_method_required')
-        if options.get('retain_original') is False:
-            raise ValueError('population.original_required')
-        options['retain_original'] = True
+        if type(options.setdefault('retain_original', False)) is not bool:
+            raise TypeError('Expected a boolean retention choice.')
         selected = route.for_purpose('originals') if spec.interpret else selected
         if any(options.get(key) for key in ('align', 'product', 'parameters', 'view_parameters', 'product_format')):
-            raise ValueError("Population refresh requires a complete release with both tables.")
+            raise ValueError("Population refresh accepts native extraction options only.")
     if route.target == OFFICES:
         instant = requested_capture(options)
         if options.get('material') is not None and not instant:

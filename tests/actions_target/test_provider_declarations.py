@@ -113,7 +113,7 @@ def test_standard_filestore_roles_have_their_exact_operation_contracts():
     optional_role = {
         'material.inspect', 'material.fetch', 'archive.inspect', 'archive.pack', 'archive.unpack',
         'csv.decode', 'dbf.decode', 'dbf.export_csv', 'document.convert', 'document.decode',
-        'json.decode', 'value.decode', 'workbook.decode', 'rosstat.population.encode',
+        'json.decode', 'value.decode', 'workbook.decode', 'records.extract_group',
     }
     commands = {entry.id.removeprefix('command.'): entry for entry in catalog.list(kind='command')}
     assert {name for name, entry in commands.items() if 'filestore' in entry.required_providers} == required_role.keys()

@@ -211,7 +211,7 @@ def test_qualified_regional_density_both_routes_and_immutable_derivations(tmp_pa
             metadata=dict(schema="source-observations.v1", writer=WRITER, identity=origin,
                           source_sha256=origin, source_name="territories.csv", coverage="complete", **fields))
         pair = space.run(REFRESH, target=BULLETIN, issue="2024", representation="records",
-                         material=Material(january(2024)), filename="BUL_MO_2024.xlsx")
+                         retain_original=True, material=Material(january(2024)), filename="BUL_MO_2024.xlsx")
         pop = pair.table("regions")
         assert pop.parent_path and pop.parent_path == pair.table("municipalities").parent_path
         assert space.store.member(pop.parent_path).role == "originals"

@@ -55,7 +55,7 @@ def _description(ref):
     if target == POPULATION and ref.role == 'records' and meta.get('tables'):
         schema = table_metadata(ref)['schema']
     name = meta.get('source_name') or meta.get('filename') or Path(ref.member).name
-    if _sheet(ref):
+    if _sheet(ref) or target == POPULATION and ref.role == 'records' and meta.get('tables'):
         name = meta['record_names'][ref.member]
     if ref.role == 'originals':
         name = meta.get('member_filenames', {}).get(ref.member, name)
@@ -192,7 +192,7 @@ def validate_pinned(refs, targets, cutoff, as_of):
 def regional_population(space, cutoff, *, preview=False, warnings=None, bulletin_years=()):
     """Select by whole release, checking only the regional body on warm reads."""
     selected = []
-    for choice in space.select_population():
+    for choice in space.select_population(roles=("regions",)):
         if not _in_calendar(POPULATION, choice.issue, cutoff):
             continue
         if choice.target == OPERATIONAL and choice.issue in bulletin_years:

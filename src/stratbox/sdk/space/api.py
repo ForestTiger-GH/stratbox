@@ -67,6 +67,13 @@ class DataSpace(SpaceSession, SpaceAccess, SpaceImports, ManagedExecution):
         self._check()
         return Universe(self.root, self.store, box=self.box)
 
+    def import_population_records(self, directory):
+        """Admit ordinary population CSVs without an original workbook."""
+        from stratbox.sdk.space.population import import_records
+        self._check()
+        with self._gate:
+            return import_records(self, directory)
+
     def plan_population_import(self, directory):
         """Return two independently reconcilable plans and every ignored or unrecognized file."""
         from stratbox.sdk.space.population import import_plans

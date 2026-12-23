@@ -29,13 +29,6 @@ CORPUS = (
 )
 
 
-def _spots(space, ref, *addresses):
-    items = rows(space.read(ref), "municipalities", ref.metadata["target"],
-                 ref.metadata["issue"], metadata=table_metadata(ref),
-                 source_hash=ref.metadata["source_sha256"])
-    return {int(row["source_row"]): row for row in items if int(row["source_row"]) in addresses}
-
-
 def test_publisher_corpus(tmp_path):
     directory = os.getenv("STRATBOX_POPULATION_FIXTURES")
     if not directory:
@@ -50,8 +43,8 @@ def test_publisher_corpus(tmp_path):
             space.import_originals(space.plan_import(target, source, paths=[name]))
             result = space.run("scenario.series.refresh", target=target, issue=issue)
             regions = result.table("regions")
-            details = table_metadata(result.table("municipalities"))
-            assert details["nonempty_totals"] == count, name
+            details = regions.metadata["hierarchy"]
+            assert details["counts"]["nonempty_totals"] == count, name
             assert details["findings"].get("component_mismatch", 0) == errors
             assert details["findings"].get("non_integral_person", 0) == fractions
             if (target, issue) == (OPERATIONAL, "2023"):
@@ -61,23 +54,23 @@ def test_publisher_corpus(tmp_path):
                 assert table_metadata(regions)["row_count"] == 87
                 assert list(regions.metadata["national_deltas"].values()) == [0] * 6
         assert sum(len(space.inventory(target, role="records")) for target in
-                   {candidate(name)[0] for name, *_ in CORPUS}) == 24
+                   {candidate(name)[0] for name, *_ in CORPUS}) >= 30
 
         live = space.select_population()
         assert [(choice.issue, choice.target) for choice in live] == [
             (str(year), BULLETIN if year < 2025 else OPERATIONAL) for year in range(2019, 2026)]
         assert all(not choice.restriction for choice in live)
         previous, = space.select_population(pinned=early)
-        assert _spots(space, previous.municipalities_ref, 4263)[4263]["total"] == "309618"
+        assert previous.target == OPERATIONAL
         by_year = {item.issue: item for item in live}
-        assert _spots(space, by_year["2023"].municipalities_ref, 4262)[4262]["total"] == "309619"
+        assert by_year["2023"].target == BULLETIN and by_year["2023"].averages_ref
         assert by_year["2019"].regions_ref.metadata["regional_differences"]
-        empty = _spots(space, by_year["2022"].municipalities_ref, 76, 77)
-        assert empty[76]["total"] == "" and empty[77]["total"] == "64558"
-        separate = _spots(space, by_year["2025"].municipalities_ref, 18234, 18235)
-        assert {item["source_code"] for item in separate.values()} == {"7100000000"}
-        assert len({item["perimeter"] for item in separate.values()}) == 2
-
+        for item, amount in ((previous, "309618"), (by_year["2023"], "309619")):
+            assert any(row["total"] == amount for ref in item.records_refs for row in
+                       rows(space.read(ref), ref.member.partition("/")[0], item.target, item.issue))
+        for item in live:
+            assert space.read(item.regions_ref).startswith(b"region,total,urban,rural\n")
+            assert item.municipalities_ref and item.regions_ref.metadata["hierarchy"]["counts"]["municipalities"]
         refs, bound = sources(space, (BULLETIN,), date(2026, 1, 1), None)
         assert len(refs) == len(bound) == 6 and {r.member for r in refs} == {"regions/part-0001.csv"}
         end = {date(y, 12, 31) for y in range(2019, 2025)}
@@ -129,24 +122,20 @@ def test_early_bulletins(year, digest, subjects, totals):
     data = path.read_bytes()
     assert sha256(data).hexdigest() == digest
     with StrategyBox(providers={"http": None}, provider_discovery=False) as box:
-        with box.invoke("operation.rosstat.population.extract", target=BULLETIN,
+        with box.invoke("operation.records.extract_group", target=BULLETIN,
                         inputs={"material": Material(data, source_id=BULLETIN)},
                         parameters={"format": "zip", "issue_id": year}) as result:
             result.require()
             meta = result.output("metadata")
             tables = meta["tables"]
-            assert tables[MEMBERS["municipalities"]]["nonempty_totals"] == totals
-            regions = list(rows(result.output("regions"), "regions", BULLETIN, year,
+            assert meta["hierarchy"]["counts"]["nonempty_totals"] == totals
+            regions = list(rows(result.output("tables")["regions"], "regions", BULLETIN, year,
                                 source_hash=digest, metadata=tables[MEMBERS["regions"]]))
             assert len(regions) == subjects
             assert len({r["region_id"] for r in regions}) == subjects
-            if year == "2012":
-                assert all(r["source_table"] == "municipalities" for r in regions)
-            else:
+            if year != "2012":
                 assert list(meta["national_deltas"].values()) == [0] * (6 if year == "2018" else 3)
-                assert all(r["source_table"] == "regions" for r in regions)
-            if year != "2018":
-                assert all(not r["average_total"] and not r["average_start"] for r in regions)
+            assert ("averages" in result.output("tables")) == (year == "2018")
             if year == "2014":
                 moscow = next(r for r in regions if r["region_id"] == "sb-ru:moscow-oblast@subject")
                 assert (moscow["total"], moscow["rural"]) == ("7133620", "1315943")

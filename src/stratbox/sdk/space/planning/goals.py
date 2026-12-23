@@ -14,7 +14,7 @@ from stratbox.shared.data.space.goals import GoalSpec, ScopeSpec, RunPolicy
 from stratbox.shared.data.space.refs import FileRef
 
 FAMILY = 'rosstat.population'
-PAIR = 'operation.rosstat.population.extract'
+PAIR = 'operation.records.extract_group'
 REFRESH = 'scenario.series.refresh'
 CONVERT = 'operation.dbf.export_csv'
 ACQUIRE = 'operation.series.acquire'
@@ -207,10 +207,8 @@ def _declaration(space, task, item, target, issues, selection, policy, ordinal):
             raise ValueError('space.inapplicable_record_entrance')
         _profile(space, target, item['profile'])
     if population and output == 'records' and not typed:
-        if set(select) - {'regions', 'municipalities'}:
+        if set(select) - {'regions', 'municipalities', 'averages', 'localities'}:
             raise ValueError('population.invalid_member')
-        if 'originals' in policy.forbid or item.get('retain_original') is False:
-            raise ValueError('population.original_required')
     if target == FAMILY and (not issues or output != 'records' or item.get('material') is not None):
         raise ValueError('population.family_scope_required')
     if item.get('material') is not None and (len(issues) > 1 or 'targets' in item):
@@ -342,7 +340,9 @@ def series_request(space, goal, options, target, issue, policy):
     task = {'originals': ACQUIRE, 'technical': CONVERT,
             'records': PAIR if target in CHANNELS else EXTRACT, 'wiki': REFRESH}[goal.output]
     normalize_series(task, args, space.routes)
-    transient = target == ESCROW and goal.output == 'records' and 'originals' in policy.forbid
+    if task == PAIR and goal.select:
+        args['_population_roles'] = goal.select
+    transient = (target == ESCROW or target in CHANNELS) and goal.output == 'records' and 'originals' in policy.forbid
     if transient:
         args['retain_original'] = False
     if ((args['representation'] in policy.forbid and not args.get('records_only') and not transient)

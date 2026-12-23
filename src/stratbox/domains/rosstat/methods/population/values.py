@@ -67,16 +67,21 @@ def municipal_kind(label, empty):
     key = " ".join(label.casefold().split())
     if empty and (key.endswith(":") or key.startswith(("в том числе", "из них", "внутригородские районы"))):
         return "section"
-    if "муниципальный район" in key or key.startswith("муниципальный район "):
+    if key.startswith(("итого", "всего", "в том числе", "из них")):
+        return "subtotal"
+    if "межселенн" in key:
+        return "inter_settlement"
+    if "внутригородск" in key or "внутригородское муниципальное образование" in key:
+        return "intra_city"
+    if "муниципальный район" in key:
         return "district"
     if "городской округ" in key or "муниципальный округ" in key:
         return "borough"
     if "сельское поселение" in key or "городское поселение" in key:
         return "settlement"
-    if re.match(r"^(г\.?|город) ", key):
-        return "city"
-    if key.startswith(("итого", "всего")):
-        return "subtotal"
+    if re.match(r"^(г\.?|город|п\.?\s*г\.?\s*т\.?|р\.?\s*п\.?|рабочий пос[её]лок|"
+                r"пос[её]лок городского типа|пос[её]лок|село|деревня|станица)\s", key):
+        return "locality"
     return "unknown"
 
 
@@ -153,7 +158,7 @@ def _regional_source(sheets, edition):
         yield number, {1: rows[0][1], 2: rows[0][7], 3: rows[1][7], 4: rows[2][7]}
 
 
-def regional_rows(sheets, origin, edition, writer):
+def regional_rows(sheets, origin, edition, writers):
     controls, subjects = [], {}
     for number, cells in _regional_source(sheets, edition):
         label = value(cells.get(1))
@@ -171,7 +176,8 @@ def regional_rows(sheets, origin, edition, writer):
         else:
             require(match and match.row_id not in subjects, "rosstat.population_selection_incomplete")
             subjects[match.row_id] = row
-            writer.add(row)
+            for writer in writers.values():
+                writer.add(row)
     independent = [r for r in subjects.values() if not r["perimeter"].startswith("with-")]
     countries = [r for r in controls if r["row_kind"] == "country"]
     expected_controls = {"2015": 11, "2016": 10}.get(origin["issue_id"], 9)
@@ -183,18 +189,91 @@ def regional_rows(sheets, origin, edition, writer):
         if countries[0][key] and all(r[key] for r in independent):
             delta = sum(int(r[key]) for r in independent) - int(countries[0][key])
             totals[key] = delta
-            if delta:
-                writer.findings["national_total_mismatch"] += 1
         else:
             totals[key] = None
-            writer.findings["national_total_unavailable"] += 1
+        writer = writers.get("averages" if key in MEANS else "regions")
+        if writer and totals[key] != 0:
+            writer.findings["national_total_unavailable" if totals[key] is None else "national_total_mismatch"] += 1
     return subjects, controls, totals
 
 
-def municipal_rows(sheet, origin, edition, writer, regional_writer, subjects, checkpoint):
+class Hierarchy:
+    """Track physical blocks independently of presentation order and selected outputs."""
+
+    def __init__(self, writers, issue):
+        self.writers, self.issue = writers, issue
+        self.blocks, self.current = {}, []
+        self.region = self.parent = self.settlement = self.section = ""
+        self.counts = dict(input_rows=0, subject_rows=0, controls=0, duplicates=0,
+                           municipalities=0, localities=0, unresolved=0, nonempty_totals=0)
+        self.exceptions = {}
+        self.examples = []
+
+    def finish_block(self):
+        if not self.region:
+            return
+        signature = tuple(self.current)
+        if self.region in self.blocks:
+            require(self.blocks[self.region] == signature, "rosstat.population_selection_incomplete")
+            self.counts["duplicates"] += len(signature)
+        self.blocks[self.region] = signature
+        self.current = []
+
+    def add(self, row, code=""):
+        kind = row["row_kind"]
+        self.counts["input_rows"] += 1
+        if row.get("total_status") in {"reported", "unparsed"}:
+            self.counts["nonempty_totals"] += 1
+        flags = json.loads(row["quality_flags"])
+        for flag in flags:
+            self.exceptions[flag] = self.exceptions.get(flag, 0) + 1
+        if flags and len(self.examples) < 20:
+            self.examples.append((row["source_row"], row["source_label"], code, flags))
+        if kind == "subject":
+            self.finish_block()
+            self.region = row["region_id"]
+            self.parent = self.settlement = self.section = ""
+            self.counts["subject_rows"] += 1
+            return
+        label = " ".join(row["source_label"].split()).replace("/", "∕")
+        if kind in {"section", "subtotal"} or not any(row.get(k + "_status") in {"reported", "unparsed"}
+                                                      for k in COMPONENTS):
+            self.counts["controls"] += 1
+            if kind == "section":
+                self.section = label
+                self.parent = self.settlement = ""
+            return
+        require(self.region and label, "rosstat.population_selection_incomplete")
+        role = "localities" if kind in {"city", "locality"} else "municipalities"
+        if kind in {"district", "borough"}:
+            self.parent, self.settlement = label, ""
+            names = (label,)
+        elif role == "localities":
+            names = (self.parent, self.settlement, label)
+        else:
+            names = (self.parent, label)
+            self.settlement = label if kind == "settlement" else ""
+        if kind == "unknown":
+            self.counts["unresolved"] += 1
+        name = " / ".join(n for n in names if n)
+        self.current.append((kind, name, code, tuple((row[k], row[k + "_status"]) for k in COMPONENTS)))
+        if self.region in self.blocks:
+            return
+        self.counts[role] += 1
+        if role in self.writers:
+            self.writers[role].add(dict(row, region_id=self.region, qualified_name=name))
+
+    def finish(self):
+        self.finish_block()
+        counts = self.counts
+        require(counts["input_rows"] == sum(counts[k] for k in
+                ("subject_rows", "controls", "duplicates", "municipalities", "localities")),
+                "rosstat.population_selection_incomplete")
+        return dict(counts=counts, findings=self.exceptions, examples=self.examples)
+
+
+def municipal_rows(sheet, origin, edition, hierarchy, regional_writer, subjects, checkpoint):
     start = 3 if edition.codes else 2
-    region = parent = section = ""
-    parent_code = ""
     seen, differences = {}, []
     for number, cells in source_rows(sheet, edition.first):
         if number % 128 == 0:
@@ -207,11 +286,11 @@ def municipal_rows(sheet, origin, edition, writer, regional_writer, subjects, ch
         if empty and label.lstrip().startswith(("*", "Примечание", "Источник:")):
             continue
         match = territory(label, origin["issue_id"]) if not empty else None
+        if not match and hierarchy is None:
+            continue
         kind = "subject" if match else municipal_kind(label, empty)
         row = record(origin, cells, number, label, kind, match, start)
         if match:
-            # Both 2023 releases repeat the Nenets block. Preserve every source
-            # row. A repeated header may supply the same regional stock only once.
             signature = tuple((row[k], row[k + "_status"]) for k in COMPONENTS)
             repeated = match.row_id in seen
             if repeated:
@@ -219,28 +298,17 @@ def municipal_rows(sheet, origin, edition, writer, regional_writer, subjects, ch
                         all(status == "reported" for _, status in signature),
                         "rosstat.population_selection_incomplete")
             seen[match.row_id] = signature
-            if edition.regional:
+            if subjects:
                 reference = subjects.get(match.row_id)
                 changed = [key for key in COMPONENTS if not reference or
                            (row[key], row[key + "_status"]) != (reference[key], reference[key + "_status"])]
                 if changed:
                     differences.append(dict(region=match.row_id, regions=reference and reference["source_row"],
                                             municipalities=number, fields=changed))
-            elif not repeated:
+            elif regional_writer and not repeated:
                 regional_writer.add(row)
-            region, parent, parent_code, section = number, "", "", ""
-        if kind == "section":
-            section, parent, parent_code = label, "", ""
-        if kind in {"district", "borough"}:
-            parent, parent_code, section = number, code, ""
-        # A previous row alone does not establish a parent. Require a compatible code prefix.
-        nested = (kind in {"settlement", "city"} and parent and parent_code.isdigit()
-                  and len(parent_code) == 10 and code.isdigit()
-                  and ((kind == "city" and len(code) > 10 and code.startswith(parent_code))
-                       or (kind == "settlement" and code.startswith(parent_code[:5]))))
-        writer.add(dict(row, code_system="TERSON-MO" if edition.codes else "", source_code=code,
-                        region_source_row="" if match else region,
-                        parent_source_row=parent if nested else "", section_label=section))
+        if hierarchy:
+            hierarchy.add(row, code)
     require(len(seen) == edition.subject_rows - len(edition.regional_only)
             and (not subjects or set(seen) == set(subjects).difference(edition.regional_only)),
             "rosstat.population_selection_incomplete")

@@ -217,7 +217,7 @@ def _population(meta, members):
 
     _require(_hash(meta["method_identity"]) and bool(meta["reader_identity"])
              and meta["layout_id"] == meta["publication_channel"] + "-" + meta["issue"]
-             and {i["name"] for i in members} == set(meta["tables"]) == set(MEMBERS.values()))
+             and {i["name"] for i in members} == set(meta["tables"]) <= set(MEMBERS.values()))
     for item in members:
         role = item["name"].partition("/")[0]
         table = meta["tables"][item["name"]]
@@ -276,7 +276,7 @@ def validate(group):
         _require(role == "technical")
         _dbf(meta, members)
     elif meta.get("publication_channel") in ("bulletin", "operational") and role == "records":
-        _require(group["parent"] and group["parent"]["role"] == "originals")
+        _require(not group["parent"] or group["parent"]["role"] == "originals")
         _population(meta, members)
     else:
         return

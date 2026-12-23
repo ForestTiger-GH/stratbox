@@ -151,21 +151,28 @@ def test_pair_roundtrip_and_reuse(tmp_path, target, issue, name):
     with DataSpace.open(tmp_path / "profile", mode="offline") as space:
         space.import_originals(space.plan_import(target, source, paths=[name]))
         result = space.run(REFRESH, target=target, issue=issue)
-        assert len(result.records_refs) == 2
+        assert len(result.records_refs) == (4 if target == BULLETIN else 3)
         reopened = space.open_result(REFRESH, result.run_id)
         assert reopened.assessment == result.assessment
         assert reopened.table("regions") == result.table("regions")
         regions, municipalities = result.table("regions"), result.table("municipalities")
         assert regions.parent_path == municipalities.parent_path
-        assert table_metadata(regions)["observation_count"] == 87 * (6 if target == BULLETIN else 3)
+        assert table_metadata(regions)["observation_count"] == 87 * 3
         records = list(rows(space.read(municipalities), "municipalities", target, issue))
-        assert len(records) == 90
-        assert records[-3]["total_status"] == "unparsed" and records[-3]["rural"] == "0"
-        assert "component_mismatch" in records[-2]["quality_flags"]
-        assert records[-1]["urban_status"] == "dash" and records[-1]["total"] == "0"
+        assert len(records) == 2
+        assert "component_mismatch" in records[0]["quality_flags"]
+        assert records[-1]["urban_status"] == "missing" and records[-1]["total"] == "0"
+        assert regions.metadata["hierarchy"]["counts"]["subject_rows"] == 87
+        assert regions.metadata["hierarchy"]["counts"]["unresolved"] == 1
+        assert table_metadata(result.table("localities"))["findings"]["non_integral_person"] == 1
+        assert space.read(regions).splitlines()[0] == b"region,total,urban,rural"
+        assert space.read(municipalities).splitlines()[0] == b"region,municipality,total,urban,rural"
         first = next(rows(space.read(regions), "regions", target, issue))
-        assert first["average_total"] == ("500" if target == BULLETIN else "")
-        assert (first["row_id"] == records[0]["row_id"]) == (target == OPERATIONAL)
+        assert first["total"] == "501" and "average_total" not in first
+        if target == BULLETIN:
+            average = result.table("averages")
+            assert average.relative_path.endswith("/2023_POPULATION-AVG.csv")
+            assert next(rows(space.read(average), "averages", target, issue))["total"] == "500"
         assert space.run(REFRESH, target=target, issue=issue).records_refs == result.records_refs
 
 
@@ -180,13 +187,13 @@ def test_bad_header_does_not_publish_a_half_pair(tmp_path):
 def test_population_action_without_space():
     from stratbox.sdk import StrategyBox
     with StrategyBox() as box:
-        with box.invoke("operation.rosstat.population.extract", target=OPERATIONAL,
+        with box.invoke("operation.records.extract_group", target=OPERATIONAL,
                         inputs={"material": Material(january(), source_id=OPERATIONAL,
                                                      metadata={"issue_id": "2025"})},
                         parameters={"format": "xlsx", "issue_id": "2025"}) as result:
             result.require()
-            assert result.output("regions").startswith(b"publication_channel,")
-            assert result.output("municipalities").startswith(b"publication_channel,")
+            assert result.output("tables")["regions"].startswith(b"region,total,urban,rural\n")
+            assert result.output("tables")["municipalities"].startswith(b"region,municipality,")
 
 def test_previous_profile_upgrade_preserves_numbered_entries_and_detects_drift(tmp_path):
     from dataclasses import replace
@@ -278,13 +285,11 @@ def test_reviewed_archives_keep_both_member_hashes(tmp_path, year, fmt):
                            filename=f"BUL_MO_{year}.{fmt}")
         for role, (name, book) in zip(("regions", "municipalities"), books):
             ref = result.table(role)
-            first = next(rows(space.read(ref), role, BULLETIN, year))
-            assert first["source_sha256"] == sha256(payload).hexdigest()
-            assert first["member_sha256"] == sha256(book).hexdigest() and first["member_path"] == name
+            assert ref.metadata["source_sha256"] == sha256(payload).hexdigest()
+            assert [name, sha256(book).hexdigest()] in [list(v) for v in ref.metadata["source_members"].values()]
             if role == "regions":
-                proof = json.loads(first["cell_evidence"])["total"]
-                assert proof["fidelity"] == "decoded_binary" and proof["token"] is None
                 assert len(ref.metadata["controls"]) == 9
+                assert not any(b"source" in line for line in space.read(ref).splitlines()[:1])
 
 
 @pytest.mark.parametrize("fault", ["missing", "ambiguous", "unsafe"])
@@ -338,15 +343,14 @@ def test_archived_subjects_in_persons_share_municipal_evidence():
     material = Material(zip_bytes([(edition.members[0], output.getvalue())]), source_id=BULLETIN,
                         metadata={"issue_id": year})
     with StrategyBox() as box:
-        with box.invoke("operation.rosstat.population.extract", target=BULLETIN,
+        with box.invoke("operation.records.extract_group", target=BULLETIN,
                         inputs={"material": material},
                         parameters={"format": "zip", "issue_id": year}) as result:
             result.require()
-            regions = list(rows(result.output("regions"), "regions", BULLETIN, year))
-            municipal = list(rows(result.output("municipalities"), "municipalities", BULLETIN, year))
-    assert len(regions) == len(municipal) == expected
-    assert [r["row_id"] for r in regions] == [r["row_id"] for r in municipal]
-    assert all(r["source_table"] == "municipalities" and not r["average_start"] for r in regions)
+            regions = list(rows(result.output("tables")["regions"], "regions", BULLETIN, year))
+            assert set(result.output("tables")) == {"regions"}
+            assert result.output("metadata")["hierarchy"]["counts"]["subject_rows"] == expected
+    assert len(regions) == expected
     assert len(list(observations(regions[0], "regions", BULLETIN))) == 3
 
 
@@ -361,7 +365,7 @@ def test_repeated_regional_header_requires_agreement(repeat_total):
     workbook.save(output)
     workbook.close()
     with StrategyBox() as box:
-        with box.invoke("operation.rosstat.population.extract", target=OPERATIONAL,
+        with box.invoke("operation.records.extract_group", target=OPERATIONAL,
                         inputs={"material": Material(output.getvalue(), source_id=OPERATIONAL,
                                                      metadata={"issue_id": "2025"})},
                         parameters={"format": "xlsx", "issue_id": "2025"}) as result:
@@ -370,8 +374,47 @@ def test_repeated_regional_header_requires_agreement(repeat_total):
                     result.require()
                 return
             result.require()
-            regions = list(rows(result.output("regions"), "regions", OPERATIONAL, "2025"))
-            municipal = list(rows(result.output("municipalities"), "municipalities", OPERATIONAL, "2025"))
-    assert len(regions) == 87 and len(municipal) == 91
-    assert municipal[0]["region_id"] == municipal[-1]["region_id"] == regions[0]["region_id"]
-    assert municipal[0]["row_id"] != municipal[-1]["row_id"]
+            regions = list(rows(result.output("tables")["regions"], "regions", OPERATIONAL, "2025"))
+            details = result.output("metadata")["hierarchy"]["counts"]
+    assert len(regions) == 87 and details["subject_rows"] == 88
+    assert details["municipalities"] == 2 and details["localities"] == 1
+
+
+def test_compact_detached_replay_without_originals(tmp_path):
+    from stratbox.domains.rosstat.common.population.compact import read_file, identify, filename
+    from stratbox.sdk.space.population import extract
+    raw = extract(BULLETIN, january(2024), issue="2024")["regions"]
+    directory = tmp_path / "copy/russia/authorities/rosstat/population-municipalities"
+    directory.mkdir(parents=True)
+    file = directory / filename(BULLETIN, "2024", "regions")
+    file.write_bytes(raw)
+    assert file.name == "2024-01-01_POPULATION.csv"
+    assert identify(file.name) == (BULLETIN, "2024", "regions")
+    data = read_file(file)
+    assert len(data) == 87 and tuple(data[0]) == ("region", "total", "urban", "rural")
+    with DataSpace.open(tmp_path / "detached", mode="offline") as space:
+        ref, = space.import_population_records(directory)
+        assert not ref.parent_path and space.read(ref) == raw
+        assert not space.inventory(BULLETIN, role="originals")
+    with DataSpace.open(tmp_path / "detached", mode="offline") as space:
+        selected, = space.select_population(roles=("regions",))
+        assert selected.records_refs == (ref,)
+        assert selected.original is None and selected.municipalities_ref is None
+        assert space.read(selected.regions_ref) == raw
+        assert space.select_population(roles=("municipalities",))[0].restriction == "records_required"
+
+
+def test_region_only_ignores_damaged_unrequested_municipal_sheet():
+    from stratbox.sdk.space.population import extract
+    raw = january(2024, broken=True)
+    assert set(extract(BULLETIN, raw, issue="2024")) == {"regions"}
+    with pytest.raises((ExecutionFailure, ValueError)):
+        extract(BULLETIN, raw, issue="2024", roles=("municipalities",))
+
+
+@pytest.mark.parametrize("filename", ["2024_POPULATION-AVG-OP.csv", "2024-02-01_POPULATION.csv",
+    "2024-01-01_POPULATION-OP-MUN.csv", "2012_POPULATION-AVG.csv", "2026-01-01_POPULATION.csv"])
+def test_population_filename_requires_proved_role_and_issue(filename):
+    from stratbox.domains.rosstat.common.population.compact import identify
+    with pytest.raises(ValueError):
+        identify(filename)

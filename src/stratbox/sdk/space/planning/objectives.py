@@ -74,6 +74,8 @@ def _problem(exc):
 def _population(space, access, goal, options, issue, policy, selected):
     channels = tuple(channel for channel in CHANNELS if goal.target in (FAMILY, channel)
                      and (not issue or (channel, issue) in LAYOUTS))
+    if goal.select and 'averages' in goal.select:
+        channels = tuple(c for c in channels if (c, issue) in LAYOUTS and LAYOUTS[c, issue].annual)
     if not channels:
         return Unit(goal, goal.target, issue, 'unsupported', 'population.unsupported_layout')
     if selected is None or options.get('material') is not None or options.get('force'):
@@ -251,7 +253,7 @@ def resolve_goals(space, plan, *, access=None, check=None):
             channels = tuple(CHANNELS) if goal.target == FAMILY else (goal.target,)
             choices = space.select_population(issues=issues, channels=channels, known_at=goal.scope.known_at,
                         published_by=goal.scope.published_by, pinned=goal.scope.pinned, preview=True,
-                        revisions=options.get('revisions'))
+                        revisions=options.get('revisions'), roles=goal.select)
             selections = {item.issue: item for item in choices}
         for issue in issues:
             if check:

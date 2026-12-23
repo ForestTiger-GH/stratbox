@@ -22,13 +22,14 @@ def member_proofs(store, members, budget, *, migration=False):
             profile = "legacy.source-observations.v1"
         if profile in SCHEMAS.values():
             root = item.key.removesuffix(item.member)
-            pair = tuple(store.member(root + member) for member in MEMBERS.values())
+            pair = tuple(store.member(root + member) for member in meta["tables"])
             if not (qualified if migration else eligible_pair)(pair) or not store.check_members(pair):
                 raise ValueError("universe.incomplete_release")
-            parent = store.member(item.parent_path)
-            if (parent.role != "originals" or parent.sha256 != meta["source_sha256"]
-                    or parent.revision != item.revision or parent.prefix != item.prefix):
-                raise ValueError("universe.parent_changed")
+            if item.parent_path:
+                parent = store.member(item.parent_path)
+                if (parent.role != "originals" or parent.sha256 != meta["source_sha256"]
+                        or parent.revision != item.revision or parent.prefix != item.prefix):
+                    raise ValueError("universe.parent_changed")
         proofs.append([item.key, profile, meta.get("reader_identity", profile + "/1"),
                        meta.get("method_identity", item.basis), meta.get("source_sha256", item.sha256),
                        meta["target"], meta.get("issue", meta.get("issue_id", ""))])

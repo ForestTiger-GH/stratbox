@@ -14,10 +14,13 @@ from stratbox.domains.rosstat.common.cells import _lineage
 from stratbox.domains.rosstat.common.cells import _text
 
 
+from stratbox.domains.rosstat.common.population.editions import BULLETIN, LAYOUTS
+
+# The standard table path and the grouped record path share one edition registry.
 POPULATION_EDITIONS = {
-    2022: ("Таб_27", 9, 1, (2, 3, 4), None),
-    2023: ("Численность_по_МО", 9, 1, (2, 3, 4), None),
-    2024: ("Численность_по_МО", 8, 2, (3, 4, 5), 1),
+    int(year): (layout.sheet, layout.first, 2 if layout.codes else 1,
+                (3, 4, 5) if layout.codes else (2, 3, 4), 1 if layout.codes else None)
+    for (target, year), layout in LAYOUTS.items() if target == BULLETIN and not layout.members
 }
 
 

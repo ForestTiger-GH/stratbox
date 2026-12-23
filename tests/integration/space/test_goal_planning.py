@@ -71,7 +71,7 @@ def test_validation_precedes_inventory_and_binds_the_detached_request(tmp_path, 
         with pytest.raises(ValueError, match='binding'):
             space.run(replace(plan, digest='changed'))
         for args in ({'issues': iter(['2024'])}, {'issues': ['2024', '2024']},
-                     {'retain_original': False}, {'forbid': ['originals']},
+                     {'select': ['unavailable']}, {'retain_original': 'no'},
                      {'issues': []}, {'years': range(20000)}, {'target': None}):
             with pytest.raises(ValueError):
                 space.prepare('build', **{'target': BULLETIN, **args})
@@ -145,22 +145,25 @@ def test_ordered_goals_share_one_cold_conversion_and_keep_distinct_uses(tmp_path
         assert result.manifest['work']['units']['shared'] == 2
 
 
-def test_population_parent_and_pair_before_separate_uses(tmp_path):
+def test_population_selective_cold_and_warm_roles(tmp_path):
     with DataSpace.open(tmp_path, mode='offline') as space:
         supplied = dict(target=BULLETIN, issue='2024', material=january(2024), filename='BUL_MO_2024.xlsx')
         single = space.run(PAIR, **supplied, select='regions')
         assert single.outcome == 'succeeded'
         assert single.primary() == (single.table('regions'),)
-        assert len(single.records_refs) == 2
-        assert {ref.parent_path for ref in single.records_refs} == {single.original_ref.key}
+        assert len(single.records_refs) == 1
+        assert not single.original_refs and single.records_refs[0].parent_path is None
+        complete = space.run(PAIR, **supplied, select=('regions', 'municipalities'),
+                             retain_original=True)
+        assert {r.parent_path for r in complete.records_refs} == {complete.original_ref.key}
         pair = space.build(goals=[dict(target=FAMILY, issue='2024', select=name)
                                    for name in ('municipalities', 'regions')])
-        assert pair.primary() == (single.table('municipalities'), single.table('regions'))
+        assert pair.primary() == (complete.table('municipalities'), complete.table('regions'))
         assert not pair.actions()
         warm = space.build(BULLETIN, issue='2024', select='regions')
-        assert warm.selection == single.primary()
-        assert {ref.key for ref in single.selection} <= set(warm.manifest['goals'][0]['group_keys'])
-        assert space.open_result('build', warm.run_id).primary() == single.primary()
+        assert warm.selection == (complete.table("regions"),)
+        assert {ref.key for ref in warm.selection} <= set(warm.manifest['goals'][0]['group_keys'])
+        assert space.open_result('build', warm.run_id).primary() == warm.primary()
 
 
 def test_bulletin_priority_and_partial_history(tmp_path):

@@ -14,7 +14,7 @@ _FUNCTION = {
     'series.acquire': 'acquisition',
     'dbf.export_csv': 'conversion',
     'dbf.convert': 'conversion',
-    'rosstat.population.extract': 'extraction',
+    'records.extract_group': 'extraction',
     'observations.merge': 'extraction',
     'observations.history': 'extraction',
     'calculate.change': 'calculation',
@@ -73,7 +73,7 @@ _REQUIRED = {
 
 _GROUPS = {
     'dbf.convert': ('csv', 'evidence', 'assessment'),
-    'rosstat.population.extract': ('regions', 'municipalities', 'metadata', 'assessment'),
+    'records.extract_group': ('tables', 'metadata', 'assessment'),
     'dbf.export_csv': ('csv_reference', 'evidence_reference', 'physical_assessment', 'summary', 'receipts'),
     'technical.restore_dbf': ('physical', 'evidence'),
     'product.build': ('edition', 'manifest', 'assessment'),
@@ -97,7 +97,7 @@ def _cases(name, inputs):
         yield 'transfers', {'selection', 'transfers'}, {'selection', 'transfers'}
         yield 'request', keys - {'selection', 'transfers'}, set()
     else:
-        yield 'material' if name in {'dbf.export_csv', 'rosstat.population.extract'} else 'default', keys, set()
+        yield 'material' if name in {'dbf.export_csv', 'records.extract_group'} else 'default', keys, set()
 
 
 def _input(name, key):
@@ -204,9 +204,9 @@ def _selector(name):
         return TargetSelector(('source', 'feed'), family='forms', method='command.' + name)
     if name == 'dbf.convert':
         return TargetSelector(('source', 'feed'), family='forms', method='command.dbf.export_csv')
-    if name == 'rosstat.population.extract':
-        return TargetSelector(('source',), method='command.rosstat.population.encode',
-                              specialized=True, require_parent=True)
+    if name == 'records.extract_group':
+        return TargetSelector(('source',), method='command.records.extract_group',
+                              specialized=True)
     if name.startswith('observations.'):
         return TargetSelector(('source',))
     if name.startswith(('product.', 'release.', 'delivery.deliver')):

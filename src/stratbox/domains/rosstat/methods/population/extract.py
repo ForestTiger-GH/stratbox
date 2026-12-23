@@ -1,4 +1,4 @@
-"""Interpret one physical publication, qualify both roles, then release the CSV pair."""
+"""Extract only the requested statistical roles with their source controls."""
 from collections.abc import Mapping
 
 from stratbox.core.materials.access import bounded_material_bytes, physical_material
@@ -6,9 +6,9 @@ from stratbox.shared.data.materials.carriers import Material
 from stratbox.domains.rosstat.common.population.editions import (
     ASSETS, CHANNELS, COLLECTION, LAYOUTS, candidate, carrier_name,
 )
-from stratbox.domains.rosstat.common.population.records import MEMBERS, ROLES, RecordWriter, canonical, rows
+from stratbox.domains.rosstat.common.population.records import MEMBERS, RecordWriter, canonical, rows, selection
 from stratbox.domains.rosstat.methods.population.books import bind, headers, methodology, require
-from stratbox.domains.rosstat.methods.population.values import municipal_rows, regional_rows
+from stratbox.domains.rosstat.methods.population.values import Hierarchy, municipal_rows, regional_rows
 from stratbox.shared.data.assessment import Assessment
 
 
@@ -36,7 +36,12 @@ def encode(inputs, settings, context):
     require(edition, "rosstat.population_layout_unsupported")
     fmt = context.parameters.get("format") or carrier.metadata.get("format") or (
         "rar" if carrier.data.startswith(b"Rar!") else "zip" if edition.members else "xlsx")
-    sheets, origins = bind(carrier, fmt, edition, context)
+    roles = selection(target, issue, incoming.get("roles"))
+    writers = {name: RecordWriter(name, edition) for name in roles}
+    regional = {key: writer for key, writer in writers.items() if key in {"regions", "averages"}}
+    details = {key: writer for key, writer in writers.items() if key in {"municipalities", "localities"}}
+    need_municipal = bool(details) or not edition.regional
+    sheets, origins = bind(carrier, fmt, edition, context, regions=bool(regional), municipal=need_municipal)
     headers(sheets, edition, issue)
     method = methodology(sheets, edition)
     metadata = dict(publication_channel=CHANNELS[target], source_sha256=carrier.identity.sha256,
@@ -52,18 +57,26 @@ def encode(inputs, settings, context):
                     member_path=original.metadata["member"] if original else "",
                     member_sha256=original.identity.sha256 if original else "")
 
-    writers = {name: RecordWriter(name, edition) for name in ROLES}
     subjects = {}
-    if edition.regional:
+    metadata["regional_differences"] = []
+    metadata["source_members"] = {name: [book.metadata["member"], book.identity.sha256]
+                                  for name, book in origins.items()}
+    if edition.regional and regional:
         subjects, metadata["controls"], metadata["national_deltas"] = regional_rows(
-            sheets, origin(edition.regional, "regions"), edition, writers["regions"])
-    metadata["regional_differences"] = municipal_rows(sheets[edition.sheet],
-        origin(edition.sheet, "municipalities"), edition, writers["municipalities"],
-        writers["regions"], subjects, context.checkpoint)
+            sheets, origin(edition.regional, "regions"), edition, regional)
+    if need_municipal:
+        hierarchy = Hierarchy(details, issue) if details else None
+        metadata["regional_differences"] = municipal_rows(sheets[edition.sheet],
+            origin(edition.sheet, "municipalities"), edition, hierarchy,
+            writers.get("regions"), subjects, context.checkpoint)
+        if hierarchy:
+            metadata["hierarchy"] = hierarchy.finish()
     metadata["tables"] = {}
     findings, outputs = [], {}
     for role, writer in writers.items():
         data, description = writer.finish()
+        if not writer.count and incoming.get("roles") is None and role in details:
+            continue
         require(writer.count > 0 and writer.statuses["reported"] > 0
                 and not writer.findings["invalid_person_count"], "rosstat.population_count_invalid")
         for index, _ in enumerate(rows(data, role, target, issue, source_hash=carrier.identity.sha256,
@@ -76,5 +89,6 @@ def encode(inputs, settings, context):
     if metadata["regional_differences"]:
         findings.append("published_subject_disagreement")
     metadata.update(findings=findings, coverage="complete")
-    return dict(outputs, metadata=metadata, assessment=Assessment(
-        "partial" if findings else "complete", tuple(findings), expected=ROLES, observed=ROLES))
+    return dict(tables=outputs, metadata=metadata, assessment=Assessment(
+        "partial" if findings else "complete", tuple(findings),
+        expected=tuple(outputs), observed=tuple(outputs)))

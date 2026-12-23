@@ -123,7 +123,7 @@ def bind(snapshot, goal, task, profile, resolution, policy):
     dependencies = ('technical',) if technical else ('source',)
     if task == ACQUIRE:
         dependencies = ('originals',)
-    if task == PAIR:
+    if task == PAIR and requirement.writes_original:
         dependencies = ('originals',)
     if task == REFRESH:
         if resolution.records:
@@ -137,8 +137,8 @@ def bind(snapshot, goal, task, profile, resolution, policy):
     for variant in variants:
         direct.append(Choice(variant.digest, dependencies, rejection=unavailable,
             priority=2 if known else 0,
-            work=(Work('commit', decodes=int(requirement.interpret), writes=2 if task == PAIR else 1),),
-            pending=('complete_pair',) if task == PAIR else ('output_contract',)))
+            work=(Work('commit', decodes=int(requirement.interpret), writes=(len(goal.select) or 1) if task == PAIR else 1),),
+            pending=('selected_tables',) if task == PAIR else ('output_contract',)))
     graph['goal'] = tuple(direct)
     result = solve('goal', graph)
     selected = dict(result.binding.steps).get('goal') if result.binding else None

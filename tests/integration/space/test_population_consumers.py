@@ -40,10 +40,10 @@ def test_pair_selection_replay_and_strict_universe(tmp_path):
         u = space.universe
         qualified = u.population_model()
         only_regions = u.integrate(current.regions_ref, strict=True, **qualified)
-        assert only_regions.rows == only_regions.facts == 87 * 6
+        assert only_regions.rows == only_regions.facts == 87 * 3
         complete = u.integrate(current.records_refs, **qualified)
-        assert complete.rows == 87 * 6 + 90 * 3 and complete.facts == 87 * 6
-        assert complete.unmapped == 90 * 3 and complete.conflicts == 0
+        assert complete.rows == 87 * 6 + 3 * 3 and complete.facts == 87 * 6
+        assert complete.unmapped == 3 * 3 and complete.conflicts == 0
         facts = list(u.facts(complete.snapshot_id))
         assert len(list(u.evidence(complete.snapshot_id, facts[0]["fact_id"]))) == 1
         with pytest.raises(ValueError, match="universe.unresolved_inputs"):
@@ -96,9 +96,9 @@ def test_repeated_operational_subject_is_evidence_in_one_projection(tmp_path):
         pair = space.run(REFRESH, target=OPERATIONAL, issue="2025")
         u = space.universe
         snap = u.integrate(pair.records_refs, **u.population_model())
-        assert snap.facts == 87 * 3 and snap.rows == (87 + 90) * 3
+        assert snap.facts == 87 * 3 and snap.rows == (87 + 3) * 3
         evidence = list(u.observations(snap.snapshot_id))
-        assert sum(row["restriction"] == "subject_owned_by_regions" for row in evidence) == 87 * 3
+        assert all(row["restriction"] != "subject_owned_by_regions" for row in evidence)
         proof = list(u.evidence(snap.snapshot_id, next(u.facts(snap.snapshot_id))["fact_id"]))
         assert len(proof) == 1 and proof[0]["key"] == pair.table("regions").key
         assert proof[0]["observation"]["period"] == "2025-01-01"

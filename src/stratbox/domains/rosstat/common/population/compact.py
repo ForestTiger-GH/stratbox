@@ -1,0 +1,78 @@
+"""Public population table roles and reversible filenames."""
+from pathlib import Path
+import re
+
+from stratbox.domains.rosstat.common.population.editions import BULLETIN, OPERATIONAL, CHANNELS, COLLECTION
+from stratbox.domains.rosstat.common.population.records import COLUMNS, MAX_BYTES, ROLES, rows, selection
+from stratbox.domains.rosstat.common.population.indicators import candidate, codes, plan_fields, synonym
+from stratbox.shared.data.materials.carriers import Material
+
+COMPACT = "group"
+_SUFFIX = {"regions": "", "municipalities": "-MUN", "localities": "-LOC"}
+_STOCK = re.compile(r"([0-9]{4})-01-01_POPULATION(-MUN|-LOC)?(-OP)?\.csv")
+_AVERAGE = re.compile(r"([0-9]{4})_POPULATION-AVG\.csv")
+
+
+def table_roles(target):
+    if target not in CHANNELS:
+        raise ValueError("population.channel_required")
+    return ROLES if target == BULLETIN else tuple(r for r in ROLES if r != "averages")
+
+
+def filename(target, issue, table):
+    issue = str(issue)
+    selection(target, issue, (table,))
+    if table == "averages":
+        return f"{int(issue) - 1}_POPULATION-AVG.csv"
+    channel = "-OP" if target == OPERATIONAL else ""
+    return f"{issue}-01-01_POPULATION{_SUFFIX[table]}{channel}.csv"
+
+
+def identify(name):
+    """Return the publisher channel, issue year and role, including the mean's next-year issue."""
+    if match := _AVERAGE.fullmatch(name):
+        key = BULLETIN, str(int(match[1]) + 1), "averages"
+    elif match := _STOCK.fullmatch(name):
+        role = {marker: role for role, marker in _SUFFIX.items()}[match[2] or ""]
+        key = OPERATIONAL if match[3] else BULLETIN, match[1], role
+    else:
+        raise ValueError("population.filename_invalid")
+    if filename(*key) != name:
+        raise ValueError("population.filename_invalid")
+    return key
+
+
+def decode(target, data, *, issue, table):
+    columns = COLUMNS[table]
+    return tuple({key: row[key] for key in columns}
+                 for row in rows(data, table, target, str(issue)))
+
+
+def bound_file(path):
+    path = Path(path)
+    if (path.parent.parts[-4:] != tuple(COLLECTION.split("/")) or path.is_symlink()
+            or not path.is_file() or path.stat().st_size > MAX_BYTES):
+        raise ValueError("population.path_invalid")
+    identity = identify(path.name)
+    with path.open("rb") as stream:
+        raw = stream.read(MAX_BYTES + 1)
+    if not raw or len(raw) > MAX_BYTES:
+        raise ValueError("population.record_size_limit")
+    return identity, raw
+
+
+def read_file(path):
+    (target, issue, role), raw = bound_file(path)
+    return decode(target, raw, issue=issue, table=role)
+
+
+def extract(target, data, *, issue, roles=("regions",), box):
+    """Execute the same registered grouped operation used by managed extraction."""
+    issue = str(issue)
+    selected = selection(target, issue, roles)
+    material = Material(data, source_id=target, metadata={"issue_id": issue})
+    inputs = {"material": material, "issue": {"issue_id": issue, "roles": selected}}
+    with box.invoke("operation.records.extract_group", target=target, inputs=inputs,
+                    parameters={"issue_id": issue}) as result:
+        result.require()
+        return dict(result.output("tables"))

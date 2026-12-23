@@ -55,7 +55,7 @@ def _port(ref, purpose):
 
 
 def _objective(task, request, refs):
-    if task in {'operation.series.extract_any', 'operation.rosstat.population.extract',
+    if task in {'operation.series.extract_any', 'operation.records.extract_group',
                 'scenario.series.refresh'}:
         return 'wiki' if request.get('product') else 'records'
     if task in {'operation.dbf.export_csv', 'dbf_csv'}:

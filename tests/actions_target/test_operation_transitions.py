@@ -96,9 +96,9 @@ def test_target_binding_and_named_entrances():
     assert all(port.position is None for item in found for port in item.transition.needs
                if port.port in {'physical', 'tables'})
     assert all(item.status == 'applicable' for item in found)
-    assert not index.find(operation='operation.rosstat.population.extract', target='cbr.reporting_forms.f101')
-    pair, = index.find(operation='operation.rosstat.population.extract', output_role='records')
-    assert pair.transition.closure({'regions'}) == {'regions', 'municipalities', 'metadata', 'assessment'}
+    assert not index.find(operation='operation.records.extract_group', target='cbr.reporting_forms.f101')
+    pair, = index.find(operation='operation.records.extract_group', output_role='records')
+    assert pair.transition.closure({'tables'}) == {'tables', 'metadata', 'assessment'}
     dbf, = index.find(operation='operation.dbf.export_csv')
     assert dbf.transition.closure({'csv_reference'}) == {
         'csv_reference', 'evidence_reference', 'physical_assessment', 'summary', 'receipts'}

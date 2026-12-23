@@ -33,7 +33,7 @@ def _family(code, publication, consumer=None):
         'socioeconomic-russia': SourceProfile('national_pdf', reader=None, calculable=False),
         'socioeconomic-regions': SourceProfile('regional_industry'),
         'short-term-indicators': SourceProfile('kep2', table='indicators'),
-        'population-municipalities': SourceProfile('population', 'rosstat.population.regions.v1', 'regions'),
+        'population-municipalities': SourceProfile('population', 'rosstat.population.regions.compact', 'regions'),
     }
     return SourceCollection('russia/authorities/rosstat/' + code, (*bindings, numbered), profiles[code])
 

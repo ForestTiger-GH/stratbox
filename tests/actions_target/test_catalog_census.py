@@ -89,7 +89,7 @@ command.release.reconcile
 command.release.replace
 command.release.withdraw
 command.request.prepare
-command.rosstat.population.encode
+command.records.extract_group
 command.source.assess
 command.source.state.read
 command.table.extract
@@ -147,7 +147,7 @@ operation.regional_mart.admit_inputs
 operation.regional_mart.assemble
 operation.regional_mart.retain_bundle
 operation.release.publish
-operation.rosstat.population.extract
+operation.records.extract_group
 operation.series.acquire
 operation.series.extract_any
 operation.series.extract_archive
