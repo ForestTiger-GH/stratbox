@@ -62,7 +62,8 @@ def inspect_workbook(target, data, *, checkpoint=None):
 
 
 def request(series, *, issue='rolling', tables=None, material=None, filename=None,
-            periods=(), retain=(), read_from=None, network='offline', edition=None):
+            periods=(), regions=None, retain=(), read_from=None, network='offline',
+            edition=None, known_at=None):
     """Expand a workbook request into independently addressable, shareable results."""
     from stratbox.actions.preparation.goals import Goal, Request
     spec = BOOKS[series]
@@ -73,8 +74,9 @@ def request(series, *, issue='rolling', tables=None, material=None, filename=Non
     if filename:
         inputs['filename'] = filename
     return Request(tuple(Goal(key, target=series, result='records', issue=issue, table=key,
-                              inputs=inputs, periods=periods, edition=edition,
-                              retain=retain, read_from=read_from) for key in wanted), network=network)
+                              inputs=inputs, periods=periods, regions=regions, edition=edition,
+                              retain=retain, read_from=read_from) for key in wanted),
+                   network=network, known_at=known_at)
 
 
 def _scope(series, issue, wanted, selection, use):

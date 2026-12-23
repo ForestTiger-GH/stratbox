@@ -50,7 +50,52 @@ def _eligible_at(metadata, cut):
     return True
 
 
-def _local(space, access, request, goal, demand, route, position, pin):
+def _local_at(metadata, cut):
+    """The first local receipt bounds a manually supplied workbook's availability."""
+    if cut is None:
+        return True
+    if not any(metadata.get(k) for k in ('known_at', 'observed_at', 'published_at')):
+        if not metadata.get('received_at'):
+            return False
+        metadata = dict(metadata, known_at=metadata['received_at'])
+    return _eligible_at(metadata, cut)
+
+
+def _joint_edition(access, request, goal, demand, route):
+    """Pick a source before the requested role, including when that role disappeared."""
+    if (not demand.table or demand.edition or goal.inputs.get('sha256')
+            or not {'records', 'originals'} <= set(goal.read_from)):
+        return None
+    prefix = '/'.join((route.prefix, partition(route, demand.issue), route.slot))
+    selections = {'full'}
+    if demand.periods or demand.regions:
+        selections.add(fingerprint((demand.periods, demand.regions)))
+    candidates = []
+    for position in ('records', 'originals'):
+        for ref in reversed(access.inventory(prefix, position)):
+            meta = ref.metadata
+            issue = meta.get('issue') or ('rolling' if route.partition == 'rolling' else '')
+            if (meta.get('target') != goal.target or meta.get('asset_id') != route.asset_id
+                    or issue != demand.issue or not _local_at(meta, request.known_at)):
+                continue
+            if position == 'records':
+                descriptor = meta.get('descriptor')
+                if not descriptor or meta.get('selection_id') not in selections:
+                    continue
+                edition = descriptor['edition']
+            else:
+                if not ref.member.startswith('source.'):
+                    continue
+                edition = ref.sha256
+            candidates.append((ref, edition))
+            break
+    if not candidates:
+        return None
+    order = access.delivery_order
+    return max(candidates, key=lambda pair: order.get(pair[0].key, 0))[1]
+
+
+def _local(space, access, request, goal, demand, route, position, pin, joint_edition=None):
     day = demand.issue
     prefix = '/'.join((route.prefix, partition(route, day), route.slot))
     if pin is not None:
@@ -60,7 +105,7 @@ def _local(space, access, request, goal, demand, route, position, pin):
     reason = 'missing'
     refs = tuple(reversed(refs))
     if demand.table and position == 'records':
-        if not demand.edition and pin is None:
+        if not demand.edition and pin is None and not joint_edition:
             # A correction can arrive with just one tab. Do not mix it with an older sibling.
             eligible = {'full'}
             if demand.periods or demand.regions:
@@ -82,14 +127,12 @@ def _local(space, access, request, goal, demand, route, position, pin):
                 or meta.get('target') != goal.target or meta.get('asset_id') != route.asset_id):
             continue
         try:
-            if demand.edition and (ref.sha256 if position == 'originals'
-                                   else meta.get('descriptor', {}).get('edition')) != demand.edition:
+            edition = demand.edition or joint_edition
+            if edition and (ref.sha256 if position == 'originals'
+                            else meta.get('descriptor', {}).get('edition')) != edition:
                 continue
-            if (request.known_at and (demand.table or day == 'rolling') and not any(
-                    meta.get(k) for k in ('known_at', 'observed_at', 'published_at'))):
-                reason = 'historical_input_required'
-                continue
-            if not _eligible_at(meta, request.known_at):
+            eligible_at = _local_at if demand.table or day == 'rolling' else _eligible_at
+            if not eligible_at(meta, request.known_at):
                 reason = 'historical_input_required'
                 continue
             if position == 'records':
@@ -152,13 +195,21 @@ def _observe(space, access, request, goal, demand):
     force_remote = 'selection' in inputs or 'listing' in inputs
     local = not force_remote and (space.mode != 'refresh' or pin is not None or request.network == 'offline')
     choices = []
+    joint = None
+    if local and pin is None:
+        try:
+            joint = _joint_edition(access, request, goal, demand, route)
+        except ValueError as error:
+            if str(error).startswith('space.inventory_limit'):
+                raise ValueError('goals.budget_exhausted') from error
+            raise
     for position in ('records', 'originals'):
         allows = local and position in goal.read_from and (pin is None or pin.role == position)
         if position == 'records' and ('originals' in goal.retain or not demand.fields or 'sha256' in inputs):
             allows = False
         if allows:
             try:
-                local_entry = _local(space, access, request, goal, demand, route, position, pin)
+                local_entry = _local(space, access, request, goal, demand, route, position, pin, joint)
             except (FileNotFoundError, KeyError, ValueError, StratboxError) as error:
                 if str(error).startswith('space.inventory_limit'):
                     raise ValueError('goals.budget_exhausted') from error
@@ -194,7 +245,7 @@ def bind(space, plan):
         if selected:
             batches.setdefault(demand.partition, set()).add(selected.metadata['descriptor']['edition'])
     for demand in demands:
-        if not demand.table or demand.partition not in batches:
+        if demand.partition not in batches:
             continue
         editions = batches[demand.partition]
         choices = []

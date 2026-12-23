@@ -40,6 +40,7 @@ class InventoryAccess:
         self.space = space
         self.scans = {}
         self.inventories = {}
+        self.delivery_order = {}
 
     def scan(self, prefix):
         if self.space.mode == 'rebuild':
@@ -54,6 +55,7 @@ class InventoryAccess:
             if len(files) > 100000:
                 raise ValueError('space.inventory_limit')
             order = self.space.store.delivery_order(files)
+            self.delivery_order.update(order)
             self.inventories[prefix, role] = tuple(sorted(
                 files, key=lambda ref: (order.get(ref.key, 0), ref.revision, ref.build)))
         return self.inventories[prefix, role]

@@ -217,3 +217,40 @@ def test_hidden_duplicate_is_only_inventory_evidence(tmp_path):
     with DataSpace.open(tmp_path, mode='offline') as space:
         tables, _ = _run(space, payload, retain=())
         assert tables[0].semantics['sheet'] == 'в\u202fрублях'
+
+
+def test_qualified_regional_selection_and_known_at_receipt(tmp_path):
+    from datetime import datetime, timedelta
+
+    with DataSpace.open(tmp_path, mode='offline') as space:
+        payload = workbook()
+        _run(space, payload, (DEBT,), retain=('originals',))
+        original, = space.inventory(CORP)
+        assert original.relative_path.endswith('/01_05_D_Debt_subj.xlsx')
+        cut = datetime.fromisoformat(original.metadata['received_at'])
+        options = dict(regions=('Российская Федерация',), read_from=('originals',))
+        (table,), _ = _run(space, None, (DEBT,), known_at=cut, **options)
+        assert len(table.rows) == 1 and table.coverage.scope != 'full'
+        cold, _ = _run(space, None, (DEBT,), retain=(), read_from=('records',),
+                       regions=('Российская Федерация',))
+        assert cold == (table,)
+        with space.run(books.request(CORP, tables=(DEBT,), known_at=cut - timedelta(seconds=1),
+                                     **options)) as result:
+            assert not result.goal(DEBT).accepted('dataset')
+        assert space.inspect_inventory(CORP, table=DEBT)['coverage']['total'] == 1
+        assert space.inspect_inventory(CORP, roles=('originals',),
+                                       edition=table.edition)['coverage']['total'] == 1
+
+
+def test_local_input_is_chosen_before_testing_worksheet_membership(tmp_path):
+    with DataSpace.open(tmp_path, mode='offline') as space:
+        old, _ = _run(space, workbook(), retain=('originals', 'records'))
+        newer, _ = _run(space, workbook(1252, omit=True), (DEBT,))
+        assert old[0].edition != newer[0].edition
+        with space.run(books.request(CORP, tables=(OVERDUE,))) as result:
+            assert not result.goal(OVERDUE).accepted('dataset')
+        fresh, _ = _run(space, workbook(1253), (DEBT,), retain=('originals',))
+        reloaded, _ = _run(space, None, retain=())
+        assert {t.edition for t in reloaded} == {fresh[0].edition}
+        old_again, _ = _run(space, None, retain=(), edition=old[0].edition)
+        assert old_again == old

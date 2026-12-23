@@ -144,7 +144,18 @@ class Goal:
         if self.regions is not None:
             if not self.regions or self.action or self.result == 'originals':
                 raise ValueError('goals.invalid_regions')
-            object.__setattr__(self, 'regions', tuple(sorted(_names(self.regions))))
+            if self.table:
+                # A worksheet region can be the exact source label, including Unicode
+                # and internal spaces. Keep identifier rules for commands and columns.
+                labels = self.regions
+                if (not isinstance(labels, (tuple, list)) or len(labels) > 4096
+                        or any(type(label) is not str or not label.strip() or len(label) > 512
+                               or re.search(r'[\x00-\x1f\x7f]', label) for label in labels)
+                        or len(set(labels)) != len(labels)):
+                    raise ValueError('goals.invalid_regions')
+            else:
+                labels = _names(self.regions)
+            object.__setattr__(self, 'regions', tuple(sorted(labels)))
         if self.retain is not None:
             object.__setattr__(self, 'retain', _names(self.retain, POSITIONS))
         if self.read_from is not None:

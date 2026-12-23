@@ -98,7 +98,8 @@ class SpaceAccess(CandidateAccess, PublicationAccess, TransferAccess):
                      if (r.prefix.endswith('/' + route.slot) or role == 'records'
                          and '/'+route.slot+'/profiles/' in r.prefix
                          and r.metadata.get('target') == target and r.metadata.get('asset_id') == route.asset_id)
-                     and (day is None or r.metadata['issue'] == day))
+                     and (day is None or r.metadata['issue'] == day
+                          or (day == 'rolling' and route.partition == 'rolling' and not r.metadata['issue'])))
 
     def retain_records(self, *, profile, selection, dataset=None, group=None, asset_id=None,
                        expected_generation='', purpose='source'):
@@ -151,7 +152,10 @@ class SpaceAccess(CandidateAccess, PublicationAccess, TransferAccess):
         for role in roles:
             for ref in self.inventory(target, role=role, asset_id=route.asset_id):
                 meta = ref.metadata
-                if issues and meta.get('issue') not in issues:
+                day = meta.get('issue', '')
+                if not day and route.partition == 'rolling' and 'rolling' in issues:
+                    day = 'rolling'
+                if issues and day not in issues:
                     continue
                 if role == 'originals' and meta.get('target') != target:
                     owner = self.routes.resolve(meta.get('target'), route.asset_id, purpose='originals')
@@ -167,9 +171,10 @@ class SpaceAccess(CandidateAccess, PublicationAccess, TransferAccess):
                 except PermissionError:
                     state = 'inaccessible'
                 candidates.append(InventoryCandidate(
-                    target, route.asset_id, meta.get('issue', ''), role, ref.key, ref.sha256, ref.size, state,
+                    target, route.asset_id, day, role, ref.key, ref.sha256, ref.size, state,
                     meta.get('profile_id', meta.get('schema', '')), meta.get('selection_id', ''),
-                    meta.get('descriptor', {}).get('table', ''), meta.get('descriptor', {}).get('edition', '')))
+                    meta.get('descriptor', {}).get('table', ''),
+                    ref.sha256 if role == 'originals' else meta.get('descriptor', {}).get('edition', '')))
                 if len(candidates) > 100_000:
                     raise ValueError('space.inventory_limit')
         query = dict(target=target, asset=route.asset_id, issues=issues, roles=roles, profile=profile,

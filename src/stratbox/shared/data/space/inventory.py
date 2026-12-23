@@ -57,8 +57,9 @@ def inspect_page(candidates, query):
                 or issues and item.issue not in issues):
             raise ValueError('inventory.scope_conflict')
         keys.add(item.key)
-        if item.role == 'records' and any(query.get(k) and query[k] != getattr(item, k)
-                                          for k in ('profile', 'selection', 'table', 'edition')):
+        if query.get('edition') and query['edition'] != item.edition:
+            continue
+        if any(query.get(k) and query[k] != getattr(item, k) for k in ('profile', 'selection', 'table')):
             continue
         selected.append(item)
     selected.sort(key=lambda c: (c.issue, c.role, c.key))
