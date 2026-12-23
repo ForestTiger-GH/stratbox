@@ -1,6 +1,7 @@
 """Bind the requested edition obligations to the scenario's own logical scope."""
 
 from dataclasses import replace
+from datetime import date, timedelta
 
 from stratbox.actions.model import Call, CollectCall, GraphBody, InputRef, OutputRef
 from stratbox.actions.operations.wiki.product.build import DEFINITION as BUILD_EDITION
@@ -47,3 +48,75 @@ def build(definition, values, parameters, record, catalog=None):
         'edition': OutputRef('build', 'edition'), **{role: OutputRef('retain', role) for role in MEMBERS}},
         required_completions=('admit', 'assemble', 'retain', 'build'))
     return replace(definition, body=body)
+
+
+_OPTIONS = {'profile', 'as_of', 'date_from', 'date_to', 'allow_partial', 'archive_folder',
+            'prepare', 'snapshot_id', 'network_targets'}
+
+
+def _date(value):
+    if type(value) is date:
+        return value
+    if isinstance(value, str) and len(value) == 10:
+        return date.fromisoformat(value)
+    raise ValueError('Specify a calendar date in YYYY-MM-DD format.')
+
+
+def period_settings(options, pinned, *, today):
+    """The host supplies the calendar date and exact pin, never a business rule."""
+    from stratbox.actions.products.regional_mart.contracts import DEFAULT_PROFILE, regional_route
+    from stratbox.actions.products.regional_mart.periods.catalog import OPENING, START
+    from stratbox.shared.reference.geography import registry_digest
+    from stratbox.shared.time.reporting_dates import month_end
+
+    if extra := set(options) - _OPTIONS:
+        raise ValueError(f'Unsupported regional options: {sorted(extra)}')
+    if 'date_from' in options and _date(options['date_from']) not in {OPENING, START}:
+        raise ValueError('Standard regional profiles always include the December 2019 comparison.')
+    profile = options.get('profile', pinned.get('profile', DEFAULT_PROFILE))
+    if regional_route(profile) != 'periods':
+        raise ValueError('The regional action pilot requires its separate input plan.')
+    if pinned and options.get('archive_folder') is not None:
+        raise ValueError('A pinned replay cannot import an external archive.')
+    if options.get('prepare', 'missing') not in {'missing', 'refresh', 'local'}:
+        raise ValueError('Expected missing/refresh/local preparation.')
+    if type(options.get('allow_partial', True)) is not bool:
+        raise ValueError('allow_partial must be boolean.')
+    cutoff = _date(options.get('as_of', pinned.get('as_of', today)))
+    closed = cutoff.replace(day=1) - timedelta(days=1)
+    end = _date(options.get('date_to', pinned.get('end', closed)))
+    if end > closed or end < OPENING or end > date(2199, 12, 31) or month_end(end) != end:
+        raise ValueError('date_to must be a closed month end on or after December 2019.')
+    settings = dict(schema='regional-inputs.v1', registry_sha256=registry_digest(),
+                    profile=profile, as_of=cutoff.isoformat(), end=end.isoformat())
+    if pinned and any(pinned[k] != v for k, v in settings.items()):
+        raise ValueError('Cannot change calendar or profile on a pinned regional replay.')
+    return settings, cutoff, end
+
+
+def selection(settings, options, cutoff, as_of):
+    """Project the same source closure for preview, preparation and execution."""
+    from stratbox.actions.products.regional_mart.periods.catalog import calendar, sheets_for, targets_for
+    from stratbox.actions.products.regional_mart.periods.evidence import _period
+
+    months = calendar(cutoff - timedelta(days=1))['monthly']
+    targets = targets_for(s for s in sheets_for(settings['profile'])
+                          if any(_period(s, day, as_of=as_of) for day in months))
+    requested = options.get('network_targets')
+    if requested is not None:
+        if (options.get('snapshot_id') or options.get('prepare') == 'local'
+                or not isinstance(requested, (tuple, list)) or not requested
+                or any(t not in targets for t in requested) or len(set(requested)) != len(requested)):
+            raise ValueError('Specify unique network_targets from the active profile for an unpinned network plan.')
+    return targets
+
+
+def publication_decision(matrix, totals, failures, allow_partial):
+    """Qualify the entire coordinated edition before the host may stage a member."""
+    from stratbox.actions.products.regional_mart.periods.qualification import assess_edition, decide_publication
+    from stratbox.actions.products.regional_mart.periods.catalog import sheets_for
+
+    if tuple(matrix.sheets) != sheets_for(matrix.profile):
+        raise ValueError('Regional input plan differs from the requested sheet catalogue.')
+    assessment = assess_edition(matrix, totals, {'failed_targets': failures})
+    return assessment, decide_publication(assessment, allow_partial)

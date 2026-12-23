@@ -2,19 +2,18 @@
 from __future__ import annotations
 
 from contextlib import closing, nullcontext
-from datetime import date, datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from uuid import uuid4
 
 from stratbox.actions.products.regional_mart.periods.assembly import assemble, delivery
-from stratbox.actions.products.regional_mart.periods.catalog import OPENING, START, calendar, sheets_for, targets_for
-from stratbox.actions.products.regional_mart.periods.evidence import Matrix, _period
-from stratbox.actions.products.regional_mart.contracts import BOOK_NAMES, DEFAULT_PROFILE, PRODUCT_ID, regional_route
-from stratbox.actions.products.regional_mart.periods.qualification import assess_edition, decide_publication
+from stratbox.actions.products.regional_mart.periods.catalog import targets_for
+from stratbox.actions.products.regional_mart.periods.evidence import Matrix
+from stratbox.actions.products.regional_mart.contracts import BOOK_NAMES, PRODUCT_ID
+from stratbox.actions.scenarios.regional_mart.recipe import period_settings, selection, publication_decision
 from stratbox.actions.products.regional_mart.periods.publication import check_edition
 from stratbox.shared.reference.geography import registry_bytes, registry_digest
-from stratbox.shared.time.reporting_dates import month_end
 
 from stratbox.sdk.analytical.regional.archive import auto_import
 from stratbox.sdk.analytical.regional.inputs import _reviewed_inputs, issue_limit, sources
@@ -22,17 +21,7 @@ from stratbox.sdk.analytical.regional.prepare import _unreviewed, prepare
 from stratbox.sdk.space.results.receipts import receipt
 from stratbox.sdk.analytical.execution.progress import TaskProgress, TaskCancelled
 
-_OPTIONS = {'profile', 'as_of', 'date_from', 'date_to', 'allow_partial', 'archive_folder',
-            'prepare', 'snapshot_id', 'network_targets'}
 _MSK = timezone(timedelta(hours=3))
-
-
-def _date(value):
-    if type(value) is date:
-        return value
-    if isinstance(value, str) and len(value) == 10:
-        return date.fromisoformat(value)
-    raise ValueError('Specify a calendar date in YYYY-MM-DD format.')
 
 
 def _pinned(space, token, *, preview=False):
@@ -53,42 +42,7 @@ def _pinned(space, token, *, preview=False):
 
 
 def _settings(options, pinned):
-    if extra := set(options) - _OPTIONS:
-        raise ValueError(f'Unsupported regional options: {sorted(extra)}')
-    if 'date_from' in options and _date(options['date_from']) not in {OPENING, START}:
-        raise ValueError('Standard regional profiles always include the December 2019 comparison.')
-    profile = options.get('profile', pinned.get('profile', DEFAULT_PROFILE))
-    if regional_route(profile) != 'periods':
-        raise ValueError('The regional action pilot requires its separate input plan.')
-    if pinned and options.get('archive_folder') is not None:
-        raise ValueError('A pinned replay cannot import an external archive.')
-    if options.get('prepare', 'missing') not in {'missing', 'refresh', 'local'}:
-        raise ValueError('Expected missing/refresh/local preparation.')
-    if type(options.get('allow_partial', True)) is not bool:
-        raise ValueError('allow_partial must be boolean.')
-    cutoff = _date(options.get('as_of', pinned.get('as_of', datetime.now(_MSK).date())))
-    closed = cutoff.replace(day=1) - timedelta(days=1)
-    end = _date(options.get('date_to', pinned.get('end', closed)))
-    if end > closed or end < OPENING or end > date(2199, 12, 31) or month_end(end) != end:
-        raise ValueError('date_to must be a closed month end on or after December 2019.')
-    settings = dict(schema='regional-inputs.v1', registry_sha256=registry_digest(),
-                    profile=profile, as_of=cutoff.isoformat(), end=end.isoformat())
-    if pinned and any(pinned[k] != v for k, v in settings.items()):
-        raise ValueError('Cannot change calendar or profile on a pinned regional replay.')
-    return settings, cutoff, end
-
-
-def selection(settings, options, cutoff, as_of):
-    months = calendar(cutoff - timedelta(days=1))['monthly']
-    targets = targets_for(s for s in sheets_for(settings['profile'])
-                          if any(_period(s, day, as_of=as_of) for day in months))
-    requested = options.get('network_targets')
-    if requested is not None:
-        if (options.get('snapshot_id') or options.get('prepare') == 'local'
-                or not isinstance(requested, (tuple, list)) or not requested
-                or any(t not in targets for t in requested) or len(set(requested)) != len(requested)):
-            raise ValueError('Specify unique network_targets from the active profile for an unpinned network plan.')
-    return targets
+    return period_settings(options, pinned, today=datetime.now(_MSK).date())
 
 
 def _intake(space, targets, options, cutoff, as_of, progress, observe, failures, bulletin_years):
@@ -165,8 +119,7 @@ def _publish(space, matrix, refs, matrix_inputs, folder, settings, options, prog
     from stratbox.sdk.space.results.reuse import _build, save_hint
 
     totals = assemble(matrix, matrix_inputs)
-    assessment = assess_edition(matrix, totals, {'failed_targets': failures})
-    decision = decide_publication(assessment, options.get('allow_partial', True))
+    assessment, decision = publication_decision(matrix, totals, failures, options.get('allow_partial', True))
     missing = assessment.missing_sources
     access = totals['acquisition'] = _acquisition(space, matrix.sources, missing, failures, policy)
     access['out_of_scope'] = sorted(set(targets_for(matrix.sheets)).difference(assessment.required_sources))

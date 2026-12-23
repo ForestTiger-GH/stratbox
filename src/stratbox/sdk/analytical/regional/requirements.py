@@ -91,7 +91,8 @@ def review_regional(review, args):
             review.source(target, manual=True, compute=True)
         return
 
-    from stratbox.sdk.analytical.regional.run import _pinned, _settings, selection
+    from stratbox.sdk.analytical.regional.run import _pinned, _settings
+    from stratbox.actions.scenarios.regional_mart.recipe import selection
     from stratbox.sdk.analytical.regional.archive import preview_archive
     from stratbox.sdk.analytical.regional.inputs import issue_limit, validate_pinned
     from stratbox.sdk.analytical.regional.prepare import _DATED, _issues

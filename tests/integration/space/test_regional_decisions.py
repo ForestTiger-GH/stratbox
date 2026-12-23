@@ -111,3 +111,21 @@ def test_core_escrow_is_exactly_core_plus_project_finance(period):
     assert tuple(s for s in sheets_for('ru-macro', period) if INDUSTRY not in s.targets) == plan
     assert set(targets_for(plan)) == set(targets_for(base)) | {ESCROW}
     assert INDUSTRY not in targets_for(sheets_for('ru-core-escrow'))
+
+
+def test_completion_plan_has_no_deferred_members_or_network_escape():
+    from datetime import date, timedelta
+    from stratbox.actions.scenarios.regional_mart.recipe import period_settings, selection
+    from stratbox.sdk.analytical.regional.run import _settings
+    options = dict(profile='ru-core-escrow', as_of='2026-12-23', allow_partial=False)
+    args = period_settings(options, {}, today=date(2026, 12, 23))
+    assert _settings(options, {}) == args
+    settings, day, end = args
+    assert end == date(2026, 11, 30)
+    targets = selection(settings, options, end + timedelta(days=1), day)
+    assert 'cbr.project_finance.escrow' in targets
+    assert set(targets) <= set(targets_for(sheets_for('ru-core-escrow')))
+    assert {name for name in targets if name.startswith('rosstat.')} == {'rosstat.population_municipalities'}
+    with pytest.raises(ValueError, match='network_targets'):
+        selection(settings, dict(options, network_targets=('rosstat.short_term_indicators',)),
+                  end + timedelta(days=1), day)
