@@ -57,7 +57,11 @@ def interpret(inputs, settings, context):
     issue_id = str(parameters.get("issue_id", ""))
     native = SourceWorkbook(settings.series_id, issue_id, tables.material.identity,
         tables.tables, str(tables.metadata.get("asset_id", "main")), (receipt,))
+    district = settings.corporate is not None and settings.corporate.layout == 'district'
     selected = parameters.get('sheet_roles')
+    if district and not selected and not parameters.get('corporate_model_period'):
+        from stratbox.domains.cbr.common.workbooks import BOOKS
+        selected = BOOKS[settings.series_id].roles
     roster = {}
     if selected:
         from dataclasses import replace
@@ -69,6 +73,8 @@ def interpret(inputs, settings, context):
         if not native.sheets:
             raise StratboxValueError('cbr.statistics.layout_unrecognized')
     model_period = parameters.get('corporate_model_period')
+    if district and model_period is None:
+        return _district(native, settings, context, roster, parameters)
     if model_period is not None:
         from stratbox.domains.cbr.methods.tables.corporate_lending.observations import extract_observations
         if parameters.get('corporate_period') not in {None, model_period}:
@@ -117,6 +123,41 @@ def interpret(inputs, settings, context):
         issue_id, (tables.material.identity,), assessment, native=model_input,
         source_uses=(source_use(settings.series_id, issue_id, tables.material.identity, asset_id=native.asset_id),))
     return {"dataset": dataset, "assessment": assessment}
+
+
+def _district(native, settings, context, roster, parameters):
+    """The district publications put activities on columns and dates in the heading."""
+    from dataclasses import replace
+    from stratbox.domains.cbr.methods.records.corporate import record_rows
+    from stratbox.domains.cbr.methods.tables.corporate_lending.observations import extract_observations
+    grid = extract_observations(native, settings.corporate, checkpoint=context.checkpoint,
+                                budget=getattr(context, 'budget', None))
+    headings = {sheet.name: next((str(c.value) for c in sheet.cells if c.row == c.column == 1), '')
+                for sheet in native.sheets}
+    shell = SourceDataset(settings.series_id, (), dict(interpretation='corporate_model_input'),
+                          native.issue_id, (native.source_identity,), native=grid)
+    accepted, problems = [], list(grid.diagnostics)
+    for row in record_rows(shell):
+        dims = dict(row['dimensions'])
+        name = dims['source_sheet']
+        measure = 'issued' if dims['source_measure'] == 'issuance' else dims['source_measure']
+        time = row['period']
+        expected = ((date.fromisoformat(time[-1]) + timedelta(days=1)).isoformat()
+                    if isinstance(time, tuple) else time)
+        if (roster.get(name) != 'district.' + measure + '.total' or dims['currency'] != 'total'
+                or unit_candidates(headings[name]) != {MILLION_RUBLES}
+                or native.issue_id and native.issue_id != expected):
+            problems.append((name, 'cbr.statistics.layout_unrecognized'))
+        else:
+            accepted.append(row)
+    if not accepted:
+        raise StratboxValueError('cbr.statistics.no_admitted_observations')
+    status = Assessment('partial' if problems else 'complete', tuple(sorted({c for _, c in problems})))
+    meta = dict(interpretation='district_activity', sheet_roles=roster,
+                sheet_findings=tuple(problems), filename=parameters.get('source_name', ''))
+    dataset = replace(shell, rows=tuple(accepted), semantics=meta, assessment=status,
+                      source_uses=(source_use(settings.series_id, native.issue_id, native.source_identity),))
+    return {'dataset': dataset, 'assessment': status}
 
 
 def _year(value):

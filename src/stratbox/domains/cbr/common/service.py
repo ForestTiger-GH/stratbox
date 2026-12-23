@@ -72,6 +72,10 @@ def plan_fields(series, issue, members, profile=None):
                 gaps=tuple(m for m in members if m not in known), profiles=profiles(series))
 
 
+def default_issue(series):
+    return 'rolling' if BOOKS[series].rolling else None
+
+
 def check_issue(series, issue):
     if (issue == 'rolling') != BOOKS[series].rolling:
         raise ValueError('cbr.sheet.issue_model_mismatch')

@@ -90,8 +90,10 @@ def promote(space, refs, *, expected_candidate='', tables=None, use='source'):
         if (key in members or key not in wanted or d['profile_id'] not in profiles(target)
                 or (d['target'], d['issue'], d['edition'], d['selection_id']) != (target, issue, edition, selection)):
             raise ValueError('records.incoherent_edition')
-        table = space.open_records(ref, profile=d['profile_id'], selection=selection)['dataset']
+        table = space.open_records(ref, profile=d['profile_id'], selection=selection, purpose=use)['dataset']
         ready &= use in table.coverage.eligible_uses and not table.coverage.pending_controls
+        if use != 'source':
+            ready &= table.coverage.complete
         members[key] = ref
     missing = tuple(sorted(set(wanted) - members.keys()))
     metadata = dict(target=target, issue=issue, edition=edition, selection=selection, use=use,

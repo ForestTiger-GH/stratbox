@@ -87,7 +87,7 @@ def evaluate(table, properties=(), languages=('ru', 'en'), use='regional', *, fu
     rows = native.rows
     roles = territory_roles(tuple(dict.fromkeys(map(label, rows))))
     mapped = tuple(_resolve(book, table.table, row) for row in rows)
-    geographic = book.layout in ('R', 'X')
+    geographic = book.layout in ('R', 'X', 'F')
     def describe(data, rule):
         key = rule.property_id
         definitions = tuple(sorted({item[1].meaning_identity for item in mapped if item}))
@@ -127,6 +127,8 @@ def evaluate(table, properties=(), languages=('ru', 'en'), use='regional', *, fu
                 axes = dict(mapped_field[0].dimension_values)
                 if book.layout == 'X':
                     axes['activity'] = row['metric']
+                elif book.layout == 'F':
+                    axes['activity'] = dict(row['dimensions'])['source_activity']
                 elif book.layout != 'R':
                     axes['component'] = label(row)
                 if isinstance(row['period'], tuple):

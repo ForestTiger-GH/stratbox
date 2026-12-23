@@ -114,6 +114,8 @@ def close(catalog, request, goal):
         if not value or day and day != value.isoformat():
             return Demand(goal.key, problem='incompatible_evidence')
         day = value.isoformat()
+    if not day and hasattr(owner, 'default_issue'):
+        day = owner.default_issue(goal.target)
     if not day:
         raise ValueError('goals.exact_issue_required')
     if hasattr(owner, 'check_issue'):

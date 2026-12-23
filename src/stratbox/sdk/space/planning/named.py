@@ -60,6 +60,17 @@ def _local(space, access, request, goal, demand, route, position, pin):
     reason = 'missing'
     refs = tuple(reversed(refs))
     if demand.table and position == 'records':
+        if not demand.edition and pin is None:
+            # A correction can arrive with just one tab. Do not mix it with an older sibling.
+            eligible = {'full'}
+            if demand.periods or demand.regions:
+                eligible.add(fingerprint((demand.periods, demand.regions)))
+            latest = next((r.metadata['descriptor']['edition'] for r in refs
+                           if r.metadata.get('target') == demand.series
+                           and r.metadata.get('issue') == day and r.metadata.get('descriptor')
+                           and r.metadata.get('selection_id') in eligible
+                           and _eligible_at(r.metadata, request.known_at)), None)
+            refs = tuple(r for r in refs if r.metadata.get('descriptor', {}).get('edition') == latest)
         refs = tuple(sorted(refs, key=lambda ref: ref.metadata.get('descriptor', {}).get('table') != demand.table))
     for ref in refs:
         meta = ref.metadata
@@ -115,6 +126,8 @@ def _local(space, access, request, goal, demand, route, position, pin):
             return Entrance(position, fingerprint((demand.partition, ref.key, ref.sha256)), ref, ref.size,
                             pending=('verify_bytes',))
         except (ValueError, KeyError, TypeError, StratboxError):
+            if demand.table:
+                return Entrance(position, rejection='unusable')
             reason = 'unusable'
     return Entrance(position, rejection=reason)
 
@@ -169,6 +182,43 @@ def bind(space, plan):
     demands, access = plan.arguments['demands'], InventoryAccess(space)
     inventory = {g.key: _observe(space, access, request, g, d)
                  for g, d in zip(request.goals, demands)}
+    # A source occurrence can use multiple retained groups, but every accepted
+    # table must come from the same material. A correction invalidates older siblings.
+    batches = {}
+    for demand in demands:
+        if not demand.table:
+            continue
+        selected = next((e.reference for e in inventory[demand.key]
+                         if e.case == 'records' and not e.rejection), None)
+        if selected:
+            batches.setdefault(demand.partition, set()).add(selected.metadata['descriptor']['edition'])
+    for demand in demands:
+        if not demand.table or demand.partition not in batches:
+            continue
+        editions = batches[demand.partition]
+        choices = []
+        for entry in inventory[demand.key]:
+            if entry.case == 'originals' and entry.reference and entry.reference.sha256 not in editions:
+                entry = Entrance('originals', rejection='edition_conflict')
+            if entry.case == 'records' and len(editions) > 1:
+                entry = Entrance('records', rejection='edition_conflict')
+            choices.append(entry)
+        inventory[demand.key] = tuple(choices)
+    # A missing sibling may force a single common publisher request. A fresh
+    # transfer has no digest until acquisition, so never splice it into a local cut.
+    for partition_id in {d.partition for d in demands if d.table and not d.edition}:
+        keys = [d.key for d in demands if d.partition == partition_id and d.series]
+        if len(keys) < 2:
+            continue
+        def available(key, cases):
+            return any(not e.rejection and e.case in cases for e in inventory[key])
+        remote = (all(available(k, ('external',)) for k in keys)
+                  and any(not available(k, ('records', 'originals')) for k in keys))
+        for key in keys:
+            inventory[key] = tuple(Entrance(e.case, rejection='edition_conflict')
+                                   if (e.case == 'external') != remote and e.case in (
+                                       'records', 'originals', 'external') and not e.rejection else e
+                                   for e in inventory[key])
     return lower(request, demands, inventory, (plan.binding, plan.digest, space._access_digest()))
 
 
@@ -192,7 +242,7 @@ def from_build(space, options):
     from stratbox.actions.preparation.selection import product_for
     from .goals import bounded
     target = options.get('target')
-    if not isinstance(target, str) or not (options.get('issue') or options.get('aligned_date')):
+    if not isinstance(target, str) or not (options.get('issue') or options.get('aligned_date') or options.get('table')):
         return None
     if not options.get('table') and options.get('output') not in ('wiki', 'aligned', 'standardised') and not options.get('aligned_date') and not (
             options.get('profile') and 'record_scope' not in options):

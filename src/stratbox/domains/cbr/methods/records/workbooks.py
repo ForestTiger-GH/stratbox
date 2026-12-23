@@ -58,6 +58,14 @@ def _validate_time(book, role, row):
             raise ValueError('cbr.sheet.balance_mismatch')
 
 
+def _settings(book):
+    from stratbox.domains.cbr.series.corporate_lending._manifest import SERIES as corporate
+    from stratbox.domains.cbr.series.household_lending._manifest import SERIES as household
+    from stratbox.domains.cbr.series.funding._manifest import SERIES as funding
+    record = next(s for s in (*corporate, *household, *funding) if s.id == book.series)
+    return record.commands['command.table.interpret'].settings
+
+
 def native_tables(dataset):
     """Use one admitted interpretation. A bad block cannot certify its siblings."""
     book = BOOKS[dataset.source_id]
@@ -68,9 +76,8 @@ def native_tables(dataset):
         meta = {**meta, **meta['layout']}
     roster = meta.get('sheet_roles')
     if not industry and not roster:
-        from stratbox.domains.cbr.domain import DOMAIN
         from stratbox.domains.cbr.methods.tables.statistics.matching import role
-        settings = DOMAIN.series[book.series].commands['command.table.interpret'].settings
+        settings = _settings(book)
         captions = {dict(row['dimensions'])['source_sheet'] for row in dataset.rows}
         roster = {name: role(settings, name) for name in captions}
         if len(set(roster.values())) != len(roster):
@@ -129,7 +136,7 @@ def native_tables(dataset):
             semantics=semantics)
         validate_table(table)
         result.append(table)
-    return _controls(result)
+    return tuple(result) if meta.get('source') == 'corporate_model_slice' else _controls(result)
 
 
 def _controls(tables):
@@ -150,7 +157,8 @@ def _controls(tables):
                 rows.append(dict(row, principal=control))
                 if control is None:
                     problems.add('principal')
-                elif row['value'] is not None and (control[0] is None or not 0 <= row['value'] <= control[0]):
+                elif (BOOKS[table.series].layout != 'X' and row['value'] is not None
+                      and (control[0] is None or not 0 <= row['value'] <= control[0])):
                     problems.add('arrears_exceed_principal')
             if 'principal' not in problems:
                 checks += ('principal',)
@@ -178,8 +186,21 @@ def verify(table):
         raise ValueError('cbr.sheet.identity_mismatch')
     if not book.rolling:
         date.fromisoformat(table.issue)
+    if book.layout != 'X':
+        from stratbox.domains.cbr.methods.tables.statistics.matching import role
+        settings = _settings(book)
+        heading = (table.rows[0].get('source_sheet_title')
+                   or table.rows[0].get('annotations', {}).get('source_measurement_header', ''))
+        if role(settings, table.semantics['sheet'], heading) != table.table:
+            raise ValueError('cbr.sheet.role_mismatch')
+    if 'principal' in table.coverage.controls and not table.semantics.get('principal_identity'):
+        raise ValueError('cbr.sheet.principal_required')
     for row in table.rows:
         dims = dict(row['dimensions'])
+        if 'principal' in table.coverage.controls:
+            evidence = row.get('principal')
+            if not evidence or len(evidence) != 3 or table.edition not in evidence[2]:
+                raise ValueError('cbr.sheet.principal_required')
         if (_coordinate(row) != row['coordinate'] or table.edition not in row['evidence_ref']
                 or book.layout == 'X' and _industry(dims) != table.table
                 or book.layout != 'X' and dims['source_sheet'] != table.semantics['sheet']):
