@@ -20,10 +20,11 @@ def scope_for(contract):
         ScopeRef('product', contract.product_id))
 
 
-def test_all_eleven_catalog_products_cover_twelve_baseline_products_with_authored_requirements():
+def test_all_catalog_products_have_authored_requirements():
     snapshot = catalog_snapshot()
     products = tuple(product for domain in snapshot.domains.domains.values() for product in domain.products.values())
-    assert len(products) == 11
+    assert len(products) == 12
+    assert 'cbr.industries.issue_workbook' in {product.id for product in products}
     for product in products:
         contract = product.product_contract
         requirements = contract.requirements(scope_for(contract), snapshot.identity)

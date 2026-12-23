@@ -52,6 +52,25 @@ def prepare(inputs, settings, context):
     dataset = inputs["dataset"]
     if not isinstance(dataset, SourceDataset):
         raise StratboxValueError("cbr.product_dataset_required")
+    if settings.kind == 'industry_issue':
+        from stratbox.domains.cbr.methods.records.workbooks import native_tables
+        from stratbox.domains.cbr.calculations.industry.records import derive
+        from stratbox.domains.cbr.methods.views.industry_records import issue
+        metrics = tuple(context.parameters.get('metrics') or ('apk',))
+        if metrics not in (('apk',), ('apk', 'lpk')):
+            raise StratboxValueError('cbr.product_industry_sheet_set_incomplete')
+        try:
+            parents = native_tables(dataset)
+            calculations = []
+            for table in parents:
+                context.checkpoint()
+                calculations.extend(derive(table, member) for member in metrics)
+            value = issue(parents, calculations)
+        except (ValueError, KeyError, TypeError) as error:
+            raise StratboxValueError('cbr.product_industry_sheet_set_incomplete') from error
+        return {'view': View(value, {'kind': 'industry_issue', 'coverage': dataset.assessment},
+            (*dataset.lineage, dataset.identity, *(table.identity for table in calculations)),
+            source_uses=dataset.source_uses, assessment=dataset.assessment)}
     from stratbox.domains.cbr.common.subjects import subject_choices, select_subject_rows
     from stratbox.shared.data.selection import observation_query, select_observations
     choices = subject_choices(dataset.rows, context.parameters)

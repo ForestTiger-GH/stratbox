@@ -108,6 +108,13 @@ def render(inputs, settings, context):
         raise StratboxValueError("cbr.prepared_view_required")
     fmt = context.parameters.get("format", "xlsx")
     progress = command_progress(context)
+    if isinstance(view.value, Mapping) and view.value.get("kind") == "prepared_industry_issue":
+        if fmt != "xlsx" or settings.kind != "industry_issue":
+            raise StratboxValueError("cbr.product_industry_format_unsupported")
+        from stratbox.domains.cbr.methods.rendering.industry_records import issue
+        return {"product": EncodedProduct(issue(view.value, context.checkpoint),
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            view.lineage, source_uses=view.source_uses, assessment=view.assessment)}
     if isinstance(view.value, Mapping) and view.value.get("kind") == "prepared_industry":
         if fmt != "xlsx":
             raise StratboxValueError("cbr.product_industry_format_unsupported")
