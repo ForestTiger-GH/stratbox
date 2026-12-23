@@ -134,6 +134,9 @@ def prepare(ctx, step):
         owner = service(ctx.space._catalog, d.series)
         source = parent['dataset']
         if d.table:
+            failure = parent.get('table_failures', {}).get(d.fields[0])
+            if failure:
+                raise ValueError('records.table_rejected.' + failure)
             return {'dataset': owner.project_table(source, d)}
         if hasattr(owner, 'project_regions'):
             table = owner.project_regions(source, goal.select or (), profile=d.profile, regions=d.regions)
@@ -177,7 +180,9 @@ def finish(ctx, step, call, result):
     if step.kind == 'extract':
         owner = service(ctx.space._catalog, d.series)
         if d.table:
-            return {'dataset': owner.native_tables(outputs['dataset'])}
+            failures = {}
+            tables = owner.native_tables(outputs['dataset'], failures=failures)
+            return {'dataset': tables, 'table_failures': failures}
         table = owner.native(outputs['dataset'], profile=owner.default_profile(d.series), selection=route.mask)
         if table.series != d.series or table.issue != d.issue:
             raise ValueError('goals.occurrence_mismatch')

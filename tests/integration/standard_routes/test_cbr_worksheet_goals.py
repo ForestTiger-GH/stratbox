@@ -174,3 +174,18 @@ def test_binding_scope_and_semantics():
     assert FIELDS[ids['F05'], 'balance.rub', 16][0].dimension_values['escrow'] == 'included'
     field = FIELDS[ids['F06'], 'balance.rub', 16][1]
     assert not field.applies(date(2019, 6, 1)) and field.applies(date(2019, 7, 1))
+
+
+def test_damaged_table_does_not_discard_valid_sibling(tmp_path):
+    from openpyxl import load_workbook
+    book = load_workbook(BytesIO(workbook()))
+    page = book['в т.ч.просроч.в рублях']
+    page.append(['Москва', 1])
+    payload = BytesIO()
+    book.save(payload)
+    with DataSpace.open(tmp_path, mode='offline') as space:
+        request = books.request(CORP, tables=PAIR, material=payload.getvalue(), retain=('records',))
+        with space.run(request) as result:
+            assert result.outcome != 'succeeded'
+            assert result.goal(DEBT).output('dataset').table == DEBT
+        assert [ref.metadata['table'] for ref in space.inventory(CORP, role='records')] == [DEBT]

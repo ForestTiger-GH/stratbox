@@ -67,7 +67,7 @@ def _definition(index, entry):
 
 CONCEPTS = {i: _definition(i, item) for i, item in enumerate(_TERMS, 1)}
 _MEASURES = {'debt': 1, 'overdue': 2, 'issued': 3, 'issued_count': 5, 'acquired': 8, 'including_rights': 9}
-_BALANCE = dict(F01=12, F02=13, F03=14, F04=15, F05=16, F06=16, F07=17, F09=18)
+_BALANCE = dict(F01=12, F02=13, F03=14, F04=15, F05=16, F06=16, F07=17)
 
 
 def measure(table):
@@ -94,8 +94,10 @@ def candidates(book, table):
         return (12, 13, 14, 15, 16, 17)
     if book.code == 'C19':
         return (6, 7)
-    if book.code == 'C20':
-        return ()  # No automatic conversion of rate-type structure into a weighted rate.
+    if book.code in ('C20', 'F09'):
+        # No weighted interest rate inferred from benchmark structure. Budget
+        # balances need both an admitted budget level and account perimeter.
+        return ()
     if book.pattern == 'M3':
         return (1, 2, 3, 5, 10, 11)
     return (_BALANCE[book.code] if measure(table) == 'balance' else _MEASURES[measure(table)],)

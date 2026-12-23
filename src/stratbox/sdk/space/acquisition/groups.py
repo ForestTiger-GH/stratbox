@@ -54,7 +54,7 @@ def retain(space, *, profile, selection, dataset, group, asset_id, expected_gene
                                   profile=profile.id, selection=scope)[member])
     provider = RecordCommit(space.store, prefix, filename, asset=route.asset_id, target=target, issue=issue,
                             table=table, profile=profile, selection=selection, source_identity=identity,
-                            expected_generation=expected_generation)
+                            expected_generation=expected_generation, observe_availability=hasattr(owner, 'filename'))
     from stratbox.sdk.space.session import current_run
     run = current_run(space)
     open_box = run.open_box if run is not None else space._new_box

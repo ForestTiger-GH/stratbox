@@ -386,8 +386,6 @@ class SpaceStore(PublicationTree):
                     raise ValueError('records.coverage_regression')
             # The first verified local commit is a conservative availability bound.
             # Importing an old file cannot backdate this receipt.
-            from datetime import datetime, timezone
-            metadata = dict(metadata, known_at=datetime.now(timezone.utc).isoformat())
             result, = self.publish('records', prefix, {member: data}, metadata=metadata, basis=basis)
             return result
 

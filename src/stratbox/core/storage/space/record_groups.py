@@ -8,11 +8,12 @@ class RecordCommit:
     """A closed store capability. The command cannot choose a path or widen the slot."""
 
     def __init__(self, store, prefix, filename, *, asset, target, issue, table, profile,
-                 selection, source_identity, expected_generation):
+                 selection, source_identity, expected_generation, observe_availability=False):
         self._store = store
         self._prefix = coordinate(prefix)
         self._filename = relative_path(filename)
         self._profile = profile
+        self._observe_availability = observe_availability
         if type(expected_generation) is not str:
             raise ValueError('records.generation_required')
         self._slot = dict(operation='records.commit', provider_scope=store.space_id, prefix=prefix,
@@ -58,6 +59,9 @@ class RecordCommit:
                         table_sha256=descriptor['sha256'], row_count=descriptor['row_count'],
                         descriptor=descriptor, request=request, group_identity=group['identity'],
                         record_names={member: self._filename}, member_sha256={member: descriptor['sha256']})
+        if self._observe_availability:
+            from datetime import datetime, timezone
+            metadata['known_at'] = datetime.now(timezone.utc).isoformat()
         ref = self._store.commit_record_group(
             self._prefix, member, group['data'], metadata=metadata, basis=request,
             expected_generation=slot['expected_generation'])

@@ -72,7 +72,7 @@ def _settings(book):
     return record.commands['command.table.interpret'].settings
 
 
-def native_tables(dataset):
+def native_tables(dataset, *, failures=None):
     """Use one admitted interpretation. A bad block cannot certify its siblings."""
     book = BOOKS[dataset.source_id]
     identity = dataset.lineage[0]
@@ -104,7 +104,13 @@ def native_tables(dataset):
         if row.get('scale') is None or row['unit'].startswith('source_'):
             blocked[key].add('unresolved_unit')
             continue
-        _validate_time(book, key, row)
+        try:
+            _validate_time(book, key, row)
+        except ValueError as exc:
+            if failures is None:
+                raise
+            failures[key] = str(exc) if str(exc).startswith('cbr.sheet.') else 'cbr.sheet.invalid_time'
+            continue
         row['coordinate'] = _coordinate(row)
         row.setdefault('source_status', row['value_status'])
         if row['value_status'] in ('dash', 'blank', 'unparsed'):
@@ -113,7 +119,17 @@ def native_tables(dataset):
     result = []
     for key in book.roles:
         rows = tuple(by_role[key])
+        if failures is not None and key in failures:
+            continue
         if not rows or len(captions[key]) != 1:
+            if failures is not None and captions[key]:
+                failures[key] = ('cbr.sheet.alias_collision' if len(captions[key]) != 1
+                                 else 'cbr.sheet.unresolved_unit')
+            continue
+        if len({r['coordinate'] for r in rows}) != len(rows):
+            if failures is None:
+                raise ValueError('records.coordinate_mismatch')
+            failures[key] = 'records.coordinate_mismatch'
             continue
         name, = captions[key]
         problems = blocked[key]

@@ -48,10 +48,9 @@ def territory(target, label, notes):
 
 def territory_roles(labels):
     """Disambiguate the two oblasts only if this table shows their explicit breakdown."""
-    import re
-    from stratbox.domains.cbr.methods.tables.corporate_lending.observations import normalize_text
     roles = {}
-    forms = {label: normalize_text(label).casefold().rstrip(' *:') for label in labels}
+    forms = {label: ' '.join(label.casefold().replace('ё', 'е').replace('–', '-').replace('—', '-').split())
+             .rstrip(' *:') for label in labels}
     for province, districts in (('архангельская область', (r'ненецк|\bнао\b',)),
                                  ('тюменская область', ('ханты|хмао', 'ямало|янао'))):
         exclusive = [label for label, text in forms.items()

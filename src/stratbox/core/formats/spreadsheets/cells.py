@@ -238,7 +238,7 @@ def read_workbook_cells_stream(stream, identity: ByteIdentity, *, budget=None,
                     progress(len(sheets), len(inventory))
             return WorkbookCells(tuple(sheets), identity)
 
-        available = tuple(name for name in inventory if not selector.visible_only
+        available = tuple(name for name in inventory if not getattr(selector, 'visible_only', False)
                           or declared_sheets[paths[name][0]].get('state', 'visible') == 'visible')
         first_name = selector.first_sheet(available)
         if first_name not in available:
