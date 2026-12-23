@@ -65,6 +65,54 @@ def test_physical_cells_cannot_be_rebound_to_different_original_bytes(physical):
         bind_workbook(replace(selected, tables=(unrelated,), material=unrelated.material), RULES)
 
 
+def test_superscript_notes_preserve_the_original_lexeme():
+    from stratbox.domains.rosstat.common.tokens import strip_footnotes
+
+    assert strip_footnotes("2024⁶⁾") == ("2024", ("⁶⁾",))
+    token = numeric_token("2369,1⁵⁾", numeric_cell=False)
+    assert token.raw == "2369,1⁵⁾"
+    assert token.qualified("RUB") == (Decimal("2369.1"), "reported", ("⁵⁾",))
+    assert strip_footnotes("м²") == ("м²", ())
+    assert numeric_token("100⁵").status == "unparsed"
+
+
+@pytest.mark.parametrize("damage", ["", "month", "prefix"])
+def test_one_empty_row_before_freight_calendar_keeps_source_coordinates(physical, damage):
+    from io import BytesIO
+    from stratbox.core.formats.spreadsheets.cells import read_workbook_cells
+    from stratbox.domains.rosstat.common.tables import bind_workbook
+
+    book = pytest.importorskip("openpyxl").load_workbook(BytesIO(synthetic_kep2_bytes()))
+    sheet = book["1.5 "]
+    sheet.insert_rows(1)
+    if damage == "month":
+        sheet["G2"] = "Фев."
+    elif damage == "prefix":
+        sheet["A1"] = "Другой формат"
+    output = BytesIO()
+    book.save(output)
+    material = replace(physical[0].material, data=output.getvalue())
+    raw = WorkbookEvidence(material, read_workbook_cells(material.data))
+    selected = _tables_extract({"physical": raw}, RULES, context())["tables"]
+    args = Kep2Settings(bind_workbook(selected, RULES))
+    if damage:
+        with pytest.raises(ValueError, match="period_layout_unreviewed"):
+            extract_kep2(args)
+        return
+
+    def freight(result):
+        return [v for v in result.values if v.indicator_id == "freight_turnover"]
+
+    before = freight(extract_kep2(Kep2Settings(physical[2])))
+    after = freight(extract_kep2(args))
+    assert before and len(before) == len(after)
+    for old, new in zip(before, after, strict=True):
+        assert (new.value, new.period_start, new.period_label_literal) == (
+            old.value, old.period_start, old.period_label_literal)
+        assert new.source_row == old.source_row + 1
+        assert new.source_locator == f"{sheet.title}!R{new.source_row}C{new.source_column}"
+
+
 def test_kep2_semantics_preserve_all_frequencies_raw_tokens_and_row_decisions(physical):
     evidence, selected, workbook = physical
     result = extract_kep2(Kep2Settings(workbook))

@@ -43,6 +43,11 @@ def _percent_format(fmt):
 
 
 def strip_footnotes(token: str) -> tuple[str, tuple[str, ...]]:
+    # Keep superscript publisher notes distinct from both years and decimals.
+    # A bare superscript (as in an area unit) is not a closing footnote.
+    match = re.search(r"(?<![⁰¹²³⁴⁵⁶⁷⁸⁹])([⁰¹²³⁴⁵⁶⁷⁸⁹]{1,3}⁾)\s*$", token)
+    if match:
+        return token[:match.start()].strip(), (match.group(1),)
     match = re.search(r"\s+(\d{1,3}\))\s*$", token)
     if match is None:
         match = re.search(r"(?<=[\d….\-–—])(\d\))\s*$", token)

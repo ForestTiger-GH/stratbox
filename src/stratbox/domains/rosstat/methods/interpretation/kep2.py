@@ -186,11 +186,16 @@ def extract_kep2(request: Kep2Settings, *, budget=None, checkpoint=None, sheet_i
         cells, populated_rows, first = sheet_indexes[sheet.name]
         # The reviewed method's A:R positions are a reviewed layout, not a universal
         # calendar guess. Admit that layout only when source headers agree.
-        year_header = normalized(re.sub(r"\d+\)", "", raw_token(cells.get((1, 2))) or ""))
-        quarter_headers = tuple(normalized(raw_token(cells.get((2, col))) or "") for col in range(3, 7))
+        # The July and August 2025 freight tables have one empty row above
+        # the same two-line calendar. Preserve physical coordinates and rule
+        # out a populated first line before considering rows 2 and 3.
+        offset = int(all(not (raw_token(cells.get((1, col))) or "").strip() for col in range(1, 19)))
+        period_rows = (1 + offset, 2 + offset)
+        year_header = normalized(re.sub(r"\d+\)", "", raw_token(cells.get((period_rows[0], 2))) or ""))
+        quarter_headers = tuple(normalized(raw_token(cells.get((period_rows[1], col))) or "") for col in range(3, 7))
         months = ({"янв","январь"},{"фев","февр","февраль"},{"март"},{"апр","апрель"},{"май"},{"июнь"},
             {"июль"},{"авг","август"},{"сент","сен","сентябрь"},{"окт","октябрь"},{"нояб","ноябрь"},{"дек","декабрь"})
-        month_headers=tuple(normalized(re.sub(r"\d+\)","",raw_token(cells.get((1,col))) or "")) for col in range(7,19))
+        month_headers=tuple(normalized(re.sub(r"\d+\)","",raw_token(cells.get((period_rows[0], col))) or "")) for col in range(7,19))
         if (year_header not in {"год", "год / year", "year"} or quarter_headers != ("i", "ii", "iii", "iv")
                 or any(header not in accepted for header,accepted in zip(month_headers,months))):
             raise Kep2Error("rosstat.kep2.period_layout_unreviewed")
@@ -267,7 +272,7 @@ def extract_kep2(request: Kep2Settings, *, budget=None, checkpoint=None, sheet_i
             current_year_literal = ""
             row_year_literals = {}
             finished = False
-            headers = [" | ".join(raw_token(cells.get((row, col))) or "" for col in range(1, 19)).rstrip(" |") for row in (1, 2)]
+            headers = [" | ".join(raw_token(cells.get((row, col))) or "" for col in range(1, 19)).rstrip(" |") for row in period_rows]
             notes = [text for text in first.values() if re.match(r"^\s*\d{1,3}\)", text)]
             first_row = bisect_right(populated_rows, anchor)
             last_row = bisect_left(populated_rows, stop)
@@ -353,7 +358,7 @@ def extract_kep2(request: Kep2Settings, *, budget=None, checkpoint=None, sheet_i
                         "russia_publisher_scope", "interval",
                         cell.kind if cell else "absent", cell.number_format if cell else "General",
                         cell.formula if cell else None, row_year_literals[chosen],
-                        " | ".join(filter(None, (raw_token(cells.get((r, col))) for r in (1, 2))))))
+                        " | ".join(filter(None, (raw_token(cells.get((r, col))) for r in period_rows)))))
     status = "partial" if diagnostics else "complete"
     materialized=tuple(key for key in required if any(value.indicator_id==key for value in values))
     interpreted=tuple(key for key in materialized if all(value.unit is not None and value.value_status!="unparsed" for value in values if value.indicator_id==key))
