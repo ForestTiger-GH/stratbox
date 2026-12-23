@@ -44,6 +44,8 @@ def _obtain(space, box, route, issue, *, material=None, filename=None, format=No
         raise ValueError("A DBF preservation policy requires a DBF conversion.")
     network = material is None and space.network_allowed(target)
     cached = None
+    retain = (resolution.requirement.writes_original if resolution is not None
+              else role == 'originals' or retain_original)
     pin = resolution.validation if resolution is not None else None
     report = dict(target=target, issue=as_text(issue), asset_id=route.asset_id,
                   listing_check='not_checked', body_check='not_checked')
@@ -65,7 +67,12 @@ def _obtain(space, box, route, issue, *, material=None, filename=None, format=No
         if resolution.candidates:
             candidate = resolution.candidates[-1]
             issue = candidate.issue
-            if (role == 'originals' and _alongside is not None and not resolution.follow_up
+            if role == 'originals' and not retain:
+                # A publisher check, if required, remains separate from the
+                # candidate. Neither path publishes a managed original.
+                if not resolution.follow_up:
+                    filename, material = candidate.incoming.path.name, candidate.read()
+            elif (role == 'originals' and _alongside is not None and not resolution.follow_up
                     and len(resolution.candidates) == 1):
                 # The candidate rechecks its stamp and digest. Share that one read.
                 filename, material = candidate.incoming.path.name, candidate.read()
@@ -88,7 +95,6 @@ def _obtain(space, box, route, issue, *, material=None, filename=None, format=No
         if material is None and not network:
             raise FileNotFoundError(f"{target} {as_text(issue)}: supply a file in {space.incoming(target, create=False)}")
         from stratbox.sdk.space.acquisition.retention import Transfer, owner
-        retain = role == 'originals' or retain_original
         # A requested revalidation needs the journal-backed acquisition owner.
         # Ordinary parse + retention uses one buffered download and two consumers.
         durable = material is None and (

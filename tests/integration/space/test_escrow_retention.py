@@ -93,3 +93,25 @@ def test_records_only_refuses_original_fallback(tmp_path):
         result = space.run('escrow_history', issues=(_JULY,), records_only=True, allow_partial=False)
         assert result.outcome == 'failed'
         assert not result.original_refs and not result.records_refs and not result.product_refs
+
+
+@pytest.mark.parametrize('task,options', [
+    ('scenario.series.refresh', {'retain_original': False}),
+    ('build', {'output': 'records', 'forbid': ('originals',)}),
+])
+def test_survey_table_only_from_manual_delivery(tmp_path, task, options):
+    with DataSpace.open(tmp_path, mode='offline') as space:
+        payload = _ten_measure_publication()
+        (space.incoming(SOURCE) / '01072022.xlsx').write_bytes(payload)
+        plan = space.prepare(task, target=SOURCE, issue=_JULY, **options)
+        assert not space.preflight(plan).gaps
+        result = space.run(plan)
+        assert result.outcome == 'succeeded', result.manifest
+        assert not result.original_refs and not result.product_refs
+        table, = result.records_refs
+        assert table.parent_path is None
+        assert table.metadata['source_sha256'] == sha256(payload).hexdigest()
+        assert not space.store.list('originals', space.routes.resolve(SOURCE).prefix)
+        product = space.run('escrow_history', issues=(_JULY,), records_only=True, allow_partial=False)
+        _workbook(space, product)
+        assert product.records_refs == (table,)

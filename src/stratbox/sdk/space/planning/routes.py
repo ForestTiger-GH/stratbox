@@ -98,7 +98,7 @@ def bind(snapshot, goal, task, profile, resolution, policy):
     else:
         source = 'publisher' if external else 'supplied' if requirement.supplied else 'incoming'
         available = external or requirement.supplied or resolution.candidates
-        save = route.entry_role == 'originals' or requirement.retain_original
+        save = requirement.writes_original
         graph['source'] = (Choice(source,
             rejection=unavailable or ('policy_blocked' if save and 'originals' in policy.forbid
                 else '' if available else 'missing'),

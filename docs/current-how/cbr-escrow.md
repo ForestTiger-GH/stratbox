@@ -40,6 +40,7 @@ control new managed copies of inputs and tables.
 | --- | --- |
 | `space.run("operation.series.acquire", target=source, issue=day)` | Store or reopen one HTML or XLSX original |
 | `space.run("scenario.series.refresh", target=source, issue=day)` | Interpret the requested issue and retain native records |
+| `space.run("scenario.series.refresh", target=source, issue=day, retain_original=False)` | Store the survey records directly without a new original or a workbook |
 | `space.run("escrow_history", issues=(day,))` | On fresh input retain originals, records and the Wiki workbook |
 | `save_originals=False` | Use a buffered download or checked incoming delivery and retain the records |
 | `save_records=False` | Keep the original and render from accepted in-memory rows |

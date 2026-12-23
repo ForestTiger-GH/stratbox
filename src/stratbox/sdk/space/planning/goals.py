@@ -9,7 +9,7 @@ from stratbox.actions.products.office_density import TABLE_ID
 from stratbox.shared.data.datasets.comparison import DENSITY_ID as DENSITY
 from stratbox.sdk._requests import logical, request_digest
 from stratbox.sdk.space.intake.recognition import issue_key, partition
-from stratbox.sdk.space.planning.requirements import normalize_series
+from stratbox.sdk.space.planning.requirements import ESCROW, normalize_series
 from stratbox.shared.data.space.goals import GoalSpec, ScopeSpec, RunPolicy
 from stratbox.shared.data.space.refs import FileRef
 
@@ -342,7 +342,10 @@ def series_request(space, goal, options, target, issue, policy):
     task = {'originals': ACQUIRE, 'readables': CONVERT,
             'records': PAIR if target in CHANNELS else EXTRACT, 'wiki': REFRESH}[goal.output]
     normalize_series(task, args, space.routes)
-    if ((args['representation'] in policy.forbid and not args.get('records_only'))
+    transient = target == ESCROW and goal.output == 'records' and 'originals' in policy.forbid
+    if transient:
+        args['retain_original'] = False
+    if ((args['representation'] in policy.forbid and not args.get('records_only') and not transient)
             or goal.output == 'wiki' and 'records' in policy.forbid):
         raise ValueError('space.retention_conflict')
     return task, args

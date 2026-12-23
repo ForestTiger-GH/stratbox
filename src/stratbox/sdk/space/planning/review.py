@@ -116,10 +116,14 @@ class _Review:
         role = route.entry_role
         try:
             choice = resolve_series(task, args, self.access)
+            transient = role == 'originals' and not choice.requirement.writes_original
+            if transient:
+                role, path = 'records', 'records/' + route.prefix
             if choice.candidates:
                 for candidate in choice.candidates:
                     name = candidate.incoming.path.relative_to(self.space.root).as_posix()
-                    self.items.append(Decision(target, candidate.issue, 'admit', role, name, choice.reason))
+                    self.items.append(Decision(target, candidate.issue, 'compute' if transient else 'admit',
+                                               role, name, choice.reason))
                 if choice.follow_up:
                     self.items.append(Decision(target, choice.candidates[-1].issue, choice.follow_up, role,
                                                path, 'Publisher check after local admission.'))

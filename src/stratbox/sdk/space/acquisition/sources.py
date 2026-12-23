@@ -118,6 +118,15 @@ def original(space, target, ref, asset_id):
     return Source(material, issue, name, fmt, dict(info), ref)
 
 
+def publisher_issue(route, issue):
+    """The logical rolling table key requests the current, undated fixed workbook."""
+    if issue == "rolling" and route.partition == "rolling":
+        from stratbox.domains.cbr.common.workbooks import BOOKS
+        if route.target in BOOKS and BOOKS[route.target].rolling:
+            return None
+    return issue
+
+
 def _download(box, target, issue, route, fmt, *, listing=None, pool=None, transfer=None):
     """Collect exactly one selected asset. A fixed endpoint already returned its body."""
     spec = box.sources.descriptor(target)
@@ -128,6 +137,7 @@ def _download(box, target, issue, route, fmt, *, listing=None, pool=None, transf
     if route.partition in {"year", "month"} and route.publication_id != target:
         key = FeedTarget(route.publication_id)
     if spec.delivery_mode == "fixed_url":
+        issue = publisher_issue(route, issue)
         if issue:
             raise FileNotFoundError("A live endpoint cannot supply a missing historical capture.")
         query = IssueQuery(mode="rolling")

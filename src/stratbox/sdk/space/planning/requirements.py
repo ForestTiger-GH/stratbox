@@ -8,7 +8,8 @@ from types import MappingProxyType
 from stratbox.domains.rosstat.common.population.editions import CHANNELS as POPULATION_CHANNELS
 from stratbox.sdk.space.intake.recognition import issue_key
 from stratbox.sdk.space.intake.offices import requested_capture
-from stratbox.sdk.space.acquisition.sources import OFFICES
+from stratbox.sdk.space.acquisition.sources import OFFICES, publisher_issue
+from stratbox.sdk.analytical.history.naming import SOURCE as ESCROW
 
 
 @dataclass(frozen=True)
@@ -63,9 +64,19 @@ class Requirement:
     options: Mapping
     required: bool = True
 
+    @property
+    def writes_original(self):
+        """A survey interpretation can consume a checked body directly."""
+        if (self.route.target == ESCROW and self.interpret
+                and self.options.get('retain_original') is False):
+            return False
+        return self.route.entry_role == 'originals' or self.retain_original
+
 
 def normalize_series(task, options, routes):
     spec = SERIES_ACTIONS[task]
+    if options.get('target') == ESCROW and 'retain_original' in options and type(options['retain_original']) is not bool:
+        raise TypeError('Expected a boolean retention choice.')
     route = routes.resolve(options['target'], options.get('asset_id'))
     purpose = spec.purpose or options.get('representation')
     if spec.interpret and purpose is None and 'dbf-to-csv' in dict(route.purposes):
@@ -94,7 +105,7 @@ def normalize_series(task, options, routes):
             options['retain_original'] = True
             selected = route
     elif 'issue' in options:
-        options['issue'] = issue_key(options['issue'])
+        options['issue'] = publisher_issue(route, issue_key(options['issue']))
     if selected.entry_role == 'readables' and 'dbf-to-csv' not in dict(route.purposes):
         raise ValueError(f'No conversion to readables declared for {route.target}.')
     options['representation'] = selected.entry_role

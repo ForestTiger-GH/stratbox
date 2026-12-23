@@ -274,7 +274,8 @@ def test_minfin_dated_history_shares_slot_and_keeps_distinct_issues(tmp_path):
         assert space.acquire(source, issue="2026-10-01").original_ref == older
 
 
-def test_cbr_undated_rolling_capture_and_offline_refresh(tmp_path):
+@pytest.mark.parametrize("selection", ({}, {"issue": "rolling"}))
+def test_cbr_undated_rolling_capture_and_offline_refresh(tmp_path, selection):
     from datetime import date
     from io import BytesIO
     from openpyxl import Workbook
@@ -290,7 +291,7 @@ def test_cbr_undated_rolling_capture_and_offline_refresh(tmp_path):
     book.close()
     http = ResourceHTTP({target_url: (data.getvalue(), "application/octet-stream")})
     with DataSpace.open(tmp_path, providers={"http": http}) as space:
-        result = space.run(REFRESH, target=source)
+        result = space.run(REFRESH, target=source, **selection)
         assert http.requests == [target_url]
         assert result.original_ref.metadata["issue"] == ""
         assert "/rolling/" in result.original_ref.prefix
@@ -298,7 +299,7 @@ def test_cbr_undated_rolling_capture_and_offline_refresh(tmp_path):
         row, = result.dataset.rows
         assert row["value"] == 10 and row["period"] == "2026-01-01"
     with DataSpace.open(tmp_path, mode="offline") as space:
-        assert space.run(REFRESH, target=source).selection == result.selection
+        assert space.run(REFRESH, target=source, **selection).selection == result.selection
 
 
 def test_returning_original_supersedes_a_direct_readable_without_new_revision(tmp_path):
