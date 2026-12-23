@@ -18,7 +18,7 @@ from stratbox.domains.minfin.methods.interpretation.budget import (
 )
 from stratbox.domains.minfin.methods.tables.budget import extract as _extract
 from stratbox.domains.minfin.methods.validation.budget import validate
-from stratbox.domains.minfin.statistics.catalog import TABLES
+from stratbox.domains.minfin.statistics.catalog import BINDINGS, MEMBERS, TABLES
 from stratbox.domains.minfin.statistics.layouts import applicable, normalized
 from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.data.datasets.models import SourceDataset
@@ -39,6 +39,26 @@ def default_profile(target):
 
 def profiles(target):
     return (default_profile(target),)
+
+
+def codes(target):
+    return {binding.native_role: member for binding, member in zip(BINDINGS, MEMBERS)
+            if binding.series == target}
+
+
+def synonym(key):
+    return None
+
+
+def plan_fields(target, issue, members, profile=None):
+    """Report the source lines needed for a measurement, independently of release."""
+    selected = tuple(dict.fromkeys(members))
+    known = {rule.code: rule for rule in TABLES[target].rows}
+    fields = tuple(code for code in selected if code in known and applicable(known[code], issue.year))
+    controls = ('1', '2', '5') if target == 'minfin.nwf.flows' else ('1', '2', '3')
+    return dict(fields=fields, controls=tuple(code for code in controls if code not in fields),
+                parser_controls=('line', 'period'), checks=('layout', 'balance'),
+                profiles=profiles(target), gaps=tuple(code for code in selected if code not in fields))
 
 
 def default_issue(target):

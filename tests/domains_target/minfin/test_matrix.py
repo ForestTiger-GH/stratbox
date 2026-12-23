@@ -1,4 +1,5 @@
 """Independent fiscal checks and compact table restart without retained sources."""
+from datetime import date
 from decimal import Decimal
 import pytest
 
@@ -31,6 +32,16 @@ def test_matrix_dictionary_has_qualified_row_identity():
         assert BY_ROLE['minfin.' + prefix + '.monthly', '1.2.1'].id.endswith('.' + ending)
     assert BY_ROLE['minfin.conbud.monthly', '4'].time_basis == 'stock'
     assert BY_ROLE['minfin.nwf.flows', '4.6'].unit == 'tonne'
+
+
+def test_matrix_metric_discovery_respects_historic_roles():
+    target = 'minfin.fedbud.annex3.annual'
+    assert sum(len(records.codes(series)) for series in TABLES) == len(BINDINGS)
+    key = next(rule.code for rule in TABLES[target].rows if rule.metric == 'budget.health_sport')
+    for year, expected in ((2010, key), (2011, key + '.detail')):
+        plan = records.plan_fields(target, date(year, 1, 1), (key, key + '.detail'))
+        assert plan['fields'] == (expected,)
+        assert len(plan['gaps']) == 1
 
 
 def test_budget_projection_reopens_and_keeps_scope():
