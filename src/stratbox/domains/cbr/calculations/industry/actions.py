@@ -9,7 +9,7 @@ from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.data.datasets.models import DerivedDataset, SourceDataset
 
 from stratbox.domains.cbr.common.industry_formulas import (
-    AGRICULTURE, FORESTRY_AGRICULTURE, FOOD, MACHINERY, WOOD, FORMULAS as _FORMULAS, amount,
+    AGRICULTURE, FORESTRY_AGRICULTURE, FOOD, MACHINERY, WOOD, FORMULAS as _FORMULAS, amount, terms,
 )
 
 
@@ -78,13 +78,55 @@ def _native_scope(dataset, settings, grouped):
     return tuple(sorted(problems))
 
 
+def _typed(dataset, settings, context, requested, use):
+    from .records import derive
+    if requested is not None and len(requested) != 1:
+        raise StratboxValueError('cbr.apk_metric_selection_invalid')
+    member = 'apk' if requested is None else next(iter(requested))
+    terms(member, use)
+    context.checkpoint()
+    try:
+        result = derive(dataset, member, use=use)
+    except (ValueError, KeyError, TypeError) as error:
+        raise StratboxValueError('cbr.apk_dataset_source_mismatch') from error
+    accepted = getattr(context, 'accepted_input', None)
+    if getattr(context, 'qualify', None) and accepted and accepted('dataset') is not None:
+        from stratbox.shared.data.qualifications import QualificationAssessment, QualificationFinding, ScopeRef
+        declared = _NATIVE_SOURCES[settings.kind]
+        findings = []
+        if not result.coverage.complete:
+            findings.append('numeric_operand_values')
+        if not getattr(context, 'scientific_inputs_qualified', lambda: False)():
+            findings.append('input_scientific_authority')
+        evaluation = QualificationAssessment(__name__ + ':calculate',
+            ScopeRef('source', declared[1]), (fingerprint(dataset),), 'unknown' if findings else 'pass',
+            tuple(QualificationFinding(item, 'unknown', 'cbr.apk.' + item) for item in findings))
+        context.qualify('dataset', evaluation, proof={
+            'formula_identity': result.definition, 'formulas': ((member, result.semantics['terms']),),
+            'source_id': dataset.source_id, 'source_issue': dataset.issue_id,
+            'required_publisher_categories': tuple(role for role, _ in result.semantics['terms']),
+            'matched_groups': len(result.rows), 'source_operand_rows': len(dataset.rows),
+            'unit': 'RUB', 'scale': Decimal(1000000), 'perimeter': 'CORPORATE_TOTAL',
+            'measure_kind': declared[2], 'scope_problems': tuple(findings),
+        })
+    return {'dataset': result}
+
+
 def calculate(inputs, settings, context):
+    from stratbox.shared.data.datasets.statistical import StatisticalTable
     dataset = inputs["dataset"]
-    if not isinstance(dataset, SourceDataset) or dataset.source_id != settings.series_id:
+    if not isinstance(dataset, (SourceDataset, StatisticalTable)) or dataset.source_id != settings.series_id:
         raise StratboxValueError("cbr.apk_dataset_source_mismatch")
-    requested = getattr(context, 'parameters', {}).get('metrics')
-    formulas = _FORMULAS if requested is None else tuple(formula for formula in _FORMULAS
-        if formula[0] in requested)
+    options = getattr(context, 'parameters', {})
+    requested, member = options.get('metrics'), options.get('member')
+    if member is not None:
+        if requested is not None and tuple(requested) != (member,):
+            raise StratboxValueError('cbr.apk_metric_selection_invalid')
+        requested = (member,)
+    if isinstance(dataset, StatisticalTable):
+        return _typed(dataset, settings, context, requested, options.get('use', 'regional'))
+    formulas = tuple((name, terms(name, options.get('use', 'arithmetic'))) for name, _ in _FORMULAS
+                     if requested is None or name in requested)
     if not formulas or requested is not None and len(formulas) != len(requested):
         raise StratboxValueError('cbr.apk_metric_selection_invalid')
     required = frozenset(name for _, formula in formulas for name, _ in formula)

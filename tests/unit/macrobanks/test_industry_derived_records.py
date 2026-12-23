@@ -1,0 +1,90 @@
+"""Nine independent records with exact arithmetic, provenance and use-specific release."""
+from dataclasses import replace
+from decimal import Decimal
+from types import SimpleNamespace
+
+import pytest
+
+from stratbox.domains.cbr.calculations.industry.actions import calculate
+from stratbox.domains.cbr.calculations.industry.records import (
+    DEBT, ISSUANCE, PROFILE, SHEETS, derive, verify,
+)
+from stratbox.domains.cbr.common.industry_formulas import AGRICULTURE, COMPONENTS
+from stratbox.shared.data.codecs.identity import fingerprint
+from stratbox.shared.data.datasets.coverage import StatisticalCoverage
+from stratbox.shared.data.datasets.statistical import StatisticalTable
+
+
+def native(series=DEBT, sheet='debt.rub', *, child=70, edition='a' * 64):
+    measure, scope = sheet.split('.')
+    flow = series == ISSUANCE
+    issue = '2024-03-01'
+    name = {'debt': 'debt', 'overdue': 'overdue_debt', 'issued': 'new_loans'}[measure]
+    currency = {'rub': 'rubles', 'source_fx': 'foreign_currency_and_precious_metals', 'total': 'total'}[scope]
+    rows = []
+    for order, code in enumerate(('first', 'second'), 1):
+        for i, (metric, value) in enumerate(zip(COMPONENTS, (child if order == 1 else 70, 100, 30, 10, 20))):
+            if value is None:
+                continue
+            rows.append(dict(subject=code, subject_label=code.upper(), subject_kind='region',
+                subject_order=order, subject_parent='', subject_namespace='cbr.published_region',
+                reporting_date=issue, reference_period='2024-02' if flow else issue,
+                period=('2024-02-01', '2024-02-29') if flow else issue,
+                period_kind='interval' if flow else 'as_of', measure_kind='flow' if flow else 'stock',
+                perimeter='CORPORATE_TOTAL', unit='RUB', scale=Decimal(1_000_000),
+                dimensions=(('measure', name), ('currency_scope', currency)), metric=metric,
+                value=Decimal(value), value_status='reported', raw_token=str(value),
+                evidence_ref=f'sha256:{edition}#Sheet!{chr(66 + i)}{order + 3}'))
+    keys = tuple(fingerprint((row['subject'], row['metric'])) for row in rows)
+    return StatisticalTable(kind='native', series=series, issue=issue, edition=edition,
+        table=sheet, rows=rows, key=('subject', 'metric'), origin=series,
+        method='test', definition='test', coverage=StatisticalCoverage(
+            scope='selected', expected=keys, observed=keys, controls=('workbook',)),
+        semantics={'source': 'industry_issuance' if flow else 'industry_debt', 'source_sha256': edition})
+
+
+@pytest.mark.parametrize('series,sheet', [(s, k) for s, sheets in SHEETS.items() for k in sheets])
+def test_each_sheet_has_independent_exact_proof(series, sheet):
+    source = native(series, sheet)
+    for member, value in (('apk', 160), ('lpk', 50)):
+        result = derive(source, member)
+        assert result.table == member + '.' + sheet
+        assert result.parents == (source.identity,)
+        assert result.rows[0]['value'] == Decimal(value)
+        assert result.rows[0]['period'] == source.rows[0]['period']
+        assert result.coverage.complete and result.coverage.supports(('first',), use='regional')
+        assert set(result.rows[0]) == set(PROFILE.order)
+        verify(result)
+        with pytest.raises(ValueError):
+            derive(result)
+
+
+def test_absent_or_inconsistent_cancelled_child_is_a_local_gap():
+    for value, status in ((None, 'missing'), (101, 'disputed')):
+        source = native(child=value)
+        strict = derive(source)
+        assert strict.rows[0]['value_status'] == status and strict.rows[0]['value'] is None
+        assert strict.coverage.observed == ('second',)
+        verify(strict)
+        arithmetic = derive(source, use='arithmetic')
+        assert arithmetic.rows[0]['value'] == 160
+        assert len(arithmetic.rows[0]['operands']) == 4
+        assert not arithmetic.coverage.supports(('first',), use='regional')
+        verify(arithmetic)
+
+
+def test_selection_reaches_typed_command_and_proof_detects_rewrites():
+    context = SimpleNamespace(parameters={'member': 'lpk'}, checkpoint=lambda: None)
+    source = native()
+    settings = SimpleNamespace(series_id=DEBT, kind='industry_debt')
+    result = calculate({'dataset': source}, settings, context)['dataset']
+    assert result.rows[0]['value'] == 50
+    assert derive(native(edition='b' * 64), 'lpk').identity != result.identity
+    row, second = result.rows
+    proofs = row['operands']
+    tampered = ((AGRICULTURE, 1, *proofs[0][2:]), *proofs[1:])
+    for bad in (replace(result, method='fake'), replace(result, parents=('b' * 64,)),
+                replace(result, rows=(dict(row, operands=tampered), second)),
+                replace(result, rows=(dict(row, value=Decimal(51)), second))):
+        with pytest.raises(ValueError):
+            verify(bad)

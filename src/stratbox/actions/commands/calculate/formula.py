@@ -15,7 +15,7 @@ DEFINITION = C(
     handler='stratbox.core.commands.calculations:calculate_formula',
     summary='Evaluate an admitted formula with explicit operand semantics.',
     description='Evaluate an admitted formula with explicit operand semantics.',
-    parameters=parameter_contracts(('format', 'issue_id', 'source_id', 'member')),
+    parameters=parameter_contracts(('format', 'issue_id', 'source_id', 'member', 'use')),
     source_binding=SourceBindingPolicy(specialization_inputs=('dataset', 'view')),
     data_stages={'dataset': 'calculation'},
     action_stage='calculate',

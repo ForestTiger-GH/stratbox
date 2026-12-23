@@ -1,0 +1,203 @@
+"""One independently verifiable industry aggregate per CBR source sheet."""
+from collections import defaultdict
+from datetime import date, timedelta
+from decimal import Decimal
+import re
+
+from stratbox.domains.cbr.common.industry_formulas import (
+    AGRICULTURE, FORESTRY_AGRICULTURE, FORMULAS, amount, terms,
+)
+from stratbox.shared.data.codecs.identity import fingerprint
+from stratbox.shared.data.datasets.coverage import StatisticalCoverage
+from stratbox.shared.data.datasets.statistical import RecordProfile, StatisticalTable
+from stratbox.shared.data.harmonisation.proof import exact
+
+
+DEBT = 'cbr.corporate_lending.debt_0105a'
+ISSUANCE = 'cbr.corporate_lending.issuance_0104a'
+SCOPES = {'rub': 'rubles', 'source_fx': 'foreign_currency_and_precious_metals', 'total': 'total'}
+MEASURES = {'debt': 'debt', 'overdue': 'overdue_debt', 'issued': 'new_loans'}
+SHEETS = {
+    DEBT: tuple(f'{measure}.{scope}' for scope in SCOPES for measure in ('debt', 'overdue')),
+    ISSUANCE: tuple(f'issued.{scope}' for scope in SCOPES),
+}
+GEOGRAPHY = ('subject', 'subject_label', 'subject_kind', 'subject_order', 'subject_parent')
+GRAIN = (*GEOGRAPHY, 'subject_namespace', 'reporting_date', 'reference_period',
+         'period', 'period_kind', 'measure_kind', 'perimeter', 'dimensions', 'unit', 'scale')
+ORDER = (*GRAIN, 'metric', 'metric_label', 'metric_order', 'value', 'value_status',
+         'finding', 'evidence_ref', 'operands')
+PROFILE = RecordProfile(
+    id='cbr.industry.derived', kind='derived', schema='cbr.industry.derived',
+    order=ORDER, key=('subject',), projected_roles=('metric', 'value'),
+    status_encoding='value_status', evidence_requirements=('parents', 'method', 'definition', 'operands'),
+    writer='statistical_csv', inverse='statistical_csv', loss_policy='exact',
+    eligible_uses=('source', 'arithmetic', 'regional', 'wiki'),
+    formulas=tuple(('cbr.industry.linear', member, expression, terms(member, 'regional'))
+                   for member, expression in FORMULAS),
+)
+PROFILES = (PROFILE,)
+_GAPS = ('disputed', 'withheld', 'unavailable', 'missing')
+
+
+def _require(test):
+    if not test:
+        raise ValueError('records.operand_basis_required')
+
+
+def _digest(value):
+    return type(value) is str and re.fullmatch('[0-9a-f]{64}', value) is not None
+
+
+def _fixed(series, issue, sheet):
+    _require(sheet in SHEETS.get(series, ()))
+    measure, scope = sheet.split('.')
+    day = date.fromisoformat(issue)
+    _require(day.day == 1 and day.isoformat() == issue)
+    flow = series == ISSUANCE
+    end = day - timedelta(days=1)
+    return dict(subject_namespace='cbr.published_region', reporting_date=issue,
+                reference_period=end.isoformat()[:7] if flow else issue,
+                period=(end.replace(day=1).isoformat(), end.isoformat()) if flow else issue,
+                period_kind='interval' if flow else 'as_of', measure_kind='flow' if flow else 'stock',
+                perimeter='CORPORATE_TOTAL', unit='RUB', scale=Decimal(1_000_000),
+                dimensions=(('measure', MEASURES[measure]), ('currency_scope', SCOPES[scope])))
+
+
+def _geography(row):
+    result = tuple(row[name] for name in GEOGRAPHY)
+    _require(all(type(x) is str and x for x in result[:3]) and type(result[3]) is int
+             and result[3] > 0 and type(result[4]) is str)
+    return result
+
+
+def _full_geography():
+    from stratbox.domains.cbr.methods.tables.corporate_lending.industry.geography import (
+        CBR_0105A_DEBT_CORP_REGION_LAYOUT,
+    )
+    return {item.code: (item.code, item.canonical_name, item.region_kind, item.order,
+                        item.federal_district_name or '') for item in CBR_0105A_DEBT_CORP_REGION_LAYOUT}
+
+
+def _header(series, issue, edition, sheet, member, use, parent, coverage, scope, controls):
+    _require(_digest(edition) and _digest(parent) and _digest(coverage) and type(scope) is str and scope)
+    _require(type(controls) is tuple and len(set(controls)) == len(controls) and 'workbook' in controls)
+    fixed = _fixed(series, issue, sheet)
+    producer = 'cbr.corporate_lending.' + ('debt_apk' if series == DEBT else 'issuance_apk')
+    rule = terms(member, use)
+    metadata = dict(source='industry_debt' if series == DEBT else 'industry_issuance',
+                    source_sha256=edition, parent_table=sheet, parent_identity=parent,
+                    parent_coverage=coverage, parent_scope=scope, parent_controls=controls,
+                    calculation=producer, member=member, use=use, terms=rule)
+    definition = fingerprint((producer, member, sheet, rule, use, 'RUB', 1_000_000, 'CORPORATE_TOTAL'))
+    method = fingerprint((definition, PROFILE.identity, 'signed_exact_sum', 'component_bound', 'strict_gaps'))
+    return metadata, definition, method, fixed
+
+
+def _point(header, geo, evidence):
+    meta, definition, method, fixed = header
+    member = meta['member']
+    grain = dict(zip(GEOGRAPHY, geo, strict=True), **fixed)
+    binding = (meta['parent_identity'], meta['parent_coverage'], meta['parent_scope'],
+               meta['parent_controls'], meta['source_sha256'], definition, method, grain)
+    values, gaps, proofs, locations = {}, [], [], set()
+    for (role, weight), item in zip(meta['terms'], evidence, strict=True):
+        status, value, ref, raw_status, token = item
+        _require(type(status) is str and type(raw_status) is str and type(ref) is str)
+        if raw_status == 'absent':
+            _require(status == 'missing' and value is None and not ref and token is None)
+        else:
+            _require(ref.startswith('sha256:' + meta['source_sha256'] + '#') and ref not in locations)
+            _require(re.search(r'![A-Z]{1,3}[1-9][0-9]{0,6}$', ref))
+            locations.add(ref)
+        if status == 'reported':
+            _require(exact(value) and value >= 0)
+            values[role] = value
+        else:
+            _require(status in _GAPS and value is None)
+            gaps.append((role, status))
+        witness = (role, weight, *item)
+        proofs.append((*witness, fingerprint((binding, witness))))
+    if gaps:
+        status = next(code for code in _GAPS if any(state == code for _, state in gaps))
+        result, finding = None, 'incomplete:' + ','.join(role for role, _ in gaps)
+    elif AGRICULTURE in values and values[AGRICULTURE] > values[FORESTRY_AGRICULTURE]:
+        result, status, finding = None, 'disputed', 'industry_subcomponent_exceeds_parent'
+    else:
+        result, status = amount(meta['terms'], values), 'derived'
+        finding = '' if meta['use'] == 'regional' else 'arithmetic_only'
+    operands = tuple(proofs)
+    return dict(grain, metric=member, metric_label=member.upper(), metric_order=27 if member == 'apk' else 28,
+                value=result, value_status=status, finding=finding, operands=operands,
+                evidence_ref=fingerprint((binding, operands, result, status, finding)))
+
+
+def _assemble(series, issue, edition, header, rows):
+    meta, definition, method, _ = header
+    _require(bool(rows))
+    codes, outcomes = [], defaultdict(list)
+    for row in rows:
+        code = row['subject']
+        codes.append(code)
+        outcomes['observed' if row['value_status'] == 'derived' else row['value_status']].append(code)
+    regional = meta['use'] == 'regional'
+    scope = meta['parent_scope']
+    if scope == 'full':
+        _require({_geography(row) for row in rows} == set(_full_geography().values()))
+    if not regional:
+        scope = fingerprint((scope, 'arithmetic'))
+    coverage = StatisticalCoverage(scope=scope, expected=tuple(codes),
+        controls=('workbook', 'industry_formula'), **outcomes,
+        eligible_uses=PROFILE.eligible_uses if regional else ('source', 'arithmetic'))
+    return StatisticalTable(kind='derived', series=series, issue=issue, edition=edition,
+        table=meta['member'] + '.' + meta['parent_table'], rows=tuple(rows), key=PROFILE.key,
+        coverage=coverage, origin=meta['calculation'], method=method, definition=definition,
+        parents=(meta['parent_identity'],), semantics=meta)
+
+
+def derive(table, member='apk', *, use='regional'):
+    """Calculate one named sheet. Regional releases require the cancelled child as a control."""
+    from stratbox.shared.data.space.statistical_csv import validate_table
+    validate_table(table)
+    _require(table.kind == 'native' and table.series in SHEETS and not table.coverage.pending_controls)
+    _require(table.semantics.get('source_sha256') == table.edition)
+    header = _header(table.series, table.issue, table.edition, table.table, member, use,
+                     table.identity, table.coverage.identity, table.coverage.scope, table.coverage.controls)
+    meta, _, _, fixed = header
+    _require(table.semantics.get('source') == meta['source'])
+    roles = dict(meta['terms'])
+    groups, roster, columns = defaultdict(dict), {}, set()
+    for row in table.rows:
+        _require(all(row.get(k) == v for k, v in fixed.items()))
+        geo = _geography(row)
+        code, role = geo[0], row['metric']
+        _require(roster.setdefault(code, geo) == geo and role not in ('apk', 'lpk'))
+        if role not in roles:
+            continue
+        _require(role not in groups[code])
+        groups[code][role] = (row['value_status'], row['value'], row['evidence_ref'],
+                              row.get('source_status') or row['value_status'], row['raw_token'])
+        columns.add(role)
+    _require(set(roles) <= columns or (member == 'apk' and set(roles) - columns == {AGRICULTURE}))
+    if table.coverage.scope == 'full':
+        for code, geo in _full_geography().items():
+            _require(roster.setdefault(code, geo) == geo)
+    absent = ('missing', None, '', 'absent', None)
+    rows = [_point(header, geo, tuple(groups[geo[0]].get(role, absent) for role in roles))
+            for geo in sorted(roster.values(), key=lambda item: (item[3], item[0]))]
+    return _assemble(table.series, table.issue, table.edition, header, rows)
+
+
+def verify(table, profile=PROFILE):
+    """Repeat the registered definition, signed arithmetic, gaps and provenance without a workbook."""
+    _require(profile == PROFILE and type(table) is StatisticalTable and table.kind == 'derived')
+    meta = table.semantics
+    try:
+        header = _header(table.series, table.issue, table.edition, meta['parent_table'], meta['member'],
+                         meta['use'], meta['parent_identity'], meta['parent_coverage'],
+                         meta['parent_scope'], meta['parent_controls'])
+        rows = [_point(header, _geography(row), tuple(term[2:-1] for term in row['operands']))
+                for row in table.rows]
+        replay = _assemble(table.series, table.issue, table.edition, header, rows)
+    except (KeyError, TypeError, IndexError, ValueError, ArithmeticError) as error:
+        raise ValueError('records.operand_basis_required') from error
+    _require(table.identity == replay.identity)

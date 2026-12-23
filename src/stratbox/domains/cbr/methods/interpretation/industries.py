@@ -73,6 +73,9 @@ def interpret(inputs, settings, context):
         else:
             period = point
         rows.append({"metric": str(source.get("industry_code")), "subject": str(source.get("region_code")),
+            "source_sheet_title": str(source["source_sheet_title"]),
+            "industry_source_name": str(source["industry_source_name"]),
+            "region_source_name": str(source["region_source_name"]),
             "subject_label": str(source.get("region_name")), "subject_order": int(source.get("region_order")),
             "subject_kind": str(source.get("region_kind")), "subject_parent": parent,
             "metric_label": str(source.get("industry_name_ru")), "metric_order": int(source.get("industry_order")),
