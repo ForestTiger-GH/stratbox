@@ -72,10 +72,16 @@ def test_numeric_status_and_exact_scalars_remain_distinct(raw, status, value):
 
 
 @pytest.mark.parametrize("header,frequency,expected", [("2026", "annual", "2026"),
+    ("ноя.26 **/***", "monthly", "2026-11"), ("ноя.26 ** / ***", "monthly", "2026-11"),
     ("1 кв. 2026", "quarterly", "2026-Q1"), ("окт. 26", "monthly", "2026-10"),
     ("2026-10-01 00:00:00", "monthly", "2026-10"), ("01.10.2026", "monthly", "2026-10")])
 def test_period_labels_have_explicit_frequency(header, frequency, expected):
     assert normalize_period(header, frequency) == expected
+
+
+def test_two_fiscal_periods_are_not_a_combined_footnote():
+    with pytest.raises(ValueError):
+        normalize_period("окт.26 **/ноя.26 ***", "monthly")
 
 
 def test_budget_ytd_intervals_exact_values_and_source_coordinates():

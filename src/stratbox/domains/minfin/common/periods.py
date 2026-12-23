@@ -34,7 +34,9 @@ def normalize_period(header: str, frequency: str) -> str:
     if not isinstance(header, str) or len(header) > 128:
         raise StratboxValueError("minfin.period.invalid_header")
     raw = header.strip().translate(_SUPERSCRIPTS)
-    raw = re.sub(r"\s*\*+\s*$", "", raw).strip()
+    # Annex 3 can mark a single month with two references such as "**/***".
+    # Consume only a suffix of star groups. A slash between two periods is ambiguous.
+    raw = re.sub(r"\s*\*+(?:\s*/\s*\*+)*\s*$", "", raw).strip()
     if frequency == "annual":
         if re.fullmatch(r"(?:19|20)\d{2}", raw):
             return raw
