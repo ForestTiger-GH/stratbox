@@ -14,11 +14,15 @@ def interpret(inputs, settings, context):
     tables = inputs["tables"]
     if not isinstance(tables, TableEvidenceSet) or tables.source_id != settings.series_id or tables.material is None:
         raise StratboxValueError("cbr.industry_table_evidence_required")
-    workbook = tables.tables[0]
-    source_identity = tables.material.identity
     parameters = issue_parameters(inputs, context, tables.issue_id)
-    source_name = str(parameters.get("source_name") or tables.material.metadata.get("filename")
-        or tables.material.metadata.get("name") or "")
+    return interpreted(tables.tables[0], tables.material, settings, parameters, context.checkpoint)
+
+
+def interpreted(workbook, material, settings, parameters, checkpoint):
+    """Common verified workbook boundary for table actions and in-memory domain consumers."""
+    source_identity = material.identity
+    source_name = str(parameters.get("source_name") or material.metadata.get("filename")
+        or material.metadata.get("name") or "")
     if not source_name:
         raise StratboxValueError("cbr.industry_source_name_required")
     from stratbox.domains.cbr.methods.tables.corporate_lending.industry.contracts import IndustrySelection
@@ -27,11 +31,11 @@ def interpret(inputs, settings, context):
     if settings.kind == "industry_debt":
         from stratbox.domains.cbr.methods.tables.corporate_lending.debt.parser import parse_cbr_0105a_debt_corp_excel_bytes
         parsed = parse_cbr_0105a_debt_corp_excel_bytes(source_identity, source_name=source_name,
-            decoded=workbook, selection=selection, checkpoint=context.checkpoint)
+            decoded=workbook, selection=selection, checkpoint=checkpoint)
     else:
         from stratbox.domains.cbr.methods.tables.corporate_lending.issuance.parser import parse_workbook
         parsed = parse_workbook(source_identity, source_name=source_name,
-            decoded=workbook, selection=selection, checkpoint=context.checkpoint)
+            decoded=workbook, selection=selection, checkpoint=checkpoint)
     if parameters.get("issue_id") not in {None, "", parsed.report_date}:
         raise StratboxValueError("cbr.industry_issue_date_mismatch")
     frame = parsed.df_stream
@@ -39,8 +43,8 @@ def interpret(inputs, settings, context):
     from stratbox.shared.data.tables import table_identity
     from stratbox.shared.evidence import UsedInputReceipt
     seal = SourceContentEvidence(table_identity((("stream", frame),)), (
-        UsedInputReceipt("source_workbook", source_identity, tables.material.media_type,
-            "inline" if hasattr(tables.material, "data") else "reference_only", settings.series_id),))
+        UsedInputReceipt("source_workbook", source_identity, material.media_type,
+            "inline" if hasattr(material, "data") else "reference_only", settings.series_id),))
     parsed = replace(parsed, evidence=seal)
     from stratbox.domains.cbr.methods.tables.corporate_lending.observations import cell_number
     # The parser still validates the complete publication. Bound the exact-token
@@ -56,7 +60,7 @@ def interpret(inputs, settings, context):
     sources = (source for start in range(0, len(frame), 1024)
                for source in frame.iloc[start:start + 1024].to_dict("records"))
     for source in sources:
-        context.checkpoint()
+        checkpoint()
         coordinate = str(source["source_column"]) + str(source["source_row"])
         cell = cells[str(source["source_sheet_name"])].get(coordinate)
         value, status = cell_number(cell)
@@ -92,8 +96,12 @@ def interpret(inputs, settings, context):
     diagnostics = getattr(parsed, "validation_issues", ())
     findings = tuple(sorted({str(getattr(item, "code", item)) for item in diagnostics}))
     assessment = Assessment("partial" if findings else "complete", findings)
-    semantics = {"source": settings.kind, "filename": source_name, "source_size": source_identity.size,
-                 "source_sha256": source_identity.sha256, "sheet_names": tuple(sheet.name for sheet in workbook.sheets),
+    # The history contract retains layout per release, excluding byte identities
+    # and physical captions from the shared semantic signature across dates.
+    layout = {"filename": source_name, "source_size": source_identity.size,
+              "source_sha256": source_identity.sha256, "stream_sha256": seal.output.sha256,
+              "sheet_names": tuple(sheet.name for sheet in workbook.sheets)}
+    semantics = {"source": settings.kind, "release_schema": "cbr.industry.v1", "layout": layout,
                  "industry_selection": selection.industry_codes,
                  "source_validation_scope": parsed.source_validation_scope}
     dataset = SourceDataset(settings.series_id, tuple(rows), semantics, parsed.report_date,

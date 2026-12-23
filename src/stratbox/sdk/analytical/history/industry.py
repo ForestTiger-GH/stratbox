@@ -123,7 +123,7 @@ def _collect_series(context, selections, acquired, codes, allow_missing_values):
                         selections[family].target, item.accepted, query=ObservationQuery(metrics=(code,))))
                 for code in derived_codes:
                     jobs.append(_dataset_job(context, (family, issue, code), 'command.calculate.formula',
-                        f'cbr.corporate_lending.{family}_apk', item.accepted, parameters={'metrics': (code,)}))
+                        f'cbr.corporate_lending.{family}_apk', item.accepted, parameters={'member': code, 'use': 'regional'}))
         except FAILURES as error:
             for source, issue in batch:
                 family = by_source[source]
@@ -277,7 +277,7 @@ def _managed_series(context, selections, codes, *, variant, revision_policy, max
             context.stage(f'{family}_metrics', '/'.join(key), 'calculating')
             with phase(context, 'calculation'):
                 _, action, args, basis = _dataset_job(context, key, 'command.calculate.formula',
-                    f'cbr.corporate_lending.{family}_apk', accepted, parameters={'metrics': (code,)})
+                    f'cbr.corporate_lending.{family}_apk', accepted, parameters={'member': code, 'use': 'regional'})
                 cached = cached_dataset(context, basis)
                 if cached is None:
                     result = yield 'calculation', action, args, key

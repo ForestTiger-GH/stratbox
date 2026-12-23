@@ -6,7 +6,10 @@ from decimal import InvalidOperation
 from io import BytesIO, TextIOWrapper
 from time import monotonic
 
+from stratbox.domains.cbr.calculations.industry.records import PROFILE, SHEETS, derive
+from stratbox.domains.cbr.methods.records.workbooks import PROFILE as NATIVE
 from stratbox.domains.cbr.methods.views.issue_books import industry_records
+from stratbox.domains.cbr.methods.views import industry_records as views
 from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.identity import ByteIdentity
 
@@ -51,3 +54,30 @@ def replay_columns(context, selection, issue, prepared, published_codes):
     if prepared.http_status is not None:
         report['http_status'] = prepared.http_status
     return accepted, report, columns, ref.size
+
+
+def _open(space, series, issue, sheet, profile, selection, snapshot):
+    reference = space.resolve(series, 'records', issue, table=sheet, profile=profile,
+                              selection=selection, snapshot_id=snapshot)
+    return space.open_records(reference, profile=profile, selection=selection)['dataset']
+
+
+def open_tables(space, series, issue, member='apk', *, selection='full', snapshot_id=None):
+    """Read one issue. Use member=None for native sheets. Permit only one source edition."""
+    if series not in SHEETS or member is not None and member not in views.MEMBERS:
+        raise ValueError('cbr.product_single_industry_required')
+    result = []
+    for sheet in SHEETS[series]:
+        if member is not None:
+            try:
+                table = _open(space, series, issue, member + '.' + sheet, PROFILE, selection, snapshot_id)
+            except FileNotFoundError:
+                table = derive(_open(space, series, issue, sheet, NATIVE, selection, snapshot_id), member)
+            views._derived(table)
+        else:
+            table = _open(space, series, issue, sheet, NATIVE, selection, snapshot_id)
+            views._native(table)
+        result.append(table)
+    if len({table.edition for table in result}) != 1:
+        raise ValueError('cbr.product_industry_period_conflict')
+    return tuple(result)

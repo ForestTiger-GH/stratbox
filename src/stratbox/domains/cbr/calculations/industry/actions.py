@@ -78,6 +78,29 @@ def _native_scope(dataset, settings, grouped):
     return tuple(sorted(problems))
 
 
+def _qualify(dataset, settings, context, formulas, identity, count, complete):
+    accepted = getattr(context, 'accepted_input', None)
+    if getattr(context, 'qualify', None) and accepted and accepted('dataset') is not None:
+        from stratbox.shared.data.qualifications import QualificationAssessment, QualificationFinding, ScopeRef
+        declared = _NATIVE_SOURCES[settings.kind]
+        problems = []
+        if not complete:
+            problems.append('numeric_operand_values')
+        if not getattr(context, 'scientific_inputs_qualified', lambda: False)():
+            problems.append('input_scientific_authority')
+        evaluation = QualificationAssessment(__name__ + ':calculate',
+            ScopeRef('source', declared[1]), (fingerprint(dataset),), 'unknown' if problems else 'pass',
+            tuple(QualificationFinding(item, 'unknown', 'cbr.apk.' + item) for item in problems))
+        context.qualify('dataset', evaluation, proof={
+            'formula_identity': identity, 'formulas': formulas,
+            'source_id': dataset.source_id, 'source_issue': dataset.issue_id,
+            'required_publisher_categories': tuple(sorted({key for _, roles in formulas for key, _ in roles})),
+            'matched_groups': count, 'source_operand_rows': len(dataset.rows),
+            'unit': 'RUB', 'scale': Decimal(1000000), 'perimeter': 'CORPORATE_TOTAL',
+            'measure_kind': declared[2], 'scope_problems': tuple(problems),
+        })
+
+
 def _typed(dataset, settings, context, requested, use):
     from .records import derive
     if requested is not None and len(requested) != 1:
@@ -89,26 +112,43 @@ def _typed(dataset, settings, context, requested, use):
         result = derive(dataset, member, use=use)
     except (ValueError, KeyError, TypeError) as error:
         raise StratboxValueError('cbr.apk_dataset_source_mismatch') from error
-    accepted = getattr(context, 'accepted_input', None)
-    if getattr(context, 'qualify', None) and accepted and accepted('dataset') is not None:
-        from stratbox.shared.data.qualifications import QualificationAssessment, QualificationFinding, ScopeRef
-        declared = _NATIVE_SOURCES[settings.kind]
-        findings = []
-        if not result.coverage.complete:
-            findings.append('numeric_operand_values')
-        if not getattr(context, 'scientific_inputs_qualified', lambda: False)():
-            findings.append('input_scientific_authority')
-        evaluation = QualificationAssessment(__name__ + ':calculate',
-            ScopeRef('source', declared[1]), (fingerprint(dataset),), 'unknown' if findings else 'pass',
-            tuple(QualificationFinding(item, 'unknown', 'cbr.apk.' + item) for item in findings))
-        context.qualify('dataset', evaluation, proof={
-            'formula_identity': result.definition, 'formulas': ((member, result.semantics['terms']),),
-            'source_id': dataset.source_id, 'source_issue': dataset.issue_id,
-            'required_publisher_categories': tuple(role for role, _ in result.semantics['terms']),
-            'matched_groups': len(result.rows), 'source_operand_rows': len(dataset.rows),
-            'unit': 'RUB', 'scale': Decimal(1000000), 'perimeter': 'CORPORATE_TOTAL',
-            'measure_kind': declared[2], 'scope_problems': tuple(findings),
-        })
+    _qualify(dataset, settings, context, ((member, result.semantics['terms']),),
+             result.definition, len(result.rows), result.coverage.complete)
+    return {'dataset': result}
+
+
+def _publication(dataset, settings, context, formulas, use):
+    """Project the same typed sheets into the existing accepted history carrier."""
+    from stratbox.domains.cbr.methods.records.workbooks import native_tables
+    from .records import SHEETS, derive
+    if isinstance(dataset, DerivedDataset):
+        raise StratboxValueError('cbr.apk_already_calculated')
+    try:
+        native = native_tables(dataset)
+        if {table.table for table in native} != set(SHEETS[dataset.source_id]):
+            raise ValueError('incomplete_sheet_set')
+        results = []
+        for table in native:
+            context.checkpoint()
+            results.extend(derive(table, member, use=use) for member, _ in formulas)
+    except (ValueError, KeyError, TypeError, IndexError) as error:
+        raise StratboxValueError('cbr.apk_dataset_source_mismatch') from error
+    rows, findings, sheets = [], set(), []
+    for table in results:
+        sheets.append((table.table, table.identity, table.parents[0], table.definition, table.method))
+        for row in table.rows:
+            if row['value'] is None:
+                findings.add('cbr.apk_missing_operand_values')
+            rows.append(dict(row, metric_label='АПК' if row['metric'] == 'apk' else 'ЛПК',
+                             raw_token=None, operands=tuple(term[4] for term in row['operands'])))
+    assessment = Assessment('partial' if findings or not dataset.assessment.complete else 'complete',
+        tuple(dict.fromkeys((*dataset.assessment.findings, *sorted(findings)))),
+        qualifications=dataset.assessment.qualifications | frozenset({'derived_coordinates'}))
+    result = DerivedDataset(dataset.source_id, tuple(rows), {'calculation': 'industry_components',
+        'release_schema': 'cbr.industry.calculated.v1', 'layout': tuple(sheets), 'use': use}, dataset.issue_id, (*dataset.lineage, dataset.identity),
+        assessment, source_uses=dataset.source_uses)
+    _qualify(dataset, settings, context, formulas, fingerprint((formulas, tuple(sheets))),
+             len(rows) // len(formulas), result.assessment.complete)
     return {'dataset': result}
 
 
@@ -129,6 +169,10 @@ def calculate(inputs, settings, context):
                      if requested is None or name in requested)
     if not formulas or requested is not None and len(formulas) != len(requested):
         raise StratboxValueError('cbr.apk_metric_selection_invalid')
+    if dataset.semantics.get('source_validation_scope') == 'full' and dataset.lineage:
+        use = options.get('use', 'regional' if requested is None else 'arithmetic')
+        return _publication(dataset, settings, context, tuple((name, terms(name, use))
+                                                             for name, _ in formulas), use)
     required = frozenset(name for _, formula in formulas for name, _ in formula)
     grouped = defaultdict(dict)
     for row in dataset.rows:

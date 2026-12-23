@@ -79,3 +79,15 @@ def test_derived_only_offline_restart_and_independent_wiki(tmp_path):
         finally:
             book.close()
         assert not space.inventory(ISSUANCE, role='originals')
+
+
+def test_regional_mart_accepts_live_or_derived_parent_without_xlsx():
+    from stratbox.domains.cbr.methods.records.industry import regional_points
+    source = next(t for t in _tables(_book()) if t.table == 'issued.total')
+    published = tuple(regional_points(ISSUANCE, source.issue, source))
+    assert published == tuple(regional_points(ISSUANCE, source.issue, derive(source)))
+    assert published[0][0] == 'apk.issued.total' and published[0][3] == 174
+    with pytest.raises(ValueError):
+        tuple(regional_points(ISSUANCE, source.issue, derive(source, use='arithmetic')))
+    with pytest.raises(ValueError):
+        tuple(regional_points(ISSUANCE, source.issue, derive(source, 'lpk')))
