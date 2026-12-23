@@ -162,10 +162,13 @@ def regional_traditional(tables):
     findings = _build_validation_issues(frame, report_date=issue, source_name=filename)
     if any(item.severity == "error" for item in findings):
         raise StratboxValueError("sors.regional_flake_invalid")
+    stream = table_identity((("stream", frame),))
+    if any(table.semantics.get("stream_sha256") != stream.sha256 for table in by_name.values()):
+        raise StratboxValueError("sors.regional_flake_identity_mismatch")
     receipt = UsedInputReceipt("source_workbook", identity, _MEDIA, "reference_only", SERIES)
     return ParsedCbr0105ADebtCorpFile(
         source_id=source_id, source_name=filename, source_url=None, source_sha256=identity.sha256,
         report_date=issue, sheets=SHEETS, industries=INDUSTRIES, regions=regions,
         validation_issues=findings, df_stream=frame, rows_stream=len(frame),
-        evidence=SourceContentEvidence(table_identity((("stream", frame),)), (receipt,)),
+        evidence=SourceContentEvidence(stream, (receipt,)),
     )

@@ -73,6 +73,101 @@ closure, feasibility, extrema and robust-envelope certification. The mapping
 resource fingerprint pins the actual four resource files. Proven infeasible
 scenarios are reported; incomplete scenario coverage prevents full certification.
 
+## Regional credit records
+
+The public entry points live in `stratbox.sdk.analytical.sors`. A strict
+restoration produces six derived tables for the report date. One table covers
+every pair of atomic region and OKVED2 class. For the reviewed 85 regions and
+88 classes this gives 7,480 rows per table and 44,880 rows per reporting date.
+The nested SME portfolios supply constraints. Published geographic aggregates,
+overlapping territories and conditional crosswalk estimates stay outside the
+primary matrix.
+
+| Debt | Overdue debt | Currency scope |
+| --- | --- | --- |
+| `debt.total` | `overdue.total` | All currencies |
+| `debt.rub` | `overdue.rub` | Rubles |
+| `debt.source_fx` | `overdue.source_fx` | Foreign currency and precious metals in ruble equivalent |
+
+```python
+from stratbox.sdk.space import DataSpace
+from stratbox.sdk.analytical import sors
+from stratbox.domains.cbr.calculations.sors.contracts import SorsRunConfig
+
+day = "2026-07-01"
+with DataSpace.open(root, mode="offline") as space:
+    result = sors.restore(space, interpreted_by_role, config=SorsRunConfig(day))
+    debt = result.tables["debt.total"]
+    pin = result.references[0]
+
+with DataSpace.open(root, create=False, mode="offline") as space:
+    reopened = sors.reopen(space, issue=day, reference=pin, table="debt.total")
+    assert reopened.tables["debt.total"].identity == debt.identity
+```
+
+With a previously calculated `dataset` from the standard route above, use
+`sors.retain(space, dataset)` to publish the same tables without running the
+model again. Pass `save=False` to `restore` for in-memory tables and empty
+references. Reopening by date selects the current build. An exact member
+reference pins the entire edition, including its earlier revisions.
+
+The six CSV files and six bounded JSON descriptors share a single data-space
+receipt under `records/russia/authorities/cbr/corporate-lending/<year>/`.
+The SDK verifies the statistical inverse for each member pair before the
+single publication. Reopening verifies the receipt, full membership and
+edition basis, then reads and verifies the requested pairs. It requires no
+source files, network access, spreadsheet rendering or optimization. Export
+both members of each pair for typed reuse. Keep the receipt and complete
+edition for data-space replay.
+
+Values have unit RUB and scale 1,000,000. A cell with
+`value_status="derived"` has a certified published-precision value. Read
+`value_precision` to distinguish a published bucket from an exact latent
+point. For example, a published zero can coexist with a positive upper bound.
+Only a point carries `exact_value`. An unresolved cell carries
+`value_status="unavailable"`, a null value and its certified bounds. Endpoint
+attainment, unbounded flags, evidence methods, assumption tiers and source
+fact and proof identifiers travel with the rows. Full matrix coverage can
+therefore include cells without identified quantities. The table basis pins
+the actual source vector, classifier snapshot, calculation rules, model and
+execution, publication step and sealed result. The full scientific snapshot
+below retains the solver state and proof grids needed for deeper investigation.
+
+### Selecting worksheets as model inputs
+
+`calculations/sors/inputs/model_tables.py` projects one model period from
+sealed corporate observations. Use `corporate_model_period` when interpreting
+history workbooks for a single period. For C07 use the complete industry
+interpretation. Generic source-label rows lack the portfolio and physical cell
+evidence required by this inverse.
+
+```python
+sheets = {
+    role: sors.model_tables(dataset, as_of_date=day)
+    for role, dataset in interpreted_by_role.items() if dataset is not None
+}
+inputs = sors.model_sources(sheets, as_of_date=day)
+with DataSpace.open(root, mode="offline") as space:
+    result = sors.restore(space, inputs, config=SorsRunConfig(day))
+```
+
+C07 requires six complete, workbook-checked native groups from one issue and
+edition. Their source cell coordinates, original tab names, 96 geography nodes
+and 26 published activities must agree with the source parser. Derived APK and
+LPK rows cannot act as model operands. The other projections cover stock data
+for one period. Each district publication contributes two stock tables of 128 rows,
+for 256 model rows in total. Issuance remains independently
+available upstream. The C13 national totals retain both SME portfolios.
+Each projected input carries the exact selected observation digest.
+
+The ordinary ten-role model validation still owns date, classifier, hierarchy,
+publication precision and cross-source consistency. The worksheet path is
+explicit and limited to recognized, complete input slices. Retain the
+independent model route for editions without verified worksheet parity.
+`tests/integration/cbr_sors_restoration/test_worksheet_parity.py` compares the
+source grids, validation and model identities for supplied June and July
+2026 snapshots. A skipped case provides no evidence of publisher parity.
+
 ## Retention and replay
 
 The target bindings for `command.value.encode` and `command.value.decode` retain
@@ -91,7 +186,7 @@ replayed = box.invoke('command.value.decode', target=CalculationTarget('cbr.sors
                      inputs={'representation': encoded}).output('value')
 ```
 
-The generic artifact-commit and dataset-ingest commands own persistence effects.
+The generic artifact-commit and dataset-ingest commands handle snapshot persistence.
 Encoding a value does not save it or claim that its original publication exists
 at a particular provider. Retained source receipts distinguish exact content
 from availability. Content evidence rejects a changed retained source table.

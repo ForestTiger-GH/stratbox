@@ -56,6 +56,7 @@ def test_c07_six_native_groups_reproduce_sealed_regional_input():
     for invalid in (
         rest,
         [replace(head, edition="e" * 64), *rest],
+        [replace(head, rows=({**head.rows[0], "value": 999}, *head.rows[1:])), *rest],
         [replace(head, coverage=replace(head.coverage, scope="selected")), *rest],
         [replace(head, coverage=replace(head.coverage, controls=("sheet",))), *rest],
         [replace(head, kind="derived", parents=("apk",)), *rest],
