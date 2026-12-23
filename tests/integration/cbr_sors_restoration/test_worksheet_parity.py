@@ -17,6 +17,8 @@ from stratbox.domains.cbr.calculations.sors.inputs.worksheets import SERIES
 from stratbox.domains.cbr.domain import DOMAIN
 from stratbox.domains.cbr.methods.interpretation.industries import interpret
 from stratbox.domains.cbr.methods.tables.corporate_lending.extraction import extract
+from stratbox.sdk import DataSpace
+from stratbox.sdk.analytical import sors
 from stratbox.sdk.analytical.sors import model_sources, model_tables
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.physical import WorkbookEvidence
@@ -24,7 +26,7 @@ from test_real_snapshot import _files, interpreted_sources
 
 
 @pytest.mark.parametrize("day", ["2026-06-01", "2026-07-01"])
-def test_real_sors_model_inputs_match_native_record_reconstruction(day):
+def test_real_sors_model_inputs_match_native_record_reconstruction(day, tmp_path):
     root = os.environ.get("STRATBOX_SORS_REAL_DATA_DIR")
     if day == "2026-07-01":
         root = os.environ.get("STRATBOX_SORS_REAL_20260701_DIR") or root
@@ -57,3 +59,21 @@ def test_real_sors_model_inputs_match_native_record_reconstruction(day):
     pd.testing.assert_frame_equal(actual.source_grid, expected.source_grid)
     pd.testing.assert_frame_equal(actual.validation_grid, expected.validation_grid)
     assert _identities(actual, SorsRunConfig(day)) == _identities(expected, SorsRunConfig(day))
+
+    with DataSpace.open(tmp_path, mode="offline") as space:
+        snapshot = sors.retain_inputs(space, worksheets, issue=day)
+        assert sors.input_snapshot(space, issue=day) == snapshot
+        assert len(space.store.inspect_snapshot(snapshot)) == 52
+        assert not space.store.list("originals")
+    with DataSpace.open(tmp_path, mode="offline", create=False) as space:
+        cold = sors.reopen_inputs(space, issue=day, snapshot_id=snapshot)
+        pd.testing.assert_frame_equal(cold.source_grid, expected.source_grid)
+        pd.testing.assert_frame_equal(cold.validation_grid, expected.validation_grid)
+        assert cold.evidence.output == actual.evidence.output
+        assert _identities(cold, SorsRunConfig(day)) == _identities(expected, SorsRunConfig(day))
+        if os.environ.get("STRATBOX_SORS_RUN_PERFORMANCE") == "1":
+            saved = sors.restore(space, config=SorsRunConfig(day), snapshot_id=snapshot)
+            assert len(saved.tables) == 6 and len(saved.references) == 12
+            assert sum(len(t.rows) for t in saved.tables.values()) == 44_880
+            selected = sors.reopen(space, issue=day, table="overdue.source_fx")
+            assert selected.tables["overdue.source_fx"] == saved.tables["overdue.source_fx"]

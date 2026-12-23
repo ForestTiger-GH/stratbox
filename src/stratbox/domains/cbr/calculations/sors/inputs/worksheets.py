@@ -5,6 +5,7 @@ from collections.abc import Mapping
 from math import isfinite
 import re
 
+from stratbox.domains.cbr.calculations.arrears import compare
 from stratbox.domains.cbr.common.contracts import SourceContentEvidence
 from stratbox.domains.cbr.methods.publications.corporate_lending.debt_rules import (
     CBR_0105A_DEBT_CORP_SERIES_CODE as CODE, report_date_from_cbr_0105a_filename,
@@ -54,14 +55,27 @@ def _admit(tables):
         if (table.kind != "native" or table.series != SERIES or table.issue != first.issue
                 or table.edition != identity.sha256 or table.semantics.get("source") != "industry_debt"
                 or table.semantics.get("filename") != filename
-                or table.semantics.get("source_validation_scope", "full") != "full"
+                or table.semantics.get("source_validation_scope") != "full"
+                or table.semantics.get("industry_selection")
+                or table.semantics.get("sheet_names") != first.semantics.get("sheet_names")
+                or table.semantics.get("sheet") not in first.semantics.get("sheet_names", ())
                 or table.semantics.get("source_sha256") != identity.sha256
                 or table.semantics.get("source_size") != identity.size):
             raise StratboxValueError("sors.regional_flake_source_mismatch")
         if (not table.coverage.complete or table.coverage.scope != "full"
-                or "workbook" not in table.coverage.controls or not table.rows):
+                or "model_candidate" not in table.coverage.eligible_uses
+                or not {"workbook", "sheet"} <= set(table.coverage.controls) or not table.rows):
             raise StratboxValueError("sors.regional_flake_scope_unsupported")
         verify(table)
+    for name, overdue in by_name.items():
+        if not name.startswith("overdue."):
+            continue
+        principal = by_name[name.replace("overdue.", "debt.")]
+        if ("principal" not in overdue.coverage.controls
+                or overdue.semantics.get("principal_identity") != principal.identity
+                or any(control is None or row.get("principal") != control
+                       for row, control in compare(principal, overdue))):
+            raise StratboxValueError("sors.regional_flake_identity_mismatch")
     return by_name, first.issue, filename, identity
 
 

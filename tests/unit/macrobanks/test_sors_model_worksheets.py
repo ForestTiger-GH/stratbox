@@ -17,6 +17,8 @@ from stratbox.domains.cbr.domain import DOMAIN
 from stratbox.domains.cbr.methods.interpretation.industries import interpret
 from stratbox.domains.cbr.methods.records.workbooks import PROFILE
 from stratbox.domains.cbr.methods.tables.corporate_lending.extraction import extract
+from stratbox.sdk import DataSpace
+from stratbox.sdk.analytical import sors
 from stratbox.sdk.analytical.sors import model_sources, model_tables
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.physical import WorkbookEvidence
@@ -53,6 +55,12 @@ def test_c07_six_native_groups_reproduce_sealed_regional_input():
     observations, geography, atomic = regional_traditional_from_flake(retained, DAY, RoundingPolicy(step=1))
     assert (len(observations), len(geography), len(atomic)) == (14976, 96, 85)
     head, *rest = tables
+    overdue = next(t for t in tables if t.table == "overdue.rub")
+    first = overdue.rows[0]
+    bad_control = replace(overdue, rows=({**first, "principal": (first["principal"][0] + 1, *first["principal"][1:])},
+                                         *overdue.rows[1:]))
+    with pytest.raises(ValueError):
+        regional_traditional(tuple(bad_control if t is overdue else t for t in tables))
     for invalid in (
         rest,
         [replace(head, edition="e" * 64), *rest],
@@ -127,3 +135,65 @@ def test_district_model_slices_keep_physical_sheet_names_and_exclude_flows(serie
     expected = original.observations.query("period == @DAY").reset_index(drop=True)
     pd.testing.assert_frame_equal(restored.observations, expected)
     assert len(expected) == 256 and set(expected["sheet"]) == {" X\u00a0!", "X"}
+
+
+def test_input_snapshot_rejects_missing_roles_before_publication(tmp_path):
+    tables = model_tables(_portfolios(), as_of_date=DAY)
+    with DataSpace.open(tmp_path, mode="offline") as space:
+        assert not sors.input_snapshot(space, issue=DAY)
+        with pytest.raises(ValueError, match="input_snapshot_required"):
+            sors.reopen_inputs(space, issue=DAY)
+        with pytest.raises(ValueError):
+            sors.retain_inputs(space, {"sme_national_totals": tables}, issue=DAY)
+        with pytest.raises(ValueError, match="ambiguous_inputs"):
+            sors.restore(space, {}, config=None, snapshot_id="1" * 64)
+        assert not space.store.list("records")
+        assert not sors.input_snapshot(space, issue=DAY)
+
+
+def test_native_model_slices_roundtrip_through_data_space(tmp_path):
+    original = _portfolios()
+    tables = model_tables(original, as_of_date=DAY)
+    with DataSpace.open(tmp_path, mode="offline") as space:
+        refs = tuple(space.retain_records(profile=PROFILE, selection=t.coverage.scope, dataset=t,
+                                         purpose="model_candidate")["references"][0] for t in tables)
+    with DataSpace.open(tmp_path, mode="offline", create=False) as space:
+        assert not space.store.list("originals")
+        with pytest.raises(ValueError, match="ineligible_use"):
+            space.open_records(refs[0], profile=PROFILE, selection=tables[0].coverage.scope)
+        recovered = tuple(space.open_records(ref, profile=PROFILE, selection=t.coverage.scope,
+                                             purpose="model_candidate")["dataset"]
+                          for ref, t in zip(refs, tables, strict=True))
+        restored = _corporate(recovered, SME, DAY)
+        pd.testing.assert_frame_equal(restored.observations, original.observations)
+        assert not sors.input_snapshot(space, issue=DAY)
+        with pytest.raises(ValueError):
+            _corporate(tuple(replace(t, semantics=dict(t.semantics, source_validation_scope="full"))
+                             for t in recovered), SME, DAY)
+
+
+def test_input_selection_reopens_exact_edition_and_rejects_other_scopes(tmp_path, monkeypatch):
+    # Isolate storage with one real six-sheet book. The full admission function is
+    # covered separately by the incomplete-vector test and the ten-source gate.
+    def admit(groups, *, as_of_date, publication_step):
+        tables = tuple(sorted(groups["sme_national_totals"], key=lambda t: t.table))
+        source = _corporate(tables, SME, as_of_date)
+        bundle = SimpleNamespace(as_of_date=as_of_date, publication_step=publication_step,
+                                 method_fingerprint="fixture", evidence=source.evidence)
+        return tables, bundle
+
+    monkeypatch.setattr(sors, "admit_worksheets", admit)
+    worksheets = {"sme_national_totals": model_tables(_portfolios(), as_of_date=DAY)}
+    with DataSpace.open(tmp_path, mode="offline") as space:
+        snapshot = sors.retain_inputs(space, worksheets, issue=DAY)
+        assert sors.retain_inputs(space, worksheets, issue=DAY) == snapshot
+        assert len(space.store.inspect_snapshot(snapshot)) == 6
+        assert sors.input_snapshot(space, issue=DAY) == snapshot
+        assert not sors.input_snapshot(space, issue=DAY, publication_step=10)
+        with pytest.raises(ValueError, match="input_snapshot_mismatch"):
+            sors.reopen_inputs(space, issue="2026-07-01", snapshot_id=snapshot)
+        with pytest.raises(ValueError, match="input_snapshot_mismatch"):
+            sors.reopen_inputs(space, issue=DAY, publication_step=10, snapshot_id=snapshot)
+    with DataSpace.open(tmp_path, mode="offline", create=False) as space:
+        reopened = sors.reopen_inputs(space, issue=DAY)
+        assert reopened.evidence.output == admit(worksheets, as_of_date=DAY, publication_step=1.0)[1].evidence.output

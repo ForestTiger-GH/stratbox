@@ -146,10 +146,33 @@ sheets = {
     role: sors.model_tables(dataset, as_of_date=day)
     for role, dataset in interpreted_by_role.items() if dataset is not None
 }
-inputs = sors.model_sources(sheets, as_of_date=day)
 with DataSpace.open(root, mode="offline") as space:
-    result = sors.restore(space, inputs, config=SorsRunConfig(day))
+    previous = sors.input_snapshot(space, issue=day)
+    pin = sors.retain_inputs(space, sheets, issue=day, expected_snapshot=previous)
+
+# A later session only needs the locally retained worksheet records.
+with DataSpace.open(root, mode="offline", create=False) as space:
+    result = sors.restore(space, config=SorsRunConfig(day), snapshot_id=pin)
 ```
+
+Use `sors.model_sources(sheets, as_of_date=day)` for a transient run. Pass
+the resulting roles directly to `restore`. For a managed selection,
+`retain_inputs` checks the cross-source constraints before writing any table.
+It publishes 52 native record groups for the ten required roles. The optional
+history adds six more. An atomic snapshot links these groups after every
+write succeeds. If the writer stops early, individually written tables remain
+available but the previous snapshot stays active. Pass the previous ID as
+`expected_snapshot` to replace it. The default empty string means create only.
+The same input vector can be retried after a lost acknowledgement.
+
+`reopen_inputs(space, issue=day, snapshot_id=pin)` reconstructs and validates
+the source bundle without starting the solver. To recalculate from the current
+accepted selection use `sors.restore(space, config=SorsRunConfig(day))`.
+For a custom publication step supply that same step to `input_snapshot`,
+`retain_inputs`, `reopen_inputs` and the run configuration. An explicit
+snapshot pins the complete vector across revisions. It cannot be combined
+with an in-memory source mapping. Input snapshots and calculated results
+serve separate purposes. Use `reopen` to read results without recalculation.
 
 C07 requires six complete, workbook-checked native groups from one issue and
 edition. Their source cell coordinates, original tab names, 96 geography nodes

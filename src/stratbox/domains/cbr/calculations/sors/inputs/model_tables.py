@@ -111,6 +111,8 @@ def model_tables(dataset, *, as_of_date):
         raise StratboxValueError("sors.source_series_mismatch")
     book = BOOKS.get(native.series_id)
     if (not book or book.code not in _ROWS or native.asset_id != "main" or native.diagnostics
+            or not book.rolling and native.issue_id not in ("", as_of_date)
+            or as_of_date not in native.available_periods
             or as_of_date not in native.selected_periods or len(native.lineage) != 1
             or native.lineage[0].identity != native.source_identity):
         raise StratboxValueError("sors.input_dependencies_invalid")
@@ -172,8 +174,13 @@ def _corporate(tables, series, day):
                 or table.issue != ("rolling" if book.rolling else day)
                 or table.semantics.get("source") != "corporate_model_slice"
                 or table.semantics.get("model_period") != day
-                or table.coverage.scope != _SCOPE + day or "model_slice" not in table.coverage.controls
-                or "model_candidate" not in table.coverage.eligible_uses or not table.coverage.complete
+                or table.semantics.get("source_validation_scope") != _SCOPE + day
+                or day not in table.semantics.get("available_periods", ())
+                or not book.rolling and table.semantics.get("model_issue") not in ("", day)
+                or table.semantics.get("industry_selection") is not None
+                or tuple(sorted(table.coverage.controls)) != ("model_slice", "sheet")
+                or table.coverage.scope != _SCOPE + day
+                or table.coverage.eligible_uses != ("model_candidate",) or not table.coverage.complete
                 or dict(table.semantics, sheet=None) != dict(meta, sheet=None)):
             raise StratboxValueError("sors.input_dependencies_invalid")
         verify(table)
@@ -184,7 +191,8 @@ def _corporate(tables, series, day):
     frame = pd.DataFrame([item for _, item in rows], columns=_COLUMNS, dtype=object)
     identity = table_identity((("observations", frame),))
     roster = _check_slice(frame, settings, day)
-    if identity.sha256 != meta["model_digest"] or any(roster[t.semantics["sheet"]] != t.table for t in tables):
+    if (identity.sha256 != meta["model_digest"] or tuple(roster) != meta["sheet_names"]
+            or any(roster[t.semantics["sheet"]] != t.table for t in tables)):
         raise StratboxValueError("sors.content_identity_mismatch")
     material = ByteIdentity(first.edition, meta["source_size"])
     receipt = UsedInputReceipt("original", material, meta["source_media"], "reference_only", meta["source_id"])
@@ -215,3 +223,20 @@ def model_sources(worksheet_sets, *, as_of_date):
             value = _corporate(tables, dep.series_id, as_of_date)
         sources[dep.input_name] = value
     return sources
+
+
+def admit_worksheets(worksheet_sets, *, as_of_date, publication_step):
+    """Check all roles and cross-source controls before publishing an input selection."""
+    from .contracts import SorsSourceInputs
+    from .loader import parse_source_inputs
+
+    if (not isinstance(worksheet_sets, Mapping)
+            or set(worksheet_sets) - {dep.input_name for dep in DEPENDENCIES}):
+        raise StratboxValueError("sors.input_dependencies_invalid")
+    normalized = {name: tuple(group.values() if isinstance(group, Mapping) else group)
+                  for name, group in worksheet_sets.items() if group is not None}
+    sources = model_sources(normalized, as_of_date=as_of_date)
+    bundle = parse_source_inputs(SorsSourceInputs(**sources), as_of_date, publication_step)
+    ordered = tuple(table for dep in DEPENDENCIES
+                    for table in sorted(normalized.get(dep.input_name, ()), key=lambda t: t.table))
+    return ordered, bundle
