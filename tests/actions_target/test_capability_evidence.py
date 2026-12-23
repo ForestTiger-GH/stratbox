@@ -18,11 +18,12 @@ import pytest
 from stratbox.actions.catalog import catalog_snapshot
 from stratbox.actions.catalog.selection import source_records
 from stratbox.sdk.analytical.cbr_workbooks import catalog as workbooks
+from stratbox.sdk.analytical.cbr_surveys import catalog as surveys
 from stratbox.shared.data.space.source_profiles import source_profile
 from tests.actions_target import test_catalog_census as census
 from tests.actions_target.release_expectations import (
     BANK, BASELINE, BEFORE, BOOKS, BULLETIN, DELIVERED, DENSITY, DOCUMENTS, ESCROW, EXCLUDED, FORMS,
-    OBS20, OPERATIONAL, QUOTAS, TERRITORIAL, VARIANTS, expected_roles, review_group,
+    OBS20, OPERATIONAL, QUOTAS, SUPPORT, TERRITORIAL, VARIANTS, expected_roles, review_group,
 )
 
 
@@ -86,14 +87,18 @@ def _scope(snapshot):
     return groups
 
 
-def _roles(series, record, profile, books):
+def _roles(series, record, profile, books, survey):
     if series in BOOKS:
         spec = books[series]
         assert spec['code'] == BOOKS[series][0]
         assert record.record_profile_ids and record.statistical_service
         return spec['tables']
     if series in VARIANTS:
-        return tuple(v.variant_id for v in record.commands['command.table.extract'].settings.variants)
+        spec = survey[series]
+        assert spec['profile'] in record.record_profile_ids
+        assert set(spec['support']) == set(SUPPORT.get(series, ()))
+        assert {item.part for item in record.extractions} == set(spec['tables'])
+        return spec['tables']
     if series in DOCUMENTS:
         return (record.commands['command.table.extract'].settings.scope,)
     if series.startswith('fns.'):
@@ -105,13 +110,13 @@ def _roles(series, record, profile, books):
 
 _TESTS = {
     'R01': 'integration/space/test_population_corpus.py',
-    'R02': 'domains_target/minfin/test_matrix.py',
-    'R03': 'domains_target/frank_rg/test_runtime_routes.py',
+    'R02': 'domains_target/minfin/test_real_matrices.py',
+    'R03': 'domains_target/frank_rg/test_captioned_matrices.py',
     'R04': 'integration/standard_routes/test_selected_cbr_forms.py',
     'R05': 'unit/cbr_offices/test_snapshot_replay.py',
     'R06': 'integration/standard_routes/test_cbr_worksheet_editions.py',
     'R07': 'integration/standard_routes/test_product_domains.py',
-    'R08': 'integration/standard_routes/test_domain_lifecycle_qualification.py',
+    'R08': 'integration/standard_routes/test_cbr_survey_goals.py',
     'R09': 'integration/space/fns/test_goal_matrix.py',
 }
 
@@ -134,6 +139,9 @@ def _consumers(series, role):
 
 def _sources(snapshot, groups):
     books = {book['series']: book for book in workbooks()}
+    survey = {item['series']: item for item in surveys()}
+    assert set(survey) == set(VARIANTS)
+    assert sum(len(s['tables']) for s in survey.values()) == 40
     assert set(books) == set(BOOKS)
     assert sum(len(s['tables']) for s in books.values()) == 162
     by_series = defaultdict(list)
@@ -153,6 +161,10 @@ def _sources(snapshot, groups):
             assert delivered == (series in DELIVERED)
         asset = route.asset_id + ('*' if route.digits else '')
         fixture = _TESTS[review_group(series)] if kind == 'series' else 'actions_target/test_data_space_routes.py'
+        if series in DOCUMENTS:
+            fixture = 'domains_target/minfin/test_fund_documents.py'
+        if series == OBS20:
+            fixture = 'integration/standard_routes/test_domain_lifecycle_qualification.py'
         original = Cell(kind, series, asset, 'source', 'delivery' if delivered else 'external', 'acquire',
                         route.partition, 'operation.series.acquire', ('originals',), '', (), 'bytes', (),
                         'operation.delivery.files', fixture)
@@ -161,7 +173,7 @@ def _sources(snapshot, groups):
         if kind == 'feed':
             continue
         record = snapshot.domains.get(series, kind='series')
-        roles = _roles(series, record, profile, books)
+        roles = _roles(series, record, profile, books, survey)
         assert len(roles) == len(set(roles)) and set(roles) == expected_roles(series), (series, roles)
         if series == OBS20:
             yield replace(original, entrance='originals', use='reject_expansion', retention=())
@@ -179,13 +191,21 @@ def _sources(snapshot, groups):
         for role in roles:
             fields = tuple(sorted({binding.indicator_id for binding in by_series[series]
                                    if binding.qualifiers.get('table_id', role) == role}))
-            support = tuple(sorted({*profile.requires, *(key for extraction in record.extractions
+            supporting = survey[series]['support'] if series in survey else ()
+            support = tuple(sorted({*profile.requires, *supporting, *(key for extraction in record.extractions
                                   if extraction.part == role or series.startswith('fns.') for key in extraction.controls)}))
             action = ('operation.records.extract_group' if series in {BULLETIN, OPERATIONAL}
-                      else 'operation.series.extract_workbook' if series in BOOKS else 'operation.series.extract_any')
+                      else 'operation.series.extract_workbook' if series in BOOKS or series in survey
+                      else 'operation.series.extract_any')
             state = 'needs_provider' if series == 'minfin.nwf.veb_deposits' else 'needs_edition'
+            reader = (survey[series]['profile'] if series in survey else
+                      books[series]['profiles'][0] if series in books else
+                      'rosstat.population.' + role + '.compact' if series in {BULLETIN, OPERATIONAL} else
+                      role if series.startswith('fns.') else
+                      'statistical.matrix' if series.startswith('minfin.') and series not in DOCUMENTS else
+                      profile.reader)
             cell = replace(original, role=role, use='extract', producer=action, retention=('originals', 'records'),
-                           parser=parser, support=support, reader=profile.reader, indicators=fields,
+                           parser=parser, support=support, reader=reader, indicators=fields,
                            consumer=_consumers(series, role), disposition=state)
             yield cell
             yield replace(cell, entrance='originals', retention=('records',))
@@ -210,6 +230,7 @@ def _applications(snapshot, groups):
                 else:
                     assert calls, target
             test = ('integration/space/test_universe_transitions.py' if target.startswith(DENSITY)
+                    else 'unit/macrobanks/cbr_forms/test_reviewed_measurements.py' if target.startswith('cbr.forms.f')
                     else 'integration/cbr_sors_restoration/test_worksheet_parity.py' if target.startswith('cbr.sors')
                     else 'actions_target/test_catalog_census.py')
             retention = (('wiki',) if kind == 'product' and target in snapshot.routes.products

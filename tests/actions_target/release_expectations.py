@@ -63,20 +63,27 @@ BOOKS = MappingProxyType({
     'cbr.funding.funds_all': ('F08', 'B3'),
     'cbr.funding.budget_all': ('F09', 'B3'),
 })
+# Public roles, including the vintage template. Supporting sheets are never result roles.
+_SURVEY = 'positions transactions growth.mom growth.yoy growth.ytd'
 VARIANTS = MappingProxyType({
-    'cbr.monetary_statistics.annex_survey_dc': 'table_1 table_2 seasonal_metadata',
-    'cbr.monetary_statistics.survey_cb': 'table_1 reported_transactions reported_growth_mom reported_growth_yoy reported_growth_ytd',
-    'cbr.monetary_statistics.survey_dc_new': 'table_1 reported_transactions reported_growth_mom reported_growth_yoy reported_growth_ytd',
-    'cbr.monetary_statistics.survey_odc': 'table_1 reported_transactions reported_growth_mom reported_growth_yoy reported_growth_ytd',
-    'cbr.household_finance.households_bm': 'methodology balances balances_sa seasonal_metadata',
-    'cbr.household_finance.households_om': 'methodology reported_transactions reported_transactions_sa seasonal_metadata',
-    'cbr.exchange_rates.exchange_rate': 'table_1 table_2 table_3',
-    'cbr.external_debt.debt_cur-mat_new': 'table_1',
-    'cbr.external_debt.debt_maturity': 'table_1',
-    'cbr.external_debt.debt_new': 'table_1',
-    'cbr.securities.debt_securities': 'table_1 table_2 table_3 table_4',
-    'cbr.monetary_statistics.balance_odc': 'balances table_2 table_3 table_4',
-    'cbr.monetary_statistics.monetary_agg': 'table_1 table_2 reported_growth_yoy reported_growth_ytd reported_growth_mom',
+    'cbr.monetary_statistics.annex_survey_dc': 'annex annex.sa',
+    'cbr.monetary_statistics.balance_odc': 'balances loans deposits.m2x deposits.other',
+    'cbr.monetary_statistics.monetary_agg': 'aggregates sectors growth.mom growth.yoy growth.ytd',
+    'cbr.monetary_statistics.survey_cb': _SURVEY,
+    'cbr.monetary_statistics.survey_dc_new': _SURVEY,
+    'cbr.monetary_statistics.survey_odc': _SURVEY,
+    'cbr.exchange_rates.exchange_rate': 'monthly quarterly shares',
+    'cbr.household_finance.households_bm': 'balances balances.sa',
+    'cbr.household_finance.households_om': 'transactions transactions.sa',
+    'cbr.external_debt.debt_cur-mat_new': 'vintage',
+    'cbr.external_debt.debt_maturity': 'vintage',
+    'cbr.external_debt.debt_new': 'vintage',
+    'cbr.securities.debt_securities': 'nominal.quarterly nominal.monthly market.quarterly market.monthly',
+})
+SUPPORT = MappingProxyType({
+    'cbr.monetary_statistics.annex_survey_dc': ('seasonal_metadata',),
+    'cbr.household_finance.households_bm': ('methodology', 'seasonal_metadata'),
+    'cbr.household_finance.households_om': ('methodology', 'seasonal_metadata'),
 })
 DELIVERED = MappingProxyType({
     'frg.express.issuance': 'issuance',
