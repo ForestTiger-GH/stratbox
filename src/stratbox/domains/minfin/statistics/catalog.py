@@ -2,6 +2,7 @@
 from datetime import date
 
 from stratbox.domains.minfin.series._manifest import SERIES
+from stratbox.domains.minfin.statistics.titles import titles
 from stratbox.shared.data.datasets.statistical import RecordProfile
 from stratbox.shared.data.harmonisation.specs import FieldBinding, IndicatorSpec, MemberSpec
 
@@ -39,16 +40,12 @@ def _catalog():
             kind = ('stock' if basis in {'stock', 'opening'} else
                     'ratio' if basis == 'ratio' else 'flow')
             identifier = series + '.' + rule.metric.rsplit('.', 1)[-1]
-            title = rule.metric.split('.')[-1].replace('_', ' ').capitalize()
-            english = title + ' (' + table.family_id.removeprefix('minfin.') + ', ' + table.frequency + ')'
-            names = {'ru': rule.label, 'en': english}
-            unit = ('млрд ' if rule.scale != 1 else '') + rule.unit
-            units = {'ru': unit, 'en': ('billion ' if rule.scale != 1 else '') + rule.unit}
+            names, short_titles, units = titles(table, rule)
             dimensions = dict(perimeter=table.perimeter, frequency=table.frequency)
             indicator = IndicatorSpec(identifier, 'minfin', identifier + '.definition',
-                english, table.perimeter, kind, basis, table.frequency, rule.unit, rule.scale,
-                'no_aggregation', names, {'ru': rule.label, 'en': title}, units,
-                AXES, AXES, USES)
+                names['en'], table.perimeter, kind, basis, table.frequency, rule.unit, rule.scale,
+                'no_aggregation', names, short_titles, units,
+                AXES, AXES, USES, aliases={'ru': (rule.label,)} if rule.label != short_titles['ru'] else {})
             member = MemberSpec(identifier, dimensions, names, indicator.short_titles)
             binding = FieldBinding(series, ASSETS[series], 'minfin.matrix.' + (
                 'fund' if series == 'minfin.nwf.flows' else 'budget'), table.family_id,

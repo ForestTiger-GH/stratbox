@@ -33,6 +33,9 @@ def test_matrix_dictionary_has_qualified_row_identity():
         assert BY_ROLE['minfin.' + prefix + '.monthly', '1.2.1'].id.endswith('.' + ending)
     assert BY_ROLE['minfin.conbud.monthly', '4'].time_basis == 'stock'
     assert BY_ROLE['minfin.nwf.flows', '4.6'].unit == 'tonne'
+    series = 'minfin.subbud.monthly'
+    for lang in ('ru', 'en'):
+        assert len({BY_ROLE[series, key].titles[lang] for key in ('4.1.2', '4.2.2', '4.3.2')}) == 3
 
 
 def test_matrix_metric_discovery_respects_historic_roles():
@@ -62,6 +65,9 @@ def test_budget_projection_reopens_and_keeps_scope():
     assert records.align(result).rows == result.rows
     selected = records.select(replay, metrics=('budget.social_policy',), periods=('2011-01-31',))
     assert len(selected.rows) == 1
+    concept = BY_ROLE[target, '2.10']
+    assert concept.short_titles['en'] == 'Social policy'
+    assert records.select(replay, metrics=(concept.id,), periods=('2011-01',)).rows == selected.rows
     with pytest.raises(ValueError):
         records.encode(selected)
     with pytest.raises(ValueError):

@@ -18,7 +18,7 @@ from stratbox.domains.minfin.methods.interpretation.budget import (
 )
 from stratbox.domains.minfin.methods.tables.budget import extract as _extract
 from stratbox.domains.minfin.methods.validation.budget import check_line, validate
-from stratbox.domains.minfin.statistics.catalog import BINDINGS, MEMBERS, TABLES
+from stratbox.domains.minfin.statistics.catalog import BINDINGS, BY_ROLE, MEMBERS, TABLES
 from stratbox.domains.minfin.statistics.layouts import applicable
 from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.data.datasets.models import SourceDataset
@@ -142,7 +142,7 @@ def select(dataset, metrics=(), periods=()):
     rows = []
     observed, found = set(), set()
     for row in dataset.rows:
-        aliases = {row['metric'], row['source_code']}
+        aliases = {row['metric'], row['source_code'], BY_ROLE[dataset.source_id, row['source_code']].id}
         when = {row['period_id'], row.get('period_end', row['period'])}
         if (wanted and not wanted & aliases) or (dates and not dates & when):
             continue
