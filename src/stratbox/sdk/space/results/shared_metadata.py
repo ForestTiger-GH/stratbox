@@ -29,14 +29,14 @@ writer types table_sha256 coverage dataset_identity method_identity dataset_shel
 observation_count null_encoding identity period_selection selection_status forms_signature
 """.split())
 _CAPTURE = frozenset("observed_at captured_on official_as_of table_sha256 value_count".split())
-_PAIR = frozenset("layout_id method_identity reader_identity findings".split())
+_PAIR = frozenset("layout_id method_identity reader_identity findings source_kind".split())
 _DBF = frozenset("policy include_deleted dbf_inventory".split())
 _NAMES = {"record_names", "original_names", "member_filenames"}
 _TABLE_FIELDS = frozenset("""
 schema columns row_count observation_count nonempty_totals status_counts row_kinds findings
 examples quality coverage average_available sha256 size
 """.split())
-_LISTS = {"columns", "period_selection", "findings"}
+_LISTS = {"columns", "period_selection", "findings", "operand_ids"}
 _SHELL_TYPES = frozenset("""
 data.source_dataset data.derived_dataset data.source_coordinate data.source_use data.assessment
 data.processing_finding data.coverage_coordinate data.coverage_assessment
@@ -149,7 +149,13 @@ def project(role, metadata):
     if role == "originals":
         allowed |= {"observed_at", "captured_on", "official_as_of"}
     elif role == "records":
-        if meta.get("schema") == SCHEMA:
+        if meta.get("schema") == "statistical.matrix":
+            allowed |= {"writer", "table_sha256", "native_issue", "source_kind"}
+        elif meta.get("schema") == "minfin.calculated":
+            allowed |= {"calculation", "operand_ids", "derivation_id", "table_sha256", "coverage", "findings"}
+        elif meta.get("schema") == "regional.office-density.annual.v1":
+            allowed |= {"kind", "comparison_scope", "input_evidence", "table_sha256", "coverage"}
+        elif meta.get("schema") == SCHEMA:
             allowed |= _OBSERVATIONS
         elif meta.get("schema") == "cbr.forms.calculated":
             allowed |= _OBSERVATIONS | {"operand_identity", "operand_sha256"}
@@ -259,6 +265,30 @@ def validate(group):
         return
     if schema and meta.get("schema_id"):
         _require(schema == meta["schema_id"])
+    if schema == "regional.office-density.annual.v1":
+        from stratbox.sdk.space.execution.density import density_names
+        _require(role == "records" and len(members) == 1 and members[0]["name"] == "office-density.csv"
+                 and _hash(meta["comparison_scope"]) and _hash(meta["input_evidence"])
+                 and group["parent"] is None)
+        density_names(meta, group["prefix"], group["basis"], members[0]["sha256"])
+        return
+    if schema in ("statistical.matrix", "minfin.calculated"):
+        _require(role == "records" and len(members) == 1 and meta["issue"] == meta["issue_id"]
+                 and members[0]["name"] == meta["table"] + "/part-0001.csv"
+                 and members[0]["sha256"] == meta["table_sha256"]
+                 and group["prefix"].endswith("/" + meta["slot"]) and bool(meta["target"]))
+        if schema == "statistical.matrix":
+            _require(meta["writer"] == "compact_matrix" and meta["source_kind"] in ("publication", "detached")
+                     and ("source_sha256" in meta) == (meta["source_kind"] == "publication")
+                     and (meta["source_kind"] == "publication" or group["parent"] is None))
+        else:
+            from stratbox.domains.minfin.derived_records import TABLES
+            stem = TABLES[meta["calculation"]]
+            _require(meta["target"].startswith("minfin.") and group["parent"] is None
+                     and re.fullmatch(re.escape(stem) + "-[0-9a-f]{16}", meta["table"])
+                     and _hash(meta["derivation_id"]) and isinstance(meta["operand_ids"], list)
+                     and meta["coverage"] in ASSESSMENT_STATUSES and isinstance(meta["findings"], list))
+        return
     if schema == SCHEMA:
         _require(role == "records")
         _observations(meta, members)
@@ -318,10 +348,23 @@ def check_routes(space, groups):
             _require(group['prefix'] == '/'.join((route.prefix, partition(route, issue), route.slot, 'profiles', scope)))
             continue
         if group["role"] not in ("records", "technical", "readables") or (
-                meta.get("schema") not in (SCHEMA, "cbr.forms.calculated", "cbr.bank-offices.wide.v1", "dbf-csv.v1", "anchored-transcription")
+                meta.get("schema") not in (SCHEMA, "statistical.matrix", "minfin.calculated",
+                                           "cbr.forms.calculated", "cbr.bank-offices.wide.v1", "dbf-csv.v1", "anchored-transcription")
                 and "layout_id" not in meta):
             continue
         route = space.routes.resolve(meta["target"], meta["asset_id"])
+        if meta.get("schema") == "statistical.matrix":
+            from stratbox.actions.preparation.selection import service
+            owner = service(space._catalog, meta["target"])
+            _require(getattr(owner, "COMPACT", None) == "matrix"
+                     and meta["table"] in owner.table_roles(meta["target"])
+                     and meta["record_names"] == {group["members"][0]["name"]:
+                         owner.filename(meta["target"], meta["issue"])})
+        elif meta.get("schema") == "minfin.calculated":
+            from stratbox.sdk.space.layout.naming import record_names
+            from stratbox.shared.data.space.source_profiles import source_profile
+            _require(meta["record_names"] == record_names(space.routes, route, meta["issue"],
+                     [group["members"][0]["name"]], source_profile(route).table))
         expected = "/".join((route.prefix, partition(route, meta["issue"]), route.slot))
         _require(group["prefix"] == expected and meta["publication_id"] == route.publication_id
                  and meta["asset_id"] == route.asset_id)

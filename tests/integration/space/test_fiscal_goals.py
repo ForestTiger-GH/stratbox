@@ -77,3 +77,38 @@ def test_all_fund_tables_share_an_index_but_conversion_is_local(tmp_path):
         assert sum(step.kind == 'index' for step in graph.steps) == 1
         assert sum(step.action == 'operation.series.extract_document' for step in graph.steps) == 3
         assert sum(step.action == 'operation.series.extract_workbook' for step in graph.steps) == 1
+
+
+def test_shared_directory_preserves_fiscal_sources_and_derived_proof(tmp_path):
+    from copy import deepcopy
+    from stratbox.sdk.space.results.shared_index import restore
+    from tests.integration.space.test_shared_evidence import _release, _rejected
+
+    raw = workbook(HEADLINES, headers=('Jan-11', 'February 2011')).data
+    issue = '2026-10-09'
+    request = Request((
+        Goal('ytd', target=SOURCE, issue=issue, result='records', inputs={'material': raw},
+             retain=('records',)),
+        Goal('flow', target=derived_records.FLOW, result='records', retain=('records',),
+             inputs={'dataset': Ref('ytd', 'dataset')}),
+    ), network='offline', forbid=('originals',))
+    with DataSpace.open(tmp_path / 'writer', mode='offline') as space:
+        with space.run(space.preflight(request)) as run:
+            refs = tuple(run.goal(key).output('group')[0] for key in ('ytd', 'flow'))
+            directory, doc = _release(tmp_path, space, refs)
+    for index in range(2):
+        bad = deepcopy(doc)
+        bad['groups'][index]['metadata']['table_sha256'] = '0' * 64
+        _rejected(directory, bad)
+    with DataSpace.open(tmp_path / 'reader', mode='offline') as reader:
+        assert restore(reader, directory) == 2
+        derived, = [r for r in reader.store.list('records') if r.metadata.get('calculation')]
+        assert derived.metadata['derivation_id'] == refs[1].metadata['derivation_id']
+        request = Request((
+            Goal('source', target=SOURCE, issue=issue, result='records', read_from=('records',)),
+            Goal('again', target=derived_records.FLOW, result='records', inputs={'reference': derived}),
+        ), network='offline')
+        with reader.run(reader.preflight(request)) as run:
+            assert len(run.goal('source').output('dataset').rows) == 6
+            assert len(run.goal('again').output('dataset').rows) == 6
+        assert restore(reader, directory) == 0

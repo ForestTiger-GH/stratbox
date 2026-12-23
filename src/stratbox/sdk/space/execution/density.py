@@ -50,6 +50,22 @@ def _basis(meta):
                         meta['table_sha256'], meta['row_count']))
 
 
+def density_names(info, prefix, basis, digest):
+    """The calculation owns its destination independently of any publisher route."""
+    period, scope = info['issue'], info['comparison_scope']
+    expected = f'russia/derived/regional/office-density/{period[:4]}/{period}/{scope[:24]}'
+    names = {'office-density.csv': f'{period[:4]}/{period}--{scope[:16]}--office-density.csv'}
+    if (info.get('target') != DENSITY_ID or info.get('schema') != RECORD_SCHEMA
+            or info.get('kind') != 'derived' or info.get('coverage') != 'complete'
+            or not period.endswith('-01-01') or date.fromisoformat(period).isoformat() != period
+            or prefix != expected or _basis(info) != basis or info['table_sha256'] != digest
+            or info.get('source_sha256') != info['input_evidence']
+            or type(info['row_count']) is not int or not 1 <= info['row_count'] <= 10000
+            or info['record_names'] != names):
+        raise ValueError('space.density_records_required')
+    return names
+
+
 def retain_density(space, run, outputs, query):
     data = direct_content(outputs)
     stream = StringIO(newline='')

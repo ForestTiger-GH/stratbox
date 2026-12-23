@@ -41,6 +41,11 @@ def _names(space, aliases, refs):
             from stratbox.actions.products.regional_mart.periods.publication import check_edition
             check_edition(space.store, refs)
         return aliases[slug].names(slug, scope, members, issue=issue)
+    if ref.role == 'records' and meta.get('schema') == 'regional.office-density.annual.v1':
+        from stratbox.sdk.space.execution.density import density_names
+        if members != ['office-density.csv']:
+            raise ValueError('space.density_records_required')
+        return density_names(meta, ref.prefix, ref.basis, ref.sha256)
     route = space.routes.resolve(target, meta.get("asset_id"))
     if ref.role == 'records' and meta.get('group_identity'):
         from stratbox.sdk.space.intake.recognition import partition

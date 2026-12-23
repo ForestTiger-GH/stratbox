@@ -142,7 +142,8 @@ def open_table(space, demand, ref):
         data = space.read(ref)
         issue = ref.metadata['issue']
         digest = ref.metadata.get('source_sha256')
-        if len(data) > LIMIT or sha256(data).hexdigest() != ref.sha256:
+        if (len(data) > LIMIT or sha256(data).hexdigest() != ref.sha256
+                or demand.codec == 'matrix' and ref.metadata.get('table_sha256') != ref.sha256):
             raise ValueError('records.pin_mismatch')
     if demand.codec == 'group':
         return dict(tables={demand.table: data}, issue=issue, source_hash=digest)
@@ -201,6 +202,9 @@ def retain(space, demand, ref, item):
     if len(data) > LIMIT or owner.encode(owner.decode(demand.series, data, issue=issue)) != data:
         raise ValueError('records.inverse_failed')
     meta = dict(table=demand.table, writer='compact_matrix', schema='statistical.matrix',
-                source_sha256=item['source_hash'], native_issue=item['issue'])
+                table_sha256=sha256(data).hexdigest(), native_issue=item['issue'],
+                source_kind='publication' if item.get('source_hash') else 'detached')
+    if item.get('source_hash'):
+        meta['source_sha256'] = item['source_hash']
     return space.capture(demand.series, issue, data, role='records',
                          filename=owner.filename(demand.series, issue), metadata=meta)
