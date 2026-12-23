@@ -7,12 +7,12 @@ only controls which validated observations are materialized in the result.
 from __future__ import annotations
 
 from stratbox.shared.errors import StratboxValueError
-from stratbox.domains.cbr.common.industry_formulas import COMPONENTS, terms
+from stratbox.domains.cbr.common.industry_formulas import fields_for
 
 from stratbox.domains.cbr.methods.tables.corporate_lending.industry.contracts import IndustrySelection
 
 SELECTION_METHOD = "cbr.industries.selection"
-APK_COMPONENT_CODES = COMPONENTS
+APK_COMPONENT_CODES = fields_for('apk')
 
 
 def resolve_industry_codes(
@@ -45,7 +45,7 @@ def resolve_industry_codes(
     if "apk" in requested:
         needed.update(apk_ingredients)
     if "lpk" in requested:
-        needed.update(role for role, _ in terms("lpk", "regional"))
+        needed.update(fields_for("lpk"))
     return tuple(code for code in published_codes if code in needed)
 
 

@@ -141,3 +141,22 @@ def test_debt_matrix_checks_overdue_against_its_own_principal_cells():
     assert rub.rows[1]['value'] == 4
     assert converted['overdue.total'].rows[0]['value'] == 22
     assert converted['debt.rub'].rows[0]['value'] == 40
+
+
+def test_publication_total_survives_a_signed_currency_warning():
+    book = load_workbook(BytesIO(_book()))
+    stream = BytesIO()
+    try:
+        # A published total below the component sum is a signed warning.
+        book['total']['F4'] = 58
+        book.save(stream)
+    finally:
+        book.close()
+    tables = _tables(stream.getvalue(), ('apk',))
+    result = {t.table: derive(t).rows[0] for t in tables}
+    total = result['issued.total']
+    assert total['value'] == 172
+    assert total['operands'][0][8][0] == -2
+    assert 'currency_components_do_not_match_total' in total['finding']
+    assert result['issued.rub']['value'] == 58
+    assert result['issued.source_fx']['value'] == 116

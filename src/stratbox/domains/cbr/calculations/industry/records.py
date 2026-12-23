@@ -5,7 +5,7 @@ from decimal import Decimal
 import re
 
 from stratbox.domains.cbr.common.industry_formulas import (
-    AGRICULTURE, FORESTRY_AGRICULTURE, FORMULAS, amount, terms,
+    AGRICULTURE, FORESTRY_AGRICULTURE, FORMULAS, CURRENCY, amount, currency_residual, terms,
 )
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.datasets.coverage import StatisticalCoverage
@@ -95,7 +95,7 @@ def _header(series, issue, edition, sheet, member, use, parent, coverage, scope,
                     calculation=producer, member=member, use=use, terms=rule, principal_identity=principal)
     definition = fingerprint((producer, member, sheet, rule, use, 'RUB', 1_000_000, 'CORPORATE_TOTAL'))
     method = fingerprint((definition, PROFILE.identity, 'signed_exact_sum', 'component_bound',
-                          'paired_principal', 'strict_gaps'))
+                          'paired_principal', 'signed_currency_difference', 'strict_gaps'))
     return metadata, definition, method, fixed
 
 
@@ -107,8 +107,9 @@ def _point(header, geo, evidence):
                meta['parent_controls'], meta['source_sha256'], meta['principal_identity'], definition, method, grain)
     values, principal_values, gaps, proofs, locations = {}, {}, [], [], set()
     sheet_row = None
+    warnings = []
     for (role, weight), item in zip(meta['terms'], evidence, strict=True):
-        status, value, ref, raw_status, token, principal = item
+        status, value, ref, raw_status, token, principal, currency = item
         _require(type(status) is str and type(raw_status) is str and type(ref) is str)
         if raw_status == 'absent':
             _require(status == 'missing' and value is None and not ref and token is None)
@@ -141,6 +142,17 @@ def _point(header, geo, evidence):
                 gaps.append(('principal.' + role, control_status))
         else:
             _require(principal is None)
+        if currency is not None:
+            residual, sources = currency
+            _require(exact(residual) and residual and len(sources) == 3)
+            _require(sources[CURRENCY.index(dict(fixed['dimensions'])['currency_scope'])] == (value, ref))
+            _require(all(exact(n) and n >= 0 and type(loc) is str
+                         and loc.startswith('sha256:' + meta['source_sha256'] + '#') for n, loc in sources))
+            _require(len({loc.rsplit('!', 1)[0] for _, loc in sources}) == 3)
+            signed = currency_residual(n for n, _ in sources)
+            _require(signed == residual)
+            if signed.copy_abs() > 1:
+                warnings.append(role)
         witness = (role, weight, *item)
         proofs.append((*witness, fingerprint((binding, witness))))
     if gaps:
@@ -154,6 +166,8 @@ def _point(header, geo, evidence):
         finding = '' if meta['use'] == 'regional' else 'arithmetic_only'
         if principal_values and result > amount(meta['terms'], principal_values):
             result, status, finding = None, 'disputed', 'aggregate_overdue_exceeds_principal'
+    if warnings:
+        finding = ','.join(filter(None, (finding, 'currency_components_do_not_match_total:' + ','.join(warnings))))
     operands = tuple(proofs)
     return dict(grain, metric=member, metric_label=member.upper(), metric_order=27 if member == 'apk' else 28,
                 value=result, value_status=status, finding=finding, operands=operands,
@@ -223,13 +237,13 @@ def derive(table, member='apk', *, use='regional'):
         _require(row['evidence_ref'].rsplit('!', 1)[0] + '!' == prefix)
         groups[code][role] = (row['value_status'], row['value'], row['evidence_ref'],
                               row.get('source_status') or row['value_status'], row['raw_token'],
-                              row.get('principal'))
+                              row.get('principal'), (row.get('annotations') or {}).get('currency'))
         columns.add(role)
     _require(set(roles) <= columns or (member == 'apk' and set(roles) - columns == {AGRICULTURE}))
     if table.coverage.scope == 'full':
         for code, geo in _full_geography().items():
             _require(roster.setdefault(code, geo) == geo)
-    absent = ('missing', None, '', 'absent', None, None)
+    absent = ('missing', None, '', 'absent', None, None, None)
     rows = [_point(header, geo, tuple(groups[geo[0]].get(role, absent) for role in roles))
             for geo in sorted(roster.values(), key=lambda item: (item[3], item[0]))]
     return _assemble(table.series, table.issue, table.edition, header, rows)

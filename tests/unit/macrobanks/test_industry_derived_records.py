@@ -135,3 +135,15 @@ def test_local_principal_failure_is_preserved_in_overdue_proofs(amount, status, 
     assert table.rows[0]['value_status'] == expected and table.rows[0]['value'] is None
     assert table.rows[1]['value'] == 160
     verify(table)
+
+
+@pytest.mark.parametrize('action', ['command.calculate.formula', 'operation.calculate.formula'])
+def test_public_formula_binding_forwards_the_chosen_member(action):
+    from stratbox.sdk import StrategyBox
+    with StrategyBox() as box:
+        with box.invoke(action, target='cbr.corporate_lending.debt_apk', inputs={'dataset': native()},
+                        parameters={'member': 'lpk', 'use': 'regional'}) as result:
+            assert result.outcome == 'succeeded', result.diagnostics
+            table = result.output('dataset')
+            assert table.table == 'lpk.debt.rub'
+            assert table.rows[0]['value'] == 50

@@ -27,6 +27,14 @@ def terms(member, use):
     return expression
 
 
+def fields_for(*members, use='regional'):
+    """Resolve the minimum closed set of publisher fields for one physical read."""
+    if not members:
+        raise StratboxValueError('cbr.apk_metric_selection_invalid')
+    roles = {role for name in members for role, _ in terms(name, use)}
+    return tuple(role for role in COMPONENTS if role in roles)
+
+
 def amount(expression, values):
     """Apply one reviewed linear combination with exact finite precision."""
     numbers = tuple(Decimal(str(values[role])) for role, _ in expression)
@@ -41,3 +49,12 @@ def amount(expression, values):
         arithmetic.prec = max(28, span)
         arithmetic.Emin, arithmetic.Emax = -200_000, 200_000
         return sum((n * weight for n, (_, weight) in zip(numbers, expression, strict=True)), Decimal(0))
+
+
+CURRENCY = ('total', 'rubles', 'foreign_currency_and_precious_metals')
+
+
+def currency_residual(points):
+    """Signed total minus the two independently reported scopes, in millions of rubles."""
+    expression = tuple(zip(CURRENCY, (1, -1, -1), strict=True))
+    return amount(expression, dict(zip(CURRENCY, points, strict=True)))

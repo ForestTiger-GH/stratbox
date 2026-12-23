@@ -10,6 +10,31 @@ from stratbox.shared.data.datasets.models import SourceDataset
 from stratbox.shared.data.physical import TableEvidenceSet
 
 
+def _currency_checks(rows):
+    """Retain exact exceptions without duplicating complete, matching groups."""
+    from stratbox.domains.cbr.common.industry_formulas import CURRENCY, currency_residual
+    by_role = {}
+    for row in rows:
+        dims = dict(row['dimensions'])
+        point = row['subject'], row['metric'], dims['measure']
+        group = by_role.setdefault(point, {})
+        scope = dims['currency_scope']
+        if scope in group:
+            raise StratboxValueError('cbr.industry_table_evidence_required')
+        group[scope] = row
+    warnings = 0
+    for group in by_role.values():
+        if len(group) != 3 or any(row['value'] is None for row in group.values()):
+            continue
+        evidence = tuple((group[scope]['value'], group[scope]['evidence_ref']) for scope in CURRENCY)
+        residual = currency_residual(value for value, _ in evidence)
+        if residual:
+            warnings += int(residual.copy_abs() > 1)
+            for row in group.values():
+                row['annotations'] = {'currency': (residual, evidence)}
+    return warnings
+
+
 def interpret(inputs, settings, context):
     tables = inputs["tables"]
     if not isinstance(tables, TableEvidenceSet) or tables.source_id != settings.series_id or tables.material is None:
@@ -94,13 +119,18 @@ def interpreted(workbook, material, settings, parameters, checkpoint):
             "dimensions": (("measure", str(source.get("measure"))), ("currency_scope", str(source.get("currency_scope")))),
             "evidence_ref": f"sha256:{source_identity.sha256}#{source['source_sheet_name']}!{coordinate}"})
     diagnostics = getattr(parsed, "validation_issues", ())
-    findings = tuple(sorted({str(getattr(item, "code", item)) for item in diagnostics}))
+    findings = {str(getattr(item, 'code', item)) for item in diagnostics}
+    warnings = _currency_checks(rows)
+    if warnings:
+        findings.add('currency_components_do_not_match_total')
+    findings = tuple(sorted(findings))
     assessment = Assessment("partial" if findings else "complete", findings)
     # The history contract retains layout per release, excluding byte identities
     # and physical captions from the shared semantic signature across dates.
     layout = {"filename": source_name, "source_size": source_identity.size,
               "source_sha256": source_identity.sha256, "stream_sha256": seal.output.sha256,
-              "sheet_names": tuple(sheet.name for sheet in workbook.sheets)}
+              "sheet_names": tuple(sheet.name for sheet in workbook.sheets),
+              "currency_warnings_in_selection": warnings}
     semantics = {"source": settings.kind, "release_schema": "cbr.industry.v1", "layout": layout,
                  "industry_selection": selection.industry_codes,
                  "source_validation_scope": parsed.source_validation_scope}

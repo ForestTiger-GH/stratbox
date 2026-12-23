@@ -4,13 +4,15 @@ from decimal import Decimal
 import pytest
 
 from stratbox.domains.cbr.common.industry_formulas import (
-    AGRICULTURE, FORESTRY_AGRICULTURE, FOOD, MACHINERY, WOOD, amount, terms,
+    AGRICULTURE, FORESTRY_AGRICULTURE, FOOD, MACHINERY, WOOD, amount, terms, fields_for,
 )
 from stratbox.domains.cbr.methods.tables.corporate_lending.debt.selection import resolve_industry_codes
 from stratbox.domains.cbr.methods.tables.corporate_lending.industry.contracts import IndustrySelection
 
 
 def test_arithmetic_roles_and_release_controls_are_distinct():
+    assert len(fields_for('apk', use='arithmetic')) == 4
+    assert len(fields_for('apk', 'lpk', use='arithmetic')) == 5
     assert dict(terms('apk', 'regional'))[AGRICULTURE] == 0
     assert AGRICULTURE not in dict(terms('apk', 'arithmetic'))
     assert dict(terms('lpk', 'regional'))[AGRICULTURE] == -1

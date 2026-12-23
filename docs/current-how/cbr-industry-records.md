@@ -51,7 +51,9 @@ with box.invoke(
 
 The regional use requires A as a zero-weight control for APK. When A is absent, that point has no regional APK value. When A exceeds B, the implied forestry remainder is negative and the result is disputed. Explicit `use="arithmetic"` allows four-input APK with a limited-use finding. Such a value cannot enter the regional mart or either standard Wiki format. LPK always needs its three signed inputs.
 
-The calculation preserves each territory, period, currency and reported perimeter separately. Values use decimal arithmetic. C07 overdue operands and their resulting aggregate are checked against the matching principal. A missing ruble amount does not remove a valid total in the same issue. Missing or disputed values cannot supply numerical zero.
+For selective interpretation, pass `fields_for("apk", use="arithmetic")` as the `fields` parameter to `operation.series.extract_workbook`. Import `fields_for` from `stratbox.sdk.analytical.history.industry_records`. A joint `fields_for("apk", "lpk")` request materializes the union once. Publication controls still examine the whole reviewed matrix.
+
+The calculation preserves each territory, period, currency and reported perimeter separately. Values use decimal arithmetic. C07 overdue operands and their resulting aggregate are checked against the matching principal. A missing ruble amount does not remove a valid total in the same issue. Missing or disputed values cannot supply numerical zero. On complete currency triples the source check computes published total minus rubles minus FX. Nonzero differences retain their sign and source references. An absolute gap above one million rubles produces a warning. A warning preserves the published total.
 
 ## 3. Request calculated records independently
 
