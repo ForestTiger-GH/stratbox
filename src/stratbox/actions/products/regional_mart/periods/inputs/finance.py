@@ -60,6 +60,13 @@ def _metric(target, title):
     return _BINDINGS[target].get(tuple(table.split('.'))) if table else None
 
 
+def _check_heading(target, caption, heading, metric):
+    from stratbox.domains.cbr.methods.tables.statistics.matching import role
+    table = role(FINANCIAL_TABLES[target], caption, heading)
+    if not table or _BINDINGS[target].get(tuple(table.split('.'))) != metric:
+        raise ValueError(f'Contradictory CBR heading on {caption}: {heading[:320]}')
+
+
 def _flow(metric):
     return '.issued.' in metric
 
@@ -139,6 +146,7 @@ def _read_sheet(sheet, metric, sink, currencies, revision):
                 continue
             header = parse_header(table, sheet.name, ' '.join(headers), revision=revision,
                                   expected_kind='flow' if flow else 'stock')
+            _check_heading(sink.source.target, sheet.name, header.text, metric)
             # All cells below one column inherit its exact header and period.
             for col, period in periods.items():
                 cell = row[col]
@@ -198,7 +206,8 @@ def _records(source):
         tables = source.table if isinstance(source.table, tuple) else (source.table,)
         for table in tables:
             if (table.series != source.target or table.edition != source.source_sha256
-                    or table.kind != 'native' or table.coverage.scope != 'full'):
+                    or table.issue != source.issue or table.kind != 'native' or table.coverage.scope != 'full'
+                    or 'regional' not in table.coverage.eligible_uses or table.coverage.pending_controls):
                 raise ValueError('regional.sheet_scope_mismatch')
             for item in table.rows:
                 row = dict(item)
@@ -243,6 +252,11 @@ def _record_period(row):
 
 
 def _history(source, sink, currencies):
+    if source.table is not None:
+        from stratbox.domains.cbr.methods.records.workbooks import verify
+        for item in (source.table if isinstance(source.table, tuple) else (source.table,)):
+            verify(item)
+    source = source.loaded()
     grouped, rules, notes = {}, {}, {}
     table = FINANCIAL_TABLES[source.target]
     revision = source.source_sha256 or None
@@ -284,6 +298,7 @@ def _history(source, sink, currencies):
                 if exc.reason == 'flow_header_missing':
                     raise UnsupportedLayout('regional_flow_header_missing') from exc
                 raise
+            _check_heading(source.target, name, text, metric)
             rules[metric] = header
             document(sink, metric, header)
         header = rules[metric]
@@ -312,12 +327,19 @@ def extract(source, sink):
         raise ValueError('Unsupported regional CBR finance source.')
     try:
         if source.target in INDUSTRY:
+            source = source.loaded()
             records = _records(source) if source.role == 'records' and getattr(source, 'table', None) is None else None
             extract_industry(source, sink, records)
             return
         currencies = CurrencyCheck()
         extract_history = _history if source.role == 'records' else _original
         found = extract_history(source, sink, currencies)
+        for sibling in source.siblings:
+            sink.checkpoint()
+            observed = _history(sibling, sink.sibling(sibling), currencies)
+            if observed.intersection(found):
+                raise ValueError('regional.duplicate_sheet')
+            found.update(observed)
         currencies.report(sink)
     except InvalidOperation:
         raise ValueError('Invalid decimal in CBR regional records.') from None

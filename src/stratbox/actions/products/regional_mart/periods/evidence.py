@@ -6,11 +6,12 @@ import json
 import sqlite3
 from collections import Counter
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 from decimal import Decimal
 from functools import lru_cache
 from pathlib import Path
+from typing import Callable
 
 from stratbox.domains.cbr.common.escrow import escrow_comparable
 from stratbox.domains.fns.methods.products.requirements import LEGAL_METRICS, applicable
@@ -37,6 +38,15 @@ class Source:
     findings: tuple[str, ...] = ()
     source_sha256: str = ''
     table: object = None
+    open_table: Callable[[], object] | None = field(default=None, compare=False, repr=False)
+    siblings: tuple[Source, ...] = ()
+
+    def loaded(self):
+        if self.open_table is None:
+            return self
+        if self.table is not None or self.role != 'records':
+            raise ValueError('regional.conflicting_table_input')
+        return replace(self, table=self.open_table(), open_table=None, siblings=())
 
     def data(self):
         from hashlib import sha256
@@ -58,6 +68,13 @@ class Sink:
         self.months = matrix.axes['monthly']
         self.warn = matrix.warn
         self.registers = matrix.registers
+
+    def sibling(self, source):
+        if (source.target, source.issue, source.source_sha256, source.role) != (
+                self.source.target, self.source.issue, self.source.source_sha256, 'records'):
+            raise ValueError('regional.conflicting_sheet_edition')
+        self.matrix.sources.append(source)
+        return Sink(self.matrix, source, len(self.matrix.sources) - 1)
 
     def unresolved(self, label, code, role, day, reason):
         self.matrix.unresolved[(self.source.target, str(label), str(code), role, day, reason)] += 1
@@ -192,13 +209,14 @@ class Matrix:
         unresolved, messages = self.unresolved, self.messages
         self.unresolved, self.messages = Counter(), Counter()
         mark = len(self.qualifications)
+        origin = len(self.sources)
         self.sources.append(source)
         try:
-            yield Sink(self, source, len(self.sources) - 1)
+            yield Sink(self, source, origin)
             self.db.execute('RELEASE publication')
         except BaseException:
             del self.qualifications[mark:]
-            self.sources.pop()
+            del self.sources[origin:]
             if self.db.in_transaction:
                 self.db.execute('ROLLBACK TO publication')
                 self.db.execute('RELEASE publication')
