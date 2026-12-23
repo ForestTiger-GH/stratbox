@@ -173,3 +173,25 @@ def test_legacy_releases_never_grant_a_derived_reader_contract(tmp_path):
         restored, = reader.store.list("originals")
         assert reader.read(restored) == b"raw"
         assert not reader.store.list("records")
+
+
+def test_fund_statement_never_gains_complete_coverage_in_transit(tmp_path):
+    target, issue = "minfin.nwf.volume", "2026-03-20"
+    warning = "minfin.document.anchored_grid_only"
+    source = SourceDataset(target, ({"subject": "RU", "value": Decimal("12.5")},),
+                           issue_id=issue, assessment=Assessment("partial", (warning,)))
+    with DataSpace.open(tmp_path / "writer", mode="offline") as space:
+        ref, = write_records(space, space.capture, space.routes.resolve(target), issue, source,
+                             source_sha256=sha256(b"statement").hexdigest())
+        directory, doc = _release(tmp_path, space, (ref,))
+    for change in ({"findings": []}, {"coverage": "complete"},
+                   {"findings": ["minfin.document.reviewed_fields_only"]}):
+        bad = deepcopy(doc)
+        bad["groups"][0]["metadata"].update(change)
+        _rejected(directory, bad)
+    with DataSpace.open(tmp_path / "reader", mode="offline") as reader:
+        assert restore(reader, directory) == 1
+        restored, = reader.inventory(target, role="records")
+        assert not record_eligible(reader, restored, target)
+        assert record_eligible(reader, restored, target, anchored=True)
+        assert records_dataset(reader, restored).assessment == source.assessment

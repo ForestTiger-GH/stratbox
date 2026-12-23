@@ -28,6 +28,7 @@ _OBSERVATIONS = frozenset("""
 writer types table_sha256 coverage dataset_identity method_identity dataset_shell
 observation_count null_encoding identity period_selection selection_status forms_signature
 """.split())
+_STATEMENTS = frozenset({"minfin.nwf.volume", "minfin.nwf.preferred_shares", "minfin.nwf.veb_deposits"})
 _CAPTURE = frozenset("observed_at captured_on official_as_of table_sha256 value_count".split())
 _PAIR = frozenset("layout_id method_identity reader_identity findings source_kind".split())
 _DBF = frozenset("policy include_deleted dbf_inventory".split())
@@ -86,7 +87,9 @@ def _shell(value, meta):
         return (type(item) is expected and not item.rows and item.native is None
                 and item.history_membership is None and item.source_id == meta["target"]
                 and (not meta.get("issue") or item.issue_id == meta["issue"])
-                and item.assessment.status == meta["coverage"])
+                and item.assessment.status == meta["coverage"]
+                and (meta["target"] not in _STATEMENTS
+                     or tuple(meta.get("findings", ())) == tuple(map(str, item.assessment.findings))))
     except (ValueError, KeyError, TypeError, AttributeError, RecursionError, OverflowError, StratboxError):
         return False
 
@@ -157,6 +160,8 @@ def project(role, metadata):
             allowed |= {"kind", "comparison_scope", "input_evidence", "table_sha256", "coverage"}
         elif meta.get("schema") == SCHEMA:
             allowed |= _OBSERVATIONS
+            if meta.get("target") in _STATEMENTS:
+                allowed |= {"findings"}
         elif meta.get("schema") == "cbr.forms.calculated":
             allowed |= _OBSERVATIONS | {"operand_identity", "operand_sha256"}
         elif meta.get("schema") == "cbr.bank-offices.wide.v1":
@@ -292,6 +297,10 @@ def validate(group):
     if schema == SCHEMA:
         _require(role == "records")
         _observations(meta, members)
+        if meta["target"] in _STATEMENTS:
+            _require(meta["coverage"] == "partial" and bool(meta.get("dataset_shell"))
+                     and meta["findings"] in (["minfin.document.anchored_grid_only"],
+                                              ["minfin.document.reviewed_fields_only"]))
     elif schema == "cbr.forms.calculated":
         _require(role == "records" and meta.get("table") in ("form-model", "form-adjustments")
                  and _hash(meta["operand_identity"]) and _hash(meta["operand_sha256"])
