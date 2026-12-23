@@ -78,8 +78,15 @@ def municipal_kind(label, empty):
         return "district"
     if "городской округ" in key or "муниципальный округ" in key:
         return "borough"
-    if "сельское поселение" in key or "городское поселение" in key:
+    if ("сельское поселение" in key or "городское поселение" in key
+            or key.startswith(("cельское поселение ", "сельское национальное поселение "))
+            or key.endswith((" сельсовет", " городское муниципальное образование",
+                             " сельское муниципальное образование"))):
         return "settlement"
+    # Some releases close the abbreviation with a full stop and omit the space.
+    if (re.match(r"^(?:г\.|п\.|пгт\.|р\.п\.)\s*[а-яё]", key)
+            or key.startswith(("п ", "пос. ", "населенный пункт ", "населённый пункт "))):
+        return "locality"
     if re.match(r"^(г\.?|город|п\.?\s*г\.?\s*т\.?|р\.?\s*п\.?|рабочий пос[её]лок|"
                 r"пос[её]лок городского типа|пос[её]лок|село|деревня|станица)\s", key):
         return "locality"
@@ -206,7 +213,7 @@ class Hierarchy:
         self.mapping = [] if mapping_evidence else None
         self.blocks, self.current = {}, []
         self.region = self.parent = self.settlement = self.section = ""
-        self.previous_area = self.city_block = ""
+        self.previous_area = self.city_block = self.federal_parent = ""
         self.qualifiers = []
         self.counts = dict(input_rows=0, subject_rows=0, controls=0, duplicates=0,
                            municipalities=0, localities=0, unresolved=0, nonempty_totals=0)
@@ -238,7 +245,7 @@ class Hierarchy:
             self.finish_block()
             self.region = row["region_id"]
             self.parent = self.settlement = self.section = ""
-            self.previous_area = self.city_block = ""
+            self.previous_area = self.city_block = self.federal_parent = ""
             self.counts["subject_rows"] += 1
             return
         label = " ".join(row["source_label"].split()).replace("/", "∕")
@@ -257,10 +264,30 @@ class Hierarchy:
                 self.parent = self.settlement = ""
             return
         require(self.region and label, "rosstat.population_selection_incomplete")
+        key = label.casefold()
+        # Moscow and St Petersburg publish an administrative group followed
+        # by its intracity municipalities. Even a city name inside that group
+        # is a municipal record, independent of the usual locality prefix.
+        group = ((self.region == "sb-ru:moscow@subject" and key.endswith(" округ")
+                  and not key.startswith("муниципальный округ "))
+                 or (self.region == "sb-ru:saint-petersburg@subject"
+                     and (key.endswith(" район") or (key.startswith("муниципальные образования ")
+                                                    and key.endswith(" района")))))
+        if group:
+            self.federal_parent = label
+            kind = "district"
+        elif self.federal_parent:
+            self.parent = self.federal_parent
+            kind = "intra_city"
+        elif kind == "unknown" and key.startswith("гп ") and re.fullmatch(r"[0-9]{15}", code):
+            kind = "locality"
+        if row["row_kind"] != kind:
+            row = dict(row, row_kind=kind)
         role = "localities" if kind in {"city", "locality"} else "municipalities"
         self.previous_area = label
-        if self.city_block and (kind != "unknown" or not re.search(
-                r"(?:^|\s)(район|округ)(?:\s|$)", label.casefold())):
+        if self.city_block and (kind != "unknown" or not (
+                re.search(r"(?:^|\s)(район|округ)(?:\s|$)", key)
+                or re.fullmatch(r"[0-9]{5}3[0-9]{2}0011000", code))):
             self.city_block = ""
         if self.city_block:
             kind = "intra_city"

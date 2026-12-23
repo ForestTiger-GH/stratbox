@@ -208,3 +208,34 @@ def test_intra_city_block_and_reviewed_homonyms():
         add("Хакуринохабльское сельское поселение", "settlement", number)
     assert items[-1]["qualified_name"] != items[-2]["qualified_name"]
     assert [d["row"] for d in hierarchy.finish()["qualified_homonyms"]] == [73, 74]
+
+
+def test_locality_abbreviations_and_federal_city_groups():
+    from types import SimpleNamespace
+    from stratbox.domains.rosstat.methods.population.values import Hierarchy, municipal_kind
+
+    for label in ("г.Беломорск", "п Белые Берега", "пгт.Кубачи", "п. Залукокоаже"):
+        assert municipal_kind(label, False) == "locality"
+    for label in ("Андегский сельсовет", "Дружненское сельское муниципальное образование"):
+        assert municipal_kind(label, False) == "settlement"
+
+    rows = []
+    hierarchy = Hierarchy({"municipalities": SimpleNamespace(add=rows.append)}, "2024")
+    def add(region, label, kind):
+        hierarchy.add(dict(source_label=label, row_kind=kind, source_row=len(rows) + 1,
+                           quality_flags="[]", region_id=region, total="1", total_status="reported",
+                           rural="0", rural_status="reported", urban="1", urban_status="reported"))
+    for region, district, child in (
+        ("sb-ru:moscow@subject", "Восточный округ", "Богородское"),
+        ("sb-ru:saint-petersburg@subject", "Петродворцовый район", "п Стрельна"),
+    ):
+        add(region, region, "subject")
+        add(region, district, "unknown")
+        add(region, "в том числе муниципальные образования:", "section")
+        add(region, child, municipal_kind(child, False))
+        assert rows[-1]["qualified_name"] == f"{district} / {child}"
+        assert rows[-1]["row_kind"] == "intra_city"
+    add("sb-ru:adygea@subject", "Республика Адыгея", "subject")
+    add("", "Городской округ Майкоп", "borough")
+    assert rows[-1]["qualified_name"] == "Городской округ Майкоп"
+    assert hierarchy.finish()["counts"]["unresolved"] == 0
