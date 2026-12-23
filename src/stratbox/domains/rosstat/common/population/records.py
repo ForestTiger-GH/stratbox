@@ -95,7 +95,8 @@ class RecordWriter:
         self.findings.update(flags)
         if flags and len(self.examples) < 20:
             proof = json.loads(row["cell_evidence"])
-            rejected = {key: proof[key] for key in keys if proof[key]["status"] == "unparsed"}
+            rejected = {key: [proof[key].get("cell"), str(proof[key].get("decoded", ""))[:100]]
+                        for key in keys if proof[key]["status"] == "unparsed"}
             self.examples.append([row["source_sheet"], row["source_row"], flags, rejected])
         self.writer.writerow((*name, *(row[k] for k in keys)))
         if self.buffer.tell() > MAX_BYTES:

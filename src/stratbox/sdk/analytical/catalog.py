@@ -22,7 +22,7 @@ _STAGED = frozenset({'source', 'index', 'input_dir', 'original_inputs', 'data_ro
 _TRANSFER = frozenset({'zip_output', 'zip_compression', 'archive_filename', 'output_format',
                        'include_originals_in_zip', 'include_report_in_zip'})
 _PRESENTATION = frozenset({'output_filename', 'output_basename', 'series_dir_name', 'include_year_dir'})
-_EXECUTION = frozenset({'allow_partial', 'window', 'save_originals', 'save_records', 'records_only',
+_EXECUTION = frozenset({'allow_partial', 'window', 'save_originals', 'save_models', 'save_records', 'records_only',
                         'probe_missing_selected_forms',
                         'max_history_rows', 'max_parallel', 'max_publications', 'max_dbf_members',
                         'max_archive_bytes', 'show_catalog', 'format_preference'})
@@ -211,6 +211,7 @@ def _specs():
             Parameter('index', 'local_index', None),
             Parameter('zip_output', 'boolean', True),
             Parameter('save_originals', 'boolean', False),
+            Parameter('save_models', 'boolean', False),
         ), forced=(('zip_output', False),), reusable=True,),
         TaskSpec('industry_apk', 'stratbox.sdk.analytical.history.industry',
                  'history', 'wiki', 'cbr.industries.workbook', 'source_periods',
@@ -365,6 +366,8 @@ def normalize_task(task, options, *, mode=None, snapshot=None):
         if options.get('issues') is not None:
             options['issues'] = dates
     if task == 'banking_forms':
+        if 'save_models' in options and type(options['save_models']) is not bool:
+            raise ValueError('save_models requires a boolean value.')
         from stratbox.sdk.analytical.forms.selection import FORMS
         codes = tuple(str(code) for code in options.get('form_codes', FORMS))
         if not codes or len(set(codes)) != len(codes) or set(codes) - set(FORMS):

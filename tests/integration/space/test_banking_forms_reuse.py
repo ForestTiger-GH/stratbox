@@ -421,3 +421,50 @@ def test_empty_selection_does_not_evict_other_subjects_from_the_same_revision(tm
         repeated = space.run('banking_forms', **dict(OPTIONS, banks=(('2000', 'New label'),)))
         assert _issue(repeated)['records_reused'] and repeated.records_refs == accepted.records_refs
         assert 10 in _book_values(repeated)
+
+
+def test_save_calculated_records_and_render_again_without_carriers(tmp_path, monkeypatch):
+    from io import BytesIO
+    import pytest
+    from openpyxl import load_workbook
+    from stratbox.sdk.analytical.forms.records import calculate_records, reopen, workbook_from_records
+    from stratbox.sdk.space.acquisition.records import read_records, records_dataset
+
+    http = Index({NAME: _dbf('12'), '135-20260501.dbf': _dbf('20')})
+    with DataSpace.open(tmp_path, providers={'http': http}) as space:
+        result = space.run('banking_forms', **dict(OPTIONS, date_to=NEXT, save_models=True))
+        assert result.outcome == 'succeeded', result.manifest
+        refs = {r.metadata['issue']: r for r in result.records_refs if r.member.startswith('form-model/')}
+        raw = {r.metadata['issue']: r for r in result.records_refs if r.member.startswith('form-observations/')}
+        assert refs.keys() == raw.keys() == {DAY, NEXT}
+        assert not result.original_refs and not result.technical_refs
+        assert refs[DAY].metadata['operand_identity'] == raw[DAY].metadata['dataset_identity']
+        assert refs[DAY].relative_path.endswith('-form-model.csv')
+        assert refs[DAY].relative_path != raw[DAY].relative_path
+        assert _issue(result)['model_table_sha256'] == refs[DAY].sha256
+        recalculated = calculate_records(space, raw[DAY])
+        assert records_dataset(space, recalculated).identity == records_dataset(space, refs[DAY]).identity
+        with pytest.raises(ValueError, match='model_selection_invalid'):
+            workbook_from_records(space, [raw[DAY]])
+        with pytest.raises(ValueError, match='model_selection_invalid'):
+            workbook_from_records(space, [refs[DAY], refs[DAY]])
+        with pytest.raises(ValueError, match='pin_mismatch'):
+            reopen(refs[DAY].metadata, space.read(refs[DAY]) + b' ')
+        with pytest.raises(ValueError, match='profile_required'):
+            read_records(space, refs[DAY], use='universe')
+
+    def blocked(*args, **kwargs):
+        raise AssertionError('No material or calculation required for a retained model.')
+
+    from stratbox.domains.cbr.calculations.reporting_forms import methods
+    monkeypatch.setattr(forms, '_extract', blocked)
+    monkeypatch.setattr(methods, 'calculate', blocked)
+    with DataSpace.open(tmp_path, mode='offline') as space:
+        assert read_records(space, refs[DAY]) == records_dataset(space, refs[DAY]).rows
+        product = workbook_from_records(space, (refs[NEXT], refs[DAY]))
+        book = load_workbook(BytesIO(product.data), data_only=True)
+        try:
+            values = [value for sheet in book for row in sheet.values for value in row]
+            assert 12 in values and 20 in values
+        finally:
+            book.close()

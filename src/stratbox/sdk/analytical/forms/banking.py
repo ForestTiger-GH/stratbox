@@ -203,7 +203,7 @@ def _extract(context, key, item, choices):
 
 def _record_form(context, key, dataset, accepted, choices, item, signature):
     code, day = key
-    context.capture.records(f'cbr.reporting_forms.f{code}', day, dataset, accepted,
+    item.record, = context.capture.records(f'cbr.reporting_forms.f{code}', day, dataset, accepted,
         source_sha256=item.digest, parent=item.parent, asset_id=f'form-0409{code}',
         # A header-only table advances the source head even when every
         # selected subject disappeared from a valid replacement issue.
@@ -283,6 +283,13 @@ def _calculate(context, plan, key, subjects, models):
             'target': f'cbr.forms.f{code}.model', 'inputs': {'dataset': context.box.evidence.bind(source_ref)}})
         model, model_ref = result.output('dataset'), result.accepted_use('dataset')
         remember_dataset(context, basis, model_ref)
+    if plan.save_models:
+        from stratbox.sdk.analytical.forms.records import _retain
+        with phase(context, 'delivery'):
+            ref = _retain(context.capture.space, item.record, model, workspace=context.workspace,
+                          progress=context._progress)
+            context.capture.select(ref)
+            issue["model_table_sha256"] = ref.sha256
     models[key] = model_ref
     issue.update(status='processed', **_model_evidence(model, choices, cache_hit=cached is not None))
     context.record(day, group=group)
@@ -429,7 +436,8 @@ def _process_forms(context, plan, subjects, formats, save_originals, options):
 def run(context, *, form_codes=FORMS, date_from='2024-01-01', date_to=None,
         banks=None, banking_groups=None, subjects_by_form=None, allow_partial=True,
         format_preference=FORMATS, probe_missing_selected_forms=True, originals_dir=None,
-        max_history_rows=3_000_000, index=None, zip_output=True, space_form_files=None, save_originals=False):
+        max_history_rows=3_000_000, index=None, zip_output=True, space_form_files=None, save_originals=False,
+        save_models=False):
     """Build one workbook per selected form from the public feed or named local originals.
 
     Local mode takes explicitly supplied files named CODE-YYYYMMDD.<format>.
@@ -437,6 +445,8 @@ def run(context, *, form_codes=FORMS, date_from='2024-01-01', date_to=None,
     Publication coverage, selected-subject absence and numerical qualification
     are recorded independently. Forms 134 and 803 have no reviewed calculation.
     """
+    if type(save_models) is not bool or save_models and context.capture is None:
+        raise ValueError('Saving models requires a data space and a boolean switch.')
     managed = context.capture is not None and originals_dir is None
     if space_form_files is not None:
         if originals_dir is not None or context.capture is None:
@@ -479,6 +489,7 @@ def run(context, *, form_codes=FORMS, date_from='2024-01-01', date_to=None,
             formats=formats, originals_dir=originals_dir, managed=managed, index=index,
             probe=probe_missing_selected_forms, save_originals=save_originals)
     plan.started = started
+    plan.save_models = save_models
     if not managed:
         # Standalone local/index runs preserve the acquisition snapshot contract.
         advance_forms(context, (_acquire(context, plan, key, formats, save_originals)

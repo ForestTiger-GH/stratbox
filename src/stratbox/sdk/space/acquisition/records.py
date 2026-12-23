@@ -108,6 +108,11 @@ def _rows(data, ref, schema, use, max_rows):
         material, claim = _material(ref, data, max_rows)
         verify_claim(material, claim)
         yield from decode_rows(data, claim, lexical=use == 'universe')
+    elif schema == 'cbr.forms.calculated':
+        if use != 'source':
+            raise ValueError('records.profile_required')
+        from stratbox.sdk.analytical.forms.records import reopen
+        yield from reopen(meta, data, max_rows=max_rows).rows
     elif schema == 'minfin.calculated':
         if use != 'source':
             raise ValueError('records.profile_required')
@@ -118,15 +123,15 @@ def _rows(data, ref, schema, use, max_rows):
             raise ValueError('records.profile_required')
         from stratbox.domains.minfin.records import decode
         yield from decode(meta['target'], data, issue=meta['issue']).rows
-    elif schema and schema.startswith('rosstat.population.') and (schema.endswith('.compact') or schema.endswith('.v1')):
-        from stratbox.domains.rosstat.common.population.records import observations, rows, table_metadata
+    elif schema and schema.startswith('rosstat.population.') and schema.endswith('.compact'):
+        from stratbox.domains.rosstat.common.population.records import COLUMNS, observations, rows, table_metadata
         role, target = ref.member.partition('/')[0], meta['target']
         for row in rows(data, role, target, meta['issue'], metadata=table_metadata(ref),
                         source_hash=meta['source_sha256']):
             if use == 'universe':
                 yield from observations(row, role, target)
             else:
-                yield row
+                yield {name: row[name] for name in COLUMNS[role]}
     elif schema == 'regional.office-density.annual.v1' and use == 'source':
         from stratbox.sdk.space.execution.density import decoded_rows
         yield from decoded_rows(data, ref)
@@ -180,6 +185,11 @@ def records_dataset(space, ref, box=None):
     if meta.get('schema') == 'cbr.bank-offices.wide.v1':
         from stratbox.sdk.space.acquisition.tables import office_dataset
         return office_dataset(box, space.read(ref), meta)
+    if meta.get('schema') == 'cbr.forms.calculated':
+        from stratbox.sdk.analytical.forms.records import reopen
+        if not space.store.check_members((ref,)):
+            raise ValueError('records.pin_mismatch')
+        return reopen(meta, space.read(ref))
     if meta.get('schema') == 'minfin.calculated':
         from ..execution.fiscal import reopen
         return reopen(meta, space.read(ref))

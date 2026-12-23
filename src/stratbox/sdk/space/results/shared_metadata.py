@@ -38,7 +38,7 @@ examples quality coverage average_available sha256 size
 """.split())
 _LISTS = {"columns", "period_selection", "findings"}
 _SHELL_TYPES = frozenset("""
-data.source_dataset data.source_coordinate data.source_use data.assessment
+data.source_dataset data.derived_dataset data.source_coordinate data.source_use data.assessment
 data.processing_finding data.coverage_coordinate data.coverage_assessment
 data.validation_certificate identity.byte_identity
 """.split())
@@ -71,7 +71,7 @@ def portable(value, *, shell=False, depth=0):
 def _shell(value, meta):
     """Only a bounded, rowless typed dataset can authorize reconstruction."""
     from stratbox.shared.data.codecs.portable import restore_tree
-    from stratbox.shared.data.datasets.models import SourceDataset
+    from stratbox.shared.data.datasets.models import DerivedDataset, SourceDataset
     from stratbox.shared.errors.exceptions import StratboxError
 
     if type(value) is not str or len(value.encode()) > 1024**2:
@@ -82,7 +82,8 @@ def _shell(value, meta):
                 or json.dumps(tree, separators=(",", ":"), ensure_ascii=False, allow_nan=False) != value):
             return False
         item = restore_tree(tree, max_nodes=100_000, max_depth=64)
-        return (type(item) is SourceDataset and not item.rows and item.native is None
+        expected = DerivedDataset if meta.get("schema") == "cbr.forms.calculated" else SourceDataset
+        return (type(item) is expected and not item.rows and item.native is None
                 and item.history_membership is None and item.source_id == meta["target"]
                 and (not meta.get("issue") or item.issue_id == meta["issue"])
                 and item.assessment.status == meta["coverage"])
@@ -150,6 +151,8 @@ def project(role, metadata):
     elif role == "records":
         if meta.get("schema") == SCHEMA:
             allowed |= _OBSERVATIONS
+        elif meta.get("schema") == "cbr.forms.calculated":
+            allowed |= _OBSERVATIONS | {"operand_identity", "operand_sha256"}
         elif meta.get("schema") == "cbr.bank-offices.wide.v1":
             allowed |= _CAPTURE
         elif meta.get("publication_channel") in ("bulletin", "operational"):
@@ -259,6 +262,13 @@ def validate(group):
     if schema == SCHEMA:
         _require(role == "records")
         _observations(meta, members)
+    elif schema == "cbr.forms.calculated":
+        _require(role == "records" and meta.get("table") in ("form-model", "form-adjustments")
+                 and _hash(meta["operand_identity"]) and _hash(meta["operand_sha256"])
+                 and meta.get("dataset_shell") and meta["row_count"] > 0
+                 and not meta.get("forms_signature"))
+        _observations(meta, members)
+        _require(members[0]["name"] == meta["table"] + "/part-0001.csv")
     elif schema == "cbr.bank-offices.wide.v1":
         _require(role == "records")
         _offices(meta, members)
@@ -308,7 +318,7 @@ def check_routes(space, groups):
             _require(group['prefix'] == '/'.join((route.prefix, partition(route, issue), route.slot, 'profiles', scope)))
             continue
         if group["role"] not in ("records", "technical", "readables") or (
-                meta.get("schema") not in (SCHEMA, "cbr.bank-offices.wide.v1", "dbf-csv.v1", "anchored-transcription")
+                meta.get("schema") not in (SCHEMA, "cbr.forms.calculated", "cbr.bank-offices.wide.v1", "dbf-csv.v1", "anchored-transcription")
                 and "layout_id" not in meta):
             continue
         route = space.routes.resolve(meta["target"], meta["asset_id"])

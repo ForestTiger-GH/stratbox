@@ -36,6 +36,7 @@ class FormPlan:
     summary: dict
     local_snapshot: object = None
     started: float = 0
+    save_models: bool = False
 
 
 def rows_basis(code, issue, digest, choices):
