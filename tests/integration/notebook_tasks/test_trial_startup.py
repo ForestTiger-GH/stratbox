@@ -109,3 +109,33 @@ def test_missing_openpyxl_is_still_fatal_for_the_workbook(monkeypatch):
     monkeypatch.setattr(dependencies, 'distribution', lookup)
     rows = kernel.inspect_task('escrow_history', local=True)
     assert [(r.module, r.reason) for r in rows if r.status == 'failed'] == [('openpyxl', 'missing_distribution')]
+
+
+def test_quota_evidence_survives_without_raw_error_or_unknown_fields():
+    from stratbox.sdk.notebook_diagnostics import failure_details
+    context = dict(dimension='records', current=40, required=2, projected=42, limit=41)
+    failure = dict(code='source_state.capacity_exhausted', message='sensitive', context=context)
+    manifest = {'journal': {'source_state_failure': failure}, 'diagnostics': [failure]}
+    line, = failure_details(manifest)
+    assert 'sensitive' not in line and all(f'{key}={value}' in line for key, value in context.items())
+    context['untrusted'] = 'sensitive'
+    assert failure_details(manifest) == ('source_state.capacity_exhausted',)
+
+
+def test_form_totals_distinguish_reused_subject_data_and_unattempted_work():
+    from types import SimpleNamespace
+    from stratbox.sdk.notebook_diagnostics import record_outcome
+    from stratbox.sdk.notebook import publication_review
+    issues = {'2026-04-01': {'status': 'processed', 'original': {'kind': 'technical'}},
+              '2026-05-01': {'status': 'failed', 'diagnostics': ['archive.rar_provider_missing']},
+              '2026-06-01': {'status': 'not_attempted'}}
+    state = {}
+    manifest = {'outcome': {'execution': 'partial', 'coverage': 'partial'},
+                'metrics': {'forms': {'101': {'issues': issues}}}}
+    record_outcome(state, SimpleNamespace(manifest=manifest))
+    counts = state['STARTUP']['Публикации источника']
+    for item in ('selected=3', 'reused=1', 'processed=1', 'failed=1', 'not_attempted=1'):
+        assert item in counts
+    lines = publication_review(manifest)
+    assert '2026-05-01/form-0409101 | archive.rar_provider_missing' in lines
+    assert not any('HTTP 403' in line for line in lines)

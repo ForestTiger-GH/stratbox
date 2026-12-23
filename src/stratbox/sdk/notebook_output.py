@@ -238,6 +238,11 @@ def present_result(state):
     from stratbox.sdk.notebook import publication_review
     for line in publication_review(manifest):
         print(line)
+    from stratbox.sdk.notebook_diagnostics import failure_details
+    if "Публикации источника" in startup:
+        print("Публикации источника ·", startup["Публикации источника"])
+    for detail in failure_details(manifest):
+        print("Diagnostic:", detail)
     if manifest.get("failure"):
         failure = manifest["failure"]
         print(failure.get("code", failure.get("type", "Failure")), failure.get("message", ""))

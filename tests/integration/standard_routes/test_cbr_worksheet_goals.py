@@ -82,9 +82,24 @@ def test_combined_and_cold_worksheet_routes(tmp_path):
         bad = replace(ratio, rows=(dict(ratio.rows[0], value=0), *ratio.rows[1:]))
         with pytest.raises(ValueError):
             verify_share(bad)
-        partial = evaluate(debt, ('quantity',), full=False)['dataset']
+        from types import SimpleNamespace
+        from stratbox.actions.catalog import catalog_snapshot
+        from stratbox.actions.preparation.binding import bind_command
+        snapshot = catalog_snapshot()
+        record = snapshot.domains.domains['cbr'].series[CORP]
+
+        def apply(name, dataset, **options):
+            definition = snapshot.actions.get('command.observations.' + name)
+            inputs = {'dataset': dataset}
+            bound = bind_command(definition, record, CORP, options, inputs, rule_definitions=snapshot.rules)
+            return bound.method.resolve()(inputs, bound.settings, SimpleNamespace(parameters=bound.parameters))['dataset']
+
+        partial = apply('standardise', debt, properties=('quantity',), languages=('ru', 'en'), use='regional')
+        assert partial == evaluate(debt, ('quantity',), full=False)['dataset']
         assert partial.additions['quantity'][0] == Decimal('1.2505')
-        aligned = evaluate(partial)['dataset']
+        aligned = apply('align', partial)
+        assert apply('align', aligned).identity == aligned.identity
+        assert aligned == evaluate(partial)['dataset']
         assert aligned.rows == debt.rows
         assert aligned.additions['aligned_date'][0] == '2026-06-30'
         assert evaluate(aligned)['dataset'].identity == aligned.identity

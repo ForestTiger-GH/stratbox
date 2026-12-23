@@ -83,17 +83,19 @@ def package(report, wheel: Path, archive: Path, *, notebooks=None):
     return value
 
 
-def package_sources(notebooks: Path, revision: str, archive: Path):
+def package_sources(notebooks: Path, revision: str, archive: Path, *, trial: bool = False):
     """Check clean source clients and preserve the exact distributed bytes.
 
     This source-only path makes no claim of an installed runtime qualification.
     """
     from tempfile import TemporaryDirectory
     from scripts.build_analytical_notebooks import build
+    if type(trial) is not bool:
+        raise TypeError("Select the trial variant with a boolean.")
     _, entries = clients(notebooks, revision)
     with TemporaryDirectory() as work:
         reference = Path(work)
-        build(reference, revision=revision)
+        build(reference, revision=revision, trial=trial)
         _, expected = clients(reference, revision)
         if (entries.keys() != expected.keys() or any(
                 json.loads(raw) != json.loads(expected[name]) for name, raw in entries.items())
@@ -120,6 +122,7 @@ def package_sources(notebooks: Path, revision: str, archive: Path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source-revision')
+    parser.add_argument('--trial', action='store_true', help='Verify the bounded source notebook set.')
     for name in ('report', 'wheel', 'archive', 'notebooks'):
         parser.add_argument('--' + name, type=Path, required=name == 'archive')
     args = parser.parse_args()
@@ -127,8 +130,10 @@ def main():
         if not args.notebooks or args.report or args.wheel:
             parser.error('Choose the source revision, notebooks and archive together.')
         sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-        print(package_sources(args.notebooks, args.source_revision, args.archive))
+        print(package_sources(args.notebooks, args.source_revision, args.archive, trial=args.trial))
         return
+    if args.trial:
+        parser.error('--trial requires --source-revision.')
     if not args.report or not args.wheel:
         parser.error('Supply the installed qualification report and wheel together.')
     print(package(json.loads(args.report.read_text('utf-8')), args.wheel, args.archive,

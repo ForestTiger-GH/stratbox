@@ -944,6 +944,8 @@ def _write_notebook(path, task, revision, sources):
 
 def build(output, *, revision, archive=None, trial=False):
     """Write portable notebook JSON, with no executed output or mutable pin."""
+    if type(trial) is not bool:
+        raise TypeError("Select the trial variant with a boolean.")
     if re.fullmatch(r'[0-9a-f]{40}', revision) is None:
         raise ValueError('Supply the complete lowercase 40-character source commit.')
     output = Path(output)
@@ -981,6 +983,10 @@ def build(output, *, revision, archive=None, trial=False):
 These eight notebooks use the same SDK as the regular clients. In a separate hosted Colab runtime per task, choose **Run all** for a small online selection. Start with **CBR File Archiver**. For Frank RG and KEP2, run steps 1–3, supply the local files, repeat step 3 and continue. Access to the publisher and the packages for that task are required. On an empty runtime the public source download requires online mode. If the check reports a missing library, follow the suggested command in a separate Colab cell and restart. No cell installs software.
 
 Set `QUICK_TEST = False` to use the main selection above the switch. Regional Mart requests one source first and produces a partial edition when available. Jupyter starts in preview mode. Set `PREFLIGHT_ONLY = False` and rerun after checking the data root, input files and selection. Host restrictions always apply. For a disconnected kernel use the trusted local checkout and local data, with `NETWORK` and `RUN_MODE` both set to `"offline"`.
+
+If step 3 stops, run step 6 in the same live kernel. It reads the saved diagnosis only. A catalog failure precedes all statistical processing. After a kernel restart the online bootstrap retrieves a fresh pinned copy when the previous session marker is lost. For offline use, supply a trusted local checkout in Jupyter. To use local reporting forms, set `NETWORK = RUN_MODE = "offline"` and `REUSE = "missing"` and repeat workspace review. A verified technical pair can replace the source archive. A compressed RAR still needs a compatible reader if it is the only allowed input.
+
+Track execution, coverage, publication and verified delivery separately. An offered browser download has no receipt. Keep the run ID for reopening and preserve executed notebooks separately from the clean release.
 
 To regenerate this set, use the notebook builder with `--trial` and the target revision above. The default release build retains its standard selection.
 

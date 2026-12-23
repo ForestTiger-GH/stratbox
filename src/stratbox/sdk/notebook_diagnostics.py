@@ -128,16 +128,81 @@ def record_outcome(state, result):
                        ("Выпуск выборки", metrics.get("publication_status"))):
         if isinstance(value, str) and value.isascii() and len(value) <= 48 and value.replace("_", "").isalnum():
             report[key] = value
+    messages = failure_details(manifest)
+    if messages:
+        report["Причины"] = "\n".join(messages)
     counts = []
     for key in ("selected", "reused", "processed", "failed", "missing", "not_attempted"):
         count = metrics.get(key + "_publications")
         if type(count) is int and count >= 0:
             counts.append(f"{key}={count}")
+    if not counts and isinstance(metrics.get("forms"), Mapping):
+        from collections import Counter
+        totals = Counter()
+        for form in metrics["forms"].values():
+            if not isinstance(form, Mapping):
+                continue
+            for issue in (form.get("issues") or {}).values():
+                totals["selected"] += 1
+                totals[issue.get("status", "pending")] += 1
+                kind = (issue.get("original") or {}).get("kind")
+                totals["reused"] += kind in {"technical", "records", "reopened_retained"}
+        if totals:
+            counts = [f"{key}={totals[key]}" for key in
+                      ("selected", "reused", "processed", "failed", "missing", "not_attempted")]
     if counts:
         report["Публикации источника"] = " · ".join(counts)
+    publication = metrics.get("publication")
+    if isinstance(publication, Mapping):
+        keys = ("staged", "committed", "readable", "recovered")
+        flags = [f"{key}={publication[key]}" for key in keys if type(publication.get(key)) is bool]
+        if flags:
+            report["Выпуск выборки"] = " · ".join(flags)
 
 
 def clear_outcome(report):
-    for key in ("Итог расчёта", "Покрытие", "Выпуск выборки", "Публикации источника",
+    for key in ("Причины", "Итог расчёта", "Покрытие", "Выпуск выборки", "Публикации источника",
                 "Проверено файлов", "Выдача", "Отправка в браузер"):
         report.pop(key, None)
+
+
+def failure_details(manifest):
+    """Bounded facts only. Never copy arbitrary exception text into the saved summary."""
+    from collections.abc import Mapping
+    from stratbox.shared.errors import standard_error_catalog
+
+    journal = manifest.get("journal") or {}
+    events = (manifest.get("failure"), journal.get("source_state_failure"),
+              *(manifest.get("diagnostics") or ())[:200])
+    lines = []
+    hints = {
+        "journal.publication_failed": "Проверьте журнал и подтверждение выпуска перед повтором.",
+        "source.evidence_required": "Проверьте происхождение и тип входного материала.",
+        "cbr.escrow_table_unresolved": "Проверьте структуру публикации и дату выпуска.",
+        "cbr.form_flow_period_required": "Проверьте интервал и период отчётной формы.",
+    }
+    for event in events:
+        if not isinstance(event, Mapping):
+            continue
+        code = event.get("code")
+        if not isinstance(code, str):
+            continue
+        try:
+            definition = standard_error_catalog()[code]
+        except KeyError:
+            continue
+        message = code
+        if code == "source_state.capacity_exhausted":
+            try:
+                safe = definition.validate_context(event.get("context", {}))
+                message += "".join(f" · {k}={safe[k]}" for k in
+                    ("dimension", "current", "required", "projected", "limit") if k in safe)
+            except (TypeError, ValueError):
+                pass
+        elif code in hints:
+            message += " · " + hints[code]
+        if message not in lines:
+            lines.append(message)
+        if len(lines) == 8:
+            break
+    return tuple(lines)

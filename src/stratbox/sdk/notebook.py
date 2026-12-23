@@ -180,7 +180,8 @@ def publication_review(manifest):
         lines.append('Keep the same data root. Check publisher access before retrying. '
                      'For local processing supply the original files and choose NETWORK = "offline".')
     failures = dict(metrics.get('reader_failures') or {})
-    for code, report in (metrics.get('forms') or {}).items():
+    forms = metrics.get('forms') or {}
+    for code, report in (forms.items() if hasattr(forms, 'items') else ()):
         for day, issue in (report.get('issues') or {}).items():
             for diagnostic in issue.get('diagnostics') or ():
                 if diagnostic in ('archive.rar_extractor_unavailable', 'archive.rar_provider_missing'):
