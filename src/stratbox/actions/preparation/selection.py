@@ -24,6 +24,9 @@ class Demand:
     problem: str = ''
     properties: tuple[str, ...] = ()
     regions: tuple[str, ...] = ()
+    table: str = ''
+    periods: tuple[str, ...] = ()
+    edition: str = ''
 
 
 def service(catalog, series):
@@ -60,7 +63,7 @@ def _properties(catalog, goal, day, product):
         raise ValueError('goals.inapplicable_parameters')
     if not requested:
         return ()
-    rules = catalog.statistics.dependencies(goal.target, requested, day=date.fromisoformat(day))
+    rules = catalog.statistics.dependencies(goal.target, requested, day=date.min if day == 'rolling' else date.fromisoformat(day))
     return tuple(rule.property_id for rule in rules)
 
 
@@ -101,16 +104,24 @@ def close(catalog, request, goal):
         raise ValueError('goals.inapplicable_parameters')
     if goal.result == 'originals' and goal.parameters:
         raise ValueError('goals.inapplicable_parameters')
-    owner = service(catalog, goal.target)
+    record = catalog.domains.get(goal.target, kind='series')
+    owner = service(catalog, goal.target) if goal.result != 'originals' or record.statistical_service else None
     day = goal.issue
     if goal.aligned_date:
+        if owner is None:
+            raise ValueError('goals.exact_issue_required')
         value = owner.candidate(goal.target, date.fromisoformat(goal.aligned_date))
         if not value or day and day != value.isoformat():
             return Demand(goal.key, problem='incompatible_evidence')
         day = value.isoformat()
     if not day:
         raise ValueError('goals.exact_issue_required')
-    if request.known_at is not None and date.fromisoformat(day) > request.known_at.date():
+    if hasattr(owner, 'check_issue'):
+        owner.check_issue(goal.target, day)
+    elif goal.table or goal.periods or goal.edition or day == 'rolling':
+        if goal.result != 'originals' or day != 'rolling' or goal.edition:
+            raise ValueError('goals.invalid_table')
+    if day != 'rolling' and request.known_at is not None and date.fromisoformat(day) > request.known_at.date():
         return Demand(goal.key, problem='historical_input_required')
     entrance = {'material', 'reference', 'listing', 'selection', 'dataset'}.intersection(goal.inputs)
     if (len(entrance) > 1 or set(goal.inputs) - entrance - {'format', 'filename', 'sha256'}
@@ -122,9 +133,12 @@ def close(catalog, request, goal):
     product = product_for(catalog, goal.target) if goal.result == 'wiki' else ''
     # The source occurrence, supplied pins and read authority form one access partition.
     partition = fingerprint((goal.target, day, goal.inputs, goal.read_from,
-                             request.network, request.known_at))
+                             request.network, request.known_at, goal.edition))
     if goal.result == 'originals':
-        return Demand(goal.key, goal.target, day, partition=partition)
+        return Demand(goal.key, goal.target, day, partition=partition, edition=goal.edition or '')
+    if hasattr(owner, 'plan_table'):
+        return Demand(goal.key, goal.target, day, partition=partition, **owner.plan_table(goal),
+                      properties=_properties(catalog, goal, day, product))
     profile = (goal.profile if not product else None) or owner.default_profile(goal.target)
     if profile not in owner.profiles(goal.target):
         return Demand(goal.key, problem='unsupported_profile')

@@ -58,12 +58,25 @@ def _local(space, access, request, goal, demand, route, position, pin):
     else:
         refs = access.inventory(prefix, position)
     reason = 'missing'
-    for ref in reversed(refs):
+    refs = tuple(reversed(refs))
+    if demand.table and position == 'records':
+        refs = tuple(sorted(refs, key=lambda ref: ref.metadata.get('descriptor', {}).get('table') != demand.table))
+    for ref in refs:
         meta = ref.metadata
-        if (ref.role != position or meta.get('issue', meta.get('issue_id')) != day
+        actual = meta.get('issue', meta.get('issue_id'))
+        if day == 'rolling' and route.partition == 'rolling' and not actual:
+            actual = 'rolling'
+        if (ref.role != position or actual != day
                 or meta.get('target') != goal.target or meta.get('asset_id') != route.asset_id):
             continue
         try:
+            if demand.edition and (ref.sha256 if position == 'originals'
+                                   else meta.get('descriptor', {}).get('edition')) != demand.edition:
+                continue
+            if (request.known_at and (demand.table or day == 'rolling') and not any(
+                    meta.get(k) for k in ('known_at', 'observed_at', 'published_at'))):
+                reason = 'historical_input_required'
+                continue
             if not _eligible_at(meta, request.known_at):
                 reason = 'historical_input_required'
                 continue
@@ -71,13 +84,24 @@ def _local(space, access, request, goal, demand, route, position, pin):
                 profile = meta.get('profile_id')
                 if profile is None:
                     continue
+                if demand.table:
+                    desc = meta.get('descriptor', {})
+                    if desc.get('table') not in (demand.table, demand.fields[0]):
+                        continue
+                    if profile not in service(space._catalog, goal.target).profiles(goal.target):
+                        continue
+                    scopes = {'full'}
+                    if demand.periods or demand.regions:
+                        scopes.add(fingerprint((demand.periods, demand.regions)))
+                    if meta.get('selection_id') not in scopes:
+                        continue
                 _, coverage = qualify(space, ref, profile, meta['selection_id'], 'source')
                 owner = service(space._catalog, goal.target)
                 if (hasattr(owner, 'covers_regions') and not owner.covers_regions(
                         goal.target, day, coverage, profile, demand.profile, demand.regions)):
                     reason = 'insufficient_region_scope'
                     continue
-                if (not owner.covers(goal.target, day, coverage, demand.profile, members=goal.select or ())
+                if not demand.table and (not owner.covers(goal.target, day, coverage, demand.profile, members=goal.select or ())
                         or 'records' in goal.retain and profile != demand.profile):
                     reason = 'insufficient_coverage'
                     continue
@@ -85,7 +109,7 @@ def _local(space, access, request, goal, demand, route, position, pin):
                 if goal.inputs.get('format') and meta.get('format') != goal.inputs['format']:
                     reason = 'format_mismatch'
                     continue
-                _check_pin(space, route, ref, day, goal.inputs.get('sha256'))
+                _check_pin(space, route, ref, None if day == 'rolling' else day, goal.inputs.get('sha256'))
             if space.store.probe(ref) not in ('ready', 'restorable'):
                 return Entrance(position, rejection='unusable')
             return Entrance(position, fingerprint((demand.partition, ref.key, ref.sha256)), ref, ref.size,
@@ -99,6 +123,9 @@ def _observe(space, access, request, goal, demand):
     if not demand.series or demand.problem:
         return ()
     inputs = goal.inputs
+    if request.known_at and (demand.table or demand.issue == 'rolling') and (
+            'dataset' in inputs or 'material' in inputs):
+        return (Entrance('provided', rejection='historical_input_required'),)
     for case in ('material', 'dataset'):
         if case in inputs:
             return (Entrance(case, demand.partition, pending=('validate_' + case,)),)
@@ -125,7 +152,8 @@ def _observe(space, access, request, goal, demand):
             choices.append(local_entry)
         else:
             choices.append(Entrance(position, rejection='policy_blocked'))
-    online = (pin is None and 'external' in goal.read_from and request.network != 'offline'
+    online = (not (request.known_at and (demand.table or demand.issue == 'rolling'))
+              and pin is None and 'external' in goal.read_from and request.network != 'offline'
               and (request.network == 'registered' or goal.target.startswith('cbr.'))
               and space.network_allowed(goal.target))
     pending = ('verify_asset',) if 'selection' in inputs else ('select_issue', 'verify_asset')
@@ -166,7 +194,7 @@ def from_build(space, options):
     target = options.get('target')
     if not isinstance(target, str) or not (options.get('issue') or options.get('aligned_date')):
         return None
-    if options.get('output') not in ('wiki', 'aligned', 'standardised') and not options.get('aligned_date') and not (
+    if not options.get('table') and options.get('output') not in ('wiki', 'aligned', 'standardised') and not options.get('aligned_date') and not (
             options.get('profile') and 'record_scope' not in options):
         return None
     try:
@@ -177,7 +205,7 @@ def from_build(space, options):
         return None
     if options.keys() - {'target', 'issue', 'output', 'goal_id', 'product', 'profile', 'retain', 'forbid',
                          'format', 'filename', 'material', 'scope', 'view_parameters', 'product_format',
-                         'records_only', 'known_at', 'select', 'aligned_date', 'retain_original', 'regions', 'parameters'}:
+                         'records_only', 'known_at', 'select', 'aligned_date', 'retain_original', 'regions', 'parameters', 'table', 'edition', 'periods'}:
         return None
     result = options.get('output', 'records')
     if result == 'wiki' and options.get('product', True) not in (True, product_for(space._catalog, target)):
@@ -197,7 +225,8 @@ def from_build(space, options):
     goal = Goal(options.get('goal_id', 'goal-0'), result=result, target=target, issue=options.get('issue'),
                 aligned_date=options.get('aligned_date'), profile=options.get('profile'), scope=options.get('scope'),
                 inputs=arguments, parameters=params, select=options.get('select'), retain=retained,
-                regions=options.get('regions'),
+                regions=options.get('regions'), table=options.get('table'), edition=options.get('edition'),
+                periods=options.get('periods', ()),
                 read_from=('records',) if options.get('records_only') else None)
     return intent(space, Request((goal,), known_at=options.get('known_at'), network=space.network,
                                  forbid=bounded(options.get('forbid', ()), scalar=True)))

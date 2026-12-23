@@ -41,6 +41,26 @@ def _names(space, aliases, refs):
             check_edition(space.store, refs)
         return aliases[slug].names(slug, scope, members, issue=issue)
     route = space.routes.resolve(target, meta.get("asset_id"))
+    if ref.role == 'records' and meta.get('group_identity'):
+        from stratbox.sdk.space.intake.recognition import partition
+        from stratbox.sdk.space.acquisition.groups import qualify
+        from stratbox.shared.data.codecs.identity import fingerprint
+        from stratbox.actions.preparation.selection import service
+        if len(refs) != 1:
+            raise ValueError('records.pin_mismatch')
+        profile, _ = qualify(space, ref, meta['profile_id'], meta['selection_id'], 'source')
+        desc = meta['descriptor']
+        scope = fingerprint((target, route.asset_id, issue, desc['table'], profile.identity, meta['selection_id']))
+        owner = (service(space._catalog, target) if getattr(space._catalog.domains.get(target),
+                                                           'statistical_service', None) else None)
+        if hasattr(owner, 'filename'):
+            scope = fingerprint((scope, desc['edition']))
+            names = {ref.member: owner.filename(target, issue, desc['table'], meta['selection_id'], desc['edition'])}
+        else:
+            names = record_names(space.routes, route, issue, members, 'table', profile=profile.id, selection=scope)
+        if ref.prefix != '/'.join((route.prefix, partition(route, issue), route.slot, 'profiles', scope)):
+            raise ValueError('records.pin_mismatch')
+        return names
     if not ref.prefix.startswith(route.prefix + "/") or not ref.prefix.endswith("/" + route.slot):
         raise ValueError("Mismatched source route.")
     if ref.role == "originals":

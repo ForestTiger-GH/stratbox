@@ -23,7 +23,7 @@ class Call:
 
 def _selection(selection, demand, cut):
     entry, = selection.entries
-    if (entry.source_id != demand.series or entry.issue_id != demand.issue
+    if (entry.source_id != demand.series or (entry.issue_id or 'rolling') != demand.issue
             or not _eligible_at(entry.metadata, cut)):
         raise ValueError('goals.asset_mismatch')
     return entry
@@ -34,8 +34,13 @@ def _body(ctx, goal, route, parent):
     inputs = goal.inputs
     slot = ctx.space.routes.resolve(goal.target, purpose='originals')
     if route.entrance.case == 'originals':
-        return open_original(ctx.space, goal.target, d.issue, reference=route.entrance.reference,
-                             sha256=inputs.get('sha256'), decode=bool(route.mask))
+        item = open_original(ctx.space, goal.target, None if d.issue == 'rolling' else d.issue,
+                             reference=route.entrance.reference, sha256=d.edition or inputs.get('sha256'),
+                             decode=bool(route.mask))
+        if d.issue == 'rolling' and not item.issue:
+            item = replace(item, issue=d.issue, material=replace(item.material,
+                           metadata=dict(item.material.metadata, issue_id=d.issue)))
+        return item
     material, name, fmt = inputs.get('material'), inputs.get('filename'), inputs.get('format')
     if parent:
         material, = parent['materials']
@@ -46,9 +51,11 @@ def _body(ctx, goal, route, parent):
         name = d.issue + '.json' if fmt == 'json' else asset_filename(entry)
     item = accepted_original(ctx.space, ctx.box, slot, d.issue, material, name, fmt, inputs.get('sha256'),
                              decode=bool(route.mask))
+    if d.edition and d.edition != item.material.identity.sha256:
+        raise ValueError('goals.edition_mismatch')
     if parent:
         evidence = next((fact for fact in reversed(material.lineage)
-                         if isinstance(fact, FetchEvidence)), None)
+                         if isinstance(fact, FetchEvidence)), parent.get('acquisition_evidence'))
         if evidence is None or evidence.material_identity != material.identity:
             raise ValueError('goals.acquisition_receipt_required')
         receipt = dict(item.evidence, origin='network', request_identity=evidence.request_identity,
@@ -82,7 +89,8 @@ def prepare(ctx, step):
     if kind == 'deliver':
         return ctx.deliver(goal)
     if kind == 'check':
-        query = IssueQuery(mode='exact', issues=(d.issue,), evaluated_at=ctx.request.known_at,
+        query = IssueQuery(mode='rolling' if d.issue == 'rolling' else 'exact',
+                           issues=() if d.issue == 'rolling' else (d.issue,), evaluated_at=ctx.request.known_at,
                            formats=(goal.inputs['format'],) if goal.inputs.get('format') else ())
         args = {'query': query}
         if 'listing' in goal.inputs:
@@ -90,7 +98,10 @@ def prepare(ctx, step):
         return Call(d.series, args, {})
     if kind == 'fetch':
         selection = goal.inputs.get('selection', parent.get('selection'))
-        _selection(selection, d, ctx.request.known_at)
+        entry = _selection(selection, d, ctx.request.known_at)
+        if parent.get('material') is not None:
+            return dict(materials=(parent['material'],), asset=entry,
+                        acquisition_evidence=parent.get('acquisition_evidence'))
         return Call(d.series, {'selection': selection}, {})
     if kind == 'original':
         source = _body(ctx, goal, route, parent)
@@ -104,6 +115,10 @@ def prepare(ctx, step):
         payload = ({'physical': item.physical} if getattr(item, 'physical', None) is not None
                    else {'material': item.material})
         issue = {'issue_id': d.issue, 'source_name': item.filename, 'as_of': d.issue}
+        if d.table:
+            owner = service(ctx.space._catalog, d.series)
+            options = owner.extraction_options(d.series, route.mask, issue)
+            return Call(d.series, dict(payload, issue=issue), {'format': item.format, **options})
         return Call(d.series, dict(payload, issue=issue), {'format': item.format, 'fields': route.mask})
     if kind == 'records':
         ref = route.entrance.reference
@@ -115,6 +130,8 @@ def prepare(ctx, step):
     if kind == 'project':
         owner = service(ctx.space._catalog, d.series)
         source = parent['dataset']
+        if d.table:
+            return {'dataset': owner.project_table(source, d)}
         if hasattr(owner, 'project_regions'):
             table = owner.project_regions(source, goal.select or (), profile=d.profile, regions=d.regions)
         else:
@@ -156,6 +173,8 @@ def finish(ctx, step, call, result):
         outputs['asset'] = _selection(call.inputs['selection'], d, ctx.request.known_at)
     if step.kind == 'extract':
         owner = service(ctx.space._catalog, d.series)
+        if d.table:
+            return {'dataset': owner.native_tables(outputs['dataset'])}
         table = owner.native(outputs['dataset'], profile=owner.default_profile(d.series), selection=route.mask)
         if table.series != d.series or table.issue != d.issue:
             raise ValueError('goals.occurrence_mismatch')

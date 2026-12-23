@@ -133,7 +133,7 @@ class SpaceAccess(CandidateAccess, PublicationAccess, TransferAccess):
             return process_original(self, target, issue, **options)
 
     def inspect_inventory(self, target, *, issues=(), roles=('originals', 'records'), asset_id=None,
-                          profile='', selection='', purpose='source', verify=False, limit=256, cursor='',
+                          profile='', selection='', table='', edition='', purpose='source', verify=False, limit=256, cursor='',
                           processing=None):
         """Return a local evidence cut without creating folders, repairing files or contacting publishers."""
         from stratbox.shared.data.space.inventory import InventoryCandidate
@@ -168,11 +168,12 @@ class SpaceAccess(CandidateAccess, PublicationAccess, TransferAccess):
                     state = 'inaccessible'
                 candidates.append(InventoryCandidate(
                     target, route.asset_id, meta.get('issue', ''), role, ref.key, ref.sha256, ref.size, state,
-                    meta.get('profile_id', meta.get('schema', '')), meta.get('selection_id', '')))
+                    meta.get('profile_id', meta.get('schema', '')), meta.get('selection_id', ''),
+                    meta.get('descriptor', {}).get('table', ''), meta.get('descriptor', {}).get('edition', '')))
                 if len(candidates) > 100_000:
                     raise ValueError('space.inventory_limit')
         query = dict(target=target, asset=route.asset_id, issues=issues, roles=roles, profile=profile,
-                     selection=selection, purpose=purpose, closed=True, limit=limit, cursor=cursor)
+                     selection=selection, table=table, edition=edition, purpose=purpose, closed=True, limit=limit, cursor=cursor)
         options = {} if processing is None else dict(processing)
         if {'candidates', 'query'} & options.keys():
             raise ValueError('inventory.scope_conflict')
@@ -182,10 +183,13 @@ class SpaceAccess(CandidateAccess, PublicationAccess, TransferAccess):
 
     def resolve(self, target, role='originals', issue=None, *, asset_id=None, table=None,
                 member=None, revision=None, build=None, snapshot_id=None,
-                profile=None, selection=None):
+                profile=None, selection=None, edition=None):
         """Pick one member within one edition. A missing table never falls back to an older build."""
         self._check()
         refs = self.inventory(target, role=role, issue=issue, asset_id=asset_id)
+        if edition is not None:
+            refs = tuple(r for r in refs if (r.metadata.get('descriptor', {}).get('edition')
+                         if role == 'records' else r.sha256) == edition)
         if profile is not None or selection is not None:
             if role != 'records' or not profile or not selection:
                 raise ValueError('records.selection_mismatch')

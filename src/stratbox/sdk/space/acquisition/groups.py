@@ -35,10 +35,23 @@ def retain(space, *, profile, selection, dataset, group, asset_id, expected_gene
     if issue_key(issue) != issue or not selection:
         raise ValueError('records.selection_mismatch')
     scope = fingerprint((target, route.asset_id, issue, table, profile.identity, selection))
+    edition = dataset.edition if dataset is not None else group['descriptor']['edition']
+    owner = None
+    if getattr(space._catalog.domains.get(target), 'statistical_service', None):
+        from stratbox.actions.preparation.selection import service
+        owner = service(space._catalog, target)
+    if hasattr(owner, 'filename'):
+        from stratbox.shared.data.space.statistical_csv import verify_group
+        value = dataset if dataset is not None else verify_group(group, profile, selection, purpose=purpose)['dataset']
+        owner.verify(value)
+        # Revisions have independent immutable slots. Within one edition the
+        # optimistic generation and no-regression checks remain unchanged.
+        scope = fingerprint((scope, edition))
     prefix = '/'.join((route.prefix, partition(route, issue), route.slot, 'profiles', scope))
     member = 'table/part-0001.csv'
-    filename = record_names(space.routes, route, issue, (member,), 'table',
-                            profile=profile.id, selection=scope)[member]
+    filename = (owner.filename(target, issue, table, selection, edition) if hasattr(owner, 'filename')
+                else record_names(space.routes, route, issue, (member,), 'table',
+                                  profile=profile.id, selection=scope)[member])
     provider = RecordCommit(space.store, prefix, filename, asset=route.asset_id, target=target, issue=issue,
                             table=table, profile=profile, selection=selection, source_identity=identity,
                             expected_generation=expected_generation)
@@ -104,5 +117,11 @@ def reopen(space, reference, profile, selection, purpose):
                         metadata={k: metadata[k] for k in ('issue', 'schema', 'profile_id', 'selection_id')})
     with space.box() as box:
         registered = profile is not None and profile.id in space._catalog.statistics.record_profiles
-        return invoke(box, 'operation.records.open', dict(options, material=material, claim=descriptor),
+        result = invoke(box, 'operation.records.open', dict(options, material=material, claim=descriptor),
                       target=descriptor['target'] if registered else None)
+    if registered and getattr(space._catalog.domains.get(descriptor['target']), 'statistical_service', None):
+        from stratbox.actions.preparation.selection import service
+        owner = service(space._catalog, descriptor['target'])
+        if hasattr(owner, 'project_table'):
+            owner.verify(result['dataset'])
+    return result

@@ -19,10 +19,12 @@ class InventoryCandidate:
     state: str
     profile: str = ''
     selection: str = ''
+    table: str = ''
+    edition: str = ''
 
     def __post_init__(self):
         if (not all(isinstance(x, str) for x in (self.target, self.asset, self.issue,
-                self.role, self.key, self.sha256, self.profile, self.selection))
+                self.role, self.key, self.sha256, self.profile, self.selection, self.table, self.edition))
                 or not self.target or not self.asset or not self.key
                 or Position(self.role) == Position.EXTERNAL
                 or not re.fullmatch('[a-f0-9]{64}', self.sha256)
@@ -35,7 +37,7 @@ def inspect_page(candidates, query):
     """Page a bounded, already authorised cut. Never open a path from a claim."""
     if (type(candidates) is not tuple or len(candidates) > 100_000
             or set(query) - {'target', 'asset', 'roles', 'issues', 'profile', 'selection',
-                             'purpose', 'limit', 'cursor', 'closed'}):
+                             'purpose', 'limit', 'cursor', 'closed', 'table', 'edition'}):
         raise ValueError('inventory.invalid_cut')
     target, asset = query['target'], query['asset']
     issues, roles = query['issues'], query['roles']
@@ -56,7 +58,7 @@ def inspect_page(candidates, query):
             raise ValueError('inventory.scope_conflict')
         keys.add(item.key)
         if item.role == 'records' and any(query.get(k) and query[k] != getattr(item, k)
-                                          for k in ('profile', 'selection')):
+                                          for k in ('profile', 'selection', 'table', 'edition')):
             continue
         selected.append(item)
     selected.sort(key=lambda c: (c.issue, c.role, c.key))

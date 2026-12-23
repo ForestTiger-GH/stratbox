@@ -53,6 +53,7 @@ class RecordCommit:
         metadata = dict(coverage_complete=coverage.complete, denominator_identity=denominator,
                         controls=coverage.controls, target=slot['target'], asset_id=slot['asset'], issue=slot['issue'],
                         issue_id=slot['issue'], schema=descriptor['schema'], writer=descriptor['writer'],
+                        table=descriptor['table'], edition=descriptor['edition'],
                         profile_id=descriptor['profile_id'], selection_id=slot['selection_id'],
                         table_sha256=descriptor['sha256'], row_count=descriptor['row_count'],
                         descriptor=descriptor, request=request, group_identity=group['identity'],

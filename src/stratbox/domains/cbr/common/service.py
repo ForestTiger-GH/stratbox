@@ -4,6 +4,7 @@ from datetime import timedelta
 
 from stratbox.actions.model import MethodRef
 from stratbox.actions.model.domains import CommandSpec
+from stratbox.actions.model.reuse import WorkDependency
 from stratbox.actions.model.parameter_profiles import parameter_contracts
 from stratbox.domains.cbr.methods.records.workbooks import PROFILE, native_tables, project, verify
 from stratbox.shared.data.codecs.identity import fingerprint
@@ -25,6 +26,12 @@ def declare(record):
         return record
     commands = dict(record.commands)
     spec = commands['command.observations.align']
+    if book.layout in ('A', 'R', 'M'):
+        commands['command.workbook.decode'] = CommandSpec(MethodRef(
+            'stratbox.domains.cbr.methods.tables.statistics.extraction:decode',
+            work_dependencies=(WorkDependency('workbook_parser', 'revision', 'workbook.physical.v2'),)),
+            commands['command.table.interpret'].settings, spec.applicability,
+            parameters=parameter_contracts(('fields', 'statistical_selection')))
     commands['command.observations.standardise'] = CommandSpec(
         MethodRef('stratbox.domains.cbr.methods.alignment.sheets:standardise'),
         spec.settings, spec.applicability, parameters=parameter_contracts(('properties', 'languages', 'use')))
@@ -116,3 +123,11 @@ def filename(target, issue, table, selection, edition):
     book = BOOKS[target]
     part = '' if selection == 'full' else '-part-' + fingerprint(selection)[:12]
     return f"{book.stem}-{issue}-{table.replace('.', '-')}{part}-{edition[:12]}.csv"
+
+
+def extraction_options(series, mask, issue):
+    book = BOOKS[series]
+    if book.layout == 'X':
+        return {}  # workbook controls span all nine debt and issuance roles
+    issue['sheet_roles'] = mask
+    return {} if book.layout == 'F' else {'fields': mask}

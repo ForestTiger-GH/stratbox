@@ -100,7 +100,8 @@ def lower(request, demands, inventory, binding):
                     if 'originals' in goal.retain:
                         writes.append(add('save_original', key, (source,)))
                 if d.fields:
-                    value = add('project', key, (native,), context=(d.profile, d.fields, d.controls, d.regions))
+                    value = add('project', key, (native,), context=(d.profile, d.fields, d.controls, d.regions,
+                                                                  d.table, d.periods, d.edition))
                     if 'records' in goal.retain:
                         writes.append(add('save_records', key, (value,), context=d.profile))
                     if d.properties:

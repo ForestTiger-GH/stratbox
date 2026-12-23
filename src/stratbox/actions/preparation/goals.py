@@ -100,6 +100,9 @@ class Goal:
     read_from: tuple[str, ...] | None = None
     scope: str | None = None
     regions: tuple[str, ...] | None = None
+    table: str | None = None
+    periods: tuple[str, ...] = ()
+    edition: str | None = None
 
     def __post_init__(self):
         _name(self.key)
@@ -113,9 +116,21 @@ class Goal:
             _name(self.action)
             if self.target is not None:
                 _name(self.target)
+        if self.table:
+            _name(self.table)
+        if self.edition is not None and not re.fullmatch('[a-f0-9]{64}', self.edition):
+            raise ValueError('goals.invalid_edition')
+        if self.periods:
+            days = tuple(date.fromisoformat(str(d)).isoformat() for d in self.periods)
+            if len(set(days)) != len(days):
+                raise ValueError('goals.duplicate_period')
+            object.__setattr__(self, 'periods', tuple(sorted(days)))
+        if ((self.table or self.periods or self.edition) and self.action
+                or (self.table or self.periods) and self.result == 'originals'):
+            raise ValueError('goals.invalid_table')
         for key in ('issue', 'aligned_date'):
             day = getattr(self, key)
-            if day is not None:
+            if day is not None and not (key == 'issue' and day == 'rolling'):
                 object.__setattr__(self, key, date.fromisoformat(str(day)).isoformat())
         for key in ('inputs', 'parameters'):
             value = getattr(self, key)
