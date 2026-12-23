@@ -63,8 +63,10 @@ def _parents(vector):
 
 
 def _row(source, edition):
-    row = {name: Decimal(str(value)) if type(value) is float else value
-           for name in _FIELDS for value in (source[name],)}
+    row = {name: source[name] for name in _FIELDS}
+    for name, value in row.items():
+        if type(value) is float:
+            row[name] = Decimal(str(value))
     row.update(period=source["as_of_date"], unit="RUB", scale=1_000_000,
                value_status="derived" if source["is_final_accepted"] else "unavailable")
     row["evidence_ref"] = fingerprint((edition, row))
@@ -86,10 +88,10 @@ def _check_cell(row, table, metric):
             or (row["exact_value"] is not None) != (row["value_precision"] == "EXACT")
             or row["value_precision"] not in (("EXACT", "PUBLISHED") if accepted else ("NONE",))
             or accepted and not row["fact_id"]):
-        raise StratboxValueError("sors.invalid_regional_fact")
+        raise StratboxValueError("sors.content_identity_mismatch")
     for side in ("lower", "upper"):
         if (row[side + "_bound"] is None) != row[side + "_unbounded"]:
-            raise StratboxValueError("sors.invalid_regional_interval")
+            raise StratboxValueError("sors.content_identity_mismatch")
     evidence = {k: v for k, v in row.items() if k != "evidence_ref"}
     if row["evidence_ref"] != fingerprint((table.edition, evidence)):
         raise StratboxValueError("sors.content_identity_mismatch")
@@ -107,15 +109,17 @@ def validate_records(table, metric):
             or basis["publication_step"] <= 0 or date.fromisoformat(table.issue).isoformat() != table.issue
             or tuple(sorted(CONTROLS)) != table.coverage.controls
             or table.coverage.pending_controls or table.coverage.eligible_uses != ("analysis",)):
-        raise StratboxValueError("sors.invalid_record_basis")
-    expected = set(product(basis["regions"], basis["classes"]))
-    if not expected or len(expected) != len(table.rows):
-        raise StratboxValueError("sors.incomplete_regional_matrix")
+        raise StratboxValueError("sors.input_dependencies_invalid")
+    regions, classes = basis["regions"], basis["classes"]
+    if (not regions or not classes or len(regions) * len(classes) != len(table.rows)
+            or len(set(regions)) != len(regions) or len(set(classes)) != len(classes)):
+        raise StratboxValueError("sors.content_identity_mismatch")
+    expected = set(product(regions, classes))
     for row in table.rows:
         _check_cell(row, table, metric)
         expected.discard(tuple(row[key] for key in KEY))
     if expected:
-        raise StratboxValueError("sors.incomplete_regional_matrix")
+        raise StratboxValueError("sors.content_identity_mismatch")
     return table
 
 
@@ -138,7 +142,9 @@ def _table(metric, issue, basis, rows):
 
 def project(dataset):
     """Require the sealed strict result, complete source vector and matching public rows."""
+    from stratbox.shared.reference.assets import qualified_reference_use
     from .admission import validate_bundle_context
+    from .assembly import _identities
     from .identity import validate_content
     from .inputs.validation import validate_source_bundle
     from .results import SorsRestorationResult
@@ -154,11 +160,16 @@ def project(dataset):
     validate_content(result)
     validate_bundle_context(bundle)
     validate_source_bundle(bundle, raise_on_error=True)
+    classifier = qualified_reference_use(bundle.lineage, package="stratbox.shared.reference.okved2", role="data")
     rules = result.run_config.rules_fingerprint
     if (summary.strict_status != "OPTIMAL" or summary.deterministic_status != "FIXED_POINT"
             or set(summary.portfolio_scopes) != set(PORTFOLIO_SCOPES)
-            or not dataset.issue_id == summary.as_of_date == bundle.as_of_date
-            or bundle.publication_step != summary.publication_step
+            or not dataset.issue_id == summary.as_of_date == bundle.as_of_date == result.run_config.as_of_date
+            or not bundle.publication_step == summary.publication_step == result.run_config.publication_step
+            or _identities(bundle, result.run_config) != (
+                summary.dataset_id, summary.strict_model_id, summary.execution_run_id)
+            or summary.regional_metric_rows != len(dataset.rows)
+            or set(bundle.source_grid["as_of_date"]) != {summary.as_of_date}
             or dataset.semantics.get("rules_fingerprint") != rules
             or dataset.lineage != tuple(bundle.lineage) or result.evidence.inputs != tuple(bundle.lineage)
             or dataset.rows != observation_rows(result.regional_okved2_grid)):
@@ -168,6 +179,8 @@ def project(dataset):
                    if item.status == "resolved")
     basis = dict(
         inputs=vector, source_bundle=bundle.evidence.output.sha256, result=result.evidence.output.sha256,
+        classifier=classifier.reference_id, classifier_sha256=classifier.identity.sha256,
+        classifier_snapshot=classifier.snapshot_identity.sha256, input_method=bundle.method_fingerprint,
         dataset_id=summary.dataset_id, strict_model_id=summary.strict_model_id,
         execution_run_id=summary.execution_run_id, rules_fingerprint=rules,
         strict_status=summary.strict_status, deterministic_status=summary.deterministic_status,
@@ -181,6 +194,6 @@ def project(dataset):
         if (row["metric"] not in groups or row["strict_model_id"] != summary.strict_model_id
                 or row["rules_fingerprint"] != rules or row["evidence_layer"] != "PRIMARY"
                 or row["unit"] != "million_rubles"):
-            raise StratboxValueError("sors.invalid_regional_fact")
+            raise StratboxValueError("sors.content_identity_mismatch")
         groups[row["metric"]].append(_row(row, basis["result"]))
     return {TABLES[m]: _table(m, dataset.issue_id, basis, rows) for m, rows in groups.items()}
