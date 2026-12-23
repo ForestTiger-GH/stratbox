@@ -27,6 +27,7 @@ FUND_SHARES = author_source(SeriesSpec(
     id="minfin.nwf.preferred_shares",
     publication=author_source(PublicationSpec("minfin.nwf.preferred_shares", "National Wealth Fund: fund_shares", FUND_INDEX, frozenset({"docx"}), "monthly", settings=FUND_SHARES_PUBLICATION), PUBLICATION_PROFILE),
     semantics=ObservationSemantics(("metric", "subject", "period", "unit", "perimeter"), "row_specific", units="row_specific", settings=FUND_SHARES_TABLE),
+    statistical_service='stratbox.domains.minfin.document_records',
     commands={
         "command.request.prepare": CommandSpec(MethodRef("stratbox.domains.minfin.methods.publications.requests:prepare_request"), FUND_SHARES_PUBLICATION, Applicability(), parameters=parameter_contracts(('role', 'url')), direct_errors=METHODS_PUBLICATIONS_PREPARE_REQUEST),
         "command.publication.scan": CommandSpec(MethodRef("stratbox.domains.minfin.methods.publications.discovery:scan"), FUND_SHARES_PUBLICATION, Applicability(), parameters=parameter_contracts(('url',)), direct_errors=METHODS_PUBLICATIONS_SCAN),

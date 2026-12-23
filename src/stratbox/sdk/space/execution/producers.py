@@ -198,7 +198,8 @@ def prepare(ctx, step):
                 return Call(d.series, {'material': item.material, 'issue': dict(issue, roles=route.mask, independent=True)},
                             {'issue_id': d.issue, 'format': item.format})
             return Call(d.series, {'material': item.material, 'issue': {
-                'issue_id': item.issue, 'source_name': item.filename}}, {})
+                'issue_id': item.issue, 'source_name': item.filename}},
+                {'format': item.format} if d.codec == 'statement' else {})
         if d.table:
             owner = service(ctx.space._catalog, d.series)
             options = owner.extraction_options(d.series, route.mask, issue)

@@ -119,6 +119,7 @@ def lower(request, demands, inventory, binding):
                                     context=goal.parameters['transcription'])
                     else:
                         extraction = {'group': 'operation.records.extract_group',
+                                      'statement': 'operation.series.extract_document',
                                       'delivery': 'operation.series.extract_workbook',
                                       'matrix': 'operation.series.extract_workbook'}.get(d.codec, 'operation.series.extract_any')
                         native = add('extract', key, (source,), action=extraction,
@@ -138,7 +139,7 @@ def lower(request, demands, inventory, binding):
                     if d.properties and d.codec == 'group':
                         value = add('align_group', key, (value,), context=(d.series, d.table, goal.select, d.regions))
                     elif d.properties:
-                        if d.codec in ('delivery', 'matrix'):
+                        if d.codec in ('delivery', 'matrix', 'statement'):
                             value = add('validate_selection', key, (value,),
                                         action='command.observations.validate', context=d.series)
                         action = ('operation.observations.align' if 'comparable' in d.properties

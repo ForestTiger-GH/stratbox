@@ -27,6 +27,7 @@ FUND_DEPOSITS = author_source(SeriesSpec(
     id="minfin.nwf.veb_deposits",
     publication=author_source(PublicationSpec("minfin.nwf.veb_deposits", "National Wealth Fund: fund_deposits", FUND_INDEX, frozenset({"doc"}), "monthly", settings=FUND_DEPOSITS_PUBLICATION), PUBLICATION_PROFILE),
     semantics=ObservationSemantics(("metric", "subject", "period", "unit", "perimeter"), "row_specific", units="row_specific", settings=FUND_DEPOSITS_TABLE),
+    statistical_service='stratbox.domains.minfin.document_records',
     commands={
         "command.request.prepare": CommandSpec(MethodRef("stratbox.domains.minfin.methods.publications.requests:prepare_request"), FUND_DEPOSITS_PUBLICATION, Applicability(), parameters=parameter_contracts(('role', 'url')), direct_errors=METHODS_PUBLICATIONS_PREPARE_REQUEST),
         "command.publication.scan": CommandSpec(MethodRef("stratbox.domains.minfin.methods.publications.discovery:scan"), FUND_DEPOSITS_PUBLICATION, Applicability(), parameters=parameter_contracts(('url',)), direct_errors=METHODS_PUBLICATIONS_SCAN),

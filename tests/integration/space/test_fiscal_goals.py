@@ -64,3 +64,16 @@ def test_calendar_lag_and_ratio_round_trip():
     gap = matrix(HEADLINES, headers=('January 2011', 'January 2013'))
     with pytest.raises(ExecutionFailure, match='selected_period_missing'):
         calculate_change({'observations': gap}, BUDGET_CHANGES.settings, {})
+
+
+def test_all_fund_tables_share_an_index_but_conversion_is_local(tmp_path):
+    from stratbox.sdk.space.planning.named import bind, intent
+    goals = tuple(Goal(name, target='minfin.nwf.' + name, result='records')
+                  for name in ('volume', 'preferred_shares', 'veb_deposits', 'flows'))
+    with DataSpace.open(tmp_path, network='registered') as space:
+        if not all(space.network_allowed(goal.target) for goal in goals):
+            pytest.skip('External providers are unavailable in this host profile')
+        graph = bind(space, intent(space, Request(goals, network='registered', read_from=('external',))))
+        assert sum(step.kind == 'index' for step in graph.steps) == 1
+        assert sum(step.action == 'operation.series.extract_document' for step in graph.steps) == 3
+        assert sum(step.action == 'operation.series.extract_workbook' for step in graph.steps) == 1

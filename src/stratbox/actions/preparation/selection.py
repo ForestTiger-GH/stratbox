@@ -223,7 +223,7 @@ def close(catalog, request, goal):
     # The source occurrence, supplied pins and read authority form one access partition.
     partition = fingerprint((goal.target, day, goal.inputs, goal.read_from,
                              request.network, request.known_at, goal.edition))
-    landing = getattr(getattr(record.publication, 'settings', None), 'index_url', '') if codec == 'matrix' else ''
+    landing = getattr(getattr(record.publication, 'settings', None), 'index_url', '') if codec in ('matrix', 'statement') else ''
     if goal.result == 'originals':
         return Demand(goal.key, goal.target, day, partition=partition, edition=goal.edition or '',
                       codec=codec, landing=landing)
@@ -234,7 +234,7 @@ def close(catalog, request, goal):
                 or goal.result not in ('records', 'aligned')
                 or goal.result == 'aligned' and not hasattr(owner, 'align')
                 or codec == 'group' and (goal.select and goal.result != 'aligned' or goal.periods)
-                or codec == 'matrix' and goal.regions
+                or codec in ('matrix', 'statement') and goal.regions
                 or 'records' in goal.retain and (goal.regions or goal.periods or goal.select)
                 or 'dataset' in entrance):
             raise ValueError('goals.invalid_compact_selection')

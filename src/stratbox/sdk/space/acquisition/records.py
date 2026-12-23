@@ -51,12 +51,14 @@ def _material(ref, data, max_rows):
     return Material(data, 'text/csv', meta['target'], charset='utf-8', metadata=evidence), claim
 
 
-def record_eligible(space, ref, target, parameters=None):
+def record_eligible(space, ref, target, parameters=None, *, anchored=False):
     """Admit complete, replayable source results under the exact interpretation."""
     meta = ref.metadata
+    partial_grid = (anchored and meta.get('coverage') == 'partial'
+                    and tuple(meta.get('findings', ())) == ('minfin.document.anchored_grid_only',))
     if (ref.role != 'records' or meta.get('schema') != SCHEMA or meta.get('writer') != WRITER
             or meta.get('target') != target or not meta.get('dataset_shell')
-            or meta.get('table_sha256') != ref.sha256 or meta.get('coverage') != 'complete'
+            or meta.get('table_sha256') != ref.sha256 or not (partial_grid or meta.get('coverage') == 'complete')
             or not meta.get('dataset_identity') or meta.get('forms_signature')
             or meta.get('period_selection') or not meta.get('row_count')):
         return False
