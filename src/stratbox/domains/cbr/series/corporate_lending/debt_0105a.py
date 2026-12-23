@@ -59,7 +59,7 @@ DEBT_0105A = author_source(SeriesSpec(
         "command.table.interpret": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.interpretation.industries:interpret"),
             DEBT_0105A_TABLE, Applicability(source_ids=frozenset({DEBT_0105A_PUBLICATION.series_id})),
-         parameters=parameter_contracts(('issue_id', 'source_name')), direct_errors=METHODS_INTERPRETATION_INDUSTRIES_INTERPRET),
+         parameters=parameter_contracts(('issue_id', 'source_name', 'fields')), direct_errors=METHODS_INTERPRETATION_INDUSTRIES_INTERPRET),
     }),
 ), SourceProfile(
     measurement='credit_debt_stock',

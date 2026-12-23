@@ -21,14 +21,17 @@ def interpret(inputs, settings, context):
         or tables.material.metadata.get("name") or "")
     if not source_name:
         raise StratboxValueError("cbr.industry_source_name_required")
+    from stratbox.domains.cbr.methods.tables.corporate_lending.industry.contracts import IndustrySelection
+    fields = parameters.get('fields')
+    selection = IndustrySelection(None if fields is None else tuple(fields))
     if settings.kind == "industry_debt":
         from stratbox.domains.cbr.methods.tables.corporate_lending.debt.parser import parse_cbr_0105a_debt_corp_excel_bytes
         parsed = parse_cbr_0105a_debt_corp_excel_bytes(source_identity, source_name=source_name,
-            decoded=workbook, checkpoint=context.checkpoint)
+            decoded=workbook, selection=selection, checkpoint=context.checkpoint)
     else:
         from stratbox.domains.cbr.methods.tables.corporate_lending.issuance.parser import parse_workbook
         parsed = parse_workbook(source_identity, source_name=source_name,
-            decoded=workbook, checkpoint=context.checkpoint)
+            decoded=workbook, selection=selection, checkpoint=context.checkpoint)
     if parameters.get("issue_id") not in {None, "", parsed.report_date}:
         raise StratboxValueError("cbr.industry_issue_date_mismatch")
     frame = parsed.df_stream
@@ -40,7 +43,14 @@ def interpret(inputs, settings, context):
             "inline" if hasattr(tables.material, "data") else "reference_only", settings.series_id),))
     parsed = replace(parsed, evidence=seal)
     from stratbox.domains.cbr.methods.tables.corporate_lending.observations import cell_number
-    cells = {sheet.name: {cell.coordinate: cell for cell in sheet.cells} for sheet in workbook.sheets}
+    # The parser still validates the complete publication. Bound the exact-token
+    # lookup to the columns that actually enter the requested statistical table.
+    selected_columns = set(zip(frame["source_sheet_name"], frame["source_column"]))
+    cells = {}
+    for sheet in workbook.sheets:
+        columns = {column for name, column in selected_columns if name == sheet.name}
+        cells[sheet.name] = {cell.coordinate: cell for cell in sheet.cells
+                             if cell.coordinate.rstrip('0123456789') in columns}
     rows = []
     # Bound temporary dictionaries while preserving pandas scalar conversion.
     sources = (source for start in range(0, len(frame), 1024)
@@ -79,6 +89,10 @@ def interpret(inputs, settings, context):
     diagnostics = getattr(parsed, "validation_issues", ())
     findings = tuple(sorted({str(getattr(item, "code", item)) for item in diagnostics}))
     assessment = Assessment("partial" if findings else "complete", findings)
-    dataset = SourceDataset(settings.series_id, tuple(rows), {"source": settings.kind}, str(parameters.get("issue_id", parsed.report_date)),
+    semantics = {"source": settings.kind, "filename": source_name, "source_size": source_identity.size,
+                 "source_sha256": source_identity.sha256, "sheet_names": tuple(sheet.name for sheet in workbook.sheets),
+                 "industry_selection": selection.industry_codes,
+                 "source_validation_scope": parsed.source_validation_scope}
+    dataset = SourceDataset(settings.series_id, tuple(rows), semantics, parsed.report_date,
         (source_identity,), assessment, native=parsed, source_uses=(source_use(settings.series_id, parsed.report_date, source_identity),))
     return {"dataset": dataset, "assessment": assessment}

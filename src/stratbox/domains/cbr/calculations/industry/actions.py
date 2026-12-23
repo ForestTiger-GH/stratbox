@@ -4,25 +4,19 @@ from collections import defaultdict
 from datetime import date, timedelta
 import calendar
 from stratbox.shared.data.codecs.identity import fingerprint
-from decimal import Decimal, localcontext
+from decimal import Decimal
 from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.data.datasets.models import DerivedDataset, SourceDataset
 
-AGRICULTURE = "agriculture_hunting_services"
-FORESTRY_AGRICULTURE = "agriculture_hunting_forestry"
-FOOD = "manufacturing_food_beverages_tobacco"
-MACHINERY = "manufacturing_machinery_agriculture_forestry"
-WOOD = "manufacturing_wood_products"
+from stratbox.domains.cbr.common.industry_formulas import (
+    AGRICULTURE, FORESTRY_AGRICULTURE, FOOD, MACHINERY, WOOD, FORMULAS as _FORMULAS, amount,
+)
 
 
 _NATIVE_SOURCES = {
     'industry_debt': ('cbr.corporate_lending.debt_0105a', 'cbr.corporate_lending.debt_apk', 'stock'),
     'industry_issuance': ('cbr.corporate_lending.issuance_0104a', 'cbr.corporate_lending.issuance_apk', 'flow'),
 }
-_FORMULAS = (
-    ('lpk', ((WOOD, 1), (FORESTRY_AGRICULTURE, 1), (AGRICULTURE, -1))),
-    ('apk', ((FOOD, 1), (MACHINERY, 1), (WOOD, 1), (FORESTRY_AGRICULTURE, 1))),
-)
 REQUIRED = frozenset(name for _, formula in _FORMULAS for name, _ in formula)
 
 
@@ -121,20 +115,13 @@ def calculate(inputs, settings, context):
                 value = None
                 findings.add("cbr.apk_missing_operand_values")
             else:
-                numbers = tuple(Decimal(str(row['value'])) for row in source_rows)
-                if not all(number.is_finite() for number in numbers):
-                    raise StratboxValueError("cbr.apk_finite_operands_required")
-                span = max(number.adjusted() for number in numbers) - min(number.as_tuple().exponent for number in numbers) + 4
-                if span > 100000:
-                    raise StratboxValueError("cbr.apk_precision_limit")
-                with localcontext() as arithmetic:
-                    arithmetic.prec = max(28, span)
-                    value = sum(number * weight for number, (_, weight) in zip(numbers, formula, strict=True))
+                value = amount(formula, {role: operands[role]['value'] for role, _ in formula})
             evidence = tuple(str(row['evidence_ref']) for row in source_rows)
             row = dict(source_rows[0])
             row.update(metric=metric, value=value, value_status="derived" if value is not None else "missing",
                 metric_label="АПК" if metric == "apk" else "ЛПК", metric_order=27 if metric == "apk" else 28,
-                raw_token=None, evidence_ref="cbr.industry_formula:" + metric,
+                raw_token=None, evidence_ref=fingerprint((metric, formula, evidence, value,
+                    tuple(source['value'] for source in source_rows))),
                 operands=evidence)
             output.append(row)
     assessment = Assessment('partial' if findings or not dataset.assessment.complete else 'complete',

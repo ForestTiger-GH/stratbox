@@ -59,7 +59,7 @@ ISSUANCE_0104A = author_source(SeriesSpec(
         "command.table.interpret": CommandSpec(
             MethodRef("stratbox.domains.cbr.methods.interpretation.industries:interpret"),
             ISSUANCE_0104A_TABLE, Applicability(source_ids=frozenset({ISSUANCE_0104A_PUBLICATION.series_id})),
-         parameters=parameter_contracts(('issue_id', 'source_name')), direct_errors=METHODS_INTERPRETATION_INDUSTRIES_INTERPRET),
+         parameters=parameter_contracts(('issue_id', 'source_name', 'fields')), direct_errors=METHODS_INTERPRETATION_INDUSTRIES_INTERPRET),
     }),
 ), SourceProfile(
     measurement='credit_issuance_flow',

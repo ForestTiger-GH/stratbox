@@ -7,15 +7,12 @@ only controls which validated observations are materialized in the result.
 from __future__ import annotations
 
 from stratbox.shared.errors import StratboxValueError
+from stratbox.domains.cbr.common.industry_formulas import COMPONENTS, terms
 
 from stratbox.domains.cbr.methods.tables.corporate_lending.industry.contracts import IndustrySelection
 
 SELECTION_METHOD = "cbr.industries.selection"
-APK_COMPONENT_CODES = (
-    "agriculture_hunting_services", "agriculture_hunting_forestry",
-    "manufacturing_food_beverages_tobacco", "manufacturing_machinery_agriculture_forestry",
-    "manufacturing_wood_products",
-)
+APK_COMPONENT_CODES = COMPONENTS
 
 
 def resolve_industry_codes(
@@ -39,14 +36,16 @@ def resolve_industry_codes(
     if len(set(requested)) != len(requested):
         raise StratboxValueError('cbr.industry_selection_invalid', context={'condition': 'code_duplicate',
             'actual_count': len(requested), 'duplicate_count': len(requested)-len(set(requested))})
-    unknown = set(requested) - (set(published_codes) | {'apk'})
+    unknown = set(requested) - (set(published_codes) | {'apk', 'lpk'})
     if unknown:
         from stratbox.shared.errors.context import reference_context
         raise StratboxValueError('cbr.industry_selection_invalid', context={'condition': 'code_unknown',
             'unknown_count': len(unknown), **reference_context(code_ref=sorted(unknown)[0])})
-    needed = set(requested) - {"apk"}
+    needed = set(requested) - {"apk", "lpk"}
     if "apk" in requested:
         needed.update(apk_ingredients)
+    if "lpk" in requested:
+        needed.update(role for role, _ in terms("lpk", "regional"))
     return tuple(code for code in published_codes if code in needed)
 
 

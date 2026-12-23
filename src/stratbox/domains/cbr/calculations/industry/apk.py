@@ -4,6 +4,9 @@ from __future__ import annotations
 from stratbox.shared.errors import StratboxValueError
 
 import pandas as pd
+from stratbox.domains.cbr.common.industry_formulas import (
+    AGRICULTURE as _AGRICULTURE_CODE, COMPONENTS, amount, terms,
+)
 
 from stratbox.domains.cbr.calculations.industry.contracts import IndustryApkCalculationResult as Cbr0105ADebtCorpApkCalculationResult
 from stratbox.domains.cbr.methods.tables.corporate_lending.industry.contracts import IndustrySpec as Cbr0105ADebtCorpIndustrySpec
@@ -33,19 +36,7 @@ CBR_0105A_DEBT_CORP_APK_FORMULA_RU = (
     "+ ЛПК"
 )
 
-_AGRICULTURE_CODE = "agriculture_hunting_services"
-_AGRICULTURE_AND_FORESTRY_CODE = "agriculture_hunting_forestry"
-_FOOD_CODE = "manufacturing_food_beverages_tobacco"
-_AGRICULTURAL_MACHINERY_CODE = "manufacturing_machinery_agriculture_forestry"
-_WOOD_PRODUCTS_CODE = "manufacturing_wood_products"
-
-CBR_0105A_DEBT_CORP_APK_SOURCE_INDUSTRY_CODES: tuple[str, ...] = (
-    _AGRICULTURE_CODE,
-    _AGRICULTURE_AND_FORESTRY_CODE,
-    _FOOD_CODE,
-    _AGRICULTURAL_MACHINERY_CODE,
-    _WOOD_PRODUCTS_CODE,
-)
+CBR_0105A_DEBT_CORP_APK_SOURCE_INDUSTRY_CODES = COMPONENTS
 
 _OBSERVATION_KEY = (
     "report_date",
@@ -160,7 +151,6 @@ def calculate_cbr_0105a_debt_corp_apk_industry(
         index=expected_index,
         columns=list(CBR_0105A_DEBT_CORP_APK_SOURCE_INDUSTRY_CODES),
     )
-    values = values.astype("Float64")
 
     missing_mask = values.isna()
     if missing_mask.any(axis=None):
@@ -179,16 +169,13 @@ def calculate_cbr_0105a_debt_corp_apk_industry(
             missing_by_industry=missing_by_industry,
         )
 
-    forestry_component = (
-        values[_AGRICULTURE_AND_FORESTRY_CODE]
-        - values[_AGRICULTURE_CODE]
-    )
-    lpk_value = values[_WOOD_PRODUCTS_CODE] + forestry_component
-    apk_value = (
-        values[_AGRICULTURE_CODE]
-        + values[_FOOD_CODE]
-        + values[_AGRICULTURAL_MACHINERY_CODE]
-        + lpk_value
+    # This legacy frame is a display projection. Share the exact formula with
+    # the statistical records path, converting only at its DataFrame boundary.
+    expression = terms('apk', 'regional')
+    apk_value = pd.Series(
+        [amount(expression, dict(zip(values.columns, cells, strict=True)))
+         for cells in values.itertuples(index=False, name=None)],
+        index=values.index, dtype=object,
     )
 
     calculated = apk_value.rename("apk_value").reset_index()
