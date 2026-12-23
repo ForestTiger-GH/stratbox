@@ -47,6 +47,8 @@ This request retains two native tables. The arrears check uses the matching prin
 | Retain both representations | `retain=("originals", "records")` |
 | Return data in memory | `retain=()` (default) |
 | Project one period | `periods=("2026-07-01",)` uses the source point or the interval end. A projection has a separate selection identity |
+| Project one published territory | `regions=("Российская Федерация",)` accepts the source row identity or its published label. A missing requested label fails the projection |
+| Reconstruct a local cut | Pass a timezone-aware `known_at` to `books.request` and choose the admitted managed inputs. A file supplied now cannot prove historical availability |
 | Request a dated book | Supply `issue="2026-07-01"` and the actual file name for supplied material |
 | Pin exact source bytes | `edition=edition` uses the full lowercase SHA-256 |
 | Read a named record independently | `space.resolve(series, "records", issue="rolling", profile="cbr.sheet.native", selection="full", table="debt.rub", edition=edition)` |
@@ -82,6 +84,23 @@ The parser keeps the source value, scale, raw token, period, sheet and cell refe
 The [CBR indicator list](../../src/stratbox/domains/cbr/common/indicators.py) owns I01–I18 with Russian and English titles, dimensions and quantity rules. [Project finance](../../src/stratbox/domains/cbr/common/escrow_indicators.py) owns the additional survey concepts. A native role, an indicator and a value's population are distinct keys. Regional totals, overlapping territories and borrower subsets require separate aggregation decisions.
 
 `overdue_share.<axis>` is a derived ratio. The calculation retains both operands and uses half-even rounding to 18 decimal places. Zero denominator, missing values and inconsistent amounts have explicit statuses. A retained overdue table with verified principal evidence can supply the ratio offline. A spreadsheet display can format that ratio as a percentage.
+
+## Reconcile a monetary publication
+
+Use the three native roles of one amount, edition and selection. Input order and physical row order can differ. The check joins the published territory or hierarchy, activity, period, unit, scale and perimeter. It reads no sibling implicitly and performs no additional network or file operations.
+
+```python
+roles = ("debt.total", "debt.rub", "debt.source_fx")
+request = books.request(series, tables=roles, material=body, filename=file.name)
+with DataSpace.open("statistics", mode="offline") as space:
+    with space.run(request) as run:
+        if run.outcome != "succeeded":
+            raise RuntimeError(run.coverage())
+        report = books.reconcile((run.goal(k).output("dataset") for k in roles), examples=4)
+        print(report["counts"], report["warnings"], report["samples"])
+```
+
+The exact residual is total minus RUB minus the published foreign component. The report retains the total and the three operand references in each sampled discrepancy. Its four counters are `exact`, `one_million` (absolute difference of one in whole millions of RUB), `other` and `unevaluated`. The latter covers omitted roles in a declared triple, missing coordinates and unreported values. A difference of one is compatible with independent rounding. It does not prove a rounding cause. Only C07 and C08 have a warning threshold above one million RUB. The check skips count, mixed-measure, single-denomination and derived roles. A report with `checked == 0` establishes no agreement. A nonzero residual never changes the reported value.
 
 ## Publish a coherent set
 
@@ -168,7 +187,7 @@ R denotes regional time series, A an activity or component history, X a dated in
 | F08 | `cbr.funding.funds_all` | `02_01_Funds_all.xlsx` | `02-01-client-components` | A · B3 |
 | F09 | `cbr.funding.budget_all` | `02_29_Budget_all.xlsx` | `02-29-budgets` | M · B3 |
 
-Role matching is local to the series. The original Unicode name, escaped name, visibility and physical part remain available in the probe. The matcher supports reviewed spellings and compact whitespace variants. Conflicting headings, unknown captions and multiple visible aliases of the same role require review. In C01 the fourth declared variant refers to ruble arrears. In H03 it means total debt including acquired rights. The sheet's position is never a sufficient key.
+Role matching is local to the series. The original Unicode name, escaped name, visibility and physical part remain available in the probe. The matcher supports reviewed spellings and compact whitespace variants. Conflicting headings, unknown captions and multiple visible aliases of the same role require review. C09 and C11 accept both short and explicit total arrears labels. On C07 a bare arrears label checks the measure, while the independent title supplies the denomination. In C01 the fourth declared variant refers to ruble arrears. In H03 it means total debt including acquired rights. The sheet's position is never a sufficient key.
 
 ## Qualification and limits
 
@@ -177,12 +196,16 @@ Role matching is local to the series. The original Unicode name, escaped name, v
 | P19.0–3 | Catalogue, bounded header probe, issue and edition identity, storage, snapshot heads and selective decoding. The probe reads the package structure and inspects up to eight rows by 32 columns of anchors. `occupied` counts cells with an XML value, inline string or formula element. `used_bounds` covers those cells. Merged range samples are capped at 64. A candidate still requires interpretation |
 | P19.4–6 | C01–06, H01–02 and F01–07 cover 55 regional roles. Full and filtered records have distinct identities. F06 excludes escrow and requires applicability from 2019-07-01. F07 is household escrow in the funding series |
 | P19.7–8 | C07 supplies six debt and arrears matrices. C08 supplies three issuance matrices. Workbook-wide source checks remain active. Add `apk.` or `lpk.` to the corresponding role for a calculated record. Keep the formula, controls and operands. See [industry records](cbr-industry-records.md) |
-| P19.9 | Regional inputs use compatible retained tables of the same edition. Publisher-shaped replicas and historical presentations are Wiki outputs. The original-workbook reader and earlier observation CSV comparison route remain available for existing coverage until full product parity is established |
-| P19.10 | C09–16, F08 and F09 cover 45 declared roles. C16 needs a verified issuance heading and an interval. F08 uses a restricted component list. F09 retains native values while the budget level and account perimeter remain unqualified |
+| P19.9 | Regional inputs use compatible retained tables of the same edition. Publisher-shaped replicas and historical presentations are Wiki outputs. The mart opens retained tables on demand and traces each metric to its own record. A pending correction blocks implicit reuse of an older eligible sibling. An explicit accepted snapshot can replay it. Keep the comparison routes through publisher parity |
+| P19.10 | C09–16, F08 and F09 cover 45 declared roles. C16 needs a verified issuance heading and an interval. F08 uses a restricted component list. F09 maps an identified budget level on credit institution accounts to I18. Unsupported components remain native |
 | P19.11 | H03–08 distinguish 36 roles, including acquired rights, amounts and counts. H09–11 provide nine mixed candidates. Weight, unit, period and label must support each mapped row. A rate is never summed across rows |
-| P19.12 | C17–18 use the district title, date and activity band. C19 distinguishes selected borrower counts. C20 benchmark structure stays native. [SORS](cbr-sors-snapshots.md) requires its own ten-source admission and produces six regional × activity debt and arrears records per accepted date. APK is outside the input set. Keep the model cutover conditional on the real June and July comparison |
+| P19.12 | C17–18 check the population and date against the title and require eight districts by sixteen activity groups for a complete full grid. C19 distinguishes loan counts and borrower counts. C20 maps identified balances including acquired rights to I09 with rate type and benchmark dimensions. [SORS](cbr-sors-snapshots.md) can retain 52 native inputs for ten mandatory sources and reopen them by snapshot. It produces six regional × activity debt and arrears records per accepted date. APK is outside the input set. Keep the model cutover conditional on the real June and July comparison |
 | P19.13 | [Project finance](cbr-escrow.md) handles the dated HTML and XLSX survey, historical aggregates, applicability and withheld values. Independent original retention, record retention and records-only Wiki replay use a separate target from F07 |
 | P19.14 | Use the named worksheet request for typed groups. Existing general source refresh and legacy comparison routes are distinct. OBS20 supports inventory only in this API. No automatic indicator expansion or physical Universe database is part of this route |
+
+## Component boundaries
+
+For F09 the [Bank of Russia Statistical Bulletin](https://www.cbr.ru/Collection/Collection/File/46682/Bbs2311r.pdf#page=212) informs the budget categories. For C20 the [Bank of Russia methodology](https://www.cbr.ru/statistics/pdko/sors/summary_methodology/) informs the balance perimeter and interest-rate categories. The [binding rules](../../src/stratbox/domains/cbr/common/components.py) require a dated monetary balance, a matching publication heading and compatible component ancestry. A fixed-rate portfolio has no benchmark. A floating-rate subgroup may have a named benchmark. These are portfolio amounts. A weighted average interest rate is a separate concept. An unsupported row keeps its native evidence and remains unresolved in the aligned result. A methodological definition alone cannot qualify any historical workbook.
 
 ## Repeat the qualification
 
@@ -194,7 +217,10 @@ Run the standard catalogue, worksheet, history, escrow and SORS tests with the r
 | `sheets` | Ordered arrays of raw caption, decision, proposed role or null, and signature for **every** tab, including hidden and unsupported tabs |
 | `qualified` | Complete list of the roles admitted for this specific file |
 | `checks` | At least one independent check per admitted role. Each check carries `table`, `cell` including the sheet and address, `period` as a date or two dates, `unit`, `scale`, `status` and `value` as an exact decimal string or null |
+| `currency_counts`, `currency_warnings` | Optional independent expected residual counters and number of warnings |
 
-Review the original cells independently. Include national, district, ordinary and overlapping territories, boundary dates, missing values and genuine zeroes. Cover revisions and title changes, year boundaries, leap February and early layouts. The gate compares combined and single-table identities and records elapsed time, Python allocation peaks, row counts, table identities and the census through pytest report properties. Python allocation peaks exclude native-library memory. Package reads, process RSS and scratch usage require separate measurement before making performance claims.
+Review the original cells independently. Include national, district, ordinary and overlapping territories, boundary dates, missing values and genuine zeroes. Cover revisions and title changes, year boundaries, leap February and early layouts. The gate compares single and combined identities, requires one materialization per request and checks that selection decodes no more cells than the combined request. The pytest properties capture the census, admission counts, materialized sheets and cells, package size, elapsed time, Python allocation peak, residual reports and process memory high-water marks on Linux and macOS. The latter are cumulative for the process. A decode count measures calls to the workbook reader. The count excludes physical file system reads and does not establish peak temporary storage.
 
-A skipped corpus test leaves qualification open. The implementation and synthetic cases alone provide no measurements on live files or proof of historical parity. Keep the 64-output regional comparison, both rendered industry designs, the SORS comparison and the full repository suite as release checks. The [implementation design](../../_mw/epochs-001-strategy-box-development/research/05-data-processing-architecture/strategy_box_cbr_lending_funding_workbook_records_and_apk_implementation_design_2026-12-23.md) defines the reference matrix and historical cases.
+The [regional parity gate](../../tests/integration/space/test_regional_worksheet_parity.py) exercises the direct, in-memory and restarted record paths on generated publications. For the publisher comparison set `STRATBOX_CBR_REGIONAL_CASES` to a JSON array with `series`, `issue`, `file` and `sha256` for exactly C01–08, H01–02 and F01–07. C07 and C08 must share a release date. All other entries use `rolling`. The test writes to a separate temporary space, closes it, then assembles the mart from 55 native and nine APK records. It compares all 64 positions, cell statuses, source dates, methods, period values, missing inputs and coverage in key order. It reads the supplied corpus without changing it.
+
+A skipped corpus test leaves qualification open. The implementation and generated cases alone provide no measurements on live files or proof of historical parity. Keep the publisher comparison, both rendered industry designs, the SORS comparison and the full repository suite as release checks.
