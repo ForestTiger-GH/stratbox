@@ -100,6 +100,7 @@ def _point(header, geo, evidence):
     binding = (meta['parent_identity'], meta['parent_coverage'], meta['parent_scope'],
                meta['parent_controls'], meta['source_sha256'], definition, method, grain)
     values, gaps, proofs, locations = {}, [], [], set()
+    sheet_row = None
     for (role, weight), item in zip(meta['terms'], evidence, strict=True):
         status, value, ref, raw_status, token = item
         _require(type(status) is str and type(raw_status) is str and type(ref) is str)
@@ -107,7 +108,10 @@ def _point(header, geo, evidence):
             _require(status == 'missing' and value is None and not ref and token is None)
         else:
             _require(ref.startswith('sha256:' + meta['source_sha256'] + '#') and ref not in locations)
-            _require(re.search(r'![A-Z]{1,3}[1-9][0-9]{0,6}$', ref))
+            match = re.fullmatch(r'(.+)![A-Z]{1,3}([1-9][0-9]{0,6})', ref, flags=re.DOTALL)
+            _require(match and (sheet_row is None or sheet_row == match.groups()))
+            sheet_row = match.groups()
+            _require(raw_status == status or status == 'missing' and raw_status in ('blank', 'dash', 'unparsed'))
             locations.add(ref)
         if status == 'reported':
             _require(exact(value) and value >= 0)
@@ -135,8 +139,19 @@ def _assemble(series, issue, edition, header, rows):
     meta, definition, method, _ = header
     _require(bool(rows))
     codes, outcomes = [], defaultdict(list)
+    cells, coordinates = set(), {}
+    physical_sheet = None
     for row in rows:
         code = row['subject']
+        for role, _, _, _, ref, *_ in row['operands']:
+            if not ref:
+                continue
+            sheet, address = ref.rsplit('!', 1)
+            column = address.rstrip('0123456789')
+            _require(ref not in cells and coordinates.setdefault(role, column) == column)
+            _require(physical_sheet is None or sheet == physical_sheet)
+            physical_sheet = sheet
+            cells.add(ref)
         codes.append(code)
         outcomes['observed' if row['value_status'] == 'derived' else row['value_status']].append(code)
     regional = meta['use'] == 'regional'
@@ -159,7 +174,10 @@ def derive(table, member='apk', *, use='regional'):
     from stratbox.shared.data.space.statistical_csv import validate_table
     validate_table(table)
     _require(table.kind == 'native' and table.series in SHEETS and not table.coverage.pending_controls)
-    _require(table.semantics.get('source_sha256') == table.edition)
+    _require(table.semantics.get('source_sha256') == table.edition
+             and table.origin == 'sha256:' + table.edition and table.key == ('coordinate',)
+             and table.method == 'cbr.sheet.X' and table.semantics.get('source_validation_scope') == 'full'
+             and table.semantics.get('sheet') in table.semantics.get('sheet_names', ()))
     header = _header(table.series, table.issue, table.edition, table.table, member, use,
                      table.identity, table.coverage.identity, table.coverage.scope, table.coverage.controls)
     meta, _, _, fixed = header
@@ -174,6 +192,8 @@ def derive(table, member='apk', *, use='regional'):
         if role not in roles:
             continue
         _require(role not in groups[code])
+        prefix = 'sha256:' + table.edition + '#' + table.semantics['sheet'] + '!'
+        _require(row['evidence_ref'].rsplit('!', 1)[0] + '!' == prefix)
         groups[code][role] = (row['value_status'], row['value'], row['evidence_ref'],
                               row.get('source_status') or row['value_status'], row['raw_token'])
         columns.add(role)

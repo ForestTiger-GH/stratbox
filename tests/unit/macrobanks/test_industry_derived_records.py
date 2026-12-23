@@ -35,12 +35,16 @@ def native(series=DEBT, sheet='debt.rub', *, child=70, edition='a' * 64):
                 dimensions=(('measure', name), ('currency_scope', currency)), metric=metric,
                 value=Decimal(value), value_status='reported', raw_token=str(value),
                 evidence_ref=f'sha256:{edition}#Sheet!{chr(66 + i)}{order + 3}'))
-    keys = tuple(fingerprint((row['subject'], row['metric'])) for row in rows)
+    from stratbox.domains.cbr.methods.records.workbooks import PROFILE as NATIVE, _coordinate
+    for row in rows:
+        row['coordinate'] = _coordinate(row)
+    keys = tuple(row['coordinate'] for row in rows)
     return StatisticalTable(kind='native', series=series, issue=issue, edition=edition,
-        table=sheet, rows=rows, key=('subject', 'metric'), origin=series,
-        method='test', definition='test', coverage=StatisticalCoverage(
+        table=sheet, rows=rows, key=NATIVE.key, origin='sha256:' + edition,
+        method='cbr.sheet.X', definition=fingerprint((NATIVE.schema, series, sheet)), coverage=StatisticalCoverage(
             scope='selected', expected=keys, observed=keys, controls=('workbook',)),
-        semantics={'source': 'industry_issuance' if flow else 'industry_debt', 'source_sha256': edition})
+        semantics={'source': 'industry_issuance' if flow else 'industry_debt', 'source_sha256': edition,
+                   'sheet': 'Sheet', 'sheet_names': ('Sheet',), 'source_validation_scope': 'full'})
 
 
 @pytest.mark.parametrize('series,sheet', [(s, k) for s, sheets in SHEETS.items() for k in sheets])
@@ -88,3 +92,26 @@ def test_selection_reaches_typed_command_and_proof_detects_rewrites():
                 replace(result, rows=(dict(row, value=Decimal(51)), second))):
         with pytest.raises(ValueError):
             verify(bad)
+
+
+def test_repeated_or_mixed_source_cells_cannot_enter_the_proof():
+    parent = native()
+    for ref in (parent.rows[1]['evidence_ref'], f'sha256:{parent.edition}#Sheet!B44',
+                f'sha256:{parent.edition}#Other!B4'):
+        changed = replace(parent, rows=(dict(parent.rows[0], evidence_ref=ref), *parent.rows[1:]))
+        with pytest.raises(ValueError):
+            derive(changed)
+
+
+def test_csv_replay_verifies_exact_interval_amounts_and_legacy_integer_verifier_stays_separate():
+    from stratbox.shared.data.space.statistical_csv import encode_group, verify_group
+    source = native(ISSUANCE, 'issued.source_fx', child='70.000000000000000000003')
+    for member in ('apk', 'lpk'):
+        table = derive(source, member)
+        group = encode_group(table, PROFILE, table.coverage.scope)
+        result = verify_group(group, PROFILE, table.coverage.scope, purpose='regional')['dataset']
+        assert result.identity == table.identity
+        if member == 'lpk':
+            assert result.rows[0]['value'] == Decimal('49.999999999999999999997')
+        with pytest.raises(ValueError):
+            encode_group(replace(table, definition='other'), PROFILE, table.coverage.scope)

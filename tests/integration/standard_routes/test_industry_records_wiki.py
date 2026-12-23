@@ -91,3 +91,26 @@ def test_regional_mart_accepts_live_or_derived_parent_without_xlsx():
         tuple(regional_points(ISSUANCE, source.issue, derive(source, use='arithmetic')))
     with pytest.raises(ValueError):
         tuple(regional_points(ISSUANCE, source.issue, derive(source, 'lpk')))
+
+
+def test_publication_tab_and_row_order_are_evidence_not_keys():
+    book = load_workbook(BytesIO(_book()))
+    stream = BytesIO()
+    try:
+        # Keep the sheet title and headers in A1, A2 and row 3. Move the
+        # first two territories and rename the physical tabs independently.
+        for index, sheet in enumerate(book, 1):
+            sheet.title = f'Issuer\u00a0{index}\u200b ! Sheet'
+            for column in range(1, 28):
+                first, second = sheet.cell(4, column), sheet.cell(5, column)
+                first.value, second.value = second.value, first.value
+        book.worksheets[0]['F5'] = '—'
+        book.save(stream)
+    finally:
+        book.close()
+    tables = _tables(stream.getvalue())
+    rub = next(t for t in tables if t.table == 'issued.rub')
+    assert rub.semantics['sheet'] == 'Issuer\u00a01\u200b ! Sheet'
+    point = derive(rub).rows[0]
+    assert point['value_status'] == 'missing'
+    assert any(proof[4].endswith('!F5') and proof[6] == '—' for proof in point['operands'])

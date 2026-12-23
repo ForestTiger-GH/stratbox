@@ -170,7 +170,7 @@ def calculate(inputs, settings, context):
     if not formulas or requested is not None and len(formulas) != len(requested):
         raise StratboxValueError('cbr.apk_metric_selection_invalid')
     if dataset.semantics.get('source_validation_scope') == 'full' and dataset.lineage:
-        use = options.get('use', 'regional' if requested is None else 'arithmetic')
+        use = options.get('use', 'regional' if requested is None or member is not None else 'arithmetic')
         return _publication(dataset, settings, context, tuple((name, terms(name, use))
                                                              for name, _ in formulas), use)
     required = frozenset(name for _, formula in formulas for name, _ in formula)
@@ -197,11 +197,16 @@ def calculate(inputs, settings, context):
             raise StratboxValueError("cbr.apk_required_industries_missing")
         for metric, formula in formulas:
             source_rows = tuple(operands[name] for name, _ in formula)
-            if any(row.get('value') is None for row in source_rows):
+            quantities = {role: operands[role].get('value') for role, _ in formula}
+            if None in quantities.values():
                 value = None
                 findings.add("cbr.apk_missing_operand_values")
             else:
-                value = amount(formula, {role: operands[role]['value'] for role, _ in formula})
+                value = amount(formula, quantities)
+                if (AGRICULTURE in quantities and
+                        Decimal(str(quantities[AGRICULTURE])) > Decimal(str(quantities[FORESTRY_AGRICULTURE]))):
+                    value = None
+                    findings.add("industry_subcomponent_exceeds_parent")
             evidence = tuple(str(row['evidence_ref']) for row in source_rows)
             row = dict(source_rows[0])
             row.update(metric=metric, value=value, value_status="derived" if value is not None else "missing",

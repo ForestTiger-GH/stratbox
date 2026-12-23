@@ -42,6 +42,7 @@ BASELINE_PRODUCT_PROFILES = (
     ('cbr.escrow.history', 'cbr.escrow.history', 'xlsx'),
     ('cbr.forms.workbook', 'cbr.forms.workbook', 'xlsx'),
     ('cbr.industries.workbook', 'cbr.industries.workbook', 'xlsx'),
+    ('cbr.industries.issue_workbook', 'cbr.industries.issue_workbook', 'xlsx'),
     ('cbr.offices.table', 'cbr.offices.table', 'xlsx'),
     ('cbr.statistics.table', 'cbr.statistics.table', 'xlsx'),
     ('cbr.sors.workbook', 'cbr.sors.workbook', 'xlsx'),
@@ -134,6 +135,10 @@ def domain_content(box, product_id):
         data = _workbook_bytes(report_date='01.02.2019', kemerovo_name='Кемеровская область')
         result = extract(box, 'cbr.corporate_lending.debt_0105a', data, '2019-02-01',
             parameters={'source_name': '01_05_A_Debt_corp_20190201.xlsx'})
+    elif product_id == 'cbr.industries.issue_workbook':
+        from tests.unit.macrobanks.test_cbr_industries_0104a_issuance import _book
+        result = extract(box, 'cbr.corporate_lending.issuance_0104a', _book(), '2019-02-01',
+            parameters={'source_name': '01_04_A_New_loans_corp_20190201.xlsx'})
     elif product_id == 'cbr.offices.table':
         from tests.unit.cbr_offices.helpers import HTML, BANK, CAPTURED, OFFICIAL
         result = extract(box, BANK, HTML.read_bytes(), '2026-11-01',

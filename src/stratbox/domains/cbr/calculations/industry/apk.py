@@ -5,7 +5,7 @@ from stratbox.shared.errors import StratboxValueError
 
 import pandas as pd
 from stratbox.domains.cbr.common.industry_formulas import (
-    AGRICULTURE as _AGRICULTURE_CODE, COMPONENTS, amount, terms,
+    AGRICULTURE as _AGRICULTURE_CODE, FORESTRY_AGRICULTURE, COMPONENTS, amount, terms,
 )
 
 from stratbox.domains.cbr.calculations.industry.contracts import IndustryApkCalculationResult as Cbr0105ADebtCorpApkCalculationResult
@@ -171,6 +171,10 @@ def calculate_cbr_0105a_debt_corp_apk_industry(
 
     # This legacy frame is a display projection. Share the exact formula with
     # the statistical records path, converting only at its DataFrame boundary.
+    disputed = values[_AGRICULTURE_CODE].gt(values[FORESTRY_AGRICULTURE])
+    if disputed.any():
+        _raise('cbr.industry.apk_incomplete_component_values', 'Agriculture exceeds its parent.',
+               group_count=int(disputed.sum()), missing_by_industry={})
     expression = terms('apk', 'regional')
     apk_value = pd.Series(
         [amount(expression, dict(zip(values.columns, cells, strict=True)))

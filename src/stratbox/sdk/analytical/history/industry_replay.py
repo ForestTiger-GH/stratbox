@@ -56,28 +56,43 @@ def replay_columns(context, selection, issue, prepared, published_codes):
     return accepted, report, columns, ref.size
 
 
-def _open(space, series, issue, sheet, profile, selection, snapshot):
-    reference = space.resolve(series, 'records', issue, table=sheet, profile=profile,
-                              selection=selection, snapshot_id=snapshot)
-    return space.open_records(reference, profile=profile, selection=selection)['dataset']
-
-
-def open_tables(space, series, issue, member='apk', *, selection='full', snapshot_id=None):
-    """Read one issue. Use member=None for native sheets. Permit only one source edition."""
+def open_tables(space, series, issue, member='apk', *, selection='full', snapshot_id=None, edition=None):
+    """Resolve an entire issue together, refusing ambiguous or silently mixed editions."""
     if series not in SHEETS or member is not None and member not in views.MEMBERS:
         raise ValueError('cbr.product_single_industry_required')
+    if not issue or not selection:
+        raise ValueError('records.selection_mismatch')
+    allowed = None if snapshot_id is None else {r.key for r in space.store.load_snapshot(snapshot_id)}
+    wanted = {sheet: NATIVE for sheet in SHEETS[series]}
+    if member is not None:
+        wanted.update((member + '.' + sheet, PROFILE) for sheet in SHEETS[series])
+    eligible, editions = {}, set()
+    for ref in space.inventory(series, role='records', issue=issue):
+        if allowed is not None and ref.key not in allowed:
+            continue
+        descriptor = ref.metadata.get('descriptor') or {}
+        role, source = descriptor.get('table'), descriptor.get('edition')
+        if (role not in wanted or descriptor.get('profile_identity') != wanted[role].identity
+                or ref.metadata.get('selection_id') != selection or edition is not None and edition != source):
+            continue
+        editions.add(source)
+        if role in eligible and eligible[role].sha256 != ref.sha256:
+            raise ValueError('cbr.product_industry_period_conflict')
+        eligible[role] = ref
+    if len(editions) > 1:
+        raise ValueError('cbr.product_industry_period_conflict')
     result = []
     for sheet in SHEETS[series]:
-        if member is not None:
-            try:
-                table = _open(space, series, issue, member + '.' + sheet, PROFILE, selection, snapshot_id)
-            except FileNotFoundError:
-                table = derive(_open(space, series, issue, sheet, NATIVE, selection, snapshot_id), member)
-            views._derived(table)
+        derived = member + '.' + sheet if member is not None else None
+        role = derived if derived in eligible else sheet
+        if role not in eligible:
+            raise FileNotFoundError(f'records.no_qualified_occurrence {series} {issue} {role}')
+        table = space.open_records(eligible[role], profile=wanted[role], selection=selection)['dataset']
+        if member is None:
+            views.check_native(table)
         else:
-            table = _open(space, series, issue, sheet, NATIVE, selection, snapshot_id)
-            views._native(table)
+            if role == sheet:
+                table = derive(table, member)
+            views.check_derived(table)
         result.append(table)
-    if len({table.edition for table in result}) != 1:
-        raise ValueError('cbr.product_industry_period_conflict')
     return tuple(result)

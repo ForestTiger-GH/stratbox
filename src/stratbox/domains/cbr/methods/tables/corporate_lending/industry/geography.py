@@ -172,20 +172,23 @@ def build_cbr_0105a_debt_corp_region_specs(
     if len(source_names) != CBR_0105A_DEBT_CORP_EXPECTED_REGION_COUNT:
         raise StratboxValueError('cbr.industry_geography_invalid', context={'condition': 'row_count', 'expected_count': CBR_0105A_DEBT_CORP_EXPECTED_REGION_COUNT, 'actual_count': len(source_names)})
 
-    out: list[Cbr0105ADebtCorpRegionSpec] = []
-    for raw_name, reference in zip(
-        source_names,
-        CBR_0105A_DEBT_CORP_REGION_LAYOUT,
-        strict=True,
-    ):
+    # Resolve each physical row by its reviewed identity. Reference order
+    # determines the display hierarchy, independent of worksheet row order.
+    lookup = {}
+    for reference in CBR_0105A_DEBT_CORP_REGION_LAYOUT:
+        aliases = _CBR_0105A_DEBT_CORP_SOURCE_ALIASES_BY_ORDER.get(reference.order, ())
+        for name in (reference.canonical_name, *aliases):
+            key = normalize_cbr_0105a_region_name(name)
+            if lookup.setdefault(key, reference) != reference:
+                raise ValueError('Ambiguous published territory alias.')
+    matched = {}
+    for ordinal, raw_name in enumerate(source_names, 1):
         source_name = re.sub(r"\s+", " ", str(raw_name).replace("\xa0", " ")).strip()
-        actual = normalize_cbr_0105a_region_name(source_name)
-        allowed = {normalize_cbr_0105a_region_name(reference.canonical_name)}
-        allowed.update(
-            normalize_cbr_0105a_region_name(alias)
-            for alias in _CBR_0105A_DEBT_CORP_SOURCE_ALIASES_BY_ORDER.get(reference.order, ())
-        )
-        if actual not in allowed:
-            raise StratboxValueError('cbr.industry_geography_invalid', context={'condition': 'label_unreviewed', 'row': reference.order, **reference_context(expected_ref=reference.canonical_name, actual_ref=source_name)})
-        out.append(replace(reference, source_name=source_name))
-    return tuple(out)
+        reference = lookup.get(normalize_cbr_0105a_region_name(source_name))
+        if reference is None or reference.order in matched:
+            expected = CBR_0105A_DEBT_CORP_REGION_LAYOUT[ordinal - 1]
+            raise StratboxValueError('cbr.industry_geography_invalid', context={
+                'condition': 'label_unreviewed', 'row': ordinal,
+                **reference_context(expected_ref=expected.canonical_name, actual_ref=source_name)})
+        matched[reference.order] = replace(reference, source_name=source_name)
+    return tuple(matched[key] for key in sorted(matched))

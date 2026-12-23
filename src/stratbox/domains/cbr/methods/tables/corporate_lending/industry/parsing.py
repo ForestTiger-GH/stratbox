@@ -24,7 +24,7 @@ def _coerce_numeric_value(value: object, *, coordinate: str, sheet_name: str) ->
         return int(value) if value.is_integer() else value
 
     text = str(value).replace("\xa0", " ").strip()
-    if not text:
+    if not text or text in {"-", "—", "–", "...", "…", "х", "x"}:
         return None
     normalized = text.replace(" ", "").replace(",", ".")
     try:

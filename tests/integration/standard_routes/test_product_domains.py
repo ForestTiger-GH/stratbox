@@ -20,6 +20,7 @@ from product_domain_fixtures import BASELINE_PRODUCT_PROFILES, FixtureHTTP, doma
 
 AUTHORED_PROOF_LIMITS = {
     'cbr.industries.workbook': 32 * 1024**2,
+    'cbr.industries.issue_workbook': 64 * 1024**2,
     'fns.1yur.regional': 8 * 1024**2,
     'rosstat.kep2.monthly': 16 * 1024**2,
 }

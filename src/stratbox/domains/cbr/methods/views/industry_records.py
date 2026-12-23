@@ -9,7 +9,6 @@ from stratbox.domains.cbr.methods.tables.corporate_lending.industry.schema impor
     CBR_0105A_DEBT_CORP_INDUSTRY_SPECS as SECTORS,
 )
 from stratbox.domains.cbr.methods.views.industries import prepare
-from stratbox.shared.data.space.statistical_csv import validate_table
 
 
 MEMBERS = {'apk': 'АПК', 'lpk': 'ЛПК'}
@@ -22,8 +21,9 @@ def _require(test):
         raise ValueError('cbr.product_industry_sheet_set_incomplete')
 
 
-def _native(table):
-    validate_table(table)
+def check_native(table):
+    from stratbox.domains.cbr.methods.records.workbooks import verify as verify_native
+    verify_native(table)
     _require(table.kind == 'native' and table.series in SHEETS and table.rows)
     _require(not table.coverage.pending_controls and 'workbook' in table.coverage.controls)
     _require(table.semantics.get('source_sha256') == table.edition and
@@ -36,7 +36,7 @@ def _native(table):
                  all(row[name] == value for name, value in fixed.items()))
 
 
-def _derived(table):
+def check_derived(table):
     verify(table)
     _require(table.semantics['use'] == 'regional' and 'wiki' in table.coverage.eligible_uses)
 
@@ -52,12 +52,12 @@ def history(tables, *, member=None, geography_policy='strict', geography_date=No
     for table in tables:
         _require(series == table.series and editions.setdefault(table.issue, table.edition) == table.edition)
         if member in MEMBERS:
-            _derived(table)
+            check_derived(table)
             _require(member == table.semantics['member'])
             sheet = table.semantics['parent_table']
             selected = [dict(row, metric_label=MEMBERS[member]) for row in table.rows]
         else:
-            _native(table)
+            check_native(table)
             sheet = table.table
             selected = [row for row in table.rows if row['metric'] == member]
         _require(selected and sheet not in by_issue[table.issue])
@@ -80,12 +80,12 @@ def issue(native_tables, derived_tables):
     _require(len(native) == len(sheets) and set(t.table for t in native) == set(sheets))
     parents = {table.table: table for table in native}
     for table in native:
-        _native(table)
+        check_native(table)
         _require((table.series, table.issue, table.edition, table.coverage.scope) ==
                  (first.series, first.issue, first.edition, 'full'))
     columns = {}
     for table in derived:
-        _derived(table)
+        check_derived(table)
         key = table.semantics['parent_table'], table.semantics['member']
         _require(key not in columns and key[0] in parents and table.parents == (parents[key[0]].identity,)
                  and (table.series, table.issue, table.edition) == (first.series, first.issue, first.edition))
