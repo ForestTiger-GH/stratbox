@@ -118,7 +118,7 @@ def test_dbf_pair_precedes_child_and_rebinds_to_local_build(tmp_path):
         assert restore(reader, directory) == 0
 
 
-def test_population_pair_requires_exact_ancestor_and_validated_members(tmp_path):
+def test_population_group_requires_exact_ancestor_and_validated_members(tmp_path):
     from tests.integration.space.test_population_records import BULLETIN, january
 
     name = "BUL_MO_2024.xlsx"
@@ -138,10 +138,14 @@ def test_population_pair_requires_exact_ancestor_and_validated_members(tmp_path)
     bad["groups"][0]["parent"]["pin"] = "0" * 64
     _rejected(directory, bad)
     with DataSpace.open(tmp_path / "reader", mode="offline") as reader:
-        assert restore(reader, directory) == 3
+        assert restore(reader, directory) == 5
         choice, = reader.select_population(issues=("2024",))
         assert not choice.restriction
-        assert len(choice.records_refs) == 2
+        assert len(choice.records_refs) == 4
+        assert {r.member.partition("/")[0] for r in choice.records_refs} == {
+            "regions", "municipalities", "averages", "localities"}
+        assert {r.member: r.sha256 for r in choice.records_refs} == {r.member: r.sha256 for r in refs}
+        assert all(r.metadata["source_kind"] == "publication" for r in choice.records_refs)
         assert all(r.parent_path == choice.original.key for r in choice.records_refs)
         assert restore(reader, directory) == 0
 
