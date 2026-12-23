@@ -14,6 +14,7 @@ DELIVERY = frozenset({'operation.delivery.files', 'operation.delivery.zip'})
 POSITIONS = frozenset({'originals', 'readables', 'records', 'wiki'})
 PORTS = {
     'originals': ('material',),
+    'readables': ('publication', 'claim', 'evidence'),
     'records': ('dataset',),
     'aligned': ('dataset', 'assessment', 'applications', 'unresolved', 'gaps'),
     'standardised': ('dataset', 'assessment', 'applications', 'unresolved', 'gaps'),

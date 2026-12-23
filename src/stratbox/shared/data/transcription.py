@@ -22,11 +22,19 @@ def _require(ok):
         raise StratboxValueError('statistics.profile_invalid')
 
 
+def validate_profile(profile):
+    _require(isinstance(profile, Mapping) and set(profile) == _PROFILE)
+    for name in ('profile', 'provider', 'model'):
+        token = profile[name]
+        _require(type(token) is str and 0 < len(token) <= 256 and token.strip() == token and token.isprintable())
+    _require(type(profile['minimum_confidence']) is int and 0 <= profile['minimum_confidence'] <= 10000)
+
+
 def request(material, profile):
     """The host explicitly chooses a local provider, model and confidence threshold."""
-    _require(isinstance(profile, Mapping) and set(profile) == _PROFILE)
+    validate_profile(profile)
     claim = dict(profile, target=material.source_id, asset_id=material.metadata.get('asset_id'),
-                 issue_id=material.metadata.get('issue_id'), source_sha256=material.identity.sha256,
+                 issue_id=material.metadata.get('issue_id') or '', source_sha256=material.identity.sha256,
                  source_size=material.identity.size)
     validate_claim(claim)
     return claim
@@ -34,13 +42,13 @@ def request(material, profile):
 
 def validate_claim(claim):
     _require(isinstance(claim, Mapping) and set(claim) == _CLAIM)
-    for name in ('target', 'asset_id', 'issue_id', 'profile', 'provider', 'model'):
+    validate_profile({key: claim[key] for key in _PROFILE})
+    for name in ('target', 'asset_id', 'issue_id'):
         token = claim[name]
         _require(type(token) is str and len(token) <= 256 and token.strip() == token
                  and token.isprintable() and (name == 'issue_id' or bool(token)))
     _require(type(claim['source_sha256']) is str and re.fullmatch('[a-f0-9]{64}', claim['source_sha256']))
     _require(type(claim['source_size']) is int and 0 < claim['source_size'] <= 128 * 1024**2)
-    _require(type(claim['minimum_confidence']) is int and 0 <= claim['minimum_confidence'] <= 10000)
 
 
 def _check(response, claim):

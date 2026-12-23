@@ -45,6 +45,8 @@ def _purpose(ref, roles):
 
 
 def _port(ref, purpose):
+    if ref.role == 'readables':
+        return 'publication'
     if ref.role == 'technical':
         return 'evidence_reference' if purpose == 'evidence' else 'csv_reference'
     if ref.role == 'records':
@@ -142,7 +144,7 @@ def build_uses(doc, refs, children):
             if task == 'statistical.goals':
                 for port, identity in goal['ports'].items():
                     purpose = ('diagnostic' if port in {'assessment', 'diagnostics', 'gaps', 'unresolved'}
-                               else 'evidence' if port == 'applications' else 'primary')
+                               else 'evidence' if port in {'applications', 'claim', 'evidence'} else 'primary')
                     yield asdict(OutputUse(goal['goal_id'], (), goal['operation'], goal['variant'],
                         doc['task']['run_id'], str(index), port, None, purpose,
                         None, identity, origin, doc['witness']))

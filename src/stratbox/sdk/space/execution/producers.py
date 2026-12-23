@@ -120,6 +120,19 @@ def prepare(ctx, step):
     parent = ctx.values[step.requires[0]] if step.requires else {}
     if kind == 'gap':
         raise ValueError('goals.' + route.rejection)
+    if kind == 'transcribe':
+        material = parent['material']
+        return Call(goal.target, dict(material=material, profile=goal.parameters['transcription']),
+                    {'asset_id': material.metadata['asset_id']})
+    if kind == 'review':
+        return Call(goal.target, dict(goal.inputs), {'asset_id': goal.inputs['claim']['asset_id']})
+    if kind == 'readable_pin':
+        return ctx.space.open_readable(route.entrance.reference)
+    if kind == 'save_readable':
+        if route.entrance:
+            return {'group': (route.entrance.reference,)}
+        from ..acquisition.transcription import _publish
+        return {'group': (_publish(ctx.space, parent, goal.inputs['review']),)}
     if kind == 'calculate':
         key = 'observations' if d.calculation == 'operation.calculate.flow' else 'dataset'
         dataset = ctx.resolve(goal.inputs['dataset'])
@@ -250,6 +263,11 @@ def finish(ctx, step, call, result):
     outputs = {key: result.output(key) for key in result.outputs}
     route = ctx.routes[step.owner]
     d = route.demand
+    if step.kind == 'transcribe':
+        from stratbox.shared.data.transcription import request
+        outputs['claim'] = request(call.inputs['material'], call.inputs['profile'])
+    if step.kind == 'review':
+        outputs['claim'] = dict(call.inputs['claim'])
     if step.kind == 'fetch':
         outputs['asset'] = _selection(call.inputs['selection'], d, ctx.request.known_at, ctx)
     if step.kind == 'extract':

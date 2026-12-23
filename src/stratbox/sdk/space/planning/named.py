@@ -195,6 +195,13 @@ def _observe(space, access, request, goal, demand):
         from stratbox.shared.data.space.refs import FileRef
         if not isinstance(pin, FileRef) or pin.space_id != space.space_id:
             return (Entrance('reference', rejection='foreign_pin'),)
+    if goal.result == 'readables' and pin is not None and pin.role == 'readables':
+        meta = pin.metadata
+        if (meta.get('target') != goal.target or meta.get('issue') != demand.issue
+                or meta.get('asset_id') != route.asset_id or not _local_at(meta, request.known_at)):
+            return (Entrance('readables', rejection='incompatible_evidence'),)
+        return (Entrance('readables', demand.partition, reference=pin, size=pin.size,
+                         pending=('verify_review',)),)
     force_remote = 'selection' in inputs or 'listing' in inputs
     local = not force_remote and (space.mode != 'refresh' or pin is not None or request.network == 'offline')
     choices = []
@@ -297,7 +304,7 @@ def inspect(space, plan):
     items = []
     for goal, row in zip(plan.arguments['request'].goals, graph.routes):
         case = row.entrance.case if row.entrance else ''
-        action = row.rejection or {'records': 'reuse', 'originals': 'compute',
+        action = row.rejection or {'records': 'reuse', 'readables': 'reuse', 'originals': 'compute',
                                     'external': 'fetch'}.get(case, 'compute')
         items.append(Decision(goal.target or '', row.demand.issue, action, goal.result or 'value',
                               goal.key, row.rejection, len(row.demand.fields), goal.key,
@@ -314,6 +321,17 @@ def from_build(space, options):
     target = options.get('target')
     if not isinstance(target, str) or not (options.get('issue') or options.get('aligned_date') or options.get('table')):
         return None
+    if options.get('output') == 'readables':
+        keys = {'material', 'filename', 'format', 'reference', 'publication', 'claim', 'review'}
+        if options.keys() - keys - {'issue', 'target', 'output', 'goal_id', 'parameters', 'forbid',
+                                     'retain', 'known_at'}:
+            raise ValueError('goals.invalid_transcription')
+        goal = Goal(options.get('goal_id', 'goal-0'), result='readables', target=target,
+                    issue=options.get('issue'), inputs={k: options[k] for k in keys if k in options},
+                    parameters=options.get('parameters', {}), retain=bounded(options.get('retain', ()), scalar=True))
+        return intent(space, Request((goal,), known_at=options.get('known_at'), network=space.network,
+                                     read_from=('readables', 'originals', 'external'),
+                                     forbid=bounded(options.get('forbid', ()), scalar=True)))
     if not options.get('table') and options.get('output') not in ('wiki', 'aligned', 'standardised') and not options.get('aligned_date') and not (
             options.get('profile') and 'record_scope' not in options):
         return None

@@ -321,3 +321,29 @@ rendition digest without the provider. A transcription confers no statistical
 authority. The low-level `operation.readables.open` can inspect a draft
 and `operation.readables.retain` can export verified rendition bytes to
 an explicit artifact destination independently of managed admission.
+
+### Named transcription and review
+
+`Goal(result="readables")` can share an original with a records consumer.
+Supply a reviewed provider profile via `parameters={"transcription": profile}`.
+Equal profiles on the same material use one conversion. The provider returns a draft.
+A second request can check an explicit review of its exact digest and retain only the result.
+
+```python
+with space.build(target, issue=day, output="readables", material=raw, filename=name,
+                 parameters={"transcription": profile}) as draft:
+    result = draft.goal("goal-0")
+    publication = result.output("publication")
+    claim = result.output("claim")
+    confidence_findings = result.output("evidence")["below_threshold"]
+
+# Supply the independent review decision and reviewed SHA-256 after examining the draft.
+with space.build(target, issue=day, output="readables", publication=publication,
+                 claim=claim, review=review, retain=("readables",)) as accepted:
+    pin, = accepted.goal("goal-0").output("group")
+with space.build(target, issue=day, output="readables", reference=pin) as reopened:
+    evidence = reopened.goal("goal-0").output("evidence")
+```
+
+With a direct `Request`, include `readables` in `read_from` when replaying a reviewed pin.
+Replay checks the exact source occurrence and review without acquiring the publisher or a model.

@@ -1,7 +1,7 @@
 """An anchored rendition is separate from original material, DBF export and validated records."""
 import pytest
 
-from stratbox.sdk import DataSpace
+from stratbox.sdk import DataSpace, Goal, Request
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.transcription import MEDIA, encode, open_rendition, request
 from stratbox.shared.errors import StratboxValueError
@@ -54,3 +54,37 @@ def test_reject_foreign_source_review_and_out_of_range_anchors():
     draft['blocks'][0]['stop'] = 4
     with pytest.raises(StratboxValueError):
         encode(draft, claim)
+
+
+def test_named_drafts_share_provider_and_review_retains_only_the_rendition(tmp_path):
+    class Counted(LocalFixture):
+        calls = 0
+
+        def transcribe(self, data, claim):
+            self.calls += 1
+            return super().transcribe(data, claim)
+
+    provider = Counted()
+    issue = '2026-04-01'
+    inputs = dict(material=form_archive(), filename='101-20260401.zip')
+    request = Request(tuple(Goal(key, target=TARGET, result='readables', issue=issue, inputs=inputs,
+                                 parameters={'transcription': PROFILE}) for key in ('one', 'two')))
+    with DataSpace.open(tmp_path, mode='offline', providers={'transcription': provider}) as space:
+        with space.run(request) as drafts:
+            first, second = drafts.goal('one'), drafts.goal('two')
+            assert first.outcome == second.outcome == 'succeeded'
+            material = first.output('publication')
+            assert material.data == second.output('publication').data
+            assert not first.accepted('group') and provider.calls == 1
+            review = dict(sha256=material.identity.sha256, reviewer='fixture', decision='accepted')
+            with space.build(TARGET, issue=issue, output='readables', publication=material,
+                             claim=first.output('claim'), review=review, retain=('readables',)) as approved:
+                ref, = approved.goal('goal-0').output('group')
+                assert ref.role == 'readables'
+        assert provider.calls == 1 and not space.inventory(TARGET)
+    with DataSpace.open(tmp_path, mode='offline') as space:
+        with space.build(TARGET, issue=issue, output='readables', reference=ref) as replay:
+            assert replay.goal('goal-0').output('evidence')['review'] == 'accepted'
+        with pytest.raises(ValueError, match='invalid_readable_pin'):
+            space.prepare(Request((Goal('read', target=TARGET, result='readables', issue=issue,
+                                        inputs={'reference': ref}),), read_from=('originals',)))

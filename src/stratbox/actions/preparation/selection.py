@@ -76,6 +76,48 @@ def property_parameters(goal, demand):
     return {'use': 'regional', **options, 'properties': demand.properties}
 
 
+def _readable(catalog, request, goal):
+    """Select one of draft generation, reviewed input, or exact offline replay."""
+    from stratbox.shared.data.transcription import validate_claim, validate_profile
+
+    if (not goal.issue or goal.parameters.keys() - {'transcription'} or goal.select or goal.profile
+            or goal.table or goal.regions or goal.periods or goal.aligned_date or goal.edition
+            or any(references(goal.inputs))):
+        raise ValueError('goals.invalid_transcription')
+    catalog.domains.get(goal.target, kind='series')
+    if 'publication' in goal.inputs:
+        if (set(goal.inputs) != {'publication', 'claim', 'review'} or goal.parameters
+                or set(goal.retain) - {'readables'} or request.known_at):
+            raise ValueError('goals.review_required')
+        claim = goal.inputs['claim']
+        validate_claim(claim)
+        if (claim['target'], claim['issue_id']) != (goal.target, goal.issue):
+            raise ValueError('goals.transcription_mismatch')
+        slot = catalog.routes.resolve(goal.target, claim['asset_id'])
+        issue_partition(slot, goal.issue)
+        return Demand(goal.key, issue=goal.issue)
+    pin = goal.inputs.get('reference')
+    if getattr(pin, 'role', None) == 'readables':
+        if (set(goal.inputs) != {'reference'} or goal.parameters or set(goal.retain) - {'readables'}
+                or 'readables' not in goal.read_from):
+            raise ValueError('goals.invalid_readable_pin')
+    else:
+        validate_profile(goal.parameters.get('transcription'))
+        entrance = {'material', 'reference', 'listing', 'selection'}.intersection(goal.inputs)
+        if (set(goal.retain) - {'originals'} or len(entrance) > 1
+                or set(goal.inputs) - entrance - {'format', 'filename', 'sha256'}
+                or any(goal.inputs[k] is None for k in entrance)
+                or request.known_at and 'material' in entrance):
+            raise ValueError('goals.invalid_transcription')
+    slot = catalog.routes.resolve(goal.target, purpose='originals')
+    issue_partition(slot, goal.issue)
+    if after_cutoff(slot, goal.issue, request.known_at):
+        return Demand(goal.key, problem='historical_input_required')
+    partition = fingerprint((goal.target, goal.issue, goal.inputs, goal.read_from,
+                             request.network, request.known_at, goal.edition))
+    return Demand(goal.key, goal.target, goal.issue, partition=partition)
+
+
 def close(catalog, request, goal):
     if goal.action:
         definition = catalog.actions.get(goal.action)
@@ -93,6 +135,8 @@ def close(catalog, request, goal):
                                        'max_scratch_bytes', 'lifetime'}:
                 raise ValueError('goals.unbound_transfer_option')
         return Demand(goal.key)
+    if goal.result == 'readables':
+        return _readable(catalog, request, goal)
     if 'readables' in goal.retain or 'wiki' in goal.retain and goal.result != 'wiki':
         raise ValueError('space.inapplicable_retention')
     if goal.result == 'records' and 'dataset' in goal.inputs and goal.target in {

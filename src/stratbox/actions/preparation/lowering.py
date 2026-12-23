@@ -79,6 +79,13 @@ def lower(request, demands, inventory, binding):
                 parents.append(source.value)
         if route.rejection:
             value = add('gap', key, share=False)
+        elif goal.result == 'readables' and (not entry or entry.case == 'readables'):
+            if entry:
+                value = add('readable_pin', key, context=entry.identity)
+            else:
+                value = add('review', key, action='operation.readables.open', context=goal.inputs)
+            if 'readables' in goal.retain:
+                writes.append(add('save_readable', key, (value,)))
         elif d.calculation:
             value = add('calculate', key, parents, action=d.calculation, context=(goal.target, goal.inputs))
             if 'records' in goal.retain:
@@ -106,6 +113,9 @@ def lower(request, demands, inventory, binding):
                     source = parents[0] if entry.case == 'linked' else add('original', key, parents, context=context)
                     if goal.result == 'originals':
                         value = source
+                    elif goal.result == 'readables':
+                        value = add('transcribe', key, (source,), action='operation.publication.transcribe',
+                                    context=goal.parameters['transcription'])
                     else:
                         extraction = {'group': 'operation.records.extract_group',
                                       'matrix': 'operation.series.extract_workbook'}.get(d.codec, 'operation.series.extract_any')

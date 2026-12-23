@@ -14,7 +14,7 @@ def generate(space, target, issue, *, profile, reference=None, material=None,
     with space.box() as box:
         if reference is None:
             route = space.routes.resolve(target, asset_id, purpose='originals')
-            source = accepted_original(space, box, route, issue, material, filename, format, None)
+            source = accepted_original(space, box, route, issue, material, filename, format, None, decode=False)
         claim = request(source.material, profile)
         result = invoke(box, 'operation.publication.transcribe',
                         {'material': source.material, 'profile': profile}, target,
@@ -37,7 +37,12 @@ def inspect(space, publication, claim, review):
 
 
 def retain(space, publication, claim, review):
-    checked = inspect(space, publication, claim, review)
+    return _publish(space, inspect(space, publication, claim, review), review)
+
+
+def _publish(space, checked, review):
+    """Consume only verified operation outputs. A named request verifies its input once."""
+    publication, claim = checked['publication'], checked['claim']
     if checked['evidence']['review'] != 'accepted':
         raise ValueError('space.transcription_review_required')
     name = 'transcription-' + fingerprint(claim)[:20] + '.json'
