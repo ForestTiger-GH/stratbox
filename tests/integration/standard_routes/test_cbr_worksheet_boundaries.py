@@ -1,5 +1,6 @@
 """Real layout variations with invented values and no dependence on publisher availability."""
 from datetime import date
+from decimal import Decimal
 from io import BytesIO
 
 from openpyxl import Workbook
@@ -56,3 +57,39 @@ def test_regional_indent_and_repeated_subject(tmp_path, duplicate):
                 assert not overdue.coverage.pending_controls
                 assert overdue.rows[1]['principal'][0] == 100
                 assert dict(overdue.rows[1]['dimensions'])['source_hierarchy'] == 'Белгородская область'
+
+
+@pytest.mark.parametrize('series,caption,heading,first,second,indicator,axes', [
+    ('cbr.funding.budget_all', 'в рублях',
+     'Остатки бюджетных средств на счетах в кредитных организациях в рублях, млн руб.',
+     'Средства федерального бюджета', 'Направление, требующее уточнения',
+     'cbr.funding.budget_balances',
+     {'budget_level': 'federal', 'account_scope': 'credit_institution_accounts'}),
+    ('cbr.corporate_lending.structure_by_benchmark_interest_rate_type', 'Данные',
+     'Задолженность по кредитам и приобретенным правам требования по кредитам юридическим лицам '
+     'и индивидуальным предпринимателям по виду процентной ставки, млн руб.',
+     'С фиксированной процентной ставкой', 'Ставка не установлена',
+     'cbr.credit.portfolio_including_rights',
+     {'rate_type': 'fixed', 'benchmark': 'not_applicable', 'rights': 'included'}),
+])
+def test_local_component_qualification(tmp_path, series, caption, heading, first, second, indicator, axes):
+    from stratbox.sdk import Goal, Request
+    book = Workbook()
+    page = book.active
+    page.title = caption
+    page.append([heading])
+    page.append(['Показатель', date(2026, 6, 1)])
+    page.append([first, 1500])
+    page.append([second, 120])
+    key = 'balance.rub' if series.endswith('budget_all') else 'measures'
+    request = Request((Goal('aligned', target=series, result='aligned', table=key,
+                            inputs={'material': buffered(book)}, parameters={'use': 'source'}),))
+    with DataSpace.open(tmp_path, mode='offline') as space:
+        with space.run(request) as run:
+            result = run.goal('aligned').output('dataset')
+            assert result.additions['indicator'] == (indicator, None)
+            assert result.additions['quantity'] == (Decimal('1.5'), None)
+            assert result.additions['comparable'] == (True, False)
+            assert axes.items() <= result.additions['dimensions'][0].items()
+            assert result.rows[1]['value'] == 120
+            assert not space.store.list()

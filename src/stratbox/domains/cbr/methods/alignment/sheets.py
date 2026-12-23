@@ -2,6 +2,7 @@
 from datetime import date, timedelta
 from functools import lru_cache
 
+from stratbox.domains.cbr.common.components import reviewed_axes
 from stratbox.domains.cbr.common.indicators import CONCEPTS, FIELDS, RULES, candidates, measure
 from stratbox.domains.cbr.common.regional_finance import territory, territory_roles
 from stratbox.domains.cbr.common.workbooks import BOOKS
@@ -19,11 +20,13 @@ def point(row):
 
 
 def label(row):
-    return row.get('subject_label') or dict(row['dimensions']).get('source_hierarchy', row['subject'])
+    return row.get('subject_label') or dict(row.get('dimensions', ())).get('source_hierarchy', row['subject'])
 
 
 def block(book, table, row):
     choices = candidates(book, table)
+    if book.code in ('C20', 'F09') and not reviewed_axes(book.code, label(row), row):
+        return None
     if len(choices) == 1:
         return choices[0]
     name = ' '.join(label(row).casefold().replace('ё', 'е').split())
@@ -33,6 +36,10 @@ def block(book, table, row):
             return 6
         if 'получивш' in name:
             return 7
+    if (book.code == 'C19' and unit == 'count' and 'количество' in name
+            and 'кредитов' in name and 'заемщик' not in name
+            and any(word in name for word in ('предоставлен', 'выдан'))):
+        return 5
     if book.pattern == 'M3':
         if 'средневзвешенн' in name:
             if unit == 'month' and 'срок' in name:
@@ -139,6 +146,8 @@ def evaluate(table, properties=(), languages=('ru', 'en'), use='regional', *, fu
                     axes['activity'] = dict(row['dimensions'])['source_activity']
                 elif book.layout != 'R':
                     axes['component'] = label(row)
+                    if book.code in ('C20', 'F09'):
+                        axes.update(reviewed_axes(book.code, label(row), row))
                 if isinstance(row['period'], tuple):
                     axes['interval'] = '/'.join(row['period'])
                 yield axes

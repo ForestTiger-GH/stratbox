@@ -30,9 +30,9 @@ def calculated_tables(series):
 def alignment_scope(series):
     book = BOOKS[series]
     if book.code == 'F09':
-        return 'native_only', 'budget_level_and_account_scope'
+        return 'conditional', 'budget_level_and_account_scope'
     if book.code == 'C20':
-        return 'native_only', 'benchmark_structure'
+        return 'conditional', 'benchmark_structure'
     if book.code == 'C16':
         return 'conditional', 'issuance_heading_and_interval'
     if book.code == 'F06':

@@ -42,7 +42,8 @@ def test_public_directory_lists_held_scopes_and_only_executable_formulas():
     items = {item['code']: item for item in books.catalog()}
     assert len(items) == 40
     assert {k for k, item in items.items() if not item['rolling']} == {'C07', 'C08', 'C17', 'C18'}
-    assert {k for k, item in items.items() if item['alignment'] == 'native_only'} == {'F09', 'C20'}
+    for code in ('F09', 'C20'):
+        assert items[code]['alignment'] == 'conditional' and items[code]['restriction']
     assert 'overdue_share.rub' in items['C01']['calculated']
     assert 'apk.debt.total' in items['C07']['calculated']
     assert 'lpk.issued.source_fx' in items['C08']['calculated']

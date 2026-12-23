@@ -58,5 +58,26 @@ def test_unreviewed_components_do_not_inherit_the_sheet_indicator():
     from stratbox.domains.cbr.methods.alignment.sheets import block
     for book in BOOKS.values():
         if book.code in ('F09', 'C20'):
-            assert not any(key[0] == book.series for key in FIELDS)
+            assert all('block' in binding.qualifiers for key, (_, binding) in FIELDS.items()
+                       if key[0] == book.series)
             assert block(book, book.roles[0], {'subject': 'Итого', 'unit': 'RUB'}) is None
+
+
+def test_component_axes_require_compatible_header_quantity_and_ancestry():
+    from stratbox.domains.cbr.common.components import reviewed_axes
+
+    heading = ('Задолженность по кредитам и приобретенным правам требования по кредитам юридическим лицам '
+               'и индивидуальным предпринимателям по виду процентной ставки, млн руб.')
+    row = dict(unit='RUB', scale=1_000_000, period='2026-06-01', annotations={'source_measurement_header': heading})
+    key = 'С плавающей процентной ставкой / Ключевая ставка Банка России'
+    assert reviewed_axes('C20', key, row) == dict(rate_type='floating', benchmark='key_rate')
+    for wrong in (dict(unit='percent'), dict(scale=1), dict(period=('2026-05-01', '2026-05-31')),
+                  dict(annotations={}), dict(measure_kind='ratio')):
+        assert reviewed_axes('C20', key, dict(row, **wrong)) is None
+    assert reviewed_axes('C20', key.replace('плавающей', 'фиксированной'), row) is None
+    assert reviewed_axes('C20', 'Ключевая ставка', row) is None
+    row['annotations'] = {'source_measurement_header': 'Бюджетные средства на счетах кредитных организаций'}
+    assert reviewed_axes('F09', 'Средства бюджетов субъектов РФ и местных бюджетов', row)['budget_level'] == (
+        'regional_and_local')
+    assert reviewed_axes('F09', 'Регион / Средства федерального бюджета', row) is None
+    assert reviewed_axes('F09', 'Итого', row) is None

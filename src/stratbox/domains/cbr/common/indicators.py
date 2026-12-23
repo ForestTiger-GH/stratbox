@@ -43,12 +43,13 @@ _TERMS = (
     ('cbr.funding.household_escrow', 'Средства физических лиц на счетах эскроу', 'Household escrow balances',
      'F07, real-estate settlement perimeter. Distinguish the housing-project survey'),
     ('cbr.funding.budget_balances', 'Средства бюджетов', 'Budget balances',
-     'Budget level and account scope mandatory. Bind components after F09 review'),
+     'Budget level and credit institution account scope required for each balance'),
 )
 _UNITS = {'RUB': ('млрд руб.', 'RUB billion'), 'count': ('ед.', 'units'),
           'percent': ('%', '%'), 'month': ('мес.', 'months'), 'ratio': ('доля', 'ratio')}
 _AXES = ('series', 'table', 'denomination', 'population', 'escrow', 'rights',
-         'activity', 'territory', 'component', 'construction', 'interval')
+         'activity', 'territory', 'component', 'construction', 'interval',
+         'rate_type', 'benchmark', 'budget_level', 'account_scope')
 
 
 def _definition(index, entry):
@@ -86,18 +87,19 @@ def dimensions(book, table):
                 denomination=table.split('.')[-1] if '.' in table else 'published',
                 escrow={'F05': 'included', 'F06': 'excluded', 'F07': 'only'}.get(code, 'published'),
                 construction='individual' if code == 'H11' else 'published',
-                rights={'acquired': 'only', 'including_rights': 'included'}.get(measure(table), 'published'))
+                rights='included' if code == 'C20' else
+                       {'acquired': 'only', 'including_rights': 'included'}.get(measure(table), 'published'))
 
 
 def candidates(book, table):
     if book.code == 'F08':
         return (12, 13, 14, 15, 16, 17)
     if book.code == 'C19':
-        return (6, 7)
-    if book.code in ('C20', 'F09'):
-        # No weighted interest rate inferred from benchmark structure. Budget
-        # balances need both an admitted budget level and account perimeter.
-        return ()
+        return (5, 6, 7)
+    if book.code == 'C20':
+        return (9,)
+    if book.code == 'F09':
+        return (18,)
     if book.pattern == 'M3':
         return (1, 2, 3, 5, 10, 11)
     return (_BALANCE[book.code] if measure(table) == 'balance' else _MEASURES[measure(table)],)
@@ -113,13 +115,14 @@ def field_maps():
                 dims = dimensions(book, table)
                 member = MemberSpec(definition.id, dims, labels, definition.short_titles)
                 qualifiers = {'table_id': table}
-                if len(options) > 1:
+                extra = {'C20': ('rate_type', 'benchmark'), 'F09': ('budget_level', 'account_scope')}.get(book.code, ())
+                if len(options) > 1 or extra:
                     qualifiers['block'] = definition.id
                 binding = FieldBinding(book.series, 'main', 'cbr.sheet.v1', book.layout, measure(table),
                     definition.unit, 1_000_000 if definition.unit == 'RUB' else 1,
                     definition.id, definition.definition_id, qualifiers=qualifiers, dimension_values=dims,
                     effective_span=(date(2019, 7, 1) if book.code == 'F06' else None, None),
-                    dynamic_dimensions=('territory', 'activity', 'component', 'interval'),
+                    dynamic_dimensions=('territory', 'activity', 'component', 'interval', *extra),
                     calendar_rule='cbr.monthly', territory_rule='cbr.published',
                     quantity_rule='exact_scale' if definition.unit == 'RUB' else 'native')
                 yield (book.series, table, index), (member, binding)
@@ -130,7 +133,7 @@ GRAPH = {'role': (), 'dimensions': ('role',), 'indicator': ('role', 'dimensions'
          'territory': (), 'quantity': ('indicator',), 'aligned_date': (),
          'names': ('indicator', 'dimensions'),
          'comparable': ('role', 'dimensions', 'indicator', 'territory', 'quantity', 'aligned_date', 'names')}
-RULES = {series: {key: RuleSpec(series + '.' + key, key, 'cbr.' + key + '.v1', series,
+RULES = {series: {key: RuleSpec(series + '.' + key, key, 'cbr.' + key + ('.v2' if BOOKS[series].code in ('C19', 'C20', 'F09') else '.v1'), series,
          prerequisites=parents, output_kind='aligned' if key == 'comparable' else 'enriched',
          conflict_policy='unresolved') for key, parents in GRAPH.items()} for series in BOOKS}
 
