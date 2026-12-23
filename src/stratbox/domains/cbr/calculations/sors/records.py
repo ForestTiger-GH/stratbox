@@ -90,8 +90,19 @@ def _check_cell(row, table, metric):
             or accepted and not row["fact_id"]):
         raise StratboxValueError("sors.content_identity_mismatch")
     for side in ("lower", "upper"):
-        if (row[side + "_bound"] is None) != row[side + "_unbounded"]:
+        bound = row[side + "_bound"]
+        if ((bound is None) is not row[side + "_unbounded"]
+                or type(row[side + "_attained"]) is not bool
+                or bound is not None and type(bound) not in (int, Decimal)):
             raise StratboxValueError("sors.content_identity_mismatch")
+    lower, upper = row["lower_bound"], row["upper_bound"]
+    point, published = row["exact_value"], row["value"]
+    if (lower is not None and upper is not None and lower > upper
+            or published is not None and published < 0
+            or point is not None and type(point) not in (int, Decimal)
+            or row["is_zero_at_published_precision"] is not (accepted and published == 0)
+            or row["is_exact_zero"] is not (accepted and point == 0)):
+        raise StratboxValueError("sors.content_identity_mismatch")
     evidence = {k: v for k, v in row.items() if k != "evidence_ref"}
     if row["evidence_ref"] != fingerprint((table.edition, evidence)):
         raise StratboxValueError("sors.content_identity_mismatch")
@@ -104,7 +115,7 @@ def validate_records(table, metric):
             or table.key != KEY or table.definition != SCHEMA or table.coverage.scope != "full"
             or table.origin != basis["source_bundle"] or table.method != basis["rules_fingerprint"]
             or table.parents != _parents(basis["inputs"]) or table.edition != basis["result"]
-            or basis["portfolio_scope"] != PRIMARY_PORTFOLIO_SCOPE
+            or basis["portfolio_scope"] != PRIMARY_PORTFOLIO_SCOPE or basis["measure_kind"] != "stock"
             or basis["strict_status"] != "OPTIMAL" or basis["deterministic_status"] != "FIXED_POINT"
             or basis["publication_step"] <= 0 or date.fromisoformat(table.issue).isoformat() != table.issue
             or tuple(sorted(CONTROLS)) != table.coverage.controls
@@ -112,12 +123,25 @@ def validate_records(table, metric):
         raise StratboxValueError("sors.input_dependencies_invalid")
     regions, classes = basis["regions"], basis["classes"]
     if (not regions or not classes or len(regions) * len(classes) != len(table.rows)
+            or table.coverage.expected is None or len(table.coverage.expected) != len(table.rows)
+            or table.coverage.excluded or table.coverage.missing or table.coverage.withheld
+            or table.coverage.disputed
             or len(set(regions)) != len(regions) or len(set(classes)) != len(classes)):
         raise StratboxValueError("sors.content_identity_mismatch")
     expected = set(product(regions, classes))
+    region_labels, class_labels = {}, {}
     for row in table.rows:
         _check_cell(row, table, metric)
-        expected.discard(tuple(row[key] for key in KEY))
+        region, branch = (row[key] for key in KEY)
+        location = tuple(row[name] for name in ("region_name", "region_order", "federal_district_code",
+                                                "federal_district_name", "federal_district_order"))
+        activity = tuple(row[name] for name in ("class_name", "class_order", "section_code", "section_name",
+                                                "section_order", "publication_category_code",
+                                                "is_individually_published"))
+        if (region_labels.setdefault(region, location) != location
+                or class_labels.setdefault(branch, activity) != activity):
+            raise StratboxValueError("sors.content_identity_mismatch")
+        expected.discard((region, branch))
     if expected:
         raise StratboxValueError("sors.content_identity_mismatch")
     return table
@@ -171,6 +195,11 @@ def project(dataset):
             or summary.regional_metric_rows != len(dataset.rows)
             or set(bundle.source_grid["as_of_date"]) != {summary.as_of_date}
             or dataset.semantics.get("rules_fingerprint") != rules
+            or dataset.semantics.get("input_topology") != "coupled"
+            or dataset.semantics.get("measure_kind") != "stock"
+            or dataset.semantics.get("unit") != "million_rubles"
+            or dataset.semantics.get("portfolio_scope") != PRIMARY_PORTFOLIO_SCOPE
+            or tuple(dataset.source_uses) != tuple(bundle.source_uses)
             or dataset.lineage != tuple(bundle.lineage) or result.evidence.inputs != tuple(bundle.lineage)
             or dataset.rows != observation_rows(result.regional_okved2_grid)):
         raise StratboxValueError("sors.content_identity_mismatch")

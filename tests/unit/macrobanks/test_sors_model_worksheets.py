@@ -161,6 +161,12 @@ def test_native_model_slices_roundtrip_through_data_space(tmp_path):
         assert not space.store.list("originals")
         with pytest.raises(ValueError, match="ineligible_use"):
             space.open_records(refs[0], profile=PROFILE, selection=tables[0].coverage.scope)
+        from stratbox.sdk.analytical.regional.inputs import validate_pinned
+        with pytest.raises(ValueError, match="regional scope"):
+            validate_pinned(refs, {SME}, DAY, None)
+        with pytest.raises(FileNotFoundError):
+            space.resolve(SME, "records", issue="rolling", profile=PROFILE.id, selection="full",
+                          table=tables[0].table)
         recovered = tuple(space.open_records(ref, profile=PROFILE, selection=t.coverage.scope,
                                              purpose="model_candidate")["dataset"]
                           for ref, t in zip(refs, tables, strict=True))

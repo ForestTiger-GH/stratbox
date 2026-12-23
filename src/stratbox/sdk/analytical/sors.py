@@ -137,8 +137,11 @@ def reopen(space, *, issue, reference=None, table=None):
             if len(current) != 1:
                 raise ValueError("sors.current_edition_required")
             reference, = current
-        if (reference.role != "records" or reference.prefix != prefix
+        if (not isinstance(reference, FileRef) or reference.space_id != space.store.space_id
+                or reference.role != "records" or reference.prefix != prefix
                 or reference.metadata.get("schema") != SCHEMA
+                or reference.metadata.get("kind") != "derived"
+                or tuple(reference.metadata.get("tables", ())) != tuple(TABLES.values())
                 or reference.metadata.get("target") != SERIES
                 or reference.metadata.get("issue") != issue):
             raise ValueError("sors.wrong_edition")

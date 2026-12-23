@@ -12,6 +12,7 @@ from stratbox.domains.cbr.calculations.sors.inputs import validation
 from stratbox.domains.cbr.calculations.sors.inputs.dependencies import DEPENDENCIES
 from stratbox.sdk.analytical import sors
 from stratbox.sdk.space import DataSpace
+from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.datasets.models import DerivedDataset
 from stratbox.shared.identity import canonical_manifest_bytes
 from support import execute_model_methods
@@ -146,3 +147,33 @@ def test_solver_output_becomes_derived_records_with_complete_source_vector(tmp_p
         assert table.semantics["strict_model_id"] == result.summary.strict_model_id
         assert table.semantics["classifier"] == "reference.okved2"
         assert table.issue == ISSUE and table.coverage.eligible_uses == ("analysis",)
+
+
+@pytest.mark.parametrize("changes", [
+    {"is_exact_zero": True},
+    {"is_zero_at_published_precision": False},
+    {"lower_bound": Decimal("1"), "upper_bound": Decimal("0.5")},
+    {"upper_attained": 1},
+    {"upper_bound": "0.5"},
+    {"published_value": -1, "value": -1},
+])
+def test_numeric_claims_are_checked_even_when_row_digest_matches(changes):
+    original = _tables()["debt.rub"]
+    known, unknown = original.rows
+    altered = {**known, **changes}
+    altered.pop("evidence_ref")
+    altered["evidence_ref"] = fingerprint((original.edition, altered))
+    with pytest.raises(ValueError):
+        records.validate_records(replace(original, rows=(altered, unknown)), "debt_rub")
+
+
+def test_matrix_requires_a_closed_scope_and_consistent_geography():
+    original = _tables()["debt.rub"]
+    with pytest.raises(ValueError):
+        records.validate_records(replace(original, coverage=replace(original.coverage, expected=None)), "debt_rub")
+    known, unknown = original.rows
+    altered = {**unknown, "region_name": "A different region"}
+    altered.pop("evidence_ref")
+    altered["evidence_ref"] = fingerprint((original.edition, altered))
+    with pytest.raises(ValueError):
+        records.validate_records(replace(original, rows=(known, altered)), "debt_rub")
