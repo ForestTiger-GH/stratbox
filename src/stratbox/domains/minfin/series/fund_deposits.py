@@ -13,7 +13,7 @@ from stratbox.domains.minfin.common.publications import SourceRules, FEDERAL_ASS
 from stratbox.domains.minfin.common.semantics import TableRules, DocumentRules, BUDGET_ROWS, FUND_ROWS
 
 FUND_DEPOSITS_PUBLICATION = SourceRules("minfin.nwf.veb_deposits", "minfin.nwf", FUND_INDEX, FUND_ASSETS[3], FUND_ASSETS, "monthly", "stock", "document")
-FUND_DEPOSITS_TABLE = DocumentRules("minfin.nwf.veb_deposits")
+FUND_DEPOSITS_TABLE = DocumentRules("minfin.nwf.veb_deposits", scope="veb_deposits")
 
 PROFILE = SourceProfile('per_row_balance_or_contract_dates', "Explicit reviewed fund fields, unit, valuation basis and published perimeter.", (
     "Document preservation remains available when a reviewed numerical cell map is unavailable.",
@@ -33,7 +33,7 @@ FUND_DEPOSITS = author_source(SeriesSpec(
         "command.issue.select": CommandSpec(MethodRef("stratbox.domains.minfin.methods.publications.selection:select"), FUND_DEPOSITS_PUBLICATION, Applicability(), direct_errors=METHODS_PUBLICATIONS_SELECT),
         "command.source.assess": CommandSpec(MethodRef("stratbox.domains.minfin.methods.publications.assessment:assess"), FUND_DEPOSITS_PUBLICATION, Applicability(), parameters=parameter_contracts(('comparison_scope',)), direct_errors=METHODS_PUBLICATIONS_ASSESS),
         "command.table.extract": CommandSpec(MethodRef("stratbox.domains.minfin.methods.tables.documents:extract"), FUND_DEPOSITS_TABLE, Applicability(source_ids={"minfin.nwf.veb_deposits"}), direct_errors=METHODS_DOCUMENTS_EXTRACT),
-        "command.table.interpret": CommandSpec(MethodRef("stratbox.domains.minfin.methods.interpretation.documents:interpret"), FUND_DEPOSITS_TABLE, Applicability(source_ids={"minfin.nwf.veb_deposits"}), parameters=parameter_contracts(('fields', 'issue_id', 'required_text')), direct_errors=METHODS_DOCUMENTS_INTERPRET),
+        "command.table.interpret": CommandSpec(MethodRef("stratbox.domains.minfin.methods.interpretation.documents:interpret"), FUND_DEPOSITS_TABLE, Applicability(source_ids={"minfin.nwf.veb_deposits"}), parameters=parameter_contracts(('issue_id',)), direct_errors=METHODS_DOCUMENTS_INTERPRET),
         "command.observations.validate": CommandSpec(MethodRef("stratbox.domains.minfin.methods.validation.documents:validate"), FUND_DEPOSITS_TABLE, Applicability(source_ids={"minfin.nwf.veb_deposits"}), direct_errors=METHODS_DOCUMENTS_VALIDATE),
         "command.observations.align": CommandSpec(MethodRef("stratbox.domains.minfin.methods.alignment.documents:align"), FUND_DEPOSITS_TABLE, Applicability(source_ids={"minfin.nwf.veb_deposits"}), direct_errors=METHODS_DOCUMENTS_ALIGN),
     },

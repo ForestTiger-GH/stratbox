@@ -79,13 +79,22 @@ stand in for observations.
 
 ## Fiscal meaning and numerical purposes
 
-The default reviewed budget scope covers revenue, expenditure and balance.
-Fund-table scope covers total and other-asset stocks. Unknown physical rows
-remain in the selected evidence and produce omitted-coverage findings; they
-receive no automatic economic interpretation. Explicit additional `RowRule`
-settings must supply their own metric, basis, currency and scale.
+The three budget families use separate line dictionaries. Monthly and
+quarterly federal, consolidated and subject-budget matrices expose 47, 28
+and 33 coded lines respectively. The annual profiles also distinguish four,
+three and four historical sublines. A line code has meaning only within
+its own family, frequency and label context. For example, 1.2.1 denotes a
+domestic production subtotal in federal data, VAT in the consolidated
+budget and profit tax in the subject-budget aggregate.
 
-Monthly and quarterly YTD amounts use intervals from January 1 through the
+The NWF matrix binds twenty lines including opening and closing positions,
+period movements, the GDP percentage, currencies and gold in tonnes.
+Rows 3 and 4 are headings. Numeric percentage cells and literal percentage
+strings are converted once. The currency accounts retain their native
+currency. Scale is a profile fact and requires native edition verification.
+The two stock lines used for the calculated residual have billion RUB units.
+
+Monthly and quarterly YTD flows use intervals from January 1 through the
 source period end. Annual flows use the calendar-year interval. A stock uses
 the actual date from its header; a source date such as November 1 does not
 become November 30. Source economic dates, attachment publication dates and
@@ -95,8 +104,48 @@ remain independent within a mixed NWF workbook.
 Exact numbers use `Decimal`. Reported zero, blank, dash, missing and an
 unavailable formula cache remain distinct statuses. Formulas and source cell
 coordinates remain evidence; the decoder does not calculate formulas.
-Validation checks semantic grain, admitted units/scales and the budget
-revenue-minus-expenditure balance where all reviewed operands are available.
+Validation checks semantic grain, scales, units and period bases. The
+budget comparison distinguishes native and displayed numbers. The nearest
+rounding bound is 0.15 billion RUB when each operand has step 0.1.
+An inconsistent period remains in the source dataset with a partial
+assessment and a dated finding. Use `statistics.controls.checks` for the
+signed residuals and `compare_frequencies` for independent common dates.
+No native balance or date is silently overwritten.
+
+## Compact matrix files
+
+An approved budget file starts with `line,indicator` and ordered measurement
+periods. NWF adds `unit` before the periods. The edition stamp in
+`2026-11-12_ANNEX3-M.csv` is separate from all observation periods.
+A `CAP-YYYYMMDDThhmmssZ` stamp identifies a capture of an undated release.
+The other matrix prefixes are `ANNEX6`, `ANNEX8` and `NWF`.
+Folders under `records/russia/authorities/minfin/` are `fedbud`, `subbud`,
+`conbud` and `nwf`. M, Q and Y denote monthly, quarterly and annual data.
+
+```python
+from stratbox.domains.minfin import records
+from stratbox.domains.minfin.statistics.controls import checks
+
+body = records.encode(source_dataset)
+target = source_dataset.source_id
+name = records.filename(target, "2026-11-12")
+series, edition = records.recognize(name)
+restored = records.decode(series, body, issue=edition)
+headlines = records.select(restored, metrics=(
+    "budget.revenue", "budget.expenditure", "budget.balance"))
+findings = tuple(checks(headlines))
+aligned = records.align(headlines)
+```
+
+Source selection is applied after mandatory structural checks. Unknown
+numeric lines block portable publication. The ordinary CSV preserves
+reported values, missing fields and dashes. An empty field cannot establish
+whether a particular Excel cell was absent or present and empty. The
+detached inverse makes no claim to the original workbook hash, style,
+formula, cell coordinates or publication chronology. Keep the original
+if later verification requires them.
+
+## Numerical operations
 
 | Calculation target | Standard command | Meaning |
 | --- | --- | --- |
@@ -113,19 +162,34 @@ retaining each metric's economic axes.
 
 ## Document evidence and remaining scientific work
 
-The three document source records are present and their physical routes are
-explicit. Current static `DocumentRules` deliberately contain no unreviewed
-field coordinates. Interpretation requires actual reviewed anchors and
-`DocumentField` records identifying block/row/column, row label, metric, currency,
-scale, stock date and perimeter. Without them it fails with
-`minfin.document.reviewed_fields_required`.
+The three fund documents use title and table-header profiles.
+A fund volume grid must expose an explicit as-of date and labelled amount
+columns. Placement and preferred-share grids require an institution and
+instrument. The parser rejects ambiguous titles, repeated grids, merged
+headings with duplicate fields, unknown units and undated figures. It uses
+the labelled stock date rather than the attachment date. No user-supplied
+field coordinates are required for these registered profiles.
 
-DOCX decoding supplies real table geometry. PDF page text alone does not
-establish reviewed table coordinates. DOC conversion is a visible preceding
-command with an explicit provider, original/converted identities and a bounded
-result. A successfully decoded document does not imply economically admitted
-values. Additional real editions must be supplied and reviewed before extending
-default scientific coverage.
+Legacy DOC material requires the configured document conversion provider.
+A retained converted DOCX must bind the original digest to its lineage
+for offline replay. These profiles return a bounded partial assessment.
+Synthetic grids establish behaviour only for the supported grammar. Confirm
+actual headings and individual amounts on the three native publications
+before relying on document coverage.
+
+## Reproducing publisher qualification
+
+Set `STRATBOX_MINFIN_CASES` to a local UTF-8 JSON array file and run
+`python -m pytest -q tests/domains_target/minfin/test_real_matrices.py`.
+Use the nine budget histories listed in May and November 2026 and the
+two NWF movements through September and October 2026. Each entry supplies
+`target`, `issue`, `file` relative to the manifest, `sha256`, integer
+`lines`, integer `periods` and a nonempty `cells` array of independently
+reviewed `line`, `period`, `unit`, `scale`, `status` and `value` fields.
+Use strings for exact amounts. An absent corpus skips the qualification.
+The displayed residual counts and raw caches are compared separately.
+The calculated NWF residual remains distinct from an independently
+qualified official liquid-assets measure.
 
 ## Retention, execution and notifications
 

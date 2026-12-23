@@ -4,7 +4,8 @@ from datetime import date
 from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.data.physical import TableEvidenceSet
 from stratbox.shared.data.datasets.models import SourceDataset
-from stratbox.domains.minfin.common.numbers import numeric_value
+from stratbox.domains.minfin.common.numbers import quantity
+from stratbox.domains.minfin.statistics.documents import anchored_fields
 from stratbox.domains.minfin.common.evidence import interpreted_use
 from stratbox.domains.minfin.common.evidence import issue_id
 from dataclasses import replace
@@ -15,8 +16,10 @@ def interpret(inputs, settings, context):
     if not isinstance(tables, TableEvidenceSet) or tables.source_id != settings.source_id:
         raise StratboxValueError("minfin.document.source_mismatch")
     tables = replace(tables, issue_id=issue_id(inputs, tables, context, settings.source_id))
-    fields = tuple(getattr(context, "parameters", {}).get("fields", settings.fields))
-    anchors = tuple(getattr(context, "parameters", {}).get("required_text", settings.required_text))
+    if settings.scope == "reviewed_fields_required":
+        fields, anchors = settings.fields, settings.required_text
+    else:
+        fields, anchors = anchored_fields(tables, settings)
     if not fields or not anchors:
         raise StratboxValueError("minfin.document.reviewed_fields_required")
     text = "\n".join(block.text if block.kind != "table" else "\n".join(" | ".join(row) for row in block.rows)
@@ -46,17 +49,22 @@ def interpret(inputs, settings, context):
         if key in keys:
             raise StratboxValueError("minfin.document.duplicate_semantic_grain")
         keys.add(key)
-        number, status = numeric_value(literal)
-        rows.append({"metric": field.metric, "subject": field.subject, "subject_namespace": "geography",
-            "period": day.isoformat(), "period_kind": "as_of", "frequency": "monthly",
-            "measure_kind": field.measure_kind, "unit": field.unit, "scale": field.scale,
+        number, status = quantity(literal, field.unit)
+        rows.append({"metric": field.metric, "subject": field.subject, "subject_namespace": (
+            "geography" if field.subject == "RU" else "minfin.placement"),
+            "period": day.isoformat(), "period_kind": "as_of", "frequency": "as_reported",
+            "measure_kind": "ratio" if field.unit == "percent" else field.measure_kind,
+            "value_basis": "ratio" if field.unit == "percent" else "stock", "unit": field.unit, "scale": field.scale,
             "perimeter": field.perimeter, "value": number, "value_status": status,
             "raw_token": literal,
             "evidence_ref": f"sha256:{digest}#block={field.block}&row={field.row}&column={field.column}&issue={tables.issue_id}"})
-    assessment = Assessment("partial", ("minfin.document.reviewed_fields_only",),
+    # A matched grid establishes its bounded extraction only.
+    finding = ("minfin.document.reviewed_fields_only" if settings.scope == "reviewed_fields_required"
+               else "minfin.document.anchored_grid_only")
+    assessment = Assessment("partial", (finding,),
         expected=tuple(field.metric for field in fields), observed=tuple(row["metric"] for row in rows))
     dataset = SourceDataset(settings.source_id, tuple(rows),
-        {"grain": ("metric", "subject", "period", "unit", "perimeter"), "scope": "reviewed_fields"},
+        {"grain": ("metric", "subject", "period", "unit", "perimeter"), "scope": settings.scope},
         tables.issue_id, (tables.material.identity,) if tables.material else (), assessment,
         source_uses=interpreted_use(tables, settings.source_id, "minfin.nwf",
             tuple((block.kind, block.ordinal, tuple(len(row) for row in block.rows)) for block in tables.tables),

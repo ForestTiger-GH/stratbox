@@ -13,7 +13,7 @@ from stratbox.domains.minfin.common.publications import SourceRules, FEDERAL_ASS
 from stratbox.domains.minfin.common.semantics import TableRules, DocumentRules, BUDGET_ROWS, FUND_ROWS
 
 FUND_SHARES_PUBLICATION = SourceRules("minfin.nwf.preferred_shares", "minfin.nwf", FUND_INDEX, FUND_ASSETS[2], FUND_ASSETS, "monthly", "stock", "document")
-FUND_SHARES_TABLE = DocumentRules("minfin.nwf.preferred_shares")
+FUND_SHARES_TABLE = DocumentRules("minfin.nwf.preferred_shares", scope="preferred_shares")
 
 PROFILE = SourceProfile('per_field_nominal_holding_or_relative_measure', "Explicit reviewed fund fields, unit, valuation basis and published perimeter.", (
     "Document preservation remains available when a reviewed numerical cell map is unavailable.",
@@ -33,7 +33,7 @@ FUND_SHARES = author_source(SeriesSpec(
         "command.issue.select": CommandSpec(MethodRef("stratbox.domains.minfin.methods.publications.selection:select"), FUND_SHARES_PUBLICATION, Applicability(), direct_errors=METHODS_PUBLICATIONS_SELECT),
         "command.source.assess": CommandSpec(MethodRef("stratbox.domains.minfin.methods.publications.assessment:assess"), FUND_SHARES_PUBLICATION, Applicability(), parameters=parameter_contracts(('comparison_scope',)), direct_errors=METHODS_PUBLICATIONS_ASSESS),
         "command.table.extract": CommandSpec(MethodRef("stratbox.domains.minfin.methods.tables.documents:extract"), FUND_SHARES_TABLE, Applicability(source_ids={"minfin.nwf.preferred_shares"}), direct_errors=METHODS_DOCUMENTS_EXTRACT),
-        "command.table.interpret": CommandSpec(MethodRef("stratbox.domains.minfin.methods.interpretation.documents:interpret"), FUND_SHARES_TABLE, Applicability(source_ids={"minfin.nwf.preferred_shares"}), parameters=parameter_contracts(('fields', 'issue_id', 'required_text')), direct_errors=METHODS_DOCUMENTS_INTERPRET),
+        "command.table.interpret": CommandSpec(MethodRef("stratbox.domains.minfin.methods.interpretation.documents:interpret"), FUND_SHARES_TABLE, Applicability(source_ids={"minfin.nwf.preferred_shares"}), parameters=parameter_contracts(('issue_id',)), direct_errors=METHODS_DOCUMENTS_INTERPRET),
         "command.observations.validate": CommandSpec(MethodRef("stratbox.domains.minfin.methods.validation.documents:validate"), FUND_SHARES_TABLE, Applicability(source_ids={"minfin.nwf.preferred_shares"}), direct_errors=METHODS_DOCUMENTS_VALIDATE),
         "command.observations.align": CommandSpec(MethodRef("stratbox.domains.minfin.methods.alignment.documents:align"), FUND_SHARES_TABLE, Applicability(source_ids={"minfin.nwf.preferred_shares"}), direct_errors=METHODS_DOCUMENTS_ALIGN),
     },

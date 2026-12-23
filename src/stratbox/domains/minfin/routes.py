@@ -24,9 +24,7 @@ _SLOTS = {
 
 def _collection(name, attachments):
     return SourceCollection('russia/authorities/minfin/' + name, tuple(
-        AssetBinding(asset.source_id, asset.asset_id, _SLOTS[asset.asset_id], 'rolling',
-                     profile=SourceProfile(name, requires=('fields', 'required_text'))
-                     if asset.format in {'doc', 'docx'} else None)
+        AssetBinding(asset.source_id, asset.asset_id, _SLOTS[asset.asset_id], 'rolling')
         for asset in attachments), profile=SourceProfile(name))
 
 

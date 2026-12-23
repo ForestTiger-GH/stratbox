@@ -12,7 +12,8 @@ def validate(inputs, settings, context):
         if key in seen:
             raise StratboxValueError("minfin.document.duplicate_semantic_grain")
         seen.add(key)
-        if row["measure_kind"] != "stock" or row["period_kind"] != "as_of" or not row["unit"]:
+        if (row["measure_kind"] != ("ratio" if row["unit"] == "percent" else "stock")
+                or row["period_kind"] != "as_of" or not row["unit"]):
             raise StratboxValueError("minfin.document.semantic_basis_invalid")
     from stratbox.domains.lifecycle import certify_observed_rows
     dataset = certify_observed_rows(dataset, settings, context, producer=__name__ + ':validate')
