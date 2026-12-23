@@ -22,7 +22,7 @@ from stratbox.domains.cbr.methods.tables.corporate_lending.industry.schema impor
     resolve_cbr_0105a_debt_corp_industries,
 )
 from stratbox.shared.data.datasets.statistical import StatisticalTable
-from stratbox.shared.data.space.statistical_csv import validate_table
+from stratbox.domains.cbr.methods.records.workbooks import verify
 from stratbox.shared.data.tables import table_identity
 from stratbox.shared.errors import StratboxValueError
 from stratbox.shared.evidence import UsedInputReceipt
@@ -61,7 +61,7 @@ def _admit(tables):
         if (not table.coverage.complete or table.coverage.scope != "full"
                 or "workbook" not in table.coverage.controls or not table.rows):
             raise StratboxValueError("sors.regional_flake_scope_unsupported")
-        validate_table(table)
+        verify(table)
     return by_name, first.issue, filename, identity
 
 
@@ -87,6 +87,8 @@ def _sheet(table, spec, regions, source_id, filename):
     if resolve_cbr_0105a_debt_corp_sheet_spec(title) != spec:
         raise StratboxValueError("sors.regional_flake_invalid")
     sheet = _physical(table.rows[0], table.edition)[0]
+    if sheet != table.semantics.get("sheet"):
+        raise StratboxValueError("sors.regional_flake_identity_mismatch")
     for row in table.rows:
         region = regions.get(row["subject"])
         branch = branches.get(row["metric"])

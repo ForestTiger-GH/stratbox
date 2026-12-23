@@ -8,6 +8,7 @@ import json
 from types import MappingProxyType
 from typing import Mapping
 
+from stratbox.domains.cbr.calculations.sors.inputs.model_tables import model_sources, model_tables
 from stratbox.domains.cbr.calculations.sors.records import (
     PROFILE, SCHEMA, SERIES, TABLES, project, validate_records,
 )
@@ -18,6 +19,9 @@ from stratbox.shared.data.space.statistical_csv import (
     MAX_BYTES, MAX_DESCRIPTOR, encode_group, verify_group,
 )
 from stratbox.shared.identity import canonical_manifest_bytes
+
+
+__all__ = ("SorsRecords", "model_tables", "model_sources", "restore", "retain", "reopen")
 
 
 @dataclass(frozen=True)
