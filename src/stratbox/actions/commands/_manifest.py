@@ -121,7 +121,10 @@ from stratbox.actions.commands.observations.standardise import DEFINITION as STA
 
 from stratbox.actions.commands.readables.open import DEFINITION as OPEN_TRANSCRIPTION
 
-DEFINITIONS = (
+from stratbox.actions.commands.marts.macro import DEFINITION as _MART_0
+from stratbox.actions.commands.marts.regional import DEFINITION as _MART_1
+
+DEFINITIONS = (_MART_0, _MART_1, 
     OPEN_TRANSCRIPTION,
     STANDARDISE,
     VERIFY_PRODUCT,

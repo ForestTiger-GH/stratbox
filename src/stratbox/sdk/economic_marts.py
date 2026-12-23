@@ -1,0 +1,94 @@
+"""Pin portable CSV records, run the two projection scenarios, publish a complete edition atomically."""
+from __future__ import annotations
+
+from datetime import date
+from hashlib import sha256
+import json
+from pathlib import Path, PurePosixPath
+from tempfile import TemporaryDirectory
+
+from stratbox.actions.products.economic_marts.national import BOOK
+from stratbox.actions.products.economic_marts.snapshot import NATIVE, validate
+from stratbox.actions.products.regional_mart.contracts import BOOK_NAMES
+from stratbox.sdk.client import StrategyBox
+from stratbox.sdk.space.acquisition.sources import invoke
+
+ACTIONS = {'both': 'cascade.marts.build', 'macro': 'scenario.macro_mart.build',
+           'regional': 'scenario.regional_mart.build'}
+
+
+def pin_records(records_root, entries, *, through, as_of):
+    """Seal only explicitly selected CSVs. The same mapping can be replayed offline."""
+    root = Path(records_root).absolute()
+    if root.name != 'records' or root.resolve(strict=True) != root or not root.is_dir():
+        raise ValueError('Use a direct records directory.')
+    tables = []
+    for entry in entries:
+        name = entry['path']
+        relative = PurePosixPath(name)
+        path = root / relative
+        if (relative.is_absolute() or name != relative.as_posix() or '..' in relative.parts
+                or path.resolve(strict=True) != path or not path.is_relative_to(root)
+                or path.suffix.casefold() != '.csv' or not path.is_file() or path.stat().st_size > 256 * 1024**2):
+            raise ValueError(f'Unsupported records path: {name}')
+        data = path.read_bytes()
+        digest = sha256(data).hexdigest()
+        if entry.get('sha256', digest) != digest:
+            raise ValueError(f'Records digest mismatch: {name}')
+        tables.append(dict(path=name, target=entry['target'], issue=entry['issue'],
+                           schema=entry.get('schema', NATIVE), available_on=str(entry['available_on']),
+                           source_sha256=entry.get('source_sha256', ''), sha256=digest, data=data))
+    records = dict(as_of=str(as_of), through=date.fromisoformat(through + '-01').isoformat(),
+                   tables=tuple(sorted(tables, key=lambda x: x['path'])))
+    validate(records)
+    return records
+
+
+def build_marts(records, *, scenario='both'):
+    """Build in memory. Partial results remain inspectable and require an explicit publication override."""
+    identity = validate(records)
+    with StrategyBox(providers={'http': None}, provider_discovery=False) as box:
+        result = invoke(box, ACTIONS[scenario], {'records': records})
+    result.pop('proof', None)
+    if set(result) != ({'macro', 'regional'} if scenario == 'both' else {scenario}):
+        raise ValueError('Unexpected economic projection outputs.')
+    if any(item['snapshot'] != identity for item in result.values()):
+        raise ValueError('Mismatched economic snapshot.')
+    return result
+
+
+def publish_marts(edition, destination, *, allow_partial=False):
+    """Publish four verified books under a new wiki edition. Never replace an accepted edition."""
+    dest = Path(destination).absolute()
+    if (dest.exists() or dest.is_symlink() or dest.resolve() != dest or 'wiki' not in dest.parts[:-1]
+            or {'originals', 'readables', 'records', 'universe', '_registry'}.intersection(dest.parts)
+            or set(edition) != {'macro', 'regional'} or type(allow_partial) is not bool):
+        raise ValueError('Use a new edition under wiki and both cascade outputs.')
+    merged = {}
+    identity = edition['macro']['snapshot']
+    for role, expected in (('macro', {BOOK}), ('regional', set(BOOK_NAMES.values()))):
+        item = edition[role]
+        audit = json.loads(item['audit'])
+        if (item['snapshot'] != identity or audit['snapshot'] != identity or set(item['workbooks']) != expected
+                or set(audit['workbooks']) != expected):
+            raise ValueError('Inconsistent outputs or records snapshot.')
+        if not allow_partial and (not item['complete'] or audit['missing'] or audit.get('rejected')
+                                  or audit.get('unresolved')):
+            raise ValueError(f'Incomplete {role} edition. Inspect the returned audit before publication.')
+        for name, data in item['workbooks'].items():
+            if sha256(data).hexdigest() != audit['workbooks'][name]:
+                raise ValueError('Changed workbook.')
+            merged[name] = data
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=dest.parent) as tmp:
+        stage = Path(tmp) / 'edition'
+        stage.mkdir()
+        for name, data in merged.items():
+            output = stage / name
+            output.write_bytes(data)
+            if output.read_bytes() != data:
+                raise OSError('Incomplete workbook write.')
+        if dest.exists() or dest.is_symlink():
+            raise FileExistsError(dest)
+        stage.rename(dest)
+    return tuple(dest / name for name in merged)

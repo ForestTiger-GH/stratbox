@@ -37,7 +37,7 @@ def run(context, *, data_root, date_from, date_to, snapshot_id=None,
     for role, name in BOOK_NAMES.items():
         context.require_product(role, name, role='workbook')
     context.require_product('index', INDEX_NAME, role='metadata')
-    with context.phase('calculation'), context.invoke('scenario.regional_mart.build', inputs=arguments) as result:
+    with context.phase('calculation'), context.invoke('scenario.regional_mart.pilot', inputs=arguments) as result:
         if 'assessment' in result.accepted_uses:
             assessment = result.output('assessment')
             executed = set(assessment.observed)

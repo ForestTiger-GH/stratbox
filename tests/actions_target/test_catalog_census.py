@@ -343,7 +343,16 @@ P13_ADDITIONS = frozenset({'command.product.verify', 'operation.product.render'}
 P10_ADDITIONS = frozenset({'command.observations.standardise', 'operation.observations.standardise'})
 P20_ADDITIONS = frozenset({'operation.dbf.convert', 'operation.publication.transcribe',
                            'command.readables.open', 'operation.readables.open', 'operation.readables.retain'})
-ACTIVE_ADDITIONS = P20_ADDITIONS | P10_ADDITIONS | P3_ADDITIONS | P4_ADDITIONS | P13_ADDITIONS
+MARTS = frozenset({
+    'scenario.regional_mart.pilot',
+    'cascade.marts.build',
+    'operation.marts.macro',
+    'command.marts.macro',
+    'scenario.macro_mart.build',
+    'operation.marts.regional',
+    'command.marts.regional',
+})
+ACTIVE_ADDITIONS = MARTS | P20_ADDITIONS | P10_ADDITIONS | P3_ADDITIONS | P4_ADDITIONS | P13_ADDITIONS
 
 
 def _ports(ports):

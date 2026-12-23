@@ -6,6 +6,8 @@ from stratbox.actions.model import (
 
 
 _FUNCTION = {
+    'marts.macro': 'projection',
+    'marts.regional': 'projection',
     'source.check': 'discovery',
     'material.acquire': 'acquisition',
     'material.acquire_http': 'acquisition',
@@ -101,6 +103,8 @@ def _cases(name, inputs):
 
 
 def _input(name, key):
+    if name.startswith('marts.'):
+        return _R if key == 'records' else None
     if name == 'source.check' or name.startswith(('material.', 'series.acquire', 'analytical.')):
         if name == 'analytical.retain_archive_members':
             return _O if key == 'material' else None
@@ -141,7 +145,7 @@ def _output(name, key):
         return _R
     if name.startswith('universe.'):
         return _U
-    if name.startswith(('product.', 'regional_mart.', 'release.')):
+    if name.startswith(('product.', 'regional_mart.', 'release.', 'marts.')):
         return _W
     if name.startswith(('delivery.', 'artifact.materialize')):
         return _E

@@ -152,6 +152,9 @@ def _styles(book):
         'group': fmt(teal, white, bold=True, indent=1),
         'link': fmt('#F2FAF6', '#075940', text_wrap=True, underline=True, indent=1),
         'day': fmt(navy, white, bold=True, num_format=_DATE_FORMAT, align='center'),
+        'monthly': fmt(navy, white, bold=True, num_format='mm.yyyy', align='center'),
+        'quarterly': fmt(navy, white, bold=True, num_format='mmm yyyy', align='center'),
+        'annual': fmt(navy, white, bold=True, num_format='yyyy', align='center'),
         'date': fmt(num_format=_DATE_FORMAT, align='center'),
         'count': fmt(num_format='#,##0', align='right', indent=1),
         'sme': fmt('#075940', white, bold=True, indent=1),
@@ -181,13 +184,22 @@ def _exact_integer(value):
     return str(int(value))
 
 
-def _write(sheet, rows, formats, axis, home, checkpoint):
+def _write(sheet, rows, formats, axis, home, checkpoint, *, national=False):
     sheet.hide_gridlines(2)
     sheet.set_zoom(85)
     sheet.set_landscape()
     sheet.fit_to_pages(1 if home else 0, 0)
     sheet.set_tab_color('#087454' if home else '#104D42')
-    if home:
+    if national:
+        sheet.freeze_panes(2, 0 if home else 3)
+        sheet.repeat_rows(0, 1)
+        widths = (72, 20, 20, 20) if home else (68, 20, 18)
+        for col, width in enumerate(widths):
+            sheet.set_column(col, col, width)
+        if not home:
+            sheet.set_column(3, len(axis) + 2, 16)
+            sheet.repeat_columns(0, 2)
+    elif home:
         sheet.freeze_panes(7, 0)
         for col, width in enumerate((68, 17, 21, 21, 20, 14)):
             sheet.set_column(col, col, width)
@@ -209,6 +221,8 @@ def _write(sheet, rows, formats, axis, home, checkpoint):
             style = formats[row.styles[col]] if col < len(row.styles) else default
             if col == 0 and row.link:
                 status = sheet.write_url(index, col, 'internal:' + row.link, style, value)
+            elif row.jumps and col in dict(row.jumps):
+                status = sheet.write_url(index, col, 'internal:' + dict(row.jumps)[col], style, value)
             elif home and col == 3 and row.report:
                 status = sheet.write_url(index, col, row.report, style, value)
             elif isinstance(value, str):
@@ -273,7 +287,7 @@ def _reports(archive):
     return links
 
 
-def inspect_layout(archive, names, *, reports=None):
+def inspect_layout(archive, names, *, reports=None, date_format=_DATE_FORMAT):
     expected = _FIXED | {f'xl/worksheets/sheet{i}.xml' for i in range(1, len(names) + 1)}
     if reports is not None:
         expected.add(_REPORTS)
@@ -302,7 +316,7 @@ def inspect_layout(archive, names, *, reports=None):
         raise ValueError('XLSX sheet identity or order differs from the regional profile.')
     styles = metadata['xl/styles.xml']
     dates = {fmt.get('numFmtId') for fmt in styles.findall(f'{_XML}numFmts/{_XML}numFmt')
-             if fmt.get('formatCode') == _DATE_FORMAT}
+             if fmt.get('formatCode') == date_format}
     return {str(i) for i, style in enumerate(styles.findall(f'{_XML}cellXfs/{_XML}xf'))
             if style.get('numFmtId') in dates}
 

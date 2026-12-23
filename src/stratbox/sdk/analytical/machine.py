@@ -22,7 +22,7 @@ def analytical_task_catalog() -> tuple[dict, ...]:
     catalog = {name: spec.descriptor() for name, spec in TASKS.items()}
     regional = catalog['regional_mart']
     regional.update(modes=['offline'], action={
-        'id': 'scenario.regional_mart.build', 'profile': PROFILE_ID,
+        'id': 'scenario.regional_mart.pilot', 'profile': PROFILE_ID,
         'inputs': [sheet.series_id for sheet in SHEETS],
         'qualification': 'declared_territory_month_coordinates'})
     regional['managed'].update(default_profile=DEFAULT_PROFILE, profiles={

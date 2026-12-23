@@ -238,8 +238,12 @@ def extract_kep2(request: Kep2Settings, *, budget=None, checkpoint=None, sheet_i
         markers, ambiguous = {}, False
         for measure, _, marker in KEP2_MEASURES[1:]:
             marker_text = normalized(marker)
+            markers_allowed = {marker_text}
+            if indicator.id in ('retail', 'retail_food', 'retail_nonfood', 'catering', 'wholesale',
+                                'paid_services', 'construction', 'investment'):
+                markers_allowed.add(marker_text + ' (в сопоставимых ценах)')
             found = [row for row, text in first.items()
-                     if title_row < row < boundary and _title(text) == marker_text]
+                     if title_row < row < boundary and _title(text) in markers_allowed]
             if len(found) > 1:
                 diagnostics.append(f"rosstat.kep2.marker_ambiguous:{indicator.id}:{measure}:" +
                                    _coordinates(sheet.name, found))

@@ -78,7 +78,10 @@ from stratbox.actions.operations.readables.generate import DEFINITION as TRANSCR
 from stratbox.actions.operations.readables.verify import DEFINITION as OPEN_TRANSCRIPTION
 from stratbox.actions.operations.readables.retain import DEFINITION as SAVE_TRANSCRIPTION
 
-DEFINITIONS = (
+from stratbox.actions.operations.wiki.marts.macro import DEFINITION as _MART_0
+from stratbox.actions.operations.wiki.marts.regional import DEFINITION as _MART_1
+
+DEFINITIONS = (_MART_0, _MART_1, 
     TRANSCRIBE,
     OPEN_TRANSCRIPTION,
     SAVE_TRANSCRIPTION,

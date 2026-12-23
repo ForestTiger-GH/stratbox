@@ -9,4 +9,7 @@ from stratbox.actions.scenarios.regional_mart.build import DEFINITION as _region
 
 from stratbox.actions.scenarios.kep2.render import DEFINITION as _kep2
 
-DEFINITIONS = (_0, _1, _2, _3, _4, _regional_mart, _kep2)
+from stratbox.actions.scenarios.macro_mart.build import DEFINITION as _MART_0
+from stratbox.actions.scenarios.regional_mart.pilot import DEFINITION as _MART_1
+
+DEFINITIONS = (_MART_0, _MART_1, _0, _1, _2, _3, _4, _regional_mart, _kep2)
