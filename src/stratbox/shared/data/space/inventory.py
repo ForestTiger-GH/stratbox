@@ -5,6 +5,9 @@ import re
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.space.positions import Position
 
+# Technical artifacts are inspectable independently, without granting them a statistical position.
+_ROLES = frozenset(role.value for role in Position if role != Position.EXTERNAL) | {'technical'}
+
 
 @dataclass(frozen=True, slots=True)
 class InventoryCandidate:
@@ -26,7 +29,7 @@ class InventoryCandidate:
         if (not all(isinstance(x, str) for x in (self.target, self.asset, self.issue,
                 self.role, self.key, self.sha256, self.profile, self.selection, self.table, self.edition))
                 or not self.target or not self.asset or not self.key
-                or Position(self.role) == Position.EXTERNAL
+                or self.role not in _ROLES
                 or not re.fullmatch('[a-f0-9]{64}', self.sha256)
                 or type(self.size) is not int or self.size < 0
                 or self.state not in ('indexed', 'ready', 'restorable', 'conflict', 'missing', 'inaccessible')):
@@ -45,10 +48,10 @@ def inspect_page(candidates, query):
     if (type(limit) is not int or not 1 <= limit <= 4096 or type(closed) is not bool
             or not isinstance(target, str) or not target or not isinstance(asset, str) or not asset
             or not isinstance(issues, tuple) or not isinstance(roles, tuple)
-            or not roles or len(roles) > 5 or len(issues) > 4096
+            or not roles or len(roles) > len(_ROLES) or len(issues) > 4096
             or any(not isinstance(i, str) or not i for i in issues)
             or len(set(issues)) != len(issues) or len(set(roles)) != len(roles)
-            or any(Position(role) == Position.EXTERNAL for role in roles)):
+            or any(role not in _ROLES for role in roles)):
         raise ValueError('inventory.invalid_query')
     keys, selected = set(), []
     for item in candidates:

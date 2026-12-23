@@ -184,6 +184,9 @@ def test_import_requires_report_and_exact_pairs_then_works_offline(tmp_path):
         assert check.outcome == 'partial'
         assert check.manifest['findings'] == [{'file': 'orphan.csv', 'reason': 'dbf.import_unclaimed'}]
         assert len(space.inventory(FORM, role='technical')) == 4
+        page = space.inspect_inventory(FORM, roles=('technical',), verify=True)
+        assert page['coverage']['ready'] == 4
+        assert {candidate.role for candidate in page['inventory']} == {'technical'}
 
 
 def test_undated_rolling_book_is_local_until_validation_requested(tmp_path):
