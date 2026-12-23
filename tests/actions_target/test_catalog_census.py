@@ -26,6 +26,7 @@ command.calculate.index
 command.calculate.ratio
 command.comparison.prepare
 command.constraints.build
+command.coverage.observe
 command.csv.decode
 command.dataset.ingest
 command.dataset.query
@@ -62,7 +63,6 @@ command.notification.reconcile
 command.observations.align
 command.observations.assemble
 command.observations.compare
-command.observations.escrow_coverage
 command.observations.merge
 command.observations.resolve_revisions
 command.observations.select

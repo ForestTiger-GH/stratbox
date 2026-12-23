@@ -3,6 +3,8 @@
 from collections import Counter
 from datetime import date
 
+from stratbox.shared.errors import StratboxValueError
+
 from stratbox.domains.cbr.common.escrow import (
     CUMULATIVE_BASIS, INDICATORS, MONTHLY_BASIS, REVEALED_INDICATORS,
     escrow_comparable, source_indicators,
@@ -37,7 +39,7 @@ def _state(cells, metric, day, kind):
     # absent column or an unknown contract count cannot establish suppression.
     if metric == "debt_mln_rub" and kind == "region" and status in {"blank", "withheld"}:
         count, state, _ = cells.get("active_credit_contracts_count", (None, None, None))
-        if state == "reported" and count is not None and 0 <= count < 10:
+        if state == "reported" and count is not None and 0 <= count < 10 and count == int(count):
             return "withheld"
     return status if status in {"blank", "dash", "unparsed"} else "missing"
 
@@ -48,7 +50,10 @@ def coverage(rows, issues, regions):
     panel, kinds, selected_kinds = {}, {}, {}
     for subject, issue, metric, value, kind, status, basis in rows:
         if subject in selected:
-            panel.setdefault((issue, subject), {})[metric] = value, status, basis
+            cells = panel.setdefault((issue, subject), {})
+            if metric in cells or kinds.get((issue, subject), kind) != kind:
+                raise StratboxValueError('cbr.observation_duplicate')
+            cells[metric] = value, status, basis
             kinds[issue, subject] = kind
             selected_kinds[subject] = kind
     summary, expected, incomplete = {}, set(), set()

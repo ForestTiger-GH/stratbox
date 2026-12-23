@@ -1,5 +1,5 @@
 """cbr.project_finance.escrow source definition and explicit competence scope."""
-from stratbox.domains.cbr.errors.bindings.project_finance import METHODS_ESCROW_DOCUMENT_DECODE, METHODS_TABLES_PROJECT_FINANCE_EXTRACTION_EXTRACT, METHODS_INTERPRETATION_PROJECT_FINANCE_INTERPRET
+from stratbox.domains.cbr.errors.bindings.project_finance import METHODS_ESCROW_COVERAGE_OBSERVE, METHODS_ESCROW_DOCUMENT_DECODE, METHODS_TABLES_PROJECT_FINANCE_EXTRACTION_EXTRACT, METHODS_INTERPRETATION_PROJECT_FINANCE_INTERPRET
 from stratbox.domains.cbr.errors.bindings.statistics import METHODS_ALIGNMENT_OBSERVATIONS_ALIGN, METHODS_VALIDATION_OBSERVATIONS_VALIDATE, CODECS_DECODE, CODECS_ENCODE
 from stratbox.domains.cbr.errors.bindings.publications import METHODS_PUBLICATIONS_ASSESSMENT_ASSESS, METHODS_MATERIALS_IDENTIFICATION_IDENTIFY, METHODS_PUBLICATIONS_REQUESTS_PREPARE_REQUEST, METHODS_PUBLICATIONS_DISCOVERY_SCAN, METHODS_PUBLICATIONS_SELECTION_SELECT
 from stratbox.actions.model.parameter_profiles import parameter_contracts
@@ -8,6 +8,7 @@ from stratbox.actions.model.domains import SeriesSpec, CommandSpec, Applicabilit
 from stratbox.actions.model.methods import MethodRef
 from stratbox.domains.cbr.common.contracts import Publication, Semantics, FamilySettings, SourceRequirement, MappingRules
 from stratbox.domains.cbr.common.publications import ESCROW_INDEX
+from stratbox.domains.cbr.common.escrow import COVERAGE_GROUPS
 from stratbox.domains.lifecycle import SourceProfile, author_source
 from ._common import FAMILY_ID
 
@@ -23,6 +24,10 @@ ESCROW = author_source(SeriesSpec(
     publication=ESCROW_PUBLICATION,
     semantics=Semantics('stock_or_metric_specific_flow', ('report_date', 'territory', 'indicator'), 'Source-local complete physical evidence; semantic coverage is independently qualified.'),
     commands=MappingProxyType({
+        "command.coverage.observe": CommandSpec(
+            MethodRef("stratbox.domains.cbr.methods.tables.project_finance.fulfillment:observe"),
+            COVERAGE_GROUPS, Applicability(source_ids=frozenset({ESCROW_PUBLICATION.series_id})),
+            direct_errors=METHODS_ESCROW_COVERAGE_OBSERVE),
         "command.value.encode": CommandSpec(MethodRef("stratbox.domains.cbr.codecs:encode"), direct_errors=CODECS_ENCODE),
         "command.value.decode": CommandSpec(MethodRef("stratbox.domains.cbr.codecs:decode"), direct_errors=CODECS_DECODE),
         "command.document.decode": CommandSpec(

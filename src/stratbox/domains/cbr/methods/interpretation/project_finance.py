@@ -108,6 +108,7 @@ def interpret(inputs, settings, context):
                 spec = column.spec
                 if (spec.code == "debt_mln_rub" and mapped_status == "blank"
                         and region.row_kind == "region" and count is not None and 0 <= count < 10
+                        and count == int(count)
                         and escrow_comparable(spec.code, reporting_date)):
                     mapped_status = "withheld"
                 position = table.header_row + region.source_row_index + 2, column.source_index + 1

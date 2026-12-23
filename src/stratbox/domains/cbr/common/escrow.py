@@ -1,7 +1,14 @@
 """Reviewed source meanings and independent column/layout recognition rules."""
 from dataclasses import dataclass
 from datetime import date
+from types import MappingProxyType
 from stratbox.domains.cbr.methods.tables.project_finance.contracts import EscrowIndicatorSpec
+
+# Stable local inventory names behind the three neutral command roles.
+COVERAGE_GROUPS = MappingProxyType({
+    'population': 'publications', 'basis': 'geography', 'measures': 'workbook_indicators',
+})
+
 
 @dataclass(frozen=True, slots=True)
 class EscrowColumnRule:
@@ -84,7 +91,7 @@ def source_indicators(issue):
 def record_method(issue, digest, layout):
     """Bind the interpretation, measure definitions and calendar to one original."""
     from stratbox.shared.data.codecs.identity import fingerprint
-    return fingerprint(('escrow.dated_headers.percent_masks', issue, digest, layout,
+    return fingerprint(('escrow.dated_headers.percent_masks.v2', issue, digest, layout,
                         ESCROW_INDICATOR_SPECS, ESCROW_COLUMN_RULES, _APPLICABILITY,
                         CUMULATIVE_BASIS, MONTHLY_BASIS, tuple(_SURVEY_DATES.items())))
 

@@ -5,7 +5,7 @@ import json
 from datetime import date
 from pathlib import Path, PurePath
 
-from stratbox.domains.cbr.common.escrow import ESCROW_INDICATOR_SPECS, REVEALED_INDICATORS, source_indicators
+from stratbox.domains.cbr.common.escrow import COVERAGE_GROUPS, ESCROW_INDICATOR_SPECS, REVEALED_INDICATORS, source_indicators
 from stratbox.domains.cbr.methods.tables.project_finance.coverage import coverage as measure_coverage, observations as source_readings
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.codecs.identity import fingerprint
@@ -59,12 +59,13 @@ def _accepted_coverage(context, selection, references, geographic_issue, revisio
         return ExpectationSet(group, basis, tuple(member_key(kind, group, key) for key in keys), closed=closed)
 
     outcomes = context.obligations.groups()[selection.coverage_group]
-    observed_closed = not any(outcomes[state] for state in ('failed', 'pending', 'not_attempted'))
-    with context.invoke('command.observations.escrow_coverage', inputs={
-            'publications': expected('publications', 'issue', requested, closed=closed),
-            'geography': expected('geography', 'issue', (geographic_issue,) if geographic_issue else ()),
-            'workbook_indicators': expected('workbook_indicators', 'coordinate', planned),
-            'regions': regions,
+    observed_closed = (selection.discovery_failure is None and not selection.ambiguous
+                       and not any(outcomes[state] for state in ('failed', 'pending', 'not_attempted')))
+    with context.invoke('command.coverage.observe', target=SOURCE, inputs={
+            'population': expected(COVERAGE_GROUPS['population'], 'issue', requested, closed=closed),
+            'basis': expected(COVERAGE_GROUPS['basis'], 'issue', (geographic_issue,) if geographic_issue else ()),
+            'measures': expected(COVERAGE_GROUPS['measures'], 'coordinate', planned),
+            'members': regions,
             'datasets': tuple(context.box.evidence.bind(references[issue]) for issue in sorted(references)),
             'observation_closed': observed_closed}) as result:
         result.require()
@@ -74,8 +75,8 @@ def _accepted_coverage(context, selection, references, geographic_issue, revisio
         coverage = fulfillment_page_view(page)
         inventory = context.obligations.groups()
         context.confirm_coverage(result.run_id, coverage, bindings={
-            record.rule_id: (record.scope_id, record.rule_id, record.phase)
-            for record in page.records if record.rule_id in inventory})
+            COVERAGE_GROUPS[record.rule_id]: (record.scope_id, record.rule_id, record.phase)
+            for record in page.records if COVERAGE_GROUPS[record.rule_id] in inventory})
         return coverage, all(record.status == 'complete' for record in page.records)
 
 def run(context, *, date_from=None, date_to=None, regions_mode='latest', custom_regions=(),

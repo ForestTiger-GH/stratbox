@@ -1,6 +1,15 @@
 """Direct project finance method failure references."""
 from stratbox.shared.errors import ErrorRef
 
+METHODS_ESCROW_COVERAGE_OBSERVE = (
+    ErrorRef('qualification.authority_required'),
+    ErrorRef('expectation.scope_mismatch'),
+    ErrorRef('expectation.invalid_coordinate'),
+    ErrorRef('cbr.dataset_source_mismatch'),
+    ErrorRef('cbr.issue_input_conflict'),
+    ErrorRef('cbr.observation_duplicate'),
+)
+
 METHODS_ESCROW_DOCUMENT_DECODE = (
     ErrorRef('cbr.escrow_table_unresolved'),
     ErrorRef('material.materialization_limit'),
