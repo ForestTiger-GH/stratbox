@@ -82,7 +82,7 @@ def _accepted_coverage(context, selection, references, geographic_issue, revisio
 def run(context, *, date_from=None, date_to=None, regions_mode='latest', custom_regions=(),
         revision_policy='reject', output_format='zip', include_originals_in_zip=True,
         output_basename='Escrow Accounts', allow_partial=True, issues=(), original_inputs=None,
-        accepted_issues=None, source_inputs=None):
+        accepted_issues=None, source_inputs=None, save_originals=True, save_records=True, records_only=False):
     """Build selected history and use one explicit publication as the latest territorial basis."""
     if regions_mode not in {'latest', 'custom'}:
         raise ValueError('regions_mode must be latest or custom.')
@@ -98,6 +98,13 @@ def run(context, *, date_from=None, date_to=None, regions_mode='latest', custom_
     if type(allow_partial) is not bool or type(include_originals_in_zip) is not bool:
         raise ValueError('allow_partial and include_originals_in_zip must be booleans.')
 
+    if any(type(choice) is not bool for choice in (save_originals, save_records, records_only)):
+        raise TypeError('Escrow storage and input choices must be booleans.')
+    if records_only:
+        if context.capture is None or accepted_issues or source_inputs or output_format != 'xlsx':
+            raise ValueError('Records-only history requires a managed workbook and local records.')
+        save_originals = save_records = False
+
     context.allow_partial = allow_partial
     name = f'{output_basename}.xlsx'
     has_archive = output_format == 'zip'
@@ -108,7 +115,7 @@ def run(context, *, date_from=None, date_to=None, regions_mode='latest', custom_
     try:
         selection = select_issues(context, SOURCE, date_from=date_from, date_to=date_to,
             issues=issues, original_inputs=original_inputs, accepted_issues=accepted_issues,
-            source_inputs=source_inputs)
+            source_inputs=source_inputs, local_only=records_only)
     except FAILURES as error:
         context.expect('publications', ('publications',), source='discovery', closed=False, phase='discovery')
         record_failure(context, 'publications', error, group='publications')
@@ -173,7 +180,8 @@ def run(context, *, date_from=None, date_to=None, regions_mode='latest', custom_
         source_report.append(publication)
 
     if managed:
-        pipeline = stream_issues(context, (selection,), consume)
+        pipeline = stream_issues(context, (selection,), consume, save_originals=save_originals,
+                                 save_records=save_records)
     else:
         for item in iter_acquired_issues(context, selection, acquired):
             consume(selection, item.issue, item)
@@ -199,6 +207,8 @@ def run(context, *, date_from=None, date_to=None, regions_mode='latest', custom_
         return details
     if managed:
         details['pipeline'] = pipeline
+        details['storage'] = dict(save_originals=save_originals, save_records=save_records,
+                                  records_only=records_only)
         context.stage('products', 'workbook', 'checking_coverage')
     with phase(context, 'calculation'):
         details['fulfillment'], complete = _accepted_coverage(

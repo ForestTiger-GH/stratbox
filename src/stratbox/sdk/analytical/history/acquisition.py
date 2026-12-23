@@ -12,6 +12,7 @@ from stratbox.shared.data.space.refs import FileRef
 from stratbox.shared.errors.failures import ExecutionFailure
 from stratbox.shared.identity import ByteIdentity
 from stratbox.sdk.space.acquisition.sources import asset_filename
+from stratbox.sdk.space.planning.inventory import Candidate
 from stratbox.actions.operations.originals.material.retain_local import RETAIN_FILE
 from stratbox.sdk.analytical.execution.retention import retained_material
 from stratbox.sdk.analytical.execution.measurements import phase
@@ -61,10 +62,16 @@ class _IssueEntrance:
     entrance: str
     parent: object | None = None
     http_status: int | None = None
+    candidate: Candidate | None = None
 
 
 def _local_workbook(context, selected, issue, ref):
-    from stratbox.sdk.analytical.history.naming import history_name
+    if isinstance(ref, Candidate):
+        if selected.target != _ESCROW or ref.issue != issue:
+            raise ValueError('The selected delivery belongs to another issue.')
+        return _IssueEntrance({}, ref.incoming.path.name, None, 'incoming', candidate=ref)
+    if ref.role == 'records' and selected.target == _ESCROW:
+        return _IssueEntrance({}, ref.metadata.get('source_name'), None, 'managed_records', ref)
     allowed = ('source.xlsx', 'source.html', 'source.htm') if selected.target == _ESCROW else ('source.xlsx',)
     if (ref.role != 'originals' or ref.metadata['target'] != selected.target
             or ref.metadata['issue'] != issue or ref.member not in allowed):
@@ -73,7 +80,7 @@ def _local_workbook(context, selected, issue, ref):
     return _IssueEntrance({}, history_name(ref), None, 'managed_original', ref)
 
 
-def _plan_acquisition(context, selections):
+def _plan_acquisition(context, selections, *, save_originals=True):
     """Freeze local references and requests without opening remote bodies."""
     selections = tuple(selections)
     by_key, jobs, acquired, local_assets = {}, [], {}, {}
@@ -84,7 +91,7 @@ def _plan_acquisition(context, selections):
                               for day, asset in selected.assets.items()
                               if day not in selected.originals and day not in selected.accepted))
     with phase(context, 'acquisition'):
-        retained = retained_materials(context.box, keys) if keys and context.mode != 'refresh' else {}
+        retained = retained_materials(context.box, keys) if save_originals and keys and context.mode != 'refresh' else {}
         for selected in selections:
             for issue in selected.requested:
                 key = selected.target, issue
@@ -96,7 +103,7 @@ def _plan_acquisition(context, selections):
                         continue
                     if issue in selected.originals:
                         supplied = selected.originals[issue]
-                        if context.capture is not None and isinstance(supplied, FileRef):
+                        if context.capture is not None and isinstance(supplied, (FileRef, Candidate)):
                             acquired[key] = _local_workbook(context, selected, issue, supplied)
                         elif isinstance(supplied, (str, Path)):
                             path = Path(supplied).expanduser()
@@ -131,7 +138,11 @@ def _plan_acquisition(context, selections):
                                 acquired[key] = _IssueEntrance({'material': saved.reference},
                                     _history_asset_name(asset), saved.reference, 'retained_original')
                         else:
-                            jobs.append((key, 'operation.material.receive', _receive_request(context, asset, saved)))
+                            if save_originals:
+                                jobs.append((key, 'operation.material.receive', _receive_request(context, asset, saved)))
+                            else:
+                                jobs.append((key, 'operation.material.acquire_http',
+                                             {'target': selected.target, 'inputs': {'locator': asset}}))
                     elif selected.discovery_failure is not None:
                         record_failure(context, coverage_key, selected.discovery_failure, group=selected.coverage_group)
                     else:
@@ -142,7 +153,7 @@ def _plan_acquisition(context, selections):
     return by_key, jobs, acquired, local_assets
 
 
-def _received(context, key, selected, result, local_assets):
+def _received(context, key, selected, result, local_assets, *, save_originals=True):
     issue = key[1]
     # A failed receive can surface its acceptance obligation before the HTTP cause.
     if result.outcome == 'failed':
@@ -151,6 +162,13 @@ def _received(context, key, selected, result, local_assets):
             raise ExecutionFailure(failure)
     result.require()
     material = result.output('material')
+    if not save_originals and key not in local_assets:
+        from stratbox.shared.data.materials.acquisition import FetchEvidence
+        evidence = next((fact for fact in reversed(getattr(material, 'lineage', ()))
+                         if isinstance(fact, FetchEvidence)), None)
+        _stage(context, selected, issue, 'received')
+        return _IssueEntrance({'material': material}, _history_asset_name(selected.assets[issue]),
+                              material, 'buffered_publication', http_status=getattr(evidence, 'status_code', None))
     if key in local_assets:
         material, original = retained_material(result)
         filename, entrance = asset_filename(local_assets[key]), 'supplied_original'
@@ -163,7 +181,8 @@ def _received(context, key, selected, result, local_assets):
             status = result.output('evidence').status_code
             if status == 304:
                 entrance = 'conditional_reuse'
-        parent = context.capture.original(selected.target, issue, original, filename or 'source.xlsx')
+        if save_originals:
+            parent = context.capture.original(selected.target, issue, original, filename or 'source.xlsx')
         _stage(context, selected, issue, 'reused' if status == 304 else 'received')
     return _IssueEntrance({'material': material}, filename, original, entrance, parent, status)
 
@@ -195,9 +214,20 @@ def acquire_issues(context, selections):
 
 def _capture_rows(context, target, result, acquired):
     entrance = acquired.get((target, result.issue))
-    if context.capture is not None and entrance is not None and entrance.parent is not None:
-        return context.capture.records(target, result.issue, result.dataset, result.accepted,
-            source_sha256=entrance.parent.sha256, parent=entrance.parent)
+    if context.capture is None or entrance is None or entrance.entrance == 'managed_records':
+        return
+    if entrance.parent is not None:
+        digest = entrance.parent.sha256
+    elif target == _ESCROW:
+        digest = (entrance.candidate.digest if entrance.candidate is not None
+                  else entrance.entrances['material'].identity.sha256)
+        if (len(result.dataset.lineage) != 1
+                or getattr(result.dataset.lineage[0], 'sha256', None) != digest):
+            raise ValueError('The survey observations do not match the selected source bytes.')
+    else:
+        return
+    return context.capture.records(target, result.issue, result.dataset, result.accepted,
+        source_sha256=digest, parent=entrance.parent)
 
 
 def _refresh_request(context, selected, issue, prepared):
@@ -239,6 +269,22 @@ def _extract_issue(context, key, selected, prepared):
         if not isinstance(data, SourceDataset) or data.source_id != selected.target or data.issue_id != issue:
             raise ValueError('The supplied accepted data belong to another source or issue.')
         return IssueResult(issue, data, ref, None, None, 'accepted_dataset', cache_hit=True)
+    if prepared.entrance == 'managed_records':
+        from stratbox.sdk.analytical.history.escrow_records import restore
+        _stage(context, selected, issue, 'records_reused')
+        data = restore(context, prepared.parent, issue)
+        result = yield 'extraction', 'command.observations.validate', {
+            'target': selected.target, 'inputs': {'dataset': data}}, key
+        result.require()
+        checked = result.output('dataset')
+        if checked.source_id != selected.target or checked.issue_id != issue or checked.rows != data.rows:
+            raise ValueError('Survey validation changed the selected publication.')
+        return IssueResult(issue, checked, result.accepted_use('dataset'), None,
+                           prepared.filename, prepared.entrance, cache_hit=True)
+    if prepared.candidate is not None:
+        material = Material(prepared.candidate.read(), source_id=selected.target, metadata={
+            'issue_id': issue, 'name': prepared.filename, 'asset_id': 'main'})
+        prepared = replace(prepared, entrances={'material': material})
     request = _refresh_request(context, selected, issue, prepared)
     if isinstance(request, IssueResult):
         return request
@@ -255,7 +301,8 @@ def _extract_issue(context, key, selected, prepared):
                        http_status=prepared.http_status)
 
 
-def stream_issues(context, selections, consume, *, ready=None, resume=None):
+def stream_issues(context, selections, consume, *, ready=None, resume=None,
+                  save_originals=True, save_records=True):
     """Refill a shared window as each issue passes from receipt to its own transforms.
 
     The consumer must transfer only a small projection or reference to its
@@ -266,7 +313,7 @@ def stream_issues(context, selections, consume, *, ready=None, resume=None):
     from stratbox.sdk.analytical.forms.pipeline import advance_chains
     from stratbox.sdk.analytical.execution.parallel import _BATCH_BYTES
 
-    by_key, jobs, acquired, local_assets = _plan_acquisition(context, selections)
+    by_key, jobs, acquired, local_assets = _plan_acquisition(context, selections, save_originals=save_originals)
     pending = {key: (action, arguments) for key, action, arguments in jobs}
     remaining = sorted(by_key, key=lambda key: (key[1], key[0]))
     ready = deque() if ready is None else ready
@@ -289,7 +336,8 @@ def stream_issues(context, selections, consume, *, ready=None, resume=None):
                     action, arguments = pending.pop(key)
                     try:
                         result = yield 'acquisition', action, arguments, key
-                        prepared = _received(context, key, selected, result, local_assets)
+                        prepared = _received(context, key, selected, result, local_assets,
+                                             save_originals=save_originals)
                         del result
                     except FAILURES as error:
                         if issue not in selected.standby or not _validation_blocked(error):
@@ -300,7 +348,7 @@ def stream_issues(context, selections, consume, *, ready=None, resume=None):
                         record_failure(context, label, error, group='validation_requests')
                         prepared = _local_workbook(context, selected, issue, selected.standby[issue])
             if prepared is not None or issue in selected.accepted:
-                if prepared is not None and prepared.original is not None and prepared.parent is None:
+                if save_originals and prepared is not None and prepared.original is not None and prepared.parent is None:
                     parent = context.capture.original(selected.target, issue, prepared.original,
                                                       prepared.filename or 'source.xlsx')
                     prepared = replace(prepared, parent=parent)
@@ -314,7 +362,7 @@ def stream_issues(context, selections, consume, *, ready=None, resume=None):
                             return
                     item = yield from _extract_issue(context, key, selected, prepared)
                     _stage(context, selected, issue, 'reused' if item.cache_hit else 'extracted')
-                    refs = _capture_rows(context, selected.target, item, {key: prepared})
+                    refs = _capture_rows(context, selected.target, item, {key: prepared}) if save_records else ()
                     if refs:
                         peak = max(peak, sum(ref.size for ref in refs))
                         _stage(context, selected, issue, 'records_ready')

@@ -1,15 +1,18 @@
 """Select managed historical source heads for requested periods."""
-from datetime import date
 from stratbox.sdk.space.planning.resolution import Policy, availability
 from stratbox.sdk.space.intake.managed import _heads, intake
 
 
 def history(space, tmp, task, options):
     """Bind latest heads by exact family/date and let discovery fill gaps."""
-    from stratbox.sdk.analytical.history.naming import SOURCE
     from stratbox.sdk.analytical.history.naming import SOURCES
-    sources = ({'escrow': SOURCE} if task == 'escrow_history' else
-               {key: SOURCES[key] for key in options.get('series', SOURCES)})
+    if task == 'escrow_history':
+        from stratbox.sdk.analytical.history.escrow_records import inputs
+        selected = inputs(space, options)
+        if selected:
+            options['original_inputs'] = selected
+        return ()
+    sources = {key: SOURCES[key] for key in options.get('series', SOURCES)}
     families, scans = {}, {}
     for family, target in sources.items():
         intake(space, target, scans)
@@ -24,8 +27,7 @@ def history(space, tmp, task, options):
         if isinstance(wanted, dict):
             wanted = wanted.get(family) or ()
         days = set(map(str, wanted))
-        formats = ('.xlsx', '.html', '.htm') if target == SOURCE else ('.xlsx',)
-        heads = {ref.metadata['issue']: ref for ref in groups[target] if ref.member.endswith(formats)}
+        heads = {ref.metadata['issue']: ref for ref in groups[target] if ref.member.endswith('.xlsx')}
         for day, ref in heads.items():
             if first <= day <= last and (not days or day in days):
                 if not space.store.checked(ref.relative_path).is_file():
@@ -35,5 +37,5 @@ def history(space, tmp, task, options):
                         continue
                 maps.setdefault(family, {})[day] = ref
     if maps:
-        options['original_inputs'] = maps['escrow'] if task == 'escrow_history' else maps
+        options['original_inputs'] = maps
     return ()

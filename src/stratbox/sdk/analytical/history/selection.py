@@ -50,7 +50,7 @@ def _validation_blocked(error):
 
 
 def _select_issues(context, target, date_from, date_to, issues, supplied, source_inputs, pool,
-                   *, standby=()):
+                   *, standby=(), local_only=False):
     first = date.fromisoformat(str(date_from)) if date_from is not None else None
     last = date.fromisoformat(str(date_to)) if date_to is not None else None
     if first is not None and last is not None and first > last:
@@ -68,7 +68,7 @@ def _select_issues(context, target, date_from, date_to, issues, supplied, source
     # A managed offline inventory is already the complete search domain. A
     # declared issue with no admitted bytes is missing, not a discovery error.
     managed_local = (context.capture is not None and not source_inputs and
-                     (context.mode in {'offline', 'rebuild'} or not context.capture.space.network_allowed(target)))
+                     (local_only or context.mode in {'offline', 'rebuild'} or not context.capture.space.network_allowed(target)))
     supplied_window = (context.capture is None and selected_supplied and not source_inputs
                        and context.mode in {'offline', 'rebuild'})
     if (explicit and (not outstanding or managed_local)) or (not explicit and supplied_window):
@@ -113,20 +113,20 @@ class HistorySelection:
 
 
 def select_issues(context, target, *, date_from, date_to, issues, original_inputs, accepted_issues,
-                  source_inputs=None, coverage_prefix='', coverage_group='publications', pool=None):
+                  source_inputs=None, coverage_prefix='', coverage_group='publications', pool=None, local_only=False):
     """Freeze a series' independent obligations before any original is received."""
     originals = _normalize_inputs(original_inputs)
     accepted = _normalize_inputs(accepted_issues)
     # A validation request must try the publisher before any retained
     # workbook. A refused index still permits a separate, partial edition.
     standby = {}
-    if (context.capture is not None and context.capture.space.reuse == 'validate'
+    if (not local_only and context.capture is not None and context.capture.space.reuse == 'validate'
             and context.capture.space.network_allowed(target) and not source_inputs):
         standby, originals = originals, {}
     with phase(context, 'discovery'):
         requested, assets, ambiguous, coverage_scope, discovery_failure = _select_issues(
             context, target, date_from, date_to, issues, originals.keys() | accepted.keys(), source_inputs, pool,
-            standby=standby)
+            standby=standby, local_only=local_only)
     fallback = bool(standby) and _validation_blocked(discovery_failure)
     if fallback:
         originals = standby

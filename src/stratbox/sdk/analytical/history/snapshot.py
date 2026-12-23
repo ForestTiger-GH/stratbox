@@ -8,7 +8,7 @@ def open_targets(task, request):
     if task == 'banking_forms' and not request.get('date_to'):
         from stratbox.sdk.analytical.forms.reporting_forms_originals import FEED
         return (FEED,)
-    if task == 'escrow_history' and not request.get('issues'):
+    if task == 'escrow_history' and not request.get('issues') and not request.get('records_only'):
         from stratbox.sdk.analytical.history.naming import SOURCE
         return (SOURCE,)
     if task == 'industry_apk':

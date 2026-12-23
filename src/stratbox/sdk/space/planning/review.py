@@ -269,7 +269,7 @@ class _Review:
                 self.items.append(Decision(target, day, _problem(exc), 'originals', location, str(exc)[:240]))
 
     def source(self, target, *, days=None, window=None, manual=False, compute=False, asset_id=None,
-               scope=None, archiver=False, refresh=False, archive=None):
+               scope=None, archiver=False, refresh=False, archive=None, survey=None):
         from stratbox.sdk.space.acquisition.sources import OFFICES
         space = self.space
         route = space.routes.resolve(target, asset_id)
@@ -316,6 +316,12 @@ class _Review:
                         continue
                     day = ref.metadata.get('issue') or ''
                     groups[day].append(ref)
+            if survey is not None and not validate:
+                from stratbox.sdk.analytical.history.escrow_records import prefer_record, record_heads
+                for day, table in record_heads(self.access, survey).items():
+                    original = groups[day][-1] if groups.get(day) else None
+                    if day not in candidates and prefer_record(space, table, original, survey.get('save_originals', True)):
+                        groups[day] = [table]
             if scope is not None:
                 selected = scope.select(space, [ref for group in groups.values() for ref in group])
                 groups.clear()
@@ -327,7 +333,8 @@ class _Review:
                 if not days:
                     days = {v for v in groups.keys() | candidates.keys() if low <= v <= high}
                     entries = self.listing(target, path, open_window=True, online=online)
-                    days.update(e.issue_id for e in entries if e.format == 'xlsx' and low <= e.issue_id <= high)
+                    formats = ('xlsx', 'html') if survey is not None else ('xlsx',)
+                    days.update(e.issue_id for e in entries if e.format in formats and low <= e.issue_id <= high)
                     if not days:
                         return
                 elif self.discover and (validate or set(days) - groups.keys() - candidates.keys()):
@@ -348,7 +355,11 @@ class _Review:
                 days = {max(groups.keys() | candidates.keys(), default='')}
             for day in sorted(days):
                 if day in candidates:
-                    self.items.append(Decision(target, day, 'admit', 'originals', candidates[day]))
+                    if survey is not None and not survey.get('save_originals', True):
+                        self.record(target, day, 'compute', 'originals', candidates[day],
+                                    'Read incoming survey without a managed original write.')
+                    else:
+                        self.items.append(Decision(target, day, 'admit', 'originals', candidates[day]))
                     if (archiver or scope is not None) and validate:
                         action = 'fetch' if refresh or space.mode == 'refresh' else 'revalidate'
                         self.items.append(Decision(target, day, action, role, candidates[day],
@@ -475,6 +486,23 @@ class _Review:
                         manual=True, compute=True)
         elif task == 'frank_rg':
             self.frank(args)
+        elif task == 'escrow_history' and args.get('records_only'):
+            from stratbox.sdk.analytical.history.escrow_records import eligible, record_heads
+            from stratbox.sdk.analytical.history.naming import SOURCE
+            heads = record_heads(self.access, args)
+            explicit = args.get('issues') or ()
+            if not explicit:
+                self.closed = False
+            for day in sorted(map(str, explicit or heads)):
+                if day in heads and not eligible(self.space, heads[day]):
+                    self.record(SOURCE, day, 'unusable', 'records', heads[day].relative_path,
+                                'A matching complete survey interpretation is required.')
+                elif day in heads:
+                    self.known(heads[day])
+                else:
+                    self.record(SOURCE, day, 'missing', 'records', '', 'No retained survey records for this issue.')
+            if not explicit and not heads:
+                self.record(SOURCE, '', 'missing', 'records', '', 'No retained survey records in this range.')
         elif task in {'escrow_history', 'industry_apk'}:
             from stratbox.sdk.analytical.history.naming import SOURCES
             from stratbox.sdk.analytical.history.naming import SOURCE
@@ -485,6 +513,7 @@ class _Review:
                     issues = issues.get(family, ())
                 first = args.get('date_from', '2019-02-01' if task == 'industry_apk' else None)
                 self.source(target, days=set(map(str, issues)), compute=True,
+                            survey=args if task == 'escrow_history' else None,
                             window=(str(first or ''), str(args.get('date_to') or '9999-12-31')))
         else:
             self.series(task, args)

@@ -22,7 +22,8 @@ _STAGED = frozenset({'source', 'index', 'input_dir', 'original_inputs', 'data_ro
 _TRANSFER = frozenset({'zip_output', 'zip_compression', 'archive_filename', 'output_format',
                        'include_originals_in_zip', 'include_report_in_zip'})
 _PRESENTATION = frozenset({'output_filename', 'output_basename', 'series_dir_name', 'include_year_dir'})
-_EXECUTION = frozenset({'allow_partial', 'window', 'save_originals', 'probe_missing_selected_forms',
+_EXECUTION = frozenset({'allow_partial', 'window', 'save_originals', 'save_records', 'records_only',
+                        'probe_missing_selected_forms',
                         'max_history_rows', 'max_parallel', 'max_publications', 'max_dbf_members',
                         'max_archive_bytes', 'show_catalog', 'format_preference'})
 
@@ -95,6 +96,8 @@ class TaskSpec:
             if profile == PROFILE_ID:
                 return ('excel',)
             local = local or options.get('prepare') == 'local' or options.get('snapshot_id') is not None
+        if self.id == 'escrow_history' and options.get('records_only'):
+            local = True
         if self.recipe == 'forms':
             local = local or options.get('originals_dir') is not None
             if formats is None:
@@ -245,7 +248,11 @@ def _specs():
             Parameter('original_inputs', 'local_originals', None),
             Parameter('accepted_issues', 'accepted_issues', None),
             Parameter('source_inputs', 'local_index', None),
-        ), forced=(('output_format', 'xlsx'),), reusable=True,),
+        ), forced=(('output_format', 'xlsx'),), reusable=True, managed_only=(
+            Parameter('save_originals', 'boolean', True),
+            Parameter('save_records', 'boolean', True),
+            Parameter('records_only', 'boolean', False),
+        )),
         TaskSpec('kep2', 'stratbox.sdk.analytical.kep2',
                  'main_workbook', 'wiki', 'rosstat.kep2.monthly', 'indicator_formats',
                  ('rosstat.short_term_indicators',), ('excel',), (
@@ -346,6 +353,12 @@ def normalize_task(task, options, *, mode=None, snapshot=None):
             if not dates or len(dates) * len(options.get('form_codes') or ()) > options.get('max_publications', 5000):
                 raise ValueError('Invalid DBF date or form selection size.')
             options['dates_override'] = dates
+    if task == 'escrow_history':
+        if any(name in options and type(options[name]) is not bool
+               for name in ('save_originals', 'save_records', 'records_only')):
+            raise TypeError('Escrow storage and input choices must be booleans.')
+        if options.get('records_only') and options.get('accepted_issues'):
+            raise ValueError('Records-only history requires managed records as its sole entrance.')
     if task == 'industry_apk':
         from stratbox.sdk.analytical.history.industry import validate_selection
         dates = validate_selection(**options)

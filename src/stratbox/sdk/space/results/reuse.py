@@ -52,6 +52,10 @@ def _key(space, task, request, *, preview=False):
         return None
     if not spec.reusable:
         return
+    if task == 'escrow_history' and not request.get('records_only') and not (
+            request.get('save_originals', True) or request.get('save_records', True)):
+        # No managed source evidence anchors a future product reuse.
+        return
     if task == 'banking_forms':
         from stratbox.sdk.analytical.forms.appearance import appearance
         selected = space._scope.peek('excel_styles') if preview else space._scope.resolve('excel_styles')
@@ -70,8 +74,10 @@ def _key(space, task, request, *, preview=False):
 def _sources(space, task, request):
     """Bind the head of each source, including redeliveries and late manual inputs."""
     refs = []
+    only_records = task == 'escrow_history' and request.get('records_only')
+    roles = ('records',) if only_records else ('originals', 'readables', 'records')
     for prefix in _prefixes(space, task, request):
-        for role in ('originals', 'readables', 'records'):
+        for role in roles:
             refs.extend(space.store.list(role, prefix))
     if task == 'banking_forms':
         codes = set(map(str, request.get('form_codes', ())))
@@ -79,7 +85,7 @@ def _sources(space, task, request):
         refs = [r for r in refs if (not codes or r.metadata['slot'][-3:] in codes)
                 and first <= r.metadata['issue'] <= (request.get('date_to') or '9999-12-31')]
     elif task in {'industry_apk', 'escrow_history'}:
-        if open_targets(task, request):
+        if open_targets(task, request) or only_records and not request.get('issues'):
             first = request.get('date_from') or ''
             last = request.get('date_to') or '9999-12-31'
             refs = [r for r in refs if first <= r.metadata['issue'] <= last]
@@ -146,6 +152,8 @@ def save_hint(space, key, result):
 
 
 def _manual_change(space, task, request, previous):
+    if task == 'escrow_history' and request.get('records_only'):
+        return False
     proofs = {(r.metadata.get('slot'), r.metadata.get('issue'),
                r.metadata.get('source_sha256') or r.sha256) for r in previous.selection if r.role != 'wiki'}
     seen = set()
