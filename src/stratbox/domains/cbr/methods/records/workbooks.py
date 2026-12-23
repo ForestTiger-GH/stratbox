@@ -123,14 +123,15 @@ def native_tables(dataset):
         if industry:
             # Missing tokens and component disputes are qualified per operand below the book level.
             problems.difference_update(('missing_values', 'industry_subcomponent_exceeds_parent',
-                                        'overdue_exceeds_debt'))
+                                        'overdue_exceeds_debt', 'currency_components_do_not_match_total'))
         selected = meta.get('industry_selection')
         scope = fingerprint(selected) if selected else 'full'
         controls = ('sheet',) if not problems else ()
         if industry and not problems:
             controls += ('workbook',)
         coverage = _coverage(rows, scope, controls, tuple(problems))
-        semantics = dict(meta, source_size=identity.size, source_sha256=identity.sha256,
+        semantics = dict(meta, workbook_findings=tuple(map(str, dataset.assessment.findings)) if industry else (),
+                         source_size=identity.size, source_sha256=identity.sha256,
                          sheet=name, sheet_names=meta.get('sheet_names') or (name,),
                          filename=meta.get('filename') or getattr(dataset.native, 'source_name', ''),
                          source_validation_scope=meta.get('source_validation_scope', scope),
@@ -176,7 +177,12 @@ def _controls(tables):
 
 
 def verify(table):
+    import re
     book = BOOKS[table.series]
+    if not re.fullmatch('[a-f0-9]{64}', table.edition) or book.rolling != (table.issue == 'rolling'):
+        raise ValueError('cbr.sheet.identity_mismatch')
+    if not book.rolling:
+        date.fromisoformat(table.issue)
     if table.kind == 'derived':
         if table.table.startswith('overdue_share.'):
             from stratbox.domains.cbr.calculations.arrears import verify_share
@@ -189,10 +195,8 @@ def verify(table):
             or table.edition != table.semantics.get('source_sha256')
             or table.origin != 'sha256:' + table.edition
             or table.definition != fingerprint((PROFILE.schema, table.series, table.table))
-            or book.rolling != (table.issue == 'rolling')):
+            or table.method != 'cbr.sheet.' + book.layout):
         raise ValueError('cbr.sheet.identity_mismatch')
-    if not book.rolling:
-        date.fromisoformat(table.issue)
     if book.layout != 'X':
         from stratbox.domains.cbr.methods.tables.statistics.matching import role
         settings = _settings(book)

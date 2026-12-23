@@ -384,6 +384,10 @@ class SpaceStore(PublicationTree):
                         or previous['coverage_complete'] and not metadata['coverage_complete']
                         or not set(previous['controls']) <= set(metadata['controls'])):
                     raise ValueError('records.coverage_regression')
+            # The first verified local commit is a conservative availability bound.
+            # Importing an old file cannot backdate this receipt.
+            from datetime import datetime, timezone
+            metadata = dict(metadata, known_at=datetime.now(timezone.utc).isoformat())
             result, = self.publish('records', prefix, {member: data}, metadata=metadata, basis=basis)
             return result
 
@@ -707,8 +711,9 @@ class SpaceStore(PublicationTree):
             exists = self._db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='record_heads'")
             if not exists.fetchone():
                 return '', ''
-            return self._db.execute("SELECT candidate, accepted FROM record_heads WHERE scope=?",
-                                    (scope,)).fetchone() or ('', '')
+            row = self._db.execute("SELECT candidate, accepted FROM record_heads WHERE scope=?",
+                                   (scope,)).fetchone()
+            return tuple(row) if row is not None else ('', '')
 
     def publish_record_snapshot(self, scope, refs, *, metadata, expected_candidate, complete):
         """Commit both pointers in one transaction. Orphan snapshots never change visibility."""

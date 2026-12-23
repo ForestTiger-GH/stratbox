@@ -69,6 +69,7 @@ def _local(space, access, request, goal, demand, route, position, pin):
                            if r.metadata.get('target') == demand.series
                            and r.metadata.get('issue') == day and r.metadata.get('descriptor')
                            and r.metadata.get('selection_id') in eligible
+                           and (not request.known_at or r.metadata.get('known_at'))
                            and _eligible_at(r.metadata, request.known_at)), None)
             refs = tuple(r for r in refs if r.metadata.get('descriptor', {}).get('edition') == latest)
         refs = tuple(sorted(refs, key=lambda ref: ref.metadata.get('descriptor', {}).get('table') != demand.table))

@@ -83,12 +83,41 @@ def district_role(heading):
     return 'district.' + measure + '.total'
 
 
+def agrees(book, table, heading):
+    """Reject explicit counterevidence. Generic headings cannot assign denominations."""
+    text = keys(heading)[0].replace('ё', 'е')
+    if not text or not table or book.layout not in ('R', 'A'):
+        return True
+    measure, denomination = table.split('.')
+    if measure.startswith('issued') and ('задолженност' in text or 'остаток' in text):
+        return False
+    if measure in ('debt', 'overdue') and 'объем выданных' in text and 'задолженност' not in text:
+        return False
+    if measure == 'debt' and text.startswith('просроченная задолженность'):
+        return False
+    if measure == 'overdue' and 'без просроченн' in text:
+        return False
+    currency = 'в иностранной валюте' in text or 'в инвалюте' in text
+    rubles = 'в рублях' in text or 'в российских рублях' in text
+    if rubles != currency and ((rubles and denomination == 'source_fx')
+                               or (currency and denomination == 'rub')):
+        return False
+    if book.code == 'F06' and 'включая счета эскроу' in text:
+        return False
+    if book.code == 'F05' and 'без учета счетов эскроу' in text:
+        return False
+    return True
+
+
 def role(settings, name, heading=''):
     book = BOOKS[settings.series_id]
     if book.layout == 'F':
         return district_role(heading)
     item = variant(settings, name)
-    return book.variant_role(settings, item) if item else None
+    key = book.variant_role(settings, item) if item else None
+    if not agrees(book, key, heading):
+        return None
+    return key
 
 
 def census(settings, sheets):
@@ -106,16 +135,15 @@ def census(settings, sheets):
                       else 'candidate') for key, name, title in evidence)
 
 
-def industry_heading(book, title):
-    if book.code == 'C07':
-        from ..corporate_lending.debt.schema import resolve_cbr_0105a_debt_corp_sheet_spec
-        spec = resolve_cbr_0105a_debt_corp_sheet_spec(title, allow_unrelated=True)
-        measure = 'overdue' if spec and spec.measure == 'overdue_debt' else 'debt'
-    else:
-        from ..corporate_lending.issuance.parser import _recognize_sheet
-        spec = _recognize_sheet(title)
-        measure = 'issued'
-    if spec:
-        return measure + '.' + {'rubles': 'rub', 'foreign_currency_and_precious_metals': 'source_fx',
-                                 'total': 'total'}[spec.currency_scope]
-    return None
+def check_industry_caption(name, measure, scope):
+    """Only explicit semantic tab labels can contradict an independently proven heading."""
+    from stratbox.shared.errors import StratboxValueError
+    compact = keys(name)[1]
+    direct = {'врублях': 'rubles', 'итого': 'total',
+              'винвалюте': 'foreign_currency_and_precious_metals',
+              'виностраннойвалюте': 'foreign_currency_and_precious_metals'}
+    match = re.fullmatch(r'(?:вт\.?ч\.?)?проср(?:оч(?:енная)?)?\.?(итого|врублях|винвалюте)', compact)
+    axis = direct.get(match[1] if match else compact)
+    if axis and (axis != scope or match and measure != 'overdue_debt'):
+        raise StratboxValueError('cbr.corporate_table_invalid',
+                                 context={'condition': 'sheet_heading_conflict'})

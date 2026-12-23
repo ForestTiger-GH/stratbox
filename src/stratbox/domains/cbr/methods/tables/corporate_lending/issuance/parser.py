@@ -158,6 +158,9 @@ def parse_workbook(content: bytes | ByteIdentity, *, source_name: str, source_ur
             first = next(row_iterator, ())
             title = first[0] if first else None
             spec = _recognize_sheet(title)
+            if spec is not None:
+                from stratbox.domains.cbr.methods.tables.statistics.matching import check_industry_caption
+                check_industry_caption(sheet_name, 'issued', spec.currency_scope)
             if spec is None:
                 continue
             rows = _sheet_rows(row_iterator, first, checkpoint=checkpoint)

@@ -29,20 +29,22 @@ def inspect_workbook(target, data, *, checkpoint=None):
             if book is None:
                 state = 'inventory_only'
             elif book.layout == 'X':
-                from stratbox.domains.cbr.methods.tables.statistics.matching import industry_heading
-                key = industry_heading(book, title)
+                from stratbox.domains.cbr.methods.tables.statistics.headings import industry_heading
+                key = industry_heading(book, title, item['name'])
             else:
                 key = role(settings, item['name'], title)
             if book is not None:
                 state = 'candidate' if key else 'unknown'
+                if not key and book.layout in ('A', 'R') and role(settings, item['name']):
+                    state = 'conflict'
         except (ValueError, StratboxValueError):
             state = 'conflict'
         if item['visibility'] != 'visible':
             state = 'hidden'
         sheets.append(dict(item, escaped=ascii(item['name']), table=key, state=state))
-    counts = Counter(item['table'] for item in sheets if item['table'])
+    counts = Counter(item['table'] for item in sheets if item['state'] == 'candidate')
     for item in sheets:
-        if counts[item['table']] > 1:
+        if item['state'] == 'candidate' and counts[item['table']] > 1:
             item['state'] = 'ambiguous'
     return dict(series=target, sha256=sha256(data).hexdigest(), size=len(data),
                 sheets=tuple(sheets), missing=tuple(t for t in book.roles if not counts[t]) if book else ())

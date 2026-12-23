@@ -131,7 +131,7 @@ def _statistical(meta):
     _require(safe(json.loads(d['basis'])) and safe({k: v for k, v in d.items() if k != 'basis'}))
     names = ('writer', 'issue', 'issue_id', 'target', 'asset_id', 'schema', 'profile_id', 'selection_id',
              'table', 'edition', 'descriptor', 'group_identity', 'row_count', 'table_sha256',
-             'coverage_complete', 'controls', 'denominator_identity', 'record_names', 'member_sha256')
+             'coverage_complete', 'controls', 'denominator_identity', 'record_names')
     result = {k: meta[k] for k in names}
     _require(safe({k: v for k, v in result.items() if k != 'descriptor'}))
     return result

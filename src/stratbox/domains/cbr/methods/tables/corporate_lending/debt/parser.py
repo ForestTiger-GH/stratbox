@@ -222,6 +222,8 @@ def parse_cbr_0105a_debt_corp_excel_bytes(
             sheet_rows = _sheet_rows(rows, first, checkpoint=checkpoint)
             if len(sheet_rows) < 4:
                 raise StratboxValueError('cbr.corporate_table_invalid', context={'condition': 'sheet_short', 'series': 'debt', 'actual_count': len(sheet_rows), 'expected_count': 4, **reference_context(sheet_ref=sheet_name)})
+            from stratbox.domains.cbr.methods.tables.statistics.matching import check_industry_caption
+            check_industry_caption(sheet_name, sheet_spec.measure, sheet_spec.currency_scope)
             if sheet_spec.code in seen_sheet_codes:
                 raise StratboxValueError('cbr.corporate_table_invalid', context={'condition': 'sheet_duplicate', 'series': 'debt', 'indicator': sheet_spec.code, **reference_context(sheet_ref=sheet_name)})
             seen_sheet_codes.add(sheet_spec.code)
