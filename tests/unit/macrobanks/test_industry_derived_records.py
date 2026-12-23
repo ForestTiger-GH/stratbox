@@ -36,15 +36,22 @@ def native(series=DEBT, sheet='debt.rub', *, child=70, edition='a' * 64):
                 value=Decimal(value), value_status='reported', raw_token=str(value),
                 evidence_ref=f'sha256:{edition}#Sheet!{chr(66 + i)}{order + 3}'))
     from stratbox.domains.cbr.methods.records.workbooks import PROFILE as NATIVE, _coordinate
+    controls = ('workbook',)
+    semantics = {}
+    if measure == 'overdue':
+        controls += ('principal',)
+        semantics['principal_identity'] = fingerprint(('principal', edition, sheet))
+        for row in rows:
+            row['principal'] = (row['value'] * 2, 'reported', row['evidence_ref'].replace('#Sheet!', '#Debt!'))
     for row in rows:
         row['coordinate'] = _coordinate(row)
     keys = tuple(row['coordinate'] for row in rows)
     return StatisticalTable(kind='native', series=series, issue=issue, edition=edition,
         table=sheet, rows=rows, key=NATIVE.key, origin='sha256:' + edition,
         method='cbr.sheet.X', definition=fingerprint((NATIVE.schema, series, sheet)), coverage=StatisticalCoverage(
-            scope='selected', expected=keys, observed=keys, controls=('workbook',)),
+            scope='selected', expected=keys, observed=keys, controls=controls),
         semantics={'source': 'industry_issuance' if flow else 'industry_debt', 'source_sha256': edition,
-                   'sheet': 'Sheet', 'sheet_names': ('Sheet',), 'source_validation_scope': 'full'})
+                   'sheet': 'Sheet', 'sheet_names': ('Sheet',), 'source_validation_scope': 'full', **semantics})
 
 
 @pytest.mark.parametrize('series,sheet', [(s, k) for s, sheets in SHEETS.items() for k in sheets])
@@ -53,7 +60,9 @@ def test_each_sheet_has_independent_exact_proof(series, sheet):
     for member, value in (('apk', 160), ('lpk', 50)):
         result = derive(source, member)
         assert result.table == member + '.' + sheet
-        assert result.parents == (source.identity,)
+        assert result.parents[0] == source.identity
+        if sheet.startswith('overdue.'):
+            assert result.parents[1] == source.semantics['principal_identity']
         assert result.rows[0]['value'] == Decimal(value)
         assert result.rows[0]['period'] == source.rows[0]['period']
         assert result.coverage.complete and result.coverage.supports(('first',), use='regional')
@@ -115,3 +124,14 @@ def test_csv_replay_verifies_exact_interval_amounts_and_legacy_integer_verifier_
             assert result.rows[0]['value'] == Decimal('49.999999999999999999997')
         with pytest.raises(ValueError):
             encode_group(replace(table, definition='other'), PROFILE, table.coverage.scope)
+
+
+@pytest.mark.parametrize('amount,status,expected', [(None, 'missing', 'missing'), (20, 'reported', 'disputed')])
+def test_local_principal_failure_is_preserved_in_overdue_proofs(amount, status, expected):
+    parent = native(sheet='overdue.rub')
+    first = parent.rows[0]
+    row = dict(first, principal=(amount, status, first['principal'][2]))
+    table = derive(replace(parent, rows=(row, *parent.rows[1:])))
+    assert table.rows[0]['value_status'] == expected and table.rows[0]['value'] is None
+    assert table.rows[1]['value'] == 160
+    verify(table)

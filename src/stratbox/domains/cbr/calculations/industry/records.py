@@ -78,18 +78,24 @@ def _full_geography():
                         item.federal_district_name or '') for item in CBR_0105A_DEBT_CORP_REGION_LAYOUT}
 
 
-def _header(series, issue, edition, sheet, member, use, parent, coverage, scope, controls):
+def _header(series, issue, edition, sheet, member, use, parent, coverage, scope, controls,
+            principal=''):
     _require(_digest(edition) and _digest(parent) and _digest(coverage) and type(scope) is str and scope)
     _require(type(controls) is tuple and len(set(controls)) == len(controls) and 'workbook' in controls)
     fixed = _fixed(series, issue, sheet)
+    if sheet.startswith('overdue.'):
+        _require(_digest(principal) and principal != parent and 'principal' in controls)
+    else:
+        _require(principal == '')
     producer = 'cbr.corporate_lending.' + ('debt_apk' if series == DEBT else 'issuance_apk')
     rule = terms(member, use)
     metadata = dict(source='industry_debt' if series == DEBT else 'industry_issuance',
                     source_sha256=edition, parent_table=sheet, parent_identity=parent,
                     parent_coverage=coverage, parent_scope=scope, parent_controls=controls,
-                    calculation=producer, member=member, use=use, terms=rule)
+                    calculation=producer, member=member, use=use, terms=rule, principal_identity=principal)
     definition = fingerprint((producer, member, sheet, rule, use, 'RUB', 1_000_000, 'CORPORATE_TOTAL'))
-    method = fingerprint((definition, PROFILE.identity, 'signed_exact_sum', 'component_bound', 'strict_gaps'))
+    method = fingerprint((definition, PROFILE.identity, 'signed_exact_sum', 'component_bound',
+                          'paired_principal', 'strict_gaps'))
     return metadata, definition, method, fixed
 
 
@@ -98,11 +104,11 @@ def _point(header, geo, evidence):
     member = meta['member']
     grain = dict(zip(GEOGRAPHY, geo, strict=True), **fixed)
     binding = (meta['parent_identity'], meta['parent_coverage'], meta['parent_scope'],
-               meta['parent_controls'], meta['source_sha256'], definition, method, grain)
-    values, gaps, proofs, locations = {}, [], [], set()
+               meta['parent_controls'], meta['source_sha256'], meta['principal_identity'], definition, method, grain)
+    values, principal_values, gaps, proofs, locations = {}, {}, [], [], set()
     sheet_row = None
     for (role, weight), item in zip(meta['terms'], evidence, strict=True):
-        status, value, ref, raw_status, token = item
+        status, value, ref, raw_status, token, principal = item
         _require(type(status) is str and type(raw_status) is str and type(ref) is str)
         if raw_status == 'absent':
             _require(status == 'missing' and value is None and not ref and token is None)
@@ -119,16 +125,35 @@ def _point(header, geo, evidence):
         else:
             _require(status in _GAPS and value is None)
             gaps.append((role, status))
+        if meta['principal_identity'] and raw_status != 'absent':
+            _require(type(principal) is tuple and len(principal) == 3)
+            control_value, control_status, control_ref = principal
+            _require(type(control_ref) is str and control_ref.startswith('sha256:' + meta['source_sha256'] + '#')
+                     and re.search(r'![A-Z]{1,3}[1-9][0-9]{0,6}$', control_ref)
+                     and control_ref.rsplit('!', 1)[0] != ref.rsplit('!', 1)[0])
+            if control_status == 'reported':
+                _require(exact(control_value) and control_value >= 0)
+                principal_values[role] = control_value
+                if status == 'reported' and value > control_value:
+                    gaps.append(('overdue_exceeds_principal.' + role, 'disputed'))
+            else:
+                _require(control_status in _GAPS and control_value is None)
+                gaps.append(('principal.' + role, control_status))
+        else:
+            _require(principal is None)
         witness = (role, weight, *item)
         proofs.append((*witness, fingerprint((binding, witness))))
     if gaps:
         status = next(code for code in _GAPS if any(state == code for _, state in gaps))
         result, finding = None, 'incomplete:' + ','.join(role for role, _ in gaps)
-    elif AGRICULTURE in values and values[AGRICULTURE] > values[FORESTRY_AGRICULTURE]:
+    elif any(AGRICULTURE in collection and collection[AGRICULTURE] > collection[FORESTRY_AGRICULTURE]
+             for collection in (values, principal_values)):
         result, status, finding = None, 'disputed', 'industry_subcomponent_exceeds_parent'
     else:
         result, status = amount(meta['terms'], values), 'derived'
         finding = '' if meta['use'] == 'regional' else 'arithmetic_only'
+        if principal_values and result > amount(meta['terms'], principal_values):
+            result, status, finding = None, 'disputed', 'aggregate_overdue_exceeds_principal'
     operands = tuple(proofs)
     return dict(grain, metric=member, metric_label=member.upper(), metric_order=27 if member == 'apk' else 28,
                 value=result, value_status=status, finding=finding, operands=operands,
@@ -160,13 +185,14 @@ def _assemble(series, issue, edition, header, rows):
         _require({_geography(row) for row in rows} == set(_full_geography().values()))
     if not regional:
         scope = fingerprint((scope, 'arithmetic'))
+    controls = ('workbook', 'industry_formula') + (('principal',) if meta['principal_identity'] else ())
     coverage = StatisticalCoverage(scope=scope, expected=tuple(codes),
-        controls=('workbook', 'industry_formula'), **outcomes,
+        controls=controls, **outcomes,
         eligible_uses=PROFILE.eligible_uses if regional else ('source', 'arithmetic'))
     return StatisticalTable(kind='derived', series=series, issue=issue, edition=edition,
         table=meta['member'] + '.' + meta['parent_table'], rows=tuple(rows), key=PROFILE.key,
         coverage=coverage, origin=meta['calculation'], method=method, definition=definition,
-        parents=(meta['parent_identity'],), semantics=meta)
+        parents=tuple(filter(None, (meta['parent_identity'], meta['principal_identity']))), semantics=meta)
 
 
 def derive(table, member='apk', *, use='regional'):
@@ -179,7 +205,8 @@ def derive(table, member='apk', *, use='regional'):
              and table.method == 'cbr.sheet.X' and table.semantics.get('source_validation_scope') == 'full'
              and table.semantics.get('sheet') in table.semantics.get('sheet_names', ()))
     header = _header(table.series, table.issue, table.edition, table.table, member, use,
-                     table.identity, table.coverage.identity, table.coverage.scope, table.coverage.controls)
+                     table.identity, table.coverage.identity, table.coverage.scope, table.coverage.controls,
+                     table.semantics.get('principal_identity', ''))
     meta, _, _, fixed = header
     _require(table.semantics.get('source') == meta['source'])
     roles = dict(meta['terms'])
@@ -195,13 +222,14 @@ def derive(table, member='apk', *, use='regional'):
         prefix = 'sha256:' + table.edition + '#' + table.semantics['sheet'] + '!'
         _require(row['evidence_ref'].rsplit('!', 1)[0] + '!' == prefix)
         groups[code][role] = (row['value_status'], row['value'], row['evidence_ref'],
-                              row.get('source_status') or row['value_status'], row['raw_token'])
+                              row.get('source_status') or row['value_status'], row['raw_token'],
+                              row.get('principal'))
         columns.add(role)
     _require(set(roles) <= columns or (member == 'apk' and set(roles) - columns == {AGRICULTURE}))
     if table.coverage.scope == 'full':
         for code, geo in _full_geography().items():
             _require(roster.setdefault(code, geo) == geo)
-    absent = ('missing', None, '', 'absent', None)
+    absent = ('missing', None, '', 'absent', None, None)
     rows = [_point(header, geo, tuple(groups[geo[0]].get(role, absent) for role in roles))
             for geo in sorted(roster.values(), key=lambda item: (item[3], item[0]))]
     return _assemble(table.series, table.issue, table.edition, header, rows)
@@ -214,7 +242,7 @@ def verify(table, profile=PROFILE):
     try:
         header = _header(table.series, table.issue, table.edition, meta['parent_table'], meta['member'],
                          meta['use'], meta['parent_identity'], meta['parent_coverage'],
-                         meta['parent_scope'], meta['parent_controls'])
+                         meta['parent_scope'], meta['parent_controls'], meta['principal_identity'])
         rows = [_point(header, _geography(row), tuple(term[2:-1] for term in row['operands']))
                 for row in table.rows]
         replay = _assemble(table.series, table.issue, table.edition, header, rows)

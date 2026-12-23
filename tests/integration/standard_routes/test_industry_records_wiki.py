@@ -114,3 +114,30 @@ def test_publication_tab_and_row_order_are_evidence_not_keys():
     point = derive(rub).rows[0]
     assert point['value_status'] == 'missing'
     assert any(proof[4].endswith('!F5') and proof[6] == '—' for proof in point['operands'])
+
+
+def test_debt_matrix_checks_overdue_against_its_own_principal_cells():
+    from stratbox.domains.cbr.calculations.industry.records import DEBT
+    from stratbox.domains.cbr.methods.records.industry import from_publication
+    from tests.unit.macrobanks.test_cbr_industries_0105a_debt_corp import _workbook_bytes
+
+    source = _workbook_bytes(report_date='01.01.2020', kemerovo_name='Кемеровская область - Кузбасс')
+    book = load_workbook(BytesIO(source))
+    buffer = BytesIO()
+    try:
+        # Keep currency totals consistent, while making food arrears exceed
+        # only their ruble principal. Other regions stay independently usable.
+        book.worksheets[1]['F4'] = 11
+        book.worksheets[5]['F4'] = 13
+        book.save(buffer)
+    finally:
+        book.close()
+    tables = from_publication(DEBT, '2020-01-01', '01_05_A_Debt_corp_20200101.xlsx',
+                              buffer.getvalue(), lambda: None)
+    converted = {table.table: derive(table) for table in tables}
+    assert len(converted) == 6
+    rub = converted['overdue.rub']
+    assert rub.rows[0]['value_status'] == 'disputed'
+    assert rub.rows[1]['value'] == 4
+    assert converted['overdue.total'].rows[0]['value'] == 22
+    assert converted['debt.rub'].rows[0]['value'] == 40

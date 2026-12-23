@@ -87,8 +87,10 @@ def issue(native_tables, derived_tables):
     for table in derived:
         check_derived(table)
         key = table.semantics['parent_table'], table.semantics['member']
-        _require(key not in columns and key[0] in parents and table.parents == (parents[key[0]].identity,)
+        _require(key not in columns and key[0] in parents and table.parents[0] == parents[key[0]].identity
                  and (table.series, table.issue, table.edition) == (first.series, first.issue, first.edition))
+        if key[0].startswith('overdue.'):
+            _require(table.parents[1] == parents[key[0].replace('overdue.', 'debt.')].identity)
         columns[key] = table
     members = ('apk', 'lpk') if any(m == 'lpk' for _, m in columns) else ('apk',)
     _require(set(columns) == {(sheet, member) for sheet in sheets for member in members})
