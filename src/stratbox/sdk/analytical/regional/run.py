@@ -7,11 +7,11 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from uuid import uuid4
 
-from stratbox.actions.products.regional_mart.periods.assembly import assemble, delivery
-from stratbox.actions.products.regional_mart.periods.catalog import targets_for
 from stratbox.actions.products.regional_mart.periods.evidence import Matrix
 from stratbox.actions.products.regional_mart.contracts import BOOK_NAMES, PRODUCT_ID
-from stratbox.actions.scenarios.regional_mart.recipe import period_settings, selection, publication_decision
+from stratbox.actions.scenarios.regional_mart.recipe import (
+    period_settings, selection, prepare_period_edition, stage_period_edition,
+)
 from stratbox.actions.products.regional_mart.periods.publication import check_edition
 from stratbox.shared.reference.geography import registry_bytes, registry_digest
 
@@ -85,20 +85,6 @@ def _role(ref):
     return 'marker' if ref.member == 'COMMITTED.json' else 'metadata'
 
 
-def _acquisition(space, sources, missing, failures, policy):
-    """Describe the selected input snapshot, including earlier denied reads on replay."""
-    selected = {role: sum(s.role == role for s in sources) for role in ('originals', 'records')}
-    available = {s.target for s in sources}
-    affected = set(failures).union(missing)
-    folders = {space.incoming(t, create=False).relative_to(space.root).as_posix() for t in affected}
-    return dict(selected=selected, available_targets=sorted(available), policy=policy,
-                missing_targets=sorted(missing), failed_targets=failures,
-                denied_targets=sorted(t for t, codes in failures.items() if 'http.forbidden' in codes),
-                paused_targets=sorted(t for t, codes in failures.items() if 'http.origin_suspended' in codes),
-                fallback_targets=sorted(available.intersection(failures)),
-                folders=sorted(folders))
-
-
 def _committed(space, decision, snapshot, build):
     """Resolve the latest edition if a prior attempt stopped before writing its run receipt."""
     if not decision.scope:
@@ -118,33 +104,15 @@ def _committed(space, decision, snapshot, build):
 def _publish(space, matrix, refs, matrix_inputs, folder, settings, options, progress, failures, policy):
     from stratbox.sdk.space.results.reuse import _build, save_hint
 
-    totals = assemble(matrix, matrix_inputs)
-    assessment, decision = publication_decision(matrix, totals, failures, options.get('allow_partial', True))
+    totals, assessment, decision = prepare_period_edition(
+        matrix, matrix_inputs, failures, policy, allow_partial=options.get('allow_partial', True),
+        incoming_folder=lambda target: space.incoming(target, create=False).relative_to(space.root).as_posix())
     missing = assessment.missing_sources
-    access = totals['acquisition'] = _acquisition(space, matrix.sources, missing, failures, policy)
-    access['out_of_scope'] = sorted(set(targets_for(matrix.sheets)).difference(assessment.required_sources))
-    if access['denied_targets']:
-        matrix.warn(f"HTTP 403 on {len(access['denied_targets'])} regional source(s). "
-                    "Inspect acquisition details and supply verified local inputs if needed.")
-    if access['paused_targets']:
-        matrix.warn(f"Requests paused locally for {len(access['paused_targets'])} regional source(s). "
-                    "These requests did not reach the publisher.")
-    if access['fallback_targets']:
-        matrix.warn(f"Using available evidence for {len(access['fallback_targets'])} source(s) "
-                    "with unconfirmed deliveries. Check issue coverage before use.")
-    if not totals['values']:
-        matrix.warn('Нет пригодных наблюдений за закрытые периоды. Проверьте перечень входных файлов.')
-    elif not totals['satisfied']:
-        matrix.warn('Есть только дополнительные значения. Ни одна плановая позиция не заполнена.')
-    if missing:
-        matrix.warn(f'Отсутствуют источники ({len(missing)}). Соответствующие ячейки пусты.')
     outcome, scope = decision.outcome, decision.scope
     build = _build(space) if scope else None
     products = _committed(space, decision, matrix.snapshot_id, build)
     recovered = bool(products)
-    members = None
-    if scope and not recovered:
-        members = delivery(matrix, folder, outcome, totals, assessment=assessment)
+    members = stage_period_edition(matrix, folder, totals, assessment, decision, recovered=recovered)
     if progress.close_admission():
         raise TaskCancelled('Regional publication cancelled before commit.')
     if members is not None:

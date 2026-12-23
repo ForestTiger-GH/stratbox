@@ -120,3 +120,54 @@ def publication_decision(matrix, totals, failures, allow_partial):
         raise ValueError('Regional input plan differs from the requested sheet catalogue.')
     assessment = assess_edition(matrix, totals, {'failed_targets': failures})
     return assessment, decide_publication(assessment, allow_partial)
+
+
+def _acquisition(sources, missing, failures, policy, incoming_folder):
+    """Describe the selected input snapshot, including earlier denied reads on replay."""
+    selected = {role: sum(s.role == role for s in sources) for role in ('originals', 'records')}
+    available = {s.target for s in sources}
+    affected = set(failures).union(missing)
+    folders = {incoming_folder(t) for t in affected}
+    return dict(selected=selected, available_targets=sorted(available), policy=policy,
+                missing_targets=sorted(missing), failed_targets=failures,
+                denied_targets=sorted(t for t, codes in failures.items() if 'http.forbidden' in codes),
+                paused_targets=sorted(t for t, codes in failures.items() if 'http.origin_suspended' in codes),
+                fallback_targets=sorted(available.intersection(failures)),
+                folders=sorted(folders))
+
+
+def prepare_period_edition(matrix, matrix_inputs, failures, policy, *, allow_partial, incoming_folder):
+    """Assemble a pinned set and qualify it before allocating workbook output."""
+    from stratbox.actions.products.regional_mart.periods.assembly import assemble
+    from stratbox.actions.products.regional_mart.periods.catalog import targets_for
+
+    totals = assemble(matrix, matrix_inputs)
+    assessment, decision = publication_decision(matrix, totals, failures, allow_partial)
+    missing = assessment.missing_sources
+    access = totals['acquisition'] = _acquisition(matrix.sources, missing, failures, policy, incoming_folder)
+    access['out_of_scope'] = sorted(set(targets_for(matrix.sheets)).difference(assessment.required_sources))
+    if access['denied_targets']:
+        matrix.warn(f"HTTP 403 on {len(access['denied_targets'])} regional source(s). "
+                    "Inspect acquisition details and supply verified local inputs if needed.")
+    if access['paused_targets']:
+        matrix.warn(f"Requests paused locally for {len(access['paused_targets'])} regional source(s). "
+                    "These requests did not reach the publisher.")
+    if access['fallback_targets']:
+        matrix.warn(f"Using available evidence for {len(access['fallback_targets'])} source(s) "
+                    "with unconfirmed deliveries. Check issue coverage before use.")
+    if not totals['values']:
+        matrix.warn('Нет пригодных наблюдений за закрытые периоды. Проверьте перечень входных файлов.')
+    elif not totals['satisfied']:
+        matrix.warn('Есть только дополнительные значения. Ни одна плановая позиция не заполнена.')
+    if missing:
+        matrix.warn(f'Отсутствуют источники ({len(missing)}). Соответствующие ячейки пусты.')
+    return totals, assessment, decision
+
+
+def stage_period_edition(matrix, folder, totals, assessment, decision, *, recovered):
+    """Only a publishable, previously uncommitted scope may request rendering."""
+    if recovered or not decision.scope:
+        return None
+    from stratbox.actions.products.regional_mart.periods.assembly import delivery
+
+    return delivery(matrix, folder, decision.outcome, totals, assessment=assessment)

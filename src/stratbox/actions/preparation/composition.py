@@ -26,14 +26,14 @@ def _scenario(action, inputs, parameters):
     if action == REFRESH:
         ports = {'dataset', 'material', 'physical', 'tables'}
         _require(len(ports.intersection(inputs)) == 1 and not set(inputs) - ports - {'issue'}
-                 and not set(parameters) - {'align', 'properties', 'languages', 'use', 'result_port'})
+                 and not set(parameters) - {'align', 'properties', 'languages', 'use'})
         name, = ports.intersection(inputs)
         _require(inputs[name] is not None)
         if isinstance(inputs[name], Ref):
             _require(inputs[name].port == name)
     elif action == ANALYSIS:
         child = parameters.get('calculation', 'operation.observations.validate')
-        _require(not set(parameters) - {'calculation', 'result_port'} and child in _ANALYTICS)
+        _require(not set(parameters) - {'calculation'} and child in _ANALYTICS)
         expected = {'numerator', 'denominator'} if child.endswith('.ratio') else {'dataset'}
         _require(set(inputs) == expected and all(item is not None for item in inputs.values()))
     else:
@@ -46,7 +46,10 @@ def check_composition(goal, limits):
     _require(set(goal.inputs) == {'members'} and not set(goal.parameters) -
              {'max_items', 'result_port', 'window', 'completion', 'allow_empty'})
     members = goal.inputs['members']
-    _require(isinstance(members, tuple) and 0 < len(members) <= min(10000, limits.requirements))
+    limit = goal.parameters.get('max_items', 10000)
+    _require(isinstance(members, tuple) and type(limit) is int and 0 < limit <= 10000
+             and (members or goal.parameters.get('allow_empty') is True)
+             and len(members) <= min(limit, limits.requirements))
     for member in members:
         _require(isinstance(member, Mapping) and not set(member) -
                  {'action_id', 'inputs', 'parameters', 'target', 'required', 'outputs'})

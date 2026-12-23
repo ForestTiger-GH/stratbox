@@ -29,7 +29,8 @@ def test_scenario_references_share_one_producer_and_keep_two_results(tmp_path):
 
 
 @pytest.mark.parametrize('bad', [
-    {'inputs': {'location': '.'}}, {'inputs': {'material': b'body', 'destination': 'path'}},
+    {'inputs': {'location': '.'}},
+    {'inputs': {'material': b'body'}, 'parameters': {'result_port': 'reference'}}, {'inputs': {'material': b'body', 'destination': 'path'}},
     {'inputs': {'material': b'body'}, 'parameters': {'ingest': True}},
     {'action_id': 'scenario.release.publish', 'inputs': {}},
     {'action_id': 'scenario.analysis.prepare', 'inputs': {'dataset': b'body'},

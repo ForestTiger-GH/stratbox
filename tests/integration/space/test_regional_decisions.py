@@ -61,7 +61,8 @@ def test_index_resealing_cannot_change_snapshot_status_or_ordered_profile():
             identities(files, DEFAULT_PROFILE, meta)
 
 
-def test_commit_survives_failure_before_analytical_receipt(tmp_path, monkeypatch):
+@pytest.mark.parametrize("profile", ("ru-core", "ru-core-escrow"))
+def test_commit_survives_failure_before_analytical_receipt(tmp_path, monkeypatch, profile):
     _write(tmp_path / 'regional-archive/2026-12-01_1-YUR.csv', _LEGAL)
     with DataSpace.open(tmp_path, mode='offline') as space:
         snapshot = space.store.snapshot
@@ -74,8 +75,8 @@ def test_commit_survives_failure_before_analytical_receipt(tmp_path, monkeypatch
         with monkeypatch.context() as patch:
             patch.setattr(space.store, 'snapshot', stop)
             with pytest.raises(OSError, match='simulated receipt interruption'):
-                space.run('regional_mart', as_of='2026-12-17', profile='ru-core')
-        before = space.open_edition('regional_mart', 'ru-core-partial')
+                space.run('regional_mart', as_of='2026-12-17', profile=profile)
+        before = space.open_edition('regional_mart', profile + '-partial')
         original = before[0].metadata['input_snapshot']
     with DataSpace.open(tmp_path, mode='offline') as space:
         def duplicate(*args, **kwargs):
