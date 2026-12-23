@@ -57,6 +57,9 @@ _CLIENT_TEXT = {
         custom_regions  # Exact, unique territory labels from the publications
         revision_policy
         output_format
+        save_originals  # Keep the publisher file as a separate original.
+        save_records  # Write a CSV per issue.
+        records_only  # Build from saved records, without retrieving originals.
         allow_partial
         '''),
     'industry_apk': (
@@ -120,6 +123,7 @@ _CLIENT_TEXT = {
         format_preference
         probe_missing_selected_forms
         save_originals  # Also keep the publisher files under originals/.
+        save_models  # Keep the normalized form data.
         '''),
 }
 
@@ -192,7 +196,7 @@ RUN_MODE = "offline" if NETWORK == "offline" else "update"
 REUSE = "missing" if IN_COLAB else "validate"  # "missing" — только заполнение пропусков.
 OPEN_RUN_ID = None  # Reopen saved results without installation or acquisition.
 RESUME_PUBLICATION = False  # Explicitly publish this saved run to the shared directory.
-PREFLIGHT_ONLY = environ.get("STRATBOX_PREVIEW_ONLY") == "1"
+PREFLIGHT_ONLY = {preview}environ.get("STRATBOX_PREVIEW_ONLY") == "1"
 MAX_PARALLEL = {parallelism}
 AUTO_DOWNLOAD = False  # Offer individual files to a Colab browser.
 RAISE_ON_FAILURE = IN_COLAB
@@ -697,6 +701,7 @@ result = task_handle = preflight = run_id = PUBLICATION = None
 books = replay_books = PUBLISHED_PATHS = ()
 INSTALLATION = {}
 DEPENDENCY_CHECKS = ()
+print("Шаг 2 · загрузка Stratbox и проверка среды…", flush=True)
 try:
     client = _start()
 except Exception as failure:
@@ -740,6 +745,14 @@ except Exception as failure:
         for label, action in STARTUP.items():
             if label.startswith("Действие "):
                 print(label, "·", action)
+    if STARTUP.get("Среда") == "Colab" and DEPENDENCY_CHECKS:
+        needed = sorted({row["distribution"] + (row.get("required") or "")
+                         for row in DEPENDENCY_CHECKS
+                         if row["status"] == "failed" and row["distribution"] != "stratbox"
+                         and row["reason"] in ("missing_module", "missing_distribution", "version_incompatible")})
+        if needed:
+            print("В отдельной ячейке Colab можно выполнить команду, затем перезапустить сессию:")
+            print("%pip install " + " ".join(repr(item) for item in needed))
     STARTUP["Готовность"] = "остановлено"
     raise RuntimeError(stage + " · " + issue) from None
 STARTUP["Готовность"] = "выполните проверку 3"
@@ -753,7 +766,29 @@ CHECK = "## 2. Загрузка и проверка\n\nЕсли запуск о�
 
 WORKSPACE = '''
 if globals().get("client") is not None and globals().get("INSTALL_VERIFIED"):
-    client.review(globals())
+    import time
+    from threading import Event, Thread
+
+    def review_with_status():
+        stop = Event()
+        started = time.monotonic()
+
+        def progress():
+            while not stop.wait(15):
+                print("Шаг 3 ·", STARTUP.get("Этап", "проверка"),
+                      "·", int(time.monotonic() - started), "с", flush=True)
+
+        print("Шаг 3 · проверка рабочей области и входных файлов…", flush=True)
+        worker = Thread(target=progress, daemon=True)
+        worker.start()
+        try:
+            client.review(globals())
+        finally:
+            stop.set()
+            worker.join(timeout=1)
+        print("Шаг 3 · проверка завершена за %.1f с" % (time.monotonic() - started), flush=True)
+
+    review_with_status()
 else:
     print("Skipped. Resolve the environment check in step 2 first.")
 '''
@@ -802,14 +837,56 @@ def _source_setup(task, revision):
     return START.replace("@TASK@", repr(task)).replace("@PIN@", repr(revision))
 
 
-def _regional_sources(revision):
+_TRIAL_SELECTION = {
+    'cbr_originals': "OPTIONS.update(source_ids=(\"cbr.funding.dep_corp\",))",
+    'escrow_history': "OPTIONS.update(issues=(\"2026-06-01\",))",
+    'industry_apk': "OPTIONS.update(issues={\"debt\": (\"2026-01-01\",), \"issuance\": (\"2026-08-01\",)})",
+    'banking_forms': "OPTIONS.update(form_codes=(\"101\",), date_from=\"2026-04-01\", date_to=\"2026-04-01\",\n               banks=((\"1481\", \"Сбербанк\"),))",
+    'dbf_csv': "OPTIONS.update(form_codes=(\"101\",), dates_override=(\"2026-04-01\",))",
+    'regional_mart': "PROFILE = \"ru-core-escrow\"\nNETWORK_TARGETS = (\"cbr.funding.funds_org\",)",
+}
+_TRIAL_GUIDE = {
+    'cbr_originals': "Первый запуск запрашивает одну книгу Банка России (`cbr.funding.dep_corp`). Проверьте путь в `originals` и отчёт о загрузке. Для всех фиксированных адресов каталога отключите короткий режим. Для архива включите `DOWNLOAD_ZIP`.",
+    'escrow_history': "Короткий режим выбирает публикацию на 1 июня 2026 года. Проверьте CSV в `records` и книгу в `wiki`. Хранение исходника задаёт `save_originals`, сохранение таблицы — `save_records`. Для сборки только из ранее сохранённых таблиц выберите `records_only=True` и укажите их даты.",
+    'industry_apk': "Проверьте задолженность на 1 января и выдачи на 1 августа 2026 года. Это два отдельных выпуска, у каждой серии свой календарь. Для расчёта по нужным датам отключите короткий режим и задайте `issues` по сериям.",
+    'dbf_csv': "Короткий режим выбирает форму 101 на 1 апреля 2026 года. Проверьте CSV, описание полей и отчёт. Для сжатых RAR нужен доступный распаковщик. Можно использовать ZIP или DBF из папки, показанной на шаге 3.",
+    'banking_forms': "Короткий режим выбирает банк № 1481 и форму 101 на 1 апреля 2026 года. Сверьте выпуск и банк в итоговой книге. Для сжатых RAR нужен доступный распаковщик. Локальные ZIP и DBF можно положить в папку, показанную на шаге 3.",
+    'regional_mart': "Для первой проверки выбран профиль `ru-core-escrow`. Из сети запрашивается только `cbr.funding.funds_org`. Ожидается частичная витрина. Проверьте покрытие перед использованием книг. Для общего профиля отключите короткий режим. Дополнительные источники определяет `NETWORK`.",
+    'frank_rg': "В Colab выполните шаги 1–3. Выберите семейство отчётов, создайте указанную папку, если она отсутствует, и положите туда файлы. Повторите шаг 3 и продолжайте с шага 4. Для проверки используйте только разрешённые для Colab документы. Автоматической загрузки отчётов из сети нет.",
+    'kep2': "В Colab выполните шаги 1–3. Поместите книгу в показанную папку, например `2026-09.xlsx`. Повторите шаг 3 и продолжайте с шага 4. Для имени `KEP2.xlsx` сначала укажите месяц в `issue`.",
+}
+_TRIAL_INTRO = "**Первый запуск** · Используйте отдельную сессию Python 3.11+. В Colab начните с онлайн-запуска. Для расчёта в Jupyter сначала проверьте план, затем задайте `PREFLIGHT_ONLY = False` на шаге 1 и выполните всё заново. Политика среды сохраняет приоритет."
+_TRIAL_NOTE = "В Colab короткий режим включён по умолчанию. Переключите `QUICK_TEST = False`, чтобы использовать основную выборку в настройках."
+
+
+def _trial_cells(sources, task):
+    """Keep the normal selection editable and override only its bounds for trials."""
+    cells = list(sources)
+    title, settings = cells[0][1].rstrip(), cells[2][1].rstrip()
+    title += '\n\n' + _TRIAL_INTRO + '\n\n' + _TRIAL_GUIDE[task]
+    if task in _TRIAL_SELECTION:
+        title += '\n\n' + _TRIAL_NOTE
+        settings += '\n\nQUICK_TEST = IN_COLAB  # False — основная выборка выше.\nif QUICK_TEST:\n'
+        settings += textwrap.indent(_TRIAL_SELECTION[task], '    ')
+        settings += '\n    print("Короткая проверка · QUICK_TEST = True", flush=True)'
+    settings += '''
+
+print("Задача", TASK, "· версия шаблона", REVISION[:12],
+      "·", "проверка" if PREFLIGHT_ONLY else "выполнение", flush=True)
+'''
+    cells[0] = ('markdown', title)
+    cells[2] = ('code', settings)
+    return tuple(cells)
+
+
+def _regional_sources(revision, *, preview=''):
     return (
         ('markdown', '# Regional mart\n\nOne root, 103 territory rows and three Excel books under '
          '`wiki/regional-mart`. All calendars start at 31 December 2019. Flows cover the entire month, quarter or year. '
          'Stocks use closing dates. Missing components leave a blank. The last 30 sheets cover SMEs. '
          'The standard profiles exclude mortgage breakdowns and bank offices.'),
         ('markdown', "## 1. Настройки\n\nВыберите параметры задачи. Среда задаёт расположение данных. Для предварительного просмотра включите `PREFLIGHT_ONLY`. После изменения настроек повторите проверку рабочей области. Передавайте только чистые копии блокнотов."),
-        ('code', REGIONAL_SETTINGS.format(task='regional_mart', revision=revision, parallelism=_parallelism('regional_mart'),
+        ('code', REGIONAL_SETTINGS.format(task='regional_mart', revision=revision, preview=preview, parallelism=_parallelism('regional_mart'),
                                          **SPECS['regional_mart'].defaults)),
         ('markdown', CHECK),
         ('code', _source_setup("regional_mart", revision)),
@@ -853,7 +930,7 @@ def _write_notebook(path, task, revision, sources):
     return path
 
 
-def build(output, *, revision, archive=None):
+def build(output, *, revision, archive=None, trial=False):
     """Write portable notebook JSON, with no executed output or mutable pin."""
     if re.fullmatch(r'[0-9a-f]{40}', revision) is None:
         raise ValueError('Supply the complete lowercase 40-character source commit.')
@@ -861,13 +938,14 @@ def build(output, *, revision, archive=None):
     output.mkdir(parents=True, exist_ok=True)
     if set(SPECS) != set(TASKS) | {'regional_mart'}:
         raise ValueError('Analytical client set differs from the installed task catalog.')
+    preview = 'not IN_COLAB or ' if trial else ''
     paths = []
     for task, (filename, title, extras, rar, description, options) in TASKS.items():
         options = textwrap.indent(textwrap.dedent(options).strip(), '    ')
         sources = (
             ('markdown', f'# {title}\n\n{description}'),
             ('markdown', "## 1. Настройки\n\nВыберите параметры задачи. Среда задаёт расположение данных. Для предварительного просмотра включите `PREFLIGHT_ONLY`. После изменения настроек повторите проверку рабочей области. Передавайте только чистые копии блокнотов."),
-            ('code', SETTINGS.format(task=task, revision=revision, options=options,
+            ('code', SETTINGS.format(task=task, revision=revision, options=options, preview=preview,
                                     parallelism=_parallelism(task))),
             ('markdown', CHECK),
             ('code', _source_setup(task, revision)),
@@ -878,12 +956,26 @@ def build(output, *, revision, archive=None):
             ('markdown', '## 5. Results'),
             ('code', RESULTS),
         )
+        if trial:
+            sources = _trial_cells(sources, task)
         paths.append(_write_notebook(output / filename, task, revision, sources))
-    paths.append(_write_notebook(output / REGIONAL_FILENAME, 'regional_mart', revision, _regional_sources(revision)))
+    regional = _regional_sources(revision, preview=preview)
+    if trial:
+        regional = _trial_cells(regional, 'regional_mart')
+    paths.append(_write_notebook(output / REGIONAL_FILENAME, 'regional_mart', revision, regional))
     readme = output / 'README.md'
+    trial_intro = '''## First run in the trial set
+
+These eight notebooks use the same SDK as the regular clients. In a separate hosted Colab runtime per task, choose **Run all** for a small online selection. Start with **CBR File Archiver**. For Frank RG and KEP2, run steps 1–3, supply the local files, repeat step 3 and continue. Access to the publisher and the packages for that task are required. On an empty runtime the public source download requires online mode. If the check reports a missing library, follow the suggested command in a separate Colab cell and restart. No cell installs software.
+
+Set `QUICK_TEST = False` to use the main selection above the switch. Regional Mart requests one source first and produces a partial edition when available. Jupyter starts in preview mode. Set `PREFLIGHT_ONLY = False` and rerun after checking the data root, input files and selection. Host restrictions always apply. For a disconnected kernel use the trusted local checkout and local data, with `NETWORK` and `RUN_MODE` both set to `"offline"`.
+
+To regenerate this set, use the notebook builder with `--trial` and the target revision above. The default release build retains its standard selection.
+
+''' if trial else ''
     readme.write_text(
         '# Stratbox analytical notebooks\n\n'
-        f'Target core revision: `{revision}`.\n\n'
+        f'Target core revision: `{revision}`.\n\n{trial_intro}'
         f'## [Regional mart]({REGIONAL_FILENAME})\n\n'
         "Open a clean notebook in Python 3.11+ with the required libraries available. In Jupyter use a trusted Git source configured by the host. The environment supplies the data space. Choose Run All. Use one session per task. Hosted Colab can fetch the pinned public sources on a fresh online run. "
         'Use `NETWORK="cbr"` for Bank of Russia access, `"offline"` for local data only '
@@ -982,8 +1074,9 @@ def main():
     parser.add_argument('--revision', required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--archive', type=Path)
+    parser.add_argument('--trial', action='store_true', help='Small Colab selections and Jupyter preview by default.')
     arguments = parser.parse_args()
-    paths = build(arguments.output, revision=arguments.revision, archive=arguments.archive)
+    paths = build(arguments.output, revision=arguments.revision, archive=arguments.archive, trial=arguments.trial)
     print(json.dumps({'files': len(paths), 'revision': arguments.revision,
                       'output': str(arguments.output), 'archive': str(arguments.archive)}))
 

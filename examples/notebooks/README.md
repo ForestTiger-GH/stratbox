@@ -1,6 +1,14 @@
 # Stratbox analytical notebooks
 
-Target core revision: `dec0f8ef50164fd94256447c132f225df39ae51b`.
+Target core revision: `122772c63b79d5ab528e160f93ed20c7d7af8841`.
+
+## First run in the trial set
+
+These eight notebooks use the same SDK as the regular clients. In a separate hosted Colab runtime per task, choose **Run all** for a small online selection. Start with **CBR File Archiver**. For Frank RG and KEP2, run steps 1–3, supply the local files, repeat step 3 and continue. Access to the publisher and the packages for that task are required. On an empty runtime the public source download requires online mode. If the check reports a missing library, follow the suggested command in a separate Colab cell and restart. No cell installs software.
+
+Set `QUICK_TEST = False` to use the main selection above the switch. Regional Mart requests one source first and produces a partial edition when available. Jupyter starts in preview mode. Set `PREFLIGHT_ONLY = False` and rerun after checking the data root, input files and selection. Host restrictions always apply. For a disconnected kernel use the trusted local checkout and local data, with `NETWORK` and `RUN_MODE` both set to `"offline"`.
+
+To regenerate this set, use the notebook builder with `--trial` and the target revision above. The default release build retains its standard selection.
 
 ## [Regional mart](Stratbox_Regional_Mart.ipynb)
 

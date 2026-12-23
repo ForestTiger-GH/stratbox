@@ -102,6 +102,68 @@ def test_build_produces_seven_task_clients_and_regional_client(tmp_path):
             exec(cells[5].source, {})
 
 
+def test_trial_presets_are_bounded_and_reversible(tmp_path, monkeypatch):
+    import sys
+
+    from stratbox.sdk.analytical.catalog import normalize_task
+
+    monkeypatch.delenv('STRATBOX_PREVIEW_ONLY', raising=False)
+    monkeypatch.delenv('STRATBOX_HOST_POLICY', raising=False)
+    expected = dict(CLIENTS, regional_mart=REGIONAL_FILENAME)
+    trial = build(tmp_path / 'trial', revision=REVISION, trial=True)
+    regular = build(tmp_path / 'regular', revision=REVISION)
+    assert sorted(p.name for p in trial) == sorted(expected.values())
+    normal = {p.name: nbformat.read(p, as_version=4).cells[2].source for p in regular}
+
+    def settings(code, hosted):
+        with monkeypatch.context() as environment:
+            for name in ('google.colab', 'google.colab._kernel'):
+                if hosted:
+                    environment.setitem(sys.modules, name, SimpleNamespace())
+                else:
+                    environment.delitem(sys.modules, name, raising=False)
+            state = {}
+            exec(code, state)
+            return state
+
+    for path in trial:
+        notebook = nbformat.read(path, as_version=4)
+        nbformat.validate(notebook)
+        task = notebook.metadata.stratbox.task
+        assert path.name == expected[task]
+        code = notebook.cells[2].source
+        local = settings(code, False)
+        assert local['PREFLIGHT_ONLY'] and not local['IN_COLAB']
+        hosted = settings(code, True)
+        assert hosted['IN_COLAB'] and not hosted['PREFLIGHT_ONLY']
+        restore = settings(code.replace('QUICK_TEST = IN_COLAB', 'QUICK_TEST = False'), True)
+        original = settings(normal[path.name], True)
+        for key in ('OPTIONS', 'NETWORK_TARGETS', 'PROFILE'):
+            assert restore.get(key) == local.get(key) == original.get(key)
+        if task in ('frank_rg', 'kep2'):
+            assert 'QUICK_TEST' not in hosted
+            continue
+        assert hosted['QUICK_TEST']
+        if task == 'regional_mart':
+            assert hosted['PROFILE'] == 'ru-core-escrow'
+            assert hosted['NETWORK_TARGETS'] == ('cbr.funding.funds_org',)
+            continue
+        options = hosted['OPTIONS']
+        normalize_task(task, dict(options))
+        if task == 'cbr_originals':
+            assert options['source_ids'] == ('cbr.funding.dep_corp',)
+        elif task == 'escrow_history':
+            assert len(options['issues']) == 1 and options['save_records']
+        elif task == 'industry_apk':
+            assert set(options['issues']) == set(options['series'])
+            assert all(len(days) == 1 for days in options['issues'].values())
+        elif task == 'banking_forms':
+            assert options['form_codes'] == ('101',) and len(options['banks']) == 1
+            assert options['date_from'] == options['date_to']
+        elif task == 'dbf_csv':
+            assert options['form_codes'] == ('101',) and len(options['dates_override']) == 1
+
+
 def test_build_rejects_mutable_revision(tmp_path):
     with pytest.raises(ValueError, match='40-character'):
         build(tmp_path, revision='main')
