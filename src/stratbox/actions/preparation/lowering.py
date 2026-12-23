@@ -134,7 +134,9 @@ def lower(request, demands, inventory, binding):
                             groups.setdefault(native, []).append((key, value))
                         else:
                             writes.append(add('save_records', key, (value,), context=d.profile))
-                    if d.properties:
+                    if d.properties and d.codec == 'group':
+                        value = add('align_group', key, (value,), context=(d.series, d.table, goal.select, d.regions))
+                    elif d.properties:
                         if d.codec in ('delivery', 'matrix'):
                             value = add('validate_selection', key, (value,),
                                         action='command.observations.validate', context=d.series)

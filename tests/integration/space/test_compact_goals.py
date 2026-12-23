@@ -47,3 +47,35 @@ def test_mixed_issue_material_reference_is_refused(tmp_path):
     with DataSpace.open(tmp_path, mode='offline') as space:
         with pytest.raises(ValueError, match='material_reference_mismatch'):
             intent(space, request)
+
+
+def test_population_mix_replays_csv_and_isolates_a_failed_municipal_check(tmp_path):
+    from tests.integration.space.test_population_records import january
+    from stratbox.domains.rosstat.common.population.editions import BULLETIN
+    issue = '2024'
+    data = january(2024, broken=True)
+    source = Goal('book', target=BULLETIN, issue=issue, result='originals',
+                  inputs={'material': data})
+    roles = tuple(Goal(role, target=BULLETIN, issue=issue, result='records', table=role,
+                       inputs={'material': Ref('book', 'material')},
+                       retain=('records',) if role == 'regions' else ())
+                  for role in ('regions', 'municipalities', 'averages'))
+    with DataSpace.open(tmp_path, mode='offline') as space:
+        with space.run(space.preflight(Request((source, *roles), forbid=('originals',)))) as run:
+            stock = run.goal('regions').output('dataset')
+            assert len(stock) == 87 and tuple(stock[0]) == ('region', 'total', 'urban', 'rural')
+            assert len(run.goal('averages').output('dataset')) == len(stock)
+            assert not run.goal('municipalities').accepted('dataset')
+            ref, = run.goal('regions').output('group')
+            assert space.read(ref).splitlines()[0] == b'region,total,urban,rural'
+        assert not space.store.list('originals')
+    read = Goal('r', target=BULLETIN, issue=issue, result='records', table='regions')
+    align = Goal('a', target=BULLETIN, issue=issue, result='aligned', table='regions',
+                 select=('population.urban',))
+    with DataSpace.open(tmp_path, mode='offline') as space:
+        with space.run(space.preflight(Request((read, align), read_from=('records',)))) as run:
+            assert run.goal('r').output('dataset') == stock
+            projected = run.goal('a').output('dataset')
+            assert len(projected.rows) == 87
+            assert all(row['metric'] == 'population.urban' and row['period'] == '2024-01-01'
+                       and row['value'] == 300 for row in projected.rows)

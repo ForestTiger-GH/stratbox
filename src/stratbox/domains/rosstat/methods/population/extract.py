@@ -37,11 +37,64 @@ def encode(inputs, settings, context):
     fmt = context.parameters.get("format") or carrier.metadata.get("format") or (
         "rar" if carrier.data.startswith(b"Rar!") else "zip" if edition.members else "xlsx")
     roles = selection(target, issue, incoming.get("roles"))
+    independent = incoming.get("independent") is True and len(roles) > 1
+    need_regions = bool(set(roles) & {"regions", "averages"})
+    need_details = bool(set(roles) & {"municipalities", "localities"}) or not edition.regional
+    sheets, origins = bind(carrier, fmt, edition, context, regions=need_regions,
+                           municipal=need_details, independent=independent)
+
+    def evaluate(selected, books):
+        return _evaluate(books, origins, carrier, target, settings, incoming, issue,
+                         fmt, edition, selected, context)
+
+    try:
+        return evaluate(roles, sheets)
+    except ValueError as error:
+        # Retry only table-local semantic checks over the same decoded cells.
+        # Missing containers, cancellation and carrier violations stay fatal.
+        if not independent or not _local(error):
+            raise
+        context.checkpoint()
+        accepted, failed, findings, meta = {}, {}, [], {}
+        for role in roles:
+            detail = role in ("municipalities", "localities") or not edition.regional
+            isolated = {key: value for key, value in sheets.items()
+                        if key != edition.sheet or detail}
+            if detail and edition.regional:
+                isolated = {key: value for key, value in isolated.items()
+                            if key not in (*edition.balance_sheets, edition.regional)}
+            try:
+                require((edition.sheet if detail else edition.regional) in isolated,
+                        "rosstat.population_table_missing")
+                value = evaluate((role,), isolated)
+            except ValueError as problem:
+                if not _local(problem):
+                    raise
+                failed[role] = str(getattr(problem, "code", None) or problem).split(":")[0]
+                continue
+            accepted.update(value["tables"])
+            previous = meta.get("tables", {})
+            meta.update(value["metadata"])
+            meta["tables"] = {**previous, **meta["tables"]}
+            findings.extend(value["metadata"]["findings"])
+        if not accepted or not failed:
+            raise
+        meta.update(role_failures=failed, findings=findings, coverage="partial")
+        return dict(tables=accepted, metadata=meta, assessment=Assessment(
+            "partial", tuple(findings + list(failed.values())),
+            expected=tuple(roles), observed=tuple(accepted)))
+
+
+def _local(error):
+    code = str(getattr(error, "code", None) or error)
+    return code.startswith(("population.", "rosstat.population_"))
+
+
+def _evaluate(sheets, origins, carrier, target, settings, incoming, issue, fmt, edition, roles, context):
     writers = {name: RecordWriter(name, edition) for name in roles}
     regional = {key: writer for key, writer in writers.items() if key in {"regions", "averages"}}
     details = {key: writer for key, writer in writers.items() if key in {"municipalities", "localities"}}
     need_municipal = bool(details) or not edition.regional
-    sheets, origins = bind(carrier, fmt, edition, context, regions=bool(regional), municipal=need_municipal)
     headers(sheets, edition, issue)
     method = methodology(sheets, edition)
     metadata = dict(publication_channel=CHANNELS[target], source_sha256=carrier.identity.sha256,

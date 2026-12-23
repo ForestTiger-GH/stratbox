@@ -83,3 +83,38 @@ def extract(target, data, *, issue, roles=("regions",), box):
                     parameters={"issue_id": issue}) as result:
         result.require()
         return dict(result.output("tables"))
+
+
+def align(target, data, *, issue, table, metrics=(), regions=()):
+    """Attach the published geography and calendar without altering native bytes."""
+    from stratbox.domains.rosstat.common.population.indicators import INDICATORS
+    from stratbox.domains.rosstat.common.population.records import observations
+    from stratbox.shared.data.assessment import Assessment
+    from stratbox.shared.data.datasets.models import IntegratedDataset
+    prefix = "population_mean." if table == "averages" else "population."
+    wanted = {name if "." in name else prefix + name for name in metrics}
+    indicators = {i.id: i for i in INDICATORS if i.id.startswith(prefix)}
+    if wanted - indicators.keys():
+        raise ValueError("records.unknown_population_indicator")
+    values, flags, found = [], set(), set()
+    for row in rows(data, table, target, issue):
+        if regions and row["region"] not in regions:
+            continue
+        found.add(row["region"])
+        for item in observations(row, table, target):
+            if wanted and item["metric"] not in wanted:
+                continue
+            if reason := item["projection_restriction"]:
+                flags.add(reason)
+            mean = table == "averages"
+            item.update(value=int(item["value"]) if item["value"] is not None else None,
+                        scale=1, measure_kind="mean" if mean else "stock",
+                        dimensions={"channel": CHANNELS[target]},
+                        period=(item["period_start"], item["period_end"]) if mean else item["period"])
+            values.append(item)
+    if not values or set(regions) - found:
+        raise ValueError("records.region_missing")
+    meta = {"role": table, "publication_channel": CHANNELS[target], "unit": "person",
+            "bindings": {key: dict(indicators[key].titles) for key in sorted(wanted or indicators)}}
+    return IntegratedDataset(target, tuple(values), meta, issue,
+        assessment=Assessment("partial" if flags else "complete", tuple(sorted(flags))))

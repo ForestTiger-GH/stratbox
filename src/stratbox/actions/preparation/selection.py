@@ -228,11 +228,16 @@ def close(catalog, request, goal):
         if (role not in roles or goal.profile or goal.parameters or goal.aligned_date
                 or goal.result not in ('records', 'aligned')
                 or goal.result == 'aligned' and not hasattr(owner, 'align')
-                or codec == 'group' and (goal.select or goal.periods)
+                or codec == 'group' and (goal.select and goal.result != 'aligned' or goal.periods)
                 or codec == 'matrix' and goal.regions
                 or 'records' in goal.retain and (goal.regions or goal.periods or goal.select)
                 or 'dataset' in entrance):
             raise ValueError('goals.invalid_compact_selection')
+        if codec == 'group':
+            try:
+                owner.filename(goal.target, day, role)
+            except ValueError:
+                return Demand(goal.key, problem='unavailable_table')
         return Demand(goal.key, goal.target, day, profile=role, fields=(role,), table=role,
                       partition=partition, periods=goal.periods, regions=goal.regions or (),
                       properties=('comparable',) if goal.result == 'aligned' else (),

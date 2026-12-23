@@ -51,6 +51,12 @@ def goal_row(ctx, output, ordinal):
     # A records goal exposes the dataset alone. Preserve the table's proof
     # after its lease expires and count restricted data independently of success.
     dataset = accepted.get('dataset')
+    if route.demand.codec and route.demand.table:
+        row.update(table=route.demand.table, periods=list(route.demand.periods),
+                   edition=ports.get('source_hash') or route.demand.edition)
+        evidence = ports.get('assessment') or getattr(dataset, 'assessment', None)
+        if evidence is not None:
+            row['assessment_status'] = evidence.status
     if route.demand.table and isinstance(dataset, StatisticalTable):
         coverage = dataset.coverage
         row.update(table=dataset.table, edition=dataset.edition, selection_id=coverage.scope,

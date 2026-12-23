@@ -152,6 +152,9 @@ def open_table(space, demand, ref):
 def project(space, demand, goal, parent):
     owner = service(space._catalog, demand.series)
     if demand.codec == 'group':
+        if demand.table not in parent['tables']:
+            failure = parent['metadata'].get('role_failures', {}).get(demand.table, 'missing')
+            raise ValueError('records.table_rejected.' + failure)
         data = parent['tables'][demand.table]
         dataset = owner.decode(demand.series, data, issue=demand.issue, table=demand.table)
         if demand.regions:

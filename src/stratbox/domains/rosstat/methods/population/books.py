@@ -57,7 +57,7 @@ def _xlsx(book, first, others, context):
     return {sheet.name: sheet for sheet in cells.sheets}
 
 
-def bind(material, fmt, edition, context, *, regions=True, municipal=True):
+def bind(material, fmt, edition, context, *, regions=True, municipal=True, independent=False):
     require(fmt in ({"rar", "zip"} if edition.members else {"xlsx"}), "rosstat.population_layout_unsupported")
     detect_bytes(material.data, expected=fmt)
     sheets, origins = {}, {}
@@ -83,12 +83,13 @@ def bind(material, fmt, edition, context, *, regions=True, municipal=True):
                 sheets[name] = matches[0]
                 origins[name] = books[0]
     else:
-        first = edition.sheet if municipal else edition.regional
+        prefer_regions = independent and regions and bool(edition.regional)
+        first = edition.sheet if municipal and not prefer_regions else edition.regional
         related = ["Титул"] if edition.regional else []
         if regions and edition.regional and municipal:
-            related.append(edition.regional)
+            related.append(edition.sheet if prefer_regions else edition.regional)
         sheets = _xlsx(material, first, related, context)
-    require((not municipal or edition.sheet in sheets)
+    require((not municipal or edition.sheet in sheets or independent and edition.regional in sheets)
             and (not regions or not edition.regional or edition.regional in sheets),
             "rosstat.population_table_missing")
     return sheets, origins

@@ -195,7 +195,7 @@ def prepare(ctx, step):
             if d.edition and item.material.identity.sha256 != d.edition:
                 raise ValueError('goals.edition_mismatch')
             if d.codec == 'group':
-                return Call(d.series, {'material': item.material, 'issue': dict(issue, roles=route.mask)},
+                return Call(d.series, {'material': item.material, 'issue': dict(issue, roles=route.mask, independent=True)},
                             {'issue_id': d.issue, 'format': item.format})
             return Call(d.series, {'material': item.material, 'issue': {
                 'issue_id': item.issue, 'source_name': item.filename}}, {})
@@ -247,6 +247,11 @@ def prepare(ctx, step):
             return {'group': (ref,)}
         stored = ctx.space.retain_records(profile=d.profile, dataset=table, selection=table.coverage.scope)
         return {'group': stored['references']}
+    if kind == 'align_group':
+        owner = service(ctx.space._catalog, d.series)
+        dataset = owner.align(d.series, parent['data'], issue=d.issue, table=d.table,
+                              metrics=goal.select or (), regions=d.regions)
+        return {'dataset': dataset, 'assessment': dataset.assessment}
     if kind == 'validate_selection':
         return Call(d.series, {'dataset': parent['dataset']}, {})
     if kind == 'align':
