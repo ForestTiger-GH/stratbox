@@ -60,6 +60,10 @@ def test_probe_exposes_names_and_blocks_duplicate_aliases():
         'в\u202fрублях', 'врублях'}
     assert any(row['state'] == 'hidden' and row['part'].endswith('.xml') for row in result['sheets'])
     assert any(row['name'] == 'Сноски' and row['state'] == 'unknown' for row in result['sheets'])
+    sheet, = (r for r in result['sheets'] if r['name'] == 'итого')
+    assert sheet['used_bounds'] == (1, 1, 4, 2) and sheet['occupied'] == 7
+    assert sheet['formulas'] == 0 and sum(sheet['cell_types'].values()) == 7
+    assert len(sheet['signature']) == 64 and len(sheet['anchor_types']) == 7
 
 
 def test_combined_and_cold_worksheet_routes(tmp_path):

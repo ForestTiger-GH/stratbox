@@ -126,7 +126,7 @@ def read_workbook_cells_stream(stream, identity: ByteIdentity, *, budget=None,
             rows, columns = _probe
             if not (1 <= rows <= 32 and 1 <= columns <= 256):
                 raise ValueError('workbook.probe_bounds')
-            summary = []
+            summary, statistics = [], {}
 
         def read_sheet(name):
             index, path = paths[name]
@@ -134,14 +134,31 @@ def read_workbook_cells_stream(stream, identity: ByteIdentity, *, budget=None,
             if root.tag != _NS + "worksheet":
                 raise WorkbookError("workbook.cells.sheet_kind_unsupported")
             cells, positions = [], set()
-            for node in root.findall(_NS + "sheetData/" + _NS + "row/" + _NS + "c"):
+            occupied = formulas = max_row = max_col = 0
+            min_row, min_col = 1_048_577, 16_385
+            types = {}
+            for offset, node in enumerate(root.findall(_NS + "sheetData/" + _NS + "row/" + _NS + "c")):
                 coordinate = node.get("r", "")
                 try:
                     row, column = coordinate_to_tuple(coordinate)
                     if (row, column) in positions or not 1 <= row <= 1_048_576 or not 1 <= column <= 16_384:
                         raise ValueError
-                    if _probe is not None and (row > _probe[0] or column > _probe[1]):
-                        continue
+                    if _probe is not None:
+                        if checkpoint and not (offset % 4096):
+                            checkpoint()
+                        formula_node = node.find(_NS + 'f')
+                        if (formula_node is not None or node.find(_NS + 'v') is not None
+                                or node.find(_NS + 'is') is not None):
+                            occupied += 1
+                            formulas += int(formula_node is not None)
+                            kind = node.get('t', 'n')
+                            if kind not in {'n', 'inlineStr', 's', 'str', 'b', 'd', 'e'}:
+                                kind = 'other'
+                            types[kind] = types.get(kind, 0) + 1
+                            min_row, min_col = min(min_row, row), min(min_col, column)
+                            max_row, max_col = max(max_row, row), max(max_col, column)
+                        if row > _probe[0] or column > _probe[1]:
+                            continue
                     positions.add((row, column))
                     style_index = int(node.get("s", "0"))
                     if style_index < 0:
@@ -211,6 +228,10 @@ def read_workbook_cells_stream(stream, identity: ByteIdentity, *, budget=None,
                     except (ValueError, TypeError, KeyError):
                         raise WorkbookError("workbook.cells.extent_invalid") from None
                     rows, columns = max(rows, r), max(columns, c)
+            if _probe is not None:
+                statistics[name] = dict(occupied=occupied, formulas=formulas, cell_types=types,
+                    used_bounds=(min_row, min_col, max_row, max_col) if occupied else (),
+                    merge_count=len(merges), dimension=dimension.get('ref', '') if dimension is not None else '')
             value = SheetCells(name, index, rows, columns, tuple(cells), merges)
             validate_sheet_cells(value, checkpoint=checkpoint)
             return value
@@ -225,6 +246,10 @@ def read_workbook_cells_stream(stream, identity: ByteIdentity, *, budget=None,
                                     visibility=node.get('state', 'visible'),
                                     relation=node.get(_REL + 'id'), rows=sheet.rows,
                                     columns=sheet.columns, merges=sheet.merged_ranges[:64],
+                                    **statistics[name],
+                                    anchor_types=tuple((c.coordinate, c.kind, c.number_format[:128],
+                                                        c.formula is not None)
+                                                       for c in sheet.cells if c.value is not None),
                                     anchors=tuple((c.coordinate, str(c.value)[:512])
                                                   for c in sheet.cells if c.value is not None)))
             return tuple(summary)

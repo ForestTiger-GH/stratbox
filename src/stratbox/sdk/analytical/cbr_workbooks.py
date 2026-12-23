@@ -4,7 +4,7 @@ from stratbox.domains.cbr.common.workbooks import BOOKS
 
 def catalog():
     """Enumerate registered roles independently of observed publisher editions."""
-    return tuple(dict(series=spec.series, stem=spec.stem, layout=spec.layout, tables=spec.roles,
+    return tuple(dict(code=spec.code, series=spec.series, stem=spec.stem, layout=spec.layout, tables=spec.roles,
                       rolling=spec.rolling, requires_heading=spec.layout in ('F', 'X'))
                  for spec in BOOKS.values())
 
@@ -46,6 +46,10 @@ def inspect_workbook(target, data, *, checkpoint=None):
     for item in sheets:
         if item['state'] == 'candidate' and counts[item['table']] > 1:
             item['state'] = 'ambiguous'
+    from stratbox.shared.data.codecs.identity import fingerprint
+    for item in sheets:
+        item['signature'] = fingerprint((target, item['name'], item['visibility'], item['anchors'],
+                                         item['anchor_types'], item['merges'], item['merge_count']))
     return dict(series=target, sha256=sha256(data).hexdigest(), size=len(data),
                 sheets=tuple(sheets), missing=tuple(t for t in book.roles if not counts[t]) if book else ())
 
