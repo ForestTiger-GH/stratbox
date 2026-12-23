@@ -60,7 +60,10 @@ def variant(settings, name):
         if re.fullmatch(pattern, name, re.I) or (book and (
                 re.fullmatch(pattern, folded, re.I) or compact_pattern(pattern).fullmatch(compact))):
             found.append(item)
-    if book and (alias := regional_alias(book, compact)):
+    alias = regional_alias(book, compact) if book else None
+    if book and book.code in ('C09', 'C11') and compact in ('вт.ч.просроч.', 'вт.ч.просроч.итого'):
+        alias = 'overdue.total'
+    if alias:
         matched = settings.variants[book.roles.index(alias)]
         if matched not in found:
             found.append(matched)
@@ -86,7 +89,7 @@ def district_role(heading):
 def agrees(book, table, heading):
     """Reject explicit counterevidence. Generic headings cannot assign denominations."""
     text = keys(heading)[0].replace('ё', 'е')
-    if not text or not table or book.layout not in ('R', 'A'):
+    if not text or not table or (book.layout not in ('R', 'A') and book.code != 'F09'):
         return True
     measure, denomination = table.split('.')
     if measure.startswith('issued') and ('задолженност' in text or 'остаток' in text):
@@ -142,8 +145,11 @@ def check_industry_caption(name, measure, scope):
     direct = {'врублях': 'rubles', 'итого': 'total',
               'винвалюте': 'foreign_currency_and_precious_metals',
               'виностраннойвалюте': 'foreign_currency_and_precious_metals'}
-    match = re.fullmatch(r'(?:вт\.?ч\.?)?проср(?:оч(?:енная)?)?\.?(итого|врублях|винвалюте)', compact)
+    # A short arrears caption identifies the measure only. The heading still
+    # supplies the currency scope. Do not assign scope by tab position.
+    match = re.fullmatch(r'(?:вт\.?ч\.?)?проср(?:оч(?:енная)?)?\.?'
+                         r'(итого|врублях|винвалюте|виностраннойвалюте)?', compact)
     axis = direct.get(match[1] if match else compact)
-    if axis and (axis != scope or match and measure != 'overdue_debt'):
+    if (match and measure != 'overdue_debt') or (axis and axis != scope):
         raise StratboxValueError('cbr.corporate_table_invalid',
                                  context={'condition': 'sheet_heading_conflict'})

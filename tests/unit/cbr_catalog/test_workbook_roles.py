@@ -81,3 +81,19 @@ def test_component_axes_require_compatible_header_quantity_and_ancestry():
         'regional_and_local')
     assert reviewed_axes('F09', 'Регион / Средства федерального бюджета', row) is None
     assert reviewed_axes('F09', 'Итого', row) is None
+
+
+def test_activity_and_matrix_arrears_abbreviations_remain_local():
+    from stratbox.domains.cbr.methods.tables.statistics.matching import check_industry_caption
+    from stratbox.shared.errors import StratboxValueError
+    for series in ('corp_debt_a', 'corp_debt_c'):
+        for caption in ('в т.ч.просроч.', 'в т.ч. просроч. итого', 'в\u200bт.ч.\u202fпросроч.'):
+            assert role(settings(series), caption) == 'overdue.total'
+    assert role(settings('corp_new_loans_a'), 'в т.ч.просроч.') is None
+    assert role(settings('budget_all'), 'в рублях', 'Средства бюджетов в иностранной валюте') is None
+    check_industry_caption('в т.ч.просроч.', 'overdue_debt', 'total')
+    check_industry_caption('в т.ч. просроч.в рублях', 'overdue_debt', 'rubles')
+    with pytest.raises(StratboxValueError):
+        check_industry_caption('в т.ч.просроч.', 'debt', 'total')
+    with pytest.raises(StratboxValueError):
+        check_industry_caption('в т.ч.просроч. в инвалюте', 'overdue_debt', 'rubles')
