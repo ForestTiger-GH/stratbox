@@ -37,6 +37,8 @@ def test_standard_declarations_and_analysis_allowlist():
     operations = snapshot.actions.list(kind='operation')
     added = {'operation.' + name for name in ('inventory.inspect', 'processing.assess',
         'originals.open', 'originals.retain', 'records.encode', 'records.retain', 'product.render', 'observations.standardise')}
+    added.update({'operation.dbf.convert', 'operation.publication.transcribe',
+                  'operation.readables.open', 'operation.readables.retain'})
     assert len({op.id for op in operations} - added) == 52
     assert {variant.operation for variant in snapshot.transitions.find()} == {op.id for op in operations}
     for op in operations:
@@ -93,6 +95,11 @@ def test_target_binding_and_named_entrances():
     assert not index.find(operation='operation.series.extract_any', input_role='readables')
     assert not index.find(operation='operation.technical.restore_dbf', output_role='readables')
     assert not index.find(operation='operation.dbf.export_csv', output_role='readables')
+    assert not index.find(operation='operation.dbf.convert', output_role='readables')
+    assert index.find(operation='operation.publication.transcribe', input_role='originals',
+                      output_role='readables', target='cbr.reporting_forms.f101')
+    assert index.find(operation='operation.readables.open', input_role='readables',
+                      target='cbr.reporting_forms.f101')
     assert all(port.position is None for item in found for port in item.transition.needs
                if port.port in {'physical', 'tables'})
     assert all(item.status == 'applicable' for item in found)
