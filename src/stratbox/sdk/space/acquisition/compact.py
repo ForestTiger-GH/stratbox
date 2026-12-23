@@ -91,6 +91,9 @@ def local(space, access, request, demand, route, position, pin, eligible):
                 continue
             if demand.codec == 'matrix' and meta.get('writer') != 'compact_matrix':
                 continue
+            if demand.codec == 'group':
+                from stratbox.domains.rosstat.common.population.records import table_metadata
+                table_metadata(ref)
             digest = meta.get('source_sha256')
         else:
             if not ref.member.startswith('source.'):
@@ -99,7 +102,7 @@ def local(space, access, request, demand, route, position, pin, eligible):
         if not demand.edition or digest == demand.edition:
             candidates.append((ref, digest))
     if candidates:
-        if demand.codec == 'group' and pin is None and len({h for _, h in candidates}) > 1:
+        if pin is None and len({(r.metadata.get('issue'), h or r.sha256) for r, h in candidates}) > 1:
             return Entrance(position, rejection='revision_conflict')
         ref = candidates[0][0]
         if space.store.probe(ref) not in ('ready', 'restorable'):
@@ -147,7 +150,8 @@ def project(space, demand, goal, parent):
             if {r['region'] for r in dataset} != wanted:
                 raise ValueError('records.region_missing')
         return dict(dataset=dataset, table=demand.table, data=data,
-                    source_hash=parent.get('source_hash'), issue=demand.issue)
+                    source_hash=parent.get('source_hash'), issue=demand.issue,
+                    metadata=parent.get('metadata'), assessment=parent.get('assessment'))
     dataset = parent['dataset']
     if dataset.source_id != demand.series:
         raise ValueError('records.source_mismatch')
@@ -160,7 +164,7 @@ def retain_group(space, demand, projections):
     from .population import retain_tables
     return retain_tables(space, demand.series, demand.issue,
                          {r['table']: r['data'] for r in projections},
-                         source_hash=projections[0]['source_hash'])
+                         source_hash=projections[0]['source_hash'], metadata=projections[0].get('metadata'))
 
 
 def retain(space, demand, ref, item):

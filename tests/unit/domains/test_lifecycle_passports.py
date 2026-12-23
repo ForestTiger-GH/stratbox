@@ -128,8 +128,8 @@ def test_kep2_population_and_fiscal_passports_preserve_actual_measure_semantics(
     fiscal = catalog.get('minfin.fedbud.annex3.monthly').lifecycle
     assert fiscal.measurement == 'row_declared_ytd' and fiscal.quantity_kinds == ('flow',)
     movement = catalog.get('minfin.nwf.flows').lifecycle
-    assert movement.quantity_kinds == ('stock',)
-    assert movement.measurement == 'reviewed_fund_closing_balance_rows'
+    assert movement.quantity_kinds == ('stock', 'flow', 'ratio')
+    assert movement.measurement == 'fund_matrix'
 
 
 def test_delivered_filename_identity_does_not_grant_business_layout_support():

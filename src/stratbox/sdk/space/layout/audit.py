@@ -75,6 +75,12 @@ def _names(space, aliases, refs):
                 raise ValueError("No verified publisher filename. Review the original delivery.")
             names[item.member] = name
         return names
+    if ref.role == 'records' and meta.get('writer') == 'compact_matrix':
+        from stratbox.actions.preparation.selection import service
+        owner = service(space._catalog, target)
+        if len(refs) != 1 or ref.member != owner.table_roles(target)[0] + '/part-0001.csv':
+            raise ValueError('records.pin_mismatch')
+        return {ref.member: owner.filename(target, issue)}
     if ref.role in ("readables", "technical"):
         return readable_names(route, issue, members)
     from stratbox.shared.data.space.source_profiles import source_profile

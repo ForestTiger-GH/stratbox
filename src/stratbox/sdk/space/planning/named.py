@@ -224,6 +224,11 @@ def _observe(space, access, request, goal, demand):
             choices.append(local_entry)
         else:
             choices.append(Entrance(position, rejection='policy_blocked'))
+    if demand.codec and all(not e.rejection for e in choices):
+        # A detached table carries no proof that it is the requested original's edition.
+        table, source = (e.reference for e in choices)
+        if getattr(table, 'metadata', {}).get('source_sha256') != source.sha256:
+            return tuple(Entrance(e.case, rejection='revision_conflict') for e in choices)
     if demand.codec and any(e.rejection in ('unusable', 'revision_conflict') for e in choices):
         return tuple(Entrance(e.case, rejection=e.rejection or 'unresolved_edition') for e in choices)
     online = (not (request.known_at and (demand.table or demand.issue == 'rolling'))
