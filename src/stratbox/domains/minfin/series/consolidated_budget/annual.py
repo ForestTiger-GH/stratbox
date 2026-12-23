@@ -4,13 +4,15 @@ from stratbox.domains.lifecycle import SourceProfile, author_source
 from stratbox.actions.model.domains import ObservationSemantics, PublicationSpec, SeriesSpec
 from stratbox.domains.minfin.common.access import CONSOLIDATED_INDEX
 from stratbox.domains.minfin.common.publications import SourceRules, CONSOLIDATED_ASSETS
-from stratbox.domains.minfin.common.semantics import TableRules, BUDGET_ROWS
+from stratbox.domains.minfin.common.semantics import TableRules
+from stratbox.domains.minfin.statistics.layouts import rules
 
 
 CON_ANNUAL_PUBLICATION = SourceRules("minfin.conbud.annual", "minfin.conbud", CONSOLIDATED_INDEX, CONSOLIDATED_ASSETS[2], CONSOLIDATED_ASSETS, "annual", "annual")
 
 
-CON_ANNUAL_TABLE = TableRules("minfin.conbud.annual", "minfin.conbud", "annual", "annual", "russian_consolidated_budget", BUDGET_ROWS)
+CON_ANNUAL_TABLE = TableRules("minfin.conbud.annual", "minfin.conbud", "annual", "annual", "russian_consolidated_budget",
+    rules("minfin.conbud", "annual"))
 
 
 
@@ -27,5 +29,7 @@ CON_ANNUAL = author_source(SeriesSpec(
     id="minfin.conbud.annual",
     publication=author_source(PublicationSpec("minfin.conbud.annual", "Consolidated budget: annual", CONSOLIDATED_INDEX, frozenset({"xlsx"}), "annual", settings=CON_ANNUAL_PUBLICATION), PUBLICATION_PROFILE),
     semantics=ObservationSemantics(("metric", "subject", "period", "perimeter"), "annual", "flow", "RUB", CON_ANNUAL_TABLE),
+    statistical_service='stratbox.domains.minfin.records',
+    record_profile_ids=('minfin.budget',),
     commands=budget_commands("minfin.conbud.annual", CON_ANNUAL_PUBLICATION, CON_ANNUAL_TABLE),
 ), PROFILE)

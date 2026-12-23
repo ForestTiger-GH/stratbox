@@ -4,13 +4,15 @@ from stratbox.domains.lifecycle import SourceProfile, author_source
 from stratbox.actions.model.domains import ObservationSemantics, PublicationSpec, SeriesSpec
 from stratbox.domains.minfin.common.access import CONSOLIDATED_INDEX
 from stratbox.domains.minfin.common.publications import SourceRules, CONSOLIDATED_ASSETS
-from stratbox.domains.minfin.common.semantics import TableRules, BUDGET_ROWS
+from stratbox.domains.minfin.common.semantics import TableRules
+from stratbox.domains.minfin.statistics.layouts import rules
 
 
 CON_MONTHLY_PUBLICATION = SourceRules("minfin.conbud.monthly", "minfin.conbud", CONSOLIDATED_INDEX, CONSOLIDATED_ASSETS[0], CONSOLIDATED_ASSETS, "monthly", "ytd")
 
 
-CON_MONTHLY_TABLE = TableRules("minfin.conbud.monthly", "minfin.conbud", "monthly", "ytd", "russian_consolidated_budget", BUDGET_ROWS)
+CON_MONTHLY_TABLE = TableRules("minfin.conbud.monthly", "minfin.conbud", "monthly", "ytd", "russian_consolidated_budget",
+    rules("minfin.conbud", "monthly"))
 
 
 
@@ -27,5 +29,7 @@ CON_MONTHLY = author_source(SeriesSpec(
     id="minfin.conbud.monthly",
     publication=author_source(PublicationSpec("minfin.conbud.monthly", "Consolidated budget: monthly", CONSOLIDATED_INDEX, frozenset({"xlsx"}), "monthly", settings=CON_MONTHLY_PUBLICATION), PUBLICATION_PROFILE),
     semantics=ObservationSemantics(("metric", "subject", "period", "perimeter"), "ytd", "flow", "RUB", CON_MONTHLY_TABLE),
+    statistical_service='stratbox.domains.minfin.records',
+    record_profile_ids=('minfin.budget',),
     commands=budget_commands("minfin.conbud.monthly", CON_MONTHLY_PUBLICATION, CON_MONTHLY_TABLE),
 ), PROFILE)

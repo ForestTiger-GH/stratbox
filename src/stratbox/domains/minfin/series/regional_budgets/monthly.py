@@ -4,13 +4,15 @@ from stratbox.domains.lifecycle import SourceProfile, author_source
 from stratbox.actions.model.domains import ObservationSemantics, PublicationSpec, SeriesSpec
 from stratbox.domains.minfin.common.access import REGIONAL_INDEX
 from stratbox.domains.minfin.common.publications import SourceRules, REGIONAL_ASSETS
-from stratbox.domains.minfin.common.semantics import TableRules, BUDGET_ROWS
+from stratbox.domains.minfin.common.semantics import TableRules
+from stratbox.domains.minfin.statistics.layouts import rules
 
 
 SUB_MONTHLY_PUBLICATION = SourceRules("minfin.subbud.monthly", "minfin.subbud", REGIONAL_INDEX, REGIONAL_ASSETS[0], REGIONAL_ASSETS, "monthly", "ytd")
 
 
-SUB_MONTHLY_TABLE = TableRules("minfin.subbud.monthly", "minfin.subbud", "monthly", "ytd", "russian_regional_budgets", BUDGET_ROWS)
+SUB_MONTHLY_TABLE = TableRules("minfin.subbud.monthly", "minfin.subbud", "monthly", "ytd", "russian_regional_budgets",
+    rules("minfin.subbud", "monthly"))
 
 
 
@@ -27,5 +29,7 @@ SUB_MONTHLY = author_source(SeriesSpec(
     id="minfin.subbud.monthly",
     publication=author_source(PublicationSpec("minfin.subbud.monthly", "Regional budgets: monthly", REGIONAL_INDEX, frozenset({"xlsx"}), "monthly", settings=SUB_MONTHLY_PUBLICATION), PUBLICATION_PROFILE),
     semantics=ObservationSemantics(("metric", "subject", "period", "perimeter"), "ytd", "flow", "RUB", SUB_MONTHLY_TABLE),
+    statistical_service='stratbox.domains.minfin.records',
+    record_profile_ids=('minfin.budget',),
     commands=budget_commands("minfin.subbud.monthly", SUB_MONTHLY_PUBLICATION, SUB_MONTHLY_TABLE),
 ), PROFILE)

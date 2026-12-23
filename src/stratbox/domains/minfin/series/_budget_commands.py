@@ -16,7 +16,7 @@ def budget_commands(series_id, publication, table):
         "command.issue.select": CommandSpec(MethodRef("stratbox.domains.minfin.methods.publications.selection:select"), publication, Applicability(), direct_errors=METHODS_PUBLICATIONS_SELECT),
         "command.source.assess": CommandSpec(MethodRef("stratbox.domains.minfin.methods.publications.assessment:assess"), publication, Applicability(), parameters=parameter_contracts(('comparison_scope',)), direct_errors=METHODS_PUBLICATIONS_ASSESS),
         "command.table.extract": CommandSpec(MethodRef("stratbox.domains.minfin.methods.tables.budget:extract"), table, Applicability(source_ids={series_id}), parameters=parameter_contracts(('sheet',)), direct_errors=METHODS_BUDGET_EXTRACT),
-        "command.table.interpret": CommandSpec(MethodRef("stratbox.domains.minfin.methods.interpretation.budget:interpret"), table, Applicability(source_ids={series_id}), parameters=parameter_contracts(('issue_id', 'row_rules')), direct_errors=METHODS_BUDGET_INTERPRET),
+        "command.table.interpret": CommandSpec(MethodRef("stratbox.domains.minfin.methods.interpretation.budget:interpret"), table, Applicability(source_ids={series_id}), parameters=parameter_contracts(('issue_id',)), direct_errors=METHODS_BUDGET_INTERPRET),
         "command.observations.validate": CommandSpec(MethodRef("stratbox.domains.minfin.methods.validation.budget:validate"), table, Applicability(source_ids={series_id}), direct_errors=METHODS_BUDGET_VALIDATE),
         "command.observations.align": CommandSpec(MethodRef("stratbox.domains.minfin.methods.alignment.budget:align"), table, Applicability(source_ids={series_id}), direct_errors=METHODS_BUDGET_ALIGN),
     }

@@ -1,12 +1,18 @@
 """minfin / methods / publications / discovery."""
 from stratbox.shared.errors import StratboxValueError
 from urllib.parse import unquote, urljoin, urlsplit
+from unicodedata import normalize
+import re
 from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.data.publications import PublicationAsset, PublicationListing
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.domains.minfin.common.access import ACCESS, allowed_url
 from stratbox.domains.minfin.methods.publications.cards import _Anchors, document_attachments
 from stratbox.domains.minfin.methods.publications.requests import _parameters
+
+
+def _key(filename):
+    return re.sub(r"[\s_\-–—]+", "_", normalize("NFC", filename).casefold())
 
 
 def scan(inputs, settings, context):
@@ -42,8 +48,12 @@ def scan(inputs, settings, context):
         fmt = filename.rsplit(".", 1)[-1].casefold()
         card = cards.get(url)
         documented = [rule for rule in settings.siblings if card and card.document_id == rule.document_id]
-        named = [rule for rule in settings.siblings if filename.casefold().startswith(rule.prefix.casefold())
-                 and filename.casefold().endswith(rule.suffix.casefold())]
+        name = _key(filename)
+        named = [rule for rule in settings.siblings if name.startswith(_key(rule.prefix))
+                 and name.endswith(_key(rule.suffix))]
+        if card and card.document_id and named and not documented:
+            findings.append("minfin.asset.conflicting_identity:" + filename)
+            continue
         if len(documented) > 1 or len(named) > 1 or documented and named and documented[0] != named[0]:
             findings.append("minfin.asset.conflicting_identity:" + filename)
             continue

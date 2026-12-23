@@ -4,13 +4,15 @@ from stratbox.domains.lifecycle import SourceProfile, author_source
 from stratbox.actions.model.domains import ObservationSemantics, PublicationSpec, SeriesSpec
 from stratbox.domains.minfin.common.access import FEDERAL_INDEX
 from stratbox.domains.minfin.common.publications import SourceRules, FEDERAL_ASSETS
-from stratbox.domains.minfin.common.semantics import TableRules, BUDGET_ROWS
+from stratbox.domains.minfin.common.semantics import TableRules
+from stratbox.domains.minfin.statistics.layouts import rules
 
 
 FED_ANNUAL_PUBLICATION = SourceRules("minfin.fedbud.annex3.annual", "minfin.fedbud", FEDERAL_INDEX, FEDERAL_ASSETS[2], FEDERAL_ASSETS, "annual", "annual")
 
 
-FED_ANNUAL_TABLE = TableRules("minfin.fedbud.annex3.annual", "minfin.fedbud", "annual", "annual", "russian_federal_budget", BUDGET_ROWS)
+FED_ANNUAL_TABLE = TableRules("minfin.fedbud.annex3.annual", "minfin.fedbud", "annual", "annual", "russian_federal_budget",
+    rules("minfin.fedbud", "annual"))
 
 
 
@@ -27,5 +29,7 @@ FED_ANNUAL = author_source(SeriesSpec(
     id="minfin.fedbud.annex3.annual",
     publication=author_source(PublicationSpec("minfin.fedbud.annex3.annual", "Federal budget, annex 3: annual", FEDERAL_INDEX, frozenset({"xlsx"}), "annual", settings=FED_ANNUAL_PUBLICATION), PUBLICATION_PROFILE),
     semantics=ObservationSemantics(("metric", "subject", "period", "perimeter"), "annual", "flow", "RUB", FED_ANNUAL_TABLE),
+    statistical_service='stratbox.domains.minfin.records',
+    record_profile_ids=('minfin.budget',),
     commands=budget_commands("minfin.fedbud.annex3.annual", FED_ANNUAL_PUBLICATION, FED_ANNUAL_TABLE),
 ), PROFILE)

@@ -4,13 +4,15 @@ from stratbox.domains.lifecycle import SourceProfile, author_source
 from stratbox.actions.model.domains import ObservationSemantics, PublicationSpec, SeriesSpec
 from stratbox.domains.minfin.common.access import REGIONAL_INDEX
 from stratbox.domains.minfin.common.publications import SourceRules, REGIONAL_ASSETS
-from stratbox.domains.minfin.common.semantics import TableRules, BUDGET_ROWS
+from stratbox.domains.minfin.common.semantics import TableRules
+from stratbox.domains.minfin.statistics.layouts import rules
 
 
 SUB_QUARTERLY_PUBLICATION = SourceRules("minfin.subbud.quarterly", "minfin.subbud", REGIONAL_INDEX, REGIONAL_ASSETS[1], REGIONAL_ASSETS, "quarterly", "ytd")
 
 
-SUB_QUARTERLY_TABLE = TableRules("minfin.subbud.quarterly", "minfin.subbud", "quarterly", "ytd", "russian_regional_budgets", BUDGET_ROWS)
+SUB_QUARTERLY_TABLE = TableRules("minfin.subbud.quarterly", "minfin.subbud", "quarterly", "ytd", "russian_regional_budgets",
+    rules("minfin.subbud", "quarterly"))
 
 
 
@@ -27,5 +29,7 @@ SUB_QUARTERLY = author_source(SeriesSpec(
     id="minfin.subbud.quarterly",
     publication=author_source(PublicationSpec("minfin.subbud.quarterly", "Regional budgets: quarterly", REGIONAL_INDEX, frozenset({"xlsx"}), "quarterly", settings=SUB_QUARTERLY_PUBLICATION), PUBLICATION_PROFILE),
     semantics=ObservationSemantics(("metric", "subject", "period", "perimeter"), "ytd", "flow", "RUB", SUB_QUARTERLY_TABLE),
+    statistical_service='stratbox.domains.minfin.records',
+    record_profile_ids=('minfin.budget',),
     commands=budget_commands("minfin.subbud.quarterly", SUB_QUARTERLY_PUBLICATION, SUB_QUARTERLY_TABLE),
 ), PROFILE)

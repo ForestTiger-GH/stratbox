@@ -14,6 +14,8 @@ _MONTHS = {
     "мая": 5, "июн": 6, "июл": 7, "авг": 8, "сен": 9,
     "сент": 9, "окт": 10, "ноя": 11, "дек": 12,
 }
+_ENGLISH = {key: i for i, key in enumerate(
+    ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"), 1)}
 _SUPERSCRIPTS = str.maketrans("", "", "⁰¹²³⁴⁵⁶⁷⁸⁹")
 
 
@@ -37,20 +39,37 @@ def normalize_period(header: str, frequency: str) -> str:
         if re.fullmatch(r"(?:19|20)\d{2}", raw):
             return raw
     if frequency == "quarterly":
+        if re.fullmatch(r"(?:19|20)\d{2}-Q[1-4]", raw):
+            return raw
         m = re.fullmatch(r"([1-4])\s*кв\.?\s*(\d{2,4})\.?", raw, flags=re.I)
         if m:
             return f"{_year(m[2])}-Q{int(m[1])}"
     if frequency == "monthly":
+        english = re.fullmatch(r"([a-zA-Z]{3,9})[.\s-]+(\d{2}|\d{4})", raw)
+        if english:
+            key = english[1].casefold()
+            if key in _ENGLISH or key in {
+                    'january', 'february', 'march', 'april', 'june', 'july', 'august',
+                    'september', 'october', 'november', 'december'}:
+                return f"{_year(english[2])}-{_ENGLISH[key[:3]]:02d}"
         # Dates are often stored in XLSX as datetime values, and their day can
         # be the first or last day of the month. Both map to the same period.
         m = re.fullmatch(r"(\d{4})-(\d{1,2})(?:-(\d{1,2})(?:[T ].*)?)?", raw)
         if m:
             year, month = int(m[1]), int(m[2])
+            if m[3]:
+                try:
+                    date(year, month, int(m[3]))
+                except ValueError:
+                    return _bad()
             if 1900 <= year <= 2100 and 1 <= month <= 12:
                 return f"{year:04d}-{month:02d}"
         m = re.fullmatch(r"(\d{1,2})\.(\d{1,2})\.(\d{4})", raw)
         if m:
-            return f"{_year(m[3]):04d}-{int(m[2]):02d}" if 1 <= int(m[2]) <= 12 else _bad()
+            try:
+                return date(_year(m[3]), int(m[2]), int(m[1])).isoformat()[:7]
+            except ValueError:
+                return _bad()
         m = re.fullmatch(r"([А-Яа-яЁё]+)\.?\s*(\d{2,4})\.?", raw)
         if m:
             key = m[1].casefold()

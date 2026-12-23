@@ -4,13 +4,15 @@ from stratbox.domains.lifecycle import SourceProfile, author_source
 from stratbox.actions.model.domains import ObservationSemantics, PublicationSpec, SeriesSpec
 from stratbox.domains.minfin.common.access import FEDERAL_INDEX
 from stratbox.domains.minfin.common.publications import SourceRules, FEDERAL_ASSETS
-from stratbox.domains.minfin.common.semantics import TableRules, BUDGET_ROWS
+from stratbox.domains.minfin.common.semantics import TableRules
+from stratbox.domains.minfin.statistics.layouts import rules
 
 
 FED_MONTHLY_PUBLICATION = SourceRules("minfin.fedbud.annex3.monthly", "minfin.fedbud", FEDERAL_INDEX, FEDERAL_ASSETS[0], FEDERAL_ASSETS, "monthly", "ytd")
 
 
-FED_MONTHLY_TABLE = TableRules("minfin.fedbud.annex3.monthly", "minfin.fedbud", "monthly", "ytd", "russian_federal_budget", BUDGET_ROWS)
+FED_MONTHLY_TABLE = TableRules("minfin.fedbud.annex3.monthly", "minfin.fedbud", "monthly", "ytd", "russian_federal_budget",
+    rules("minfin.fedbud", "monthly"))
 
 
 
@@ -27,5 +29,7 @@ FED_MONTHLY = author_source(SeriesSpec(
     id="minfin.fedbud.annex3.monthly",
     publication=author_source(PublicationSpec("minfin.fedbud.annex3.monthly", "Federal budget, annex 3: monthly", FEDERAL_INDEX, frozenset({"xlsx"}), "monthly", settings=FED_MONTHLY_PUBLICATION), PUBLICATION_PROFILE),
     semantics=ObservationSemantics(("metric", "subject", "period", "perimeter"), "ytd", "flow", "RUB", FED_MONTHLY_TABLE),
+    statistical_service='stratbox.domains.minfin.records',
+    record_profile_ids=('minfin.budget',),
     commands=budget_commands("minfin.fedbud.annex3.monthly", FED_MONTHLY_PUBLICATION, FED_MONTHLY_TABLE),
 ), PROFILE)

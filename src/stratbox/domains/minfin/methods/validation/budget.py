@@ -1,6 +1,7 @@
 """minfin / methods / validation / budget."""
 from stratbox.shared.errors import StratboxValueError
-from decimal import Decimal
+from dataclasses import replace
+from stratbox.domains.minfin.statistics.controls import checks
 
 
 def validate(inputs, settings, context):
@@ -20,13 +21,18 @@ def validate(inputs, settings, context):
             raise StratboxValueError("minfin.dataset.period_basis_mismatch")
         totals.setdefault(row["period"], {})[row["metric"]] = row
     for period, metrics in totals.items():
-        if all(name in metrics and metrics[name]["value_status"] == "reported" for name in ("budget.revenue", "budget.expenditure", "budget.balance")):
-            if abs(metrics["budget.balance"]["value"] - (metrics["budget.revenue"]["value"] - metrics["budget.expenditure"]["value"])) > Decimal("0.05"):
-                raise StratboxValueError("minfin.dataset.budget_balance_inconsistent")
         if all(name in metrics and metrics[name]["value_status"] == "reported" for name in ("nwf.total", "nwf.other_assets")):
             total, other = (metrics[name]["value"] for name in ("nwf.total", "nwf.other_assets"))
             if total < 0 or other < 0 or other > total:
                 raise StratboxValueError("minfin.dataset.fund_balance_invalid")
+    if all("period_id" in row for row in dataset.rows):
+        violations = tuple((period, kind) for period, kind, status, _ in checks(dataset)
+                           if status == "inconsistent")
+        if violations:
+            findings = (*dataset.assessment.findings,
+                        *(f"minfin.control.{kind}:{period}" for period, kind in violations))
+            dataset = replace(dataset, assessment=replace(dataset.assessment, status="partial",
+                              findings=tuple(dict.fromkeys(findings))))
     from stratbox.domains.lifecycle import certify_observed_rows
     dataset = certify_observed_rows(dataset, settings, context, producer=__name__ + ':validate')
     return {"dataset": dataset, "assessment": dataset.assessment}

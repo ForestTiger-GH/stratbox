@@ -4,13 +4,15 @@ from stratbox.domains.lifecycle import SourceProfile, author_source
 from stratbox.actions.model.domains import ObservationSemantics, PublicationSpec, SeriesSpec
 from stratbox.domains.minfin.common.access import CONSOLIDATED_INDEX
 from stratbox.domains.minfin.common.publications import SourceRules, CONSOLIDATED_ASSETS
-from stratbox.domains.minfin.common.semantics import TableRules, BUDGET_ROWS
+from stratbox.domains.minfin.common.semantics import TableRules
+from stratbox.domains.minfin.statistics.layouts import rules
 
 
 CON_QUARTERLY_PUBLICATION = SourceRules("minfin.conbud.quarterly", "minfin.conbud", CONSOLIDATED_INDEX, CONSOLIDATED_ASSETS[1], CONSOLIDATED_ASSETS, "quarterly", "ytd")
 
 
-CON_QUARTERLY_TABLE = TableRules("minfin.conbud.quarterly", "minfin.conbud", "quarterly", "ytd", "russian_consolidated_budget", BUDGET_ROWS)
+CON_QUARTERLY_TABLE = TableRules("minfin.conbud.quarterly", "minfin.conbud", "quarterly", "ytd", "russian_consolidated_budget",
+    rules("minfin.conbud", "quarterly"))
 
 
 
@@ -27,5 +29,7 @@ CON_QUARTERLY = author_source(SeriesSpec(
     id="minfin.conbud.quarterly",
     publication=author_source(PublicationSpec("minfin.conbud.quarterly", "Consolidated budget: quarterly", CONSOLIDATED_INDEX, frozenset({"xlsx"}), "quarterly", settings=CON_QUARTERLY_PUBLICATION), PUBLICATION_PROFILE),
     semantics=ObservationSemantics(("metric", "subject", "period", "perimeter"), "ytd", "flow", "RUB", CON_QUARTERLY_TABLE),
+    statistical_service='stratbox.domains.minfin.records',
+    record_profile_ids=('minfin.budget',),
     commands=budget_commands("minfin.conbud.quarterly", CON_QUARTERLY_PUBLICATION, CON_QUARTERLY_TABLE),
 ), PROFILE)

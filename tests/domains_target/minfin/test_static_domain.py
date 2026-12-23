@@ -93,10 +93,12 @@ def test_budget_ytd_intervals_exact_values_and_source_coordinates():
     assert aligned.rows == dataset.rows
 
 
-def test_inconsistent_budget_balance_and_wrong_units_are_rejected():
+def test_source_discrepancy_keeps_native_values_and_wrong_units_are_rejected():
     dataset, settings = budget_dataset(values=("110", "135", "999"))
-    with pytest.raises(ValueError, match="balance_inconsistent"):
-        _budget_validate({"dataset": dataset}, settings, context())
+    checked = _budget_validate({"dataset": dataset}, settings, context())["dataset"]
+    assert checked.rows == dataset.rows
+    assert checked.assessment.status == "partial"
+    assert "minfin.control.budget_native:2026-10" in checked.assessment.findings
     dataset, settings = budget_dataset()
     wrong = replace(dataset, rows=({**dataset.rows[0], "unit": "USD"}, *dataset.rows[1:]))
     with pytest.raises(ValueError, match="unit_mismatch"):
