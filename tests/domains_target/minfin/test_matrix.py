@@ -1,4 +1,5 @@
 """Independent fiscal checks and compact table restart without retained sources."""
+from dataclasses import replace
 from datetime import date
 from decimal import Decimal
 import pytest
@@ -54,7 +55,8 @@ def test_budget_projection_reopens_and_keeps_scope():
     replay = records.decode(target, body)
     assert records.encode(replay) == body
     assert replay.rows[0]['value'] == Decimal('12405.77')
-    assert replay.rows[-1]['value_status'] == 'dash'
+    assert next(row for row in replay.rows if row['source_code'] == '2.10'
+                and row['period_id'] == '2011-02')['value_status'] == 'dash'
     result = records.align(replay)
     assert result.semantics['bindings']['budget.social_policy']['indicator'].endswith('.social_policy')
     assert records.align(result).rows == result.rows
@@ -121,3 +123,36 @@ def test_path_is_a_complete_reversible_public_identity():
         assert records.recognize('minfin/nwf/' + name) is None
     with pytest.raises(ValueError):
         records.filename(target, 'rolling')
+
+
+def test_forged_line_or_clock_is_rejected_before_projection_and_alignment():
+    source = matrix(HEADLINES)
+    for patch in (dict(period_id='2010-12'), dict(period_end='2011-01-30'),
+                  dict(perimeter='regional'), dict(value_status='blank')):
+        changed = replace(source, rows=(dict(source.rows[0], **patch), *source.rows[1:]))
+        with pytest.raises(ValueError):
+            records.encode(changed)
+        with pytest.raises(ValueError):
+            records.align(changed)
+
+
+def test_fund_month_display_is_distinct_from_explicit_as_of():
+    from io import BytesIO
+    from openpyxl import Workbook
+    from stratbox.shared.data.materials.carriers import Material
+
+    book = Workbook()
+    sheet = book.active
+    sheet.append(['Code', 'Label', date(2024, 2, 1), date(2024, 3, 1)])
+    sheet['C1'].number_format = '[$-419]mmmm yyyy'
+    sheet['D1'].number_format = 'dd.mm.yyyy'
+    sheet.append(['2', 'Объем на конец периода', 100, 120])
+    sheet.append(['5', 'Размещено в иные разрешенные активы на конец периода', 30, 40])
+    body = BytesIO()
+    book.save(body)
+    material = Material(body.getvalue(), source_id='minfin.nwf.flows')
+    physical = workbook_decode({'material': material}, None, context())['physical']
+    dataset = records.extract(material.source_id, physical)
+    replay = records.decode(material.source_id, records.encode(dataset))
+    for value in (dataset, replay):
+        assert tuple(r['period'] for r in value.rows[:2]) == ('2024-02-29', '2024-03-01')

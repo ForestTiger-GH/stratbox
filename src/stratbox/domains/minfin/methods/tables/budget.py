@@ -1,4 +1,5 @@
 """Locate a single fiscal matrix from its calendar, title and line anchors."""
+from datetime import date
 import re
 
 from stratbox.shared.errors import StratboxTypeError, StratboxValueError
@@ -29,6 +30,15 @@ def _title_valid(title, settings):
     return True
 
 
+def _header(cell, frequency):
+    """Distinguish a month label encoded as an Excel date from a published day."""
+    if cell is not None and frequency == 'monthly' and isinstance(cell.value, date):
+        fmt = re.sub(r'\[[^]]*\]|"[^"]*"|\\.', '', cell.number_format.casefold())
+        if 'y' in fmt and 'm' in fmt and 'd' not in fmt:
+            return cell.value.strftime('%Y-%m')
+    return _text(cell)
+
+
 def _columns(sheet, settings, rules):
     cells = {(cell.row, cell.column): cell for cell in sheet.cells}
     labels = {normalized(rule.label) for rule in rules}
@@ -48,7 +58,7 @@ def _columns(sheet, settings, rules):
     for row in range(1, min(settings.max_header_rows + 1, min(r for r, _ in anchors))):
         columns = []
         for column in range(first, sheet.columns + 1):
-            raw = _text(cells.get((row, column)))
+            raw = _header(cells.get((row, column)), settings.frequency)
             if not raw:
                 continue
             try:
@@ -79,11 +89,14 @@ def extract(inputs, settings, context):
     physical = inputs["physical"]
     if not isinstance(physical, WorkbookEvidence):
         raise StratboxTypeError("minfin.table.workbook_evidence_required")
-    if physical.material.source_id not in {None, settings.source_id}:
+    if (physical.material.source_id not in {None, settings.source_id}
+            or physical.material.identity != physical.workbook.identity):
         raise StratboxValueError("minfin.table.source_mismatch")
     candidates = []
     for sheet in physical.workbook.sheets:
         context.checkpoint()
+        if sheet.visibility != 'visible':
+            continue
         if sheet.rows > settings.max_rows or sheet.columns > 20_000:
             raise StratboxValueError("minfin.table.geometry_unsupported")
         selected = _columns(sheet, settings, context.parameters.get("row_rules", settings.rows))

@@ -17,9 +17,9 @@ from stratbox.domains.minfin.methods.interpretation.budget import (
     interpret, line_metadata, observation, period_details, semantics,
 )
 from stratbox.domains.minfin.methods.tables.budget import extract as _extract
-from stratbox.domains.minfin.methods.validation.budget import validate
+from stratbox.domains.minfin.methods.validation.budget import check_line, validate
 from stratbox.domains.minfin.statistics.catalog import BINDINGS, MEMBERS, TABLES
-from stratbox.domains.minfin.statistics.layouts import applicable, normalized
+from stratbox.domains.minfin.statistics.layouts import applicable
 from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.data.datasets.models import SourceDataset
 
@@ -190,10 +190,7 @@ def encode(dataset):
     for row in dataset.rows:
         code = row['source_code']
         key = row['period_id']
-        rule = rules.get(code)
-        if (rule is None or rule.metric != row['metric'] or rule.scale != row['scale']
-                or rule.unit != row['unit'] or normalized(row['source_label']) != normalized(rule.label)):
-            raise ValueError('minfin.dataset.reviewed_unit_mismatch')
+        check_line(row, settings, rules)
         by_date = matrix.setdefault(code, {})
         if key in by_date:
             raise ValueError('minfin.dataset.duplicate_semantic_grain')
