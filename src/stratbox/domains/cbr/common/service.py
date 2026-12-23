@@ -135,7 +135,7 @@ def plan_table(goal):
             raise ValueError('cbr.sheet.derived_scope_required')
     if parent not in book.roles or goal.profile and goal.profile != profile:
         raise ValueError('cbr.sheet.unknown_table')
-    controls = (parent.replace('overdue.', 'debt.'),) if parent.startswith('overdue.') else ()
+    controls = (parent.replace('overdue.', 'debt.'),) if parent.startswith(('overdue.', 'district.overdue.')) else ()
     return dict(table=table, profile=profile, fields=(parent,), controls=controls, checks=('sheet',), periods=goal.periods,
                 regions=goal.regions or (), edition=goal.edition or '')
 

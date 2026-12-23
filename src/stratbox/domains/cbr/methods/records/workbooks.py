@@ -81,6 +81,10 @@ def native_tables(dataset, *, failures=None):
     if industry and 'layout' in meta:
         meta = {**meta, **meta['layout']}
     roster = meta.get('sheet_roles')
+    if meta.get('sheet_failures'):
+        if failures is None:
+            raise ValueError(next(iter(meta['sheet_failures'].values())))
+        failures.update(meta['sheet_failures'])
     if not industry and not roster:
         from stratbox.domains.cbr.methods.tables.statistics.matching import role
         settings = _settings(book)
@@ -152,6 +156,7 @@ def native_tables(dataset, *, failures=None):
                          filename=meta.get('filename') or getattr(dataset.native, 'source_name', ''),
                          source_validation_scope=meta.get('source_validation_scope', scope),
                          industry_selection=selected)
+        semantics.pop('sheet_failures', None)
         semantics.pop('sheet_roles', None)
         semantics.pop('sheet_findings', None)
         table = StatisticalTable('native', book.series, dataset.issue_id or 'rolling', identity.sha256,
@@ -167,7 +172,7 @@ def _controls(tables):
     from stratbox.domains.cbr.calculations.arrears import compare
     indexed = {t.table: t for t in tables}
     for table in tables:
-        if not table.table.startswith('overdue.'):
+        if not table.table.startswith(('overdue.', 'district.overdue.')):
             continue
         principal = indexed.get(table.table.replace('overdue.', 'debt.'))
         problems = set(table.coverage.pending_controls)

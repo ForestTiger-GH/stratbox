@@ -19,7 +19,7 @@ PROFILE = RecordProfile('cbr.overdue_share', 'derived', 'cbr.overdue_share.v1',
 def grain(row):
     dims = dict(row['dimensions'])
     subject = dims.get('source_hierarchy', row['subject'])
-    activity = row['metric'] if row['subject_namespace'] == 'cbr.published_region' else ''
+    activity = row['metric'] if row['subject_namespace'] == 'cbr.published_region' else dims.get('source_activity', '')
     return subject, activity, row['period'], row['unit'], row['scale'], row['perimeter']
 
 
@@ -28,11 +28,17 @@ def compare(debt, overdue):
     if (debt.series, debt.issue, debt.edition, debt.table) != (
             overdue.series, overdue.issue, overdue.edition, overdue.table.replace('overdue.', 'debt.')):
         raise ValueError('cbr.sheet.incompatible_principal')
-    index = {grain(r): r for r in debt.rows}
+    from stratbox.domains.cbr.methods.tables.statistics.matching import keys
+
+    def normalized(row):
+        subject, activity, *rest = grain(row)
+        return (keys(subject)[0], keys(activity)[0], *rest)
+
+    index = {normalized(r): r for r in debt.rows}
     if len(index) != len(debt.rows):
         raise ValueError('cbr.sheet.duplicate_principal')
     for row in overdue.rows:
-        principal = index.get(grain(row))
+        principal = index.get(normalized(row))
         yield row, None if principal is None else (
             principal['value'], principal['value_status'], principal['evidence_ref'])
 

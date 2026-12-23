@@ -99,9 +99,28 @@ def interpret(inputs, settings, context):
     observations, diagnostics = _interpret((native,), settings,
         row_bindings=tuple(parameters.get("row_bindings", ())),
         period_bindings=tuple(parameters.get("period_bindings", ())), strict=settings.strict,
-        diagnostic=getattr(context, "diagnostic", None))
+        diagnostic=getattr(context, "diagnostic", None), selected_roles=bool(selected))
     context.checkpoint()
     findings = {item.code for item in diagnostics}
+    rows = tuple(observation_row(v) for v in observations)
+    failures = {}
+    if selected:
+        # Keep the common validator strict. Reject the entire affected sheet
+        # before it can invalidate other projections from the same material.
+        from stratbox.domains.cbr.methods.tables.statistics.matching import keys
+        seen = set()
+        for row in rows:
+            dims = dict(row['dimensions'])
+            name = dims['source_sheet']
+            identity = (name, keys(dims['source_hierarchy'])[0], row['period'], row['perimeter'])
+            if identity in seen:
+                failures[roster[name]] = 'cbr.observation_duplicate'
+            seen.add(identity)
+        if failures:
+            rows = tuple(row for row in rows if roster[dict(row['dimensions'])['source_sheet']] not in failures)
+            findings.update(failures.values())
+            if not rows:
+                raise StratboxValueError('cbr.observation_duplicate')
     model_input = None
     if settings.corporate is not None and not selected:
         from stratbox.domains.cbr.methods.tables.corporate_lending.observations import extract_observations
@@ -117,9 +136,9 @@ def interpret(inputs, settings, context):
     assessment = Assessment("partial" if findings else "complete",
         tuple(sorted(findings)),
         qualifications=frozenset({"source_local_semantics"}))
-    dataset = SourceDataset(settings.series_id, tuple(observation_row(v) for v in observations),
+    dataset = SourceDataset(settings.series_id, rows,
         {"interpretation": "source_labels", "source_identity": tables.material.identity.sha256,
-         **(dict(sheet_roles=roster, filename=parameters.get('source_name', ''),
+         **(dict(sheet_roles=roster, sheet_failures=failures, filename=parameters.get('source_name', ''),
                  sheet_findings=tuple((item.sheet, item.code) for item in diagnostics)) if selected else {})},
         issue_id, (tables.material.identity,), assessment, native=model_input,
         source_uses=(source_use(settings.series_id, issue_id, tables.material.identity, asset_id=native.asset_id),))
@@ -434,7 +453,7 @@ def _validate_bindings(row_bindings, period_bindings):
     return row_map, period_map
 
 
-def _interpret(flakes, settings, *, row_bindings=(), period_bindings=(), strict=False, diagnostic=None):
+def _interpret(flakes, settings, *, row_bindings=(), period_bindings=(), strict=False, diagnostic=None, selected_roles=False):
     if not flakes or type(strict) is not bool:
         raise StratboxValueError("cbr.statistics.alignment_request_invalid")
     row_map, period_map = _validate_bindings(row_bindings, period_bindings)
@@ -568,9 +587,14 @@ def _interpret(flakes, settings, *, row_bindings=(), period_bindings=(), strict=
                     if not has_facts and normalized_text(label).rstrip(":") in {"в том числе", "из них"}:
                         continue
                     row_path = " / ".join(((section,) if section else ()) + path)
-                    occurrences[row_path] += 1
-                    if occurrences[row_path] > 1:
-                        row_path += f" [occurrence {occurrences[row_path]}]"
+                    if selected_roles and book and book.layout == 'R':
+                        # A district immediately above the subject is a distinct
+                        # observation. Formatting indentation must not rename it.
+                        row_path = label.strip()
+                    else:
+                        occurrences[row_path] += 1
+                        if occurrences[row_path] > 1:
+                            row_path += f" [occurrence {occurrences[row_path]}]"
                     candidates = local_units or parent_units or section_units or table_units
                     unit, scale = next(iter(candidates)) if len(candidates) == 1 else ("source_unspecified", None)
                     if unit == "RUB_per_foreign_currency":
