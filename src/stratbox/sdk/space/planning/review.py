@@ -169,6 +169,9 @@ class _Review:
         from stratbox.sdk.analytical.forms.calendar import form_calendar, form_now, window_complete
         from stratbox.sdk.analytical.forms.inputs import _record_heads, preview_records, select_form_source
         from stratbox.sdk.analytical.forms.managed_dbf import conversion_input, dbf_calendar
+        from stratbox.sdk.analytical.forms.format_selection import form_formats
+        from stratbox.core.formats.archives.members import ArchiveError
+        from stratbox.shared.data.codecs.identity import fingerprint
         from stratbox.sdk.analytical.forms.reporting_forms_originals import FEED, FORMATS, manual_forms
         from stratbox.sdk.space.acquisition.dbf import dbf_inventory
 
@@ -187,7 +190,9 @@ class _Review:
         if export and args.get('dates_override') is not None and not exact:
             raise ValueError('The list of exact publication dates is empty.')
         policy = _policy(args.get('default_text_encoding', 'cp866'), args.get('encoding_overrides'))
-        formats = args.get('format_preference', FORMATS)
+        selection = form_formats(space, args.get('format_preference', FORMATS))
+        formats = selection.ranked
+        candidates = {}
         limit = args.get('max_publications', 5000)
         expected, closed = dbf_calendar(self.box, codes, exact, first, last, limit=limit)
         prefix = space.routes.resolve('cbr.reporting_forms.f101').prefix
@@ -211,8 +216,11 @@ class _Review:
         if not closed or self.discover and (validate or expected - local):
             previous_closed = self.closed
             listing = self.listing(FEED, path, open_window=not closed, online=online)
-            listed = {(e.asset_id[-3:], e.issue_id) for e in listing if e.format in formats
-                      and wanted(e.asset_id[-3:], e.issue_id)}
+            for entry in listing:
+                coordinate = entry.asset_id[-3:], entry.issue_id
+                if entry.format in formats and wanted(*coordinate):
+                    candidates.setdefault(coordinate, {}).setdefault(entry.format, set()).add(fingerprint(entry))
+            listed = set(candidates)
             keys.update(listed)
             if observed_window and (listing or not online):
                 previous = ready(space, task, logical(args), preview=True, checked_index=True)
@@ -262,13 +270,35 @@ class _Review:
                         self.items.append(_known(space, target, day, refs + extra, 'reuse' if export else 'compute',
                                                 'Verified CSV and preservation evidence.'))
                         continue
+                fixed = None
                 if key in manual and not validate:
-                    self.items.append(Decision(target, day, 'admit', 'originals', location))
+                    fixed = manual[key].path.suffix.lower().lstrip('.')
+                elif original and not validate:
+                    fixed = original.member[7:]
+                elif key in candidates:
+                    fixed = next(fmt for fmt in formats if fmt in candidates[key])
+                    if len(candidates[key][fixed]) > 1:
+                        raise ValueError('selection.ambiguous_revision')
+                if fixed or online:
+                    try:
+                        choices = selection.choices(fixed=fixed)
+                    except ArchiveError as error:
+                        self.items.append(Decision(target, day, 'unavailable_provider', 'originals',
+                                                   location, error.code))
+                        continue
+                    reason = 'Carrier order: ' + ', '.join(choices)
+                    if selection.support == 'stored' and 'rar' in choices:
+                        reason += ' (stored RAR members only)'
+                else:
+                    reason = ''
+                if key in manual and not validate:
+                    self.items.append(Decision(target, day, 'admit', 'originals', location, reason))
                 elif original:
-                    self.items.append(_known(space, target, day, (original,), 'revalidate' if validate else 'compute'))
+                    self.items.append(_known(space, target, day, (original,), 'revalidate' if validate else 'compute',
+                                             reason))
                 else:
                     action = 'revalidate' if validate and latest else 'fetch' if online else 'missing'
-                    self.items.append(Decision(target, day, action, 'originals', location))
+                    self.items.append(Decision(target, day, action, 'originals', location, reason))
             except _ERRORS as exc:
                 self.items.append(Decision(target, day, _problem(exc), 'originals', location, str(exc)[:240]))
 

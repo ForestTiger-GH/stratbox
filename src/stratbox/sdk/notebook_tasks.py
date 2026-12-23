@@ -81,6 +81,21 @@ def _shared_inputs(state, workspace, target, folder):
             workspace.import_originals(plan)
 
 
+def _task_providers(state):
+    """Carry the admitted reader capability into the actual planning and execution scope."""
+    if state.get("OPEN_RUN_ID") is not None:
+        return None
+    providers = state.get("PROVIDERS")
+    if state.get("TASK") not in {"banking_forms", "dbf_csv"} or "archive_reader" in (providers or {}):
+        return providers
+    for row in state.get("DEPENDENCY_CHECKS", ()):
+        if row["group"] == "rar" and row["status"] == "optional":
+            from stratbox.core.formats.archives.members import RarArchiveReader
+            support = "stored" if row["reason"] == "rar_reader_unavailable" else "unavailable"
+            return {**(providers or {}), "archive_reader": RarArchiveReader(support)}
+    return providers
+
+
 def open_workspace(state, *, root):
     TASK, DATA_ROOT, OPTIONS = state["TASK"], root, state["OPTIONS"]
     OPEN_RUN_ID, REUSE = state["OPEN_RUN_ID"], state["REUSE"]
@@ -89,7 +104,7 @@ def open_workspace(state, *, root):
     PREFLIGHT_ONLY = state["PREFLIGHT_ONLY"]
     workspace = DataSpace.open(DATA_ROOT, create=OPEN_RUN_ID is None, mode=RUN_MODE,
                                parallelism=state["MAX_PARALLEL"], provider_policy=policy(state, RUN_MODE),
-                               providers=state.get("PROVIDERS") if OPEN_RUN_ID is None else None,
+                               providers=_task_providers(state),
                                network=NETWORK, reuse=REUSE, extracted_naming=state["EXTRACTED_NAMING"],
                                original_naming=state["ORIGINAL_NAMING"], original_prefix=state["ORIGINAL_PREFIX"])
     state["workspace"] = workspace

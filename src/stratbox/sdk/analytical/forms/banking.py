@@ -15,6 +15,7 @@ from stratbox.sdk.space.acquisition.dbf import technical_physical
 from stratbox.sdk.analytical._archive import json_material
 from stratbox.sdk.analytical.history.replay import cached_dataset, cached_product, history_request, product_basis, remember_dataset, remember_product
 from stratbox.sdk.analytical.forms.calendar import form_now
+from stratbox.sdk.analytical.forms.format_selection import form_formats, reader_gap
 from stratbox.sdk.analytical.forms.inputs import _retained_format, plan_forms, rows_basis
 from stratbox.sdk.analytical.forms.pipeline import advance_forms
 from stratbox.sdk.analytical.execution.measurements import phase
@@ -116,6 +117,7 @@ def _receive(context, plan, key, formats, save_originals):
     candidate = plan.retained.get(source_key(*key))
     restore = (context.mode in {'offline', 'rebuild'} or
                (item.digest and not local and candidate and candidate.reference.identity.sha256 == item.digest))
+    selection = form_formats(context.capture.space if context.capture is not None else None, formats)
     context.stage(group, day, 'acquisition')
     if not local and restore:
         fmt = _retained_format(candidate, asset, formats) if candidate is not None else None
@@ -123,6 +125,7 @@ def _receive(context, plan, key, formats, save_originals):
             _missing(context, plan, key, plan.unavailable.get(source_key(*key),
                 'forms.original_not_retained' if asset else 'forms.original_not_observed'))
             return
+        selection.choices(fixed=fmt)
         asset = asset or direct_asset(context, code, day, fmt)
         with phase(context, 'acquisition'):
             material = reopen_original(context, candidate, asset)
@@ -136,7 +139,7 @@ def _receive(context, plan, key, formats, save_originals):
             if plan.local_snapshot is None:
                 plan.local_snapshot = context.box.overlay(RETAIN_FILE)
             asset = replace(asset, source_id=target, asset_id='main')
-        choices = (asset.format,) if asset else formats
+        choices = selection.choices(fixed=asset.format if asset else None)
         for position, fmt in enumerate(choices):
             selected = asset or direct_asset(context, code, day, fmt)
             action, arguments = receive_original(context, selected, candidate,
@@ -319,10 +322,18 @@ def _workbook(context, plan, code, subjects, models, workbooks, options):
     # A missing publisher file can leave an independent book usable. A
     # corrupt input or internal failure must not look like a network gap,
     # even when another date in the same form produced observations.
-    if any(not _publisher_unavailable(entry) for entry in failures):
+    reader_failures = [entry for entry in failures if reader_gap(entry.get('diagnostics', ()))]
+    if any(not _publisher_unavailable(entry) and not reader_gap(entry.get('diagnostics', ()))
+           for entry in failures):
         report['status'] = 'issue_processing_failed'
         context.record(code, group=_WORKBOOKS, status='failed', diagnostic='forms.issue_processing_failed')
         context.fail_product(f'workbook_{code}', diagnostic='forms.issue_processing_failed')
+        return
+    if not selected and reader_failures:
+        report['status'] = 'reader_unavailable'
+        diagnostic = next(code for code in reader_failures[0]['diagnostics'] if code.startswith('archive.'))
+        context.record(code, group=_WORKBOOKS, status='failed', diagnostic=diagnostic)
+        context.fail_product(f'workbook_{code}', diagnostic=diagnostic)
         return
     if not selected:
         report['status'] = 'publisher_unavailable' if failures else 'no_selected_observations'
@@ -466,6 +477,8 @@ def run(context, *, form_codes=FORMS, date_from='2024-01-01', date_to=None,
         raise ValueError('Policy options require boolean values')
     if not managed and originals_dir is not None and index is not None:
         raise ValueError('Choose supplied originals or a publication index.')
+    selection = form_formats(context.capture.space if context.capture is not None else None, formats)
+    formats = selection.ranked
     started = getattr(context._progress, 'started', monotonic())
     evaluated_at = form_now()
     first = date.fromisoformat(str(date_from))
@@ -496,7 +509,7 @@ def run(context, *, form_codes=FORMS, date_from='2024-01-01', date_to=None,
                                 for key in _coordinates(plan)))
     workbooks = _process_forms(context, plan, subjects, formats, save_originals,
                                (names, role, allow_partial, max_history_rows))
-    summary = {**plan.summary, 'workbooks': len(workbooks)}
+    summary = {**plan.summary, 'workbooks': len(workbooks), 'format_selection': selection.summary()}
     forms_report = json_material(summary, 'forms.json')
     if zip_output:
         members = {**workbooks, 'forms.json': forms_report}

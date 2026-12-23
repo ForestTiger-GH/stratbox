@@ -199,8 +199,9 @@ def open_zip_stream(
 
 
 class _RarContents:
-    def __init__(self, archive):
+    def __init__(self, archive, *, stored_method=None):
         self.archive = archive
+        self.stored_method = stored_method
 
     def members(self) -> tuple[ArchiveMember, ...]:
         return tuple(
@@ -219,11 +220,20 @@ class _RarContents:
         )
 
     def open(self, name: str):
+        if self.stored_method is not None and self.archive.getinfo(name).compress_type != self.stored_method:
+            raise ArchiveError("archive.rar_extractor_unavailable")
         return self.archive.open(name)
 
 
+@dataclass(frozen=True, slots=True)
 class RarArchiveReader:
     """Optional rarfile adapter. Compressed members require a supported system extractor."""
+
+    support: str = "auto"
+
+    def __post_init__(self):
+        if self.support not in {"auto", "stored", "unavailable"}:
+            raise ValueError("Invalid archive reader capability.")
 
     def verify_compressed_support(self) -> None:
         """Read and verify a compressed RAR5 member using the installed adapter."""
@@ -247,6 +257,8 @@ class RarArchiveReader:
     def open(self, stream: BinaryIO, *, limits: ArchiveLimits = ArchiveLimits()):
         from stratbox.core.runtime.dependencies import require_extra
 
+        if self.support == "unavailable":
+            raise ArchiveError("archive.rar_provider_missing")
         rarfile = require_extra("rarfile", "rar")
         count, metadata_size = 0, 0
         def inspect(info):
@@ -258,7 +270,7 @@ class RarArchiveReader:
         try:
             stream.seek(0)
             with rarfile.RarFile(stream, info_callback=inspect, errors="strict") as archive:
-                yield _RarContents(archive)
+                yield _RarContents(archive, stored_method=rarfile.RAR_M0 if self.support == 'stored' else None)
         except rarfile.RarCannotExec as error:
             raise ArchiveError("archive.rar_extractor_unavailable") from error
         except (rarfile.Error, OSError, EOFError) as error:

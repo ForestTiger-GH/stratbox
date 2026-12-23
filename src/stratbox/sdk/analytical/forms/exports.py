@@ -21,6 +21,8 @@ from stratbox.sdk.analytical._retained import retained_materials
 from stratbox.sdk.analytical.execution.parallel import parallelism
 from stratbox.sdk.analytical.execution.measurements import phase
 from stratbox.sdk.analytical.forms.managed_dbf import select_managed
+from stratbox.sdk.analytical.forms.format_selection import form_formats, reader_gap
+from stratbox.core.formats.archives.members import ArchiveError
 from stratbox.sdk.analytical.forms.dbf_delivery import _DBF_MEMBERS, _MEMBERS, _member_key, _member_name, conversion_jobs, deliver_selected
 from stratbox.actions.operations.originals.archive.retain_members import RETAIN_MEMBERS
 from stratbox.sdk.analytical.forms.dbf_replay import export_path, inventory_path, remember_export, remember_members, reopen_export, reopen_members
@@ -501,6 +503,8 @@ def run(context, *, date_from='2023-01-01', date_to='2028-01-01', dates_override
         raise ValueError('The list of exact publication dates is empty.')
     first = exact[0] if exact else _day(date_from)
     last = exact[-1] if exact else _day(date_to) if date_to is not None else None
+    selection = form_formats(context.capture.space if context.capture is not None else None, formats)
+    formats = selection.ranked
     query = IssueQuery('range', asset_ids=forms, date_from=first, date_to=last,
                        formats=formats, ambiguity='report')
     policy = _policy(default_text_encoding, encoding_overrides)
@@ -521,17 +525,24 @@ def run(context, *, date_from='2023-01-01', date_to='2028-01-01', dates_override
         unavailable = {}
         retained = (retained_materials(context.box, keys, failures=unavailable)
                     if keys and context.mode != 'refresh' and (managed or originals_dir is None) else {})
-    selected_exports, preparation_errors = [], {}
+    selected_exports, preparation_errors, reader_errors = [], {}, {}
     with phase(context, 'acquisition'):
         for code, day in sorted(pending, key=lambda value: (value[1], value[0])):
             asset = plan.observed.get((code, day))
             alternatives = ()
+            fixed = asset.format if asset is not None else None
+            if asset is None and context.mode in {'offline', 'rebuild'}:
+                candidate = retained.get(source_key(code, day))
+                if candidate and candidate.reference.metadata.get('format') in formats:
+                    fixed = candidate.reference.metadata['format']
+            try:
+                preferred = selection.choices(fixed=fixed)
+            except ArchiveError as error:
+                reader_errors[_coordinate(code, day)] = error.code
+                context.record(_coordinate(code, day), group=_PUBLICATIONS, status='failed',
+                               diagnostic=error.code, detail=_diagnostic(error))
+                continue
             if asset is None:
-                preferred = formats
-                if context.mode in {'offline', 'rebuild'} and (candidate := retained.get(source_key(code, day))):
-                    saved_format = candidate.reference.metadata.get('format')
-                    if saved_format in formats:
-                        preferred = (saved_format,)
                 try:
                     asset = direct_asset(context, code, day, preferred[0])
                     alternatives = tuple(preferred[1:])
@@ -549,7 +560,7 @@ def run(context, *, date_from='2023-01-01', date_to='2028-01-01', dates_override
     exported_dates = set()
     successful, missing = len(plan.reused), len(plan.absent)
     failed = len(plan.invalid) + len(pending) - len(selected_exports)
-    invalid = failed + len(plan.ambiguous)
+    invalid = failed - len(reader_errors) + len(plan.ambiguous)
     not_attempted = 0
     source_failures = Counter()
     missing_pairs = set(plan.absent)
@@ -625,7 +636,13 @@ def run(context, *, date_from='2023-01-01', date_to='2028-01-01', dates_override
         if form.source_failure:
             source_failures[form.source_failure] += 1
         elif status == 'failed':
-            invalid += 1
+            causes = {code for failure in form.manifest['failures']
+                      for code in failure.get('diagnostics', (failure['code'],))}
+            if reader_gap(causes):
+                reader_errors[_coordinate(asset_id[-3:], day)] = next(
+                    code for code in sorted(causes) if code.startswith('archive.'))
+            else:
+                invalid += 1
         if status == 'missing':
             missing_pairs.add((asset_id[-3:], day))
         reused_dbfs += form.reused_members
@@ -635,6 +652,7 @@ def run(context, *, date_from='2023-01-01', date_to='2028-01-01', dates_override
         strict=strict, allow_partial=allow_partial, invalid=invalid, has_files=bool(exported_dates),
         complete=plan.closed and not incomplete)
     summary = {'query_identity': query.identity, 'discovery_basis': plan.discovery_identity,
+        'format_selection': selection.summary(), 'reader_failures': reader_errors,
         'selection_scope': plan.scope, 'inventory_closed': plan.closed, 'index_error': plan.discovery_error,
         'selected_publications': len(plan.coordinates), 'processed_publications': successful,
         'failed_publications': failed, 'missing_publications': missing, 'missing_dates': plan.missing_dates,
@@ -668,7 +686,7 @@ def run(context, *, date_from='2023-01-01', date_to='2028-01-01', dates_override
             raise TaskSelectionError(
                 f'{diagnostic}: verified={successful}/{len(plan.coordinates)}, invalid={invalid}, '
                 f'missing={missing}, not_attempted={not_attempted}, source_failures={dict(source_failures)}, '
-                f'index_error={index_code}, inventory_closed={plan.closed}. See {report_name}.', summary)
+                f'reader_failures={len(reader_errors)}, index_error={index_code}, inventory_closed={plan.closed}. See {report_name}.', summary)
         return summary
     for directory, entries in sorted(date_manifests.items()):
         members[(directory / '_manifest.json').as_posix()] = _manifest({'report_date': directory.name, 'forms': entries})
