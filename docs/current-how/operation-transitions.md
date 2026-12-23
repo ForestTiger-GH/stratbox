@@ -165,7 +165,7 @@ The DBF task uses the `technical` artifact role under `.stratbox/technical/`. Th
 
 For a fixed conversion use `space.run("operation.dbf.export_csv", target=..., issue=..., execution="required")`. Required execution rejects a shortcut that would only reuse the result. The guarantee applies to the selected operation. Earlier compatible material can still be reused. A dated historical office request requires its own capture. A fresh live page cannot establish an earlier state.
 
-## Resolve years and paired outputs
+## Resolve years and population table roles
 
 ```python
 with DataSpace.open(root, create=False, mode="offline") as space:
@@ -180,7 +180,7 @@ with DataSpace.open(root, create=False, mode="offline") as space:
 
 The family resolves each requested year independently, preferring an eligible bulletin. Use `rosstat.population_municipalities` for the bulletin alone, `rosstat.population_operational` for the other channel or `selection="all_channels"` for all supported occurrences. A later higher-priority publication can change the choice even if the earlier estimate has ready records. A pinned selection preserves its earlier claim. A conflict requires evidence to distinguish editions. File modification time supplies no editorial precedence.
 
-The SDK first retains the exact parent. Both regions and municipalities must be present in one accepted build. A malformed second table prevents publication of the pair. Selecting one table then exposes one primary output. A warm request may read only the selected body while retaining the identities of the group. To request the operation explicitly, use `space.run("operation.rosstat.population.extract", target="rosstat.population_municipalities", issue="2024", select="regions")`.
+Use `space.build("rosstat.population_municipalities", issue="2024", select="regions")` for just the regional stock. Combine compatible role requests in one build. The grouped operation validates all requested roles before publication. Add `retain=["originals"]` to save the publisher file. Existing statistical records can be read independently. For a memory-only call use [population extraction](rosstat-data-route.md#population-records).
 
 Use `space.build(goals=[...])` for ordered source objectives under one policy. Compatible objectives share work. A goal spanning several years retains one decision per occurrence. Search bounds, missing input, incompatible evidence and publisher restrictions have separate outcomes. With `coverage="complete"` a missing required unit fails the request. With `coverage="partial"` accepted units can remain usable. A request with no verified unit fails in either mode.
 

@@ -207,13 +207,28 @@ def _share(space, units, policy):
                 or unit.goal.output == 'wiki' or unit.arguments.get('force')
                 or unit.source.derived or unit.source.records):
             continue
-        args = {k: v for k, v in unit.arguments.items() if k not in ('representation', 'retain_original')}
+        args = {k: v for k, v in unit.arguments.items() if k not in ('representation', 'retain_original', '_population_roles')}
+        if unit.task == PAIR:
+            args['retain_original'] = unit.arguments.get('retain_original')
+            args['population_subset'] = bool(unit.goal.select)
         identity = request_digest(logical((args, unit.target, unit.issue, unit.goal.use,
              unit.source.members, unit.source.validation, unit.goal.scope.pinned, unit.goal.scope.known_at, unit.goal.scope.published_by,
              [(c.issue, c.incoming.stamp, c.digest) for c in unit.source.candidates])))
         by_delivery.setdefault(identity, []).append(index)
     for indices in by_delivery.values():
         outputs = {units[i].goal.output for i in indices}
+        if outputs == {'records'} and all(units[i].task == PAIR and units[i].goal.select for i in indices):
+            head = indices[0]
+            owner = units[head]
+            roles = tuple(sorted({r for i in indices for r in units[i].goal.select}))
+            if len(indices) > 1 and all(units[i].source.original == owner.source.original for i in indices):
+                args = dict(owner.arguments, _population_roles=roles)
+                source = replace(owner.source, requirement=requirements_for(owner.task, args, space.routes))
+                key = request_digest([owner.work_key, list(roles)])
+                units[head] = replace(owner, source=source, arguments=freeze(args))
+                for i in indices:
+                    units[i] = replace(units[i], producer=head, work_key=key)
+            continue
         if len(outputs) < 2:
             continue
         highest = 'records' if 'records' in outputs else 'technical'

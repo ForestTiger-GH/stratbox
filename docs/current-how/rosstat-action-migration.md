@@ -9,7 +9,7 @@ immutable `common`, `series`, `calculations` and `products` maps.
 | `common/kep2.py` | Eleven-indicator dictionary |
 | `series/` | Four continuing numerical source declarations with direct standard-command bindings |
 | `common/population/` | Reviewed editions, CSV schemas, physical row keys, release selection and projection rules |
-| `methods/population/` | Workbook roles, headings, cell evidence, control totals and paired CSV encoding |
+| `methods/population/` | Workbook roles, headings, cell evidence, control totals and grouped CSV encoding |
 | `methods/publications/` | Official request preparation, bounded index recognition, issue/asset selection, evidence assessment |
 | `methods/identification/` | Native outer-envelope qualification |
 | `methods/tables/` | Existing physical evidence selection, scientific method dispatch, validation, native-semantic placement |
@@ -44,7 +44,7 @@ counters are absent.
 Scientific obligations are explicit in `DOMAIN.common["scientific_obligations"]`:
 real national PDF table mappings, the remaining regional archive table census,
 reviewed cross-edition geography, and additional historical layouts.
-The paired population route covers 2012–2024 bulletins and 2020–2025 estimates.
+The role-selective population route covers 2012–2024 bulletins and 2020–2025 estimates.
 The single-dataset population method covers the 2022–2024 workbooks.
 Reviewed regional industrial layouts cover June and August 2026.
 

@@ -69,7 +69,8 @@ def retain_tables(space, target, issue, data, *, source_hash=None, parent=None, 
     info.update(method_identity=_method_id(target, issue), reader_identity=_READER,
                 layout_id=f"{CHANNELS[target]}-{issue}", publication_channel=CHANNELS[target],
                 source_sha256=source_hash or fingerprint(("detached", target, issue, hashes)),
-                member_sha256=hashes, source_kind="publication" if source_hash else "detached")
+                member_sha256=hashes, source_kind="legacy_export" if info.get("source_kind") == "legacy_export"
+                else "publication" if source_hash else "detached")
     for field in ("published_on", "publication_date"):
         if parent and parent.metadata.get(field):
             info[field] = parent.metadata[field]
@@ -96,7 +97,8 @@ def retain_tables(space, target, issue, data, *, source_hash=None, parent=None, 
         run.check_cancelled()
     return space.capture(target, issue, role="records", members={MEMBERS[key]: data[key] for key in roles},
         asset_id=ASSETS[target], parent=parent, metadata=info,
-        basis=(_METHOD, info["method_identity"], info["source_sha256"], roles, _READER))
+        basis=(_METHOD, info["method_identity"], info["source_sha256"], roles, _READER,
+               info.get("inputs"), hashes))
 
 
 def publish(space, box, route, item, outputs, *, roles=None):

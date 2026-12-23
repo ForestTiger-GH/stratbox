@@ -94,7 +94,9 @@ class RecordWriter:
             flags.append("unqualified_municipal_role")
         self.findings.update(flags)
         if flags and len(self.examples) < 20:
-            self.examples.append([row["source_sheet"], row["source_row"], flags])
+            proof = json.loads(row["cell_evidence"])
+            rejected = {key: proof[key] for key in keys if proof[key]["status"] == "unparsed"}
+            self.examples.append([row["source_sheet"], row["source_row"], flags, rejected])
         self.writer.writerow((*name, *(row[k] for k in keys)))
         if self.buffer.tell() > MAX_BYTES:
             raise ValueError("population.record_size_limit")
@@ -149,6 +151,8 @@ def rows(data, role, target, issue, *, source_hash=None, metadata=None):
                 raise ValueError("population.record_identity_invalid")
             seen.add(key)
             row = dict(zip(COLUMNS[role], values))
+            if subject and (not row["total"] or not row["urban"]):
+                raise ValueError("population.incomplete_subject")
             flags = []
             for name in COMPONENTS:
                 if row[name] and not re.fullmatch(r"0|[1-9][0-9]{0,12}", row[name]):

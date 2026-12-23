@@ -418,3 +418,56 @@ def test_population_filename_requires_proved_role_and_issue(filename):
     from stratbox.domains.rosstat.common.population.compact import identify
     with pytest.raises(ValueError):
         identify(filename)
+
+
+def test_legacy_import_is_verified_before_publication_and_replayable(tmp_path):
+    import csv
+    from io import StringIO
+    from hashlib import sha256
+    from stratbox.domains.rosstat.common.population.editions import ASSETS, COLLECTION, LAYOUTS
+    from stratbox.domains.rosstat.common.population.records import canonical, row_key
+    from stratbox.domains.rosstat.methods.population.legacy import COLUMNS
+    from stratbox.domains.rosstat.methods.population.values import territory
+    from stratbox.sdk.space.intake.population import migrate_records
+    from stratbox.sdk.space.population import extract
+
+    output = StringIO()
+    writer = csv.DictWriter(output, fieldnames=COLUMNS["regions"], lineterminator="\n")
+    writer.writeheader()
+    layout = LAYOUTS[OPERATIONAL, "2025"]
+    source = january()
+    for number, label in enumerate(SUBJECTS, layout.first):
+        match = territory(label, "2025")
+        row = dict(publication_channel="operational", publication_id=OPERATIONAL + ".publications",
+                   issue_id="2025", asset_id=ASSETS[OPERATIONAL], layout_id="operational-2025",
+                   source_path=COLLECTION + "/Chisl_MO_01-01-2025.xlsx",
+                   source_sha256=sha256(source).hexdigest(), member_path="",
+                   source_sheet=layout.sheet, source_table="municipalities", source_row=number,
+                   source_label=label, row_kind="subject", region_id=match.row_id,
+                   perimeter=match.perimeter_id, as_of_date="2025-01-01", quality_flags="[]")
+        proof = {}
+        for name, value, column in (("total", "501", "C"), ("urban", "300", "D"), ("rural", "201", "E")):
+            row[name], row[name + "_status"] = value, "reported"
+            proof[name] = dict(cell=column + str(number), status="reported", value=value)
+        writer.writerow(dict(row, row_id=row_key(row), cell_evidence=canonical(proof)))
+    data = output.getvalue().encode()
+    file = {"regions": data}
+    checks = {"regions": sha256(data).hexdigest()}
+    with DataSpace.open(tmp_path, mode="offline") as destination:
+        def migrate(files, expected=None):
+            return migrate_records(destination, OPERATIONAL, "2025", files, expected=expected)
+
+        with pytest.raises(ValueError, match="digest_invalid"):
+            migrate(file, {"regions": "0" * 64})
+        with pytest.raises(ValueError, match="header_invalid"):
+            migrate(dict(file, municipalities=data))
+        assert not destination.inventory(OPERATIONAL, role="records")
+        (ref,), report = migrate(file, checks)
+        assert migrate(file, checks)[0] == (ref,)
+        assert report["compared"]["regions"]["rows"] == 87
+        assert ref.metadata["source_kind"] == "legacy_export"
+        assert not destination.inventory(OPERATIONAL, role="originals")
+        assert destination.read(ref) == extract(OPERATIONAL, source, issue="2025")["regions"]
+        with pytest.raises(ValueError):
+            migrate({"regions": data.replace(b",501,300,", b",502,300,", 1)})
+        assert destination.read(ref)

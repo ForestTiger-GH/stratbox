@@ -29,6 +29,31 @@ CORPUS = (
 )
 
 
+def test_declared_issue_coverage_matches_reviewed_counts():
+    import csv
+    from stratbox.domains.rosstat.common.population.editions import CHANNELS, LAYOUTS
+    from stratbox.domains.rosstat.common.population.compact import filename, identify
+    from stratbox.domains.rosstat.common.population.records import selection
+
+    source = Path(__file__).parents[2] / "fixtures/rosstat/population_issues.csv"
+    with source.open(encoding="utf-8", newline="") as stream:
+        expected = list(csv.DictReader(stream))
+    assert len(expected) == len(LAYOUTS) == 19
+    assert sum(int(row["stocks"]) for row in expected) == 1646
+    assert sum(int(row["means"]) for row in expected) == 609
+    channels = {v: k for k, v in CHANNELS.items()}
+    names = set()
+    for row in expected:
+        target, issue = channels[row["channel"]], row["issue"]
+        layout = LAYOUTS[target, issue]
+        assert int(row["stocks"]) == layout.subject_rows
+        assert int(row["means"]) == layout.subject_rows * int(layout.annual)
+        for role in selection(target, issue):
+            name = filename(target, issue, role)
+            assert name not in names and identify(name) == (target, issue, role)
+            names.add(name)
+
+
 def test_publisher_corpus(tmp_path):
     directory = os.getenv("STRATBOX_POPULATION_FIXTURES")
     if not directory:
@@ -37,12 +62,15 @@ def test_publisher_corpus(tmp_path):
     with DataSpace.open(tmp_path / "space", mode="offline") as space:
         # A later bulletin supersedes a pinned estimate. Other years exercise the opposite order.
         sequence = sorted(CORPUS, key=lambda x: candidate(x[0]) != (OPERATIONAL, "2023"))
+        stocks = {}
         for name, digest, count, errors, fractions in sequence:
             target, issue = candidate(name)
             assert sha256((source / name).read_bytes()).hexdigest() == digest
             space.import_originals(space.plan_import(target, source, paths=[name]))
             result = space.run("scenario.series.refresh", target=target, issue=issue)
             regions = result.table("regions")
+            stocks[target, issue] = {r["region_id"]: tuple(r[k] for k in ("total", "urban", "rural"))
+                                      for r in rows(space.read(regions), "regions", target, issue)}
             details = regions.metadata["hierarchy"]
             assert details["counts"]["nonempty_totals"] == count, name
             assert details["findings"].get("component_mismatch", 0) == errors
@@ -55,6 +83,20 @@ def test_publisher_corpus(tmp_path):
                 assert list(regions.metadata["national_deltas"].values()) == [0] * 6
         assert sum(len(space.inventory(target, role="records")) for target in
                    {candidate(name)[0] for name, *_ in CORPUS}) >= 30
+
+        changes = []
+        for year in ("2020", "2021", "2022", "2023", "2024"):
+            original, estimate = stocks[BULLETIN, year], stocks[OPERATIONAL, year]
+            assert original.keys() == estimate.keys()
+            for key, triple in original.items():
+                assert triple[0] == estimate[key][0]
+                if triple != estimate[key]:
+                    changes.append((year, triple[1:], estimate[key][1:]))
+        assert len(changes) == 4
+        assert {(year, a[0], b[0]) for year, a, b in changes if a[0] != b[0]} == {
+            ("2020", "786313", "786325"), ("2023", "430138", "430141")}
+        assert {(year, a[1], b[1]) for year, a, b in changes if not b[1]} == {
+            ("2022", "0", ""), ("2023", "0", "")}
 
         live = space.select_population()
         assert [(choice.issue, choice.target) for choice in live] == [

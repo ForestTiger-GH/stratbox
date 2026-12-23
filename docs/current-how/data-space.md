@@ -63,7 +63,8 @@ For example, consider an SME delivery for 10 November 2026.
 
 ### Record filenames
 
-For a dated issue, `records/` adds one year directory below the collection.
+The default for a dated issue adds one year directory below the collection.
+The statistical profiles below can supply their own filenames and periods.
 The filename retains the issue's calendar precision. Read the observation period
 from the rows. One publication
 can include a long history of economic periods.
@@ -72,8 +73,8 @@ can include a long history of economic periods.
 | --- | --- |
 | Escrow issue of 1 July 2022 | `cbr/project-finance/2022/2022-07-01.csv` |
 | Monthly KEP2 workbook | `rosstat/short-term-indicators/2026/main-workbook-2026-09.csv` |
-| Population bulletin | `rosstat/population-municipalities/2024/population-workbook-2024-regions.csv` and `population-workbook-2024-municipalities.csv` |
-| Population estimate | `rosstat/population-municipalities/2025/population-operational-2025-regions.csv` and `population-operational-2025-municipalities.csv` |
+| Population bulletin | `rosstat/population-municipalities/2024-01-01_POPULATION.csv`, `2024-01-01_POPULATION-MUN.csv` and `2023_POPULATION-AVG.csv` |
+| Population estimate | `rosstat/population-municipalities/2025-01-01_POPULATION-OP.csv` and `2025-01-01_POPULATION-MUN-OP.csv` |
 | Several forms in one collection | `cbr/reporting-forms/2026/form-0409101-2026-04-01.csv` |
 | Bank office capture in UTC | `cbr/service-network/2026/bank-offices-2026-10-12T231112Z.csv` |
 | Undated rolling source | `cbr/funding/dep-corp.csv` |
@@ -268,12 +269,12 @@ at import. Inspect `unrecognized`, `ignored` and the plans' `unresolved` items.
 A changed selected file invalidates its plan. Explicit `paths=` on
 `space.plan_import` is available for other mixed deliveries too.
 
-One refresh produces one revision with two CSV members. Read a member with
-`space.read(result.table("regions"))` or `space.read(result.table("municipalities"))`.
-Use `space.open_result("scenario.series.refresh", result.run_id)` to reopen a
-receipt. A former single-table delivery cannot stand in for the pair.
-The [full example](rosstat-data-route.md#population-records) includes historical
-selection, replay and integration.
+Select `regions`, `averages`, `municipalities` or `localities` for a reviewed issue.
+Regional counts contain only `region,total,urban,rural`. The two detail roles add
+one qualified local name. Import copied statistical CSVs independently with
+`space.import_population_records(directory)`. The
+[full example](rosstat-data-route.md#population-records) covers direct extraction,
+historical selection, replay and conversion of older exports.
 
 ## Run and read
 

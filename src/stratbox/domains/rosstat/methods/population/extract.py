@@ -78,7 +78,8 @@ def encode(inputs, settings, context):
         if not writer.count and incoming.get("roles") is None and role in details:
             continue
         require(writer.count > 0 and writer.statuses["reported"] > 0
-                and not writer.findings["invalid_person_count"], "rosstat.population_count_invalid")
+                and not writer.findings["invalid_person_count"]
+                and (role in details or not writer.statuses["unparsed"]), "rosstat.population_count_invalid")
         for index, _ in enumerate(rows(data, role, target, issue, source_hash=carrier.identity.sha256,
                                        metadata=description)):
             if index % 256 == 0:

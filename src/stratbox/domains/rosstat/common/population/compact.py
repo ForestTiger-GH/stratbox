@@ -2,7 +2,7 @@
 from pathlib import Path
 import re
 
-from stratbox.domains.rosstat.common.population.editions import BULLETIN, OPERATIONAL, CHANNELS, COLLECTION
+from stratbox.domains.rosstat.common.population.editions import BULLETIN, OPERATIONAL, CHANNELS, COLLECTION, LAYOUTS, carrier_name
 from stratbox.domains.rosstat.common.population.records import COLUMNS, MAX_BYTES, ROLES, rows, selection
 from stratbox.domains.rosstat.common.population.indicators import candidate, codes, plan_fields, synonym
 from stratbox.shared.data.materials.carriers import Material
@@ -17,6 +17,12 @@ def table_roles(target):
     if target not in CHANNELS:
         raise ValueError("population.channel_required")
     return ROLES if target == BULLETIN else tuple(r for r in ROLES if r != "averages")
+
+
+def supplied_filename(target, issue):
+    """Infer only an unambiguous single-workbook edition. Archives need the actual name."""
+    edition = LAYOUTS.get((target, str(issue)))
+    return carrier_name(target, issue, "xlsx") if edition and not edition.members else None
 
 
 def filename(target, issue, table):
@@ -51,6 +57,7 @@ def decode(target, data, *, issue, table):
 def bound_file(path):
     path = Path(path)
     if (path.parent.parts[-4:] != tuple(COLLECTION.split("/")) or path.is_symlink()
+            or any(parent.is_symlink() for parent in path.parents)
             or not path.is_file() or path.stat().st_size > MAX_BYTES):
         raise ValueError("population.path_invalid")
     identity = identify(path.name)

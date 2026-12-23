@@ -86,119 +86,124 @@ and no explicit inapplicability evidence leaves the monthly request incomplete.
 
 ## Population records
 
-The unit of refresh is one release. `operation.rosstat.population.extract`
-takes a source material with its issue ID. The common inspection and source
-identification commands precede the population encoder. It returns `regions` and
-`municipalities` as UTF-8 CSV bytes, plus `metadata` and `assessment`.
-`scenario.series.refresh` retains the exact original, verifies the two members
-and publishes them in one records build. The result exposes separate references
-and `dataset=None`. There is no intermediate readable copy. The single-workbook
-observation route retains its original, narrower scope.
+One issue may provide several independently selectable statistical tables.
+`operation.records.extract_group` takes a material and an issue containing the
+year and table roles. It returns `tables` (UTF-8 CSV bytes keyed by role),
+`assessment` and `metadata`. No copy of the workbook is required.
+The issuer, channel, time basis and territory level follow from the collection
+`records/russia/authorities/rosstat/population-municipalities/` and the filename.
+There is no intervening year directory.
 
-| Channel | Issue | Physical binding |
+| Role | Example filename | Exact header |
 | --- | --- | --- |
-| Bulletin | 2012 | XLS table 35 supplies both tables, including the Tyumen perimeter excluding its autonomous areas |
-| Bulletin | 2013–2017 | XLS table 4 gives January closing stocks in column G on three sheets. Municipal XLS tables are 33, 33, 34, 36 and 36 respectively |
-| Bulletin | 2018 | XLS table 1 for regions and XLSX table 26 for municipalities |
-| Bulletin | 2019–2021 | Reviewed XLS table 1 and XLSX table 26, 25 or 27 respectively, selected inside the archive |
-| Bulletin | 2022–2024 | Title, table 1 and the reviewed municipal sheet in one workbook |
-| Operational | 2020–2025 | The municipal sheet supplies both the complete hierarchy and the regional subset |
+| `regions` (PR) | `2024-01-01_POPULATION.csv` | `region,total,urban,rural` |
+| `regions` (PO) | `2025-01-01_POPULATION-OP.csv` | `region,total,urban,rural` |
+| `averages` (PA) | `2023_POPULATION-AVG.csv` from the 2024 bulletin | `region,total,urban,rural` |
+| `municipalities` (PM) | `2024-01-01_POPULATION-MUN.csv` | `region,municipality,total,urban,rural` |
+| `localities` (PL) | `2025-01-01_POPULATION-LOC-OP.csv` | `region,locality,total,urban,rural` |
 
-The reader checks the outer format, paths, sheets, titles, dates, units and
-component order. The historical reference archives are ZIP. An RAR
-requires a working archive reader and the same reviewed contents. An unknown
-layout, wrong year or missing subject coverage stops publication. The command
-caps each encoded member at 96 MiB. Keep an original, fix the problem and rerun
-the same task to recover from failed extraction.
+The operational suffix follows the territory qualifier. All quantities are
+persons. Empty cells remain unavailable. A published zero is `0`. Distinct
+labels identify inclusive and exclusive regional perimeters. A stock is always
+dated 1 January. The annual mean covers the previous calendar year. Only a
+presentation can shift the displayed date to the preceding December.
+
+### Inputs and extraction
+
+Bulletins use `rosstat.population_municipalities` and operational estimates use
+`rosstat.population_operational`. Reviewed bulletin carriers are ZIP/RAR
+archives in 2012–2021 and XLSX workbooks in 2022–2024. The 2012 and operational
+2020–2025 workbooks report the regional stock on subject lines of the municipal
+sheet. Bulletins in 2013–2017 require three aligned closing-count columns from
+table 4. In 2018–2024 table 1 supplies stocks and annual means independently of
+the municipal table. A regional-only request skips the latter where possible.
+An explicit role unavailable in that edition fails validation. Later editions
+require qualification before extraction.
 
 ```python
 from pathlib import Path
 from stratbox.sdk import DataSpace
-from stratbox.domains.rosstat.common.population.records import rows, table_metadata
+from stratbox.sdk.space.population import extract
+from stratbox.domains.rosstat.common.population.compact import filename, read_file
+from stratbox.domains.rosstat.common.population.editions import BULLETIN
 
-folder = Path("population-originals")
-with DataSpace.open("profile", mode="offline") as space:
-    selection = space.plan_population_import(folder)
-    if selection["unrecognized"] or any(p.unresolved for p in selection["plans"]):
-        raise ValueError(selection)
-    for plan in selection["plans"]:
-        space.import_originals(plan)
-        for item in plan.items:
-            if item.status in {"new", "known"}:
-                result = space.run("scenario.series.refresh", target=plan.target, issue=item.issue)
-                for role in ("regions", "municipalities"):
-                    ref = result.table(role)
-                    info = table_metadata(ref)
-                    print(ref.relative_path, info["row_count"], info["findings"])
-                    # Exhaust the iterator to check the final cardinality as well.
-                    verified = rows(space.read(ref), role, plan.target, item.issue,
-                                    source_hash=ref.metadata["source_sha256"], metadata=info)
-                    assert sum(1 for _ in verified) == info["row_count"]
+book = Path("BUL_MO_2024.xlsx").read_bytes()
+tables = extract(BULLETIN, book, issue="2024", roles=("regions", "averages"))
+assert tables["regions"].splitlines()[0] == b"region,total,urban,rural"
 
-    live = space.select_population()
-    if any(item.restriction for item in live):
-        raise ValueError(live)
-    pinned = space.pin_population()
-    fixed = space.select_population(pinned=pinned)
-    universe = space.universe
-    model = universe.population_model()
-    snapshot = universe.integrate([ref for item in fixed for ref in item.records_refs], **model)
-    print(pinned, snapshot.snapshot_id, snapshot.rows, snapshot.facts, snapshot.unmapped)
+# This directory may be on a different machine with no registry or original.
+folder = Path("copy/records/russia/authorities/rosstat/population-municipalities")
+folder.mkdir(parents=True, exist_ok=True)
+path = folder / filename(BULLETIN, "2024", "regions")
+path.write_bytes(tables["regions"])
+assert len(read_file(path)) == 87
+
+with DataSpace.open("second-space", mode="offline") as space:
+    refs = space.import_population_records(folder)
+    choice, = space.select_population(issues="2024", roles=("regions",))
+    assert space.read(choice.regions_ref) == tables["regions"]
 ```
 
-A regional row carries three January counts in persons. The 2012–2017
-bulletins also print rounded thousands in separate tables. The reader
-uses direct counts in persons. The regional output has 84 rows in 2012,
-85 in 2013–2014 and 87 from 2015. The 2013–2017 source sheet identifies
-the total. Cell evidence names the exact sheet for each component.
-Arkhangelsk excluding Nenets first appears separately on the municipal
-sheet in 2017. Both 2023 channels repeat the Nenets block. Preserve both
-municipal rows and admit only one identical regional stock.
-From the 2018 bulletin onward, the regional sheet also supplies three
-averages for the preceding calendar year. Both the operational series
-and the earlier bulletins have empty annual fields in these CSVs.
-Municipal codes are absent in the 2012–2015, 2022 and 2023 bulletins
-and the 2023 operational issue. Read TERSON-MO as text where present.
-A row key identifies one physical archive member, sheet and row under a
-source digest. It does not establish municipal identity across years.
-Never total every row of a hierarchy. Country and district controls are
-separate metadata for bulletins from 2013. Their national comparison
-excludes the two inclusive oblast rows to use 83 mutually exclusive
-perimeters in 2013–2014 and 85 from 2015.
+For direct managed extraction use
+`space.build(BULLETIN, issue="2024", material=book, filename="BUL_MO_2024.xlsx", select="regions", forbid=["originals"])`.
+Use `retain=["originals"]` instead to preserve the carrier. For an existing
+folder inspect `space.plan_population_import(folder)` and pass reviewed plans
+to `space.import_originals(plan)`. With the desired originals in place,
+`space.run("scenario.series.refresh", target=BULLETIN, issue="2024")`
+produces the available group. Read each table with
+`space.read(result.table("regions"))`, substituting the desired role.
+Validation covers the selected group before publication.
 
-A reported zero, a missing cell, a blank, a dash and an unparsed token
-have different meanings. The evidence retains the source coordinate,
-decoded value, raw token when available, format and formula. Fractional
-persons stay unparsed. Reported component disagreements remain visible in
-the two tables and restrict projection. Review `table_metadata(ref)` for
-counts, examples and quality. The common metadata carries methodological
-notes, differences between sheets and national deltas.
+### Coverage, eligibility and corrections
 
-### Revisions and downstream use
+The regional reader checks the edition count, unique territories and reported
+components. Two overlapping oblast perimeters remain explicit. National
+checks use disjoint coverage. The hierarchy accounts separately for subject
+lines, controls, repeated blocks, municipalities and localities. Its report
+retains counts and examples of uncertain classifications. The local name
+includes its parent chain. A source slash becomes `∕` and levels use ` / `.
+An unreviewed relationship or local name never establishes a longitudinal
+join. Component discrepancies and non-integral local values surface in the
+assessment. The CSV has no evidence, code or status columns. Preserve the
+workbook for exact physical evidence.
 
-Use `space.select_population(issues=["2023"])` for the current decision.
-Receipt time (`known_at`) and publisher time (`published_by`) are separate
-cutoffs. A date denotes the end of that UTC day. Datetimes must include
-a time zone. Unknown chronology can block selection. A bulletin outranks
-the operational estimate. An unresolved bulletin keeps the reason visible
-even when an estimate exists. If a reviewed listing announces a bulletin
-and acquisition fails, regional preparation withholds the estimate for
-that year and explains the gap. Different unranked digests within one channel
-give `revision_conflict`. Use `revisions={"2023": sha256_hex}` for an explicit
-selection or replay a saved pin. The two references always share a release.
+`space.select_population(issues="2023", roles=("regions",))` prefers an
+eligible bulletin. An unusable announced bulletin or multiple unresolved
+digests require a decision. Select a channel with `channels=`, a digest per
+year with `revisions=`, a receipt cutoff with `known_at=` or publisher cutoff
+with `published_by=`. A detached copy cannot establish an unknown publication
+date. Use `space.pin_population("2023")` and
+`space.select_population(pinned=snapshot)` for a fixed choice.
+The optional `universe.population_model()` maps registered regional perimeters
+and the six stock and mean metrics. Municipal headings supply no duplicate
+regional facts.
 
-The regional mart consumes the January total from `regions`. Universe
-expands all published components into source observations. A repeated
-subject on the municipal sheet stays as evidence. Only a regional row
-can supply the subject fact. Municipal facts require a reviewed entity
-mapping. Use `strict=True` to reject any unresolved input or conflict.
-For a region-only model pass just the regional references.
+### Replacing a previous wide export
 
-To rerun the publisher acceptance locally, set
-`STRATBOX_POPULATION_FIXTURES` to the directory containing the nineteen reviewed
+Prefer rebuilding from originals. If only old exports survive, use a fresh
+destination. The converter checks the exact old header, coordinates, issue,
+cell statuses, source identity and optional SHA-256 per input. It reconstructs
+the hierarchy, separates means, reopens compact bytes and compares ordered
+territory keys and values before publishing. The report lists input hashes,
+checked row counts, semantic digests and findings. Keep the old directory
+intact until the independent readback and exception review are complete.
+
+```python
+from stratbox.sdk.space.intake.population import migrate_records
+
+old = {"regions": Path("prior-regions.csv").read_bytes()}
+with DataSpace.open("converted", mode="offline") as space:
+    refs, report = migrate_records(space, BULLETIN, "2024", old)
+    print(report["compared"], report["findings"])
+```
+
+Pass a second input under `"municipalities"` where available. To verify an
+existing inventory supply `expected={"regions": known_sha256}` with an entry
+for every supplied role. Runtime readers accept only current compact files.
+
+For corpus verification set `STRATBOX_POPULATION_FIXTURES` to the checked
 originals and run `python -m pytest -q tests/integration/space/test_population_corpus.py`.
-The test verifies every digest before interpretation. The synthetic tests
-run offline without this directory.
+The expectation file covers 19 editions, 1,646 stocks and 609 annual means.
 
 ## Geography and regional indices
 

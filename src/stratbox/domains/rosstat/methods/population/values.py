@@ -2,6 +2,7 @@
 from datetime import date
 from decimal import Decimal, InvalidOperation
 from itertools import groupby
+import json
 import re
 
 from stratbox.domains.rosstat.common.population.editions import BULLETIN
@@ -208,6 +209,7 @@ class Hierarchy:
                            municipalities=0, localities=0, unresolved=0, nonempty_totals=0)
         self.exceptions = {}
         self.examples = []
+        self.unknown = []
 
     def finish_block(self):
         if not self.region:
@@ -255,6 +257,8 @@ class Hierarchy:
             self.settlement = label if kind == "settlement" else ""
         if kind == "unknown":
             self.counts["unresolved"] += 1
+            if len(self.unknown) < 20:
+                self.unknown.append((row["source_row"], self.region, self.parent, label, code))
         name = " / ".join(n for n in names if n)
         self.current.append((kind, name, code, tuple((row[k], row[k + "_status"]) for k in COMPONENTS)))
         if self.region in self.blocks:
@@ -269,7 +273,7 @@ class Hierarchy:
         require(counts["input_rows"] == sum(counts[k] for k in
                 ("subject_rows", "controls", "duplicates", "municipalities", "localities")),
                 "rosstat.population_selection_incomplete")
-        return dict(counts=counts, findings=self.exceptions, examples=self.examples)
+        return dict(counts=counts, findings=self.exceptions, examples=self.examples, unresolved=self.unknown)
 
 
 def municipal_rows(sheet, origin, edition, hierarchy, regional_writer, subjects, checkpoint):
