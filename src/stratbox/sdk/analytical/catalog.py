@@ -57,6 +57,20 @@ class Parameter:
 
 
 @dataclass(frozen=True, slots=True)
+class ModuleRequirement:
+    group: str
+    module: str
+    purpose: str
+    conditional: bool = False
+
+
+_PURPOSES = MappingProxyType({
+    'notebooks': 'metadata', 'http': 'publisher access', 'dataframe': 'table processing',
+    'rar': 'RAR extraction', 'excel-legacy': 'legacy workbook input',
+})
+
+
+@dataclass(frozen=True, slots=True)
 class TaskSpec:
     id: str
     module: str
@@ -107,6 +121,27 @@ class TaskSpec:
         return tuple(extra for extra in self.extras
                      if not (extra == 'http' and local)
                      and not (extra == 'rar' and formats is not None and 'rar' not in formats))
+
+    def runtime_requirements(self, **selection):
+        """Project the actual managed readers and writers, preserving installation extras."""
+        groups = self.installation_extras(**selection)
+        modules = [ModuleRequirement('notebooks', 'packaging', _PURPOSES['notebooks'])]
+        for group in groups:
+            if group == 'excel':
+                modules.append(ModuleRequirement(group, 'openpyxl', 'XLSX processing'))
+                if self.recipe == 'regional':
+                    modules.append(ModuleRequirement(group, 'xlsxwriter', 'regional workbook output'))
+                continue
+            if group == 'dbf' and self.recipe == 'forms':
+                # These routes consume DBFReader or restored physical evidence.
+                continue
+            if group == 'excel-legacy' and self.recipe == 'history':
+                # The two declared histories accept OOXML and, for escrow, HTML.
+                continue
+            for name in EXTRA_MODULES[group]:
+                modules.append(ModuleRequirement(group, name, _PURPOSES[group],
+                                                 conditional=group in {'rar', 'excel-legacy'}))
+        return tuple(modules)
 
     def managed_parameters(self, profile=None):
         if self.recipe == 'regional':

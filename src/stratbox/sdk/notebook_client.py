@@ -18,7 +18,7 @@ from stratbox.sdk.launch_settings import LaunchError
 from stratbox.sdk.binding import ObjectGrant, RootRequest
 from stratbox.sdk.notebook_output import clear_transfer, present_result
 from stratbox.sdk.notebook_diagnostics import record_requirements
-from stratbox.sdk.notebook_requirements import DependencyCheck, inspect_requirements, installation_extras
+from stratbox.sdk.notebook_requirements import DependencyCheck, inspect_task
 from stratbox.sdk.notebook_tasks import (
     open_workspace, publication_request, replay_regional, review_regional, run_regional, run_task,
 )
@@ -201,12 +201,10 @@ def _validate(state, request):
     options = state.get("OPTIONS", {})
     local = (request.mode in {"offline", "rebuild"} or request.network == "offline"
              or request.policy == "disabled" or HostPolicy.from_environment().mode == "offline")
-    extras = installation_extras(request.task, local=local, profile=state.get("PROFILE"),
-                                 options=options, reopen=request.opening)
-    formats = options.get("format_preference") if not request.opening else None
-    mandatory = bool(formats) and set(formats) == {"rar"}
+    checks = inspect_task(request.task, local=local, profile=state.get("PROFILE"),
+                          options=options, reopen=request.opening)
+    extras = tuple(dict.fromkeys(row.group for row in checks))
     state.setdefault("STARTUP", {})["Группа HTTP"] = "выбрана" if "http" in extras else "не требуется"
-    checks = inspect_requirements(extras, rar_required=mandatory)
     return extras, record_requirements(state, checks)
 
 

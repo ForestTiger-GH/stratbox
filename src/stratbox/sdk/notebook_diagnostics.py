@@ -40,6 +40,10 @@ _ACTIONS = {
 
 def _line(check):
     fields = [f'{check.distribution} ({check.group})']
+    if check.purpose:
+        fields.append(check.purpose)
+    if check.probe:
+        fields.append(check.probe)
     if check.status == 'blocked':
         fields.append(f'проверка заблокирована ({check.blocked_by})')
     elif check.status == 'optional':
@@ -87,6 +91,6 @@ def record_requirements(state, checks):
         report.update({'Этап': 'Библиотеки', 'Библиотеки': str(issue), 'Готовность': 'остановлено'})
         raise issue
     report['Библиотеки'] = 'проверены для выбранного режима'
-    if any(check.status == 'optional' for check in checks):
+    if any(check.group == 'rar' and check.status == 'optional' for check in checks):
         print('Сжатый RAR недоступен. Можно использовать ZIP и DBF. Подробности в проверке 6.')
     return {check.module: check.installed for check in checks if check.status == 'ready'}

@@ -103,6 +103,9 @@ class DependencyCheck:
     status: str = 'ready'
     reason: str | None = None
     blocked_by: str | None = None
+    purpose: str | None = None
+    conditional: bool = False
+    probe: str | None = None
 
     @property
     def action(self):
@@ -162,6 +165,26 @@ def inspect_requirements(extras, *, rar_required=None) -> tuple[DependencyCheck,
     selected = [DependencyCheck(group, module, module)
                 for group in sorted(extras, key=lambda group: group != 'notebooks')
                 for module in sorted(EXTRA_MODULES[group], key=lambda name: name in _PREREQUISITE)]
+    return _inspect_modules(selected, rar_required=rar_required)
+
+
+def inspect_task(task, *, local=False, options=None, profile=None, reopen=False):
+    """Check only the modules used by this task, with one optional archive probe."""
+    if type(local) is not bool:
+        raise TypeError('local must be a boolean.')
+    modules = TASKS[task].runtime_requirements(mode='offline' if local else 'update',
+                                              options=options, profile=profile, reopen=reopen)
+    selected = [DependencyCheck(item.group, item.module, item.module, purpose=item.purpose,
+                                conditional=item.conditional) for item in modules]
+    # Even RAR-only download preferences may be satisfied by verified local evidence.
+    return _inspect_modules(selected, rar_required=False)
+
+
+def _inspect_modules(selected, *, rar_required):
+    extras = tuple(dict.fromkeys(row.group for row in selected))
+    if not selected or any(row.module not in EXTRA_MODULES.get(row.group, ()) for row in selected):
+        raise ValueError('Select known notebook modules.')
+    selected = sorted(selected, key=lambda row: (row.group != 'notebooks', row.module in _PREREQUISITE))
     try:
         require_extra('packaging', 'notebooks', distribution_name='packaging')
         groups = _requirements(extras)
@@ -186,10 +209,14 @@ def inspect_requirements(extras, *, rar_required=None) -> tuple[DependencyCheck,
             except (ImportError, OSError, TypeError, ValueError, AttributeError, RuntimeError):
                 checked = replace(row, status='failed', reason='import_failed')
         if row.group == 'rar' and rar_required is not None:
-            if checked.status == 'ready' and rar_diagnostic() is not None:
-                checked = replace(checked, status='failed', reason='rar_reader_unavailable')
-            if not rar_required and checked.status == 'failed':
-                checked = replace(checked, status='optional')
+            if checked.status == 'ready':
+                problem = rar_diagnostic()
+                if problem is not None:
+                    checked = replace(checked, status='failed', reason='rar_reader_unavailable',
+                                      probe=problem if problem in _PROBE_REASONS else 'probe_failed')
+        if checked.status == 'failed' and (row.conditional or
+                                           (row.group == 'rar' and rar_required is False)):
+            checked = replace(checked, status='optional')
         results[row.module] = checked
     return tuple(results.values())
 
@@ -233,6 +260,13 @@ else:
     from stratbox.sdk.notebook_requirements import _probe_reader
     print(_probe_reader() or 'ready')
 """
+
+
+_PROBE_REASONS = frozenset({
+    'process_denied', 'process_unavailable', 'timeout', 'archive.rar_extractor_unavailable',
+    'archive.invalid_rar', 'origin_mismatch', 'missing_module', 'missing_dependency',
+    'import_failed', 'probe_failed',
+})
 
 
 def rar_diagnostic() -> str | None:
