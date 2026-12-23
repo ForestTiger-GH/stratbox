@@ -254,3 +254,37 @@ def test_local_input_is_chosen_before_testing_worksheet_membership(tmp_path):
         assert {t.edition for t in reloaded} == {fresh[0].edition}
         old_again, _ = _run(space, None, retain=(), edition=old[0].edition)
         assert old_again == old
+
+
+def test_consumer_release_keeps_previous_accepted_with_pending_controls(tmp_path):
+    with DataSpace.open(tmp_path, mode='offline') as space:
+        _, refs = _run(space, workbook())
+        one = books.promote(space, refs, tables=PAIR, use='regional')
+        assert books.heads(space, CORP, tables=PAIR, use='regional') == (one, one)
+        changed, partial = _run(space, workbook(100))
+        assert 'arrears_exceed_principal' in changed[1].coverage.pending_controls
+        two = books.promote(space, partial, tables=PAIR, use='regional', expected_candidate=one)
+        assert books.heads(space, CORP, tables=PAIR, use='regional') == (two, one)
+
+
+def test_portable_group_names_and_delivery_order(tmp_path):
+    with DataSpace.open(tmp_path / 'origin', mode='offline') as space:
+        _, first = _run(space, workbook(), (DEBT,))
+        _, second = _run(space, workbook(1254), (DEBT,))
+        ordered = tuple(sorted(first + second, key=lambda ref: ref.metadata['edition'], reverse=True))
+        payload = books.portable_zip(space, ordered)
+        assert payload == books.portable_zip(space, ordered)
+    with DataSpace.open(tmp_path / 'cold', mode='offline') as space:
+        renamed = BytesIO()
+        with ZipFile(BytesIO(payload)) as source, ZipFile(renamed, 'w') as destination:
+            for name in source.namelist():
+                if name != 'manifest.json':
+                    destination.writestr('other-' + name, source.read(name))
+        for bad in (payload[:12], renamed.getvalue()):
+            with pytest.raises(ValueError):
+                books.import_zip(space, bad)
+            assert not space.store.list()
+        restored = books.import_zip(space, payload)
+        assert [ref.metadata['edition'] for ref in restored] == [ref.metadata['edition'] for ref in ordered]
+        (selected,), _ = _run(space, None, (DEBT,), retain=(), read_from=('records',))
+        assert selected.edition == ordered[-1].metadata['edition']

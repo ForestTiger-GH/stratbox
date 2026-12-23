@@ -81,10 +81,12 @@ def request(series, *, issue='rolling', tables=None, material=None, filename=Non
 
 def _scope(series, issue, wanted, selection, use):
     from stratbox.shared.data.codecs.identity import fingerprint
-    if isinstance(wanted, str):
+    from stratbox.domains.cbr.common.service import calculated_tables, check_issue
+    if isinstance(wanted, str) or series not in BOOKS or not selection:
         raise ValueError('cbr.sheet.invalid_request')
+    check_issue(series, issue)
     keys = tuple(sorted(wanted))
-    if not keys or len(set(keys)) != len(keys) or series not in BOOKS:
+    if not keys or len(set(keys)) != len(keys) or set(keys) - set(BOOKS[series].roles + calculated_tables(series)):
         raise ValueError('cbr.sheet.invalid_request')
     return fingerprint((series, issue, keys, selection, use))
 
@@ -109,7 +111,12 @@ def promote(space, refs, *, expected_candidate='', tables=None, use='source'):
         if (key in members or key not in wanted or d['profile_id'] not in profiles(target)
                 or (d['target'], d['issue'], d['edition'], d['selection_id']) != (target, issue, edition, selection)):
             raise ValueError('records.incoherent_edition')
-        table = space.open_records(ref, profile=d['profile_id'], selection=selection, purpose=use)['dataset']
+        profile = space._catalog.statistics.record_profiles[d['profile_id']]
+        if use not in profile.eligible_uses:
+            raise ValueError('records.ineligible_use')
+        # Admit a valid but restricted source as a candidate. Its pending checks
+        # must block promotion for the consumer without erasing the attempt.
+        table = space.open_records(ref, profile=profile, selection=selection, purpose='source')['dataset']
         ready &= use in table.coverage.eligible_uses and not table.coverage.pending_controls
         if use != 'source':
             ready &= table.coverage.complete
@@ -155,68 +162,112 @@ def compare(previous, current):
                 removed=tuple(sorted(left.keys() - right.keys())), changes=changes)
 
 
+def _checked_group(space, group):
+    from stratbox.domains.cbr.common.service import filename, profiles, verify
+    from stratbox.shared.data.space.statistical_csv import verify_group
+
+    desc = group['descriptor']
+    series, profile_id, scope = desc['target'], desc['profile_id'], desc['selection_id']
+    if series not in BOOKS or profile_id not in profiles(series):
+        raise ValueError('records.profile_mismatch')
+    profile = space._catalog.statistics.record_profiles[profile_id]
+    table = verify_group(group, profile, scope)['dataset']
+    verify(table)
+    name = filename(series, table.issue, table.table, scope, table.edition)
+    return name, profile, scope
+
+
 def portable_zip(space, references):
-    """Create a bounded, path-independent package of verified worksheet groups."""
+    """Create a bounded, reproducible package of verified worksheet groups."""
     from io import BytesIO
-    from zipfile import ZipFile, ZIP_DEFLATED
+    from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
+    from stratbox.shared.data.space.statistical_csv import MAX_BYTES, MAX_DESCRIPTOR
     from stratbox.shared.identity import canonical_manifest_bytes
-    from stratbox.domains.cbr.common.service import filename, profiles
+    from stratbox.sdk.space.acquisition.groups import _descriptor
+
+    def write(out, name, data):
+        info = ZipInfo(name)
+        info.create_system = 3
+        info.external_attr = 0o600 << 16
+        out.writestr(info, data, compress_type=ZIP_DEFLATED)
+
     result, entries, used = BytesIO(), [], 0
-    with ZipFile(result, 'w', compression=ZIP_DEFLATED) as out:
+    with ZipFile(result, 'w') as out:
         for ref in references:
-            d = ref.metadata['descriptor']
-            if d['target'] not in BOOKS or d['profile_id'] not in profiles(d['target']):
-                raise ValueError('records.profile_mismatch')
-            space.open_records(ref, profile=d['profile_id'], selection=d['selection_id'])
-            name = filename(d['target'], d['issue'], d['table'], d['selection_id'], d['edition'])
-            if name in entries or len(entries) >= 128:
+            if len(entries) >= 128 or ref.size > MAX_BYTES:
                 raise ValueError('records.package_limit')
-            entries.append(name)
-            companion = canonical_manifest_bytes(dict(identity=ref.metadata['group_identity'], descriptor=d))
+            d = _descriptor(space, ref)
+            header = dict(identity=ref.metadata['group_identity'], descriptor=d)
+            companion = canonical_manifest_bytes(header)
             used += len(companion) + ref.size
-            if used > 256 * 1024**2:
+            if len(companion) > MAX_DESCRIPTOR or used > 256 * 1024**2:
                 raise ValueError('records.package_limit')
-            out.writestr(name, space.read(ref))
-            out.writestr(name + '.descriptor.json', companion)
+            # Validate the same authenticated bytes that go into the archive.
+            data = space.read(ref)
+            name, _, _ = _checked_group(space, dict(header, data=data))
+            if name in entries:
+                raise ValueError('records.package_manifest')
+            entries.append(name)
+            write(out, name, data)
+            write(out, name + '.descriptor.json', companion)
         if not entries:
             raise ValueError('records.empty_release')
-        out.writestr('manifest.json', canonical_manifest_bytes(dict(version=1, tables=entries)))
+        write(out, 'manifest.json', canonical_manifest_bytes(dict(version=1, tables=entries)))
     return result.getvalue()
 
 
 def import_zip(space, payload):
     """Verify all bytes and descriptor inverses before the first local publication."""
+    from zipfile import BadZipFile
+    from zlib import error as CompressionError
+    try:
+        verified = _read_package(space, payload)
+    except (BadZipFile, CompressionError, EOFError, KeyError, TypeError, IndexError,
+            RecursionError, NotImplementedError, AttributeError) as error:
+        raise ValueError('records.package_manifest') from error
+    return tuple(space.retain_records(profile=profile, selection=scope, group=group)['references'][0]
+                 for profile, scope, group in verified)
+
+
+def _read_package(space, payload):
     from io import BytesIO
-    from zipfile import ZipFile
+    from zipfile import ZipFile, ZIP_STORED, ZIP_DEFLATED
     import json
-    from stratbox.domains.cbr.common.service import profiles, verify
-    from stratbox.shared.data.space.statistical_csv import verify_group, MAX_DESCRIPTOR, MAX_BYTES
+    from stratbox.shared.data.space.statistical_csv import MAX_DESCRIPTOR, MAX_BYTES
     from stratbox.shared.identity import canonical_manifest_bytes
+
     if type(payload) is not bytes or len(payload) > 257 * 1024**2:
         raise ValueError('records.package_limit')
-    verified, keys = [], set()
+    verified = []
     with ZipFile(BytesIO(payload)) as archive:
         files = archive.infolist()
         names = {item.filename for item in files}
         if (len(files) > 257 or len(names) != len(files) or len({n.casefold() for n in names}) != len(names)
                 or sum(item.file_size for item in files) > 257 * 1024**2 or any(
                     item.is_dir() or item.flag_bits & 1 or item.orig_filename != item.filename
-                    or item.filename.startswith(('/', '.')) or '\\' in item.filename or ':' in item.filename
-                    or any(p in ('', '.', '..') for p in item.filename.split('/')) for item in files)):
+                    or item.compress_type not in (ZIP_STORED, ZIP_DEFLATED)
+                    or item.filename.startswith('.') or any(c in item.filename for c in '/\\:')
+                    for item in files)):
             raise ValueError('records.package_limit')
-        tables = {n for n in names if n.endswith('.csv')}
-        expected = tables | {name + '.descriptor.json' for name in tables}
+        # Respect the delivery order when two editions share a slot. Ordering
+        # immutable file names lexically would rank revisions by hash prefix.
+        tables = [item.filename for item in files if item.filename.endswith('.csv')]
+        expected = set(tables) | {name + '.descriptor.json' for name in tables}
         if 'manifest.json' in names:
             expected.add('manifest.json')
             if archive.getinfo('manifest.json').file_size > 64 * 1024:
                 raise ValueError('records.package_limit')
-            declared = json.loads(archive.read('manifest.json'))
-            if (declared['version'] != 1 or set(declared['tables']) != tables
-                    or len(declared['tables']) != len(tables)):
+            raw = archive.read('manifest.json')
+            declared = json.loads(raw)
+            if (not isinstance(declared, dict) or set(declared) != {'version', 'tables'}
+                    or type(declared['version']) is not int or declared['version'] != 1
+                    or not isinstance(declared['tables'], list) or set(declared['tables']) != set(tables)
+                    or len(declared['tables']) != len(tables) or canonical_manifest_bytes(declared) != raw):
                 raise ValueError('records.package_manifest')
+            tables = declared['tables']
         if not tables or names != expected:
             raise ValueError('records.package_manifest')
-        for name in sorted(tables):
+        for name in tables:
             companion = name + '.descriptor.json'
             if archive.getinfo(companion).file_size > MAX_DESCRIPTOR or archive.getinfo(name).file_size > MAX_BYTES:
                 raise ValueError('records.package_limit')
@@ -225,15 +276,8 @@ def import_zip(space, payload):
             if set(part) != {'identity', 'descriptor'} or canonical_manifest_bytes(part) != raw:
                 raise ValueError('records.package_manifest')
             group = dict(part, data=archive.read(name))
-            desc = group['descriptor']
-            series, profile_id, scope = desc['target'], desc['profile_id'], desc['selection_id']
-            key = series, desc['issue'], desc['edition'], desc['table'], scope
-            if series not in BOOKS or profile_id not in profiles(series) or key in keys:
-                raise ValueError('records.profile_mismatch')
-            keys.add(key)
-            profile = space._catalog.statistics.record_profiles[profile_id]
-            table = verify_group(group, profile, scope)['dataset']
-            verify(table)
+            expected_name, profile, scope = _checked_group(space, group)
+            if name != expected_name:
+                raise ValueError('records.package_manifest')
             verified.append((profile, scope, group))
-    return tuple(space.retain_records(profile=profile, selection=scope, group=group)['references'][0]
-                 for profile, scope, group in verified)
+    return verified
