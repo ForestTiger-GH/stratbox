@@ -9,7 +9,7 @@ from zipfile import BadZipFile, ZipFile
 
 from stratbox.actions.products.excel_checks import inspect_layout, report_links, verify_sheet
 from stratbox.actions.products.excel_layout import (
-    HEIGHT, Row, as_date, navigation, number_style, spacer, styles, target, write,
+    HEADER_HEIGHT, REGIONAL_TITLE_COLUMNS, Row, as_date, navigation, number_style, spacer, styles, target, write,
 )
 from stratbox.actions.products.regional_mart.periods.controls import check_plan, expected
 from stratbox.actions.products.regional_mart.contracts import TOC
@@ -53,33 +53,33 @@ def _coverage(counts):
 
 def _home(matrix, role, axis):
     yield Row(('Региональные данные   /   ' + _ROLES[role],), ('title',), 34, span=(0, 6))
-    yield Row(('Период', _period(axis)), ('tag', 'text'), 25, span=(1, 6))
-    yield Row(('Что входит в период', _PERIODS[role]), ('tag', 'text'), 25, span=(1, 6))
+    yield Row(('Период', _period(axis)), ('tag', 'text'), HEADER_HEIGHT, span=(1, 6))
+    yield Row(('Что входит в период', _PERIODS[role]), ('tag', 'text'), HEADER_HEIGHT, span=(1, 6))
     plan = matrix.plans[role]
     entries = [matrix.coverage[role][s.metric_id] for s in plan]
 
     yield Row(('Как читать', 'Суммы меньше 0,5 млрд руб. могут отображаться как 0. '
-               'Пустая ячейка означает отсутствие данных.'), ('tag', 'text'), 29, span=(1, 6))
+               'Пустая ячейка означает отсутствие данных.'), ('tag', 'text'), HEADER_HEIGHT, span=(1, 6))
     total = {k: sum(c[k] for c in entries) for k in ('required', 'satisfied', 'missing')}
-    yield Row(('Заполнено / план', _coverage(total)), ('tag', 'text'), 26, span=(1, 6))
+    yield Row(('Заполнено / план', _coverage(total)), ('tag', 'text'), HEADER_HEIGHT, span=(1, 6))
     notice = ('Есть пропуски. Сверьте строки с источниками ведомств.' if total['missing'] or matrix.warnings
               else 'Все предусмотренные наблюдения заполнены.')
-    yield Row(('Полнота данных', notice), ('tag', 'notice' if total['missing'] else 'text'), 26, span=(1, 6))
+    yield Row(('Полнота данных', notice), ('tag', 'notice' if total['missing'] else 'text'), HEADER_HEIGHT, span=(1, 6))
 
     yield Row(('Показатель', 'Единица измерения', 'Ведомство', 'Источник', 'Последняя дата',
-               'Заполнено / план', 'Пропуски'), ('head',) * 7, 32)
+               'Заполнено / план', 'Пропуски'), ('head',) * 7, HEADER_HEIGHT)
     previous = None
     for spec, counts in zip(plan, entries, strict=True):
         topic = _topic(spec.metric_id)
         if topic != previous:
-            yield Row((topic,), ('group',), 26, span=(0, 6), band=True)
+            yield Row((topic,), ('group',), HEADER_HEIGHT, span=(0, 6), band=True)
             previous = topic
         status = 'ok' if not counts['missing'] else 'gap'
         if not spec.report.startswith('https://') or not spec.source or not spec.title:
             raise ValueError('Missing domain display metadata.')
         yield Row((spec.title, spec.unit, spec.source, 'Открыть источник', as_date(counts['latest']),
                    _coverage(counts), counts['missing']),
-                  ('link', 'text', 'text', 'link', 'date', status, 'count'), 49,
+                  ('link', 'text', 'text', 'link', 'date', status, 'count'),
                   link=target(spec.name), report=spec.report, detail=True)
 
 
@@ -102,10 +102,10 @@ def _project(value, spec, audit):
 def _detail(matrix, role, axis, spec, audit):
     yield navigation()
     yield spacer()
-    yield Row(('Показатель', spec.title), ('tag', 'heading'), HEIGHT, span=(1, 7))
-    yield Row(('Единица измерения', spec.unit), ('tag', 'text'), HEIGHT, span=(1, 7))
+    yield Row(('Показатель', spec.title), ('tag', 'heading'), HEADER_HEIGHT, span=(1, REGIONAL_TITLE_COLUMNS))
+    yield Row(('Единица измерения', spec.unit), ('tag', 'text'), HEADER_HEIGHT, span=(1, REGIONAL_TITLE_COLUMNS))
     yield spacer()
-    yield Row(('Территория', *axis), ('head',) + ('day',) * len(axis), 27)
+    yield Row(('Территория', *axis), ('head',) + ('day',) * len(axis), HEADER_HEIGHT)
     for region in matrix.territories:
         values = (expected(matrix, spec.metric_id, region.row_id, role, axis) if audit else
                   matrix.values(spec.metric_id, region.row_id, axis, role))
@@ -116,7 +116,7 @@ def _detail(matrix, role, axis, spec, audit):
 
         displayed = tuple(_project(value, spec, audit) for value in values)
         yield Row((region.display_ru, *displayed), (style + '_label',),
-                  23 if style in ('country', 'district') else 19, number=number_style(style, spec.native_unit))
+                  number=number_style(style, spec.native_unit))
 
 
 def _sheets(matrix, role, *, audit=False):
@@ -155,7 +155,7 @@ def verify(matrix, role: str, data: bytes, *, checkpoint) -> None:
         raise ValueError('Regional workbook exceeds the compressed package budget.')
     check_plan(matrix, role)
     names = [TOC, *(s.name for s in matrix.plans[role])]
-    columns = tuple(xl_col_to_name(i) for i in range(max(9, len(matrix.axes[role]) + 2)))
+    columns = tuple(xl_col_to_name(i) for i in range(max(REGIONAL_TITLE_COLUMNS, len(matrix.axes[role])) + 2))
     checkpoint()
     try:
         with ZipFile(BytesIO(data)) as archive:

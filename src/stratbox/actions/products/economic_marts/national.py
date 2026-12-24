@@ -15,7 +15,7 @@ from stratbox.shared.data.harmonisation.evaluate import convert
 from .snapshot import catalogue, fiscal, payload
 from ..regional_mart.contracts import TOC
 from ..regional_mart.periods.catalog import calendar
-from ..excel_layout import HEIGHT, Row, as_date, navigation, number_style, spacer, styles, target, write
+from ..excel_layout import HEADER_HEIGHT, Row, as_date, navigation, number_style, spacer, styles, target, write
 from ..excel_checks import inspect_layout, verify_sheet
 
 BOOK = 'Макроэкономические_данные.xlsx'
@@ -162,44 +162,43 @@ def rows(role, axes, facts, layout, coverage):
         axis = axes[role]
         yield navigation()
         yield spacer()
-        yield Row(('Макроэкономические данные · ' + TABS[role].lower(),), ('heading',), HEIGHT, span=(0, 2))
-        yield Row(('Период наблюдения', _INTERVAL[role]), ('tag', 'text'), HEIGHT, span=(1, 2))
+        yield Row(('Макроэкономические данные · ' + TABS[role].lower(),), ('heading',), HEADER_HEIGHT, span=(0, 2))
+        yield Row(('Период наблюдения', _INTERVAL[role]), ('tag', 'text'), HEADER_HEIGHT, span=(1, 2))
         if any(spec and spec.publisher == 'Минфин России' for _, _, spec in layout):
             yield Row(('Государственные финансы', 'С начала года по конец отчётного периода'),
-                      ('tag', 'text'), HEIGHT, span=(1, 2))
+                      ('tag', 'text'), HEADER_HEIGHT, span=(1, 2))
         else:
             yield spacer()
         yield Row(('Показатель', 'Ведомство', 'Единица измерения', *axis),
-                  ('head', 'head', 'head') + (role,) * len(axis), 30)
+                  ('head', 'head', 'head') + (role,) * len(axis), HEADER_HEIGHT)
     else:
         yield Row(('Макроэкономические данные',), ('title',), 34, span=(0, 4))
-        yield Row(('Лист данных', None, None, None, 'Последняя дата'), ('head',) * 5, 28, span=(1, 3))
+        yield Row(('Лист данных', None, None, None, 'Последняя дата'), ('head',) * 5, HEADER_HEIGHT, span=(1, 3))
         notes = ('Дата отражает последний заполненный период на листе.',
                  'У показателей справа указана самая поздняя дата среди трёх периодичностей.',
                  'Суммы меньше 0,5 млрд руб. могут отображаться как 0. Пропуски оставлены пустыми.')
         for (freq, tab), note in zip(TABS.items(), notes, strict=True):
             latest = max((item['latest'] for item in coverage[freq].values()), default='')
             yield Row((tab, note, None, None, as_date(latest)),
-                      ('link', 'text', 'space', 'space', 'date'), 36, link=target(tab), span=(1, 3))
-        yield Row(('Показатель', *TABS.values(), 'Последняя дата'), ('head',) * 5, 30)
+                      ('link', 'text', 'space', 'space', 'date'), HEADER_HEIGHT, link=target(tab), span=(1, 3))
+        yield Row(('Показатель', *TABS.values(), 'Последняя дата'), ('head',) * 5, HEADER_HEIGHT)
     for line, group, spec in layout:
         if spec is None:
-            yield Row((group,), ('group',), 26, span=(0, 2 if role else 4), band=True)
+            yield Row((group,), ('group',), HEADER_HEIGHT, span=(0, 2 if role else 4), band=True)
             continue
-        height = 60 if len(spec.title) > 95 else 48
         if not role:
             latest = tuple(coverage[freq][spec.key]['latest'] for freq in TABS)
             jumps = tuple((n, target(tab, f'B{line}')) for n, tab in enumerate(TABS.values(), 1))
             links = tuple(as_date(x) if x else 'Нет данных' for x in latest)
             yield Row((spec.title, *links, as_date(max(latest))),
                       ('subtitle', 'date_link', 'date_link', 'date_link', 'date'),
-                      height, jumps=jumps, detail=True)
+                      jumps=jumps, detail=True)
         else:
             style = 'odd' if line % 2 else 'even'
             values = tuple(facts.get((spec.key, role, day), (None,))[0] for day in axis)
             yield Row((spec.title, spec.publisher, spec.unit, *values),
                       ('subtitle', style + '_label', style + '_label'),
-                      height, number=number_style(style, spec.source_unit), detail=True)
+                      number=number_style(style, spec.source_unit), detail=True)
 
 
 def render(tables, through, checkpoint):

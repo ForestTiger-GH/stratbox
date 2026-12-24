@@ -52,6 +52,8 @@ def test_regional_books_share_calendar_projections_navigation_and_sparse_values(
         try:
             assert book.sheetnames == [TOC, first.name, last.name]
             home = book[TOC]
+            assert all(not c.alignment.wrap_text and not c.alignment.shrink_to_fit
+                       for tab in book for cells in tab for c in cells if isinstance(c.value, str))
             assert home['A9'].hyperlink.location == f"'{first.name}'!B1"
             assert home['A9'].value == first.title
             assert home['C9'].value == first.source and not home['C9'].hyperlink
@@ -71,7 +73,10 @@ def test_regional_books_share_calendar_projections_navigation_and_sparse_values(
                 assert sheet['B1'].value == 'В ОГЛАВЛЕНИЕ' and sheet['B1'].fill.fgColor.rgb.endswith('FFEA00')
                 assert sheet.freeze_panes == 'C7' and sheet.column_dimensions['A'].hidden
                 assert all(cell.value is None for cell in (*sheet['A'], *sheet[2]))
-                assert {sheet.row_dimensions[i].height for i in range(1, 6)} == {36}
+                assert [sheet.row_dimensions[i].height for i in range(1, 7)] == [36] + [18] * 5
+                assert sheet.row_dimensions[7].height == 16.5
+                assert sheet['B7'].font.sz == 10
+                assert sheet['B1'].font.sz == 11
                 assert sheet['C3'].font.sz == 14 and sheet['B6'].value == 'Территория'
                 assert [sheet['C3'].value, sheet['C4'].value] == [spec.title, spec.unit]
                 assert [c.value.date() for c in sheet[6][2:2+len(dates)]] == list(dates)
@@ -100,6 +105,9 @@ def test_regional_books_share_calendar_projections_navigation_and_sparse_values(
     ('xl/drawings/drawing1.xml', b'<xdr:col>1', b'<xdr:col>0'),
     ('xl/drawings/drawing1.xml', b'FFEA00', b'FFFF00'),
     ('xl/worksheets/sheet1.xml', b'outlineLevel="1"', b'outlineLevel="0"'),
+    ('xl/worksheets/sheet2.xml', b'ht="18"', b'ht="36"'),
+    ('xl/styles.xml', b'<alignment ', b'<alignment wrapText="1" '),
+    ('xl/styles.xml', b'<alignment ', b'<alignment shrinkToFit="1" '),
     ('xl/worksheets/sheet2.xml', b'ht="36"', b'ht="35.25"'),
     ('xl/worksheets/sheet2.xml', b'hidden="1"', b'hidden="0"'),
     ('xl/styles.xml', b'#,##0;[Red]', b'#,##0.0;[Red]'),

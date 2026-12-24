@@ -9,7 +9,11 @@ from math import isfinite
 from .regional_mart.contracts import TOC
 
 BACK = 'В ОГЛАВЛЕНИЕ'
-HEIGHT = 36
+BUTTON_HEIGHT = 36
+HEADER_HEIGHT = 18
+ROW_HEIGHT = 16.5
+# A dedicated title span accommodates full domain names without resizing the time axis.
+REGIONAL_TITLE_COLUMNS = 13
 DATE_FORMAT = 'dd.mm.yyyy'
 INTEGER = '#,##0;[Red](#,##0);0'
 DECIMAL = '#,##0.0;[Red](#,##0.0);0.0'
@@ -21,7 +25,7 @@ class Row:
 
     values: tuple
     styles: tuple[str, ...]
-    height: int = 20
+    height: float = ROW_HEIGHT
     number: str | None = None
     link: str | None = None
     report: str | None = None
@@ -36,11 +40,11 @@ def target(sheet, address='B1'):
 
 
 def navigation():
-    return Row((BACK,), ('back',), HEIGHT, link=target(TOC, 'A1'))
+    return Row((BACK,), ('back',), BUTTON_HEIGHT, link=target(TOC, 'A1'))
 
 
 def spacer():
-    return Row((None,), ('space',), HEIGHT)
+    return Row((None,), ('space',), HEADER_HEIGHT)
 
 
 def as_date(iso):
@@ -62,15 +66,15 @@ def styles(book):
         'space': fmt(),
         'back': fmt('#FFEA00', navy, bold=True, font_size=11, underline=True, align='center'),
         'title': fmt(navy, white, bold=True, font_size=15, indent=1),
-        'heading': fmt('#F2FAF6', bold=True, font_size=14, text_wrap=True, indent=1),
+        'heading': fmt('#F2FAF6', bold=True, font_size=14, indent=1),
         'date_link': fmt('#F2FAF6', '#075940', underline=True, align='center', num_format=DATE_FORMAT),
-        'subtitle': fmt('#F2FAF6', bold=True, font_size=11, text_wrap=True, indent=1),
+        'subtitle': fmt('#F2FAF6', indent=1),
         'tag': fmt('#CFECE0', bold=True, indent=1),
-        'text': fmt(text_wrap=True, indent=1),
-        'notice': fmt('#FFF3DA', '#7D4707', text_wrap=True, indent=1),
-        'head': fmt(navy, white, bold=True, text_wrap=True, align='center'),
+        'text': fmt(indent=1),
+        'notice': fmt('#FFF3DA', '#7D4707', indent=1),
+        'head': fmt(navy, white, bold=True, align='center'),
         'group': fmt(teal, white, bold=True, indent=1),
-        'link': fmt('#F2FAF6', '#075940', text_wrap=True, underline=True, indent=1),
+        'link': fmt('#F2FAF6', '#075940', underline=True, indent=1),
         'day': fmt(navy, white, bold=True, num_format=DATE_FORMAT, align='center'),
         'monthly': fmt(navy, white, bold=True, num_format='mm.yyyy', align='center'),
         'quarterly': fmt(navy, white, bold=True, num_format='mmm yyyy', align='center'),
@@ -104,14 +108,18 @@ def _geometry(sheet, count, home, national):
     sheet.hide_gridlines(2)
     sheet.set_zoom(85)
     sheet.set_landscape()
-    sheet.fit_to_pages(1 if home else 0, 0)
+    sheet.set_paper(9)  # A4
+    if home:
+        sheet.fit_to_pages(1, 0)
+    else:
+        sheet.set_print_scale(55 if national else 48)
     sheet.set_tab_color('#087454' if home else '#104D42')
     sheet.outline_settings(True, False, True, False)
     last = 6 if home and not national else 5
     sheet.repeat_rows(0, last)
     if home:
         sheet.freeze_panes(last + 1, 0)
-        widths = (72, 20, 20, 20, 21) if national else (68, 18, 22, 23, 20, 21, 14)
+        widths = (148, 26, 26, 26, 20) if national else (148, 22, 18, 22, 18, 19, 13)
         for col, width in enumerate(widths):
             sheet.set_column(col, col, width)
         return
@@ -119,16 +127,16 @@ def _geometry(sheet, count, home, national):
     sheet.freeze_panes(6, frozen)
     sheet.repeat_columns(1, frozen - 1)
     sheet.set_column(0, 0, None, None, {'hidden': True})
-    width = 467 if national else 376
+    width = 994 if national else 376
     sheet.set_column_pixels(1, 1, width)
     if national:
-        sheet.set_column(2, 2, 22)
-        sheet.set_column(3, 3, 21)
+        sheet.set_column(2, 2, 19)
+        sheet.set_column(3, 3, 22)
         sheet.set_column(4, max(4, 3 + count), 20)
     else:
-        sheet.set_column_pixels(2, max(8, 1 + count), 117)
+        sheet.set_column_pixels(2, 1 + max(REGIONAL_TITLE_COLUMNS, count), 117)
     result = sheet.insert_textbox('B1', BACK, {
-        'width': width, 'height': HEIGHT * 4 // 3, 'object_position': 1,
+        'width': width, 'height': BUTTON_HEIGHT * 4 // 3, 'object_position': 1,
         'description': BACK, 'url': 'internal:' + target(TOC, 'A1'),
         'fill': {'color': '#FFEA00'}, 'line': {'none': True},
         'align': {'vertical': 'middle', 'horizontal': 'center'},

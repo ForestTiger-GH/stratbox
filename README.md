@@ -7,6 +7,10 @@ continuing table series.
 
 ## Economic workbooks
 
+On data tabs the 36 pt return button sits above five 18 pt rows. The first six
+rows stay visible while scrolling. Ordinary entries use 16.5 pt rows. All four
+books use single-line labels with fixed font sizes, including the contents.
+
 Use `stratbox.sdk.economic_originals.collect_originals` for the first stage alone.
 Supply an existing originals folder and a separate empty staging folder. The default
 preview inspects retained issues and the available publication indexes. With

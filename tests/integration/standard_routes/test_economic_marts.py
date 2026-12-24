@@ -49,6 +49,8 @@ def test_independent_national_readback_and_revision():
     try:
         assert book.sheetnames == ['Оглавление', 'Месячные', 'Квартальные', 'Годовые']
         home, month, quarter, year = book.worksheets
+        assert all(not c.alignment.wrap_text and not c.alignment.shrink_to_fit
+                   for tab in book for cells in tab for c in cells if isinstance(c.value, str))
         assert home.freeze_panes == 'A7' and home['E6'].value == 'Последняя дата'
         assert home['C20'].value.date() == date(2026, 3, 31) and home['C20'].is_date
         assert home['E20'].value == home['E4'].value == home['C20'].value
@@ -60,7 +62,11 @@ def test_independent_national_readback_and_revision():
             assert sheet['B1'].hyperlink.location == "'Оглавление'!A1"
             assert sheet['B6'].value == 'Показатель' and sheet.column_dimensions['A'].hidden
             assert all(cell.value is None for cell in (*sheet['A'], *sheet[2]))
-            assert {sheet.row_dimensions[i].height for i in range(1, 6)} == {36}
+            assert [sheet.row_dimensions[i].height for i in range(1, 7)] == [36] + [18] * 5
+            assert sheet.row_dimensions[8].height == 16.5
+            assert sheet['B8'].font.sz == 10
+            assert sheet['B1'].font.sz == 11
+            assert sheet['B3'].font.sz == 14
             for row in range(7, home.max_row + 1):
                 assert sheet.cell(row, 2).value == home.cell(row, 1).value
                 assert not sheet.row_dimensions[row].hidden

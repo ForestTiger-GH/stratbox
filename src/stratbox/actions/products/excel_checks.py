@@ -109,6 +109,10 @@ def inspect_layout(archive, names, *, reports=None, limit=512 * 1024**2):
     fills = [f.find(f'{_XML}patternFill/{_XML}fgColor') for f in styles.find(_XML + 'fills')]
     result = {}
     for i, style in enumerate(styles.findall(f'{_XML}cellXfs/{_XML}xf')):
+        alignment = style.find(_XML + 'alignment')
+        if alignment is not None and any(alignment.get(flag, '0') not in ('0', 'false')
+                                         for flag in ('wrapText', 'shrinkToFit')):
+            raise ValueError('Workbook cells must use single lines and fixed font sizes.')
         fill = fills[int(style.get('fillId', '0'))]
         result[str(i)] = (codes.get(style.get('numFmtId')), fill.get('rgb') if fill is not None else None)
     return result
@@ -121,6 +125,8 @@ def _matches(cell, target, date_styles):
     if (digits := exact_integer(target)) is not None:
         target = digits
     if isinstance(target, str):
+        if '\r' in target or '\n' in target:
+            return False
         literal = re.sub(r'_(x[0-9a-fA-F]{4}_)', r'_x005F_\1', target) if '_x' in target else target
         return (cell.get('t') == 'inlineStr' and value.tag == _INLINE and len(value) == 1
                 and value[0].tag == _TEXT and value[0].text == literal)
