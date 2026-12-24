@@ -38,7 +38,9 @@ def _aligned(target, region='31'):
                      quantity=(base.rows[0]['value'],), aligned_date=('2026-12-01',),
                      names=({'en': 'Test'},), comparable=(True,))
     receipts = tuple(PropertyReceipt(base.identity, base.coverage.scope, name, 'fixture', base.definition,
-                                    base.coverage.identity, fingerprint(column))
+                                    base.coverage.identity, fingerprint(column),
+                                    input_unit='count' if name == 'quantity' else '',
+                                    output_unit='count' if name == 'quantity' else '')
                      for name, column in additions.items())
     return replace(base, native_identity=base.identity, kind='aligned', additions=additions, receipts=receipts)
 

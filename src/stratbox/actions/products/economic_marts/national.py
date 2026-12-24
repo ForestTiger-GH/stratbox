@@ -10,15 +10,15 @@ from io import BytesIO, StringIO
 from zipfile import ZipFile
 
 from stratbox.domains.rosstat.common.national_display import BY_KEY, INDICATORS, TARGET
+from stratbox.shared.data.harmonisation.evaluate import convert
 
 from .snapshot import catalogue, fiscal, payload
 from ..regional_mart.contracts import TOC
 from ..regional_mart.periods.catalog import calendar
-from ..regional_mart.periods.workbooks import (
-    _Row, _styles, _target, _verify_sheet, _write, inspect_layout,
-)
+from ..excel_layout import HEIGHT, Row, as_date, navigation, number_style, spacer, styles, target, write
+from ..excel_checks import inspect_layout, verify_sheet
 
-BOOK = 'Макроэкономическая_витрина.xlsx'
+BOOK = 'Макроэкономические_данные.xlsx'
 TABS = {'monthly': 'Месячные', 'quarterly': 'Квартальные', 'annual': 'Годовые'}
 DATES = {'monthly': 'mm.yyyy', 'quarterly': 'mmm yyyy', 'annual': 'yyyy'}
 _REQUIRED = frozenset(('source_id', 'issue_id', 'metric', 'subject', 'subject_namespace',
@@ -44,8 +44,8 @@ def _observation(row, issue):
         raise ValueError('Unqualified scale for the national series.')
     status = row['value_status']
     if status == 'reported':
-        number = Decimal(row['value']) * scale / spec.divisor
-        if not number.is_finite() or not spec.applicable(role, end) or end.isoformat()[:7] > issue:
+        number = convert(Decimal(row['value']), row['unit'], scale, spec.source_unit, spec.divisor)
+        if not spec.applicable(role, end) or end.isoformat()[:7] > issue:
             raise ValueError(f'Unexpected national value at {row["evidence_ref"]}.')
     elif status in _EMPTY and not row['value']:
         number = None
@@ -112,6 +112,7 @@ def project(tables, axes, checkpoint):
         coverage[role] = {}
         for spec in catalogue(tables):
             reasons = Counter()
+            latest = ''
             for day in axis:
                 if not spec.applicable(role, day):
                     continue
@@ -120,12 +121,16 @@ def project(tables, axes, checkpoint):
                     reasons['no_record'] += 1
                     continue
                 value, status, issue, evidence = fact
+                if value is not None:
+                    latest = max(latest, day.isoformat())
                 reasons[status] += 1
                 traces.append((spec.key, role, day.isoformat(), issue, evidence, status,
                                str(value) if value is not None else ''))
             total = sum(reasons.values())
             coverage[role][spec.key] = dict(required=total, satisfied=reasons['reported'],
-                                            missing=total-reasons['reported'], statuses=dict(reasons))
+                                            missing=total-reasons['reported'], statuses=dict(reasons),
+                                            latest=latest, native_unit=spec.source_unit,
+                                            output_scale=spec.divisor, display_unit=spec.unit)
     if (len(traces) != len(facts) or totals['input'] !=
             len(facts) + totals['outside'] + totals['structural'] + totals['superseded']):
         raise ValueError('Unaccounted national observation.')
@@ -139,39 +144,62 @@ _INTERVAL = {
 }
 
 
-def rows(role, axes, facts, indicators):
+
+def plan(indicators):
+    """One physical row map for the index, frequency tabs and all jump destinations."""
+    current, line = None, 6
+    for spec in indicators:
+        if current != spec.group:
+            current = spec.group
+            line += 1
+            yield line, current, None
+        line += 1
+        yield line, current, spec
+
+
+def rows(role, axes, facts, layout, coverage):
     if role:
         axis = axes[role]
-        yield _Row(('ГЛАВНАЯ', TABS[role] + ' данные'), ('back', 'title'), 33, link=_target(TOC), merge_to=5)
-        yield _Row((None,), ('space',), 6, merge_to=5)
-        yield _Row(('Период наблюдения', _INTERVAL[role]), ('tag', 'text'), 24, merge_to=5)
-        if any(s.publisher == 'Минфин России' for s in indicators):
-            yield _Row(('Государственные финансы', 'С начала года по конец отчётного периода'),
-                       ('tag', 'text'), 24, merge_to=5)
+        yield navigation()
+        yield spacer()
+        yield Row(('Макроэкономические данные · ' + TABS[role].lower(),), ('heading',), HEIGHT, span=(0, 2))
+        yield Row(('Период наблюдения', _INTERVAL[role]), ('tag', 'text'), HEIGHT, span=(1, 2))
+        if any(spec and spec.publisher == 'Минфин России' for _, _, spec in layout):
+            yield Row(('Государственные финансы', 'С начала года по конец отчётного периода'),
+                      ('tag', 'text'), HEIGHT, span=(1, 2))
         else:
-            yield _Row((None,), ('space',), 6, merge_to=5)
-        yield _Row((None,), ('space',), 6, merge_to=5)
-        yield _Row(('Показатель', 'Ведомство', 'Единица измерения', *axis),
-                   ('head', 'head', 'head') + (role,) * len(axis), 30)
+            yield spacer()
+        yield Row(('Показатель', 'Ведомство', 'Единица измерения', *axis),
+                  ('head', 'head', 'head') + (role,) * len(axis), 30)
     else:
-        yield _Row(('Макроэкономическая витрина',), ('title',), 34, merge_to=3)
-        yield _Row(('Показатель', *TABS.values()), ('head',) * 4, 30)
-    previous = None
-    for ordinal, spec in enumerate(indicators):
-        first = previous != spec.group
-        previous = spec.group
-        style = 'odd' if ordinal % 2 else 'even'
+        yield Row(('Макроэкономические данные',), ('title',), 34, span=(0, 4))
+        yield Row(('Лист данных', None, None, None, 'Последняя дата'), ('head',) * 5, 28, span=(1, 3))
+        notes = ('Дата отражает последний заполненный период на листе.',
+                 'У показателей справа указана самая поздняя дата среди трёх периодичностей.',
+                 'Суммы меньше 0,5 млрд руб. могут отображаться как 0. Пропуски оставлены пустыми.')
+        for (freq, tab), note in zip(TABS.items(), notes, strict=True):
+            latest = max((item['latest'] for item in coverage[freq].values()), default='')
+            yield Row((tab, note, None, None, as_date(latest)),
+                      ('link', 'text', 'space', 'space', 'date'), 36, link=target(tab), span=(1, 3))
+        yield Row(('Показатель', *TABS.values(), 'Последняя дата'), ('head',) * 5, 30)
+    for line, group, spec in layout:
+        if spec is None:
+            yield Row((group,), ('group',), 26, span=(0, 2 if role else 4), band=True)
+            continue
         height = 60 if len(spec.title) > 95 else 48
         if not role:
-            if first:
-                yield _Row((spec.group,), ('group',), 25, merge_to=3)
-            jumps = tuple((n, f"'{tab}'!A{ordinal + 7}") for n, tab in enumerate(TABS.values(), 1))
-            yield _Row((spec.title, *TABS.values()), ('subtitle', 'link', 'link', 'link'), height, jumps=jumps)
+            latest = tuple(coverage[freq][spec.key]['latest'] for freq in TABS)
+            jumps = tuple((n, target(tab, f'B{line}')) for n, tab in enumerate(TABS.values(), 1))
+            links = tuple(as_date(x) if x else 'Нет данных' for x in latest)
+            yield Row((spec.title, *links, as_date(max(latest))),
+                      ('subtitle', 'date_link', 'date_link', 'date_link', 'date'),
+                      height, jumps=jumps, detail=True)
         else:
+            style = 'odd' if line % 2 else 'even'
             values = tuple(facts.get((spec.key, role, day), (None,))[0] for day in axis)
-            yield _Row((spec.title, spec.publisher, spec.unit, *values),
-                       ('section_start' if first else 'subtitle', style + '_label', style + '_label'),
-                       height, number=style + '_decimal')
+            yield Row((spec.title, spec.publisher, spec.unit, *values),
+                      ('subtitle', style + '_label', style + '_label'),
+                      height, number=number_style(style, spec.source_unit), detail=True)
 
 
 def render(tables, through, checkpoint):
@@ -179,22 +207,24 @@ def render(tables, through, checkpoint):
     from xlsxwriter.utility import xl_col_to_name
     axes = calendar(through)
     facts, diagnostics = project(tables, axes, checkpoint)
-    indicators = catalogue(tables)
+    layout = tuple(plan(catalogue(tables)))
     target = BytesIO()
     tabs = {None: TOC, **TABS}
     with xlsxwriter.Workbook(target, {'constant_memory': True, 'strings_to_formulas': False,
                                       'strings_to_urls': False}) as book:
-        book.set_properties({'title': 'Макроэкономическая витрина', 'created': datetime(2000, 1, 1)})
-        formats = _styles(book)
+        book.set_properties({'title': 'Макроэкономические данные', 'created': datetime(2000, 1, 1)})
+        formats = styles(book)
         for role, name in tabs.items():
-            _write(book.add_worksheet(name), rows(role, axes, facts, indicators), formats, axes.get(role, ()),
-                   role is None, checkpoint, national=True)
+            content = rows(role, axes, facts, layout, diagnostics['coverage'])
+            write(book.add_worksheet(name), content, formats, axes.get(role, ()),
+                  role is None, checkpoint, national=True)
     data = target.getvalue()
-    columns = tuple(xl_col_to_name(i) for i in range(len(axes['monthly']) + 4))
+    columns = tuple(xl_col_to_name(i) for i in range(max(9, len(axes['monthly']) + 4)))
     with ZipFile(BytesIO(data)) as archive:
+        formats = inspect_layout(archive, list(tabs.values()))
         for i, (role, name) in enumerate(tabs.items(), 1):
-            styles = inspect_layout(archive, list(tabs.values()), date_format=DATES.get(role, 'dd.mm.yyyy'))
             with archive.open(f'xl/worksheets/sheet{i}.xml') as part:
-                _verify_sheet(part, name, rows(role, axes, facts, indicators), columns, styles, checkpoint,
-                              {}, 'D7' if role else 'A3')
+                expected = rows(role, axes, facts, layout, diagnostics['coverage'])
+                verify_sheet(part, name, expected, columns, formats, checkpoint, {},
+                             'E7' if role else 'A7', date_format=DATES.get(role, 'dd.mm.yyyy'))
     return {BOOK: data}, diagnostics

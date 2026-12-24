@@ -8,7 +8,7 @@ from zipfile import BadZipFile, ZipFile
 from ..contracts import BOOK_NAMES, INDEX_NAME, PERIOD_PROFILES, ROLES, TOC
 from .catalog import sheets_for
 from .qualification import assess_coverage, decide_publication
-from .workbooks import inspect_layout
+from stratbox.actions.products.excel_checks import inspect_layout
 
 _MARKER = 'COMMITTED.json'
 _CONTENT = frozenset((*BOOK_NAMES.values(), 'observations.jsonl.gz', 'coverage.json'))

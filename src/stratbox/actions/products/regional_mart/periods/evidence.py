@@ -334,6 +334,8 @@ class Matrix:
         return dict(required=required, satisfied=len(satisfied), missing=required-len(satisfied),
                     observed=stats['observed'] + stats['structural_zero'], calculated=stats['calculated'],
                     latest_in_scope=latest_in_scope, supplementary=supplemental,
+                    native_unit=sheet.native_unit, native_scale=sheet.native_scale,
+                    output_scale=sheet.output_scale, display_unit=sheet.unit,
                     latest=latest, last_direct=observed_through, source_date=self.source_dates.get(metric, ''),
                     statuses=dict(stats))
 

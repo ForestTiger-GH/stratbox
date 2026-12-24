@@ -1,13 +1,15 @@
 """Regional indicator names, measurement units and public report destinations."""
 from __future__ import annotations
 
+from stratbox.domains.cbr.common.escrow import INDICATORS
 from stratbox.domains.cbr.common.publications import ESCROW_INDEX, SORS_INDEX
 from stratbox.shared.data.indicator import Sheet
 from stratbox.shared.time.aggregation import PeriodRule
 
 CURRENCY = (('total', 'все', 'всего'), ('rub', 'руб', 'в рублях'), ('source_fx', 'вал', 'иностранная валюта и драгоценные металлы'))
 ESCROW = 'cbr.project_finance.escrow'
-MONEY = 'млн руб.'
+MONEY = 'млрд руб.'
+_RUB = dict(native_unit='RUB', native_scale=10**6, output_scale=10**9)
 COUNT = 'ед.'
 CORP = 'cbr.corporate_lending.'
 RETAIL = 'cbr.household_lending.'
@@ -41,7 +43,7 @@ def lending(groups, role):
         ):
             for cur, suffix, unit in CURRENCY:
                 yield Sheet(f'credit.{key}.{measure}.{cur}', f'{slug}_{suffix}',
-                            f'{name} · {title} · {unit}', MONEY, CBR, (target,), rule, SORS_INDEX)
+                            f'{name} · {title} · {unit}', MONEY, CBR, (target,), rule, SORS_INDEX, **_RUB)
 
 
 def funding():
@@ -58,7 +60,13 @@ def funding():
             if metric == 'escrow_accounts' and cur != 'rub':
                 continue
             yield Sheet(f'funding.{metric}.{cur}', f'{name}_{suffix}', f'{title} · {group}',
-                        MONEY, CBR, ('cbr.funding.'+metric,), report=SORS_INDEX)
+                        MONEY, CBR, ('cbr.funding.'+metric,), report=SORS_INDEX, **_RUB)
+
+
+def _quantity(key):
+    source = INDICATORS[key]
+    return dict(native_unit=source.unit, native_scale=int(source.scale),
+                output_scale=10**9 if source.unit == 'RUB' else 1)
 
 
 def project_finance(role):
@@ -73,10 +81,11 @@ def project_finance(role):
         ('weighted_rate_federal_district_percent', 'СтавкаВзвФО', 'Средневзвешенная ставка по ФО на конец периода', '%'),
         ('average_rate_federal_district_percent', 'СтавкаСредФО', 'Средняя ставка по ФО на конец периода', '%'),
     ):
-        yield Sheet('project_finance.'+key, 'ПФ_'+name, 'Проектное финансирование · '+title, unit, CBR, (ESCROW,), report=ESCROW_INDEX)
+        yield Sheet('project_finance.'+key, 'ПФ_'+name, 'Проектное финансирование · '+title, unit,
+                    CBR, (ESCROW,), report=ESCROW_INDEX, **_quantity(key))
     for key, name, title, unit in (
         ('revealed_escrow_accounts_count', 'РаскрытоСчетов', 'Раскрытые счета', COUNT),
         ('revealed_escrow_amount_mln_rub', 'Перечислено', 'Перечислено с раскрытых счетов', MONEY),
     ):
         yield Sheet('project_finance.'+key, f'ПФ_{name}_{short}', f'Проектное финансирование · {title} за {period}', unit,
-                    CBR, (ESCROW,), PeriodRule.SUM, ESCROW_INDEX)
+                    CBR, (ESCROW,), PeriodRule.SUM, ESCROW_INDEX, **_quantity(key))

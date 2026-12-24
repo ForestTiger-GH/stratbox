@@ -20,7 +20,7 @@ The Excel stage is offline. `cascade.marts.build` calls `scenario.macro_mart.bui
 and then `scenario.regional_mart.build`. The latter verifies the first scenario's
 snapshot identity. The diagnostic pilot is available as `scenario.regional_mart.pilot`.
 The cascade reads selected records only. It never opens a remote endpoint or
-initializes a data space in a plain corpus. XlsxWriter is required for rendering.
+initializes a data space in a plain corpus. Rendering requires XlsxWriter 3.2.5 or later.
 
 ```python
 import json
@@ -60,8 +60,19 @@ coordinates illustrate a small partial selection.
 The catalogue covers 31 Rosstat measures in four groups and, when selected,
 nine Ministry of Finance measures in a fifth group. Fiscal intervals are cumulative
 from January, including the reported signed balance. All frequencies use the same
-indicator rows. Both products freeze rows 1–6, display dates in row 6 and begin
-the observations in row 7. A1 returns to the contents. Use `compress=True` in
+indicator rows. The first tab, **Оглавление**, opens with collapsed sections.
+Expand a section to see the last populated period and jump directly to a series.
+The three national tabs repeat the same sections with expanded rows.
+
+Each data tab reserves hidden A, puts the yellow return link and its matching
+clickable rectangle in B1 and freezes rows 1–6. Regional observations start
+at C7. National section headings start at B7 and values at E8. Monetary totals
+are expressed in billions of roubles. Counts, physical quantities and wages
+keep their own units. Number formats show whole absolute values and one decimal
+for percentages. Small nonzero values can display as zero. Select the cell to
+inspect its underlying number. A blank represents no value.
+
+Use `compress=True` in
 `pin_records` for large corpora. Every digest covers the original CSV bytes.
 Monthly investment after the change in frequency stays blank. A later selected
 release supersedes an earlier value for the same interval. Keep the revision and

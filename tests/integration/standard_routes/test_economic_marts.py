@@ -47,25 +47,37 @@ def test_independent_national_readback_and_revision():
     assert audit['coverage']['monthly']['investment.absolute']['required'] == 0
     book = load_workbook(BytesIO(books[BOOK]))
     try:
-        assert book.sheetnames == ['Содержание', 'Месячные', 'Квартальные', 'Годовые']
+        assert book.sheetnames == ['Оглавление', 'Месячные', 'Квартальные', 'Годовые']
         home, month, quarter, year = book.worksheets
+        assert home.freeze_panes == 'A7' and home['E6'].value == 'Последняя дата'
+        assert home['C20'].value.date() == date(2026, 3, 31) and home['C20'].is_date
+        assert home['E20'].value == home['E4'].value == home['C20'].value
+        assert home['D20'].value == 'Нет данных' and home['E5'].value == '—'
+        assert home['A3'].hyperlink.location == "'Месячные'!B1"
         for sheet in (month, quarter, year):
-            assert sheet.freeze_panes == 'D7' and sheet.max_row == 37
-            assert sheet['A1'].value == 'ГЛАВНАЯ' and sheet['A1'].fill.fgColor.rgb.endswith('FFEA00')
-            assert sheet['A1'].hyperlink.location == "'Содержание'!A1"
-            assert sheet['A6'].value == 'Показатель'
-            entries = [r for r in range(3, home.max_row + 1) if home.cell(r, 2).hyperlink]
-            assert len(entries) == 31
-            for row, entry in enumerate(entries, 7):
-                assert sheet.cell(row, 1).value == home.cell(entry, 1).value
-                assert sheet.cell(row, 2).value == 'Росстат' and not sheet.cell(row, 2).hyperlink
-                assert sheet.cell(row, 3).value == month.cell(row, 3).value
-                jump = home.cell(entry, book.index(sheet) + 1).hyperlink
-                assert jump.location == f"'{sheet.title}'!A{row}"
-        assert [s.max_column for s in (month, quarter, year)] == [87, 31, 10]
-        assert all(cell.value is None for cell in month[7][3:])
-        col = next(cell.column for cell in quarter[6][3:] if cell.value.date() == date(2026, 3, 31))
-        assert [quarter.cell(row, col).value for row in (7, 17, 35)] == [6634.6, 15347.8, 106979]
+            assert sheet.freeze_panes == 'E7' and sheet.max_row == home.max_row == 41
+            assert sheet['B1'].value == 'В ОГЛАВЛЕНИЕ' and sheet['B1'].fill.fgColor.rgb.endswith('FFEA00')
+            assert sheet['B1'].hyperlink.location == "'Оглавление'!A1"
+            assert sheet['B6'].value == 'Показатель' and sheet.column_dimensions['A'].hidden
+            assert all(cell.value is None for cell in (*sheet['A'], *sheet[2]))
+            assert {sheet.row_dimensions[i].height for i in range(1, 6)} == {36}
+            for row in range(7, home.max_row + 1):
+                assert sheet.cell(row, 2).value == home.cell(row, 1).value
+                assert not sheet.row_dimensions[row].hidden
+                if row in (7, 15, 19, 38):
+                    assert home.row_dimensions[row].collapsed
+                    assert sheet.cell(row, 2).fill.fgColor.rgb.endswith('087454')
+                    continue
+                assert home.row_dimensions[row].hidden and sheet.row_dimensions[row].outlineLevel == 1
+                assert sheet.cell(row, 3).value == 'Росстат' and not sheet.cell(row, 3).hyperlink
+                assert sheet.cell(row, 4).value == month.cell(row, 4).value
+                jump = home.cell(row, book.index(sheet) + 1).hyperlink
+                assert jump.location == f"'{sheet.title}'!B{row}"
+        assert [s.max_column for s in (month, quarter, year)] == [88, 32, 11]
+        assert all(cell.value is None for cell in month[8][4:])
+        col = next(cell.column for cell in quarter[6][4:] if cell.value.date() == date(2026, 3, 31))
+        assert [quarter.cell(row, col).value for row in (8, 20, 39)] == [6634.6, 15347.8, 106979]
+        assert quarter.cell(20, col).number_format == '#,##0;[Red](#,##0);0'
     finally:
         book.close()
 
@@ -133,3 +145,28 @@ def test_transport_rejects_trailing_truncated_or_oversized_data():
     for data, size in ((body[:-1], len(csv)), (body + b'x', len(csv)), (body, len(csv) - 1)):
         with pytest.raises(ValueError):
             payload(dict(data=data, zlib_size=size))
+
+
+def test_percentage_levels_and_zero_dates_use_numeric_cells_without_percent_scaling():
+    row = _item('2026-08', [('retail', *Q1, '100.237')])
+    record = next(csv.DictReader(StringIO(row['data'].decode())))
+    record.update(metric='retail.year_on_year_index', basis='year_on_year_index', unit='percent', scale='1')
+    stream = StringIO()
+    writer = csv.DictWriter(stream, fieldnames=record)
+    writer.writeheader()
+    writer.writerow(record)
+    writer.writerow(dict(record, period_start='2026-04-01', period_end='2026-06-30', value='0'))
+    row['data'] = stream.getvalue().encode()
+    books, audit = render([row], END, lambda: None)
+    book = load_workbook(BytesIO(books[BOOK]))
+    try:
+        index, _, data, _ = book.worksheets
+        line = next(i for i in range(7, data.max_row + 1) if data.cell(i, 2).value == BY_KEY[record['metric']].title)
+        col = next(cell.column for cell in data[6][4:] if cell.value.date() == date(2026, 3, 31))
+        assert data.cell(line, col).value == 100.237
+        assert data.cell(line, col).number_format == '#,##0.0;[Red](#,##0.0);0.0'
+        assert data.cell(line, col+1).value == 0
+        assert index.cell(line, 3).value.date() == date(2026, 6, 30)
+        assert audit['coverage']['quarterly'][record['metric']]['latest'] == '2026-06-30'
+    finally:
+        book.close()

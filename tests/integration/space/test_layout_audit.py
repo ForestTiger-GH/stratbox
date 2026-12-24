@@ -25,15 +25,19 @@ def _book(version, profile, role):
     from datetime import datetime
     from io import BytesIO
     import xlsxwriter
+    from stratbox.actions.products.excel_layout import navigation, styles, write
     from stratbox.actions.products.regional_mart.contracts import TOC
     from stratbox.actions.products.regional_mart.periods.catalog import sheets_for
 
     stream = BytesIO()
     with xlsxwriter.Workbook(stream, {'constant_memory': True}) as workbook:
         workbook.set_properties({'created': datetime(2000, 1, 1)})
-        workbook.add_worksheet(TOC).write(0, 0, version.decode())
-        for sheet in sheets_for(profile, role):
-            workbook.add_worksheet(sheet.name)
+        home = workbook.add_worksheet(TOC)
+        home.write(0, 0, version.decode())
+        formats = styles(workbook)
+        for i, sheet in enumerate(sheets_for(profile, role), 1):
+            home.write_url(i, 3, sheet.report, string='Открыть источник')
+            write(workbook.add_worksheet(sheet.name), (navigation(),), formats, (), False, lambda: None)
     return stream.getvalue()
 
 

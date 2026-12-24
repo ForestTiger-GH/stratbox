@@ -93,7 +93,7 @@ def test_registered_sources_to_three_workbooks_and_offline_replay_after_revision
         assert paths.keys() == set(BOOK_NAMES.values())
         with closing(load_workbook(paths[BOOK_NAMES['monthly']], read_only=True, data_only=True)) as book:
             assert 'Кол_Ипотека_мес' not in book.sheetnames
-            assert _cell(book, 'ПФ_ОстатокЭскроу', 'sb-ru:belgorod@subject', date(2026, 7, 31)) == 7.25
+            assert _cell(book, 'ПФ_ОстатокЭскроу', 'sb-ru:belgorod@subject', date(2026, 7, 31)) == 0.00725
             assert _cell(book, 'Население', 'sb-ru:adygea@subject', date(2023, 12, 31)) == 501
             assert _cell(book, 'Население', 'sb-ru:adygea@subject', date(2024, 12, 31)) == 501
         initial = space.resolve(_ROLLING)

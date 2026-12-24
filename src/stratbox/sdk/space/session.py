@@ -131,7 +131,11 @@ class ManagedRun:
                 row['outcome'] = result.outcome
                 if getattr(result, 'unresolved_effect_ids', ()):
                     row['unresolved_effect_ids'] = list(result.unresolved_effect_ids)
-            result.require()
+            if row['action'] == 'operation.source.check':
+                from stratbox.sdk.space.acquisition.failures import require_source_check
+                require_source_check(result)
+            else:
+                result.require()
             try:
                 value = consume(result)
                 if hasattr(value, '__next__'):

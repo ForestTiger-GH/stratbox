@@ -7,11 +7,20 @@ admit source publications and retain tables before freezing a records snapshot.
 A previous mixed-role snapshot requires a new selection. The Excel projection
 has no fallback to publisher workbooks.
 
-The first tab is **Содержание**. Its six columns show the indicator, unit,
-publishing agency, report link, filled positions versus plan and missing positions.
-Each detail sheet links back from yellow A1. B1 contains the full indicator,
-B2 its unit, and row 3 the territory heading and dates. Values begin at B4.
-The territory identifiers and the technical audit stay in the evidence files.
+The first tab is **Оглавление**. Expand a green section to see the indicator,
+unit, publishing agency, source link, last populated period, filled positions
+versus plan and missing positions. The latest period includes observed zeros
+and complete calculated periods. A dash means there are no populated dates.
+
+Each detail sheet reserves hidden column A. The yellow button in B1 and the
+link beneath it both return to the contents. The indicator and unit are in C3
+and C4. Row 6 holds the territory heading and dates. Values begin at C7.
+Balances use the period end. Flows require the complete interval. The output
+converts totals in millions of roubles to billions once after the period is
+resolved. The native magnitudes remain in the evidence. Percent levels retain
+their numeric scale. Excel shows one decimal for rates and whole numbers for
+absolute quantities. Small amounts may display as zero. The formula bar
+shows the stored value. Territory identifiers stay in the evidence files.
 
 Open one [data space](data-space.md). A single call reads the relevant local
 files, acquires allowed missing inputs, and publishes one edition under

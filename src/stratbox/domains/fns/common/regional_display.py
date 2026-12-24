@@ -12,7 +12,7 @@ COUNT = 'ед.'
 def legal():
     names = ('НеПрекратили', 'ВБанкротстве', 'ЛиквБанкротство')
     for metric, name, concept in zip(LEGAL_METRICS, names, (Y1, Y2, Y3), strict=True):
-        yield Sheet(metric, 'ЮЛ_'+name, concept.titles['ru'], COUNT, 'ФНС России', (LEGAL,), report=LEGAL_INDEX)
+        yield Sheet(metric, 'ЮЛ_'+name, concept.titles['ru'], COUNT, 'ФНС России', (LEGAL,), report=LEGAL_INDEX, native_unit='count')
 
 
 def register(role):
@@ -21,4 +21,4 @@ def register(role):
     for ordinal in (1, 2, 3, 10, 11, 12, 4, 5, 6, 7, 8, 9):
         member = MEMBERS[f'M{ordinal:02}']
         yield Sheet(REGISTER_METRICS[ordinal-1], 'МСП_'+names[ordinal-1], member.titles['ru'],
-                    COUNT, 'ФНС России', (SME,), report=SME_INDEX)
+                    COUNT, 'ФНС России', (SME,), report=SME_INDEX, native_unit='count')

@@ -151,7 +151,7 @@ def test_annual_and_quarterly_books_must_agree_with_raw_intervals(tmp_path):
         # Corrupt the projected ledger itself. A pure serialization round trip would accept this.
         matrix.db.execute("UPDATE periods SET number='12' WHERE day='2020-12-31'")
         for role in ('quarterly', 'annual'):
-            with pytest.raises(ValueError, match='Unexpected regional cell'):
+            with pytest.raises(ValueError, match='Unexpected value or format'):
                 render(matrix, role, checkpoint=matrix.checkpoint)
 
 
@@ -189,10 +189,10 @@ def test_full_edition_matches_audit_calendar_values_and_frequency_specific_evide
         with closing(load_workbook(BytesIO(members[BOOK_NAMES[role]]), read_only=True)) as book:
             assert book.sheetnames == [TOC] + [s['name'] for s in plan]
             assert len(book.sheetnames) == totals['sheets_per_book'][role]
-            links = [row[0] for row in book[TOC].values if row[0] in book.sheetnames[1:]]
-            assert links == book.sheetnames[1:]
-            assert book[f'Выд_ЮЛИП_{slug}_все'].cell(12, index).value == last
-            indexes = {s: book[s].cell(12, index).value for s in book.sheetnames if s.startswith('ИПП_')}
+            links = [row[0] for row in book[TOC].values if row[3] == 'Открыть источник']
+            assert links == [spec['title'] for spec in plan]
+            assert book[f'Выд_ЮЛИП_{slug}_все'].cell(7, index).value == last / 1000
+            indexes = {s: book[s].cell(7, index).value for s in book.sheetnames if s.startswith('ИПП_')}
             assert indexes == ipp
     with gzip.open(members['observations.jsonl.gz'], 'rt', encoding='utf-8') as stream:
         evidence = [json.loads(row) for row in stream]

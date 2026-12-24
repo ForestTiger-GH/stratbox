@@ -21,7 +21,7 @@ def _cell(book, sheet, territory, day):
     from stratbox.shared.reference.geography import ROWS
     rows = book[sheet].iter_rows(min_row=6, values_only=True)
     headings = next(rows)
-    column = next(i for i, stamp in enumerate(headings[1:], 1) if stamp and stamp.date() == day)
+    column = next(i for i, stamp in enumerate(headings[2:], 2) if stamp and stamp.date() == day)
     return next(row[column] for spec, row in zip(ROWS, rows) if spec.row_id == territory)
 
 
@@ -66,7 +66,7 @@ def test_local_regional_edition_admits_manual_originals_without_prior_series_run
                 assert _cell(book, 'ЮЛ_НеПрекратили', 'sb-ru:ru@source-declared', date(2026, 10, 31)) == 60
                 assert _cell(book, 'ИПП_кГоду', 'sb-ru:belgorod@subject', date(2026, 1, 31)) == 99
                 assert 'ИПП_сНачГода' not in book.sheetnames
-                assert _cell(book, 'ПФ_ОстатокЭскроу', 'sb-ru:belgorod@subject', date(2026, 7, 31)) == 7.25
+                assert _cell(book, 'ПФ_ОстатокЭскроу', 'sb-ru:belgorod@subject', date(2026, 7, 31)) == 0.00725
                 assert _cell(book, 'ПФ_Договоры', 'sb-ru:belgorod@subject', date(2026, 7, 31)) == 0
 
 

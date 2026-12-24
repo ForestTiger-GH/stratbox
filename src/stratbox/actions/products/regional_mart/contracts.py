@@ -7,11 +7,11 @@ XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 PREPARED_SCHEMA = 'regional-observations-v1'
 INDEX_NAME = 'regional-mart-index.json'
 BOOK_NAMES = {
-    'monthly': 'Региональная_витрина_месячная.xlsx',
-    'quarterly': 'Региональная_витрина_квартальная.xlsx',
-    'annual': 'Региональная_витрина_годовая.xlsx',
+    'monthly': 'Региональные_данные_по_месяцам.xlsx',
+    'quarterly': 'Региональные_данные_по_кварталам.xlsx',
+    'annual': 'Региональные_данные_по_годам.xlsx',
 }
-TOC = 'Содержание'
+TOC = 'Оглавление'
 
 
 PERIOD_PROFILES = ('ru-core', 'ru-core-escrow', 'ru-macro')

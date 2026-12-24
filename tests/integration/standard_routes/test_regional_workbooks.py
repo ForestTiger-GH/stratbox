@@ -52,30 +52,41 @@ def test_regional_books_share_calendar_projections_navigation_and_sparse_values(
         try:
             assert book.sheetnames == [TOC, first.name, last.name]
             home = book[TOC]
-            assert home['A9'].hyperlink.location == f"'{first.name}'!A1"
+            assert home['A9'].hyperlink.location == f"'{first.name}'!B1"
             assert home['A9'].value == first.title
             assert home['C9'].value == first.source and not home['C9'].hyperlink
             assert home['D9'].hyperlink.target == first.report
-            assert home['F9'].value == 3 and home['E9'].value.startswith('4 /')
-            assert home['A4'].hyperlink.location == f"'{TOC}'!A10"
-            assert home['A10'].value == 'Малое и среднее предпринимательство'
+            assert home['G9'].value == 3 and home['F9'].value.startswith('4 /')
+            assert home['E9'].value == datetime(2020, 12, 31) and home['E11'].value == '—'
+            assert home['A4'].value == 'Как читать' and not home['A4'].hyperlink
+            assert home['A10'].value.startswith('МСП · ') and home['D7'].value == 'Источник'
+            assert home['D9'].value == 'Открыть источник'
+            assert home['E7'].value == 'Последняя дата' and not home.sheet_properties.outlinePr.summaryBelow
+            assert home.row_dimensions[8].collapsed and home.row_dimensions[9].hidden
+            assert home.row_dimensions[9].outlineLevel == 1 and home.row_dimensions[11].hidden
             assert book[last.name].sheet_properties.tabColor.rgb.endswith('075940')
             for spec in matrix.sheets:
                 sheet = book[spec.name]
-                assert sheet['A1'].hyperlink.location == f"'{TOC}'!A1"
-                assert sheet['A1'].value == 'ГЛАВНАЯ' and sheet['A1'].fill.fgColor.rgb.endswith('FFEA00')
-                assert sheet.freeze_panes == 'B7'
-                assert [sheet['B3'].value, sheet['B4'].value] == [spec.title, spec.unit]
-                assert [c.value.date() for c in sheet[6][1:1+len(dates)]] == list(dates)
-                assert all(c.number_format == 'dd.mm.yyyy' for c in sheet[6][1:1+len(dates)])
-                assert [r[0] for r in sheet.iter_rows(min_row=7, max_col=1, values_only=True)] == [
+                assert sheet['B1'].hyperlink.location == f"'{TOC}'!A1"
+                assert sheet['B1'].value == 'В ОГЛАВЛЕНИЕ' and sheet['B1'].fill.fgColor.rgb.endswith('FFEA00')
+                assert sheet.freeze_panes == 'C7' and sheet.column_dimensions['A'].hidden
+                assert all(cell.value is None for cell in (*sheet['A'], *sheet[2]))
+                assert {sheet.row_dimensions[i].height for i in range(1, 6)} == {36}
+                assert sheet['C3'].font.sz == 14 and sheet['B6'].value == 'Территория'
+                assert [sheet['C3'].value, sheet['C4'].value] == [spec.title, spec.unit]
+                assert [c.value.date() for c in sheet[6][2:2+len(dates)]] == list(dates)
+                assert all(c.number_format == 'dd.mm.yyyy' for c in sheet[6][2:2+len(dates)])
+                assert [r[0] for r in sheet.iter_rows(min_row=7, min_col=2, max_col=2, values_only=True)] == [
                     r.display_ru for r in ROWS]
-            assert book[first.name]['B7'].value == 0
-            assert book[last.name]['B7'].value is None
-            assert book[first.name].cell(7, len(dates) + 1).value == 189432.08
+            assert book[first.name]['C7'].value == 0
+            assert book[last.name]['C7'].value is None
+            assert book[first.name].cell(7, len(dates) + 2).value == 189.43208
             if role == 'monthly':
-                assert book[first.name]['C7'].value is None
-                assert book[first.name]['D7'].value == 12.375
+                assert book[first.name]['D7'].value is None
+                assert book[first.name]['E7'].value == 0.012375
+                assert book[first.name]['F7'].value == 1e-9
+                assert book[first.name]['C4'].value == 'млрд руб.'
+                assert book[first.name]['F7'].number_format == '#,##0;[Red](#,##0);0'
         finally:
             book.close()
 
@@ -83,8 +94,14 @@ def test_regional_books_share_calendar_projections_navigation_and_sparse_values(
 @pytest.mark.parametrize(('path', 'before', 'after'), (
     ('xl/worksheets/sheet2.xml', b'<v>0</v>', b'<v>7</v>'),
     ('xl/worksheets/sheet2.xml', b'<v>0</v>', b'<f>1-1</f><v>0</v>'),
-    ('xl/worksheets/sheet1.xml', b'!A1"', b'!B1"'),
-    ('xl/worksheets/sheet2.xml', b'topLeftCell="B7"', b'topLeftCell="D9"'),
+    ('xl/worksheets/sheet1.xml', b'!B1"', b'!A1"'),
+    ('xl/worksheets/sheet2.xml', b'topLeftCell="C7"', b'topLeftCell="D9"'),
+    ('xl/drawings/_rels/drawing1.xml.rels', b'!A1', b'!B1'),
+    ('xl/drawings/drawing1.xml', b'<xdr:col>1', b'<xdr:col>0'),
+    ('xl/drawings/drawing1.xml', b'FFEA00', b'FFFF00'),
+    ('xl/worksheets/sheet1.xml', b'outlineLevel="1"', b'outlineLevel="0"'),
+    ('xl/worksheets/sheet2.xml', b'hidden="1"', b'hidden="0"'),
+    ('xl/styles.xml', b'#,##0;[Red]', b'#,##0.0;[Red]'),
     ('xl/worksheets/_rels/sheet1.xml.rels', b'www.cbr.ru', b'example.net'),
     ('xl/styles.xml', b'dd.mm.yyyy', b'mm/dd/yyyy'),
     ('xl/workbook.xml', b'sheetId="2"', b'state="hidden" sheetId="2"'),
@@ -144,8 +161,32 @@ def test_regional_invalid_axis_and_bounded_warnings():
     data = workbooks.render(matrix, 'annual', checkpoint=_checkpoint)
     book = load_workbook(BytesIO(data))
     try:
-        assert book[matrix.sheets[0].name]['C6'].value == datetime(2020, 12, 31)
+        assert book[matrix.sheets[0].name]['D6'].value == datetime(2020, 12, 31)
         assert not any('Issue #' in str(cell.value) for row in book[TOC] for cell in row)
-        assert book[TOC].max_row == 12
+        assert book[TOC].max_row == 11
     finally:
         book.close()
+
+
+def test_output_quantities_are_domain_owned_and_converted_exactly_once():
+    from dataclasses import replace
+
+    for role in ('monthly', 'quarterly', 'annual'):
+        plan = sheets_for(role=role)
+        money = [s for s in plan if s.native_unit == 'RUB']
+        assert len(money) == 68
+        assert all((s.unit, s.native_scale, s.output_scale) == ('млрд руб.', 10**6, 10**9) for s in money)
+        for spec in plan:
+            value = Decimal('100.237')
+            wanted = Decimal('0.100237') if spec in money else value
+            assert workbooks._project(value, spec, False) == workbooks._project(value, spec, True) == wanted
+            assert workbooks._project(None, spec, False) is None
+            assert workbooks._project(0, spec, False) == 0
+    aligned = replace(money[0], native_scale=10**9)
+    assert workbooks._project(Decimal('-3.51'), aligned, False) == Decimal('-3.51')
+    with pytest.raises(ValueError, match='display unit'):
+        replace(aligned, native_unit='USD')
+    with pytest.raises(ValueError, match='display unit'):
+        replace(aligned, output_scale=10**6)
+    with pytest.raises(ValueError, match='display unit'):
+        replace(aligned, unit='млн руб.')

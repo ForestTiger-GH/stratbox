@@ -90,7 +90,7 @@ def test_unqualified_perimeters_retain_original_numbers_in_evidence_only(tmp_pat
 
 def test_excel_precision_boundary_is_checked_against_exact_evidence():
     matrix = _matrix()
-    metric = matrix.sheets[0].metric_id
+    metric = matrix.sheets[-1].metric_id
     target = matrix.territories[0].row_id
     dates = matrix.axes['annual']
     facts = {day: Decimal(number) for day, number in zip(dates, (999999999999999, 9007199254740993), strict=True)}
@@ -98,9 +98,9 @@ def test_excel_precision_boundary_is_checked_against_exact_evidence():
     matrix.values = lambda key, row, axis, role: tuple(matrix.facts(key, row).get(d) for d in axis)
     raw = render(matrix, 'annual', checkpoint=lambda: None)
     with closing(load_workbook(BytesIO(raw), read_only=True)) as book:
-        sheet = book.worksheets[1]
-        assert sheet['B7'].value == 999999999999999
-        assert sheet['C7'].data_type == 's' and sheet['C7'].value == '9007199254740993'
+        sheet = book.worksheets[2]
+        assert sheet['C7'].value == 999999999999999
+        assert sheet['D7'].data_type == 's' and sheet['D7'].value == '9007199254740993'
 
 
 def test_native_register_records_use_the_same_six_operand_check(tmp_path):
@@ -119,3 +119,27 @@ def test_native_register_records_use_the_same_six_operand_check(tmp_path):
                                  '31', 'Белгородская область', key, 999 if key == 'cnt_total' else 1))
     with _register(tmp_path) as matrix, pytest.raises(ValueError, match='Inconsistent SME'):
         assemble(matrix, [sample])
+
+
+def test_regional_alignment_binds_archive_bytes_to_the_qualified_source():
+    from dataclasses import replace
+    from hashlib import sha256
+
+    from stratbox.actions.model import SourceRequirement
+    from stratbox.domains.fns.methods.products.inputs import wide
+    from stratbox.domains.fns.methods.alignment import evaluate
+    from tests.integration.space.test_regional_archive import _SME
+
+    day = date(2025, 12, 10)
+    table = wide('fns.sme', day, _SME)
+    qualified = evaluate(table, use='regional')['dataset']
+    requirement = SourceRequirement(frozenset({'fns.sme'}), issue_id=day.isoformat())
+    for item in (table, qualified):
+        assert requirement.validate(item) is item
+        use, = item.source_uses
+        assert use.evidence_ref == sha256(_SME).hexdigest()
+        assert use.coordinate.semantic_identity == table.identity
+    with pytest.raises(ValueError):
+        requirement.validate(replace(table, origin='label'))
+    with pytest.raises(ValueError):
+        replace(requirement, issue_id='2025-11-10').validate(qualified)

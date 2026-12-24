@@ -24,6 +24,8 @@ class Indicator:
     group: str = 'Государственные финансы'
     publisher: str = 'Минфин России'
     unit: str = 'млрд руб.'
+    source_unit: str = 'RUB'
+    divisor: int = 10**9
 
     def applicable(self, role, day):
         return True

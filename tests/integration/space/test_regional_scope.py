@@ -28,7 +28,7 @@ def test_retrospective_edition_uses_reviewed_archive_without_extending_axis(tmp_
         assert result.manifest['dates']['monthly'][-1] == '2026-01-31'
         path = next(p for p in result.downloads() if p.name == BOOK_NAMES['monthly'])
         with closing(load_workbook(path, read_only=True)) as book:
-            assert book['ИПП_кПредМес']['BW6'].value == 101
+            assert book['ИПП_кПредМес']['BX9'].value == 101
         replay = space.run('regional_mart', snapshot_id=result.snapshot_id)
         assert replay.downloads() == result.downloads()
         assert any(i.target == INDUSTRY for i in space.preflight(
@@ -44,7 +44,10 @@ def test_retrospective_edition_uses_reviewed_archive_without_extending_axis(tmp_
 
 def test_country_only_values_are_supplementary_and_are_not_coverage(tmp_path):
     with DataSpace.open(tmp_path, mode='offline') as space:
+        # R4 holds only subjects. An aggregate requires the two control totals in R5.
         row = _SME.decode().replace('31,Белгородская область', ',Российская Федерация')
+        row = row.replace('ip_medium', 'ip_medium,ul_total,ip_total').replace(
+            ',6,1,1,1,1,1,1', ',6,1,1,1,1,1,1,3,3')
         _write(tmp_path / 'regional-archive/2025-12-10_SME-REG.csv', row.encode())
         result = space.run('regional_mart', as_of='2026-01-10')
         assert result.outcome == 'partial'
@@ -57,7 +60,7 @@ def test_country_only_values_are_supplementary_and_are_not_coverage(tmp_path):
         assert cell['latest'] == '2025-12-31' and cell['latest_in_scope'] == ''
         with closing(load_workbook(result.downloads()[-1], read_only=True)) as book:
             assert book[TOC]['B5'].value.startswith('0 / ')
-            assert book[TOC]['F7'].value == 'Пропуски'
+            assert book[TOC]['G7'].value == 'Пропуски'
         assert any('supplementary' in line for line in publication_review(result.manifest))
 
 

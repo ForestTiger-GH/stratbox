@@ -30,9 +30,9 @@ def render_book(matrix, role, *, context):
     target = BytesIO()
     options = {'constant_memory': True, 'strings_to_formulas': False, 'strings_to_urls': False}
     with xlsxwriter.Workbook(target, options) as book:
-        book.set_properties({'title': 'Региональная витрина', 'created': datetime(2000, 1, 1)})
+        book.set_properties({'title': 'Региональные данные', 'created': datetime(2000, 1, 1)})
         toc = book.add_worksheet(TOC)
-        toc.write_string(0, 0, 'Региональная витрина')
+        toc.write_string(0, 0, 'Региональные данные')
         toc.write_string(1, 0, matrix.semantics['snapshot_id'])
         toc.write_string(2, 0, matrix.assessment.status)
         toc.write_string(3, 0, 'Квартальные и годовые даты — подмножества месячных дат.')

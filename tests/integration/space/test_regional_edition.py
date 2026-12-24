@@ -54,7 +54,9 @@ def test_partial_archive_replay_keeps_date_axes_and_exact_books_after_later_inta
         assert result.manifest['metrics']['sheets_per_book'] == dict(monthly=81, quarterly=81, annual=81)
         repeat = space.run('regional_mart', as_of=_AS_OF, profile='ru-core')
         assert repeat.manifest.get('reused_from') == result.run_id
-        assert repeat.snapshot_id == result.snapshot_id and repeat.files() == result.files()
+        # The result snapshot includes a fresh run receipt. Replay pins the input and product members.
+        assert repeat.manifest['input_snapshot'] == result.manifest['input_snapshot']
+        assert repeat.product_refs == result.product_refs and repeat.files() == result.files()
         assert repeat.outcome == 'partial'
         strict = space.run('regional_mart', as_of=_AS_OF, profile='ru-core', allow_partial=False)
         assert strict.outcome == 'failed' and not strict.product_refs
@@ -86,7 +88,8 @@ def test_partial_archive_replay_keeps_date_axes_and_exact_books_after_later_inta
         reopened = space.open_result('regional_mart', result.run_id)
         again = space.run('regional_mart', snapshot_id=reopened.snapshot_id)
         assert reopened.downloads() == again.downloads() == expected_paths
-        assert again.snapshot_id == reopened.snapshot_id
+        assert again.manifest['input_snapshot'] == reopened.manifest['input_snapshot']
+        assert again.product_refs == reopened.product_refs
 
 
 def test_single_period_cannot_hide_its_complete_parent(tmp_path):

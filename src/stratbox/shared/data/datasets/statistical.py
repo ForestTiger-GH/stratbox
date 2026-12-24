@@ -187,6 +187,18 @@ class StatisticalTable:
         return tuple(receipt.property_id for receipt in self.receipts)
 
     @property
+    def source_uses(self):
+        """Bind native and aligned records to the same admitted occurrence, including archive inputs."""
+        from stratbox.shared.data.source_context import SourceCoordinate, SourceUse
+
+        # A plain origin label cannot qualify a table as identified source evidence.
+        if self.kind == 'derived' or len(self.origin) != 64 or set(self.origin) - set('0123456789abcdef'):
+            return ()
+        coordinate = SourceCoordinate(source_id=self.series, issue_id=self.issue,
+                                      semantic_identity=self.native_identity or self.identity)
+        return (SourceUse(coordinate, qualification='identified', evidence_ref=self.origin),)
+
+    @property
     def source_id(self):
         return self.series
 
