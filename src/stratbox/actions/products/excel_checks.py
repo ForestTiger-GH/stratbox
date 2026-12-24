@@ -137,6 +137,13 @@ def _matches(cell, target, date_styles):
             and (value.text or '').upper() == format(float(target), '.16G'))
 
 
+def _height_matches(points, actual):
+    # XlsxWriter can serialize the point value or its nearest whole pixel at 96 dpi.
+    # An integral 48 px button still requires exactly 36 pt.
+    pixels = (4 * points + 1) // 3
+    return actual in (str(points), format(pixels * 0.75, 'g'))
+
+
 def verify_sheet(stream, name, rows, columns, formats, checkpoint, reports, pane, *, date_format=DATE_FORMAT):
     home = name == TOC
     offset = int(not home)
@@ -154,7 +161,7 @@ def verify_sheet(stream, name, rows, columns, formats, checkpoint, reports, pane
                     or element.get('hidden', '0') != str(int(home and expected.detail))
                     or element.get('outlineLevel', '0') != str(int(expected.detail))
                     or element.get('collapsed', '0') != str(int(home and expected.band))
-                    or element.get('ht') != str(expected.height)):
+                    or not _height_matches(expected.height, element.get('ht'))):
                 raise ValueError(f'Unexpected row in {name} at {row_no}.')
             if expected.link:
                 links[f'{columns[offset]}{row_no}'] = expected.link

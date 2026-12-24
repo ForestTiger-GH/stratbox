@@ -100,6 +100,7 @@ def test_regional_books_share_calendar_projections_navigation_and_sparse_values(
     ('xl/drawings/drawing1.xml', b'<xdr:col>1', b'<xdr:col>0'),
     ('xl/drawings/drawing1.xml', b'FFEA00', b'FFFF00'),
     ('xl/worksheets/sheet1.xml', b'outlineLevel="1"', b'outlineLevel="0"'),
+    ('xl/worksheets/sheet2.xml', b'ht="36"', b'ht="35.25"'),
     ('xl/worksheets/sheet2.xml', b'hidden="1"', b'hidden="0"'),
     ('xl/styles.xml', b'#,##0;[Red]', b'#,##0.0;[Red]'),
     ('xl/worksheets/_rels/sheet1.xml.rels', b'www.cbr.ru', b'example.net'),
@@ -190,3 +191,11 @@ def test_output_quantities_are_domain_owned_and_converted_exactly_once():
         replace(aligned, output_scale=10**6)
     with pytest.raises(ValueError, match='display unit'):
         replace(aligned, unit='млн руб.')
+
+
+def test_row_height_accepts_only_exact_points_or_the_nearest_pixel():
+    from stratbox.actions.products.excel_checks import _height_matches
+
+    for height, accepted, rejected in ((34, '33.75', '34.5'), (29, '29.25', '28.5'), (36, '36', '35.25')):
+        assert _height_matches(height, str(height)) and _height_matches(height, accepted)
+        assert not _height_matches(height, rejected)
