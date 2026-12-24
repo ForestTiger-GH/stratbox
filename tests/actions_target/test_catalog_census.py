@@ -401,7 +401,10 @@ def test_reference_route_port_names_and_overlay_roles():
         'command.material.read': ('location', 'material evidence'),
         'command.material.inspect': ('material', 'inspection'),
         'command.material.identify': ('material inspection retained claim request evidence asset', 'material assessment'),
-        'command.publication.scan': ('index', 'listing coverage'),
+        'command.publication.scan': ('index query prior pages', 'listing coverage'),
+        'command.marts.macro': ('records regional_snapshot regional_audit regional_evidence', 'macro'),
+        'scenario.macro_mart.build': ('records regional_snapshot regional_audit regional_evidence', 'macro'),
+        'cascade.marts.build': ('records', 'macro regional'),
         'command.issue.select': ('listing query', 'selection report'),
         'command.source.assess': ('evidence baseline query acquisition_evidence', 'assessment'),
         'command.archive.inspect': ('material', 'inventory assessment'),
@@ -430,6 +433,9 @@ def test_reference_route_port_names_and_overlay_roles():
         declared = standard.get(identifier)
         assert set(declared.inputs) == set(inputs.split()), identifier
         assert set(declared.outputs) == set(outputs.split()), identifier
+    for identifier, required in (('command.publication.scan', 'index'), ('command.marts.macro', 'records'),
+                                 ('scenario.macro_mart.build', 'records')):
+        assert {k for k, v in standard.get(identifier).inputs.items() if v.required} == {required}
     additions = (RETAIN_FILE, RETAIN_BYTES, RETAIN_MEMBERS)
     overlay = standard.with_definitions(*additions)
     assert set(overlay.definitions) - set(standard.definitions) == {

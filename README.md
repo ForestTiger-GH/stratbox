@@ -20,9 +20,10 @@ are rechecked each time. Use `refresh=True` to recheck dated issues too. A separ
 host step controls installation. The default scope excludes the optional budget
 extension, direct register observations and banking office snapshots.
 
-The Excel stage is offline. `cascade.marts.build` calls `scenario.macro_mart.build`
-and then `scenario.regional_mart.build`. The latter verifies the first scenario's
-snapshot identity. The diagnostic pilot is available as `scenario.regional_mart.pilot`.
+The Excel stage is offline. `cascade.marts.build` calls `scenario.regional_mart.build`
+once, then passes its resolved evidence to `scenario.macro_mart.build`. The national
+scenario checks the snapshot, source and evidence digests before selecting Russia.
+The diagnostic pilot is available as `scenario.regional_mart.pilot`.
 The cascade reads selected records only. It never opens a remote endpoint or
 initializes a data space in a plain corpus. Rendering requires XlsxWriter 3.2.5 or later.
 
@@ -61,10 +62,15 @@ coordinates illustrate a small partial selection.
 | Population | Select a single January release per year with the bulletin taking priority. Supply the actual filename, year, `rosstat.population_municipalities` and `rosstat.population.regions.compact`. Historical wide evidence tables require a separate rebuild from the corresponding originals. |
 | Managed bank sheets and registers | Use `pin_space_records(space, [(ref, availability_date), ...], through=..., as_of=...)`. Each selected records reference needs a verified receipt. Choose full native worksheets or approved agricultural calculations from one edition. |
 
-The catalogue covers 31 Rosstat measures in four groups and, when selected,
-nine Ministry of Finance measures in a fifth group. Fiscal intervals are cumulative
-from January, including the reported signed balance. All frequencies use the same
-indicator rows. The first tab, **Оглавление**, opens with collapsed sections.
+The national catalogue combines 31 Rosstat indicators and nine Ministry of Finance
+indicators when those sources are selected. Fiscal intervals run from January,
+including the reported signed balance. Regional series with a numeric Russia
+value in any displayed period join this catalogue. The country row retains its
+resolved observations, calculated periods, zeros and gaps. No regions are summed
+to create a national total. All frequencies use the same rows, with small and
+medium business sections last. The national audit includes the ordered layout,
+excluded series and their reasons, native values and reporting units.
+The first tab, **Оглавление**, opens with collapsed sections.
 Expand a section to see the last populated period and jump directly to a series.
 The three national tabs repeat the same sections with expanded rows.
 
@@ -86,7 +92,9 @@ cell evidence in the returned audit. The regional edition covers 92 monthly,
 sheet, metric, territorial slot, eligible rows, period, reason and input evidence.
 
 For standalone inspection pass `scenario="macro"` or `scenario="regional"` to
-`build_marts`. Publication requires both results and a new destination. A partial set
+`build_marts`. A standalone national run resolves selected regional records in
+temporary storage without opening or writing regional workbooks.
+Publication requires both results and a new destination. A partial set
 requires explicit `allow_partial=True`. The four Excel files appear together after
 readback and digest checks. Audits remain available separately to the caller.
 

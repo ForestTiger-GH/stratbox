@@ -8,6 +8,8 @@ import zlib
 from pathlib import Path, PurePosixPath
 from tempfile import TemporaryDirectory
 
+from stratbox.actions.products.economic_marts.catalogue import layout_digest
+from stratbox.actions.products.economic_marts.country import ledger_digests
 from stratbox.actions.products.economic_marts.national import BOOK
 from stratbox.actions.products.economic_marts.snapshot import GROUP, NATIVE, pack, validate
 from stratbox.actions.products.regional_mart.contracts import BOOK_NAMES
@@ -97,7 +99,6 @@ def build_marts(records, *, scenario='both', settings=None):
     identity = validate(records)
     with StrategyBox(settings=settings, providers={'http': None}, provider_discovery=False) as box:
         result = invoke(box, ACTIONS[scenario], {'records': pack(records)})
-    result.pop('proof', None)
     if set(result) != ({'macro', 'regional'} if scenario == 'both' else {scenario}):
         raise ValueError('Unexpected economic projection outputs.')
     if any(item['snapshot'] != identity for item in result.values()):
@@ -114,12 +115,18 @@ def publish_marts(edition, destination, *, allow_partial=False):
         raise ValueError('Use a new edition under wiki and both cascade outputs.')
     merged = {}
     identity = edition['macro']['snapshot']
+    evidence = ledger_digests(edition['regional']['evidence'])
     for role, expected in (('macro', {BOOK}), ('regional', set(BOOK_NAMES.values()))):
         item = edition[role]
         audit = json.loads(item['audit'])
         if (item['snapshot'] != identity or audit['snapshot'] != identity or set(item['workbooks']) != expected
                 or set(audit['workbooks']) != expected):
             raise ValueError('Inconsistent outputs or records snapshot.')
+        trace = audit.get('country', {}) if role == 'macro' else audit
+        if trace.get('evidence_sha256') != evidence:
+            raise ValueError('Changed or mismatched regional evidence.')
+        if role == 'macro' and audit['layout_sha256'] != layout_digest(audit['layout']):
+            raise ValueError('Changed national layout.')
         if not allow_partial and (not item['complete'] or audit['missing'] or audit.get('rejected')
                                   or audit.get('unresolved')):
             raise ValueError(f'Incomplete {role} edition. Inspect the returned audit before publication.')

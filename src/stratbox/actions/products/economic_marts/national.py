@@ -1,4 +1,4 @@
-"""Project the native national intervals without summing, averaging or filling other frequencies."""
+"""Combine native national series and already resolved country observations."""
 from __future__ import annotations
 
 from calendar import monthrange
@@ -9,10 +9,11 @@ from decimal import Decimal
 from io import BytesIO, StringIO
 from zipfile import ZipFile
 
-from stratbox.domains.rosstat.common.national_display import BY_KEY, INDICATORS, TARGET
+from stratbox.domains.rosstat.common.national_display import BY_KEY, TARGET
 from stratbox.shared.data.harmonisation.evaluate import convert
 
-from .snapshot import catalogue, fiscal, payload
+from .catalogue import catalogue, layout_digest
+from .snapshot import fiscal, payload
 from ..regional_mart.contracts import TOC
 from ..regional_mart.periods.catalog import calendar
 from ..excel_layout import HEADER_HEIGHT, Row, as_date, navigation, number_style, spacer, styles, target, write
@@ -105,7 +106,7 @@ def project(tables, axes, checkpoint):
             facts[cell] = fact
         if not seen:
             raise ValueError('Empty national table.')
-    if not any(fact[0] is not None for fact in facts.values()):
+    if catalogue(tables) and not any(fact[0] is not None for fact in facts.values()):
         raise ValueError('No national records in scope.')
     coverage, traces = {}, []
     for role, axis in axes.items():
@@ -138,11 +139,10 @@ def project(tables, axes, checkpoint):
 
 
 _INTERVAL = {
-    'monthly': 'За месяц',
-    'quarterly': 'За квартал',
-    'annual': 'За календарный год',
+    'monthly': 'За месяц и на конец месяца',
+    'quarterly': 'За квартал и на конец квартала',
+    'annual': 'За год и на конец года',
 }
-
 
 
 def plan(indicators):
@@ -163,7 +163,7 @@ def rows(role, axes, facts, layout, coverage):
         yield navigation()
         yield spacer()
         yield Row(('Макроэкономические данные · ' + TABS[role].lower(),), ('heading',), HEADER_HEIGHT, span=(0, 2))
-        yield Row(('Период наблюдения', _INTERVAL[role]), ('tag', 'text'), HEADER_HEIGHT, span=(1, 2))
+        yield Row(('Потоки и остатки', _INTERVAL[role]), ('tag', 'text'), HEADER_HEIGHT, span=(1, 2))
         if any(spec and spec.publisher == 'Минфин России' for _, _, spec in layout):
             yield Row(('Государственные финансы', 'С начала года по конец отчётного периода'),
                       ('tag', 'text'), HEADER_HEIGHT, span=(1, 2))
@@ -201,12 +201,39 @@ def rows(role, axes, facts, layout, coverage):
                       number=number_style(style, spec.source_unit), detail=True)
 
 
-def render(tables, through, checkpoint):
+def _merge(tables, axes, checkpoint, country):
+    if country is None and any(t['target'] != TARGET and t['target'] not in fiscal.TARGETS for t in tables):
+        raise ValueError('Missing country projection for regional records.')
+    facts, diagnostics = project(tables, axes, checkpoint)
+    selected = ()
+    if country is not None:
+        additions, coverage, trace = country
+        selected = tuple(coverage['monthly'])
+        if facts.keys() & additions.keys():
+            raise ValueError('Country series overlaps a native national observation.')
+        facts.update(additions)
+        for role in axes:
+            diagnostics['coverage'][role].update(coverage[role])
+        diagnostics['country'] = trace
+    indicators = catalogue(tables, selected)
+    if not indicators or not any(data[0] is not None for data in facts.values()):
+        raise ValueError('No national records in scope.')
+    layout = tuple(plan(indicators))
+    entries = [dict(row=row, key=s.key, group=group, title=s.title, publisher=s.publisher,
+                    unit=s.unit, roles=getattr(s, 'roles', tuple(TABS)),
+                    source_unit=s.source_unit, source_scale=getattr(s, 'native_scale', s.divisor),
+                    output_scale=s.divisor, admission='country_value' if s.key in selected else 'selected_source',
+                    origin='country' if s.key in selected else 'native')
+               for row, group, s in layout if s is not None]
+    diagnostics.update(layout=entries, layout_sha256=layout_digest(entries))
+    return facts, diagnostics, layout
+
+
+def render(tables, through, checkpoint, country=None):
     import xlsxwriter
     from xlsxwriter.utility import xl_col_to_name
     axes = calendar(through)
-    facts, diagnostics = project(tables, axes, checkpoint)
-    layout = tuple(plan(catalogue(tables)))
+    facts, diagnostics, layout = _merge(tables, axes, checkpoint, country)
     target = BytesIO()
     tabs = {None: TOC, **TABS}
     with xlsxwriter.Workbook(target, {'constant_memory': True, 'strings_to_formulas': False,

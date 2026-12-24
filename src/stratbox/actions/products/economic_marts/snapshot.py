@@ -11,12 +11,13 @@ import zlib
 from stratbox.domains.cbr.common.workbooks import BOOKS
 from stratbox.domains.minfin.common import national_display as fiscal
 from stratbox.domains.fns.methods.products.requirements import SERIES
-from stratbox.domains.rosstat.common.national_display import INDICATORS, TARGET
+from stratbox.domains.rosstat.common.national_display import TARGET
 from stratbox.domains.rosstat.common.population.compact import identify
 from stratbox.domains.rosstat.common.population.records import COLUMNS, SCHEMAS, rows as population_rows
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.reference.geography import registry_digest
 
+from .catalogue import COUNTRY_POLICY, catalogue
 from ..regional_mart.contracts import ROLES
 from ..regional_mart.periods.catalog import (
     INDUSTRY, POPULATION, OPENING, sheets_for, targets_for,
@@ -46,12 +47,6 @@ def payload(item):
     if len(body) != size or not decoder.eof or decoder.unused_data or decoder.unconsumed_tail:
         raise ValueError('Incomplete table or trailing data')
     return body
-
-
-def catalogue(tables):
-    if any(item['target'] in fiscal.TARGETS for item in tables):
-        return INDICATORS + fiscal.INDICATORS
-    return INDICATORS
 
 
 def _day(target, issue):
@@ -131,6 +126,7 @@ def validate(records):
         members.add((target, issue, member))
     scope = dict(version=1, through=str(through), as_of=str(as_of), tables=sorted(index),
                  geography=registry_digest(), national=[vars(s) for s in catalogue(records['tables'])],
+                 country_policy=[vars(spec) for spec in COUNTRY_POLICY],
                  regional={role: [dict(vars(s), rule=s.rule.value) for s in sheets_for(role=role)] for role in ROLES})
     return sha256(json.dumps(scope, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 

@@ -103,16 +103,25 @@ def test_registered_cascade_offline_and_atomic(tmp_path):
     (root / 'kep.csv').write_bytes(_item('2026-08', VALUES)['data'])
     (root / 'sme.csv').write_text('region_code,region_name,total,ul_total,ip_total,ul_micro,ul_small,ul_medium,'
         'ip_micro,ip_small,ip_medium\n31,Белгородская область,6,,,1,1,1,1,1,1\n', encoding='utf-8')
+    (root / 'legal.csv').write_text('region_code,region_name,le_not_ceased__all,le_bankruptcy_proceedings__all,'
+        'le_ceased_bankruptcy_liquidation__all,le_not_ceased__commercial\n'
+        ',Российская Федерация,500,,0,401\n', encoding='utf-8')
     entries = [dict(target=TARGET, path='kep.csv', issue='2026-08', available_on='2026-09-10'),
+               dict(target='fns.1yur', path='legal.csv', issue='2020-01-01', available_on='2020-01-01', schema=WIDE),
                dict(target='fns.sme', path='sme.csv', issue='2025-12-10', available_on='2025-12-11', schema=WIDE)]
     with pytest.raises(ValueError, match='cut'):
         pin_records(root, entries, through='2026-06', as_of='2026-08-31')
     records = pin_records(root, entries, through='2026-11', as_of='2026-12-23')
     assert validate(unpack(pack(records))) == validate(records)
     assert len(DEFINITION.body.steps) == 2
-    assert [s.step_id for s in DEFINITION.body.steps] == ['macro', 'regional']
+    assert [s.step_id for s in DEFINITION.body.steps] == ['regional', 'macro']
     result = build_marts(records)
     assert result['macro']['snapshot'] == result['regional']['snapshot']
+    audit = json.loads(result['macro']['audit'])
+    assert [r['key'] for r in audit['layout'] if r['origin'] == 'country'] == [
+        'fns.1yur.all.not_ceased', 'fns.1yur.all.ceased_bankruptcy_liquidation']
+    counter = audit['coverage']['monthly']['fns.1yur.all.ceased_bankruptcy_liquidation']
+    assert counter['latest'] == '2019-12-31' and counter['zeros'] == 1
     assert build_marts(records, scenario='macro')['macro']['workbooks'] == result['macro']['workbooks']
     assert json.loads(result['regional']['audit'])['totals']['values'] > 0
     assert result['regional']['evidence']['gaps.jsonl.gz']
@@ -124,7 +133,10 @@ def test_registered_cascade_offline_and_atomic(tmp_path):
     assert {p.name for p in installed} == {BOOK, *BOOK_NAMES.values()}
     with pytest.raises(ValueError):
         publish_marts(result, destination, allow_partial=True)
-    assert {p.name for p in root.iterdir()} == {'sme.csv', 'kep.csv'}
+    result['regional']['evidence']['gaps.jsonl.gz'] += b'changed'
+    with pytest.raises(ValueError, match='evidence'):
+        publish_marts(result, destination.parent / 'changed', allow_partial=True)
+    assert {p.name for p in root.iterdir()} == {'sme.csv', 'kep.csv', 'legal.csv'}
     records['tables'][0]['data'] += b'changed'
     with pytest.raises(ValueError, match='digest'):
         build_marts(records)

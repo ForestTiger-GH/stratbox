@@ -106,12 +106,12 @@ def _gaps(matrix, out):
             control.update(reasons=dict(counts), sheet=spec.name, targets=spec.targets)
 
 
-def render(tables, through, as_of, identity, checkpoint):
+def render(tables, through, as_of, identity, checkpoint, *, include_books=True):
     with TemporaryDirectory(prefix='regional-') as tmp:
         folder = Path(tmp)
         with closing(Matrix(folder, DEFAULT_PROFILE, through, identity, checkpoint, as_of=as_of)) as matrix:
             totals = assemble(matrix, _sources(tables, folder))
-            if not totals['values']:
+            if include_books and not totals['values']:
                 raise ValueError('No usable regional records in the selected horizon.')
             gaps = folder / 'gaps.jsonl.gz'
             with gaps.open('wb') as stream, gzip.GzipFile(filename='', fileobj=stream, mode='wb',
@@ -119,7 +119,9 @@ def render(tables, through, as_of, identity, checkpoint):
                 _gaps(matrix, writer)
             evidence = folder / 'observations.jsonl.gz'
             matrix.export(evidence)
-            books = {name: workbook(matrix, role, checkpoint=checkpoint) for role, name in BOOK_NAMES.items()}
+            books = {}
+            if include_books:
+                books = {name: workbook(matrix, role, checkpoint=checkpoint) for role, name in BOOK_NAMES.items()}
             audit = dict(coverage=matrix.coverage, totals=totals,
                          sources=[(s.key, s.issue, s.sha256) for s in matrix.sources],
                          unresolved=[(tuple(map(str, k)), n) for k, n in matrix.unresolved.items()],
