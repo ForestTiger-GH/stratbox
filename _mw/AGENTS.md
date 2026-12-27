@@ -20,8 +20,8 @@ AppDock — отдельный внешний проект. Strategy Box мож�
 - Human Commission: 2026-10-09 — подготовить единый Knowledge Product и непрерывный агентный цикл, не начиная саму консолидацию.
 - Scope clarification: 2026-10-06 — один общий `_mw` используется для Research и Work по `stratbox` и `stratbox-windows`; дублирование каталогов и исследований между репозиториями не требуется.
 - Initial core baseline before workspace realization: `stratbox@72345991b2db272493e5d7c512c0f01ab32ca9b5`.
-- Methodological binding: continuous Knowledge Work использует применимые MADARAII instructions, FOUNDATION и matching EXAMPLES; точные процессные ссылки разрешены в `epochs-001-strategy-box-development/consolidation/METHOD-ROUTER.md`, а не в `docs/`.
-- Selected examples default: `MADARAII-EXAMPLES-DEFAULT@1`; `consolidation/` — локальная специализация действующей эпохи, не отдельный глобальный Work Architecture owner.
+- For continuous Knowledge Work, use the applicable instructions, FOUNDATION and the examples profile specified in `epochs-001-strategy-box-development/consolidation/METHOD-ROUTER.md`. The filename rules below govern new workspace documents.
+- `consolidation/` specializes the active epoch. This passport retains responsibility for workspace architecture.
 - Core product boundary: root `README.md`, `docs/`, `pyproject.toml`, `src/stratbox/`, `tests/` and `scripts/`.
 - Windows product boundary: current direct owners in repository `ForestTiger-GH/stratbox-windows`.
 
@@ -101,6 +101,12 @@ Research Result остаётся Research Result до отдельного до�
 
 Результаты этой ветки остаются Research Results / Research Syntheses. Они не являются Scientific Knowledge, Product Decision, Target WHAT или Target HOW и не меняют implementation owners. Последующий Knowledge assembly имеет отдельный контракт и admission boundary.
 
+### 04-ai-raised-topics
+
+`_mw/epochs-001-strategy-box-development/research/04-ai-raised-topics/`
+
+This branch covers research questions proposed by AI and refined by the project owner.
+
 ### 05-data-processing-architecture
 
 `_mw/epochs-001-strategy-box-development/research/05-data-processing-architecture/`
@@ -112,6 +118,58 @@ and autonomous AI interaction through the desktop MCP boundary.
 It is the research route for finalizing those boundaries and their terminology.
 Its results remain research proposals; implementation and maintained Knowledge
 retain their existing owners and admission boundaries.
+
+### 06-consolidation-and-additional-research
+
+`_mw/epochs-001-strategy-box-development/research/06-consolidation-and-additional-research/`
+
+Use this branch to compare findings across earlier studies and investigate
+gaps or conflicting evidence. Check claims about current behavior against
+the relevant implementation. Findings remain research until separately
+accepted as product decisions or incorporated into maintained documentation.
+
+## Naming new Markdown documents
+
+Use these filenames for new standalone documents in `_mw/`. Brackets mark
+optional parts. Omit the brackets from the filename.
+
+```text
+<FAMILY>[-<ROLE>]-<NNN>[_<Sentence-case-title>].md
+<ROLE>-<NNN>[_<Sentence-case-title>].md
+```
+
+- **Family** identifies the writing form. Use `RESE` for research, `ARTI` for
+  an article and `ENDO` for an engineering document.
+- **Role** describes a distinct purpose. Add it only when useful, for example
+  `RESE-SYN` for a research synthesis. Use a role alone for an operational
+  record without a document family. Write both codes in uppercase.
+- **Number** follows a hyphen and has exactly three decimal digits. Within
+  the owning directory or namespace, start each full code at `001` and
+  increment it independently. For example, after `RESE-001`, the next study
+  is `RESE-002` and the first synthesis is `RESE-SYN-001`. Never reuse a live identifier,
+  even with a different title.
+- **Title** is optional. Introduce it with one underscore. Use a short English
+  title in sentence case, capitalize the first word and preserve proper names
+  and acronyms. Separate words with hyphens only.
+
+Common roles include `SRC` (source record), `SYN` (synthesis), `QST` (question),
+`DEC` (decision), `TSK` (task), `PLN` (plan), `STA` (work state), `RSL` (result),
+`VRF` (verification result), `RPT` (report), `CLS` (closure), `AIN` (actor input),
+`MSG` (message) and `EVD` (evidence record).
+
+| Example filename | Purpose |
+| --- | --- |
+| `RESE-001_Regional-data-coverage.md` | Study of regional coverage |
+| `RESE-SYN-001_CBR-reporting-dates.md` | Synthesis of findings about reporting dates |
+| `ARTI-001_Data-processing-stages.md` | Article on the processing stages |
+| `ENDO-001_Parser-contract.md` | Engineering specification |
+| `TSK-001.md` | Task with no title suffix |
+
+Keep `README.md`, `AGENTS.md`, fixed navigation names such as `Index.md`,
+and established conventions for specific records such as `STATE.md`.
+Leave existing names and paths intact. Any separate migration must update
+affected references and readers together. A filename conveys neither approval
+nor authority to create a record or change the product.
 
 ## Work architecture
 
@@ -189,7 +247,7 @@ Research может устанавливать evidence, гипотезы, вы�
 
 Точка входа: `_mw/epochs-001-strategy-box-development/consolidation/README.md`. Там один текущий Work State и проверяемая процедура длительного последовательного сведения исходных Research, старой документации и прямых реализационных оснований в раздельные публикуемые роли. Подготовка маршрута не принимает содержательные обязательства продукта и не запускает автономную работу. Для запуска следующему агенту требуется отдельная Human Commission; в её рамках предусмотрено непрерывное исполнение с checkpoint/recovery без обязательных межэтапных запросов к пользователю.
 
-Ссылки на MADARAII допускаются только как процессный маршрут в `consolidation/METHOD-ROUTER.md`; опубликованная документация продукта остаётся автономной и не ссылается адресно на внешние методологические или когнитивные материалы. Общая методология MADAR и фундаментальные выводы доступны для применения в собственных предметных формулировках. Внешний ИИ-агент описывается нейтрально. Исторические исследовательские файлы остаются неизменными; охраняемые реализации расширений остаются вне открытого знания.
+Keep external methodology references in `consolidation/METHOD-ROUTER.md`. Published product documentation stands on its own. Express relevant principles in Strategy Box terms, describe external AI agents neutrally and omit references to external methodological or cognitive materials. Preserve historical research files and keep protected implementation details out of public documents.
 
 ## Owner rule: research-independent maintained Knowledge (2026-10-12)
 
