@@ -1,19 +1,21 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Resolve the reading on receipt and examine the return to a saved monthly request
-- Subject Science across statistical dates, populations, client choices and host responsibility
-- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
-- Practice Evaluation, Verification & Challenge
+- Stage SYNTHESIS
+- Phase Finish the first archive comparison and use the accepted scope for Science
+- Subject Source distinctions behind repeated reads and restored monthly choices
+- Work 12, THEMATIC_RESEARCH_SYNTHESIS
+- Practice Knowledge Engineering & Synthesis
 - Evidence cut S at `8dd5bc5f7c5713098bc08dd3e28b17742758e59e`, W per BASELINE, method per METHOD-ROUTER
 
 ## Established
 
-Publication `499037bb205f9060a47e816456af6cec7c26d473`, docs tree `569d13db8b150968263de512580db928ba227fd4`. SRC-028 and SYN-027 cover IN-0033 in 136 groups. SYN-031 compares the primary case with SYN-028 and SYN-030. A missing profile and different available defaults present separate choices. Neither priority is inferred from agreeing defaults.
+DEC-019 admits the four recipient readings on docs tree `569d13db8b150968263de512580db928ba227fd4` under VRF-021. DEC-020 admits the scope of ENDO-011 for formation with the limits in VRF-022 and SYN-031. No further target expansion under DEC-005 yet.
+
+Coverage/SRC-030 and SYN-029 reconcile the twelve restoration texts of G024 with one later account. Their evidence of rounded values is conditional on the support and optimization set. Carry the competing cases to Work 10 before publication.
 
 ## Next action
 
-Resolve the ENDO-010 reading in SRC-027 and corrected verification/EVD-007. Challenge ENDO-011 at `78c99acc` under Work 14 with the primary qualifications in SYN-031 and EVD-008. Keep the restoration and remaining archive comparisons distinct. Continue Science according to DEC-005.
+Complete the six root texts of G024 outside the subject already in coverage/SRC-024. Compare the directory example with the S mutation contract and the advertised examples with their actual locations. Then assemble the four Science tasks in DEC-020 under Work 16, retain their use map and commission a separate Work 18 reading.
 
 Check changes per sources/SRC-005. Retain the open routes of SYN-001, ENDO-002 and verification/ENDO-001. Remaining source transfer, cross-product composition and the final LLD examination and audit are open.
