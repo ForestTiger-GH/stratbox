@@ -1,6 +1,6 @@
 # Questions that survive a change of implementation
 
-Work 11 at S and W, with the source identities of SRC-005. This is a working map for selecting and testing coherent claims. Only the 51 extracted units in coverage/SRC-001 have been assigned exhaustively here. Other IN numbers are discovery routes into the exact sources, with further assignments required as text and direct evidence are read. A heading match never disposes of a unit.
+Work 11 at S and W, with the source identities of SRC-005. This is a working map for selecting and testing coherent claims. The table below assigns the 51 extracted groups from coverage/SRC-001. For IN-0087 and IN-0088 use the Routes column of coverage/SRC-002 directly for all 79 additional units. Other IN numbers are discovery routes into the exact sources, with further assignments required as text and direct evidence are read. A heading match never disposes of a unit.
 
 ## Contracts for independent readings
 

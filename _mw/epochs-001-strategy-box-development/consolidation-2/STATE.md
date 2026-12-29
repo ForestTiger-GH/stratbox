@@ -2,16 +2,16 @@
 
 - Status ACTIVE
 - Stage VERIFICATION
-- Phase Work 14 on the assembly contract, return to KNOWLEDGE_ARCHITECTURE
-- Subject Measurement, publication and host continuity as first retrieval cases
+- Phase Reconcile Work 14 on the assembly contract at `b1027ab3`
+- Subject Calendar increments, evidence cutoffs, recipient checks and host continuity
 - Work KNOWLEDGE_PRODUCT_ARCHITECTURE_REVIEW
 - Practice Evaluation, Verification & Challenge
 - Cut S at `8dd5bc5f7c5713098bc08dd3e28b17742758e59e`, W as in BASELINE
 
 ## Established
 
-Works 05 and 06 produced synthesis/EVD-001 and EVD-002. The period converter, monthly ledger and fiscal headline ask different questions. The foreground queue does not prove host admission. Static observations only. Work 13 revised architecture/ENDO-002 and supplied ENDO-004. All 36 role and subject rows resolve with contiguous distinct child indices. Work 04 retains this as a candidate pending separate challenge.
+Works 11, 12, 10 and 04. Coverage SRC-002 assigns 79 groups from all 2,053 lines in IN-0087 and 0088 with no uncovered nonblank line. SYN-002 reconciles the selected M, V and E questions. Enumeration of all 4,096 month-presence patterns found 256 supporting the four quarter closes and 256 supporting every Q2 increment. Only 64 satisfy both. These are logical populations.
 
 ## Next action
 
-Review ARCHITECTURE and architecture/ENDO-001 through 004 on this tree against verification/ENDO-001. Record defects and disposition before relying. In parallel reconcile synthesis/SYN-001 M with V and E, starting with EVD-001, the period guide, IN-0087/0088 and coverage/SRC-001 D6–D7 and W2–W5. Recheck new deltas against sources/SRC-005. Retain the remaining reading and independence limits. No operational compatibility verdict.
+Bind the separate verdict on ARCHITECTURE and architecture/ENDO-001 through 004. Record reliance or route repairs. On admission, Work 16 uses SYN-002, EVD-001, coverage/SRC-001 and SRC-002 and the recipient counterexample in IN-0089 lines 529–558. Separate transfer checks from coverage counts. Recheck new deltas against sources/SRC-005. Retain the remaining reading and independence limits.
