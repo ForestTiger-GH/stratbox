@@ -14,7 +14,7 @@ Work 10 controls EVD-014 and 015 distinguish loss of a winning revision under pr
 
 The 59 Science articles through DEC-029 retain their limited uses. VRF-032 confirms the corrected six-part reading in docs tree `863439bd15fd2e9a6f18128b24ec98afb4eabf82`. Preserve the earlier failure in VRF-031 for its own edition.
 
-SYN-059 and ENDO-016 at ee5d7dfc reconcile the four workbook accounts and propose six separate reader questions. EVD-013 supplies the catalogue and order controls.
+SYN-059 and ENDO-016 at ee5d7dfc reconcile the four workbook accounts and propose six separate reader questions. EVD-013 supplies the catalogue and order controls. EVD-016 tests all 88,704 readings of register tables at total six and isolates the monthly effect of selection order.
 
 ## Next action
 
