@@ -68,7 +68,7 @@ The reader has found a way to read and a way to save. Neither alternative can co
 
 This example separates three negative findings. A transformation can be meaningful without an available interpreter. An existing interpreter may reject the particular combination of inputs. An otherwise successful call may leave the control for the next use unresolved. A search that stops at a resource limit cannot decide whether a further admissible alternative exists.
 
-A scale conversion illustrates the last distinction. Dividing 1,250.5 million by 1,000 gives 1.2505 billion. The arithmetic proves the conversion. A consumer requiring an identified source occurrence can still refuse a value whose origin cannot be matched. Adding a syntactically valid label would leave the missing connection unresolved.
+A scale conversion can succeed while the next consumer still lacks a required control. Dividing 1,250.5 million by 1,000 gives 1.2505 billion. The arithmetic proves the conversion. A consumer requiring an identified source occurrence can still refuse a value whose origin cannot be matched. Adding a syntactically valid label would leave the missing connection unresolved.
 
 ## 4. A projection, a derivation and a source assertion
 

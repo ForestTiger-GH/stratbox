@@ -1,0 +1,5 @@
+# Reliance on the two data readings
+
+The documentation controller admits Stratbox Science 07 and 08 on docs tree `9a32d2dd5fd6f52ef50f22cbf8fe450495b33b55` for the questions in DEC-011. Use the corrected article 07 and coverage/SRC-014 as bound in VRF-014. A scale conversion can succeed while the recipient lacks a control, independently of any search limit. The earlier wording at `58664b0d` obscured that distinction. Article 08 and both entries remain unchanged.
+
+The separate publication-first reading, reverse comparison and changed examples suffice for the analytical conclusions and their stated limits. All 21 selected G and 33 selected V units have a route. The reviewer sampled original claims by consequence and checked the one-sentence edit separately. Shared model family and source ancestry limit independence. Preserve the earlier scope of DEC-010. There is no general admission of a reverse transition, installed behavior, partial acceptance rule or material omitted from the selection. Reopen for any dependency in VRF-014 that changes a proposed inference.
