@@ -2,18 +2,18 @@
 
 - Status ACTIVE
 - Stage VERIFICATION
-- Phase Challenge the scientific examples of shared work and changing selections
-- Subject Stratbox 06 and 08, Engine 02 and Desktop 01
+- Phase Challenge the scientific examples and reconcile evidence for a new reader
+- Subject Observation, selection and quality of the next use
 - Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
 - Practice Evaluation, Verification & Challenge
 - Evidence cut S at `8dd5bc5f7c5713098bc08dd3e28b17742758e59e`, W per BASELINE, method per METHOD-ROUTER
 
 ## Established
 
-Under DEC-015, Work 16 formed four articles and clarified the common observation condition of Stratbox 06 §5. Coverage/SRC-023 binds docs tree `4aac389c86b49a0861d546b6fbb4eaa2f744b61f`, 46 reachable documents and 128 direct links. DEC-016 separately admits the revised quarterly guide at S on the seven tasks of DEC-001.
+The review target remains the DEC-015 scope on docs tree `4aac389c86b49a0861d546b6fbb4eaa2f744b61f` at `4a52aea9`. Work 12 now covers IN-0091 and IN-0095 in SRC-021–022 and SYN-020–021. Verification/EVD-006 checks the extraction routes for all sixteen studies of G016, including two structural headings and a shared confirmation. This is not a transfer verdict.
 
 ## Next action
 
-Start with the publication alone and follow ENDO-009. Reverse to SRC-023 and verification/EVD-005. Recheck the older joined routes and resolve the scientific reading separately. Reconcile IN-0091 and IN-0095 with SYN-023 while preserving the original evidence cuts. Continue Science under DEC-005.
+Resolve the separate ENDO-009 reading using SRC-023 and verification/EVD-005. For Work 10 compare SYN-020, 021 and 023 with SYN-022, especially the eligibility of the next consumer, the scope of a passed check, and which claim a later withdrawal can change. Keep the emerging IN-0005 and IN-0067 readings on their own cuts. Continue Science under DEC-005.
 
 Check changes per sources/SRC-005. Retain the open routes of SYN-001, ENDO-002 and verification/ENDO-001. Remaining source transfer, cross-product composition and the final LLD examination and audit are open.
