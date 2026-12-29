@@ -30,9 +30,9 @@ A source check applies to the bytes actually interpreted. If a mutable file is r
 
 Suppose an edition calls for three regional books and a national book. The national book is expected to include an issued-credit series for the country. Define its required periods, country, measure, units and frequency before examining the rows that survived rendering.
 
-Distinguish at least these populations.
+Trace the correspondence between these populations. One input can supply many observations, and several observations can contribute to one cell. Their counts need not decrease.
 
-| Population | Failure hidden by using the next smaller set |
+| Population | Failure hidden by a count alone |
 | --- | --- |
 | Expected issue members and observations | A missing book or an entire series disappears from the comparison. |
 | Attempted and acquired inputs | A stopped collection leaves unattempted inputs absent from the failure list. |

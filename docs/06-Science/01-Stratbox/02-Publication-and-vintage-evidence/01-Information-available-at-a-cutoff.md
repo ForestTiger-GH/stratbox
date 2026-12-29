@@ -9,7 +9,7 @@ A **vintage** here means the state of a defined body of information at a specifi
 1. Separate the economic interval from the events by which an observation became usable.
 2. Establish what “latest” means for a specified population of issues.
 3. Examine a revised quarter under two clocks.
-4. Distinguish correction, recalculation and evaluation of a forecast.
+4. Distinguish correction, recalculation, evaluation and the choice to act.
 5. Find the first claim that fails when history is incomplete.
 
 ## 1. The clocks answer different questions
@@ -65,6 +65,10 @@ If B also restates March, use the March operand consistent with B. If B changes 
 If a level of 105 is fixed, growth relative to 100 is 5%. Relative to 102 it is about 2.94%. If growth of 5% is fixed instead, the new projected level is 107.1. A request to “refresh” cannot choose between these meanings. An unlinked author-entered amount can still be read and discussed without any factual database. Its historical basis cannot be inferred from its appearance.
 
 With error defined as forecast less actual, a forecast of 115 has error −1 against a first release of 116 and +1 against a revision to 114. The sign reversal says nothing about a change of mind by the author. A conditional path must be judged under its stated conditions. A target chosen as an objective has no implied forecast probability. One favorable comparison cannot establish forecasting skill.
+
+**What did anyone decide?** Suppose the issued forecast is 115 and the eventual observation is exactly 115. In one history an authorized participant chose to act on the forecast. In a second the participant deferred the choice. The forecast, actual and zero error are identical in both. Even a demonstrated advantage over a benchmark cannot select one history or confer authority to act.
+
+To establish a choice, look for contemporaneous evidence of who could decide, the exact forecast considered, the information and constraints then available, and what was selected for which purpose and period. A recommendation alone leaves the choice open. A record of a choice leaves its execution open. A later favorable outcome cannot supply the missing evidence or settle whether the original reasoning was sound.
 
 An exact reference and a valid observation period still allow a February selection to appear under a January forecast date. Compare the selected occurrence's evidence with the actual forecast information boundary. For a claim of latest eligibility, re-establish the winner at that boundary. A retrospective exercise using later classifications, models or knowledge can be informative when labelled as such. It cannot reconstruct an uncontaminated historical decision merely by changing a date.
 
