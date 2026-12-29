@@ -1,17 +1,18 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SCIENCE
-- Phase Assemble M1–M2, V1–V2 and E1–E2
-- Subject Stratbox calendar increments, information cutoffs and recipient evidence
-- Work 16, SCIENTIFIC_KNOWLEDGE_CORPUS_ASSEMBLY
-- Practice Knowledge Engineering & Synthesis
+- Stage VERIFICATION
+- Phase Science candidate review, return to SCIENCE on a defect
+- Subject Quarter identification, eligible issues and fresh-reader evidence
+- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
+- Practice Evaluation, Verification & Challenge
 - S at `8dd5bc5f7c5713098bc08dd3e28b17742758e59e`, W as in BASELINE
+- Candidate docs tree `61874d438ef5078783f63409e5c43d944ceb5291`
 
 ## Established
 
-Work 14 and 04. Verification VRF-001 supports the bounded contract on `b1027ab3`. The controller admitted only the tasks in decisions/DEC-001. No content or deployment verdict follows.
+Work 16 and 04. Three scientific articles cover the six uses in decisions/DEC-001. Producer checked all six documents and 11 directed navigation pairs in the isolated tree. Coverage/SRC-004 maps uses to premises. Coverage/SRC-003 extends SYN-001 with all 89 groups of IN-0089 and the regional guide. Other scopes remain open. No Science admission yet.
 
 ## Next action
 
-Use DEC-001, synthesis/SYN-002 at `f7b32097`, EVD-001 and the actual source spans. Write the three linked scientific explanations at the designated Stratbox children. Check the six cases from docs alone, record direct grounds in coverage and send that exact cut to Work 18. Broader material remains under sources/SRC-005 and synthesis/SYN-001.
+Evaluate the exact candidate independently with the six DEC-001 challenges, then trace against SYN-002 and coverage/SRC-004. Resolve findings before Work 17. Keep Current How for this case separately bounded by DEC-001 and EVD-001. Recheck deltas per sources/SRC-005. Whole-corpus reading, the remaining role and product coverage, composition and audit are open.
