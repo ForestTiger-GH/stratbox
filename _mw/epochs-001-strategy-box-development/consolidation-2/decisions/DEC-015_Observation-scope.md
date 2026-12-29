@@ -1,0 +1,7 @@
+# Scope for reasoning about a changing selection
+
+The documentation controller admits ENDO-009 at `ffbf90b74deceaf479831cdad90e0375d48bc653` for Work 16 within DEC-005. Verification/VRF-017 supports the four separate questions on that exact basis. The joined route tests whether authorization, joint eligibility, simultaneous observation and a historical receipt can substitute for each other. Each has a separate failure case. Keeping the existing homes with direct entries preserves those tests. A common selection rule for all four would obscure their distinct premises.
+
+Use the U, L, FM and N selections in SYN-022 and the controls in EVD-005 at that cut. Apply the review's explicit observation boundary also to the earlier Stratbox 06 §5. Limit a claim about joint presence to a common observation. This is a clarification at the same owner under DEC-001, with the related current operating instructions subject to their own checks. Preserve the earlier delivery and authorization alternatives. Keep the report comparison in SYN-023 and the later readings of IN-0091 and IN-0095 separate pending reconciliation.
+
+Require the direct use and reverse checks of ENDO-009. The reviewer's independent derivations strengthen the analytical support. Shared sources and model family limit the review. No target choice, evidence of deployment, admission of new prose or release authority follows. Reopen for contradictions, changed instructions, observation conditions, edition identity, grant or control of the history.

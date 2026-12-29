@@ -218,10 +218,15 @@ With permission to write a new location under `wiki`, call `publish_marts(editio
 
 The helper writes a temporary sibling area, rereads each file, checks the destination again and renames the staged directory. It returns paths to the three regional books and one national book. Only these books go into the destination. A caught staging failure can leave no destination. A failure after rename can leave all four correct files in place. A repeat at an existing location is refused.
 
+For recovery, inspect the original destination with read permission. Compare the full set of names, lengths and file contents against the saved expectation. To report that all four matched together, use a view fixed at one point in time or establish that the directory and its members remained unchanged throughout inspection. The helper supplies no such protection for a later reader.
+
+Suppose the first book matches but the second is wrong. After you read the first, someone replaces it with a different version and then corrects the second. Both reads can match although the pair was never correct together. Reading the other two books successfully leaves that discrepancy unresolved.
+
 | Observation after failure | Next action |
 | --- | --- |
 | Destination absent | Establish that no writer remains active. Check residual staging separately. Revalidate the selection, expected bytes and authority before another attempt. |
-| Exact set present | Record verified presence now and the uncertainty of the original return. Avoid repeating the write. |
+| Exact set present in one stable view | Record verified presence at the time covered by the view. Keep the original return unresolved. Avoid repeating the write. |
+| Individual matches without a common view | Record the observations separately. Seek a stable comparison before confirming the set. Leave the effect unresolved and avoid a repeat. |
 | Missing, extra or changed files | Preserve both versions of the evidence. Stop automatic replacement and resolve ownership of the conflicting material. |
 | No independent expectation or no access | Record only what can be observed. Recover the expected set or qualify a new result separately. Leave the prior effect unresolved. |
 
