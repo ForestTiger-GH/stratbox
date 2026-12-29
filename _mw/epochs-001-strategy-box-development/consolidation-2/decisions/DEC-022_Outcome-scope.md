@@ -1,0 +1,7 @@
+# Evidence about a reported outcome
+
+The documentation controller admits the five tasks of ENDO-012 with SYN-033 and verification/EVD-009 at `ece17cf954f9a83706f6ad764840790d693f4d53` for Work 16. Include SYN-039 and coverage/SRC-038 at `ca6dbf7f11a6b02eb82352069281943305077038` on edition-dependent grades. VRF-024 challenged the partition against the corresponding publications, original lines, static controls and independent recomputation. Its author did not form or repair the candidate but shared the model family, examples and framing. This suffices for the reversible organization of these questions.
+
+A single worked solution would keep all numbers together. It would also let a reader take a good fit as proof of the underlying amount and a validated source as evidence of actual exposure. Keep a single joint problem at the Science entry. Preserve distinct direct routes for identification and choice, forecast ranking, exposure across devices and conditional reuse. Include alternative eligibility, open endpoints, a shared budget and a lost body. Preserve the difference between a chosen estimate and independent evidence, including when a grade is reused under a different rule.
+
+The existing forecast, session, receipt and operation owners remain applicable. Reopen for changed premises under VRF-024 or interference with their meanings. Require a separate publication-only reading and check against the actual grounds under Work 18 before admitting the result. No score, hosting arrangement, publisher convention, product rule or final design is selected.
