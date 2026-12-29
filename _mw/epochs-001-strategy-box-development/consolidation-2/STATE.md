@@ -1,19 +1,19 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Challenge the two new Stratbox Science readings on one publication
-- Subject Data roles and evidence of completion under DEC-011
-- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
-- Practice Evaluation, Verification & Challenge
+- Stage SYNTHESIS
+- Phase Reconcile what a reader can infer when components or permissions change
+- Subject Programmatic and human views, participation and public capabilities
+- Work 10, RESEARCH_CORPUS_SYNTHESIS
+- Practice Knowledge Engineering & Synthesis
 - Evidence cut S at `8dd5bc5f7c5713098bc08dd3e28b17742758e59e`, W per BASELINE, method per METHOD-ROUTER
 
 ## Established
 
-Work 16 produced Stratbox 07 and 08 on docs tree `783f6645647c2f98aa6393e84ffb8c7c168b736b` with direct uses and limits in coverage/SRC-014. Verified the producer controls in verification/EVD-003, all 38 documents and 88 distinct direct links. DEC-010 remains the last admission of a joint scientific reading.
+Work 12 on IN-0092 and IN-0084 produced SYN-013 and 014 with coverage/SRC-015 I01–45 and SRC-016 B01–75. Verified both original line partitions. Verification/EVD-004 checks bounded views and independent transfer and notice decisions. The new Stratbox 07 and 08 readings at `58664b0d` still await the Work 18 judgment. DEC-010 remains the last joint admission.
 
 ## Next action
 
-Examine the two reader jobs and combined routes with docs alone. Confirm the direct grounds at G and V after the cold reading. Use ENDO-007 and VRF-013 to challenge membership, recovery, reversibility, common evidence and changed duties. Repair and recheck before admission. Reconcile U, B and H contributions from IN-0092, IN-0084 and IN-0094 as available. DEC-005 keeps Science first.
+Reconcile the U and B findings with SYN-004, 005, 008, 009 and 012. Distinguish loss at settlement from incomplete projection, capability from selection, receipt from notice and proof of absence from missing observation. Keep IN-0094 and IN-0002–0003 on separate routes until bound. Resolve the 07 and 08 examination under DEC-011, then check scientific ownership before further assembly. Keep the order of DEC-005.
 
 Check changes per sources/SRC-005. Retain the open routes of SYN-001, ENDO-002 and verification/ENDO-001. Remaining source transfer, cross-product composition and the final LLD examination and audit are open.
