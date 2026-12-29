@@ -7,3 +7,4 @@ Start with the event whose outcome matters. Then ask which history could establi
 3. [Where can the work run?](03-Execution-placement/01-Placement-and-capacity.md) Compare a direct calculation with an execution that must survive client loss. Check the costs of shared reads, data transfer, capacity and resumption.
 4. [Which effect can continue?](02-Coordination-and-failure-models/02-Transfer-and-notification.md) Compare a confirmed transfer with an unknown notice, then vary the rights to inquire and act.
 5. [Can an apparently unchanged slot be used?](02-Coordination-and-failure-models/03-Conditional-changes-and-past-decisions.md) Compare two observations of vacancy with a past decision about an edition that has since been withdrawn.
+6. [What did a second client actually repeat?](01-Authority-and-work-lifetime/02-Scope-of-an-accepted-request.md) Compare sixteen requests to find changes in the plan that survive agreement on the options, review and package.
