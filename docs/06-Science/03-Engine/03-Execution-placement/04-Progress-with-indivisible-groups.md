@@ -45,7 +45,9 @@ Place three groups of size two and three of size four in six positions. There ar
 
 At four, a six-pass arrangement separates every two from the other twos. The three fours create four gaps, of which three must contain one two each. There are four such arrangements. In every other case one pair of twos can share a pass.
 
-At six, finishing in three passes uses all eighteen slots. Each four needs its own two. Every adjacent pair of positions must therefore be a four and a two, in either order. The three pairs have 2³ = 8 orientations. The other twelve arrangements require a fourth pass. All sizes are even, so increasing any even limit by one does nothing here.
+At six, finishing in three passes uses all eighteen slots. The three fours must occupy separate passes, each with a two. In the fixed order, the passes therefore cover positions 1–2, 3–4 and 5–6. Each of these three pairs must contain one four and one two. Conversely, every arrangement with those pairs fills all three passes exactly. The pairs have 2³ = 8 orientations. The other twelve arrangements require a fourth pass.
+
+For example, the order **4, 2, 2, 4, 4, 2** finishes in three passes. The two twos lie on opposite sides of the first boundary, and the two neighboring fours lie on opposite sides of the second. Requiring the sizes to alternate across those boundaries would count only two of the eight successful orders. All sizes are even, so increasing any even limit by one does nothing here.
 
 At ten, the first pass must take at least eight. With a load of six or less, even a four would still fit. That leaves at most ten for the second pass.
 
