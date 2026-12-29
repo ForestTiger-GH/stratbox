@@ -12,7 +12,7 @@
 
 DEC-030 accepts ENDO-016 at ee5d7dfc for the tasks reviewed in VRF-033. Use SYN-059, EVD-013, 014 and 016, and their direct evidence. The 59 readings through DEC-029 retain their limited uses on docs tree `863439bd15fd2e9a6f18128b24ec98afb4eabf82`.
 
-SRC-062 and SYN-062 cover the 1,182 lines of IN-0077 and distinguish selection, ownership, retention and remaining work. Reconcile with IN-0078 and the separate comparisons in EVD-014 and 015.
+SRC-061 and 062 preserve 207 and 171 groups covering all 738 and 1,182 lines of IN-0078 and 0077 respectively. Reconcile SYN-061 and 062 across O and V with EVD-014 and 015. The final VRF-033 comparison confirms EVD-016 and retains the placement verdict in DEC-030.
 
 ## Next action
 
