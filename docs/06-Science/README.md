@@ -2,6 +2,8 @@
 
 Two readers see the same number. Do they have the same observation, the same forecast or the same decision? Begin with the quantity, then change one condition at a time. Each subject can also be read on its own.
 
+Follow the reasoning across subjects. Each article supplies its own example. A repeated 115 can have a different unit, and a transfer can have a different set of expected members.
+
 | Subject | Question to settle |
 | --- | --- |
 | [Stratbox](01-Stratbox/) | Which measurement, population and issue support this number? How much can be reconstructed, reused or verified? |

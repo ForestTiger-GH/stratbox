@@ -26,7 +26,7 @@ This reasoning requires the publication step, scale, admissible domain, treatmen
 
 ## 2. Boundaries of a threshold claim
 
-Ask whether at least one admissible value meets the condition, and whether at least one violates it. For a nonempty feasible set, only the first means the condition is certain, only the second rules it out, and both mean the evidence is insufficient to decide. Neither calls for a consistency check.
+For a condition defined for every feasible value, ask whether at least one admissible value meets the condition, and whether at least one violates it. For a nonempty feasible set, only the first means the condition is certain, only the second rules it out, and both mean the evidence is insufficient to decide. If neither a satisfying value nor a violating one is possible, the premises are inconsistent. An incomplete search cannot establish that conclusion.
 
 | Feasible set | What is settled under the stated unit rule | A claim still at risk |
 | --- | --- | --- |
