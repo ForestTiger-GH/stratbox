@@ -12,7 +12,7 @@ Now vary each of the eleven by −1, 0 or +1 million. Of 177,147 vectors, 9,417 
 
 | Unaltered | 1 | 3 | 5 | 7 | 9 | 11 |
 | --- | --- | --- | --- | --- | --- | --- |
-| Vectors | 1,260 | 3,192 | 3,990 | 900 | 74 | 1 |
+| Vectors | 1,260 | 3,990 | 3,192 | 900 | 74 | 1 |
 
 A separate count chooses i increases and i decreases in the first nine. For i from zero through four the counts are 1, 72, 756, 1,680 and 630. Their sum is 3,139. The last two have three balancing assignments independently. Agreement with both totals distinguishes a common upward change much better than it distinguishes cancelling errors. Even a complete comparison of all amounts cannot by itself prove the source used the right definitions.
 
