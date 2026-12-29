@@ -2,10 +2,10 @@
 from types import SimpleNamespace
 import pytest
 
-from stratbox.domains.minfin.domain import DOMAIN
-from stratbox.domains.minfin.common.access import allowed_url
-from stratbox.domains.minfin.methods.publications.assessment import assess as _publications_assess
-from stratbox.domains.minfin.methods.publications.discovery import scan as _publications_scan
+from stratbox.domains.russia.minfin.domain import DOMAIN
+from stratbox.domains.russia.minfin.common.access import allowed_url
+from stratbox.domains.russia.minfin.methods.publications.assessment import assess as _publications_assess
+from stratbox.domains.russia.minfin.methods.publications.discovery import scan as _publications_scan
 from stratbox.shared.data.materials.carriers import Material
 from .page_fixtures import official_pages
 

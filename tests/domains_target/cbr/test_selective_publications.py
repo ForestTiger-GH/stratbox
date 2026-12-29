@@ -10,13 +10,13 @@ import pytest
 
 from stratbox.actions.catalog.domains import DomainCatalog
 from stratbox.actions.catalog.selection import resolve_sources
-from stratbox.domains.cbr.domain import DOMAIN
-from stratbox.domains.cbr.methods.publications.selection import select as publications_select
-from stratbox.domains.cbr.methods.publications.discovery import scan as publications_scan
-from stratbox.domains.cbr.methods.publications.requests import prepare_request as publications_prepare_request
-from stratbox.domains.cbr.methods.materials.identification import identify as publications_identify
-from stratbox.domains.cbr.series.reporting_forms.publications import PUBLICATIONS, PUBLICATIONS_SETTINGS
-from stratbox.domains.cbr.series.reporting_forms.f101 import F101
+from stratbox.domains.russia.cbr.domain import DOMAIN
+from stratbox.domains.russia.cbr.methods.publications.selection import select as publications_select
+from stratbox.domains.russia.cbr.methods.publications.discovery import scan as publications_scan
+from stratbox.domains.russia.cbr.methods.publications.requests import prepare_request as publications_prepare_request
+from stratbox.domains.russia.cbr.methods.materials.identification import identify as publications_identify
+from stratbox.domains.russia.cbr.series.reporting_forms.publications import PUBLICATIONS, PUBLICATIONS_SETTINGS
+from stratbox.domains.russia.cbr.series.reporting_forms.f101 import F101
 from stratbox.shared.data.materials.inspection import MaterialInspection
 from stratbox.shared.data.selection import IssueQuery, SourceQuery
 from stratbox.shared.data.assessment import Assessment

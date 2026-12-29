@@ -17,7 +17,7 @@ def record_profile(ref):
     if ref.role != 'records':
         raise ValueError('records.source_role_required')
     if meta.get('tables') and meta.get('publication_channel') in {'bulletin', 'operational'}:
-        from stratbox.domains.rosstat.common.population.records import table_metadata
+        from stratbox.domains.russia.rosstat.common.population.records import table_metadata
         return table_metadata(ref)['schema']
     if meta.get('schema') and meta.get('schema_id') and meta['schema'] != meta['schema_id']:
         raise ValueError('records.ambiguous_schema')
@@ -69,9 +69,9 @@ def record_eligible(space, ref, target, parameters=None, *, anchored=False):
 
 def _offices(data, ref):
     """Expand a wide capture a row at a time without executing another action."""
-    from stratbox.domains.cbr.methods.tables.service_network.bank_offices.observations import _observations
-    from stratbox.domains.cbr.methods.tables.service_network.bank_offices.representation import validate_csv_bytes
-    from stratbox.domains.cbr.methods.interpretation.statistics import observation_row
+    from stratbox.domains.russia.cbr.methods.tables.service_network.bank_offices.observations import _observations
+    from stratbox.domains.russia.cbr.methods.tables.service_network.bank_offices.representation import validate_csv_bytes
+    from stratbox.domains.russia.cbr.methods.interpretation.statistics import observation_row
     from stratbox.sdk.space.acquisition.tables import _cell
 
     count, cells = validate_csv_bytes(data)
@@ -123,10 +123,10 @@ def _rows(data, ref, schema, use, max_rows):
     elif schema == 'statistical.matrix' and meta.get('writer') == 'compact_matrix':
         if use != 'source':
             raise ValueError('records.profile_required')
-        from stratbox.domains.minfin.records import decode
+        from stratbox.domains.russia.minfin.records import decode
         yield from decode(meta['target'], data, issue=meta['issue']).rows
     elif schema and schema.startswith('rosstat.population.') and schema.endswith('.compact'):
-        from stratbox.domains.rosstat.common.population.records import COLUMNS, observations, rows, table_metadata
+        from stratbox.domains.russia.rosstat.common.population.records import COLUMNS, observations, rows, table_metadata
         role, target = ref.member.partition('/')[0], meta['target']
         for row in rows(data, role, target, meta['issue'], metadata=table_metadata(ref),
                         source_hash=meta['source_sha256']):
@@ -196,7 +196,7 @@ def records_dataset(space, ref, box=None):
         from ..execution.fiscal import reopen
         return reopen(meta, space.read(ref))
     if meta.get('writer') == 'compact_matrix':
-        from stratbox.domains.minfin.records import decode
+        from stratbox.domains.russia.minfin.records import decode
         return decode(meta['target'], space.read(ref), issue=meta['issue'])
     if not meta.get('dataset_shell'):
         raise ValueError('records.basis_required')

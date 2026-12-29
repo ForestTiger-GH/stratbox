@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 
 from stratbox.actions.scenarios.kep2.render import PRODUCT, representation_key
-from stratbox.domains.rosstat.common.kep2 import KEP2_INDICATORS, KEP2_MEASURES
+from stratbox.domains.russia.rosstat.common.kep2 import KEP2_INDICATORS, KEP2_MEASURES
 from stratbox.shared.data.expectations import ExpectationSet
 from stratbox.shared.data.materials.carriers import ImmutableMaterialRef
 from stratbox.shared.data.processing import ProcessingBasis, ProcessingGoal, ProcessingRequirement, SourceStateKey

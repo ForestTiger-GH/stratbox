@@ -9,12 +9,12 @@ from datetime import date
 from io import BytesIO
 
 from .support import command
-from stratbox.domains.cbr.products.reporting_forms.output import build_form_sheets, render_form_workbook
-from stratbox.domains.cbr.calculations.reporting_forms.direct_form import build_direct_long
-from stratbox.domains.cbr.products.reporting_forms.excel_settings import build_hierarchical_statement_sheets
-from stratbox.domains.cbr.calculations.reporting_forms.model import get_model_for, load_models
-from stratbox.domains.cbr.methods.tables.reporting_forms.layouts import form802
-from stratbox.domains.cbr.products.reporting_forms.settings import FORM_VIEW_SETTINGS
+from stratbox.domains.russia.cbr.products.reporting_forms.output import build_form_sheets, render_form_workbook
+from stratbox.domains.russia.cbr.calculations.reporting_forms.direct_form import build_direct_long
+from stratbox.domains.russia.cbr.products.reporting_forms.excel_settings import build_hierarchical_statement_sheets
+from stratbox.domains.russia.cbr.calculations.reporting_forms.model import get_model_for, load_models
+from stratbox.domains.russia.cbr.methods.tables.reporting_forms.layouts import form802
+from stratbox.domains.russia.cbr.products.reporting_forms.settings import FORM_VIEW_SETTINGS
 
 
 def _banks() -> pd.DataFrame:

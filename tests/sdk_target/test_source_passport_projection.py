@@ -21,7 +21,7 @@ def test_full_source_lifecycle_and_readiness_are_paged_without_opening_runtime()
         assert first['rows'][0]['publisher_verification'] == 'not_run'
         assert first['rows'][0]['environment'] == 'not_checked'
         assert 'method' not in first['rows'][0]
-        assert 'stratbox.domains.cbr.methods' not in repr(first)
+        assert 'stratbox.domains.russia.cbr.methods' not in repr(first)
         assert box._session is None
         bounded = box.sources.describe(source.id, max_bytes=1024)
         assert len(json.dumps(bounded, ensure_ascii=True, separators=(',', ':')).encode()) <= 1024

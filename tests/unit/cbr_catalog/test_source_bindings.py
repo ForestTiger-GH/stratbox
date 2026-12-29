@@ -4,7 +4,7 @@ import pytest
 from stratbox.actions.catalog.domains import DomainCatalog
 from stratbox.actions.model.methods import MethodRef
 from stratbox.actions.model.targets import SeriesTarget
-from stratbox.domains.cbr.domain import DOMAIN
+from stratbox.domains.russia.cbr.domain import DOMAIN
 from stratbox.sdk import StrategyBox
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.physical import WorkbookEvidence
@@ -107,7 +107,7 @@ def test_standard_extraction_graph_keeps_decode_selection_interpretation_and_val
 
 
 def test_regional_issuance_publications_are_distinct_fixed_workbooks():
-    from stratbox.domains.cbr.methods.tables.statistics.extraction import sheet_variant
+    from stratbox.domains.russia.cbr.methods.tables.statistics.extraction import sheet_variant
 
     families = {
         ('corporate_lending', 'Loans_to_corporations'): {

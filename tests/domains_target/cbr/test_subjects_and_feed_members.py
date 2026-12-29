@@ -7,12 +7,12 @@ from types import SimpleNamespace
 import pytest
 from openpyxl import load_workbook
 
-from stratbox.domains.cbr.calculations.reporting_forms.methods import calculate
-from stratbox.domains.cbr.methods.tables.reporting_forms.extraction import extract
-from stratbox.domains.cbr.methods.views.products import prepare as actions_prepare
-from stratbox.domains.cbr.methods.rendering.products import render as actions_render
-from stratbox.domains.cbr.products._common import ProductSettings
-from stratbox.domains.cbr.common.reporting_forms import F101_TABLE, F135_TABLE, F805_TABLE
+from stratbox.domains.russia.cbr.calculations.reporting_forms.methods import calculate
+from stratbox.domains.russia.cbr.methods.tables.reporting_forms.extraction import extract
+from stratbox.domains.russia.cbr.methods.views.products import prepare as actions_prepare
+from stratbox.domains.russia.cbr.methods.rendering.products import render as actions_render
+from stratbox.domains.russia.cbr.products._common import ProductSettings
+from stratbox.domains.russia.cbr.common.reporting_forms import F101_TABLE, F135_TABLE, F805_TABLE
 from stratbox.shared.data.selection import SubjectChoice
 from stratbox.shared.data.source_context import SourceCoordinate, SourceUse
 from stratbox.shared.data.dbf import DBFField, DBFRecord, DbfEvidence

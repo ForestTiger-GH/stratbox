@@ -114,6 +114,15 @@ retain their original meaning. Recovery verifies storage epoch and exact codec
 requirements before restoring a writable profile. An architecture migration
 does not establish publisher or historical scientific qualification.
 
+For a reviewed publisher package move, a published codec keeps its durable
+format identity only when the exact binding matches the approved declaration.
+This covers its format identity, codec ID, schema, native type set and both
+method references. Changes to any of these fields invalidate that match.
+The executable catalog and prepared plans still identify the current code.
+Existing descriptors, archived values and publication heads remain untouched.
+Restart the interpreter and reuse the profile with its original data roots.
+An unchanged publication day or saved news ID needs no new notification.
+
 Storage epoch remains four. A journal using shared qualification-proof mappings
 declares the required `disjoint-mapping/1` feature in its directory marker before
 writing those bodies. Checkpoint and recovery preserve the marker. Runtimes that

@@ -8,8 +8,8 @@ def test_core_imports():
         'stratbox.actions.catalog.domains', 'stratbox.actions.preparation',
         'stratbox.core.execution', 'stratbox.core.observability',
         'stratbox.core.notifications', 'stratbox.core.storage.filestore',
-        'stratbox.domains.cbr.domain', 'stratbox.domains.fns.domain',
-        'stratbox.domains.minfin.domain', 'stratbox.domains.frank_rg.domain',
-        'stratbox.domains.rosstat.domain',
+        'stratbox.domains.russia.cbr.domain', 'stratbox.domains.russia.fns.domain',
+        'stratbox.domains.russia.minfin.domain', 'stratbox.domains.russia.frank_rg.domain',
+        'stratbox.domains.russia.rosstat.domain',
     ):
         importlib.import_module(module)

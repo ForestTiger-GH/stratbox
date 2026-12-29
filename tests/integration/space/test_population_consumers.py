@@ -3,8 +3,8 @@ from datetime import date
 
 import pytest
 
-from stratbox.domains.rosstat.common.population.editions import BULLETIN, OPERATIONAL
-from stratbox.domains.rosstat.common.population.selection import choose
+from stratbox.domains.russia.rosstat.common.population.editions import BULLETIN, OPERATIONAL
+from stratbox.domains.russia.rosstat.common.population.selection import choose
 from stratbox.sdk import DataSpace
 from stratbox.sdk.analytical.regional.inputs import sources
 from stratbox.sdk.analytical.regional.population import ensure_records

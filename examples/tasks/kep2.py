@@ -9,7 +9,7 @@ first day after the measured month. The caller owns the StrategyBox lifetime.
 from contextlib import ExitStack
 from pathlib import PurePosixPath
 
-from stratbox.domains.rosstat.common.kep2 import KEP2_INDICATORS, KEP2_MEASURES
+from stratbox.domains.russia.rosstat.common.kep2 import KEP2_INDICATORS, KEP2_MEASURES
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.selection import ObservationQuery
 

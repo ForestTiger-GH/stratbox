@@ -26,9 +26,9 @@ with StrategyBox() as box:
     print(box.metrics.explain(("Y2", "M04"), "2026-12-01", use="regional"))
 ```
 
-The [domain vocabulary](../../src/stratbox/domains/fns/common/indicators.py)
+The [domain vocabulary](../../src/stratbox/domains/russia/fns/common/indicators.py)
 defines four concepts with 123 selectable or computable members. The compiled
-catalog owns the published definitions. The [dated bindings](../../src/stratbox/domains/fns/common/bindings.py)
+catalog owns the published definitions. The [dated bindings](../../src/stratbox/domains/russia/fns/common/bindings.py)
 give the physical roles, available profiles, controls and structural gaps.
 A date inversion proposes an issue. The publisher or a retained occurrence
 must still supply the evidence for that issue.

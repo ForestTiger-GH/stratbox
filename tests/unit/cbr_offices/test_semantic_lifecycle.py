@@ -7,7 +7,7 @@ import re
 import pytest
 
 from stratbox.core.commands.products import product_render, view_prepare
-from stratbox.domains.cbr.domain import DOMAIN
+from stratbox.domains.russia.cbr.domain import DOMAIN
 from stratbox.shared.data.materials.carriers import Material
 
 from .helpers import BANK, CAPTURED, HTML, OFFICIAL, bank_evidence, call, compare, context, roundtrip

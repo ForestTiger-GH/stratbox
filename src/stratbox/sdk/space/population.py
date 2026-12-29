@@ -5,9 +5,9 @@ from collections import defaultdict
 from dataclasses import dataclass, replace
 from pathlib import Path
 
-from stratbox.domains.rosstat.common.population.editions import CHANNELS, candidate
-from stratbox.domains.rosstat.common.population.records import MEMBERS
-from stratbox.domains.rosstat.common.population.selection import choose
+from stratbox.domains.russia.rosstat.common.population.editions import CHANNELS, candidate
+from stratbox.domains.russia.rosstat.common.population.records import MEMBERS
+from stratbox.domains.russia.rosstat.common.population.selection import choose
 from stratbox.sdk.space.acquisition.population import qualified, eligible_pair
 from stratbox.sdk.space.intake.tree import _tree
 from stratbox.shared.data.space.refs import FileRef
@@ -150,8 +150,8 @@ def select_population(space, issues=None, *, known_at=None, published_by=None, r
 
 def population_model(universe):
     """Register explicit mappings for the supported region rows only."""
-    from stratbox.domains.rosstat.common.population.editions import BULLETIN
-    from stratbox.domains.rosstat.common.population.records import COMPONENTS
+    from stratbox.domains.russia.rosstat.common.population.editions import BULLETIN
+    from stratbox.domains.russia.rosstat.common.population.records import COMPONENTS
     from stratbox.shared.reference.geography.regional import ROWS
     names = {r.row_id: r.display_ru for r in ROWS if r.kind == "subject"}
     dictionary = universe.register("dictionaries", "population-regions", {"entities": names})
@@ -170,7 +170,7 @@ def population_model(universe):
 
 def extract(target, data, *, issue, roles=("regions",), box=None):
     """Return one or more statistical CSVs without opening a data space."""
-    from stratbox.domains.rosstat.common.population import compact
+    from stratbox.domains.russia.rosstat.common.population import compact
     if box is not None:
         return compact.extract(target, data, issue=issue, roles=roles, box=box)
     from stratbox.sdk import StrategyBox
@@ -180,15 +180,15 @@ def extract(target, data, *, issue, roles=("regions",), box=None):
 
 def import_records(space, directory):
     """Explicit local intake of copied statistical CSVs. No originals or network required."""
-    from stratbox.domains.rosstat.common.population.compact import bound_file
+    from stratbox.domains.russia.rosstat.common.population.compact import bound_file
     from stratbox.sdk.space.acquisition.population import retain_tables
-    from stratbox.domains.rosstat.common.population.editions import COLLECTION
+    from stratbox.domains.russia.rosstat.common.population.editions import COLLECTION
     root = Path(directory)
     if root.is_symlink() or root.parts[-4:] != tuple(COLLECTION.split("/")):
         raise ValueError("population.path_invalid")
     grouped = defaultdict(list)
     for path in sorted(root.glob("*.csv")):
-        from stratbox.domains.rosstat.common.population.compact import identify
+        from stratbox.domains.russia.rosstat.common.population.compact import identify
         target, issue, role = identify(path.name)
         grouped[target, issue].append(path)
     refs = []

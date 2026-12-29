@@ -5,11 +5,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from stratbox.domains.cbr.calculations.industry.actions import calculate
-from stratbox.domains.cbr.calculations.industry.records import (
+from stratbox.domains.russia.cbr.calculations.industry.actions import calculate
+from stratbox.domains.russia.cbr.calculations.industry.records import (
     DEBT, ISSUANCE, PROFILE, SHEETS, derive, verify,
 )
-from stratbox.domains.cbr.common.industry_formulas import AGRICULTURE, COMPONENTS
+from stratbox.domains.russia.cbr.common.industry_formulas import AGRICULTURE, COMPONENTS
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.datasets.coverage import StatisticalCoverage
 from stratbox.shared.data.datasets.statistical import StatisticalTable
@@ -35,7 +35,7 @@ def native(series=DEBT, sheet='debt.rub', *, child=70, edition='a' * 64):
                 dimensions=(('measure', name), ('currency_scope', currency)), metric=metric,
                 value=Decimal(value), value_status='reported', raw_token=str(value),
                 evidence_ref=f'sha256:{edition}#Sheet!{chr(66 + i)}{order + 3}'))
-    from stratbox.domains.cbr.methods.records.workbooks import PROFILE as NATIVE, _coordinate
+    from stratbox.domains.russia.cbr.methods.records.workbooks import PROFILE as NATIVE, _coordinate
     controls = ('workbook',)
     semantics = {}
     if measure == 'overdue':

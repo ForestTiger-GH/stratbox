@@ -14,22 +14,22 @@ from stratbox.actions.model.targets import SeriesTarget
 from stratbox.actions.catalog import catalog_snapshot
 from stratbox.core.observability.diagnostics import normalize_exception
 from stratbox.core.formats.spreadsheets.cells import read_workbook_cells
-from stratbox.domains.cbr.domain import DOMAIN
-from stratbox.domains.cbr.common.escrow import required_indicators
-from stratbox.domains.cbr.methods.tables.project_finance.extraction import extract as escrow_extract
-from stratbox.domains.cbr.methods.tables.corporate_lending.extraction import extract as industries_extract
-from stratbox.domains.cbr.methods.tables.project_finance import columns as ec, rows as er, parser as ep
-from stratbox.domains.cbr.methods.tables.corporate_lending.industry import parsing as ip, schema as isc, geography as ig
-from stratbox.domains.cbr.methods.tables.corporate_lending.industry.selection import resolve_industry_codes
-from stratbox.domains.cbr.methods.tables.corporate_lending.industry.contracts import IndustrySelection
-from stratbox.domains.cbr.methods.tables.corporate_lending.debt import parser as dp, schema as ds
-from stratbox.domains.cbr.methods.tables.corporate_lending.issuance import parser as np
-from stratbox.domains.cbr.methods.publications.corporate_lending import debt as pub, debt_rules as dr, issuance as ni, issuance_rules as nr
-from stratbox.domains.cbr.methods.alignment.corporate_lending.industry.geography import _validate_layout_compatible
-from stratbox.domains.cbr.products.corporate_lending.industry import rendering as ir
-from stratbox.domains.cbr.products.corporate_lending.debt import rendering as dw
-from stratbox.domains.cbr.products.corporate_lending.sors.contracts import SorsPivotRequest, SorsWorkbookRequest
-from stratbox.domains.cbr.products.corporate_lending.sors.views import _resolve_region
+from stratbox.domains.russia.cbr.domain import DOMAIN
+from stratbox.domains.russia.cbr.common.escrow import required_indicators
+from stratbox.domains.russia.cbr.methods.tables.project_finance.extraction import extract as escrow_extract
+from stratbox.domains.russia.cbr.methods.tables.corporate_lending.extraction import extract as industries_extract
+from stratbox.domains.russia.cbr.methods.tables.project_finance import columns as ec, rows as er, parser as ep
+from stratbox.domains.russia.cbr.methods.tables.corporate_lending.industry import parsing as ip, schema as isc, geography as ig
+from stratbox.domains.russia.cbr.methods.tables.corporate_lending.industry.selection import resolve_industry_codes
+from stratbox.domains.russia.cbr.methods.tables.corporate_lending.industry.contracts import IndustrySelection
+from stratbox.domains.russia.cbr.methods.tables.corporate_lending.debt import parser as dp, schema as ds
+from stratbox.domains.russia.cbr.methods.tables.corporate_lending.issuance import parser as np
+from stratbox.domains.russia.cbr.methods.publications.corporate_lending import debt as pub, debt_rules as dr, issuance as ni, issuance_rules as nr
+from stratbox.domains.russia.cbr.methods.alignment.corporate_lending.industry.geography import _validate_layout_compatible
+from stratbox.domains.russia.cbr.products.corporate_lending.industry import rendering as ir
+from stratbox.domains.russia.cbr.products.corporate_lending.debt import rendering as dw
+from stratbox.domains.russia.cbr.products.corporate_lending.sors.contracts import SorsPivotRequest, SorsWorkbookRequest
+from stratbox.domains.russia.cbr.products.corporate_lending.sors.views import _resolve_region
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.physical import WorkbookEvidence
 from stratbox.shared.errors import StratboxValueError, diagnostic_view

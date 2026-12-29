@@ -9,7 +9,7 @@ from decimal import Decimal
 from io import BytesIO, StringIO
 from zipfile import ZipFile
 
-from stratbox.domains.rosstat.common.national_display import BY_KEY, TARGET
+from stratbox.domains.russia.rosstat.common.national_display import BY_KEY, TARGET
 from stratbox.shared.data.harmonisation.evaluate import convert
 
 from .catalogue import catalogue, layout_digest

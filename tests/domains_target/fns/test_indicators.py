@@ -32,8 +32,8 @@ def test_catalog_members_and_dated_controls():
 
 
 def test_bilingual_legal_form_labels_are_bound_to_printed_codes():
-    from stratbox.domains.fns.common.indicators import MEMBERS, _KIND_NAMES
-    from stratbox.domains.fns.common.mappings import KINDS
+    from stratbox.domains.russia.fns.common.indicators import MEMBERS, _KIND_NAMES
+    from stratbox.domains.russia.fns.common.mappings import KINDS
 
     assert _KIND_NAMES.keys() == KINDS.keys()
     assert len(MEMBERS) == 123

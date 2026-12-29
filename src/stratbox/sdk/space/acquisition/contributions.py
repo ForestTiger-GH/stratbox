@@ -3,7 +3,7 @@
 def member_proofs(store, members, budget, *, migration=False):
     from stratbox.sdk.space.acquisition.records import record_profile
     from stratbox.sdk.space.acquisition.population import eligible_pair, qualified
-    from stratbox.domains.rosstat.common.population.records import MEMBERS, SCHEMAS
+    from stratbox.domains.russia.rosstat.common.population.records import MEMBERS, SCHEMAS
     if sum(m.size for m in members) > budget.limits.max_input_bytes:
         raise ValueError("universe.total_input_limit")
     if store.check_receipts(members):
@@ -38,7 +38,7 @@ def member_proofs(store, members, budget, *, migration=False):
 
 def contributions(store, item, profile, max_rows, box):
     from stratbox.sdk.space.acquisition.records import iter_records
-    from stratbox.domains.rosstat.common.population.records import SCHEMAS
+    from stratbox.domains.russia.rosstat.common.population.records import SCHEMAS
     if profile == "legacy.source-observations.v1":
         from stratbox.shared.data.space.observation_csv import decoded_csv
         stream = decoded_csv(store.read(item), max_rows=max_rows)

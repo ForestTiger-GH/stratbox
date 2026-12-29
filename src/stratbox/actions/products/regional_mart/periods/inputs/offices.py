@@ -8,11 +8,11 @@ from io import StringIO
 import re
 from typing import TYPE_CHECKING
 
-from stratbox.domains.cbr.common.csv import csv_rows
-from stratbox.domains.cbr.methods.tables.service_network.bank_offices.parser import MAX_HTML, extract_records
-from stratbox.domains.cbr.methods.tables.service_network.bank_offices.representation import validate_csv_bytes
-from stratbox.domains.cbr.methods.tables.service_network.territorial_offices.parser import convert_xlsx
-from stratbox.domains.cbr.methods.tables.service_network.territorial_offices.representation import validate_csv
+from stratbox.domains.russia.cbr.common.csv import csv_rows
+from stratbox.domains.russia.cbr.methods.tables.service_network.bank_offices.parser import MAX_HTML, extract_records
+from stratbox.domains.russia.cbr.methods.tables.service_network.bank_offices.representation import validate_csv_bytes
+from stratbox.domains.russia.cbr.methods.tables.service_network.territorial_offices.parser import convert_xlsx
+from stratbox.domains.russia.cbr.methods.tables.service_network.territorial_offices.representation import validate_csv
 from stratbox.shared.reference.geography.regional import ROWS
 from stratbox.shared.time.reporting_dates import reporting_date
 

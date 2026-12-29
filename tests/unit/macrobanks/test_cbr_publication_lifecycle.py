@@ -8,7 +8,7 @@ from openpyxl import Workbook
 
 from stratbox.actions.model.targets import SeriesTarget
 from stratbox.core.storage.filestore import LocalFileStore
-from stratbox.domains.cbr.domain import DOMAIN
+from stratbox.domains.russia.cbr.domain import DOMAIN
 from stratbox.sdk import StrategyBox
 from stratbox.shared.data.materials.acquisition import representation_identity
 from stratbox.shared.data.materials.acquisition import FetchEvidence, request_identity

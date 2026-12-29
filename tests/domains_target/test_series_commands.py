@@ -1,14 +1,14 @@
 """Preserve subject-specific settings and parameter surfaces in shared command builders."""
-from stratbox.domains.cbr.domain import DOMAIN as CBR
-from stratbox.domains.frank_rg.domain import DOMAIN as FRANK
-from stratbox.domains.minfin.domain import DOMAIN as MINFIN
+from stratbox.domains.russia.cbr.domain import DOMAIN as CBR
+from stratbox.domains.russia.frank_rg.domain import DOMAIN as FRANK
+from stratbox.domains.russia.minfin.domain import DOMAIN as MINFIN
 
 
 def test_cbr_statistical_bindings_are_series_local():
     matched = []
     for series in CBR.series.values():
         command = series.commands.get('command.table.interpret')
-        if not command or command.method.locator != 'stratbox.domains.cbr.methods.interpretation.statistics:interpret':
+        if not command or command.method.locator != 'stratbox.domains.russia.cbr.methods.interpretation.statistics:interpret':
             continue
         if not hasattr(command.settings, 'corporate'):
             continue

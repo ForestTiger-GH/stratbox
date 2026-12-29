@@ -4,11 +4,11 @@ from dataclasses import replace
 import pytest
 
 from stratbox.actions.model.targets import CalculationTarget, ProductTarget
-from stratbox.domains.cbr.calculations.sors import stages
-from stratbox.domains.cbr.calculations.sors.assembly import _identities
-from stratbox.domains.cbr.calculations.sors.contracts import SorsRunConfig, SorsOptimizationConfig, SorsCrosswalkConfig
-from stratbox.domains.cbr.calculations.sors.identity import seal_content, validate_content
-from stratbox.domains.cbr.calculations.sors.serialization import encode, decode
+from stratbox.domains.russia.cbr.calculations.sors import stages
+from stratbox.domains.russia.cbr.calculations.sors.assembly import _identities
+from stratbox.domains.russia.cbr.calculations.sors.contracts import SorsRunConfig, SorsOptimizationConfig, SorsCrosswalkConfig
+from stratbox.domains.russia.cbr.calculations.sors.identity import seal_content, validate_content
+from stratbox.domains.russia.cbr.calculations.sors.serialization import encode, decode
 from stratbox.sdk import StrategyBox
 from test_snapshots import small_complete_bundle, strict_context
 from support import execute_model_methods

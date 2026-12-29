@@ -3,18 +3,18 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from stratbox.domains.cbr.calculations.sors.contracts import SorsCrosswalkConfig
-from stratbox.domains.cbr.calculations.sors.inputs.contracts import SorsSourceBundle
-import stratbox.domains.cbr.calculations.sors.crosswalk.analysis as operations
-from stratbox.domains.cbr.calculations.sors.linear.highs import SolveResult
-from stratbox.domains.cbr.calculations.sors.metrics import METRIC_NAMES_RU
-from stratbox.domains.cbr.calculations.sors.metrics import METRIC_ORDER
-from stratbox.domains.cbr.calculations.sors.registries.okved2 import read_okved2_classes
-from stratbox.domains.cbr.calculations.sors.registries.publication_categories import build_publication_categories
-from stratbox.domains.cbr.calculations.sors.registries.publication_categories import enrich_okved2_classes
-from stratbox.domains.cbr.calculations.sors.results import SorsRestorationResult
-from stratbox.domains.cbr.calculations.sors.results import SorsRunSummary
-from stratbox.domains.cbr.calculations.sors.schema import TARGET_METRICS
+from stratbox.domains.russia.cbr.calculations.sors.contracts import SorsCrosswalkConfig
+from stratbox.domains.russia.cbr.calculations.sors.inputs.contracts import SorsSourceBundle
+import stratbox.domains.russia.cbr.calculations.sors.crosswalk.analysis as operations
+from stratbox.domains.russia.cbr.calculations.sors.linear.highs import SolveResult
+from stratbox.domains.russia.cbr.calculations.sors.metrics import METRIC_NAMES_RU
+from stratbox.domains.russia.cbr.calculations.sors.metrics import METRIC_ORDER
+from stratbox.domains.russia.cbr.calculations.sors.registries.okved2 import read_okved2_classes
+from stratbox.domains.russia.cbr.calculations.sors.registries.publication_categories import build_publication_categories
+from stratbox.domains.russia.cbr.calculations.sors.registries.publication_categories import enrich_okved2_classes
+from stratbox.domains.russia.cbr.calculations.sors.results import SorsRestorationResult
+from stratbox.domains.russia.cbr.calculations.sors.results import SorsRunSummary
+from stratbox.domains.russia.cbr.calculations.sors.schema import TARGET_METRICS
 
 
 def _published_row(
@@ -212,8 +212,8 @@ class _FeasibilitySession:
 
 def test_full_crosswalk_commands_accept_only_equation_identified_values(monkeypatch):
     from dataclasses import replace
-    from stratbox.domains.cbr.calculations.sors.identity import seal_content
-    from stratbox.domains.cbr.calculations.sors.crosswalk.mapping import capture_mapping_inputs, mapping_content_fingerprint
+    from stratbox.domains.russia.cbr.calculations.sors.identity import seal_content
+    from stratbox.domains.russia.cbr.calculations.sors.crosswalk.mapping import capture_mapping_inputs, mapping_content_fingerprint
     from support import execute_model_methods
     monkeypatch.setattr(operations, 'HighsSession', _FeasibilitySession)
     strict = _strict_with_bundle()
@@ -253,9 +253,9 @@ def test_restore_rejects_changed_source_parameters_and_grids():
     from dataclasses import replace
     from types import SimpleNamespace
     import pytest
-    from stratbox.domains.cbr.calculations.sors.contracts import SorsRunConfig
-    from stratbox.domains.cbr.calculations.sors.stages import model_inputs
-    from stratbox.domains.cbr.calculations.sors.identity import seal_content, validate_content
+    from stratbox.domains.russia.cbr.calculations.sors.contracts import SorsRunConfig
+    from stratbox.domains.russia.cbr.calculations.sors.stages import model_inputs
+    from stratbox.domains.russia.cbr.calculations.sors.identity import seal_content, validate_content
     config = SorsRunConfig(as_of_date="2026-06-01")
     fixture = seal_content(replace(_strict_with_bundle().source_bundle,
         as_of_date=config.as_of_date, publication_step=config.publication_step))

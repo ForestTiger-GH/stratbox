@@ -4,10 +4,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from stratbox.domains.fns.common.publications import LEGAL_PUBLICATION as LEGAL, SME_PUBLICATION as SME
-from stratbox.domains.fns.methods.publications.assessment import assess
-from stratbox.domains.fns.methods.publications.discovery import scan_legal, scan_sme
-from stratbox.domains.fns.methods.publications.requests import prepare_request
+from stratbox.domains.russia.fns.common.publications import LEGAL_PUBLICATION as LEGAL, SME_PUBLICATION as SME
+from stratbox.domains.russia.fns.methods.publications.assessment import assess
+from stratbox.domains.russia.fns.methods.publications.discovery import scan_legal, scan_sme
+from stratbox.domains.russia.fns.methods.publications.requests import prepare_request
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.selection import IssueQuery
 

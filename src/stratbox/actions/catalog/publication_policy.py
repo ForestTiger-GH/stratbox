@@ -28,8 +28,10 @@ _PUBLICATION_ACTIONS = {_WATCH, _COLLECT, _RENDER, _RENDER_COMMAND,
                         'command.publication.state.read', 'command.publication.record'}
 
 
-def restricted_feeds(domains):
-    for domain in domains.domains.values():
+def restricted_feeds(domains, *, group=None):
+    """Select monitoring feeds by the domain that declares each publication."""
+    for name in domains.list(group=group):
+        domain = domains.domains[name]
         for feed in domain.common.get('publications', {}).values():
             if feed.purpose != 'data':
                 yield feed

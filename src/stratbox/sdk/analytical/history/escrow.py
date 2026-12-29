@@ -5,8 +5,8 @@ import json
 from datetime import date
 from pathlib import Path, PurePath
 
-from stratbox.domains.cbr.common.escrow import COVERAGE_GROUPS, ESCROW_INDICATOR_SPECS, REVEALED_INDICATORS, source_indicators
-from stratbox.domains.cbr.methods.tables.project_finance.coverage import coverage as measure_coverage, observations as source_readings
+from stratbox.domains.russia.cbr.common.escrow import COVERAGE_GROUPS, ESCROW_INDICATOR_SPECS, REVEALED_INDICATORS, source_indicators
+from stratbox.domains.russia.cbr.methods.tables.project_finance.coverage import coverage as measure_coverage, observations as source_readings
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.expectations import ExpectationSet, member_key
@@ -154,7 +154,7 @@ def run(context, *, date_from=None, date_to=None, regions_mode='latest', custom_
         if item is None:
             return
         if managed:
-            from stratbox.domains.cbr.methods.views.issue_books import escrow_column
+            from stratbox.domains.russia.cbr.methods.views.issue_books import escrow_column
             columns[issue] = escrow_column(item.dataset, item.accepted)
         publication = issue_summary(item)
         observed_indicators, geography, revealed_basis = set(), {}, {}
@@ -228,7 +228,7 @@ def run(context, *, date_from=None, date_to=None, regions_mode='latest', custom_
         parameters = {'regions': regions, 'geography_issue': geographic_issue,
                       'require_complete_history': not allow_partial}
         if managed:
-            from stratbox.domains.cbr.methods.views.issue_books import escrow_view
+            from stratbox.domains.russia.cbr.methods.views.issue_books import escrow_view
             context.stage('products', 'workbook', 'preparing_history')
             periods = tuple(sorted(columns))
             observations = sum(len(column.rows) for column in columns.values())

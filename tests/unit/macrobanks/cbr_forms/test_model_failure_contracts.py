@@ -3,12 +3,12 @@ import pandas as pd
 import pytest
 
 from stratbox.core.observability.diagnostics import normalize_exception
-from stratbox.domains.cbr.errors.reporting_forms import DEFINITIONS
-from stratbox.domains.cbr.calculations.reporting_forms.model import MODEL_COLUMNS, validate_model
-from stratbox.domains.cbr.calculations.reporting_forms.formula import _terms
-from stratbox.domains.cbr.products.reporting_forms.output import build_form_sheets
-from stratbox.domains.cbr.products.reporting_forms.wide import build_wide_table
-from stratbox.domains.cbr.products.reporting_forms.excel_settings import (
+from stratbox.domains.russia.cbr.errors.reporting_forms import DEFINITIONS
+from stratbox.domains.russia.cbr.calculations.reporting_forms.model import MODEL_COLUMNS, validate_model
+from stratbox.domains.russia.cbr.calculations.reporting_forms.formula import _terms
+from stratbox.domains.russia.cbr.products.reporting_forms.output import build_form_sheets
+from stratbox.domains.russia.cbr.products.reporting_forms.wide import build_wide_table
+from stratbox.domains.russia.cbr.products.reporting_forms.excel_settings import (
     _hierarchy_levels, _matrix, build_hierarchical_data, build_hierarchical_statement_sheets,
 )
 from stratbox.shared.errors import StratboxError, standard_error_catalog

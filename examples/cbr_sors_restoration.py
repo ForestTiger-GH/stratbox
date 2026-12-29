@@ -12,9 +12,9 @@ from pathlib import Path
 from stratbox.sdk import StrategyBox
 from stratbox.actions.model.targets import SeriesTarget, CalculationTarget, ProductTarget
 from stratbox.shared.data.materials.carriers import Material
-from stratbox.domains.cbr.calculations.sors import SORS
-from stratbox.domains.cbr.calculations.sors.results import SorsRestorationResult
-from stratbox.domains.cbr.calculations.sors.contracts import (
+from stratbox.domains.russia.cbr.calculations.sors import SORS
+from stratbox.domains.russia.cbr.calculations.sors.results import SorsRestorationResult
+from stratbox.domains.russia.cbr.calculations.sors.contracts import (
     SorsRunConfig, SorsOptimizationConfig, SorsCrosswalkConfig,
 )
 

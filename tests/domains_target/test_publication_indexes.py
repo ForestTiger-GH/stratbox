@@ -7,12 +7,12 @@ import pytest
 
 from stratbox.actions.catalog import DomainCatalog
 from stratbox.actions.model.targets import FeedTarget
-from stratbox.domains.domrf import domain as dom
-from stratbox.domains.domrf.methods.publications import scan as archive
-from stratbox.domains.jpmorgan import domain as jpm
-from stratbox.domains.jpmorgan.methods.publications import scan as research
-from stratbox.domains.mineconomy import domain as med
-from stratbox.domains.mineconomy.methods.publications import scan as forecasts
+from stratbox.domains.russia.domrf import domain as dom
+from stratbox.domains.russia.domrf.methods.publications import scan as archive
+from stratbox.domains.world.jpmorgan import domain as jpm
+from stratbox.domains.world.jpmorgan.methods.publications import scan as research
+from stratbox.domains.russia.mineconomy import domain as med
+from stratbox.domains.russia.mineconomy.methods.publications import scan as forecasts
 from stratbox.sdk import StrategyBox
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.publication_indexes import assess, prepare_request, select

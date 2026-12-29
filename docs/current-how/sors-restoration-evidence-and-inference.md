@@ -2,7 +2,7 @@
 
 SORS reconstructs `CORPORATE_TOTAL × region × OKVED2 class × metric` from official
 corporate, SME and individual entrepreneur publications. The current action
-bindings live in `domains/cbr/calculations/sors/catalog.py`; the standard
+bindings live in `domains/russia/cbr/calculations/sors/__init__.py`; the standard
 operation owns every loop. [Inputs and replay](cbr-sors-snapshots.md) describes
 the supported SDK route and retained values.
 

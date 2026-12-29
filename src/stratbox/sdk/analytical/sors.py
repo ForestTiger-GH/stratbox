@@ -8,10 +8,10 @@ import json
 from types import MappingProxyType
 from typing import Mapping
 
-from stratbox.domains.cbr.calculations.sors.inputs.dependencies import DEPENDENCIES
-from stratbox.domains.cbr.calculations.sors.inputs.model_tables import admit_worksheets, model_sources, model_tables
-from stratbox.domains.cbr.methods.records.workbooks import PROFILE as NATIVE
-from stratbox.domains.cbr.calculations.sors.records import (
+from stratbox.domains.russia.cbr.calculations.sors.inputs.dependencies import DEPENDENCIES
+from stratbox.domains.russia.cbr.calculations.sors.inputs.model_tables import admit_worksheets, model_sources, model_tables
+from stratbox.domains.russia.cbr.methods.records.workbooks import PROFILE as NATIVE
+from stratbox.domains.russia.cbr.calculations.sors.records import (
     PROFILE, SCHEMA, SERIES, TABLES, project, validate_records,
 )
 from stratbox.shared.data.codecs.identity import fingerprint

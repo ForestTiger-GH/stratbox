@@ -3,19 +3,19 @@ from dataclasses import fields, replace
 from types import SimpleNamespace
 from pathlib import Path
 
-from stratbox.domains.cbr.calculations.sors import stages
-from stratbox.domains.cbr.calculations.sors.inputs.contracts import SorsSourceInputs
-from stratbox.domains.cbr.calculations.sors.inputs.dependencies import DEPENDENCIES
-from stratbox.domains.cbr.calculations.sors.identity import seal_content
+from stratbox.domains.russia.cbr.calculations.sors import stages
+from stratbox.domains.russia.cbr.calculations.sors.inputs.contracts import SorsSourceInputs
+from stratbox.domains.russia.cbr.calculations.sors.inputs.dependencies import DEPENDENCIES
+from stratbox.domains.russia.cbr.calculations.sors.identity import seal_content
 
 
 def interpreted_sources(files):
     from stratbox.core.formats.spreadsheets.cells import read_workbook_cells
-    from stratbox.domains.cbr.domain import DOMAIN
-    from stratbox.domains.cbr.methods.tables.statistics.extraction import SourceWorkbook
-    from stratbox.domains.cbr.methods.tables.corporate_lending.observations import extract_observations
-    from stratbox.domains.cbr.methods.tables.corporate_lending.debt.parser import parse_cbr_0105a_debt_corp_excel_bytes
-    from stratbox.domains.cbr.common.contracts import SourceContentEvidence
+    from stratbox.domains.russia.cbr.domain import DOMAIN
+    from stratbox.domains.russia.cbr.methods.tables.statistics.extraction import SourceWorkbook
+    from stratbox.domains.russia.cbr.methods.tables.corporate_lending.observations import extract_observations
+    from stratbox.domains.russia.cbr.methods.tables.corporate_lending.debt.parser import parse_cbr_0105a_debt_corp_excel_bytes
+    from stratbox.domains.russia.cbr.common.contracts import SourceContentEvidence
     from stratbox.shared.data.tables import table_identity
     from stratbox.shared.evidence import SourcePayload, UsedInputReceipt
     values = {}
@@ -43,7 +43,7 @@ def interpreted_sources(files):
 def execute_model_methods(source, config, *, crosswalk=False):
     """Mirror authored standard route explicitly; no application facade involved."""
     if crosswalk:
-        from stratbox.domains.cbr.calculations.sors.crosswalk import stages as actions
+        from stratbox.domains.russia.cbr.calculations.sors.crosswalk import stages as actions
     else:
         actions = stages
     context = SimpleNamespace(parameters={'config': config}, checkpoint=lambda: None)

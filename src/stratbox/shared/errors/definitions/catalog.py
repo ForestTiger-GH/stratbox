@@ -13,4 +13,5 @@ DEFINITIONS = (
     ErrorDefinition('catalog.target_unknown', ErrorCategory.CATALOG, 'Target unknown', 'No domain record matches the requested target identity and kind in the selected domain catalog.', 'stratbox.shared.catalog', context_schema={'subject': ContextField('reference')}),
     ErrorDefinition('catalog.unknown_action', ErrorCategory.CATALOG, 'Unknown action', 'The requested action identifier is absent from the selected immutable action catalog.', 'stratbox.actions.catalog.definitions', context_schema={'subject': ContextField('reference')}),
     ErrorDefinition('catalog.unknown_domain', ErrorCategory.CATALOG, 'Unknown domain', 'The unknown domain condition is established by _load_domains when name not in DOMAINS.', 'stratbox.actions.catalog.domains', context_schema={'subject': ContextField('reference')}),
+    ErrorDefinition('catalog.unknown_domain_group', ErrorCategory.CATALOG, 'Unknown publisher group', 'Choose russia or world, or omit the group to select all active domains.', 'stratbox.actions.catalog.domains'),
 )

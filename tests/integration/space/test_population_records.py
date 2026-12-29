@@ -4,8 +4,8 @@ from io import BytesIO
 import pytest
 from openpyxl import Workbook
 
-from stratbox.domains.rosstat.common.population.editions import OPERATIONAL, BULLETIN, candidate
-from stratbox.domains.rosstat.common.population.records import rows, table_metadata
+from stratbox.domains.russia.rosstat.common.population.editions import OPERATIONAL, BULLETIN, candidate
+from stratbox.domains.russia.rosstat.common.population.records import rows, table_metadata
 from stratbox.sdk import DataSpace
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.errors.failures import ExecutionFailure
@@ -242,7 +242,7 @@ def test_reviewed_import_paths_are_rechecked_before_publication(tmp_path):
 def _historical_books(year):
     from openpyxl import load_workbook
     import xlwt
-    from stratbox.domains.rosstat.common.population.editions import LAYOUTS
+    from stratbox.domains.russia.rosstat.common.population.editions import LAYOUTS
 
     edition = LAYOUTS[BULLETIN, year]
     source = load_workbook(BytesIO(january(int(year))))
@@ -312,8 +312,8 @@ def test_unqualified_archive_never_commits_partial_records(tmp_path, fault):
 def test_archived_subjects_in_persons_share_municipal_evidence():
     year, expected = "2012", 84
     import xlwt
-    from stratbox.domains.rosstat.common.population.editions import LAYOUTS
-    from stratbox.domains.rosstat.common.population.records import observations
+    from stratbox.domains.russia.rosstat.common.population.editions import LAYOUTS
+    from stratbox.domains.russia.rosstat.common.population.records import observations
     from stratbox.sdk import StrategyBox
     from tests.core_target.test_physical_streaming import zip_bytes
 
@@ -381,7 +381,7 @@ def test_repeated_regional_header_requires_agreement(repeat_total):
 
 
 def test_compact_detached_replay_without_originals(tmp_path):
-    from stratbox.domains.rosstat.common.population.compact import read_file, identify, filename
+    from stratbox.domains.russia.rosstat.common.population.compact import read_file, identify, filename
     from stratbox.sdk.space.population import extract
     raw = extract(BULLETIN, january(2024), issue="2024")["regions"]
     directory = tmp_path / "copy/russia/authorities/rosstat/population-municipalities"
@@ -415,7 +415,7 @@ def test_region_only_ignores_damaged_unrequested_municipal_sheet():
 @pytest.mark.parametrize("filename", ["2024_POPULATION-AVG-OP.csv", "2024-02-01_POPULATION.csv",
     "2024-01-01_POPULATION-OP-MUN.csv", "2012_POPULATION-AVG.csv", "2026-01-01_POPULATION.csv"])
 def test_population_filename_requires_proved_role_and_issue(filename):
-    from stratbox.domains.rosstat.common.population.compact import identify
+    from stratbox.domains.russia.rosstat.common.population.compact import identify
     with pytest.raises(ValueError):
         identify(filename)
 
@@ -424,10 +424,10 @@ def test_legacy_import_is_verified_before_publication_and_replayable(tmp_path):
     import csv
     from io import StringIO
     from hashlib import sha256
-    from stratbox.domains.rosstat.common.population.editions import ASSETS, COLLECTION, LAYOUTS
-    from stratbox.domains.rosstat.common.population.records import canonical, row_key
-    from stratbox.domains.rosstat.methods.population.legacy import COLUMNS
-    from stratbox.domains.rosstat.methods.population.values import territory
+    from stratbox.domains.russia.rosstat.common.population.editions import ASSETS, COLLECTION, LAYOUTS
+    from stratbox.domains.russia.rosstat.common.population.records import canonical, row_key
+    from stratbox.domains.russia.rosstat.methods.population.legacy import COLUMNS
+    from stratbox.domains.russia.rosstat.methods.population.values import territory
     from stratbox.sdk.space.intake.population import migrate_records
     from stratbox.sdk.space.population import extract
 
@@ -490,7 +490,7 @@ def test_mapping_evidence_is_separate_and_preserves_terson_text():
 
 
 def test_metric_selection_distinguishes_channel_and_issue_from_mean_year():
-    from stratbox.domains.rosstat.common.population.compact import align, plan_fields
+    from stratbox.domains.russia.rosstat.common.population.compact import align, plan_fields
     from stratbox.sdk.space.population import extract
     raw = extract(BULLETIN, january(2024), issue=2024, roles=("averages",))["averages"]
     code = "bulletin.population_mean.urban"

@@ -4,7 +4,7 @@ from dataclasses import replace
 import pytest
 
 from stratbox.actions.model import DomainSpec, MethodRef, PayloadCodecSpec
-from stratbox.domains.cbr.payloads import (
+from stratbox.domains.russia.cbr.payloads import (
     CBR_NATIVE_TYPES, PAYLOAD_CODECS, SORS_NATIVE_TYPES,
     sors_decode, sors_encode, standard_decode, standard_encode,
 )
@@ -16,7 +16,7 @@ from stratbox.shared.errors import StratboxValueError
 def test_codec_identity_binds_version_selectors_and_trusted_methods():
     selected = PAYLOAD_CODECS[0]
     assert selected.identity != replace(selected, schema=2).identity
-    assert selected.identity != replace(selected, decoder=MethodRef('stratbox.domains.cbr.payloads:sors_decode')).identity
+    assert selected.identity != replace(selected, decoder=MethodRef('stratbox.domains.russia.cbr.payloads:sors_decode')).identity
     assert selected.identity != replace(selected, native_type_ids=selected.native_type_ids[:-1]).identity
     assert selected.identity == replace(selected, native_type_ids=tuple(reversed(selected.native_type_ids))).identity
 
@@ -37,8 +37,8 @@ def test_domain_cannot_bind_two_decoders_to_one_selector():
 
 
 def test_declared_native_selectors_match_supported_scientific_vocabularies():
-    from stratbox.domains.cbr.codecs import _TYPES
-    from stratbox.domains.cbr.calculations.sors.serialization import _CLASSES
+    from stratbox.domains.russia.cbr.codecs import _TYPES
+    from stratbox.domains.russia.cbr.calculations.sors.serialization import _CLASSES
     assert set(CBR_NATIVE_TYPES) == {semantic_type_id(cls) for cls in _TYPES
         if semantic_type_id(cls).startswith('domain.cbr.')}
     assert set(SORS_NATIVE_TYPES) == {semantic_type_id(cls) for cls in _CLASSES
@@ -46,7 +46,7 @@ def test_declared_native_selectors_match_supported_scientific_vocabularies():
 
 
 def test_standard_native_codec_is_bounded_and_roundtrips_exactly():
-    from stratbox.domains.cbr.methods.tables.corporate_lending.industry.contracts import IndustrySelection
+    from stratbox.domains.russia.cbr.methods.tables.corporate_lending.industry.contracts import IndustrySelection
     value = IndustrySelection()
     encoded = standard_encode(value, max_bytes=1024**2)
     restored = standard_decode(encoded, max_bytes=len(encoded))
@@ -66,7 +66,7 @@ def test_payload_cannot_choose_an_arbitrary_type_or_duplicate_envelope_key():
 
 
 def test_sors_native_codec_preserves_exact_config_and_enforces_read_budget():
-    from stratbox.domains.cbr.calculations.sors.contracts import SorsRunConfig
+    from stratbox.domains.russia.cbr.calculations.sors.contracts import SorsRunConfig
     value = SorsRunConfig('2026-06-01')
     encoded = sors_encode(value, max_bytes=1024**2)
     restored = sors_decode(encoded, max_bytes=len(encoded))

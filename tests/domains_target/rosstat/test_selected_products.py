@@ -7,8 +7,8 @@ from types import SimpleNamespace
 import pytest
 from openpyxl import load_workbook
 
-from stratbox.domains.rosstat.methods.views.monthly import monthly as _products_monthly
-from stratbox.domains.rosstat.methods.rendering.monthly import render_monthly_workbook as _products_render_monthly_workbook
+from stratbox.domains.russia.rosstat.methods.views.monthly import monthly as _products_monthly
+from stratbox.domains.russia.rosstat.methods.rendering.monthly import render_monthly_workbook as _products_render_monthly_workbook
 from stratbox.shared.data.selection import ObservationQuery
 from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.data.datasets.models import SourceDataset

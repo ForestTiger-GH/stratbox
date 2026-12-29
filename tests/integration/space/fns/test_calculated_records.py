@@ -3,9 +3,9 @@ from dataclasses import replace
 
 import pytest
 
-from stratbox.domains.fns.calculations.register_subtotals import subtotal
-from stratbox.domains.fns.common.record_profiles import PROFILES
-from stratbox.domains.fns.methods.records import project, read_wide
+from stratbox.domains.russia.fns.calculations.register_subtotals import subtotal
+from stratbox.domains.russia.fns.common.record_profiles import PROFILES
+from stratbox.domains.russia.fns.methods.records import project, read_wide
 from stratbox.sdk import DataSpace, StrategyBox
 from stratbox.sdk.space.acquisition.sources import invoke
 from stratbox.shared.data.space.statistical_csv import encode_group, verify_group

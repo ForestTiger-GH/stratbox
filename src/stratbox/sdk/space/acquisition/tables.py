@@ -8,7 +8,7 @@ from hashlib import sha256
 from io import StringIO
 from pathlib import PurePosixPath
 
-from stratbox.domains.cbr.methods.tables.service_network.bank_offices.representation import (
+from stratbox.domains.russia.cbr.methods.tables.service_network.bank_offices.representation import (
     serialize_csv, validate_csv_bytes,
 )
 from stratbox.shared.data.archives import ArchiveMemberSelection

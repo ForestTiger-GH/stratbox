@@ -5,8 +5,8 @@ from datetime import date, timedelta
 from decimal import Decimal
 import pytest
 
-from stratbox.domains.cbr.methods.rendering.industries import _ORDER
-from stratbox.domains.cbr.methods.views.issue_books import Column, industry_view
+from stratbox.domains.russia.cbr.methods.rendering.industries import _ORDER
+from stratbox.domains.russia.cbr.methods.views.issue_books import Column, industry_view
 from stratbox.shared.data.codecs.canonical import canonical_chunks, canonical_tree
 from stratbox.shared.data.state_evidence import AcceptedUseRef
 from stratbox.shared.errors import StratboxValueError

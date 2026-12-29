@@ -5,8 +5,8 @@ import json
 
 import pytest
 
-from stratbox.domains.cbr.common.publications import ESCROW_INDEX, SORS_INDEX, TERRITORIAL_INDEX
-from stratbox.domains.fns.common.access import LEGAL_INDEX, SME_DATA, SME_INDEX
+from stratbox.domains.russia.cbr.common.publications import ESCROW_INDEX, SORS_INDEX, TERRITORIAL_INDEX
+from stratbox.domains.russia.fns.common.access import LEGAL_INDEX, SME_DATA, SME_INDEX
 from stratbox.sdk import DataSpace
 from stratbox.sdk.analytical.regional.prepare import _issues, prepare
 from tests.domains_target.fns.fixtures import encoded, fixture

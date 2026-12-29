@@ -104,7 +104,7 @@ def test_rosstat_native_index_base_remains_attached_to_growth():
 
 
 def test_rosstat_growth_binding_requires_native_percent_units_and_scale():
-    from stratbox.domains.rosstat.calculations.methods.index_growth import percent_index_growth
+    from stratbox.domains.russia.rosstat.calculations.methods.index_growth import percent_index_growth
     spec = settings('rosstat', 'rosstat.index_growth', 'command.calculate.index')
     context = SimpleNamespace(parameters={}, checkpoint=lambda: None)
     value = row('production.yoy_index', 105, ('2026-01-01', '2026-01-31'),

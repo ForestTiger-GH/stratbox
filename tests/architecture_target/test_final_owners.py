@@ -45,10 +45,39 @@ def test_retired_runtime_owners_are_removed():
     for name in ('capabilities', 'operations', 'composition', 'domains/registry', 'core/operations', 'core/capabilities', 'core/resources'):
         assert not (PACKAGE / name).exists(), name
     assert not list((PACKAGE / 'domains').rglob('profiles.py'))
-    for domain in (PACKAGE/'domains').iterdir():
-        if domain.is_dir():
-            for owner in ('operations','capabilities','publications','tables','integration','analytics'):
-                assert not (domain/owner).exists(),str(domain/owner)
+    from stratbox.actions.catalog.domains import DOMAIN_GROUPS
+    from scripts.check_release_integrity import check_publisher_layout
+    assert not check_publisher_layout(PACKAGE / 'domains', DOMAIN_GROUPS)
+
+
+def test_publisher_manifest_matches_all_and_only_grouped_package_roots():
+    from stratbox.actions.catalog.domains import DOMAINS, DOMAIN_GROUPS
+    publishers = PACKAGE / 'domains'
+    found = {path.relative_to(publishers).as_posix() for path in publishers.glob('*/*/domain.py')}
+    assert found == {f'{group}/{name}/domain.py' for name, group in DOMAIN_GROUPS.items()}
+    assert not list(publishers.glob('*/domain.py'))
+    assert set(DOMAINS) == set(DOMAIN_GROUPS)
+    for name, locator in DOMAINS.items():
+        module, attr = locator.split(':')
+        assert getattr(import_module(module), attr).id == name
+
+
+def test_release_guard_detects_misplacement_and_retired_layers(tmp_path):
+    from scripts.check_release_integrity import check_publisher_layout
+    groups = {'local': 'russia', 'global_source': 'world'}
+    for name, group in groups.items():
+        package = tmp_path / group / name
+        package.mkdir(parents=True)
+        for file in (package.parent / '__init__.py', package / '__init__.py', package / 'domain.py'):
+            file.touch()
+    assert check_publisher_layout(tmp_path, groups) == []
+    (tmp_path / 'russia' / 'local' / 'operations').mkdir()
+    (tmp_path / 'world' / 'local').mkdir()
+    (tmp_path / 'world' / 'global_source' / 'domain.py').unlink()
+    issues = check_publisher_layout(tmp_path, groups)
+    assert len(issues) == 3
+    for reason in ('Retired domain layer', 'Unregistered publisher', 'Missing publisher file'):
+        assert any(reason in issue for issue in issues)
 
 
 def test_internal_import_and_owner_rules():
@@ -79,9 +108,9 @@ def test_no_component_release_counters_in_authored_public_models():
 
 
 @pytest.mark.parametrize('expression', (
-    "ErrorDefinition('example.failure', category, 'Title', 'Description', 'stratbox.domains.cbr.methods.actions.workbook_comparison')",
-    "ErrorDefinition(code='example.failure', owner='stratbox.domains.cbr.products.industry')",
-    "MethodRef('stratbox.domains.fns.methods.sme:interpret_counters')",
+    "ErrorDefinition('example.failure', category, 'Title', 'Description', 'stratbox.domains.russia.cbr.methods.actions.workbook_comparison')",
+    "ErrorDefinition(code='example.failure', owner='stratbox.domains.russia.cbr.products.industry')",
+    "MethodRef('stratbox.domains.russia.fns.methods.sme:interpret_counters')",
 ))
 def test_retired_locator_guard_includes_error_owners_and_method_references(expression):
     from scripts.check_release_integrity import retired_module_references
@@ -91,9 +120,9 @@ def test_retired_locator_guard_includes_error_owners_and_method_references(expre
 
 def test_retired_locator_guard_matches_module_boundaries_and_accepts_current_owners():
     from scripts.check_release_integrity import retired_module_references
-    current = """ErrorDefinition(owner='stratbox.domains.cbr.methods.comparison.workbooks')
-ErrorDefinition(owner='stratbox.domains.cbr.methods.views.industries')
-MethodRef('stratbox.domains.cbr.calculations.catalogue:example')
+    current = """ErrorDefinition(owner='stratbox.domains.russia.cbr.methods.comparison.workbooks')
+ErrorDefinition(owner='stratbox.domains.russia.cbr.methods.views.industries')
+MethodRef('stratbox.domains.russia.cbr.calculations.catalogue:example')
 ErrorDefinition(owner='stratbox.shared.source')
 """
     assert retired_module_references(ast.parse(current)) == ()

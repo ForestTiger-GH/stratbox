@@ -6,10 +6,10 @@ import pytest
 from openpyxl import load_workbook
 
 from stratbox.core.formats.spreadsheets.cells import read_workbook_cells
-from stratbox.domains.cbr.calculations.industry.records import ISSUANCE, PROFILE, derive
-from stratbox.domains.cbr.methods.interpretation.industries import interpret
-from stratbox.domains.cbr.methods.records.workbooks import native_tables
-from stratbox.domains.cbr.series.corporate_lending.issuance_0104a import ISSUANCE_0104A_TABLE
+from stratbox.domains.russia.cbr.calculations.industry.records import ISSUANCE, PROFILE, derive
+from stratbox.domains.russia.cbr.methods.interpretation.industries import interpret
+from stratbox.domains.russia.cbr.methods.records.workbooks import native_tables
+from stratbox.domains.russia.cbr.series.corporate_lending.issuance_0104a import ISSUANCE_0104A_TABLE
 from stratbox.sdk import DataSpace
 from stratbox.sdk.analytical.history.industry_records import (
     open_tables, publish_history, publish_issue, render_history, render_issue,
@@ -82,7 +82,7 @@ def test_derived_only_offline_restart_and_independent_wiki(tmp_path):
 
 
 def test_regional_mart_accepts_live_or_derived_parent_without_xlsx():
-    from stratbox.domains.cbr.methods.records.industry import regional_points
+    from stratbox.domains.russia.cbr.methods.records.industry import regional_points
     source = next(t for t in _tables(_book()) if t.table == 'issued.total')
     published = tuple(regional_points(ISSUANCE, source.issue, source))
     assert published == tuple(regional_points(ISSUANCE, source.issue, derive(source)))
@@ -117,8 +117,8 @@ def test_publication_tab_and_row_order_are_evidence_not_keys():
 
 
 def test_debt_matrix_checks_overdue_against_its_own_principal_cells():
-    from stratbox.domains.cbr.calculations.industry.records import DEBT
-    from stratbox.domains.cbr.methods.records.industry import from_publication
+    from stratbox.domains.russia.cbr.calculations.industry.records import DEBT
+    from stratbox.domains.russia.cbr.methods.records.industry import from_publication
     from tests.unit.macrobanks.test_cbr_industries_0105a_debt_corp import _workbook_bytes
 
     source = _workbook_bytes(report_date='01.01.2020', kemerovo_name='Кемеровская область - Кузбасс')

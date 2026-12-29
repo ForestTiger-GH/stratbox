@@ -124,8 +124,8 @@ require qualification before extraction.
 from pathlib import Path
 from stratbox.sdk import DataSpace
 from stratbox.sdk.space.population import extract
-from stratbox.domains.rosstat.common.population.compact import filename, read_file
-from stratbox.domains.rosstat.common.population.editions import BULLETIN
+from stratbox.domains.russia.rosstat.common.population.compact import filename, read_file
+from stratbox.domains.russia.rosstat.common.population.editions import BULLETIN
 
 book = Path("BUL_MO_2024.xlsx").read_bytes()
 tables = extract(BULLETIN, book, issue="2024", roles=("regions", "averages"))

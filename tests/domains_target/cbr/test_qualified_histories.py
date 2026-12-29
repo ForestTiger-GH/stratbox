@@ -7,14 +7,14 @@ from types import SimpleNamespace
 import pytest
 from openpyxl import load_workbook
 
-from stratbox.domains.cbr.common.contracts import FamilySettings, SourceRequirement
-from stratbox.domains.cbr.common.provenance import source_use
-from stratbox.domains.cbr.methods.validation.industries import validate
-from stratbox.domains.cbr.calculations.industry.actions import (
+from stratbox.domains.russia.cbr.common.contracts import FamilySettings, SourceRequirement
+from stratbox.domains.russia.cbr.common.provenance import source_use
+from stratbox.domains.russia.cbr.methods.validation.industries import validate
+from stratbox.domains.russia.cbr.calculations.industry.actions import (
     AGRICULTURE, FOOD, FORESTRY_AGRICULTURE, MACHINERY, REQUIRED, WOOD, calculate,
 )
-from stratbox.domains.cbr.methods.views.industries import prepare as industry_prepare
-from stratbox.domains.cbr.methods.rendering.industries import render as industry_render
+from stratbox.domains.russia.cbr.methods.views.industries import prepare as industry_prepare
+from stratbox.domains.russia.cbr.methods.rendering.industries import render as industry_render
 from stratbox.shared.data.history import RevisionPolicy, resolve_revisions
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.datasets.models import SourceDataset

@@ -8,13 +8,13 @@ from io import BytesIO
 import pandas as pd
 import pytest
 from openpyxl import load_workbook
-from stratbox.domains.cbr.calculations.sors.contracts import SorsRunConfig, SorsCrosswalkConfig
-from stratbox.domains.cbr.calculations.sors.inputs.contracts import SorsSourceInputs
-from stratbox.domains.cbr.calculations.sors.inputs.dependencies import DEPENDENCIES, dependencies, dependency_manifest, original_input, source_uses
-from stratbox.domains.cbr.calculations.sors.inputs.common import source_manifest_record
-from stratbox.domains.cbr.calculations.sors.identity import seal_content as seal, validate_content
-from stratbox.domains.cbr.calculations.sors.admission import validate_bundle_context
-from stratbox.domains.cbr.calculations.sors.serialization import encode, decode
+from stratbox.domains.russia.cbr.calculations.sors.contracts import SorsRunConfig, SorsCrosswalkConfig
+from stratbox.domains.russia.cbr.calculations.sors.inputs.contracts import SorsSourceInputs
+from stratbox.domains.russia.cbr.calculations.sors.inputs.dependencies import DEPENDENCIES, dependencies, dependency_manifest, original_input, source_uses
+from stratbox.domains.russia.cbr.calculations.sors.inputs.common import source_manifest_record
+from stratbox.domains.russia.cbr.calculations.sors.identity import seal_content as seal, validate_content
+from stratbox.domains.russia.cbr.calculations.sors.admission import validate_bundle_context
+from stratbox.domains.russia.cbr.calculations.sors.serialization import encode, decode
 from stratbox.shared.data.coverage import SnapshotCoverage
 from stratbox.shared.evidence import SourcePayload
 from test_crosswalk_operations import _strict_with_bundle
@@ -93,7 +93,7 @@ def assert_grids_equal(before, after):
 
 def test_source_validation_grid_is_portable_with_dates_and_portfolio_sets():
     from types import SimpleNamespace
-    from stratbox.domains.cbr.calculations.sors.inputs.validation import _validate_structure
+    from stratbox.domains.russia.cbr.calculations.sors.inputs.validation import _validate_structure
     bundle = SimpleNamespace(source_manifest_grid=pd.DataFrame([{"source_series": "01_05_A", "rows": 14976}]),
         regional_totals_history_grid=pd.DataFrame(), atomic_regions_grid=pd.DataFrame(index=range(85)),
         geography_nodes_grid=pd.DataFrame(index=range(96)), okved2_classes_grid=pd.DataFrame(index=range(88)),
@@ -120,8 +120,8 @@ def test_bundle_manifest_is_shared_exact_and_roundtrips_every_grid():
 
 
 def test_prepared_view_renders_in_a_process_without_solver_or_sources(tmp_path, small_result):
-    from stratbox.domains.cbr.products.corporate_lending.sors.pack import build_sors_views
-    from stratbox.domains.cbr.products.corporate_lending.sors.contracts import SorsWorkbookRequest
+    from stratbox.domains.russia.cbr.products.corporate_lending.sors.pack import build_sors_views
+    from stratbox.domains.russia.cbr.products.corporate_lending.sors.contracts import SorsWorkbookRequest
     views = build_sors_views(small_result, SorsWorkbookRequest())
     request = tmp_path / "views.json"
     request.write_bytes(encode(views))
@@ -129,8 +129,8 @@ def test_prepared_view_renders_in_a_process_without_solver_or_sources(tmp_path, 
 import sys
 from pathlib import Path
 sys.modules['highspy'] = None
-from stratbox.domains.cbr.calculations.sors.serialization import decode
-from stratbox.domains.cbr.products.corporate_lending.sors.rendering import render_sors_views
+from stratbox.domains.russia.cbr.calculations.sors.serialization import decode
+from stratbox.domains.russia.cbr.products.corporate_lending.sors.rendering import render_sors_views
 views = decode(Path(sys.argv[1]).read_bytes())
 Path(sys.argv[2]).write_bytes(render_sors_views(views).representation.data)
 '''
@@ -152,12 +152,12 @@ def test_restoration_replays_real_crosswalk_pivot_and_render_in_new_process(tmp_
     script = r'''
 import sys
 from pathlib import Path
-from stratbox.domains.cbr.calculations.sors.serialization import encode, decode
-from stratbox.domains.cbr.calculations.sors.contracts import SorsCrosswalkConfig
-from stratbox.domains.cbr.products.corporate_lending.sors.views import build_sors_pivot
-from stratbox.domains.cbr.products.corporate_lending.sors.contracts import SorsPivotRequest, SorsWorkbookRequest
-from stratbox.domains.cbr.products.corporate_lending.sors.pack import build_sors_views
-from stratbox.domains.cbr.products.corporate_lending.sors.rendering import render_sors_views
+from stratbox.domains.russia.cbr.calculations.sors.serialization import encode, decode
+from stratbox.domains.russia.cbr.calculations.sors.contracts import SorsCrosswalkConfig
+from stratbox.domains.russia.cbr.products.corporate_lending.sors.views import build_sors_pivot
+from stratbox.domains.russia.cbr.products.corporate_lending.sors.contracts import SorsPivotRequest, SorsWorkbookRequest
+from stratbox.domains.russia.cbr.products.corporate_lending.sors.pack import build_sors_views
+from stratbox.domains.russia.cbr.products.corporate_lending.sors.rendering import render_sors_views
 from support import execute_model_methods
 strict = decode(Path(sys.argv[1]).read_bytes())
 crosswalk = execute_model_methods(strict, SorsCrosswalkConfig(mode='feasibility'), crosswalk=True)
@@ -213,9 +213,9 @@ def test_original_byte_size_is_an_exact_integer(invalid_size):
 
 
 def test_selected_sors_region_keeps_full_source_vector_through_products_and_replay():
-    from stratbox.domains.cbr.products.corporate_lending.sors.views import build_sors_pivot
-    from stratbox.domains.cbr.products.corporate_lending.sors.contracts import SorsPivotRequest, SorsWorkbookRequest
-    from stratbox.domains.cbr.products.corporate_lending.sors.pack import build_sors_views
+    from stratbox.domains.russia.cbr.products.corporate_lending.sors.views import build_sors_pivot
+    from stratbox.domains.russia.cbr.products.corporate_lending.sors.contracts import SorsPivotRequest, SorsWorkbookRequest
+    from stratbox.domains.russia.cbr.products.corporate_lending.sors.pack import build_sors_views
     strict = strict_context()
     uses = source_uses(source_inputs())
     assert len(uses) == 10

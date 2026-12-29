@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from stratbox.domains.fns.methods.products.requirements import PREPARED as REGISTER
+from stratbox.domains.russia.fns.methods.products.requirements import PREPARED as REGISTER
 from stratbox.shared.time.reporting_dates import DateBasis
 
 from ..contracts import PROFILE_ID, ROLES

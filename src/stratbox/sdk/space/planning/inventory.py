@@ -4,7 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from hashlib import sha256
 
-from stratbox.domains.rosstat.common.population.editions import CHANNELS as POPULATION_CHANNELS
+from stratbox.domains.russia.rosstat.common.population.editions import CHANNELS as POPULATION_CHANNELS
 from stratbox.sdk.space.intake.offices import select_capture
 from stratbox.sdk.space.acquisition.sources import OFFICES
 

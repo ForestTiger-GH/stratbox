@@ -1,6 +1,6 @@
 """Map qualified CBR APK outputs to the regional product's calendar and territory axis."""
-from stratbox.domains.cbr.calculations.industry.records import DEBT, ISSUANCE
-from stratbox.domains.cbr.methods.records.industry import from_publication, observation_points, regional_points
+from stratbox.domains.russia.cbr.calculations.industry.records import DEBT, ISSUANCE
+from stratbox.domains.russia.cbr.methods.records.industry import from_publication, observation_points, regional_points
 from stratbox.shared.time.reporting_dates import reporting_date
 
 

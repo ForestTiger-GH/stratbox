@@ -10,7 +10,7 @@ from stratbox.shared.reference.geography import RegionNameResolver
 def inspect_region_names(rows):
     resolver = RegionNameResolver()
     return tuple((code, resolver.resolve(row[1])) for code, row in sorted(rows.items()))
-from stratbox.domains.cbr.methods.tables.corporate_lending.industry.geography import normalize_cbr_0105a_region_name
+from stratbox.domains.russia.cbr.methods.tables.corporate_lending.industry.geography import normalize_cbr_0105a_region_name
 
 
 def test_fns_names_annotate_without_rekeying_source_data():

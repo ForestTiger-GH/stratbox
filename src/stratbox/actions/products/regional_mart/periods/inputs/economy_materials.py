@@ -9,22 +9,22 @@ from stratbox.core.formats.archives.members import RarArchiveReader
 from stratbox.core.formats.archives.operations import archive_inspect, archive_unpack
 from stratbox.core.formats.json import json_decode
 from stratbox.core.formats.spreadsheets.decoding import workbook_decode
-from stratbox.domains.cbr.methods.interpretation.project_finance import interpret as escrow_values
-from stratbox.domains.cbr.methods.tables.project_finance.extraction import extract as escrow_tables
-from stratbox.domains.cbr.series.project_finance.escrow import ESCROW_TABLE
-from stratbox.domains.fns.common.semantics import LEGAL_RULES, SME_RULES
-from stratbox.domains.fns.methods.interpretation.legal_entities import interpret as legal_values
-from stratbox.domains.fns.methods.interpretation.sme import interpret_counters
-from stratbox.domains.fns.methods.tables.legal_entities import select_archive_members, select_tables
-from stratbox.domains.fns.methods.tables.sme import select_records
-from stratbox.domains.rosstat.methods.interpretation.population import POPULATION_EDITIONS
-from stratbox.domains.rosstat.methods.interpretation.tables import interpret as rosstat_values
-from stratbox.domains.rosstat.methods.tables.extraction import extract as rosstat_tables
-from stratbox.domains.rosstat.series.population import RULES as POPULATION_RULES
-from stratbox.domains.rosstat.series.regional_industry import RULES as INDUSTRY_RULES
+from stratbox.domains.russia.cbr.methods.interpretation.project_finance import interpret as escrow_values
+from stratbox.domains.russia.cbr.methods.tables.project_finance.extraction import extract as escrow_tables
+from stratbox.domains.russia.cbr.series.project_finance.escrow import ESCROW_TABLE
+from stratbox.domains.russia.fns.common.semantics import LEGAL_RULES, SME_RULES
+from stratbox.domains.russia.fns.methods.interpretation.legal_entities import interpret as legal_values
+from stratbox.domains.russia.fns.methods.interpretation.sme import interpret_counters
+from stratbox.domains.russia.fns.methods.tables.legal_entities import select_archive_members, select_tables
+from stratbox.domains.russia.fns.methods.tables.sme import select_records
+from stratbox.domains.russia.rosstat.methods.interpretation.population import POPULATION_EDITIONS
+from stratbox.domains.russia.rosstat.methods.interpretation.tables import interpret as rosstat_values
+from stratbox.domains.russia.rosstat.methods.tables.extraction import extract as rosstat_tables
+from stratbox.domains.russia.rosstat.series.population import RULES as POPULATION_RULES
+from stratbox.domains.russia.rosstat.series.regional_industry import RULES as INDUSTRY_RULES
 from stratbox.shared.data.archives import ArchiveMemberSelection
 from stratbox.shared.data.materials.carriers import Material
-from stratbox.domains.cbr.methods.materials.project_finance import escrow_html as _escrow_html
+from stratbox.domains.russia.cbr.methods.materials.project_finance import escrow_html as _escrow_html
 from stratbox.shared.reference.geography.regional import resolve_region
 
 from ..evidence import UnsupportedLayout
@@ -134,7 +134,7 @@ def original_rows(source, sink):
 
 def register_table(source, sink, records=None):
     """Use one native table boundary for retained rows, wide archive files and fresh materials."""
-    from stratbox.domains.fns.methods.products.inputs import original, wide
+    from stratbox.domains.russia.fns.methods.products.inputs import original, wide
 
     if source.day is None or source.issue != source.day.isoformat():
         raise ValueError('Register issue and source dates disagree.')
@@ -151,12 +151,12 @@ def register_table(source, sink, records=None):
     elif source.name.casefold().endswith('.csv'):
         table = wide(source.target, source.day, source.data())
     else:
-        from stratbox.domains.fns.methods.products.inputs import parsed
+        from stratbox.domains.russia.fns.methods.products.inputs import parsed
         dataset, prefix = _decode(source, sink)
         table = parsed(dataset, prefix)
     if table.series != source.target or table.issue != source.issue:
         raise ValueError('Register source or issue mismatch.')
     if operations is not None:
         return operations.align(table)
-    from stratbox.domains.fns.methods.alignment import evaluate
+    from stratbox.domains.russia.fns.methods.alignment import evaluate
     return evaluate(table, use='regional')['dataset']

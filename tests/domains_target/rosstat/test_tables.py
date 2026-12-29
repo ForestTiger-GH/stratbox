@@ -8,18 +8,18 @@ import json
 
 import pytest
 
-from stratbox.domains.rosstat.domain import DOMAIN
-from stratbox.domains.rosstat.methods.interpretation.population import extract_population
-from stratbox.domains.rosstat.methods.interpretation.regional_industry import extract_regional_industrial_indices
-from stratbox.domains.rosstat.methods.interpretation.kep2 import extract_kep2
-from stratbox.domains.rosstat.common.tokens import numeric_token
-from stratbox.domains.rosstat.common.tables import BoundWorkbook, Kep2Settings, as_dataset
-from stratbox.domains.rosstat.methods.alignment.geography import align as _tables_align
-from stratbox.domains.rosstat.methods.tables.extraction import extract as _tables_extract
-from stratbox.domains.rosstat.methods.interpretation.tables import interpret as _tables_interpret
-from stratbox.domains.rosstat.methods.views.monthly import monthly as _products_monthly
-from stratbox.domains.rosstat.methods.rendering.monthly import render_monthly_workbook as _products_render_monthly_workbook
-from stratbox.domains.rosstat.series.kep2 import RULES
+from stratbox.domains.russia.rosstat.domain import DOMAIN
+from stratbox.domains.russia.rosstat.methods.interpretation.population import extract_population
+from stratbox.domains.russia.rosstat.methods.interpretation.regional_industry import extract_regional_industrial_indices
+from stratbox.domains.russia.rosstat.methods.interpretation.kep2 import extract_kep2
+from stratbox.domains.russia.rosstat.common.tokens import numeric_token
+from stratbox.domains.russia.rosstat.common.tables import BoundWorkbook, Kep2Settings, as_dataset
+from stratbox.domains.russia.rosstat.methods.alignment.geography import align as _tables_align
+from stratbox.domains.russia.rosstat.methods.tables.extraction import extract as _tables_extract
+from stratbox.domains.russia.rosstat.methods.interpretation.tables import interpret as _tables_interpret
+from stratbox.domains.russia.rosstat.methods.views.monthly import monthly as _products_monthly
+from stratbox.domains.russia.rosstat.methods.rendering.monthly import render_monthly_workbook as _products_render_monthly_workbook
+from stratbox.domains.russia.rosstat.series.kep2 import RULES
 from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.physical import WorkbookEvidence
@@ -42,7 +42,7 @@ def physical():
         "rosstat.short_term_indicators", metadata={"issue_id": "2025-01"})
     evidence = WorkbookEvidence(material, read_workbook_cells(material.data))
     selected = _tables_extract({"physical": evidence}, RULES, context())["tables"]
-    from stratbox.domains.rosstat.common.tables import bind_workbook
+    from stratbox.domains.russia.rosstat.common.tables import bind_workbook
     return evidence, selected, bind_workbook(selected, RULES)
 
 
@@ -60,13 +60,13 @@ def test_physical_cells_cannot_be_rebound_to_different_original_bytes(physical):
     unrelated = replace(evidence, material=replace(evidence.material, data=b"unrelated bytes"))
     with pytest.raises(ValueError, match="physical_material_identity_conflict"):
         _tables_extract({"physical": unrelated}, RULES, context())
-    from stratbox.domains.rosstat.common.tables import bind_workbook
+    from stratbox.domains.russia.rosstat.common.tables import bind_workbook
     with pytest.raises(ValueError, match="physical_material_identity_conflict"):
         bind_workbook(replace(selected, tables=(unrelated,), material=unrelated.material), RULES)
 
 
 def test_superscript_notes_preserve_the_original_lexeme():
-    from stratbox.domains.rosstat.common.tokens import strip_footnotes
+    from stratbox.domains.russia.rosstat.common.tokens import strip_footnotes
 
     assert strip_footnotes("2024⁶⁾") == ("2024", ("⁶⁾",))
     token = numeric_token("2369,1⁵⁾", numeric_cell=False)
@@ -80,7 +80,7 @@ def test_superscript_notes_preserve_the_original_lexeme():
 def test_one_empty_row_before_freight_calendar_keeps_source_coordinates(physical, damage):
     from io import BytesIO
     from stratbox.core.formats.spreadsheets.cells import read_workbook_cells
-    from stratbox.domains.rosstat.common.tables import bind_workbook
+    from stratbox.domains.russia.rosstat.common.tables import bind_workbook
 
     book = pytest.importorskip("openpyxl").load_workbook(BytesIO(synthetic_kep2_bytes()))
     sheet = book["1.5 "]
@@ -168,7 +168,7 @@ def test_kep2_duplicate_year_drift_and_ambiguous_sheet_are_rejected(physical):
 
 
 def test_selected_kep2_scope_preserves_physical_and_interpreted_cells(physical):
-    from stratbox.domains.rosstat.methods.tables.extraction import decode_kep2
+    from stratbox.domains.russia.rosstat.methods.tables.extraction import decode_kep2
     from stratbox.shared.data.workbook_cells import SelectedWorkbookCells
 
     full, tables, _ = physical
@@ -340,7 +340,7 @@ def test_percent_points_are_scaled_exactly_once(raw, fmt, expected):
 
 @pytest.mark.parametrize('kind,raw', [('n', '0.12'), ('s', '12'), ('inlineStr', '12'), ('str', '12')])
 def test_percent_format_only_scales_numeric_cells(kind, raw):
-    from stratbox.domains.rosstat.common.tokens import cell_token
+    from stratbox.domains.russia.rosstat.common.tokens import cell_token
 
     cell = SimpleNamespace(kind=kind, raw_token=raw, value=raw, formula=None, number_format='0%')
     assert cell_token(cell).qualified('percent') == (Decimal('12'), 'reported', ())
@@ -358,7 +358,7 @@ def test_population_refuses_a_literal_percent_even_under_a_person_header():
 
 
 def test_publisher_controls_token_semantics():
-    from stratbox.domains.cbr.methods.interpretation.statistics import _cell_value
+    from stratbox.domains.russia.cbr.methods.interpretation.statistics import _cell_value
 
     assert numeric_token('х').status == 'not_applicable'
     assert _cell_value(SimpleNamespace(value='х'))[1] == 'withheld'

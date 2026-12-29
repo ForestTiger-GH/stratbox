@@ -11,7 +11,7 @@ DEFINITION = C(
     {"material": READABLE, "issue": P("issue", required=False)},
     {"tables": P("record_tables", Mapping),
      "metadata": P("metadata", Mapping), "assessment": P("assessment", Assessment)},
-    handler="stratbox.domains.rosstat.methods.population.extract:encode",
+    handler="stratbox.domains.russia.rosstat.methods.population.extract:encode",
     specialize=True, resource="parse", optional_providers=("archive_reader", "filestore"),
     access_requirements=RETAINED_FILE_ACCESS,
     parameters=parameter_contracts(("format", "issue_id", "source_id")),

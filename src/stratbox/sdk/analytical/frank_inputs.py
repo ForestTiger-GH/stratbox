@@ -21,7 +21,7 @@ def _frank_check(payload, fmt):
 
 def frank_inventory(space, options, *, directory=None):
     """Share one read-only inventory and admission policy between review and staging."""
-    from stratbox.domains.frank_rg.methods.publications.recognition import recognize
+    from stratbox.domains.russia.frank_rg.methods.publications.recognition import recognize
     from stratbox.sdk.analytical.frank_directory import _families
     targets = _families(options.get('expected_families'))
     prefixes = {space.routes.resolve(target).prefix for target in targets}

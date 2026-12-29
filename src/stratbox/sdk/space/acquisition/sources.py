@@ -247,13 +247,13 @@ def source(box, target, route, issue, supplied, filename, fmt, observed_at, *, l
             raise ValueError("The filename conflicts with the inspected carrier.")
         name = fallback
     if route.asset_id in ("population_workbook", "population_operational"):
-        from stratbox.domains.rosstat.common.population.editions import candidate
+        from stratbox.domains.russia.rosstat.common.population.editions import candidate
         if native := candidate(name):
             if native[0] != target or issue and native[1] != issue:
                 raise ValueError("intake.issue_conflict")
             issue = native[1]
     if target.startswith("frg."):
-        from stratbox.domains.frank_rg.methods.publications.recognition import recognize
+        from stratbox.domains.russia.frank_rg.methods.publications.recognition import recognize
         rule, native, carrier_format, reason = recognize(name)
         if reason or rule.source_id != target or carrier_format != fmt or issue and native.text != issue:
             raise ValueError("intake.issue_conflict")

@@ -2,10 +2,10 @@
 from datetime import date
 from decimal import Decimal
 
-from stratbox.domains.cbr.methods.tables.service_network.territorial_offices.observations import (
+from stratbox.domains.russia.cbr.methods.tables.service_network.territorial_offices.observations import (
     territorial_observations,
 )
-from stratbox.domains.cbr.methods.tables.service_network.territorial_offices.representation import serialize
+from stratbox.domains.russia.cbr.methods.tables.service_network.territorial_offices.representation import serialize
 
 
 def test_office_loss_mask():

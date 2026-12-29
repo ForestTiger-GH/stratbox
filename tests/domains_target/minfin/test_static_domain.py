@@ -10,20 +10,20 @@ from openpyxl import Workbook
 
 from stratbox.core.commands.calculations import calculate_formula
 from stratbox.core.commands.decoding import document_decode, workbook_decode
-from stratbox.domains.minfin.domain import DOMAIN
-from stratbox.domains.minfin.common.numbers import numeric_value
-from stratbox.domains.minfin.common.periods import normalize_period
-from stratbox.domains.minfin.common.semantics import DocumentField, DocumentRules, RowRule
-from stratbox.domains.minfin.methods.alignment.budget import align as _budget_align
-from stratbox.domains.minfin.methods.tables.budget import extract as _budget_extract
-from stratbox.domains.minfin.methods.interpretation.budget import interpret as _budget_interpret
-from stratbox.domains.minfin.methods.validation.budget import validate as _budget_validate
-from stratbox.domains.minfin.methods.tables.documents import extract as _documents_extract
-from stratbox.domains.minfin.methods.interpretation.documents import interpret as _documents_interpret
-from stratbox.domains.minfin.methods.publications.requests import prepare_request as _publications_prepare_request
-from stratbox.domains.minfin.methods.publications.discovery import scan as _publications_scan
-from stratbox.domains.minfin.methods.publications.selection import select as _publications_select
-from stratbox.domains.minfin.calculations.fund.definition_liquid_assets import FUND_LIQUID_ASSETS
+from stratbox.domains.russia.minfin.domain import DOMAIN
+from stratbox.domains.russia.minfin.common.numbers import numeric_value
+from stratbox.domains.russia.minfin.common.periods import normalize_period
+from stratbox.domains.russia.minfin.common.semantics import DocumentField, DocumentRules, RowRule
+from stratbox.domains.russia.minfin.methods.alignment.budget import align as _budget_align
+from stratbox.domains.russia.minfin.methods.tables.budget import extract as _budget_extract
+from stratbox.domains.russia.minfin.methods.interpretation.budget import interpret as _budget_interpret
+from stratbox.domains.russia.minfin.methods.validation.budget import validate as _budget_validate
+from stratbox.domains.russia.minfin.methods.tables.documents import extract as _documents_extract
+from stratbox.domains.russia.minfin.methods.interpretation.documents import interpret as _documents_interpret
+from stratbox.domains.russia.minfin.methods.publications.requests import prepare_request as _publications_prepare_request
+from stratbox.domains.russia.minfin.methods.publications.discovery import scan as _publications_scan
+from stratbox.domains.russia.minfin.methods.publications.selection import select as _publications_select
+from stratbox.domains.russia.minfin.calculations.fund.definition_liquid_assets import FUND_LIQUID_ASSETS
 from stratbox.shared.data.materials.carriers import Material
 
 
@@ -250,7 +250,7 @@ def test_formula_without_cache_is_unparsed_and_never_fabricated():
 def test_budget_change_compares_matching_accumulation_windows_and_rejects_different_months():
     from stratbox.core.commands.calculations import calculate_change
     from stratbox.shared.errors.failures import ExecutionFailure
-    from stratbox.domains.minfin.calculations.budget.changes import BUDGET_CHANGES
+    from stratbox.domains.russia.minfin.calculations.budget.changes import BUDGET_CHANGES
     value, _ = budget_dataset()
     revenue = replace(value, rows=tuple(row for row in value.rows if row["metric"] == "budget.revenue"))
     difference = calculate_change({"observations": revenue}, BUDGET_CHANGES.settings, context())["dataset"]

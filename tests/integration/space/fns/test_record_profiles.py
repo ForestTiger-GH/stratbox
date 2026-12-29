@@ -3,8 +3,8 @@ from dataclasses import replace
 
 import pytest
 
-from stratbox.domains.fns.common.record_profiles import PROFILES
-from stratbox.domains.fns.common.service import covers, project, read_wide
+from stratbox.domains.russia.fns.common.record_profiles import PROFILES
+from stratbox.domains.russia.fns.common.service import covers, project, read_wide
 from stratbox.shared.data.space.statistical_csv import encode_group, verify_group
 
 
@@ -66,7 +66,7 @@ def test_conflicting_issue_counter_and_profile():
 
 
 def test_repeated_field_selection_never_promotes_a_region_subset():
-    from stratbox.domains.fns.methods.records.predicates import covers_regions, project_regions
+    from stratbox.domains.russia.fns.methods.records.predicates import covers_regions, project_regions
 
     series, issue, data = fixture('R5')
     table = read_wide(series, issue, data, 'R5')
@@ -81,7 +81,7 @@ def test_repeated_field_selection_never_promotes_a_region_subset():
 
 
 def test_validation_rebuilds_control_values_and_scope():
-    from stratbox.domains.fns.methods.records.validate import verify
+    from stratbox.domains.russia.fns.methods.records.validate import verify
 
     series, issue, data = fixture('R3')
     table = read_wide(series, issue, data, 'R3', ('M04',))

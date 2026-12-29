@@ -5,7 +5,7 @@ from io import BytesIO
 from threading import Lock
 from zipfile import ZipFile
 
-from stratbox.domains.fns.common.access import LEGAL_INDEX, SME_DATA, SME_INDEX
+from stratbox.domains.russia.fns.common.access import LEGAL_INDEX, SME_DATA, SME_INDEX
 from tests.domains_target.fns.fixtures import FORM_EPOCHS, encoded, fixture, form_workbook
 from tests.integration.notebook_tasks.http_fixture import ResourceHTTP
 
@@ -84,8 +84,8 @@ class Counters:
 
     def observe(self, monkeypatch):
         from stratbox.core.commands import decoding
-        from stratbox.domains.fns.methods.alignment import legal_entities, sme
-        from stratbox.domains.fns.methods.interpretation import legal_entities as form, sme as counters
+        from stratbox.domains.russia.fns.methods.alignment import legal_entities, sme
+        from stratbox.domains.russia.fns.methods.interpretation import legal_entities as form, sme as counters
         from stratbox.sdk import DataSpace
         from stratbox.sdk.space.session import ManagedRun
 

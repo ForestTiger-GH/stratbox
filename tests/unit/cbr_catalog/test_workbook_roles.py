@@ -2,9 +2,9 @@
 from types import SimpleNamespace
 import pytest
 
-from stratbox.domains.cbr.domain import DOMAIN
-from stratbox.domains.cbr.common.workbooks import BOOKS
-from stratbox.domains.cbr.methods.tables.statistics.matching import census, role
+from stratbox.domains.russia.cbr.domain import DOMAIN
+from stratbox.domains.russia.cbr.common.workbooks import BOOKS
+from stratbox.domains.russia.cbr.methods.tables.statistics.matching import census, role
 
 
 def settings(suffix):
@@ -54,8 +54,8 @@ def test_all_55_priority_regional_roles_resolve_under_spacing_changes():
 
 
 def test_unreviewed_components_do_not_inherit_the_sheet_indicator():
-    from stratbox.domains.cbr.common.indicators import FIELDS
-    from stratbox.domains.cbr.methods.alignment.sheets import block
+    from stratbox.domains.russia.cbr.common.indicators import FIELDS
+    from stratbox.domains.russia.cbr.methods.alignment.sheets import block
     for book in BOOKS.values():
         if book.code in ('F09', 'C20'):
             assert all('block' in binding.qualifiers for key, (_, binding) in FIELDS.items()
@@ -64,7 +64,7 @@ def test_unreviewed_components_do_not_inherit_the_sheet_indicator():
 
 
 def test_component_axes_require_compatible_header_quantity_and_ancestry():
-    from stratbox.domains.cbr.common.components import reviewed_axes
+    from stratbox.domains.russia.cbr.common.components import reviewed_axes
 
     heading = ('Задолженность по кредитам и приобретенным правам требования по кредитам юридическим лицам '
                'и индивидуальным предпринимателям по виду процентной ставки, млн руб.')
@@ -84,7 +84,7 @@ def test_component_axes_require_compatible_header_quantity_and_ancestry():
 
 
 def test_activity_and_matrix_arrears_abbreviations_remain_local():
-    from stratbox.domains.cbr.methods.tables.statistics.matching import check_industry_caption
+    from stratbox.domains.russia.cbr.methods.tables.statistics.matching import check_industry_caption
     from stratbox.shared.errors import StratboxValueError
     for series in ('corp_debt_a', 'corp_debt_c'):
         for caption in ('в т.ч.просроч.', 'в т.ч. просроч. итого', 'в\u200bт.ч.\u202fпросроч.'):

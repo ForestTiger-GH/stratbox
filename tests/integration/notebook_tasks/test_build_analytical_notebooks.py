@@ -251,7 +251,7 @@ def _scenario(task, inputs):
 
     providers = {}
     if task == 'frank_rg':
-        from stratbox.domains.frank_rg.methods.publications.recognition import recognize
+        from stratbox.domains.russia.frank_rg.methods.publications.recognition import recognize
         from tests.integration.notebook_tasks.test_frank_directory import book
 
         (inputs / _FRANK_SELECTED).write_bytes(book('Latest supplied report workbook.'))

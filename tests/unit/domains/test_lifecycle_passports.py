@@ -54,7 +54,7 @@ def test_all_domain_records_and_every_binding_have_explicit_lifecycle_dispositio
     }
     escrow = catalog.domains['cbr'].series['cbr.project_finance.escrow']
     assert escrow.commands['command.document.decode'].method.locator == (
-        'stratbox.domains.cbr.methods.materials.project_finance:decode_document')
+        'stratbox.domains.russia.cbr.methods.materials.project_finance:decode_document')
     assert 'command.archive.select' in catalog.domains['fns'].series['fns.1yur'].commands
     assert 'command.workbook.decode' in catalog.domains['rosstat'].series['rosstat.short_term_indicators'].commands
 
@@ -75,7 +75,7 @@ def test_all_domain_records_and_every_binding_have_explicit_lifecycle_dispositio
 
 
 def test_source_calendar_and_revision_competence_cannot_be_inferred_from_frequency():
-    from stratbox.domains.cbr.common.lifecycle import FORMS_ARCHIVE
+    from stratbox.domains.russia.cbr.common.lifecycle import FORMS_ARCHIVE
 
     reviewed_cadences = {
         'cbr.reporting_forms.f101': ('month',),
@@ -162,8 +162,8 @@ def test_semantic_rule_identity_changes_with_actual_method_settings():
 
 def test_alignment_records_only_the_reference_edition_actually_used():
     from types import SimpleNamespace
-    from stratbox.domains.cbr.common.contracts import MappingRules, SubjectBinding
-    from stratbox.domains.cbr.methods.alignment.observations import align
+    from stratbox.domains.russia.cbr.common.contracts import MappingRules, SubjectBinding
+    from stratbox.domains.russia.cbr.methods.alignment.observations import align
     from stratbox.shared.data.assessment import Assessment
     from stratbox.shared.data.datasets.models import SourceDataset
     source_id = 'cbr.example'

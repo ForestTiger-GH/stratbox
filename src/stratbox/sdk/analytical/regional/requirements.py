@@ -26,7 +26,7 @@ class _RegionalScope:
 
     def candidates(self, route, raw):
         from stratbox.sdk.analytical.regional.inputs import _reviewed_inputs
-        from stratbox.domains.rosstat.common.population.editions import BULLETIN
+        from stratbox.domains.russia.rosstat.common.population.editions import BULLETIN
         if self.target == BULLETIN:
             self.alternate_inputs = raw
         selected, skipped = _reviewed_inputs(route, raw, self.limit)
@@ -44,7 +44,7 @@ class _RegionalScope:
         return False
 
     def select(self, space, refs):
-        from stratbox.domains.rosstat.common.population.editions import BULLETIN
+        from stratbox.domains.russia.rosstat.common.population.editions import BULLETIN
         if self.target == BULLETIN:
             from stratbox.sdk.analytical.regional.inputs import regional_population
             return regional_population(space, self.limit, preview=True, bulletin_years=self.unsupported)
@@ -56,7 +56,7 @@ class _RegionalScope:
         entries = review.listing(self.target, path, open_window=online, online=online)
         observed = _issues(self.target, self.limit,
                            (e.issue_id for e in entries if e.asset_id == route.asset_id))
-        from stratbox.domains.rosstat.common.population.editions import BULLETIN, OPERATIONAL
+        from stratbox.domains.russia.rosstat.common.population.editions import BULLETIN, OPERATIONAL
         from stratbox.sdk.analytical.regional.inputs import _reviewed_inputs, _REVIEWED
         self.unsupported.update(observed - self.reviewed)
         alternate, admitting = set(), set()

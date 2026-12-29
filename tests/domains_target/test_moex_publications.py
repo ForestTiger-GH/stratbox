@@ -6,12 +6,12 @@ import pytest
 
 from stratbox.actions.catalog import DomainCatalog
 from stratbox.actions.model.targets import FeedTarget
-from stratbox.domains.moex.common.publications import FEED, INDEX_URL, ORIGIN
-from stratbox.domains.moex.domain import DOMAIN
-from stratbox.domains.moex.methods.publications import (
+from stratbox.domains.russia.moex.common.publications import FEED, INDEX_URL, ORIGIN
+from stratbox.domains.russia.moex.domain import DOMAIN
+from stratbox.domains.russia.moex.methods.publications import (
     assess, prepare_request, render_readable, scan, select,
 )
-from stratbox.domains.moex.methods.publications import rendering
+from stratbox.domains.russia.moex.methods.publications import rendering
 from stratbox.sdk import StrategyBox
 from stratbox.shared.data.materials.acquisition import FetchEvidence
 from stratbox.shared.data.materials.carriers import Material

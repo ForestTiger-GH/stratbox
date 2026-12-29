@@ -9,8 +9,8 @@ import pytest
 from stratbox.actions.model import SourceRequirement
 from stratbox.core.observability.diagnostics import admit_diagnostic, diagnostic_for, normalize_exception
 from stratbox.core.formats.dbf_lossless import DBFReader, DBFDecodeError
-from stratbox.domains.cbr.errors import DEFINITIONS as CBR_ERRORS
-from stratbox.domains.cbr.common.issues import resolve_form_period
+from stratbox.domains.russia.cbr.errors import DEFINITIONS as CBR_ERRORS
+from stratbox.domains.russia.cbr.common.issues import resolve_form_period
 from stratbox.shared.errors import ContextField, ErrorCatalog, ErrorCategory, ErrorDefinition, StratboxValueError, standard_error_catalog
 from stratbox.shared.errors.context import safe_reference
 from stratbox.shared.identity import ByteIdentity

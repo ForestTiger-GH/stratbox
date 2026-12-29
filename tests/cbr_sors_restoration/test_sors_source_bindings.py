@@ -3,8 +3,8 @@ from dataclasses import replace
 
 import pytest
 
-from stratbox.domains.cbr.calculations.sors.inputs.bindings import bind_sources, resolve_source
-from stratbox.domains.cbr.series.corporate_lending._manifest import SERIES
+from stratbox.domains.russia.cbr.calculations.sors.inputs.bindings import bind_sources, resolve_source
+from stratbox.domains.russia.cbr.series.corporate_lending._manifest import SERIES
 from stratbox.shared.errors import StratboxValueError
 
 

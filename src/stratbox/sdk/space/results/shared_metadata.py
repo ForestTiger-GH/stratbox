@@ -229,7 +229,7 @@ def _offices(meta, members):
 
 
 def _population(meta, members):
-    from stratbox.domains.rosstat.common.population.records import MEMBERS, SCHEMAS, COLUMNS
+    from stratbox.domains.russia.rosstat.common.population.records import MEMBERS, SCHEMAS, COLUMNS
 
     _require(_hash(meta["method_identity"]) and bool(meta["reader_identity"])
              and meta["layout_id"] == meta["publication_channel"] + "-" + meta["issue"]
@@ -289,7 +289,7 @@ def validate(group):
                      and ("source_sha256" in meta) == (meta["source_kind"] == "publication")
                      and (meta["source_kind"] == "publication" or group["parent"] is None))
         else:
-            from stratbox.domains.minfin.derived_records import TABLES
+            from stratbox.domains.russia.minfin.derived_records import TABLES
             stem = TABLES[meta["calculation"]]
             _require(meta["target"].startswith("minfin.") and group["parent"] is None
                      and re.fullmatch(re.escape(stem) + "-[0-9a-f]{16}", meta["table"])

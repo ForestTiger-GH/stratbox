@@ -4,20 +4,20 @@ from types import SimpleNamespace
 
 import pytest
 
-from stratbox.domains.fns.common.publications import SME_PUBLICATION
-from stratbox.domains.fns.methods.publications.assessment import assess as _fns_assess
-from stratbox.domains.fns.methods.publications.requests import prepare_request as _fns_prepare_request
-from stratbox.domains.minfin.domain import DOMAIN as MINFIN
-from stratbox.domains.minfin.methods.publications.assessment import assess as _minfin_assess
-from stratbox.domains.minfin.methods.publications.selection import select as _minfin_select
-from stratbox.domains.frank_rg.methods.publications.assessment import assess as _frank_assess
-from stratbox.domains.frank_rg.methods.publications.inventory import scan as _frank_scan
-from stratbox.domains.frank_rg.common.delivery_settings import DeliverySettings
-from stratbox.domains.cbr.domain import DOMAIN as CBR
-from stratbox.domains.cbr.methods.publications import assessment as cbr
+from stratbox.domains.russia.fns.common.publications import SME_PUBLICATION
+from stratbox.domains.russia.fns.methods.publications.assessment import assess as _fns_assess
+from stratbox.domains.russia.fns.methods.publications.requests import prepare_request as _fns_prepare_request
+from stratbox.domains.russia.minfin.domain import DOMAIN as MINFIN
+from stratbox.domains.russia.minfin.methods.publications.assessment import assess as _minfin_assess
+from stratbox.domains.russia.minfin.methods.publications.selection import select as _minfin_select
+from stratbox.domains.russia.frank_rg.methods.publications.assessment import assess as _frank_assess
+from stratbox.domains.russia.frank_rg.methods.publications.inventory import scan as _frank_scan
+from stratbox.domains.russia.frank_rg.common.delivery_settings import DeliverySettings
+from stratbox.domains.russia.cbr.domain import DOMAIN as CBR
+from stratbox.domains.russia.cbr.methods.publications import assessment as cbr
 
-from stratbox.domains.rosstat.methods.publications.assessment import assess as _rosstat_assess
-from stratbox.domains.rosstat.common.publications import KEP2_PUBLICATION as ROSSTAT_PUBLICATION
+from stratbox.domains.russia.rosstat.methods.publications.assessment import assess as _rosstat_assess
+from stratbox.domains.russia.rosstat.common.publications import KEP2_PUBLICATION as ROSSTAT_PUBLICATION
 from stratbox.shared.data.materials.carriers import StagedMaterialRef
 from stratbox.shared.data.selection import IssueQuery
 from stratbox.shared.data.assessment import Assessment

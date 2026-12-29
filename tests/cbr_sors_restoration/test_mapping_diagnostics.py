@@ -3,8 +3,8 @@ import pandas as pd
 import pytest
 
 from stratbox.core.observability.diagnostics import normalize_exception
-from stratbox.domains.cbr.errors.sors.crosswalk import DEFINITIONS
-from stratbox.domains.cbr.calculations.sors.crosswalk import mapping
+from stratbox.domains.russia.cbr.errors.sors.crosswalk import DEFINITIONS
+from stratbox.domains.russia.cbr.calculations.sors.crosswalk import mapping
 from stratbox.shared.errors import StratboxError, standard_error_catalog
 
 

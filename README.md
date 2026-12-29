@@ -5,6 +5,27 @@ numerical data. The same command contracts serve notebooks, applications and
 machine clients. Domain records supply the methods and exact rules for each
 continuing table series.
 
+## Publisher groups
+
+Use one catalog for all publishers. `russia` covers Russian institutions and
+`world` covers other national and international institutions. Groups describe
+the issuer, independently of the economy covered by a study. Publisher IDs and
+data paths stay unchanged. See [publisher packages](src/stratbox/domains/).
+
+```python
+from stratbox.sdk import StrategyBox
+
+with StrategyBox() as box:
+    domestic = box.domains.list(group="russia")
+    international = box.publications.feeds(group="world")
+```
+
+With a persistent profile, use `box.publications.status(group="russia")` for
+a local view and `box.publications.run(group="world", deliver=False)` for a
+limited check. Omit the group for the complete selection. After replacing
+the source tree, restart the interpreter and prepare plans again. Keep the
+same profile and data roots to continue from retained publication state.
+
 ## Publisher monitoring
 
 Use one persistent profile for repeated checks. The index-only feeds keep

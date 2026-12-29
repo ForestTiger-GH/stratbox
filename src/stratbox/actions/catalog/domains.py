@@ -12,17 +12,24 @@ from stratbox.actions.catalog.neutral import CALCULATIONS, calculation_scope
 from stratbox.actions.products.regional_mart.pilot.definition import REGIONAL_MART
 from stratbox.actions.products.office_density import DENSITY_TABLE
 
-DOMAINS = freeze({
-    'cbr': 'stratbox.domains.cbr.domain:DOMAIN',
-    'fns': 'stratbox.domains.fns.domain:DOMAIN',
-    'minfin': 'stratbox.domains.minfin.domain:DOMAIN',
-    'frank_rg': 'stratbox.domains.frank_rg.domain:DOMAIN',
-    'rosstat': 'stratbox.domains.rosstat.domain:DOMAIN',
-    'domrf': 'stratbox.domains.domrf.domain:DOMAIN',
-    'jpmorgan': 'stratbox.domains.jpmorgan.domain:DOMAIN',
-    'mineconomy': 'stratbox.domains.mineconomy.domain:DOMAIN',
-    'moex': 'stratbox.domains.moex.domain:DOMAIN',
+# This manifest is the only source of publisher placement. Selection order
+# also determines the default catalog order. IDs stay independent of packages.
+DOMAIN_GROUPS = freeze({
+    'cbr': 'russia',
+    'fns': 'russia',
+    'minfin': 'russia',
+    'frank_rg': 'russia',
+    'rosstat': 'russia',
+    'domrf': 'russia',
+    'jpmorgan': 'world',
+    'mineconomy': 'russia',
+    'moex': 'russia',
 })
+DOMAINS = freeze({
+    name: f'stratbox.domains.{group}.{name}.domain:DOMAIN'
+    for name, group in DOMAIN_GROUPS.items()
+})
+
 
 @dataclass(frozen=True)
 class DomainCatalog:
@@ -79,6 +86,17 @@ class DomainCatalog:
                 for key in group:
                     if key in seen: raise StratboxValueError('catalog.duplicate_target', context={"subject": key})
                     seen.add(key)
+
+    def list(self, *, group: str | None = None) -> tuple[str, ...]:
+        """List active domain IDs in catalog order, optionally by publisher group.
+
+        Additional domains without a registered group appear only in the full list.
+        """
+        if group is None:
+            return tuple(self.domains)
+        if type(group) is not str or group not in DOMAIN_GROUPS.values():
+            raise StratboxValueError('catalog.unknown_domain_group')
+        return tuple(name for name in self.domains if DOMAIN_GROUPS.get(name) == group)
 
     def get(self, identifier, *, kind=None):
         matches = []

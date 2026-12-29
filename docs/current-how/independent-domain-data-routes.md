@@ -17,7 +17,13 @@ scientific interpretation.
 
 ## 1. Direct records
 
-The fixed domain manifest addresses `domains.<publisher>.domain:DOMAIN`.
+The [publisher manifest](../../src/stratbox/actions/catalog/domains.py) addresses
+`stratbox.domains.<group>.<publisher>.domain:DOMAIN`. A publisher belongs to
+`russia` or `world` based on the institution issuing the publication. A Russian
+currency table and an international assessment of Russia keep their respective
+publishers. Storage routes, source IDs, selection policies and publication
+subscriptions remain explicit and independent of Python paths.
+
 `DOMAIN.series[id].commands[command_id]` selects a method, settings and
 applicability. Shared addresses, dictionaries and rules have one authoring owner.
 There is no profile registry, package-scanning registration or command generator.
@@ -36,6 +42,10 @@ publisher source declarations.
 | Minfin | Federal/consolidated/regional budgets and National Wealth Fund publications. | Reporting date, accumulated flow, stock, currency and mixed-row meaning are explicit. |
 | Frank RG | Fourteen delivered-file series and their numerical projections. | File recognition is not proof of a reviewed economic layout. Publisher mappings require actual supplied material. |
 | Rosstat | Four publication families and reviewed logical table sets. | KEP2 eleven-indicator scope, municipal population and regional industrial tables have explicit limits; national PDF text alone does not establish table interpretation. |
+| Ministry of Economic Development | Forecast and scenario publication dates. | Watch the latest day in the section. |
+| DOM.RF | Analytics archive dates. | Watch the latest day across topics. |
+| J.P. Morgan | Global Research dates. | Watch the latest day in the research grid. |
+| Moscow Exchange | Exchange-wide monthly trading results. | Save verified Markdown in the existing readable collection. |
 
 A financial reporting form's extracted fields do not automatically establish a
 reviewed financial model. Missing reviewed formulas for forms 134/803 remain

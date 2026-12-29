@@ -36,7 +36,7 @@ def source_use(source):
 
 def inputs_for(role, box):
     if role == 'frank_rg':
-        from stratbox.domains.frank_rg.common.layouts import CellRule, TableRules
+        from stratbox.domains.russia.frank_rg.common.layouts import CellRule, TableRules
         source = 'frg.express.portfolios'
         workbook = Workbook()
         workbook.active.title = 'Controlled table'
@@ -74,7 +74,7 @@ def inputs_for(role, box):
         return {'dataset': box.evidence.bind(dataset), 'destination': 'kep2',
                 'expectation': expected, 'csv_destination': 'kep2.csv'}, {}, None
     if role == 'industry_apk':
-        from stratbox.domains.cbr.calculations.industry.actions import REQUIRED
+        from stratbox.domains.russia.cbr.calculations.industry.actions import REQUIRED
         source = 'cbr.corporate_lending.debt_0105a'
         rows = tuple({'metric': metric, 'subject_namespace': 'region', 'subject': 'controlled-region',
             'period': '2026-07-01', 'period_kind': 'as_of', 'frequency': 'monthly',

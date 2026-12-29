@@ -7,16 +7,16 @@ from stratbox.actions.products.regional_mart.contracts import XLSX
 from stratbox.actions.products.regional_mart.pilot.profile import SHEETS
 from stratbox.core.formats.json import json_decode
 from stratbox.core.formats.spreadsheets.cells import read_workbook_cells
-from stratbox.domains.cbr.series.project_finance.escrow import ESCROW_TABLE
-from stratbox.domains.cbr.series.service_network.territorial_offices import TERRITORIAL_OFFICES_TABLE
-from stratbox.domains.cbr.methods.interpretation.project_finance import interpret as interpret_escrow
-from stratbox.domains.cbr.methods.tables.project_finance.extraction import extract as extract_escrow
-from stratbox.domains.cbr.methods.tables.service_network.territorial_offices.observations import territorial_observations
-from stratbox.domains.cbr.methods.tables.service_network.territorial_offices.representation import validate_csv
-from stratbox.domains.fns.common.semantics import SME_RULES
-from stratbox.domains.fns.methods.products.regional import country_count
-from stratbox.domains.fns.methods.interpretation.sme import interpret_counters
-from stratbox.domains.fns.methods.tables.sme import select_records
+from stratbox.domains.russia.cbr.series.project_finance.escrow import ESCROW_TABLE
+from stratbox.domains.russia.cbr.series.service_network.territorial_offices import TERRITORIAL_OFFICES_TABLE
+from stratbox.domains.russia.cbr.methods.interpretation.project_finance import interpret as interpret_escrow
+from stratbox.domains.russia.cbr.methods.tables.project_finance.extraction import extract as extract_escrow
+from stratbox.domains.russia.cbr.methods.tables.service_network.territorial_offices.observations import territorial_observations
+from stratbox.domains.russia.cbr.methods.tables.service_network.territorial_offices.representation import validate_csv
+from stratbox.domains.russia.fns.common.semantics import SME_RULES
+from stratbox.domains.russia.fns.methods.products.regional import country_count
+from stratbox.domains.russia.fns.methods.interpretation.sme import interpret_counters
+from stratbox.domains.russia.fns.methods.tables.sme import select_records
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.physical import WorkbookEvidence
 from stratbox.shared.reference.geography.names import normalize_region_label
@@ -49,7 +49,7 @@ def _sme(asset, data, context):
 
 def _offices_workbook(asset, data, context):
     """Use the territorial series' workbook parser, including its date and geometry checks."""
-    from stratbox.domains.cbr.methods.tables.service_network.extraction import extract
+    from stratbox.domains.russia.cbr.methods.tables.service_network.extraction import extract
     settings = TERRITORIAL_OFFICES_TABLE
     scoped = SimpleNamespace(parameters={'issue_id': asset.source_date.isoformat()},
                              checkpoint=context.checkpoint)

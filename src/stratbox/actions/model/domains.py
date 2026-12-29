@@ -381,6 +381,33 @@ class PayloadCodecSpec:
         return fingerprint(self)
 
 
+@dataclass(frozen=True, slots=True, kw_only=True)
+class PublishedPayloadCodecSpec(PayloadCodecSpec):
+    """Keep a published wire identity only for its explicitly reviewed binding.
+
+    The catalog still fingerprints the complete executable declaration. A
+    change to either method or the wire contract loses the approval, so the
+    journal's exact descriptor check refuses to replay existing values.
+    """
+
+    format_identity: str
+    approved_binding: str
+
+    def __post_init__(self):
+        PayloadCodecSpec.__post_init__(self)
+        if any(type(value) is not str or len(value) != 64
+               or any(ch not in '0123456789abcdef' for ch in value)
+               for value in (self.format_identity, self.approved_binding)):
+            raise StratboxValueError('domain.invalid_payload_codec')
+
+    @property
+    def identity(self):
+        from stratbox.actions.model.immutable import fingerprint
+        binding = fingerprint((self.format_identity, self.codec_id, self.schema,
+                               self.native_type_ids, self.encoder, self.decoder))
+        return self.format_identity if binding == self.approved_binding else fingerprint(self)
+
+
 @dataclass(frozen=True, slots=True)
 class DomainSpec:
     id: str

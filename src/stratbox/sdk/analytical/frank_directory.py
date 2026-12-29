@@ -9,7 +9,7 @@ from pathlib import Path
 
 from stratbox.actions.model.targets import FeedTarget
 from stratbox.core.limits import BudgetMeter, ExecutionBudget
-from stratbox.domains.frank_rg.common.recognition import RULES
+from stratbox.domains.russia.frank_rg.common.recognition import RULES
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.publications import PublicationAsset

@@ -199,7 +199,7 @@ def _managed_series(context, selections, codes, *, variant, revision_policy, max
     """Project published and calculated columns independently on the shared queue."""
     from collections import deque
     from dataclasses import asdict
-    from stratbox.domains.cbr.methods.views.issue_books import industry_column, industry_view
+    from stratbox.domains.russia.cbr.methods.views.issue_books import industry_column, industry_view
 
     by_source = {selected.target: family for family, selected in selections.items()}
     publications, members, outputs = {}, {}, defaultdict(dict)

@@ -9,15 +9,15 @@ import openpyxl
 import pandas as pd
 import pytest
 
-from stratbox.domains.cbr.methods.tables.corporate_lending.observations import extract_observations
-from stratbox.domains.cbr.calculations.sors.inputs.common import source_records
+from stratbox.domains.russia.cbr.methods.tables.corporate_lending.observations import extract_observations
+from stratbox.domains.russia.cbr.calculations.sors.inputs.common import source_records
 from stratbox.shared.evidence import SourcePayload
 
 from types import SimpleNamespace
 from stratbox.core.formats.spreadsheets.cells import read_workbook_cells
-from stratbox.domains.cbr.methods.tables.statistics.extraction import SourceWorkbook
-from stratbox.domains.cbr.codecs import encode, decode
-from stratbox.domains.cbr.domain import DOMAIN
+from stratbox.domains.russia.cbr.methods.tables.statistics.extraction import SourceWorkbook
+from stratbox.domains.russia.cbr.codecs import encode, decode
+from stratbox.domains.russia.cbr.domain import DOMAIN
 from stratbox.shared.identity import ByteIdentity
 from stratbox.shared.evidence import UsedInputReceipt
 
@@ -205,7 +205,7 @@ def test_workbook_operation_preserves_exact_native_witnesses_for_selected_period
 
 
 def test_tampering_and_raw_inputs_do_not_cross_prepared_boundaries(monkeypatch):
-    from stratbox.domains.cbr.calculations.sors.inputs.common import source_dataset
+    from stratbox.domains.russia.cbr.calculations.sors.inputs.common import source_dataset
     value = _extract(workbook_flake())
     value.observations.loc[0, "value"] = Decimal("0")
     with pytest.raises(ValueError, match="observation_identity_mismatch"):

@@ -53,7 +53,7 @@ A source date identifies an observation. A comparison date selects a boundary. T
 | `fns.sme` | `R3`, `R4`, `R5` | Corporate counters, seven regional counters or full register. A narrower requested selection has its own coverage. Controls can require extra cells. |
 | `fns.register_subtotals` | `M02`, `M03`, `M10`–`M12` | A separate derived result from disjoint same-scope operands. Preserve each operand, date and source identity. |
 
-The domain owns the [indicator and member definitions](../../src/stratbox/domains/fns/common/indicators.py), [dated field bindings and controls](../../src/stratbox/domains/fns/common/bindings.py) and [calendar](../../src/stratbox/domains/fns/common/calendars.py). Select the approved member and scope. A presentation cannot substitute an ad hoc unit conversion, territory match or indicator definition.
+The domain owns the [indicator and member definitions](../../src/stratbox/domains/russia/fns/common/indicators.py), [dated field bindings and controls](../../src/stratbox/domains/russia/fns/common/bindings.py) and [calendar](../../src/stratbox/domains/russia/fns/common/calendars.py). Select the approved member and scope. A presentation cannot substitute an ad hoc unit conversion, territory match or indicator definition.
 
 ### Direct operations and verification
 

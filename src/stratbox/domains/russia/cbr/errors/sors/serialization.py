@@ -1,0 +1,19 @@
+"""Sors serialization failures."""
+from stratbox.shared.errors import ContextField, ErrorCategory, ErrorDefinition, RetryAdvice
+from stratbox.domains.russia.cbr.errors._fields import _FORM_PERIOD, _refs, _counts
+
+DEFINITIONS = (
+        ErrorDefinition('sors.snapshot_array_dtype', ErrorCategory.SEMANTIC, 'Unsupported snapshot array dtype', 'SORS snapshots support Boolean, signed or unsigned integer, and floating-point arrays; this array has another dtype.', 'stratbox.domains.russia.cbr.calculations.sors.serialization'),
+        ErrorDefinition('sors.snapshot_array_invalid', ErrorCategory.SEMANTIC, 'Invalid snapshot array', 'The snapshot array metadata, shape, dtype or encoded bytes are inconsistent with the supported numeric array representation.', 'stratbox.domains.russia.cbr.calculations.sors.serialization'),
+        ErrorDefinition('sors.snapshot_byte_limit', ErrorCategory.SEMANTIC, 'Snapshot byte limit', 'The snapshot exceeds the configured byte limit, or the supplied snapshot input is not a bytes value.', 'stratbox.domains.russia.cbr.calculations.sors.serialization'),
+        ErrorDefinition('sors.snapshot_cell_limit', ErrorCategory.SEMANTIC, 'Snapshot cell limit', 'The combined number of table cells and array elements in the SORS snapshot exceeds the configured cell limit.', 'stratbox.domains.russia.cbr.calculations.sors.serialization'),
+        ErrorDefinition('sors.snapshot_closure_invalid', ErrorCategory.SEMANTIC, 'Invalid interval-closure snapshot', 'The interval-closure snapshot must contain exactly the required quantities, relations, bindings, derivations, conflicts, tolerance, pass limits and progress counters.', 'stratbox.domains.russia.cbr.calculations.sors.serialization'),
+        ErrorDefinition('sors.snapshot_depth_limit', ErrorCategory.SEMANTIC, 'Snapshot nesting limit', 'Snapshot encoding exceeded the supported nesting depth of 128 levels.', 'stratbox.domains.russia.cbr.calculations.sors.serialization'),
+        ErrorDefinition('sors.snapshot_duplicate_key', ErrorCategory.SEMANTIC, 'Duplicate snapshot key', 'The snapshot JSON repeats an object key; decoding requires every object field to have a single occurrence.', 'stratbox.domains.russia.cbr.calculations.sors.serialization'),
+        ErrorDefinition('sors.snapshot_frame_invalid', ErrorCategory.SEMANTIC, 'Invalid snapshot table', 'The snapshot table has incomplete metadata or inconsistent row, column, index or dtype dimensions.', 'stratbox.domains.russia.cbr.calculations.sors.serialization'),
+        ErrorDefinition('sors.snapshot_mapping_invalid', ErrorCategory.SEMANTIC, 'Invalid snapshot mapping', 'A snapshot mapping entry is malformed, uses a non-text key, or repeats a key.', 'stratbox.domains.russia.cbr.calculations.sors.serialization'),
+        ErrorDefinition('sors.snapshot_record_fields_invalid', ErrorCategory.SEMANTIC, 'Invalid typed snapshot fields', 'The fields in a typed snapshot record do not match the constructor fields required by its declared supported type.', 'stratbox.domains.russia.cbr.calculations.sors.serialization'),
+        ErrorDefinition('sors.snapshot_string_keys_required', ErrorCategory.SEMANTIC, 'Snapshot string keys required', 'Snapshot mappings require ordinary string keys so their names and order can be restored unambiguously.', 'stratbox.domains.russia.cbr.calculations.sors.serialization'),
+        ErrorDefinition('sors.snapshot_structure_invalid', ErrorCategory.SEMANTIC, 'Invalid snapshot structure', 'The snapshot is not valid UTF-8 JSON with the supported tagged value structure, or its nesting exceeds the supported depth.', 'stratbox.domains.russia.cbr.calculations.sors.serialization'),
+        ErrorDefinition('sors.snapshot_unadmitted_type', ErrorCategory.SEMANTIC, 'Unsupported snapshot type', 'The snapshot contains a value type outside the supported SORS vocabulary, or a typed record lacks a valid fields object.', 'stratbox.domains.russia.cbr.calculations.sors.serialization'),
+)

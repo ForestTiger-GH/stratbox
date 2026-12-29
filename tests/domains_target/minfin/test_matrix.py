@@ -5,10 +5,10 @@ from decimal import Decimal
 import pytest
 
 from stratbox.core.commands.decoding import workbook_decode
-from stratbox.domains.minfin import records
-from stratbox.domains.minfin.common.numbers import numeric_value, quantity
-from stratbox.domains.minfin.statistics.catalog import BINDINGS, BY_ROLE, TABLES
-from stratbox.domains.minfin.statistics.controls import balance
+from stratbox.domains.russia.minfin import records
+from stratbox.domains.russia.minfin.common.numbers import numeric_value, quantity
+from stratbox.domains.russia.minfin.statistics.catalog import BINDINGS, BY_ROLE, TABLES
+from stratbox.domains.russia.minfin.statistics.controls import balance
 from tests.domains_target.minfin.test_static_domain import context, workbook
 
 

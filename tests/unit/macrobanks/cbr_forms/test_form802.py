@@ -3,11 +3,11 @@ from __future__ import annotations
 import pandas as pd
 import pytest
 
-from stratbox.domains.cbr.calculations.reporting_forms.direct_form import build_direct_long
-from stratbox.domains.cbr.methods.tables.reporting_forms.layouts.schema import normalize_code_plain, normalize_regn
-from stratbox.domains.cbr.calculations.reporting_forms.model import get_model_for, load_models
-from stratbox.domains.cbr.products.reporting_forms.wide import build_wide_table
-from stratbox.domains.cbr.methods.tables.reporting_forms.layouts import form802
+from stratbox.domains.russia.cbr.calculations.reporting_forms.direct_form import build_direct_long
+from stratbox.domains.russia.cbr.methods.tables.reporting_forms.layouts.schema import normalize_code_plain, normalize_regn
+from stratbox.domains.russia.cbr.calculations.reporting_forms.model import get_model_for, load_models
+from stratbox.domains.russia.cbr.products.reporting_forms.wide import build_wide_table
+from stratbox.domains.russia.cbr.methods.tables.reporting_forms.layouts import form802
 
 
 def _banks() -> pd.DataFrame:

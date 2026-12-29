@@ -5,8 +5,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from stratbox.domains.cbr.calculations.industry.actions import AGRICULTURE, REQUIRED, calculate
-from stratbox.domains.cbr.domain import DOMAIN
+from stratbox.domains.russia.cbr.calculations.industry.actions import AGRICULTURE, REQUIRED, calculate
+from stratbox.domains.russia.cbr.domain import DOMAIN
 from stratbox.sdk import StrategyBox
 from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.data.datasets.models import SourceDataset

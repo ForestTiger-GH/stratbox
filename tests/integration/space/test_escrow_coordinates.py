@@ -12,9 +12,9 @@ import pytest
 from stratbox.actions.products.regional_mart.periods.inputs.economy_materials import ESCROW, original_rows
 from stratbox.actions.products.regional_mart.periods.evidence import Matrix, Source
 from stratbox.actions.products.regional_mart.periods.inputs.real_economy import extract
-from stratbox.domains.cbr.common.escrow import escrow_comparable
-from stratbox.domains.cbr.methods.interpretation.project_finance import interpret
-from stratbox.domains.cbr.series.project_finance.escrow import ESCROW_TABLE
+from stratbox.domains.russia.cbr.common.escrow import escrow_comparable
+from stratbox.domains.russia.cbr.methods.interpretation.project_finance import interpret
+from stratbox.domains.russia.cbr.series.project_finance.escrow import ESCROW_TABLE
 from stratbox.sdk import DataSpace
 from stratbox.sdk.analytical.regional.inputs import sources
 from stratbox.shared.errors import StratboxValueError
@@ -225,7 +225,7 @@ def test_unknown_qualifier_requires_review_and_is_never_an_open_account_total(tm
 
 
 def test_suppressed_regional_debt_requires_a_published_count_under_ten(tmp_path):
-    from stratbox.domains.cbr.methods.tables.project_finance.coverage import coverage, observations
+    from stratbox.domains.russia.cbr.methods.tables.project_finance.coverage import coverage, observations
 
     for count, expected in ((9, 'withheld'), (10, 'blank'), (None, 'blank')):
         def change(sheet):

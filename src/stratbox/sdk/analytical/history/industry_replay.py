@@ -6,10 +6,10 @@ from decimal import InvalidOperation
 from io import BytesIO, TextIOWrapper
 from time import monotonic
 
-from stratbox.domains.cbr.calculations.industry.records import PROFILE, SHEETS, derive
-from stratbox.domains.cbr.methods.records.workbooks import PROFILE as NATIVE
-from stratbox.domains.cbr.methods.views.issue_books import industry_records
-from stratbox.domains.cbr.methods.views import industry_records as views
+from stratbox.domains.russia.cbr.calculations.industry.records import PROFILE, SHEETS, derive
+from stratbox.domains.russia.cbr.methods.records.workbooks import PROFILE as NATIVE
+from stratbox.domains.russia.cbr.methods.views.issue_books import industry_records
+from stratbox.domains.russia.cbr.methods.views import industry_records as views
 from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.identity import ByteIdentity
 

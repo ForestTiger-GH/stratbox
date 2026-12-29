@@ -7,19 +7,19 @@ from zipfile import ZipFile
 
 import pytest
 
-from stratbox.domains.rosstat.domain import DOMAIN
-from stratbox.domains.rosstat.methods.publications.assessment import assess as _publications_assess
-from stratbox.domains.rosstat.methods.publications.requests import request as _publications_request
-from stratbox.domains.rosstat.methods.publications.discovery import scan as _publications_scan
-from stratbox.domains.rosstat.methods.publications.selection import select as _publications_select
-from stratbox.domains.rosstat.common.envelopes import detect_bytes as _materials_detect_bytes
-from stratbox.domains.rosstat.methods.identification.materials import identify as _materials_identify
-from stratbox.domains.rosstat.common.documents import DocumentCell as _documents_DocumentCell
-from stratbox.domains.rosstat.common.documents import DocumentRules as _documents_DocumentRules
-from stratbox.domains.rosstat.common.documents import TextRegion as _documents_TextRegion
-from stratbox.domains.rosstat.methods.tables.documents import extract as _documents_extract
-from stratbox.domains.rosstat.methods.interpretation.documents import interpret as _documents_interpret
-from stratbox.domains.rosstat.common.publication_rules import parse_issue
+from stratbox.domains.russia.rosstat.domain import DOMAIN
+from stratbox.domains.russia.rosstat.methods.publications.assessment import assess as _publications_assess
+from stratbox.domains.russia.rosstat.methods.publications.requests import request as _publications_request
+from stratbox.domains.russia.rosstat.methods.publications.discovery import scan as _publications_scan
+from stratbox.domains.russia.rosstat.methods.publications.selection import select as _publications_select
+from stratbox.domains.russia.rosstat.common.envelopes import detect_bytes as _materials_detect_bytes
+from stratbox.domains.russia.rosstat.methods.identification.materials import identify as _materials_identify
+from stratbox.domains.russia.rosstat.common.documents import DocumentCell as _documents_DocumentCell
+from stratbox.domains.russia.rosstat.common.documents import DocumentRules as _documents_DocumentRules
+from stratbox.domains.russia.rosstat.common.documents import TextRegion as _documents_TextRegion
+from stratbox.domains.russia.rosstat.methods.tables.documents import extract as _documents_extract
+from stratbox.domains.russia.rosstat.methods.interpretation.documents import interpret as _documents_interpret
+from stratbox.domains.russia.rosstat.common.publication_rules import parse_issue
 from stratbox.shared.data.physical import DocumentBlock, DocumentEvidence, DocumentStructure
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.materials.attribution import SourceClaim

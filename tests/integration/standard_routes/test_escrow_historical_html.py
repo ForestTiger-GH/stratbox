@@ -6,10 +6,10 @@ from types import SimpleNamespace
 import pytest
 
 from stratbox.actions.products.regional_mart.periods.inputs.economy_materials import _escrow_html
-from stratbox.domains.cbr.methods.interpretation.project_finance import interpret
-from stratbox.domains.cbr.methods.tables.project_finance.extraction import extract
-from stratbox.domains.cbr.methods.tables.project_finance.historical import HISTORICAL_INDICATORS
-from stratbox.domains.cbr.series.project_finance.escrow import ESCROW_TABLE
+from stratbox.domains.russia.cbr.methods.interpretation.project_finance import interpret
+from stratbox.domains.russia.cbr.methods.tables.project_finance.extraction import extract
+from stratbox.domains.russia.cbr.methods.tables.project_finance.historical import HISTORICAL_INDICATORS
+from stratbox.domains.russia.cbr.series.project_finance.escrow import ESCROW_TABLE
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.errors import StratboxValueError
 
@@ -154,7 +154,7 @@ def test_regional_calendar_uses_the_two_observed_survey_dates_without_shifting_s
 
 def test_html_comparability_changes_per_measure():
     from datetime import date
-    from stratbox.domains.cbr.common.escrow import escrow_comparable
+    from stratbox.domains.russia.cbr.common.escrow import escrow_comparable
 
     for metric, month in [('average_rate_federal_district_percent', 4),
                           ('active_credit_contracts_count', 11), ('escrow_balance_mln_rub', 12)]:

@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from stratbox.domains.minfin import records
-from stratbox.domains.minfin.statistics.controls import checks, compare_frequencies
+from stratbox.domains.russia.minfin import records
+from stratbox.domains.russia.minfin.statistics.controls import checks, compare_frequencies
 from stratbox.sdk import StrategyBox
 from stratbox.shared.data.materials.carriers import Material
 

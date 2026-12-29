@@ -7,17 +7,17 @@ import pytest
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "cbr_sors_restoration"))
 from support import interpreted_sources, execute_model_methods
-from stratbox.domains.cbr.calculations.sors.inputs.loader import parse_source_inputs
+from stratbox.domains.russia.cbr.calculations.sors.inputs.loader import parse_source_inputs
 
-from stratbox.domains.cbr.calculations.sors.contracts import SorsRunConfig
+from stratbox.domains.russia.cbr.calculations.sors.contracts import SorsRunConfig
 from types import SimpleNamespace
-from stratbox.domains.cbr.calculations.sors.publication import RoundingPolicy
-from stratbox.domains.cbr.calculations.sors.publication import SorsPublicationLedger
-from stratbox.domains.cbr.calculations.sors.publication import build_publication_graph
-from stratbox.domains.cbr.calculations.sors.publication import run_publication_fixed_point
-from stratbox.domains.cbr.calculations.sors.strict.interval_closure import SorsIntervalClosureState
-from stratbox.domains.cbr.calculations.sors.strict.compiler import compile_strict_problem
-from stratbox.domains.cbr.calculations.sors.strict.quantities import build_quantity_graph
+from stratbox.domains.russia.cbr.calculations.sors.publication import RoundingPolicy
+from stratbox.domains.russia.cbr.calculations.sors.publication import SorsPublicationLedger
+from stratbox.domains.russia.cbr.calculations.sors.publication import build_publication_graph
+from stratbox.domains.russia.cbr.calculations.sors.publication import run_publication_fixed_point
+from stratbox.domains.russia.cbr.calculations.sors.strict.interval_closure import SorsIntervalClosureState
+from stratbox.domains.russia.cbr.calculations.sors.strict.compiler import compile_strict_problem
+from stratbox.domains.russia.cbr.calculations.sors.strict.quantities import build_quantity_graph
 
 
 def _files(root: Path, yyyymmdd: str) -> SimpleNamespace:

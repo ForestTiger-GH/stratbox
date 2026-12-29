@@ -5,9 +5,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from stratbox.domains.cbr.common.contracts import MappingRules
-from stratbox.domains.cbr.common.escrow_indicators import BALANCE, CONTRACTS, SOURCE
-from stratbox.domains.cbr.methods.alignment.project_finance import align
+from stratbox.domains.russia.cbr.common.contracts import MappingRules
+from stratbox.domains.russia.cbr.common.escrow_indicators import BALANCE, CONTRACTS, SOURCE
+from stratbox.domains.russia.cbr.methods.alignment.project_finance import align
 from stratbox.shared.data.datasets.models import SourceDataset
 from stratbox.shared.errors import StratboxValueError
 

@@ -5,10 +5,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from stratbox.domains.cbr.calculations.sors.linear.contracts import CsrMatrixData
-from stratbox.domains.cbr.calculations.sors.linear.contracts import SorsLinearProblem
-from stratbox.domains.cbr.calculations.sors.linear.highs import SorsSolverDependencyError
-from stratbox.domains.cbr.calculations.sors.linear.highs import _load_highs
+from stratbox.domains.russia.cbr.calculations.sors.linear.contracts import CsrMatrixData
+from stratbox.domains.russia.cbr.calculations.sors.linear.contracts import SorsLinearProblem
+from stratbox.domains.russia.cbr.calculations.sors.linear.highs import SorsSolverDependencyError
+from stratbox.domains.russia.cbr.calculations.sors.linear.highs import _load_highs
 
 
 def test_solver_has_no_scipy_internal_fallback(monkeypatch) -> None:
@@ -23,9 +23,9 @@ def test_crosswalk_solver_unavailable_returns_nonaccepted_result(
     monkeypatch,
     small_result,
 ) -> None:
-    from stratbox.domains.cbr.calculations.sors.contracts import SorsCrosswalkConfig
-    import stratbox.domains.cbr.calculations.sors.crosswalk.analysis as operations
-    from stratbox.domains.cbr.calculations.sors.crosswalk.problem import CrosswalkCompilation
+    from stratbox.domains.russia.cbr.calculations.sors.contracts import SorsCrosswalkConfig
+    import stratbox.domains.russia.cbr.calculations.sors.crosswalk.analysis as operations
+    from stratbox.domains.russia.cbr.calculations.sors.crosswalk.problem import CrosswalkCompilation
 
     problem = SorsLinearProblem(
         model_layer='CROSSWALK',
@@ -91,7 +91,7 @@ def test_crosswalk_solver_unavailable_returns_nonaccepted_result(
 def test_highs_session_applies_solver_options_and_refreshes_bounds(monkeypatch) -> None:
     from types import SimpleNamespace
 
-    import stratbox.domains.cbr.calculations.sors.linear.highs as highs_module
+    import stratbox.domains.russia.cbr.calculations.sors.linear.highs as highs_module
 
     calls: dict[str, object] = {}
 

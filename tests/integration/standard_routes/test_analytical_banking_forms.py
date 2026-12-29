@@ -144,7 +144,7 @@ def test_feed_rebuild_restores_exact_qualified_archive_after_304(tmp_path):
 
 
 def test_selected_forms_share_acquisition_before_any_form_is_extracted(tmp_path, monkeypatch):
-    from stratbox.domains.cbr.methods.rendering import products
+    from stratbox.domains.russia.cbr.methods.rendering import products
 
     issue = '2026-10-01'
     root = 'https://www.cbr.ru/vfs/credit/forms/'

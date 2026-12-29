@@ -3,11 +3,11 @@ from io import BytesIO
 
 import openpyxl
 
-from stratbox.domains.cbr.products.corporate_lending.sors.contracts import SorsPivotRequest
-from stratbox.domains.cbr.products.corporate_lending.sors.contracts import SorsWorkbookRequest
-from stratbox.domains.cbr.products.corporate_lending.sors.pack import build_sors_views
-from stratbox.domains.cbr.products.corporate_lending.sors.rendering import render_sors_views
-from stratbox.domains.cbr.products.corporate_lending.sors.views import build_sors_pivot
+from stratbox.domains.russia.cbr.products.corporate_lending.sors.contracts import SorsPivotRequest
+from stratbox.domains.russia.cbr.products.corporate_lending.sors.contracts import SorsWorkbookRequest
+from stratbox.domains.russia.cbr.products.corporate_lending.sors.pack import build_sors_views
+from stratbox.domains.russia.cbr.products.corporate_lending.sors.rendering import render_sors_views
+from stratbox.domains.russia.cbr.products.corporate_lending.sors.views import build_sors_pivot
 
 
 def test_region_pivot_has_classes_as_rows(small_result) -> None:
@@ -41,7 +41,7 @@ def test_crosswalk_workbook_exports_primary_facts_bounds_and_mapping(
 ) -> None:
     import pandas as pd
 
-    from stratbox.domains.cbr.calculations.sors.results import SorsCrosswalkResult
+    from stratbox.domains.russia.cbr.calculations.sors.results import SorsCrosswalkResult
 
     primary = small_result.regional_okved2_grid.copy()
     primary['bounds_certified'] = True

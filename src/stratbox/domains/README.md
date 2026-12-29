@@ -7,9 +7,10 @@ Individual series, calculation and product modules own complete lifecycle
 declarations. Explicit manifests assemble them; domain assembly validates their
 scientific rule identities without inferring meaning from record identifiers.
 
-Choose [CBR](cbr/) for Bank of Russia statistics, [FNS](fns/) for tax-service
-publications, [Minfin](minfin/) for fiscal data, [Frank RG](frank_rg/) for delivered
-reports, or [Rosstat](rosstat/) for official statistical publications.
+Choose [Russia](russia/) for Russian publishers and [World](world/) for
+other national and international publishers. Each publisher has one package.
+The group describes the issuing institution regardless of a study's subject.
+Shared lifecycle, product contracts and readiness stay here.
 
 The [domain catalog](../actions/catalog/domains.py) loads these declarations.
 [Actions](../actions/) own reusable graphs, while [core](../core/)

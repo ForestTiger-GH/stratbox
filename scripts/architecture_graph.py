@@ -196,7 +196,7 @@ def local_boundary(record):
         part in module for part in ('.methods.interpretation', '.methods.tables', '.calculations.sors.inputs'))
     if parser and (_matches(target, ('stratbox.sdk', 'stratbox.actions.catalog',
                                     'stratbox.actions.products.regional_mart'))
-                   or target == 'stratbox.domains.cbr.domain'):
+                   or target.startswith('stratbox.domains.') and target.endswith('.domain')):
         return 'A04 parser depends on a facade, full catalog or product'
     if (_matches(module, ('stratbox.actions.products.regional_mart',)) and target.startswith('stratbox.domains.')
             and any(name.startswith('_') for name in (*names, record.get('symbol', '')))):

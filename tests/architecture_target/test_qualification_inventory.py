@@ -123,7 +123,7 @@ def test_repository_inventory_raise_count_is_complete():
     for scope in (root / 'src' / 'stratbox', root / 'examples'):
         for path in scope.rglob('*.py'):
             relative = path.relative_to(root).as_posix()
-            if '/errors/definitions/' not in relative and not re.fullmatch(r'src/stratbox/domains/[^/]+/errors.py', relative):
+            if '/errors/definitions/' not in relative and not re.fullmatch(r'src/stratbox/domains/(?:russia|world)/[^/]+/errors.py', relative):
                 expected += sum(isinstance(node, ast.Raise) for node in ast.walk(ast.parse(path.read_text())))
     assert sum(site['site_kind'] == 'raise' for site in inventory['error_sites']) == expected
 

@@ -51,7 +51,7 @@ def _intake(space, targets, options, cutoff, as_of, progress, observe, failures,
         scans = {}
         auto_import(space, folder=options.get('archive_folder'), targets=targets,
                     cutoff=cutoff, checkpoint=progress.check)
-        from stratbox.domains.rosstat.common.population.editions import BULLETIN, OPERATIONAL
+        from stratbox.domains.russia.rosstat.common.population.editions import BULLETIN, OPERATIONAL
         source_targets = (*targets, OPERATIONAL) if BULLETIN in targets else targets
         for target in source_targets:
             progress.check()
@@ -72,7 +72,7 @@ def _intake(space, targets, options, cutoff, as_of, progress, observe, failures,
                            checkpoint=progress.check, observe=observe, local=policy == 'local',
                            failures=failures, as_of=as_of, network_targets=options.get('network_targets'),
                            bulletin_years=bulletin_years))
-    from stratbox.domains.rosstat.common.population.editions import BULLETIN
+    from stratbox.domains.russia.rosstat.common.population.editions import BULLETIN
     if BULLETIN in targets:
         from stratbox.sdk.analytical.regional.population import ensure_records
         ensure_records(space, cutoff, notices, progress.check, bulletin_years=bulletin_years)
@@ -179,7 +179,7 @@ def run(space, options, observe, progress, *, register_host=None):
         refs, selected = bind_sources(space, refs, pinned=True)
     metadata = {**settings, 'notices': notices, 'policy': policy, 'record_rejections': rejected}
     if not pinned:
-        from stratbox.domains.rosstat.common.population.editions import BULLETIN
+        from stratbox.domains.russia.rosstat.common.population.editions import BULLETIN
         if BULLETIN in targets:
             keys = {ref.key for ref in refs}
             metadata["population_selection"] = [choice.evidence() for choice in space.select_population()

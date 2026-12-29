@@ -8,12 +8,12 @@ from stratbox.actions.model import OperationDefinition, GraphBody, Call, InputRe
 from stratbox.actions.model.targets import CalculationTarget, ProductTarget
 from stratbox.actions.model.parameters import ParameterContract
 from stratbox.actions.operations.calculations.constraints.restore import DEFINITION as RESTORE
-from stratbox.domains.cbr.calculations.sors import stages
-from stratbox.domains.cbr.calculations.sors.contracts import SorsRunConfig
-from stratbox.domains.cbr.calculations.sors.assembly import _identities
-from stratbox.domains.cbr.calculations.sors.identity import seal_content
-from stratbox.domains.cbr.calculations.sors.inputs.dependencies import DEPENDENCIES, source_uses
-from stratbox.domains.cbr.products.corporate_lending.sors.contracts import SorsPivotRequest, SorsWorkbookRequest
+from stratbox.domains.russia.cbr.calculations.sors import stages
+from stratbox.domains.russia.cbr.calculations.sors.contracts import SorsRunConfig
+from stratbox.domains.russia.cbr.calculations.sors.assembly import _identities
+from stratbox.domains.russia.cbr.calculations.sors.identity import seal_content
+from stratbox.domains.russia.cbr.calculations.sors.inputs.dependencies import DEPENDENCIES, source_uses
+from stratbox.domains.russia.cbr.products.corporate_lending.sors.contracts import SorsPivotRequest, SorsWorkbookRequest
 from stratbox.sdk import StrategyBox
 from stratbox.sdk.bootstrap import default_catalog
 from stratbox.shared.data.products import View
@@ -31,7 +31,8 @@ def bounded_model():
     build = replace(RESTORE.body.steps[1],inputs={'bundle':InputRef('bundle')})
     # This bounded numerical fixture enters after publisher-scope admission.
     # All equations, loops, solver checks and fact qualifications are production code.
-    kernel = replace(RESTORE,id='operation.test.sors.kernel',inputs={'bundle':PortContract('model_inputs')},
+    kernel = replace(RESTORE,id='operation.test.sors.kernel',function=None,transitions=(),
+        inputs={'bundle':PortContract('model_inputs')},
         body=replace(RESTORE.body,steps=(build,*RESTORE.body.steps[2:])))
     return admitted,kernel
 
@@ -81,7 +82,7 @@ def test_narrow_projection_keeps_ten_sources_and_both_auxiliary_cubes(bounded_mo
 
 def test_missing_solver_keeps_full_nonaccepted_problem_and_blocks_product(bounded_model,monkeypatch):
     admitted,kernel=bounded_model
-    import stratbox.domains.cbr.calculations.sors.linear.highs as highs
+    import stratbox.domains.russia.cbr.calculations.sors.linear.highs as highs
     checks=[]
     original=stages.model_feasibility
     def unavailable():

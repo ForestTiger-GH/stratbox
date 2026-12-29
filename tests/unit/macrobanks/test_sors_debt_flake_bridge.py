@@ -5,15 +5,15 @@ import pandas as pd
 import pytest
 
 from stratbox.shared.evidence import SourcePayload
-from stratbox.domains.cbr.methods.tables.corporate_lending.industry.contracts import IndustrySelection
-from stratbox.domains.cbr.methods.tables.corporate_lending.debt.parser import parse_cbr_0105a_debt_corp_excel_bytes
-from stratbox.domains.cbr.common.contracts import SourceContentEvidence
+from stratbox.domains.russia.cbr.methods.tables.corporate_lending.industry.contracts import IndustrySelection
+from stratbox.domains.russia.cbr.methods.tables.corporate_lending.debt.parser import parse_cbr_0105a_debt_corp_excel_bytes
+from stratbox.domains.russia.cbr.common.contracts import SourceContentEvidence
 from stratbox.shared.data.tables import table_identity
 from stratbox.shared.evidence import UsedInputReceipt
-from stratbox.domains.cbr.calculations.sors.inputs.dependencies import original_input
-from stratbox.domains.cbr.calculations.sors.publication import RoundingPolicy
-from stratbox.domains.cbr.calculations.sors.inputs.regional_traditional import parse_regional_traditional
-from stratbox.domains.cbr.calculations.sors.inputs.regional_traditional import regional_traditional_from_flake
+from stratbox.domains.russia.cbr.calculations.sors.inputs.dependencies import original_input
+from stratbox.domains.russia.cbr.calculations.sors.publication import RoundingPolicy
+from stratbox.domains.russia.cbr.calculations.sors.inputs.regional_traditional import parse_regional_traditional
+from stratbox.domains.russia.cbr.calculations.sors.inputs.regional_traditional import regional_traditional_from_flake
 
 from test_cbr_industries_0105a_debt_corp import _workbook_bytes
 
@@ -29,7 +29,7 @@ def _parse(selection=IndustrySelection()):
 
 def test_retained_debt_flake_matches_direct_sors_source_projection():
     content, parsed = _parse()
-    from stratbox.domains.cbr.codecs import encode as value_encode, decode as value_decode
+    from stratbox.domains.russia.cbr.codecs import encode as value_encode, decode as value_decode
     from types import SimpleNamespace
     context = SimpleNamespace(parameters={}, checkpoint=lambda: None)
     encoded = value_encode({"value": parsed}, None, context)["representation"]

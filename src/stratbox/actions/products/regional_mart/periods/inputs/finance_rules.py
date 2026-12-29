@@ -3,8 +3,8 @@ from collections import Counter
 from datetime import date
 from decimal import localcontext
 
-from stratbox.domains.cbr.common.regional_finance import territory
-from stratbox.domains.cbr.methods.interpretation.measurement import MILLION_RUBLES
+from stratbox.domains.russia.cbr.common.regional_finance import territory
+from stratbox.domains.russia.cbr.methods.interpretation.measurement import MILLION_RUBLES
 from stratbox.shared.time.aggregation import Frequency, PeriodRule, aggregate_period
 
 

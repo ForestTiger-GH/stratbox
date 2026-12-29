@@ -1,5 +1,5 @@
 """Explicit import of old wide exports into an independent destination data space."""
-from stratbox.domains.rosstat.methods.population.legacy import convert
+from stratbox.domains.russia.rosstat.methods.population.legacy import convert
 from stratbox.sdk.space.acquisition.population import retain_tables
 
 

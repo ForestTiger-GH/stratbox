@@ -1,7 +1,7 @@
 """Explicit synthetic layout fixture, not publisher-layout certification."""
 from io import BytesIO
 import pytest
-from stratbox.domains.rosstat.common.kep2 import KEP2_INDICATORS
+from stratbox.domains.russia.rosstat.common.kep2 import KEP2_INDICATORS
 
 def synthetic_kep2_bytes():
     openpyxl = pytest.importorskip('openpyxl')

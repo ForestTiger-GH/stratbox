@@ -9,9 +9,9 @@ import pytest
 
 from stratbox.actions.catalog import DomainCatalog
 from stratbox.core.network import HttpResponse
-from stratbox.domains.mineconomy.domain import DOMAIN as FORECASTS
-from stratbox.domains.domrf.domain import DOMAIN as REPORTS
-from stratbox.domains.moex.domain import DOMAIN as EXCHANGE
+from stratbox.domains.russia.mineconomy.domain import DOMAIN as FORECASTS
+from stratbox.domains.russia.domrf.domain import DOMAIN as REPORTS
+from stratbox.domains.russia.moex.domain import DOMAIN as EXCHANGE
 from stratbox.sdk import LocalProfile, DataSpace
 
 MED = 'mineconomy.socioeconomic_forecasts'

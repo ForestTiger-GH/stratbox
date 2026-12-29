@@ -3,8 +3,8 @@ from __future__ import annotations
 
 import json
 
-from stratbox.domains.fns.methods.products.requirements import PREPARED as REGISTER, SME, boundary
-from stratbox.domains.cbr.common.escrow import escrow_comparable
+from stratbox.domains.russia.fns.methods.products.requirements import PREPARED as REGISTER, SME, boundary
+from stratbox.domains.russia.cbr.common.escrow import escrow_comparable
 from stratbox.shared.reference.geography import ROWS, registry_digest
 from stratbox.shared.time.reporting_dates import reporting_date
 

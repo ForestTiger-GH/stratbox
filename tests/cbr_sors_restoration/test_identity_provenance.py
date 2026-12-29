@@ -10,10 +10,10 @@ from dataclasses import fields, replace
 import pandas as pd
 import pytest
 
-from stratbox.domains.cbr.calculations.sors.inputs.contracts import SorsSourceBundle
-from stratbox.domains.cbr.calculations.sors.contracts import SorsRunConfig
-from stratbox.domains.cbr.calculations.sors.contracts import SorsDeterministicConfig
-from stratbox.domains.cbr.calculations.sors.assembly import _identities
+from stratbox.domains.russia.cbr.calculations.sors.inputs.contracts import SorsSourceBundle
+from stratbox.domains.russia.cbr.calculations.sors.contracts import SorsRunConfig
+from stratbox.domains.russia.cbr.calculations.sors.contracts import SorsDeterministicConfig
+from stratbox.domains.russia.cbr.calculations.sors.assembly import _identities
 from stratbox.shared.evidence import SourcePayload, UsedInputReceipt
 from stratbox.shared.identity import ByteIdentity
 from stratbox.shared.reference.assets import (
@@ -116,13 +116,13 @@ def test_sors_dataset_identity_ignores_classifier_policy_but_model_does_not():
 
 
 def test_unsealed_prebuilt_sors_bundle_is_rejected_before_solver():
-    from stratbox.domains.cbr.calculations.sors.admission import validate_bundle_context
+    from stratbox.domains.russia.cbr.calculations.sors.admission import validate_bundle_context
     with pytest.raises(ValueError, match="source_parameters_required"):
         validate_bundle_context(_bundle((_classifier(),)))
 
 
 def test_strict_identity_fingerprints_classifier_bytes_and_snapshot(monkeypatch):
-    import stratbox.domains.cbr.calculations.sors.assembly as operations
+    import stratbox.domains.russia.cbr.calculations.sors.assembly as operations
     from stratbox.shared.reference.assets import qualified_reference_use
     receipt = _classifier()
     used = qualified_reference_use(

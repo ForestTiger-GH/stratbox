@@ -11,18 +11,18 @@ import pytest
 from openpyxl import Workbook, load_workbook
 
 from stratbox.shared.evidence import SourcePayload
-from stratbox.domains.cbr.methods.tables.corporate_lending.industry.geography import CBR_0105A_DEBT_CORP_REGION_LAYOUT
-from stratbox.domains.cbr.methods.tables.corporate_lending.industry.schema import CBR_0105A_DEBT_CORP_INDUSTRY_SPECS
-from stratbox.domains.cbr.methods.tables.corporate_lending.issuance.parser import parse_workbook
-from stratbox.domains.cbr.methods.publications.corporate_lending.issuance import discover_links
-from stratbox.domains.cbr.methods.publications.corporate_lending.issuance_rules import reference_period
-from stratbox.domains.cbr.methods.publications.corporate_lending.issuance_rules import report_date_from_filename
+from stratbox.domains.russia.cbr.methods.tables.corporate_lending.industry.geography import CBR_0105A_DEBT_CORP_REGION_LAYOUT
+from stratbox.domains.russia.cbr.methods.tables.corporate_lending.industry.schema import CBR_0105A_DEBT_CORP_INDUSTRY_SPECS
+from stratbox.domains.russia.cbr.methods.tables.corporate_lending.issuance.parser import parse_workbook
+from stratbox.domains.russia.cbr.methods.publications.corporate_lending.issuance import discover_links
+from stratbox.domains.russia.cbr.methods.publications.corporate_lending.issuance_rules import reference_period
+from stratbox.domains.russia.cbr.methods.publications.corporate_lending.issuance_rules import report_date_from_filename
 
 def _render(history, industry_code, *, include_metadata_sheet=False):
-    from stratbox.domains.cbr.calculations.industry.apk import calculate_cbr_0105a_debt_corp_apk_industry
-    from stratbox.domains.cbr.products.corporate_lending.industry.views import build_cbr_0105a_debt_corp_pivot_set
-    from stratbox.domains.cbr.products.corporate_lending.industry.contracts import IndustryPivotRequest
-    from stratbox.domains.cbr.products.corporate_lending.issuance.rendering import render_issuance_workbook
+    from stratbox.domains.russia.cbr.calculations.industry.apk import calculate_cbr_0105a_debt_corp_apk_industry
+    from stratbox.domains.russia.cbr.products.corporate_lending.industry.views import build_cbr_0105a_debt_corp_pivot_set
+    from stratbox.domains.russia.cbr.products.corporate_lending.industry.contracts import IndustryPivotRequest
+    from stratbox.domains.russia.cbr.products.corporate_lending.issuance.rendering import render_issuance_workbook
     frame = history.df_stream
     if industry_code == "apk":
         frame = calculate_cbr_0105a_debt_corp_apk_industry(frame).df_stream
@@ -95,8 +95,8 @@ def _request(payload=None):
 
 
 def _history(content=None, selection=None):
-    from stratbox.domains.cbr.methods.alignment.corporate_lending.issuance.contracts import IssuanceStreamResult
-    from stratbox.domains.cbr.methods.tables.corporate_lending.industry.contracts import IndustrySelection
+    from stratbox.domains.russia.cbr.methods.alignment.corporate_lending.issuance.contracts import IssuanceStreamResult
+    from stratbox.domains.russia.cbr.methods.tables.corporate_lending.industry.contracts import IndustrySelection
     parsed = parse_workbook(content or _book(), source_name=_request().source_name, selection=selection or IndustrySelection())
     return IssuanceStreamResult((), (), (parsed,), parsed.validation_issues, parsed.df_stream,
         (parsed.report_date,), (parsed.reference_period,), parsed.report_date, parsed.report_date,
@@ -161,16 +161,16 @@ def test_parser_retains_missing_value_and_rejects_negative() -> None:
 
 
 def test_missing_apk_component_prevents_rendering() -> None:
-    from stratbox.domains.cbr.calculations.industry.apk import calculate_cbr_0105a_debt_corp_apk_industry, Cbr0105ADebtCorpDerivedIndustryError
+    from stratbox.domains.russia.cbr.calculations.industry.apk import calculate_cbr_0105a_debt_corp_apk_industry, Cbr0105ADebtCorpDerivedIndustryError
     with pytest.raises(Cbr0105ADebtCorpDerivedIndustryError):
         calculate_cbr_0105a_debt_corp_apk_industry(_history(_book(blank_component=True)).df_stream)
 
 
 
 def test_history_preserves_month_and_rejects_duplicates() -> None:
-    from stratbox.domains.cbr.methods.tables.corporate_lending.debt.parser import concat_industry_streams
-    from stratbox.domains.cbr.products.corporate_lending.industry.views import build_cbr_0105a_debt_corp_pivot_set, Cbr0105ADebtCorpPivotError
-    from stratbox.domains.cbr.products.corporate_lending.industry.contracts import IndustryPivotRequest
+    from stratbox.domains.russia.cbr.methods.tables.corporate_lending.debt.parser import concat_industry_streams
+    from stratbox.domains.russia.cbr.products.corporate_lending.industry.views import build_cbr_0105a_debt_corp_pivot_set, Cbr0105ADebtCorpPivotError
+    from stratbox.domains.russia.cbr.products.corporate_lending.industry.contracts import IndustryPivotRequest
     history = _history()
     assert history.dates == ("2019-02-01",)
     assert history.reference_periods == ("2019-01",)
@@ -183,7 +183,7 @@ def test_history_preserves_month_and_rejects_duplicates() -> None:
 
 
 def test_apk_reuses_shared_formula_for_issuance() -> None:
-    from stratbox.domains.cbr.calculations.industry.apk import calculate_cbr_0105a_debt_corp_apk_industry
+    from stratbox.domains.russia.cbr.calculations.industry.apk import calculate_cbr_0105a_debt_corp_apk_industry
     result = calculate_cbr_0105a_debt_corp_apk_industry(_history().df_stream)
     apk = result.df_stream.loc[result.df_stream.industry_code.eq("apk") & result.df_stream.region_code.eq("0105a_region_001") & result.df_stream.currency_scope.eq("total")]
     assert apk.value.iloc[0] == (30 + 20 + 3 + 5) * 3
@@ -218,11 +218,11 @@ def test_render_optional_metadata_and_unknown_industry() -> None:
 
 
 def test_public_issuance_chain_keeps_parents_and_accepts_layout_changes():
-    from stratbox.domains.cbr.methods.tables.corporate_lending.extraction import extract
-    from stratbox.domains.cbr.methods.interpretation.industries import interpret
-    from stratbox.domains.cbr.calculations.industry.actions import calculate
+    from stratbox.domains.russia.cbr.methods.tables.corporate_lending.extraction import extract
+    from stratbox.domains.russia.cbr.methods.interpretation.industries import interpret
+    from stratbox.domains.russia.cbr.calculations.industry.actions import calculate
     from stratbox.core.formats.spreadsheets.cells import read_workbook_cells
-    from stratbox.domains.cbr.domain import DOMAIN
+    from stratbox.domains.russia.cbr.domain import DOMAIN
     from stratbox.shared.data.materials.carriers import Material
     from stratbox.shared.data.physical import WorkbookEvidence
     from types import SimpleNamespace
@@ -250,7 +250,7 @@ def test_public_issuance_chain_keeps_parents_and_accepts_layout_changes():
 
 
 def test_issuance_selected_observations_and_batch_export_match_individual() -> None:
-    from stratbox.domains.cbr.methods.tables.corporate_lending.industry.contracts import IndustrySelection
+    from stratbox.domains.russia.cbr.methods.tables.corporate_lending.industry.contracts import IndustrySelection
     full = _history()
     projection = _history(selection=IndustrySelection(("apk", "total")))
     assert projection.rows_stream == 96 * 6 * 3
@@ -267,7 +267,7 @@ def test_issuance_selected_observations_and_batch_export_match_individual() -> N
 
 
 def test_issuance_source_validation_checks_outside_selected_industries() -> None:
-    from stratbox.domains.cbr.methods.tables.corporate_lending.industry.contracts import IndustrySelection
+    from stratbox.domains.russia.cbr.methods.tables.corporate_lending.industry.contracts import IndustrySelection
     result = parse_workbook(_book(negative=True), source_name=_request().source_name, selection=IndustrySelection(("total",)))
     assert result.source_validation_scope == "full"
     assert any(issue.code == "negative_values" and issue.severity == "error" for issue in result.validation_issues)

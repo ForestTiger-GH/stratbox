@@ -44,6 +44,32 @@ or recipient is configured by the library. One inaccessible publisher does
 not prevent another feed from running. The return value of `run` contains
 operational results. Only the value of `status()` belongs in the status panel.
 
+## Select publishers by group
+
+Use `russia` for Russian publishers and `world` for other national or
+international publishers. Group membership follows the declaring domain.
+The language and geographical coverage of individual reports can vary.
+Omit the group to include the full active catalog. Additional domains
+without a registered group are visible only in this unfiltered selection.
+
+```python
+with LocalProfile(root / "state", artifact_root=root / "artifacts") as profile:
+    box = profile.box
+    print(box.domains.list(group="russia"))
+    print(box.publications.feeds(group="world"))
+    print(box.publications.status(group="russia"))
+```
+
+These reads reuse the existing feed IDs and compact status rows. An empty
+selection returns no results. An unknown group or a feed outside the
+requested group raises a validation error. With a configured profile,
+`api.run(group="world")` checks and dispatches only world feeds.
+`api.dispatch(group="russia")` prepares and delivers only Russian publisher
+notifications. Other subscriptions keep their own cursors and pending work.
+To service both groups, use an unfiltered pass or schedule each group.
+
+## Check individual feeds
+
 For an individual feed the following calls are independent.
 
 ```python

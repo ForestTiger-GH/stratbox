@@ -3,7 +3,7 @@ import argparse
 
 from stratbox.actions.model.targets import FeedTarget, SeriesTarget
 from stratbox.core.storage.filestore import LocalFileStore
-from stratbox.domains.frank_rg.domain import DOMAIN
+from stratbox.domains.russia.frank_rg.domain import DOMAIN
 from stratbox.sdk import StrategyBox
 
 

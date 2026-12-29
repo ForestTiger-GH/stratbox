@@ -13,7 +13,7 @@ from stratbox.actions.products.regional_mart.periods.inputs.economy_materials im
     ESCROW, INDUSTRY, LEGAL, POPULATION, SME, original_rows,
 )
 from stratbox.actions.products.regional_mart.periods.inputs.real_economy import extract
-from stratbox.domains.cbr.common.escrow import ESCROW_INDICATOR_SPECS, REVEALED_INDICATORS
+from stratbox.domains.russia.cbr.common.escrow import ESCROW_INDICATOR_SPECS, REVEALED_INDICATORS
 from stratbox.sdk.space.acquisition.tables import _field
 from stratbox.shared.reference.geography.regional import resolve_row
 from tests.domains_target.fns.fixtures import FORM_EPOCHS, encoded, fixture, form_workbook

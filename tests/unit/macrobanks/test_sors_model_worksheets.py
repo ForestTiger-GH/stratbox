@@ -8,15 +8,15 @@ import pandas as pd
 import pytest
 
 from stratbox.core.formats.spreadsheets.cells import read_workbook_cells
-from stratbox.domains.cbr.calculations.sors.inputs.common import source_records
-from stratbox.domains.cbr.calculations.sors.inputs.model_tables import _corporate
-from stratbox.domains.cbr.calculations.sors.inputs.regional_traditional import regional_traditional_from_flake
-from stratbox.domains.cbr.calculations.sors.inputs.worksheets import SERIES, regional_traditional
-from stratbox.domains.cbr.calculations.sors.publication import RoundingPolicy
-from stratbox.domains.cbr.domain import DOMAIN
-from stratbox.domains.cbr.methods.interpretation.industries import interpret
-from stratbox.domains.cbr.methods.records.workbooks import PROFILE
-from stratbox.domains.cbr.methods.tables.corporate_lending.extraction import extract
+from stratbox.domains.russia.cbr.calculations.sors.inputs.common import source_records
+from stratbox.domains.russia.cbr.calculations.sors.inputs.model_tables import _corporate
+from stratbox.domains.russia.cbr.calculations.sors.inputs.regional_traditional import regional_traditional_from_flake
+from stratbox.domains.russia.cbr.calculations.sors.inputs.worksheets import SERIES, regional_traditional
+from stratbox.domains.russia.cbr.calculations.sors.publication import RoundingPolicy
+from stratbox.domains.russia.cbr.domain import DOMAIN
+from stratbox.domains.russia.cbr.methods.interpretation.industries import interpret
+from stratbox.domains.russia.cbr.methods.records.workbooks import PROFILE
+from stratbox.domains.russia.cbr.methods.tables.corporate_lending.extraction import extract
 from stratbox.sdk import DataSpace
 from stratbox.sdk.analytical import sors
 from stratbox.sdk.analytical.sors import model_sources, model_tables

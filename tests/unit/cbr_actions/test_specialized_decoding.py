@@ -41,10 +41,10 @@ def test_specialized_interpretation_and_retention_share_one_decoder(family, monk
     def forbidden(*args, **kwargs):
         raise AssertionError("An interpreter must consume retained physical cells")
     if family == "escrow":
-        monkeypatch.setattr("stratbox.domains.cbr.methods.tables.project_finance.parser.load_workbook", forbidden)
+        monkeypatch.setattr("stratbox.domains.russia.cbr.methods.tables.project_finance.parser.load_workbook", forbidden)
     else:
         owner = "debt" if family == "0105a" else "issuance"
-        monkeypatch.setattr("stratbox.domains.cbr.methods.tables.corporate_lending." + owner + ".parser.open_ooxml_workbook", forbidden)
+        monkeypatch.setattr("stratbox.domains.russia.cbr.methods.tables.corporate_lending." + owner + ".parser.open_ooxml_workbook", forbidden)
     target = SeriesTarget(source)
     with StrategyBox() as box:
         physical = checked(box.invoke("command.workbook.decode", inputs={"material": Material(data, source_id=source)}), "physical")
@@ -74,7 +74,7 @@ def test_other_known_source_is_rejected_before_physical_decode(monkeypatch):
 def test_interpretation_uses_occupied_extent_and_bounds_sparse_distant_content():
     from stratbox.shared.data.workbook_cells import WorkbookCells, WorkbookCell, SheetCells
     from stratbox.shared.identity import ByteIdentity
-    from stratbox.domains.cbr.methods.tables.decoded_workbooks import decoded_sheets
+    from stratbox.domains.russia.cbr.methods.tables.decoded_workbooks import decoded_sheets
     original = b'exact original bytes'
     active = WorkbookCell(1, 1, 'A1', 'source header', None, 'inlineStr')
     cells = WorkbookCells((SheetCells('Source', 0, 1_048_576, 16_384, (active,)),), ByteIdentity.of(original))

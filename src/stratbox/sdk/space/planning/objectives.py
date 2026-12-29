@@ -4,7 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from time import monotonic
 
-from stratbox.domains.rosstat.common.population.editions import CHANNELS, LAYOUTS
+from stratbox.domains.russia.rosstat.common.population.editions import CHANNELS, LAYOUTS
 from stratbox.sdk._requests import logical, request_digest
 from stratbox.sdk.space.planning.goals import FAMILY, PAIR, EXTRACT, REFRESH, series_request
 from stratbox.sdk.space.planning.inventory import InventoryAccess, _edition

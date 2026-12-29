@@ -201,7 +201,7 @@ def kep2(rows_count):
     from stratbox.core.execution.contracts import ExecutionSettings
     from stratbox.core.storage.evidence.store import StateEvidenceStore
     from stratbox.core.storage.filestore import LocalFileStore
-    from stratbox.domains.rosstat.common.kep2 import KEP2_INDICATORS, KEP2_MEASURES
+    from stratbox.domains.russia.rosstat.common.kep2 import KEP2_INDICATORS, KEP2_MEASURES
     from stratbox.sdk import StrategyBox
     from stratbox.shared.data.assessment import Assessment
     from stratbox.shared.data.codecs.identity import fingerprint

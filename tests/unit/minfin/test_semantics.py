@@ -2,9 +2,9 @@
 from decimal import Decimal
 import pytest
 
-from stratbox.domains.minfin.common.numbers import numeric_value
-from stratbox.domains.minfin.common.periods import normalize_period
-from stratbox.domains.minfin.methods.interpretation.budget import period_details
+from stratbox.domains.russia.minfin.common.numbers import numeric_value
+from stratbox.domains.russia.minfin.common.periods import normalize_period
+from stratbox.domains.russia.minfin.methods.interpretation.budget import period_details
 
 
 @pytest.mark.parametrize("label,frequency,expected", [

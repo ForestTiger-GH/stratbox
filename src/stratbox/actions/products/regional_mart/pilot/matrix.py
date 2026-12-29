@@ -8,7 +8,7 @@ from ..prepared import PRESENT, read_prepared
 
 from stratbox.actions.products.regional_mart.contracts import PREPARED_SCHEMA, PRODUCT_ID, PROFILE_ID
 from stratbox.actions.products.regional_mart.pilot.profile import SHEETS
-from stratbox.domains.fns.methods.products.requirements import SME, boundary
+from stratbox.domains.russia.fns.methods.products.requirements import SME, boundary
 from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.data.datasets.models import SourceDataset

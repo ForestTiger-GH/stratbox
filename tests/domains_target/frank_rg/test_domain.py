@@ -6,18 +6,18 @@ from types import SimpleNamespace
 
 import pytest
 
-from stratbox.domains.frank_rg.domain import DOMAIN
-from stratbox.domains.frank_rg.common.naming import canonical_filename
-from stratbox.domains.frank_rg.methods.publications.assessment import assess as _publications_assess
-from stratbox.domains.frank_rg.methods.identification.workbooks import identify as _publications_identify
-from stratbox.domains.frank_rg.methods.publications.inventory import scan as _publications_scan
-from stratbox.domains.frank_rg.methods.publications.selection import select as _publications_select
-from stratbox.domains.frank_rg.methods.alignment.observations import align as _tables_align
-from stratbox.domains.frank_rg.methods.tables.extraction import extract as _tables_extract
-from stratbox.domains.frank_rg.methods.interpretation.cells import interpret as _tables_interpret
-from stratbox.domains.frank_rg.common.delivery_settings import DeliverySettings
-from stratbox.domains.frank_rg.methods.publications.recognition import recognize
-from stratbox.domains.frank_rg.common.layouts import CellAnchor, CellRule, TableRules
+from stratbox.domains.russia.frank_rg.domain import DOMAIN
+from stratbox.domains.russia.frank_rg.common.naming import canonical_filename
+from stratbox.domains.russia.frank_rg.methods.publications.assessment import assess as _publications_assess
+from stratbox.domains.russia.frank_rg.methods.identification.workbooks import identify as _publications_identify
+from stratbox.domains.russia.frank_rg.methods.publications.inventory import scan as _publications_scan
+from stratbox.domains.russia.frank_rg.methods.publications.selection import select as _publications_select
+from stratbox.domains.russia.frank_rg.methods.alignment.observations import align as _tables_align
+from stratbox.domains.russia.frank_rg.methods.tables.extraction import extract as _tables_extract
+from stratbox.domains.russia.frank_rg.methods.interpretation.cells import interpret as _tables_interpret
+from stratbox.domains.russia.frank_rg.common.delivery_settings import DeliverySettings
+from stratbox.domains.russia.frank_rg.methods.publications.recognition import recognize
+from stratbox.domains.russia.frank_rg.common.layouts import CellAnchor, CellRule, TableRules
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.materials.attribution import SourceClaim
 from stratbox.shared.data.physical import WorkbookEvidence

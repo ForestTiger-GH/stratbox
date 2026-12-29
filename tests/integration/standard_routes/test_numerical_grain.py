@@ -105,7 +105,7 @@ def test_merged_qualification_must_apply_to_every_input_partition():
 
 
 def test_domain_industry_formula_preserves_incomplete_source_assessment():
-    from stratbox.domains.cbr.calculations.industry.actions import calculate, REQUIRED
+    from stratbox.domains.russia.cbr.calculations.industry.actions import calculate, REQUIRED
     rows = tuple({**row(1), 'metric': metric, 'evidence_ref': 'fixture:' + metric}
         for metric in REQUIRED)
     dataset = SourceDataset('fixture', rows,

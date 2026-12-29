@@ -1,7 +1,7 @@
 """Admit already computed fiscal results separately from publisher material."""
 from hashlib import sha256
 
-from stratbox.domains.minfin.derived_records import TABLES, combine, decode, encode, operands
+from stratbox.domains.russia.minfin.derived_records import TABLES, combine, decode, encode, operands
 from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.data.codecs.identity import fingerprint
 

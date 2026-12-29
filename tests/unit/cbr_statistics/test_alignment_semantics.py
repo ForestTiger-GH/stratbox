@@ -16,10 +16,10 @@ from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.datasets.models import SourceDataset
 from stratbox.shared.data.physical import WorkbookEvidence
-from stratbox.domains.cbr.domain import DOMAIN
-from stratbox.domains.cbr.methods.interpretation.statistics import _interpret, _unit, observation_row
-from stratbox.domains.cbr.methods.tables.statistics.extraction import extract, SourceWorkbook
-from stratbox.domains.cbr.common.semantics import ColumnPeriodBinding, RowBinding, TableDiagnostic
+from stratbox.domains.russia.cbr.domain import DOMAIN
+from stratbox.domains.russia.cbr.methods.interpretation.statistics import _interpret, _unit, observation_row
+from stratbox.domains.russia.cbr.methods.tables.statistics.extraction import extract, SourceWorkbook
+from stratbox.domains.russia.cbr.common.semantics import ColumnPeriodBinding, RowBinding, TableDiagnostic
 
 
 @dataclass(frozen=True)

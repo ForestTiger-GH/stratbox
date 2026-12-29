@@ -8,15 +8,15 @@ import pandas as pd
 import pytest
 
 from stratbox.core.formats.spreadsheets.cells import read_workbook_cells
-from stratbox.domains.cbr.calculations.sors.assembly import _identities
-from stratbox.domains.cbr.calculations.sors.contracts import SorsRunConfig
-from stratbox.domains.cbr.calculations.sors.inputs.contracts import SorsSourceInputs
-from stratbox.domains.cbr.calculations.sors.inputs.dependencies import DEPENDENCIES
-from stratbox.domains.cbr.calculations.sors.inputs.loader import parse_source_inputs
-from stratbox.domains.cbr.calculations.sors.inputs.worksheets import SERIES
-from stratbox.domains.cbr.domain import DOMAIN
-from stratbox.domains.cbr.methods.interpretation.industries import interpret
-from stratbox.domains.cbr.methods.tables.corporate_lending.extraction import extract
+from stratbox.domains.russia.cbr.calculations.sors.assembly import _identities
+from stratbox.domains.russia.cbr.calculations.sors.contracts import SorsRunConfig
+from stratbox.domains.russia.cbr.calculations.sors.inputs.contracts import SorsSourceInputs
+from stratbox.domains.russia.cbr.calculations.sors.inputs.dependencies import DEPENDENCIES
+from stratbox.domains.russia.cbr.calculations.sors.inputs.loader import parse_source_inputs
+from stratbox.domains.russia.cbr.calculations.sors.inputs.worksheets import SERIES
+from stratbox.domains.russia.cbr.domain import DOMAIN
+from stratbox.domains.russia.cbr.methods.interpretation.industries import interpret
+from stratbox.domains.russia.cbr.methods.tables.corporate_lending.extraction import extract
 from stratbox.sdk import DataSpace
 from stratbox.sdk.analytical import sors
 from stratbox.sdk.analytical.sors import model_sources, model_tables

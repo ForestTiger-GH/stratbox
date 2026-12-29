@@ -6,10 +6,10 @@ from io import BytesIO
 import pytest
 from openpyxl import load_workbook
 
-from stratbox.domains.cbr.common.contracts import MappingRules, SubjectBinding
-from stratbox.domains.cbr.methods.alignment.observations import align as observations_align
-from stratbox.domains.cbr.methods.publications.assessment import assess as publications_assess
-from stratbox.domains.cbr.products._common import ESCROW_CONTENT
+from stratbox.domains.russia.cbr.common.contracts import MappingRules, SubjectBinding
+from stratbox.domains.russia.cbr.methods.alignment.observations import align as observations_align
+from stratbox.domains.russia.cbr.methods.publications.assessment import assess as publications_assess
+from stratbox.domains.russia.cbr.products._common import ESCROW_CONTENT
 from stratbox.shared.data.assessment import Assessment
 
 from .test_replay import SERIES, context, decoded, encoded, history, prepared, publication, rendered, source
@@ -48,9 +48,9 @@ def test_prepared_product_replays_custom_style_without_source_or_calculation(mon
     assert restored.lineage == view.lineage
     def unexpected(*args, **kwargs):
         raise AssertionError("A saved view must render independently")
-    monkeypatch.setattr("stratbox.domains.cbr.methods.tables.project_finance.parser.parse_escrow_excel_bytes", unexpected)
-    monkeypatch.setattr("stratbox.domains.cbr.methods.interpretation.project_finance.interpret", unexpected)
-    monkeypatch.setattr("stratbox.domains.cbr.methods.views.products.prepare", unexpected)
+    monkeypatch.setattr("stratbox.domains.russia.cbr.methods.tables.project_finance.parser.parse_escrow_excel_bytes", unexpected)
+    monkeypatch.setattr("stratbox.domains.russia.cbr.methods.interpretation.project_finance.interpret", unexpected)
+    monkeypatch.setattr("stratbox.domains.russia.cbr.methods.views.products.prepare", unexpected)
     assert rendered(restored) == rendered(view)
 
 
@@ -58,7 +58,7 @@ def test_revision_comparison_distinguishes_lexical_representation_and_facts():
     before = source(publication(amount="0012.2500"))[2]
     same = source(publication(amount="12.25"))[2]
     changed = source(publication(amount="13.25"))[2]
-    settings = __import__("stratbox.domains.cbr.domain", fromlist=["DOMAIN"]).DOMAIN.series[SERIES].commands["command.source.assess"].settings
+    settings = __import__("stratbox.domains.russia.cbr.domain", fromlist=["DOMAIN"]).DOMAIN.series[SERIES].commands["command.source.assess"].settings
     assert publications_assess({"baseline": before, "evidence": same}, settings, context())["assessment"].status == "representation_changed"
     assert publications_assess({"baseline": before, "evidence": changed}, settings, context())["assessment"].status == "facts_changed"
     later = source(publication(period="01072026"))[2]

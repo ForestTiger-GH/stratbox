@@ -55,8 +55,8 @@ class Cell:
 
 
 def _population():
-    from stratbox.domains.rosstat.common.population.editions import LAYOUTS
-    from stratbox.domains.rosstat.common.population.records import selection
+    from stratbox.domains.russia.rosstat.common.population.editions import LAYOUTS
+    from stratbox.domains.russia.rosstat.common.population.records import selection
 
     assert set(LAYOUTS) == ({(BULLETIN, str(year)) for year in range(2012, 2025)}
                             | {(OPERATIONAL, str(year)) for year in range(2020, 2026)})

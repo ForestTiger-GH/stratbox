@@ -18,7 +18,7 @@ from stratbox.actions.products.regional_mart.periods.assembly import assemble
 from stratbox.actions.products.regional_mart.periods.catalog import CORP, RETAIL, sheets_for
 from stratbox.actions.products.regional_mart.periods.evidence import Matrix, Source
 from stratbox.actions.products.regional_mart.periods.inputs.finance import TARGETS
-from stratbox.domains.cbr.common.workbooks import BOOKS
+from stratbox.domains.russia.cbr.common.workbooks import BOOKS
 from stratbox.sdk import DataSpace
 from stratbox.sdk.analytical import cbr_workbooks as books
 from stratbox.sdk.analytical.regional.inputs import sources, validate_pinned

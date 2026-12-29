@@ -6,14 +6,14 @@ import pandas as pd
 import pytest
 
 from .support import calculate, dataset
-from stratbox.domains.cbr.calculations.reporting_forms.formula import build_formula_long
-from stratbox.domains.cbr.calculations.reporting_forms.model import parse_form_model
-from stratbox.domains.cbr.methods.tables.reporting_forms.layouts.form101 import DEFAULT_SPEC
+from stratbox.domains.russia.cbr.calculations.reporting_forms.formula import build_formula_long
+from stratbox.domains.russia.cbr.calculations.reporting_forms.model import parse_form_model
+from stratbox.domains.russia.cbr.methods.tables.reporting_forms.layouts.form101 import DEFAULT_SPEC
 
 
 def _model():
     return parse_form_model(
-        files("stratbox.domains.cbr.calculations.reporting_forms.models").joinpath("form101.csv").read_bytes(),
+        files("stratbox.domains.russia.cbr.calculations.reporting_forms.models").joinpath("form101.csv").read_bytes(),
         "101",
     )
 

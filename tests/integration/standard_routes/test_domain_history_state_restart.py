@@ -18,9 +18,9 @@ def histories(publisher):
         return tuple(sme_value(day, payload=encoded(fixture(day, count=2)))
             for day in (date(2026, 10, 10), date(2026, 11, 10)))
     from stratbox.core.commands.decoding import workbook_decode
-    from stratbox.domains.minfin.domain import DOMAIN
-    from stratbox.domains.minfin.methods.tables.budget import extract as _budget_extract
-    from stratbox.domains.minfin.methods.interpretation.budget import interpret as _budget_interpret
+    from stratbox.domains.russia.minfin.domain import DOMAIN
+    from stratbox.domains.russia.minfin.methods.tables.budget import extract as _budget_extract
+    from stratbox.domains.russia.minfin.methods.interpretation.budget import interpret as _budget_interpret
     from tests.domains_target.minfin.test_static_domain import context, workbook
     values = []
     settings = DOMAIN.series['minfin.fedbud.annex3.monthly'].commands['command.table.extract'].settings

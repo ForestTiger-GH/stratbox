@@ -7,11 +7,11 @@ from types import SimpleNamespace
 import pandas as pd
 import pytest
 
-from stratbox.domains.cbr.calculations.sors import stages
-from stratbox.domains.cbr.calculations.sors.contracts import SorsRunConfig, SorsDeterministicConfig
-from stratbox.domains.cbr.calculations.sors.inputs.contracts import SorsSourceInputs
-from stratbox.domains.cbr.calculations.sors.publication import SorsPublicationLedger, build_publication_graph
-from stratbox.domains.cbr.calculations.sors.strict.interval_closure import SorsIntervalClosureState
+from stratbox.domains.russia.cbr.calculations.sors import stages
+from stratbox.domains.russia.cbr.calculations.sors.contracts import SorsRunConfig, SorsDeterministicConfig
+from stratbox.domains.russia.cbr.calculations.sors.inputs.contracts import SorsSourceInputs
+from stratbox.domains.russia.cbr.calculations.sors.publication import SorsPublicationLedger, build_publication_graph
+from stratbox.domains.russia.cbr.calculations.sors.strict.interval_closure import SorsIntervalClosureState
 from stratbox.shared.evidence import SourcePayload
 
 

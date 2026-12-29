@@ -4,12 +4,12 @@ from datetime import date
 
 import pytest
 
-from stratbox.domains.fns.common.bindings import BINDINGS
-from stratbox.domains.fns.common.calendars import aligned, candidate
-from stratbox.domains.fns.common.indicators import LEGAL, SME, MEMBERS
-from stratbox.domains.fns.common.record_profiles import PROFILES
-from stratbox.domains.fns.methods.alignment import evaluate
-from stratbox.domains.fns.methods.records import read_wide
+from stratbox.domains.russia.fns.common.bindings import BINDINGS
+from stratbox.domains.russia.fns.common.calendars import aligned, candidate
+from stratbox.domains.russia.fns.common.indicators import LEGAL, SME, MEMBERS
+from stratbox.domains.russia.fns.common.record_profiles import PROFILES
+from stratbox.domains.russia.fns.methods.alignment import evaluate
+from stratbox.domains.russia.fns.methods.records import read_wide
 from stratbox.shared.data.datasets.models import SourceDataset
 from stratbox.shared.data.history import merge_histories, resolve_revisions, RevisionPolicy
 from stratbox.shared.data.space.statistical_csv import encode_group, verify_group
@@ -45,7 +45,7 @@ def test_two_occurrences_one_boundary_and_no_geography_for_h6(monkeypatch):
     with monkeypatch.context() as changes:
         def forbidden():
             pytest.fail('H6 consulted a geographic edition')
-        changes.setattr('stratbox.domains.fns.methods.alignment._reference', forbidden)
+        changes.setattr('stratbox.domains.russia.fns.methods.alignment._reference', forbidden)
         first = evaluate(s, ('aligned_date',), full=False)['dataset']
         assert first.properties == ('aligned_date',)
         assert evaluate(first, ('aligned_date',), full=False)['dataset'] is first
@@ -65,7 +65,7 @@ def test_two_occurrences_one_boundary_and_no_geography_for_h6(monkeypatch):
     with pytest.raises(ValueError):
         replace(micro, rows=(dict(s.rows[0], value=0),))
     changes = {r.property_id: r for r in micro.receipts}
-    monkeypatch.setattr('stratbox.domains.fns.methods.alignment._reference', lambda: 'other-edition')
+    monkeypatch.setattr('stratbox.domains.russia.fns.methods.alignment._reference', lambda: 'other-edition')
     changed = evaluate(micro)['dataset']
     assert {r.property_id for r in changed.receipts if r != changes[r.property_id]} == {'territory', 'comparable'}
 

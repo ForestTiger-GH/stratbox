@@ -13,10 +13,10 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Callable
 
-from stratbox.domains.cbr.common.escrow import escrow_comparable
-from stratbox.domains.fns.methods.products.requirements import LEGAL_METRICS, applicable
-from stratbox.domains.rosstat.common.population.editions import LAYOUTS as POPULATION_LAYOUTS
-from stratbox.domains.rosstat.methods.interpretation.regional_industry import INDUSTRY_EDITIONS
+from stratbox.domains.russia.cbr.common.escrow import escrow_comparable
+from stratbox.domains.russia.fns.methods.products.requirements import LEGAL_METRICS, applicable
+from stratbox.domains.russia.rosstat.common.population.editions import LAYOUTS as POPULATION_LAYOUTS
+from stratbox.domains.russia.rosstat.methods.interpretation.regional_industry import INDUSTRY_EDITIONS
 from stratbox.shared.errors import StratboxValueError
 from stratbox.shared.reference.geography import ROWS, resolve_region
 from stratbox.shared.time.aggregation import PeriodRule

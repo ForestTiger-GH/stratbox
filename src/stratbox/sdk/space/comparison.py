@@ -42,7 +42,7 @@ def _records(space, refs, *, offices, box, run):
             if target != OFFICES or ref.metadata.get('schema') != 'source-observations.v1':
                 raise ValueError('comparison.territorial_records_required')
         else:
-            from stratbox.domains.rosstat.common.population.records import MEMBERS
+            from stratbox.domains.russia.rosstat.common.population.records import MEMBERS
             if target not in POPULATION or ref.member != MEMBERS['regions']:
                 raise ValueError('comparison.regions_required')
             # Validate the release cohort, then decode only the requested member.

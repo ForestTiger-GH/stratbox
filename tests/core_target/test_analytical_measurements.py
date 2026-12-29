@@ -114,8 +114,8 @@ def test_unavailable_binding_is_not_probed_for_statistics():
 
 
 def test_workspace_publishes_manifest_when_optional_transport_inspection_fails(tmp_path):
-    from stratbox.domains.frank_rg.common.naming import ReportPeriod, canonical_filename
-    from stratbox.domains.frank_rg.common.recognition import RULES
+    from stratbox.domains.russia.frank_rg.common.naming import ReportPeriod, canonical_filename
+    from stratbox.domains.russia.frank_rg.common.recognition import RULES
 
     source = tmp_path / 'input'
     source.mkdir()

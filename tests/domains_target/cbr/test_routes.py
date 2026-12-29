@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import pytest
 from openpyxl import Workbook
 
-from stratbox.domains.cbr.domain import DOMAIN
+from stratbox.domains.russia.cbr.domain import DOMAIN
 from stratbox.core.formats.spreadsheets.cells import read_workbook_cells
 from stratbox.shared.data.dbf import DbfEvidence
 from stratbox.shared.data.materials.carriers import Material
@@ -134,7 +134,7 @@ def test_office_html_is_decoded_once_then_interpreted_without_network():
 
 
 def test_apk_uses_complete_same_period_components_and_never_changes_source():
-    from stratbox.domains.cbr.calculations.industry.actions import REQUIRED
+    from stratbox.domains.russia.cbr.calculations.industry.actions import REQUIRED
     rows = tuple({"metric": metric, "subject": "udmurtia", "period": "2026-07-01", "period_kind": "as_of",
         "unit": "RUB", "scale": Decimal(1000000), "measure_kind": "stock", "perimeter": "CORPORATE_TOTAL",
         "value": Decimal(10), "value_status": "reported", "evidence_ref": metric,
@@ -149,7 +149,7 @@ def test_apk_uses_complete_same_period_components_and_never_changes_source():
 
 
 def test_apk_keeps_namespace_and_period_meaning_in_its_operand_grain():
-    from stratbox.domains.cbr.calculations.industry.actions import REQUIRED
+    from stratbox.domains.russia.cbr.calculations.industry.actions import REQUIRED
     action=DOMAIN.calculations["cbr.corporate_lending.debt_apk"].commands["command.calculate.formula"]
     rows=tuple({"metric":metric,"subject":"same-code","subject_namespace":"namespace-a" if i<3 else "namespace-b",
         "period":"2026-07-01","period_kind":"as_of","measure_kind":"stock","unit":"RUB","scale":Decimal(1000000),
@@ -161,7 +161,7 @@ def test_apk_keeps_namespace_and_period_meaning_in_its_operand_grain():
 
 def test_apk_exact_arithmetic_ignores_the_callers_decimal_precision():
     from decimal import localcontext
-    from stratbox.domains.cbr.calculations.industry.actions import REQUIRED
+    from stratbox.domains.russia.cbr.calculations.industry.actions import REQUIRED
     action=DOMAIN.calculations["cbr.corporate_lending.debt_apk"].commands["command.calculate.formula"]
     value=Decimal("1234567890123456789012345678901234567890.0001")
     rows=tuple({"metric":metric,"subject":"r","subject_namespace":"cbr.published_region","period":"2026-07-01",

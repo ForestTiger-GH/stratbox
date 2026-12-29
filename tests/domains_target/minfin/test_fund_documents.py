@@ -3,9 +3,9 @@ from dataclasses import replace
 from decimal import Decimal
 import pytest
 
-from stratbox.domains.minfin.domain import DOMAIN
-from stratbox.domains.minfin.methods.interpretation.documents import interpret
-from stratbox.domains.minfin.methods.validation.documents import validate
+from stratbox.domains.russia.minfin.domain import DOMAIN
+from stratbox.domains.russia.minfin.methods.interpretation.documents import interpret
+from stratbox.domains.russia.minfin.methods.validation.documents import validate
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.physical import DocumentBlock, TableEvidenceSet
 from tests.domains_target.minfin.test_static_domain import context

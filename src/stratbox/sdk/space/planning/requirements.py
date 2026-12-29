@@ -5,7 +5,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
 
-from stratbox.domains.rosstat.common.population.editions import CHANNELS as POPULATION_CHANNELS
+from stratbox.domains.russia.rosstat.common.population.editions import CHANNELS as POPULATION_CHANNELS
 from stratbox.sdk.space.intake.recognition import issue_key
 from stratbox.sdk.space.intake.offices import requested_capture
 from stratbox.sdk.space.acquisition.sources import OFFICES, publisher_issue

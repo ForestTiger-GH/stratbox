@@ -3,11 +3,11 @@
 All four render/publish calls take typed tables. No function in this module
 discovers a publication, reads an original or enables HTTP.
 """
-from stratbox.domains.cbr.calculations.industry.records import DEBT, ISSUANCE
-from stratbox.domains.cbr.common.industry_formulas import fields_for as fields_for
+from stratbox.domains.russia.cbr.calculations.industry.records import DEBT, ISSUANCE
+from stratbox.domains.russia.cbr.common.industry_formulas import fields_for as fields_for
 from stratbox.sdk.analytical.history.industry_replay import open_tables as open_tables
-from stratbox.domains.cbr.methods.rendering import industry_records as renderer
-from stratbox.domains.cbr.methods.views import industry_records as views
+from stratbox.domains.russia.cbr.methods.rendering import industry_records as renderer
+from stratbox.domains.russia.cbr.methods.views import industry_records as views
 from stratbox.shared.data.codecs.identity import fingerprint
 
 

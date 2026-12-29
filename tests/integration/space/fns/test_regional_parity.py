@@ -7,7 +7,7 @@ from zipfile import ZipFile
 
 from stratbox.actions.products.regional_mart.periods.evidence import Matrix, Source
 from stratbox.actions.products.regional_mart.periods.inputs.real_economy import extract
-from stratbox.domains.fns.methods.records import project, read_wide
+from stratbox.domains.russia.fns.methods.records import project, read_wide
 from stratbox.sdk import DataSpace, Goal, Members, Ref, Request, StrategyBox
 from stratbox.sdk.space.acquisition.sources import invoke
 

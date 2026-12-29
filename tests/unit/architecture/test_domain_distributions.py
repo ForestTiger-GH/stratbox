@@ -8,7 +8,8 @@ from .test_implementation_distributions import tool, write_archive, ROOT
 def test_omitted_domain_root_is_rejected(tmp_path,family):
     check=tool();source=ROOT/'src/stratbox';inventory=check['inventory']()
     archive=tmp_path/'stratbox-test.whl'
-    write_archive(archive,source,inventory,missing=(f'domains/{family}/domain.py',))
+    group = 'world' if family == 'jpmorgan' else 'russia'
+    write_archive(archive,source,inventory,missing=(f'domains/{group}/{family}/domain.py',))
     with pytest.raises(ValueError,match='archive.mismatch'):check['inspect_archive'](archive)
 
 

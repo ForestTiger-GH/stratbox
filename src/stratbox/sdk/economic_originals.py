@@ -18,9 +18,9 @@ from stratbox.actions.model.targets import FeedTarget
 from stratbox.actions.products.regional_mart.periods.catalog import (
     ESCROW, INDUSTRY, POPULATION, sheets_for, targets_for,
 )
-from stratbox.domains.cbr.common.workbooks import BOOKS
-from stratbox.domains.minfin.common.publications import FEDERAL_ASSETS, CONSOLIDATED_ASSETS, REGIONAL_ASSETS
-from stratbox.domains.rosstat.common.population.editions import OPERATIONAL, carrier_name
+from stratbox.domains.russia.cbr.common.workbooks import BOOKS
+from stratbox.domains.russia.minfin.common.publications import FEDERAL_ASSETS, CONSOLIDATED_ASSETS, REGIONAL_ASSETS
+from stratbox.domains.russia.rosstat.common.population.editions import OPERATIONAL, carrier_name
 from stratbox.sdk.analytical.regional.prepare import _issues
 from stratbox.sdk.space.acquisition.failures import session_failed, source_failure
 from stratbox.sdk.space.acquisition.indexes import IndexPool

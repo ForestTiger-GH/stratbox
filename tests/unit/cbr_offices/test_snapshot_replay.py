@@ -12,7 +12,7 @@ import pytest
 from stratbox.actions.catalog.domains import DomainCatalog
 from stratbox.actions.model.targets import SeriesTarget
 from stratbox.core.commands.serialization import value_decode
-from stratbox.domains.cbr.domain import DOMAIN
+from stratbox.domains.russia.cbr.domain import DOMAIN
 from stratbox.sdk import StrategyBox
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.datasets.models import SourceDataset
@@ -24,7 +24,7 @@ from .helpers import BANK, CAPTURED, OFFICIAL, TERRITORY, bank_evidence, call, c
 @pytest.mark.parametrize("official", (None, OFFICIAL))
 def test_portable_dataset_replay_keeps_dates_and_never_reparses_html(tmp_path, monkeypatch, official):
     material, tables, dataset = bank_evidence(official=official)
-    from stratbox.domains.cbr.methods.tables.service_network.bank_offices import parser
+    from stratbox.domains.russia.cbr.methods.tables.service_network.bank_offices import parser
     monkeypatch.setattr(parser, "extract_records", lambda **_: pytest.fail("Replay reparsed HTML"))
     restored = roundtrip(tmp_path / "retained.json", {"material": material, "tables": tables, "dataset": dataset})
     assert restored["dataset"] == dataset and restored["tables"] == tables
@@ -80,7 +80,7 @@ def test_territory_selection_formula_unknown_fields_and_scope_survive(tmp_path, 
     assert tables.metadata["header_rows"] == (2,)
     assert tables.metadata["scope"] == ("selected_fragment" if fragment else "published_table")
     assert all(row["unit"] == "count" for row in dataset.rows)
-    from stratbox.domains.cbr.methods.tables.service_network.territorial_offices import parser
+    from stratbox.domains.russia.cbr.methods.tables.service_network.territorial_offices import parser
     monkeypatch.setattr(parser, "convert_xlsx", lambda *_args, **_kwargs: pytest.fail("Replay parsed XLSX"))
     restored = roundtrip(tmp_path / "territory.json", {"tables": tables, "dataset": dataset})
     assert restored["dataset"] == dataset and restored["tables"] == tables
@@ -94,7 +94,7 @@ def test_material_csv_alone_cannot_claim_workbook_formula_and_selection_evidence
 
 
 def test_all_ambiguous_candidates_remain_visible_and_no_block_is_chosen():
-    from stratbox.domains.cbr.methods.tables.service_network.territorial_offices.parser import AmbiguousBlock
+    from stratbox.domains.russia.cbr.methods.tables.service_network.territorial_offices.parser import AmbiguousBlock
     with pytest.raises(AmbiguousBlock) as failure:
         territorial_tables(data=workbook(copies=35))
     assert len(failure.value.candidates) == 35

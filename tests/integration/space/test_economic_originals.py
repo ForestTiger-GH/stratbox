@@ -84,7 +84,7 @@ def test_invalid_existing_issue_is_never_replaced_on_refresh(tmp_path, monkeypat
 def test_registered_bank_acquisition_and_clean_retry(tmp_path, monkeypatch):
     """Use the ordinary catalog, selector, downloader and material inspection against a local HTTP double."""
     from collections import Counter
-    from stratbox.domains.cbr.domain import DOMAIN
+    from stratbox.domains.russia.cbr.domain import DOMAIN
     from tests.integration.notebook_tasks.http_fixture import ResourceHTTP
     from tests.integration.space.test_regional_online import _rolling
 

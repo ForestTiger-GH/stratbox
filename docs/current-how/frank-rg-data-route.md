@@ -4,7 +4,7 @@ The domain handles caller-delivered workbooks. A filesystem inventory or supplie
 bytes is the acquisition boundary. Automatic retrieval from a Frank RG website
 is outside the declared source method.
 
-The single catalog is [domain.py](../../src/stratbox/domains/frank_rg/domain.py).
+The single catalog is [domain.py](../../src/stratbox/domains/russia/frank_rg/domain.py).
 Its immutable maps contain fourteen continuing series, one shared delivered-file
 publication channel, shared naming rules, and explicit scientific obligations.
 Series records directly bind standard command IDs to a method, typed settings and
@@ -51,7 +51,7 @@ A named records goal takes a supplied `filename` and `material` or a stored
 original. Use the complete issue key, including e.g. `2026-05 week 3` for a
 weekly report. The accepted full table can be retained once and reopened
 offline using `read_from=("records",)`. The 14 statistical roles are listed in
-[statistics](../../src/stratbox/domains/frank_rg/statistics/__init__.py).
+[statistics](../../src/stratbox/domains/russia/frank_rg/statistics/__init__.py).
 A selection can restrict metrics, regional subjects and period ends.
 
 The automatic grammar requires a single report title matching the declared

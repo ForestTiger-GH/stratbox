@@ -28,7 +28,7 @@ coverage of every historical publisher layout.
 | `actions/commands` | Individual authored definitions and an explicit import manifest. |
 | `actions/operations`, `scenarios`, `cascades` | Source-independent graphs and purpose contracts. |
 | `actions/preparation`, `plan` | Exact specialization, closure and prepared logical/physical work. |
-| `domains/<publisher>` | Series facts, shared rules and scientific methods. |
+| `domains/<group>/<publisher>` | Series facts, shared rules and scientific methods. |
 | `core` | Providers, direct execution, resources, values, effects and journals. |
 | `sdk` | One discovery and invocation facade. |
 

@@ -456,7 +456,7 @@ def test_save_calculated_records_and_render_again_without_carriers(tmp_path, mon
     def blocked(*args, **kwargs):
         raise AssertionError('No material or calculation required for a retained model.')
 
-    from stratbox.domains.cbr.calculations.reporting_forms import methods
+    from stratbox.domains.russia.cbr.calculations.reporting_forms import methods
     monkeypatch.setattr(forms, '_extract', blocked)
     monkeypatch.setattr(methods, 'calculate', blocked)
     with DataSpace.open(tmp_path, mode='offline') as space:

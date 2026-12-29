@@ -5,9 +5,9 @@ from types import SimpleNamespace
 import pytest
 
 from stratbox.core.commands.decoding import json_decode
-from stratbox.domains.fns.common.semantics import SME_RULES
-from stratbox.domains.fns.methods.interpretation.sme import interpret_counters
-from stratbox.domains.fns.methods.tables.sme import select_records
+from stratbox.domains.russia.fns.common.semantics import SME_RULES
+from stratbox.domains.russia.fns.methods.interpretation.sme import interpret_counters
+from stratbox.domains.russia.fns.methods.tables.sme import select_records
 from stratbox.sdk.space.intake.recognition import check_carrier, sme_date
 from stratbox.shared.data.harmonisation.selection import StatisticalSelection
 from stratbox.shared.data.materials.carriers import Material
@@ -121,8 +121,8 @@ def test_only_the_documented_rar_signature_can_override_a_zip_name():
 
 
 def test_seven_field_parse_preserves_unread_subtotal_presence():
-    from stratbox.domains.fns.calculations.register_subtotals import subtotal
-    from stratbox.domains.fns.methods.records import native
+    from stratbox.domains.russia.fns.calculations.register_subtotals import subtotal
+    from stratbox.domains.russia.fns.methods.records import native
 
     subject = fixture(count=1)[-1]
     fields = tuple(field for field in SME_RULES.counters if field not in ('cnt_ul_total', 'cnt_ip_total'))

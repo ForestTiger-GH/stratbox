@@ -12,7 +12,7 @@ from stratbox.actions.catalog import standard_action_catalog
 from stratbox.actions.model import OperationDefinition, GraphBody, Call, InputRef, OutputRef
 from stratbox.actions.model.contracts import PortContract
 from stratbox.actions.model.targets import SeriesTarget, CalculationTarget, ProductTarget
-from stratbox.domains.cbr.domain import DOMAIN
+from stratbox.domains.russia.cbr.domain import DOMAIN
 from stratbox.sdk import StrategyBox
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.datasets.models import SourceDataset

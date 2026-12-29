@@ -97,7 +97,7 @@ def scan(incoming, *, max_files=10000, issue=None, domain=False):
 
 def sme_date(data):
     from stratbox.shared.data.physical import JsonEvidence
-    from stratbox.domains.fns.common.publications import SME_PUBLICATION
+    from stratbox.domains.russia.fns.common.publications import SME_PUBLICATION
 
     def unique(pairs):
         row = dict(pairs)
@@ -162,7 +162,7 @@ FORM_FILE = re.compile(r'([0-9]{3})-([0-9]{4})([0-9]{2})([0-9]{2})\.(rar|zip|dbf
 
 def native_issue(route, name):
     if route.asset_id in ('population_workbook', 'population_operational'):
-        from stratbox.domains.rosstat.common.population.editions import native
+        from stratbox.domains.russia.rosstat.common.population.editions import native
         return native(route, name)
     rule = {
         'cbr.corporate_lending.debt_0105a': (r'01_05_A_Debt_corp_([0-9]{8})[.]xlsx', '%Y%m%d'),

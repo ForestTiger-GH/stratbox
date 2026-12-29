@@ -7,15 +7,15 @@ from decimal import Decimal, InvalidOperation
 from io import StringIO
 import json
 
-from stratbox.domains.cbr.common.escrow import (
+from stratbox.domains.russia.cbr.common.escrow import (
     CUMULATIVE_BASIS, INDICATORS, MONTHLY_BASIS, REVEALED_INDICATORS, escrow_issue_slot, escrow_comparable,
 )
-from stratbox.domains.cbr.methods.tables.project_finance.historical import HISTORICAL_INDICATORS
-from stratbox.domains.fns.methods.products.regional import contributions
-from stratbox.domains.rosstat.common.population.editions import CHANNELS
-from stratbox.domains.rosstat.common.population.records import SCHEMAS, rows as population_rows
-from stratbox.domains.rosstat.common.population.compact import identify as identify_population
-from stratbox.domains.rosstat.methods.interpretation.population import POPULATION_EDITIONS
+from stratbox.domains.russia.cbr.methods.tables.project_finance.historical import HISTORICAL_INDICATORS
+from stratbox.domains.russia.fns.methods.products.regional import contributions
+from stratbox.domains.russia.rosstat.common.population.editions import CHANNELS
+from stratbox.domains.russia.rosstat.common.population.records import SCHEMAS, rows as population_rows
+from stratbox.domains.russia.rosstat.common.population.compact import identify as identify_population
+from stratbox.domains.russia.rosstat.methods.interpretation.population import POPULATION_EDITIONS
 from stratbox.shared.reference.geography import resolve_region
 from .economy_materials import (ESCROW, INDUSTRY, LEGAL, POPULATION, SME, original_rows,
                                 population_candidate, register_table)

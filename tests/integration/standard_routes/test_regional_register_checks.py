@@ -61,8 +61,8 @@ def test_missing_size_and_printed_blank_stay_unknown_while_zero_contributes(tmp_
 
 
 def test_absent_r4_subtotal_uses_the_same_qualified_operands_as_the_public_formula(tmp_path):
-    from stratbox.domains.fns.calculations.register_subtotals import subtotal
-    from stratbox.domains.fns.methods.products.inputs import wide
+    from stratbox.domains.russia.fns.calculations.register_subtotals import subtotal
+    from stratbox.domains.russia.fns.methods.products.inputs import wide
 
     source = _archive(tmp_path, _HEADERS.replace(',ul_total,ip_total', ''),
                       '31,\u0411\u0435\u043b\u0433\u043e\u0440\u043e\u0434\u0441\u043a\u0430\u044f \u043e\u0431\u043b\u0430\u0441\u0442\u044c,5,1,0,1,1,1,1')
@@ -105,7 +105,7 @@ def test_excel_precision_boundary_is_checked_against_exact_evidence():
 
 def test_native_register_records_use_the_same_six_operand_check(tmp_path):
     import csv
-    from stratbox.domains.fns.common.semantics import COUNTERS
+    from stratbox.domains.russia.fns.common.semantics import COUNTERS
 
     path = tmp_path / 'sme.csv'
     sample = Source('fns.sme', 'source-observations.v1', 'records', path.name, _DAY.isoformat(), path, _DAY)
@@ -126,8 +126,8 @@ def test_regional_alignment_binds_archive_bytes_to_the_qualified_source():
     from hashlib import sha256
 
     from stratbox.actions.model import SourceRequirement
-    from stratbox.domains.fns.methods.products.inputs import wide
-    from stratbox.domains.fns.methods.alignment import evaluate
+    from stratbox.domains.russia.fns.methods.products.inputs import wide
+    from stratbox.domains.russia.fns.methods.alignment import evaluate
     from tests.integration.space.test_regional_archive import _SME
 
     day = date(2025, 12, 10)

@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 
-from stratbox.domains.rosstat.common.population.editions import CHANNELS as POPULATION_CHANNELS
+from stratbox.domains.russia.rosstat.common.population.editions import CHANNELS as POPULATION_CHANNELS
 from stratbox.sdk.space.planning.inventory import InventoryAccess, inspect_inputs, _edition
 from stratbox.sdk.space.planning.requirements import requirements_for
 from stratbox.sdk.space.acquisition.sources import OFFICES, as_text

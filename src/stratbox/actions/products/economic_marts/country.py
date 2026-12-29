@@ -10,7 +10,7 @@ from hashlib import sha256
 from io import BytesIO
 import json
 
-from stratbox.domains.cbr.common.escrow import MONTHLY_BASIS, REVEALED_INDICATORS
+from stratbox.domains.russia.cbr.common.escrow import MONTHLY_BASIS, REVEALED_INDICATORS
 from stratbox.shared.data.harmonisation.evaluate import convert
 from stratbox.shared.reference.geography import ROWS
 from ..regional_mart.contracts import DEFAULT_PROFILE

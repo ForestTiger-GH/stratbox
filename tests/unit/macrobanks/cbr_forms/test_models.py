@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 from stratbox.shared.errors import StratboxRuntimeError
 
-from stratbox.domains.cbr.calculations.reporting_forms.model import (
+from stratbox.domains.russia.cbr.calculations.reporting_forms.model import (
     MODEL_COLUMNS,
     get_model_for,
     load_models,
@@ -38,7 +38,7 @@ def _frame(*rows: dict[str, str]) -> pd.DataFrame:
 
 
 def test_each_model_csv_has_exact_schema() -> None:
-    models_dir = files("stratbox.domains.cbr.calculations.reporting_forms.models")
+    models_dir = files("stratbox.domains.russia.cbr.calculations.reporting_forms.models")
     paths = [
         path for path in models_dir.iterdir()
         if path.name.startswith("form") and path.name.endswith(".csv")

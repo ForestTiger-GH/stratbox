@@ -22,56 +22,56 @@ RETIRED = (
     'src/stratbox/shared/data/value_identity.py',
     'src/stratbox/actions/commands/standard.py', 'src/stratbox/actions/operations/standard.py',
     'src/stratbox/actions/scenarios/standard.py', 'src/stratbox/actions/cascades/standard.py',
-    'src/stratbox/domains/cbr/methods/actions',
-    'src/stratbox/domains/cbr/calculations/catalog.py',
-    'src/stratbox/domains/cbr/products/specifications.py',
+    'src/stratbox/domains/russia/cbr/methods/actions',
+    'src/stratbox/domains/russia/cbr/calculations/catalog.py',
+    'src/stratbox/domains/russia/cbr/products/specifications.py',
 )
 RETIRED_MODULES = (
-    'stratbox.domains.cbr._error_contracts',
-    'stratbox.domains.cbr._model_error_definitions',
-    'stratbox.domains.cbr._publication_error_definitions',
-    'stratbox.domains.cbr._sors_error_definitions',
-    'stratbox.domains.cbr.calculations.catalog',
-    'stratbox.domains.cbr.calculations.sors.catalog',
-    'stratbox.domains.cbr.methods.actions',
-    'stratbox.domains.cbr.methods.actions.escrow',
-    'stratbox.domains.cbr.methods.actions.forms',
-    'stratbox.domains.cbr.methods.actions.industries',
-    'stratbox.domains.cbr.methods.actions.network',
-    'stratbox.domains.cbr.methods.actions.observations',
-    'stratbox.domains.cbr.methods.actions.publications',
-    'stratbox.domains.cbr.methods.actions.serialization',
-    'stratbox.domains.cbr.methods.actions.statistics',
-    'stratbox.domains.cbr.methods.actions.workbook_comparison',
-    'stratbox.domains.cbr.products.actions',
-    'stratbox.domains.cbr.products.industry',
-    'stratbox.domains.cbr.products.specifications',
-    'stratbox.domains.fns._error_contracts',
-    'stratbox.domains.fns.calculations.rules',
-    'stratbox.domains.fns.common.lifecycle',
-    'stratbox.domains.fns.methods.legal_entities',
-    'stratbox.domains.fns.methods.legal_numbers',
-    'stratbox.domains.fns.methods.legal_rows',
-    'stratbox.domains.fns.methods.sme',
-    'stratbox.domains.fns.products.specifications',
-    'stratbox.domains.frank_rg._error_contracts',
-    'stratbox.domains.frank_rg.common.lifecycle',
-    'stratbox.domains.minfin._error_contracts',
-    'stratbox.domains.minfin.common.lifecycle',
-    'stratbox.domains.minfin.methods.budget',
-    'stratbox.domains.minfin.methods.calculations',
-    'stratbox.domains.minfin.methods.cards',
-    'stratbox.domains.minfin.methods.documents',
-    'stratbox.domains.minfin.products.specifications',
-    'stratbox.domains.rosstat._error_contracts',
-    'stratbox.domains.rosstat.common.lifecycle',
-    'stratbox.domains.rosstat.methods.documents',
-    'stratbox.domains.rosstat.methods.editions',
-    'stratbox.domains.rosstat.methods.kep2',
-    'stratbox.domains.rosstat.methods.links',
-    'stratbox.domains.rosstat.methods.materials',
-    'stratbox.domains.rosstat.methods.products',
-    'stratbox.domains.rosstat.methods.types',
+    'stratbox.domains.russia.cbr._error_contracts',
+    'stratbox.domains.russia.cbr._model_error_definitions',
+    'stratbox.domains.russia.cbr._publication_error_definitions',
+    'stratbox.domains.russia.cbr._sors_error_definitions',
+    'stratbox.domains.russia.cbr.calculations.catalog',
+    'stratbox.domains.russia.cbr.calculations.sors.catalog',
+    'stratbox.domains.russia.cbr.methods.actions',
+    'stratbox.domains.russia.cbr.methods.actions.escrow',
+    'stratbox.domains.russia.cbr.methods.actions.forms',
+    'stratbox.domains.russia.cbr.methods.actions.industries',
+    'stratbox.domains.russia.cbr.methods.actions.network',
+    'stratbox.domains.russia.cbr.methods.actions.observations',
+    'stratbox.domains.russia.cbr.methods.actions.publications',
+    'stratbox.domains.russia.cbr.methods.actions.serialization',
+    'stratbox.domains.russia.cbr.methods.actions.statistics',
+    'stratbox.domains.russia.cbr.methods.actions.workbook_comparison',
+    'stratbox.domains.russia.cbr.products.actions',
+    'stratbox.domains.russia.cbr.products.industry',
+    'stratbox.domains.russia.cbr.products.specifications',
+    'stratbox.domains.russia.fns._error_contracts',
+    'stratbox.domains.russia.fns.calculations.rules',
+    'stratbox.domains.russia.fns.common.lifecycle',
+    'stratbox.domains.russia.fns.methods.legal_entities',
+    'stratbox.domains.russia.fns.methods.legal_numbers',
+    'stratbox.domains.russia.fns.methods.legal_rows',
+    'stratbox.domains.russia.fns.methods.sme',
+    'stratbox.domains.russia.fns.products.specifications',
+    'stratbox.domains.russia.frank_rg._error_contracts',
+    'stratbox.domains.russia.frank_rg.common.lifecycle',
+    'stratbox.domains.russia.minfin._error_contracts',
+    'stratbox.domains.russia.minfin.common.lifecycle',
+    'stratbox.domains.russia.minfin.methods.budget',
+    'stratbox.domains.russia.minfin.methods.calculations',
+    'stratbox.domains.russia.minfin.methods.cards',
+    'stratbox.domains.russia.minfin.methods.documents',
+    'stratbox.domains.russia.minfin.products.specifications',
+    'stratbox.domains.russia.rosstat._error_contracts',
+    'stratbox.domains.russia.rosstat.common.lifecycle',
+    'stratbox.domains.russia.rosstat.methods.documents',
+    'stratbox.domains.russia.rosstat.methods.editions',
+    'stratbox.domains.russia.rosstat.methods.kep2',
+    'stratbox.domains.russia.rosstat.methods.links',
+    'stratbox.domains.russia.rosstat.methods.materials',
+    'stratbox.domains.russia.rosstat.methods.products',
+    'stratbox.domains.russia.rosstat.methods.types',
 )
 REQUIRED = (
     'README.md', 'pyproject.toml', 'src/stratbox/py.typed',
@@ -99,6 +99,34 @@ def retired_module_references(tree):
     return tuple(sorted(found))
 
 
+def check_publisher_layout(root, groups):
+    """Compare the two installed groups with the explicit publisher manifest."""
+    errors = []
+    def packages(parent):
+        return {p.name for p in parent.iterdir() if p.is_dir() and not p.name.startswith(('.', '__'))}
+
+    if packages(root) != {'russia', 'world'} or set(groups.values()) != {'russia', 'world'}:
+        errors.append('Expected only the russia and world publisher groups')
+    expected = {root / group / name for name, group in groups.items()}
+    observed = set()
+    for group in ('russia', 'world'):
+        parent = root / group
+        if not (parent / '__init__.py').is_file():
+            errors.append(f'Missing publisher group package: {parent}')
+        if parent.is_dir():
+            observed.update(parent / name for name in packages(parent))
+    for domain in sorted(observed - expected):
+        errors.append(f'Unregistered publisher package: {domain}')
+    for domain in sorted(expected):
+        for name in ('__init__.py', 'domain.py'):
+            if not (domain / name).is_file():
+                errors.append(f'Missing publisher file: {domain / name}')
+        for name in ('operations', 'capabilities', 'publications', 'tables', 'integration', 'analytics'):
+            if (domain / name).exists():
+                errors.append(f'Retired domain layer remains: {domain / name}')
+    return errors
+
+
 def main() -> int:
     errors = []
     project = tomllib.loads((ROOT / 'pyproject.toml').read_text('utf-8'))['project']
@@ -108,10 +136,6 @@ def main() -> int:
         errors.append('Missing the isolated kernel qualification dependencies.')
     errors.extend('Retired path remains: ' + name for name in RETIRED if (ROOT / name).exists())
     errors.extend('Required path missing: ' + name for name in REQUIRED if not (ROOT / name).is_file())
-    for domain in (SRC / 'stratbox/domains').iterdir():
-        if domain.is_dir():
-            errors.extend('Retired domain layer remains: '+str((domain/name).relative_to(ROOT))
-                for name in ('operations','capabilities','publications','tables','integration','analytics') if (domain/name).exists())
     for path in (SRC / 'stratbox').rglob('profiles.py'):
         errors.append('Retired profile owner remains: ' + str(path.relative_to(ROOT)))
     for path in (SRC / 'stratbox').rglob('*.py'):
@@ -128,7 +152,8 @@ def main() -> int:
     if not errors:
         try:
             from stratbox.actions.catalog import standard_action_catalog
-            from stratbox.actions.catalog.domains import load_domains
+            from stratbox.actions.catalog.domains import DOMAIN_GROUPS, load_domains
+            errors.extend(check_publisher_layout(SRC / "stratbox/domains", DOMAIN_GROUPS))
             from stratbox.actions.catalog import catalog_snapshot
             catalog = standard_action_catalog()
             domains = load_domains()

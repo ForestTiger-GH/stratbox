@@ -279,7 +279,7 @@ def scan(repository, known):
                     local_collectors.add(function.name)
         test = relative.startswith('tests/')
         definitions = '/errors/definitions/' in relative or bool(re.fullmatch(
-            r'src/stratbox/domains/[^/]+/(?:errors|_[a-z0-9_]+_error_definitions).py', relative))
+            r'src/stratbox/domains/(?:russia|world)/[^/]+/(?:errors|_[a-z0-9_]+_error_definitions).py', relative))
         module = relative.removesuffix('.py').removeprefix('src/').replace('/', '.')
         for node in ast.walk(tree):
             location = {'path': relative, 'line': getattr(node, 'lineno', 0), 'owner': module,
@@ -408,10 +408,10 @@ def dynamic_disposition(site, known):
     if name == 'CrosswalkClosureConflictError':
         return {'kind':'scientific_assessment_signal', 'status':'caught_domain_evidence',
             'policy':'crosswalk.stages.bounds_propagate catches this local interval signal and stores the conflict grid in the scientific state. It does not fabricate a failed action occurrence.'}
-    if site['path'].endswith('/domains/cbr/calculations/sors/stages.py') and site['scope'] == '_checkpoint' and name == 'check':
+    if site['path'].endswith('/domains/russia/cbr/calculations/sors/stages.py') and site['scope'] == '_checkpoint' and name == 'check':
         return {'kind':'execution_checkpoint_callback', 'status':'runtime_control_callback',
             'policy':'The optional execution context callback checks cancellation/deadline at a scientific stage boundary. This call does not create or derive an error code.'}
-    if site['path'].endswith('/domains/fns/methods/legal_numbers.py') and site['scope'] in {'integer', 'check'}:
+    if site['path'].endswith('/domains/russia/fns/methods/legal_numbers.py') and site['scope'] in {'integer', 'check'}:
         return {'kind':'publisher_integer_guard', 'status':'finite_authored_callers',
             'candidate_codes':['fns.source.code_invalid','fns.source.control_value_not_integer','fns.source.source_count_not_integer'],
             'policy':'The shared integer guard receives one explicit authored reason from legal_numbers.code or legal_rows controls/counts. code() catches code_invalid and returns no parsed code; count failures propagate as typed errors.'}

@@ -6,7 +6,7 @@ from dataclasses import dataclass, replace
 from contextlib import nullcontext
 from datetime import date
 
-from stratbox.domains.rosstat.common.population.editions import CHANNELS as POPULATION_CHANNELS
+from stratbox.domains.russia.rosstat.common.population.editions import CHANNELS as POPULATION_CHANNELS
 from stratbox.sdk.space.acquisition.failures import session_failed
 from stratbox.sdk.space.acquisition.sources import (
     OFFICES, Source, accepted_original, as_text, invoke, open_original, original, retain_source, source,

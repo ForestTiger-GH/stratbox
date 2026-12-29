@@ -190,7 +190,7 @@ def test_import_requires_report_and_exact_pairs_then_works_offline(tmp_path):
 
 
 def test_undated_rolling_book_is_local_until_validation_requested(tmp_path):
-    from stratbox.domains.cbr.series.funding.funds_all import FUNDS_ALL_PUBLICATION as source
+    from stratbox.domains.russia.cbr.series.funding.funds_all import FUNDS_ALL_PUBLICATION as source
     from tests.integration.notebook_tasks.http_fixture import ResourceHTTP
     from tests.integration.notebook_tasks.test_frank_directory import book
     http = ResourceHTTP({source.locator: (book('original'), 'application/octet-stream')})

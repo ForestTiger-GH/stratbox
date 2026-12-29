@@ -22,7 +22,7 @@ def _targets(space, task):
         from stratbox.actions.products.regional_mart.contracts import PERIOD_PROFILES
         from stratbox.actions.products.regional_mart.periods.catalog import sheets_for, targets_for
         from stratbox.actions.products.regional_mart.pilot.profile import SHEETS
-        from stratbox.domains.rosstat.common.population.editions import BULLETIN, OPERATIONAL
+        from stratbox.domains.russia.rosstat.common.population.editions import BULLETIN, OPERATIONAL
         targets = {s.series_id for s in SHEETS}
         for profile in PERIOD_PROFILES:
             targets.update(targets_for(sheets_for(profile)))

@@ -1,6 +1,6 @@
 """Every activated workbook has a matching physical and statistical service."""
-from stratbox.domains.cbr.common.workbooks import BOOKS
-from stratbox.domains.cbr.domain import DOMAIN
+from stratbox.domains.russia.cbr.common.workbooks import BOOKS
+from stratbox.domains.russia.cbr.domain import DOMAIN
 
 
 def test_workbook_services_and_survey_have_disjoint_activation():
@@ -8,7 +8,7 @@ def test_workbook_services_and_survey_have_disjoint_activation():
     specialized = set()
     for key, book in BOOKS.items():
         series = DOMAIN.series[key]
-        assert series.statistical_service == 'stratbox.domains.cbr.common.service'
+        assert series.statistical_service == 'stratbox.domains.russia.cbr.common.service'
         assert series.record_profile_ids
         assert tuple(spec.sheets[0] for spec in series.extractions) == book.roles
         for command in ('command.records.validate', 'command.observations.standardise'):
@@ -35,7 +35,7 @@ def test_workbook_services_and_survey_have_disjoint_activation():
 
 
 def test_public_directory_lists_held_scopes_and_only_executable_formulas():
-    from stratbox.domains.cbr.common.service import plan_table
+    from stratbox.domains.russia.cbr.common.service import plan_table
     from stratbox.sdk import Goal
     from stratbox.sdk.analytical import cbr_workbooks as books
 
@@ -59,7 +59,7 @@ def test_all_workbooks_inherit_standard_alignment_selectors_at_binding():
     from stratbox.actions.catalog import catalog_snapshot
     from stratbox.actions.model.parameter_profiles import parameter_contracts
     from stratbox.actions.preparation.binding import bind_command
-    from stratbox.domains.cbr.domain import _SERIES
+    from stratbox.domains.russia.cbr.domain import _SERIES
 
     snapshot = catalog_snapshot()
     supplied = {'properties': ('quantity',), 'languages': ('en',), 'use': 'regional'}

@@ -5,11 +5,13 @@ import json
 
 import pytest
 
-from stratbox.domains.cbr.calculations.sors import records, stages
-from stratbox.domains.cbr.calculations.sors.assembly import _identities
-from stratbox.domains.cbr.calculations.sors.contracts import SorsRunConfig
-from stratbox.domains.cbr.calculations.sors.inputs import validation
-from stratbox.domains.cbr.calculations.sors.inputs.dependencies import DEPENDENCIES
+from stratbox.domains.russia.cbr.calculations.sors import records, stages
+from stratbox.domains.russia.cbr.calculations.sors.assembly import _identities
+from stratbox.domains.russia.cbr.calculations.sors.contracts import SorsRunConfig
+from stratbox.domains.russia.cbr.calculations.sors.identity import validate_content
+from stratbox.domains.russia.cbr.calculations.sors.inputs import validation
+from stratbox.domains.russia.cbr.calculations.sors.inputs.dependencies import DEPENDENCIES
+from stratbox.domains.russia.cbr.calculations.sors.strict.quantities import attach_observation_bindings, build_quantity_graph
 from stratbox.sdk.analytical import sors
 from stratbox.sdk.space import DataSpace
 from stratbox.shared.data.codecs.identity import fingerprint
@@ -122,6 +124,23 @@ def test_inverse_rejects_changed_csv_or_descriptor(tmp_path):
         doc["descriptor"]["issue"] = "2026-07-01"
         with pytest.raises(ValueError):
             sors._decode(data, canonical_manifest_bytes(doc), "debt_rub")
+
+
+def test_observation_bindings_require_an_intact_source_and_retain_both_seals():
+    source = small_complete_bundle()
+    graph = build_quantity_graph(source)
+    changed = replace(source, source_grid=source.source_grid.iloc[:-1].copy())
+    altered_receipts = replace(source, evidence=replace(source.evidence, inputs=()))
+    for invalid in (changed, altered_receipts):
+        with pytest.raises(ValueError, match="sors.content_identity_mismatch"):
+            attach_observation_bindings(invalid, graph)
+    bound = attach_observation_bindings(source, graph)
+    assert source.observation_bindings_grid.empty
+    assert not bound.observation_bindings_grid.empty
+    assert bound.evidence.output != source.evidence.output
+    assert bound.evidence.inputs == source.evidence.inputs == source.lineage
+    validate_content(source)
+    validate_content(bound)
 
 
 def test_solver_output_becomes_derived_records_with_complete_source_vector(tmp_path, monkeypatch):

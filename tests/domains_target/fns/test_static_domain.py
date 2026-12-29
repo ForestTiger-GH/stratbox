@@ -7,17 +7,17 @@ from types import SimpleNamespace
 import pytest
 
 from stratbox.core.commands.decoding import json_decode, workbook_decode
-from stratbox.domains.fns.domain import DOMAIN
-from stratbox.domains.fns.common.publications import LEGAL_PUBLICATION, SME_PUBLICATION
-from stratbox.domains.fns.common.semantics import LEGAL_RULES, SME_RULES
-from stratbox.domains.fns.methods.tables.legal_entities import _selected_member as _legal_entities__selected_member
-from stratbox.domains.fns.methods.alignment.legal_entities import align as _legal_entities_align
-from stratbox.domains.fns.methods.interpretation.legal_entities import interpret as _legal_entities_interpret
-from stratbox.domains.fns.methods.tables.legal_entities import select_tables as _legal_entities_select_tables
-from stratbox.domains.fns.methods.publications.requests import prepare_request as _publications_prepare_request
-from stratbox.domains.fns.methods.alignment.sme import align_observations as _sme_align_observations
-from stratbox.domains.fns.methods.interpretation.sme import interpret_counters as _sme_interpret_counters
-from stratbox.domains.fns.methods.tables.sme import select_records as _sme_select_records
+from stratbox.domains.russia.fns.domain import DOMAIN
+from stratbox.domains.russia.fns.common.publications import LEGAL_PUBLICATION, SME_PUBLICATION
+from stratbox.domains.russia.fns.common.semantics import LEGAL_RULES, SME_RULES
+from stratbox.domains.russia.fns.methods.tables.legal_entities import _selected_member as _legal_entities__selected_member
+from stratbox.domains.russia.fns.methods.alignment.legal_entities import align as _legal_entities_align
+from stratbox.domains.russia.fns.methods.interpretation.legal_entities import interpret as _legal_entities_interpret
+from stratbox.domains.russia.fns.methods.tables.legal_entities import select_tables as _legal_entities_select_tables
+from stratbox.domains.russia.fns.methods.publications.requests import prepare_request as _publications_prepare_request
+from stratbox.domains.russia.fns.methods.alignment.sme import align_observations as _sme_align_observations
+from stratbox.domains.russia.fns.methods.interpretation.sme import interpret_counters as _sme_interpret_counters
+from stratbox.domains.russia.fns.methods.tables.sme import select_records as _sme_select_records
 from stratbox.shared.data.publications import AssetSelection, PublicationAsset
 from stratbox.shared.data.physical import JsonEvidence
 from stratbox.shared.data.materials.carriers import Material
@@ -173,7 +173,7 @@ def test_standard_archive_recipe_selects_part_one_before_decoding():
 def test_reviewed_sparse_2019_release_retains_geography_and_excluded_kind_evidence():
     from io import BytesIO
     import openpyxl
-    from stratbox.domains.fns.common.mappings import KINDS
+    from stratbox.domains.russia.fns.common.mappings import KINDS
     kinds = tuple(KINDS)[:33]
     book = openpyxl.load_workbook(BytesIO(form_workbook((1, 12), " ".join(kinds))))
     for kind in kinds:
@@ -213,7 +213,7 @@ def test_source_dataset_roundtrip_preserves_native_fields_exact_values_and_evide
 def test_stock_change_never_promotes_unknown_event_accumulation_to_stock():
     from stratbox.core.commands.calculations import calculate_change
     from stratbox.shared.errors.failures import ExecutionFailure
-    from stratbox.domains.fns.calculations.stock_change import STOCK_CHANGE
+    from stratbox.domains.russia.fns.calculations.stock_change import STOCK_CHANGE
     from stratbox.shared.data.datasets.models import SourceDataset
     before = sme_value(date(2026, 10, 10))
     after = sme_value(date(2026, 11, 10))
@@ -228,7 +228,7 @@ def test_stock_change_never_promotes_unknown_event_accumulation_to_stock():
 
 
 def test_sme_independent_six_way_check_survives_absent_subtotals():
-    from stratbox.domains.fns.methods.validation.sme import reconcile
+    from stratbox.domains.russia.fns.methods.validation.sme import reconcile
 
     source = fixture(count=1)[0]
     del source['cnt_ul_total'], source['cnt_ip_total']
@@ -259,12 +259,12 @@ def test_sme_independent_six_way_check_survives_absent_subtotals():
     ('2023-01-01', 'C2'), ('2023-02-01', 'C3'), ('2026-12-01', 'C3'),
 ])
 def test_reviewed_layout_boundaries(day, expected):
-    from stratbox.domains.fns.common.mappings import epoch
+    from stratbox.domains.russia.fns.common.mappings import epoch
     assert epoch(day) == expected
 
 
 def test_selective_legal_extraction_equals_projection_and_does_not_read_other_kinds():
-    from stratbox.domains.fns.methods.tables.legal_entities import decode_part_one
+    from stratbox.domains.russia.fns.methods.tables.legal_entities import decode_part_one
     day, _, indicators, kinds = FORM_EPOCHS[-1]
     material = Material(form_workbook(indicators, kinds), source_id=LEGAL_RULES.source_id)
     full_context = context(as_of=day.isoformat())

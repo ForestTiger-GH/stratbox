@@ -14,7 +14,7 @@ from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.selection import ObservationQuery, SubjectChoice
 from stratbox.actions.commands.view.prepare import DEFINITION as PREPARE
 from stratbox.actions.model import MethodRef, ParameterContract
-from stratbox.domains.cbr.errors.bindings.reporting_forms import METHODS_VIEWS_PRODUCTS_FORMS_PREPARE
+from stratbox.domains.russia.cbr.errors.bindings.reporting_forms import METHODS_VIEWS_PRODUCTS_FORMS_PREPARE
 
 
 SUPPORTED_FORMS = ('101', '102', '123', '135', '802', '805')
@@ -87,8 +87,8 @@ def monthly_issue_dates(start, end, *, cadence_months=1, anchor=None):
 
 def prepare_selected_form_view(inputs, settings, context):
     """Use explicit subject labels and order in the existing form renderer."""
-    from stratbox.domains.cbr.methods.views.products import prepare
-    from stratbox.domains.cbr.products._common import ProductSettings
+    from stratbox.domains.russia.cbr.methods.views.products import prepare
+    from stratbox.domains.russia.cbr.products._common import ProductSettings
     return prepare(inputs, ProductSettings('forms'), context)
 
 

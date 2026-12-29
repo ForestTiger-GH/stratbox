@@ -188,8 +188,8 @@ def test_qualified_regional_density_both_routes_and_immutable_derivations(tmp_pa
     from decimal import Decimal
     from stratbox.sdk import DataSpace
     from stratbox.sdk.space.comparison import density_model, stationary_offices_per_100k
-    from stratbox.domains.rosstat.common.population.editions import BULLETIN
-    from stratbox.domains.rosstat.common.population.records import rows
+    from stratbox.domains.russia.rosstat.common.population.editions import BULLETIN
+    from stratbox.domains.russia.rosstat.common.population.records import rows
     from stratbox.shared.data.materials.carriers import Material
     from tests.integration.space.test_population_records import REFRESH, january
 

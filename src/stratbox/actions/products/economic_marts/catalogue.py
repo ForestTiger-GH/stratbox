@@ -5,9 +5,9 @@ from dataclasses import dataclass
 from hashlib import sha256
 import json
 
-from stratbox.domains.cbr.common.national_display import FLOW_TITLES
-from stratbox.domains.minfin.common import national_display as fiscal
-from stratbox.domains.rosstat.common.national_display import INDICATORS, TARGET
+from stratbox.domains.russia.cbr.common.national_display import FLOW_TITLES
+from stratbox.domains.russia.minfin.common import national_display as fiscal
+from stratbox.domains.russia.rosstat.common.national_display import INDICATORS, TARGET
 from stratbox.shared.time.aggregation import PeriodRule
 
 from ..regional_mart.contracts import ROLES

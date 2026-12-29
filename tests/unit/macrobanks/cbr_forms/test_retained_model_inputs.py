@@ -6,8 +6,8 @@ from io import BytesIO
 import pytest
 from openpyxl import load_workbook
 
-from stratbox.domains.cbr.common.contracts import MappingRules
-from stratbox.domains.cbr.methods.alignment.observations import align
+from stratbox.domains.russia.cbr.common.contracts import MappingRules
+from stratbox.domains.russia.cbr.methods.alignment.observations import align
 from .support import DAY, calculate, change_row, context, dataset, render, reopen, series, view
 
 

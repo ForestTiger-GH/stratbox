@@ -1,10 +1,10 @@
 """Workbook discovery and physical qualification without managed retention."""
-from stratbox.domains.cbr.common.workbooks import BOOKS
+from stratbox.domains.russia.cbr.common.workbooks import BOOKS
 
 
 def catalog():
     """Enumerate registered roles independently of observed publisher editions."""
-    from stratbox.domains.cbr.common.service import alignment_scope, calculated_tables, profiles
+    from stratbox.domains.russia.cbr.common.service import alignment_scope, calculated_tables, profiles
 
     def describe(spec):
         scope, restriction = alignment_scope(spec.series)
@@ -21,8 +21,8 @@ def inspect_workbook(target, data, *, checkpoint=None):
     from hashlib import sha256
     from collections import Counter
     from stratbox.core.formats.spreadsheets.cells import probe_workbook
-    from stratbox.domains.cbr.domain import DOMAIN
-    from stratbox.domains.cbr.methods.tables.statistics.matching import role
+    from stratbox.domains.russia.cbr.domain import DOMAIN
+    from stratbox.domains.russia.cbr.methods.tables.statistics.matching import role
     from stratbox.shared.errors import StratboxValueError
     book = BOOKS.get(target)
     if book is None and target != 'cbr.banking_sector_structure.obs_table_20s':
@@ -36,7 +36,7 @@ def inspect_workbook(target, data, *, checkpoint=None):
             if book is None:
                 state = 'inventory_only'
             elif book.layout == 'X':
-                from stratbox.domains.cbr.methods.tables.statistics.headings import industry_heading
+                from stratbox.domains.russia.cbr.methods.tables.statistics.headings import industry_heading
                 key = industry_heading(book, title, item['name'])
             else:
                 key = role(settings, item['name'], title)
@@ -81,13 +81,13 @@ def request(series, *, issue='rolling', tables=None, material=None, filename=Non
 
 def reconcile(tables, *, examples=16):
     """Compare monetary totals with their currency components for one native edition and scope."""
-    from stratbox.domains.cbr.calculations.arrears import currency_report
+    from stratbox.domains.russia.cbr.calculations.arrears import currency_report
     return currency_report(tables, examples=examples)
 
 
 def _scope(series, issue, wanted, selection, use):
     from stratbox.shared.data.codecs.identity import fingerprint
-    from stratbox.domains.cbr.common.service import calculated_tables, check_issue
+    from stratbox.domains.russia.cbr.common.service import calculated_tables, check_issue
     if isinstance(wanted, str) or series not in BOOKS or not selection:
         raise ValueError('cbr.sheet.invalid_request')
     check_issue(series, issue)
@@ -99,7 +99,7 @@ def _scope(series, issue, wanted, selection, use):
 
 def promote(space, refs, *, expected_candidate='', tables=None, use='source'):
     """Only a coherent, verified set can advance the accepted pointer for this scope."""
-    from stratbox.domains.cbr.common.service import profiles
+    from stratbox.domains.russia.cbr.common.service import profiles
     refs = tuple(refs)
     if not refs:
         raise ValueError('records.empty_release')
@@ -169,7 +169,7 @@ def compare(previous, current):
 
 
 def _checked_group(space, group):
-    from stratbox.domains.cbr.common.service import filename, profiles, verify
+    from stratbox.domains.russia.cbr.common.service import filename, profiles, verify
     from stratbox.shared.data.space.statistical_csv import verify_group
 
     desc = group['descriptor']

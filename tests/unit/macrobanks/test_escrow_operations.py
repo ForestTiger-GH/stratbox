@@ -11,9 +11,9 @@ from openpyxl import Workbook, load_workbook
 
 from stratbox.actions.model.targets import SeriesTarget
 from stratbox.core.network.contracts import HttpResponse
-from stratbox.domains.cbr.domain import DOMAIN
-from stratbox.domains.cbr.common.escrow import required_indicators
-from stratbox.domains.cbr.methods.publications.discovery import scan
+from stratbox.domains.russia.cbr.domain import DOMAIN
+from stratbox.domains.russia.cbr.common.escrow import required_indicators
+from stratbox.domains.russia.cbr.methods.publications.discovery import scan
 from stratbox.sdk import StrategyBox
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.evidence import SourcePayload

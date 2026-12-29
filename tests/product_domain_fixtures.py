@@ -110,7 +110,7 @@ def calculate(box, target, result):
 def domain_content(box, product_id):
     """Return exact accepted dataset outputs, keyed by authored member role."""
     if product_id == 'cbr.escrow.history':
-        from stratbox.domains.cbr.common.escrow import ESCROW_INDICATOR_SPECS
+        from stratbox.domains.russia.cbr.common.escrow import ESCROW_INDICATOR_SPECS
         source = 'cbr.project_finance.escrow'
         values = tuple('7.25' if spec.value_kind == 'percent' else '12.25'
             for spec in ESCROW_INDICATOR_SPECS)
@@ -121,7 +121,7 @@ def domain_content(box, product_id):
         result = extract(box, source, data, '2026-06-01')
     elif product_id == 'cbr.forms.workbook':
         from tests.unit.macrobanks.cbr_forms.support import character_dbf
-        text = files('stratbox.domains.cbr.calculations.reporting_forms.models').joinpath('form802.csv').read_text()
+        text = files('stratbox.domains.russia.cbr.calculations.reporting_forms.models').joinpath('form802.csv').read_text()
         codes = tuple(dict.fromkeys(row['source_code'] for row in csv.DictReader(StringIO(text))
             if row['source_code'] and row['source_code'] != '*'))
         data = character_dbf(('REGN_GKO', 'STR', 'VSEGO'),
@@ -190,13 +190,13 @@ def sors_content(box):
     import pandas as pd
     from stratbox.actions.model import InputRef, PortContract
     from stratbox.actions.operations.calculations.constraints.restore import DEFINITION as RESTORE
-    from stratbox.domains.cbr.calculations.sors import stages
-    from stratbox.domains.cbr.calculations.sors.assembly import _identities
-    from stratbox.domains.cbr.calculations.sors.contracts import SorsRunConfig
-    from stratbox.domains.cbr.calculations.sors.identity import seal_content
-    from stratbox.domains.cbr.calculations.sors.inputs.common import source_manifest_record
-    from stratbox.domains.cbr.calculations.sors.inputs.contracts import SorsSourceInputs
-    from stratbox.domains.cbr.calculations.sors.inputs.dependencies import (
+    from stratbox.domains.russia.cbr.calculations.sors import stages
+    from stratbox.domains.russia.cbr.calculations.sors.assembly import _identities
+    from stratbox.domains.russia.cbr.calculations.sors.contracts import SorsRunConfig
+    from stratbox.domains.russia.cbr.calculations.sors.identity import seal_content
+    from stratbox.domains.russia.cbr.calculations.sors.inputs.common import source_manifest_record
+    from stratbox.domains.russia.cbr.calculations.sors.inputs.contracts import SorsSourceInputs
+    from stratbox.domains.russia.cbr.calculations.sors.inputs.dependencies import (
         DEPENDENCIES, dependency_manifest, original_input,
     )
     from stratbox.shared.data.coverage import SnapshotCoverage
@@ -247,6 +247,7 @@ def sors_content(box):
         coverage=SnapshotCoverage('partial', 'Controlled one-region numerical fixture; source identities are synthetic.')))
     built_step = replace(RESTORE.body.steps[1], inputs={'bundle': InputRef('bundle')})
     operation = replace(RESTORE, id='operation.test.product.sors.kernel',
+        function=None, transitions=(),
         inputs={'bundle': PortContract('model_inputs')},
         body=replace(RESTORE.body, steps=(built_step, *RESTORE.body.steps[2:])))
     result = box.invoke(operation, inputs={'bundle': stages.SorsModelInputs(bundle, config,

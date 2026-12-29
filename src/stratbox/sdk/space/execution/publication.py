@@ -81,7 +81,7 @@ class PublicationAccess:
                 raise ValueError('A carrier extension is required.')
             if role == 'originals':
                 if route.asset_id in ('population_workbook', 'population_operational') and filename:
-                    from stratbox.domains.rosstat.common.population.editions import candidate
+                    from stratbox.domains.russia.rosstat.common.population.editions import candidate
                     declared = candidate(filename)
                     if declared and declared != (route.publication_id.removesuffix('.publications'), day):
                         raise ValueError('intake.issue_conflict')

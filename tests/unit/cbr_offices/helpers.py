@@ -9,7 +9,7 @@ from openpyxl import Workbook
 from stratbox.core.commands.calculations import observations_compare
 from stratbox.core.commands.serialization import value_decode, value_encode
 from stratbox.core.formats.spreadsheets.cells import read_workbook_cells
-from stratbox.domains.cbr.domain import DOMAIN
+from stratbox.domains.russia.cbr.domain import DOMAIN
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.physical import WorkbookEvidence
 

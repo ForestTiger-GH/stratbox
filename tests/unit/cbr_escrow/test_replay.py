@@ -14,17 +14,17 @@ from openpyxl import Workbook, load_workbook
 
 from stratbox.core.formats.spreadsheets.cells import read_workbook_cells
 from stratbox.core.commands.observations import observations_merge
-from stratbox.domains.cbr.domain import DOMAIN
-from stratbox.domains.cbr.common.escrow import required_indicators
-from stratbox.domains.cbr.methods.tables.project_finance.extraction import extract as escrow_extract
-from stratbox.domains.cbr.methods.interpretation.project_finance import interpret as escrow_interpret
-from stratbox.domains.cbr.codecs import encode as serialization_encode
-from stratbox.domains.cbr.codecs import decode as serialization_decode
-from stratbox.domains.cbr.methods.views.products import prepare as actions_prepare
-from stratbox.domains.cbr.methods.rendering.products import render as actions_render
-from stratbox.domains.cbr.products._common import ESCROW_CONTENT
-from stratbox.domains.cbr.methods.tables.project_finance.columns import resolve_indicator_spec_by_header
-from stratbox.domains.cbr.products.project_finance.pivots import build_escrow_pivot
+from stratbox.domains.russia.cbr.domain import DOMAIN
+from stratbox.domains.russia.cbr.common.escrow import required_indicators
+from stratbox.domains.russia.cbr.methods.tables.project_finance.extraction import extract as escrow_extract
+from stratbox.domains.russia.cbr.methods.interpretation.project_finance import interpret as escrow_interpret
+from stratbox.domains.russia.cbr.codecs import encode as serialization_encode
+from stratbox.domains.russia.cbr.codecs import decode as serialization_decode
+from stratbox.domains.russia.cbr.methods.views.products import prepare as actions_prepare
+from stratbox.domains.russia.cbr.methods.rendering.products import render as actions_render
+from stratbox.domains.russia.cbr.products._common import ESCROW_CONTENT
+from stratbox.domains.russia.cbr.methods.tables.project_finance.columns import resolve_indicator_spec_by_header
+from stratbox.domains.russia.cbr.products.project_finance.pivots import build_escrow_pivot
 from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.datasets.models import SourceDataset
@@ -88,7 +88,7 @@ def test_source_table_and_observations_replay_preserve_precision_and_unknown_cel
     physical, table, dataset = source(publication())
     restored = decoded(encoded(table))
     assert restored == table
-    from stratbox.domains.cbr.methods.tables.project_finance.parser import decode_cell
+    from stratbox.domains.russia.cbr.methods.tables.project_finance.parser import decode_cell
     states = {decode_cell(item)[2] for row in table.tables[0].rows for item in row}
     assert {"blank", "marker", "unparsed", "formula_unresolved", "numeric"} <= states
     assert "Unmapped source measure" in table.tables[0].headers
@@ -113,9 +113,9 @@ def test_prepared_product_renders_in_fresh_process_without_source_parser(tmp_pat
 import sys
 from pathlib import Path
 from types import SimpleNamespace
-from stratbox.domains.cbr.codecs import decode
-from stratbox.domains.cbr.methods.rendering.products import render
-from stratbox.domains.cbr.products._common import ESCROW_CONTENT
+from stratbox.domains.russia.cbr.codecs import decode
+from stratbox.domains.russia.cbr.methods.rendering.products import render
+from stratbox.domains.russia.cbr.products._common import ESCROW_CONTENT
 ctx=SimpleNamespace(parameters={},checkpoint=lambda:None)
 view=decode({"representation":Path(sys.argv[1]).read_bytes()},None,ctx)["value"]
 product=render({"view":view},ESCROW_CONTENT,ctx)["product"]

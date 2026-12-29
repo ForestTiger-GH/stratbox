@@ -4,7 +4,7 @@ from decimal import Decimal
 
 import pytest
 
-from stratbox.domains.cbr.calculations.reporting_forms.adjustments import net_adjustments
+from stratbox.domains.russia.cbr.calculations.reporting_forms.adjustments import net_adjustments
 from .support import DAY, calculate, character_dbf, command, dataset, dbf, physical, reopen
 
 

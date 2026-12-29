@@ -5,7 +5,7 @@ import json
 
 import pytest
 
-from stratbox.domains.cbr.common.publications import FORMS_INDEX, OFFICES_PAGE
+from stratbox.domains.russia.cbr.common.publications import FORMS_INDEX, OFFICES_PAGE
 from stratbox.sdk import DataSpace
 from tests.domains_target.fns.fixtures import encoded, fixture
 from tests.integration.notebook_tasks.http_fixture import ResourceHTTP
@@ -206,7 +206,7 @@ def test_analytical_technical_preserve_deleted_ordinals_and_archive_selection(tm
 
 
 def test_sme_network_policy_and_content_date_validation(tmp_path):
-    from stratbox.domains.fns.common.access import SME_DATA, SME_INDEX
+    from stratbox.domains.russia.fns.common.access import SME_DATA, SME_INDEX
     day = "2026-11-10"
     data = encoded(fixture(count=2))
     index = b'<select id="statDate"><option value="10.11.2026">10.11.2026</option></select>'
@@ -223,8 +223,8 @@ def test_sme_network_policy_and_content_date_validation(tmp_path):
 
 
 def test_minfin_indexed_rolling_asset_and_registered_replay(tmp_path):
-    from stratbox.domains.minfin.common.access import FEDERAL_INDEX
-    from stratbox.domains.minfin.common.semantics import BUDGET_ROWS
+    from stratbox.domains.russia.minfin.common.access import FEDERAL_INDEX
+    from stratbox.domains.russia.minfin.common.semantics import BUDGET_ROWS
     from tests.domains_target.minfin.test_static_domain import workbook
     source = "minfin.fedbud.annex3.monthly"
     attachment = "https://minfin.gov.ru/common/upload/library/Prilozhenie_3_dannye_109-111_demo_mes.xlsx"
@@ -251,7 +251,7 @@ def test_minfin_indexed_rolling_asset_and_registered_replay(tmp_path):
 
 
 def test_minfin_dated_history_shares_slot_and_keeps_distinct_issues(tmp_path):
-    from stratbox.domains.minfin.common.access import FEDERAL_INDEX
+    from stratbox.domains.russia.minfin.common.access import FEDERAL_INDEX
     from tests.integration.notebook_tasks.test_originals import workbook_bytes
     source = "minfin.fedbud.annex3.monthly"
     base = "https://minfin.gov.ru/common/upload/library/"
@@ -283,7 +283,7 @@ def test_cbr_undated_rolling_capture_and_offline_refresh(tmp_path, selection):
     from datetime import date
     from io import BytesIO
     from openpyxl import Workbook
-    from stratbox.domains.cbr.series.funding.funds_all import FUNDS_ALL_PUBLICATION
+    from stratbox.domains.russia.cbr.series.funding.funds_all import FUNDS_ALL_PUBLICATION
     source = FUNDS_ALL_PUBLICATION.series_id
     target_url = FUNDS_ALL_PUBLICATION.locator
     data = BytesIO()

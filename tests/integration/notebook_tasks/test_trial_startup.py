@@ -12,8 +12,8 @@ from stratbox.sdk import notebook_requirements as kernel
 
 
 def test_workbook_service_leaves_the_qualified_alignment_intact():
-    from stratbox.domains.cbr.common.service import declare
-    from stratbox.domains.cbr.series.funding.budget_all import BUDGET_ALL
+    from stratbox.domains.russia.cbr.common.service import declare
+    from stratbox.domains.russia.cbr.series.funding.budget_all import BUDGET_ALL
 
     key = 'command.observations.align'
     assert declare(BUDGET_ALL).commands[key] == BUDGET_ALL.commands[key]

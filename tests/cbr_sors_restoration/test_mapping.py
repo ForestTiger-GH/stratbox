@@ -1,11 +1,11 @@
 import pytest
 
-from stratbox.domains.cbr.calculations.sors.crosswalk.mapping import read_atom_class_edges
-from stratbox.domains.cbr.calculations.sors.crosswalk.mapping import read_crosswalk_manifest
-from stratbox.domains.cbr.calculations.sors.crosswalk.mapping import read_crosswalk_scenarios
-from stratbox.domains.cbr.calculations.sors.crosswalk.mapping import read_legacy_atoms
-from stratbox.domains.cbr.calculations.sors.crosswalk.mapping import validate_mapping_fingerprint
-from stratbox.domains.cbr.calculations.sors.registries.okved2 import read_okved2_classes
+from stratbox.domains.russia.cbr.calculations.sors.crosswalk.mapping import read_atom_class_edges
+from stratbox.domains.russia.cbr.calculations.sors.crosswalk.mapping import read_crosswalk_manifest
+from stratbox.domains.russia.cbr.calculations.sors.crosswalk.mapping import read_crosswalk_scenarios
+from stratbox.domains.russia.cbr.calculations.sors.crosswalk.mapping import read_legacy_atoms
+from stratbox.domains.russia.cbr.calculations.sors.crosswalk.mapping import validate_mapping_fingerprint
+from stratbox.domains.russia.cbr.calculations.sors.registries.okved2 import read_okved2_classes
 
 
 MAPPING_FINGERPRINT = read_crosswalk_manifest()['mapping_fingerprint']
@@ -79,7 +79,7 @@ def test_technical_category_is_explicitly_visible_as_uncertainty() -> None:
 
 
 def test_relation_ids_are_scenario_scoped() -> None:
-    from stratbox.domains.cbr.calculations.sors.crosswalk.mapping import build_crosswalk_relations_grid
+    from stratbox.domains.russia.cbr.calculations.sors.crosswalk.mapping import build_crosswalk_relations_grid
 
     edges = read_atom_class_edges(
         read_okved2_classes(),

@@ -9,14 +9,14 @@ import pytest
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "cbr_sors_restoration"))
 from support import interpreted_sources, execute_model_methods
-from stratbox.domains.cbr.calculations.sors.inputs.loader import parse_source_inputs
+from stratbox.domains.russia.cbr.calculations.sors.inputs.loader import parse_source_inputs
 
 
-from stratbox.domains.cbr.calculations.sors.contracts import SorsCrosswalkConfig
-from stratbox.domains.cbr.calculations.sors.contracts import SorsOptimizationConfig
-from stratbox.domains.cbr.calculations.sors.contracts import SorsRunConfig
+from stratbox.domains.russia.cbr.calculations.sors.contracts import SorsCrosswalkConfig
+from stratbox.domains.russia.cbr.calculations.sors.contracts import SorsOptimizationConfig
+from stratbox.domains.russia.cbr.calculations.sors.contracts import SorsRunConfig
 from types import SimpleNamespace
-from stratbox.domains.cbr.products.corporate_lending.sors.contracts import SorsWorkbookRequest
+from stratbox.domains.russia.cbr.products.corporate_lending.sors.contracts import SorsWorkbookRequest
 
 _REAL_ROOT = os.environ.get('STRATBOX_SORS_REAL_DATA_DIR')
 _RUN_PERFORMANCE = os.environ.get('STRATBOX_SORS_RUN_PERFORMANCE') == '1'
@@ -63,8 +63,8 @@ def test_full_structural_pass_and_workbook(tmp_path: Path) -> None:
     assert int(component_zeros['published_value'].astype(float).eq(0.0).sum()) == 11_274
 
     started = perf_counter()
-    from stratbox.domains.cbr.products.corporate_lending.sors.pack import build_sors_views
-    from stratbox.domains.cbr.products.corporate_lending.sors.rendering import render_sors_views
+    from stratbox.domains.russia.cbr.products.corporate_lending.sors.pack import build_sors_views
+    from stratbox.domains.russia.cbr.products.corporate_lending.sors.rendering import render_sors_views
     workbook = render_sors_views(build_sors_views(result, SorsWorkbookRequest()))
     assert perf_counter() - started < 60
     assert workbook.representation.identity.size > 0

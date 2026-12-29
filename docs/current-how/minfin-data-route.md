@@ -123,8 +123,8 @@ Folders under `records/russia/authorities/minfin/` are `fedbud`, `subbud`,
 `conbud` and `nwf`. M, Q and Y denote monthly, quarterly and annual data.
 
 ```python
-from stratbox.domains.minfin import records
-from stratbox.domains.minfin.statistics.controls import checks
+from stratbox.domains.russia.minfin import records
+from stratbox.domains.russia.minfin.statistics.controls import checks
 
 body = records.encode(source_dataset)
 target = source_dataset.source_id

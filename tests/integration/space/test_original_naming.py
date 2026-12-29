@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from stratbox.domains.minfin.common.access import FEDERAL_INDEX
+from stratbox.domains.russia.minfin.common.access import FEDERAL_INDEX
 from stratbox.sdk import DataSpace
 from tests.integration.notebook_tasks.http_fixture import ResourceHTTP
 from tests.integration.notebook_tasks.test_dbf_exports import archive_bytes

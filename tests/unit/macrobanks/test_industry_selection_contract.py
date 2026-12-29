@@ -3,11 +3,11 @@ from decimal import Decimal
 
 import pytest
 
-from stratbox.domains.cbr.common.industry_formulas import (
+from stratbox.domains.russia.cbr.common.industry_formulas import (
     AGRICULTURE, FORESTRY_AGRICULTURE, FOOD, MACHINERY, WOOD, amount, terms, fields_for,
 )
-from stratbox.domains.cbr.methods.tables.corporate_lending.debt.selection import resolve_industry_codes
-from stratbox.domains.cbr.methods.tables.corporate_lending.industry.contracts import IndustrySelection
+from stratbox.domains.russia.cbr.methods.tables.corporate_lending.debt.selection import resolve_industry_codes
+from stratbox.domains.russia.cbr.methods.tables.corporate_lending.industry.contracts import IndustrySelection
 
 
 def test_arithmetic_roles_and_release_controls_are_distinct():

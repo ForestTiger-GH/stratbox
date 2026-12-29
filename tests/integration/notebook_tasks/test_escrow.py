@@ -13,7 +13,7 @@ from tests.unit.cbr_escrow.test_replay import publication
 
 
 def _ten_measure_publication():
-    from stratbox.domains.cbr.common.escrow import ESCROW_INDICATOR_SPECS
+    from stratbox.domains.russia.cbr.common.escrow import ESCROW_INDICATOR_SPECS
     book = Workbook()
     sheet = book.active
     sheet.title = 'Regions'

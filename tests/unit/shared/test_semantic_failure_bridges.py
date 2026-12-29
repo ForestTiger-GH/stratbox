@@ -10,11 +10,11 @@ import pytest
 from stratbox.actions.catalog import catalog_snapshot
 from stratbox.core.observability.diagnostics import normalize_exception
 from stratbox.core.storage.ownership_lock import LockAnchorError, held_anchor
-from stratbox.domains.cbr.calculations.sors.contracts import SorsRunConfig, SorsSelectionPolicy
-from stratbox.domains.cbr.calculations.sors.inputs.validation import SorsSourceValidationError
-from stratbox.domains.cbr.calculations.sors.portfolio import validate_portfolio_scopes
-from stratbox.domains.cbr.calculations.sors.publication.ledger import SorsPublicationFactConflict, SorsPublicationLedger
-from stratbox.domains.cbr.calculations.sors.strict.interval_closure import SorsIntervalClosureConflictError
+from stratbox.domains.russia.cbr.calculations.sors.contracts import SorsRunConfig, SorsSelectionPolicy
+from stratbox.domains.russia.cbr.calculations.sors.inputs.validation import SorsSourceValidationError
+from stratbox.domains.russia.cbr.calculations.sors.portfolio import validate_portfolio_scopes
+from stratbox.domains.russia.cbr.calculations.sors.publication.ledger import SorsPublicationFactConflict, SorsPublicationLedger
+from stratbox.domains.russia.cbr.calculations.sors.strict.interval_closure import SorsIntervalClosureConflictError
 from stratbox.shared.errors import StratboxError
 from stratbox.shared.errors.context import safe_reference
 
@@ -110,7 +110,7 @@ def test_mixed_known_and_unknown_portfolios_reach_the_semantic_guard():
 
 
 def test_solver_dependency_has_an_importerror_compatible_typed_reason(monkeypatch):
-    from stratbox.domains.cbr.calculations.sors.linear.highs import _load_highs
+    from stratbox.domains.russia.cbr.calculations.sors.linear.highs import _load_highs
     original = builtins.__import__
     def import_without_highs(name, *args, **kwargs):
         if name == 'highspy':
@@ -125,7 +125,7 @@ def test_solver_dependency_has_an_importerror_compatible_typed_reason(monkeypatc
 
 
 def test_ambiguous_bank_office_data_row_has_a_stable_code_and_physical_context():
-    from stratbox.domains.cbr.methods.tables.service_network.bank_offices.parser import (
+    from stratbox.domains.russia.cbr.methods.tables.service_network.bank_offices.parser import (
         CaptureError, extract_records,
     )
     path = Path(__file__).resolve().parents[2] / 'fixtures/universal_core/offices-basic.html'

@@ -180,8 +180,8 @@ observations fails explicitly. Keep the old snapshot and run without that
 pin to interpret the original under current rules.
 
 The executable declarations live in
-`src/stratbox/domains/cbr/series/project_finance/escrow.py`,
-`src/stratbox/domains/cbr/common/escrow_indicators.py` and
+`src/stratbox/domains/russia/cbr/series/project_finance/escrow.py`,
+`src/stratbox/domains/russia/cbr/common/escrow_indicators.py` and
 `src/stratbox/sdk/analytical/history/escrow_records.py`. The route checks
 are in `tests/integration/space/test_escrow_retention.py` and
 `tests/integration/space/test_escrow_coordinates.py`.

@@ -51,7 +51,7 @@ def test_mixed_issue_material_reference_is_refused(tmp_path):
 
 def test_population_mix_replays_csv_and_isolates_a_failed_municipal_check(tmp_path):
     from tests.integration.space.test_population_records import january
-    from stratbox.domains.rosstat.common.population.editions import BULLETIN
+    from stratbox.domains.russia.rosstat.common.population.editions import BULLETIN
     issue = '2024'
     data = january(2024, broken=True)
     source = Goal('book', target=BULLETIN, issue=issue, result='originals',

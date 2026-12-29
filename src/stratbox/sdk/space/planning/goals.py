@@ -4,7 +4,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import asdict
 
-from stratbox.domains.rosstat.common.population.editions import CHANNELS, LAYOUTS
+from stratbox.domains.russia.rosstat.common.population.editions import CHANNELS, LAYOUTS
 from stratbox.actions.products.office_density import TABLE_ID
 from stratbox.shared.data.datasets.comparison import DENSITY_ID as DENSITY
 from stratbox.sdk._requests import logical, request_digest

@@ -1,5 +1,5 @@
 """Select survey issues by exact source and current edition, independently of storage."""
-from stratbox.domains.cbr.common.escrow import record_method
+from stratbox.domains.russia.cbr.common.escrow import record_method
 from stratbox.sdk.analytical.history.naming import SOURCE
 from stratbox.sdk.space.acquisition.records import record_eligible, records_dataset
 from stratbox.sdk.space.intake.recognition import native_issue

@@ -10,7 +10,7 @@ import json
 from pathlib import Path, PurePosixPath
 from tempfile import TemporaryDirectory
 
-from stratbox.domains.rosstat.common.national_display import TARGET
+from stratbox.domains.russia.rosstat.common.national_display import TARGET
 from ..regional_mart.contracts import BOOK_NAMES, DEFAULT_PROFILE
 from ..regional_mart.periods.assembly import assemble
 from ..regional_mart.periods.catalog import INDUSTRY, POPULATION
@@ -20,10 +20,10 @@ from .snapshot import GROUP, _day, fiscal, payload
 
 
 def _restore(item):
-    from stratbox.domains.cbr.calculations.industry.records import PROFILE as industry
-    from stratbox.domains.cbr.methods.records.workbooks import PROFILE as sheet, verify as check_bank
-    from stratbox.domains.fns.common.record_profiles import PROFILES
-    from stratbox.domains.fns.methods.records.validate import verify as check_register
+    from stratbox.domains.russia.cbr.calculations.industry.records import PROFILE as industry
+    from stratbox.domains.russia.cbr.methods.records.workbooks import PROFILE as sheet, verify as check_bank
+    from stratbox.domains.russia.fns.common.record_profiles import PROFILES
+    from stratbox.domains.russia.fns.methods.records.validate import verify as check_register
     from stratbox.shared.data.space.statistical_csv import verify_group
     descriptor = item['descriptor']
     profile = {sheet.id: sheet, industry.id: industry, **PROFILES}[descriptor['profile_id']]

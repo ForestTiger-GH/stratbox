@@ -8,8 +8,8 @@ import pytest
 from openpyxl import Workbook
 
 from stratbox.core.storage.filestore import LocalFileStore
-from stratbox.domains.frank_rg.common.naming import canonical_filename
-from stratbox.domains.frank_rg.methods.publications.recognition import recognize
+from stratbox.domains.russia.frank_rg.common.naming import canonical_filename
+from stratbox.domains.russia.frank_rg.methods.publications.recognition import recognize
 from stratbox.sdk import StrategyBox
 from stratbox.sdk.analytical import AnalyticalWorkspace
 from tests.domains_target.frank_rg.names import SUPPLIER_NAMES

@@ -5,8 +5,8 @@ from dataclasses import replace
 import pandas as pd
 import pytest
 
-from stratbox.domains.cbr.calculations.sors.results import SorsRestorationResult
-from stratbox.domains.cbr.calculations.sors.results import SorsRunSummary
+from stratbox.domains.russia.cbr.calculations.sors.results import SorsRestorationResult
+from stratbox.domains.russia.cbr.calculations.sors.results import SorsRunSummary
 
 
 @pytest.fixture

@@ -1,9 +1,9 @@
 """Retain a declared set of statistical roles from one logical population issue."""
 from hashlib import sha256
-from stratbox.domains.rosstat.common.population.records import (
+from stratbox.domains.russia.rosstat.common.population.records import (
     MEMBERS, SCHEMAS, COLUMNS, table_metadata, rows, selection,
 )
-from stratbox.domains.rosstat.common.population.editions import ASSETS, CHANNELS, LAYOUTS
+from stratbox.domains.russia.rosstat.common.population.editions import ASSETS, CHANNELS, LAYOUTS
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.sdk.space.acquisition.sources import invoke
 from stratbox.sdk.space.planning.requirements import thaw

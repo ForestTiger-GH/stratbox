@@ -13,30 +13,30 @@ import pytest
 from openpyxl import Workbook
 
 from stratbox.core.formats.spreadsheets.cells import read_workbook_cells
-from stratbox.domains.cbr.common.contracts import CorporateMeaning, SourceContentEvidence
-from stratbox.domains.cbr.methods.tables.project_finance.evidence import EscrowTable
-from stratbox.domains.cbr.codecs import ADMITTED_TYPES, _validate
-from stratbox.domains.cbr.methods.tables.statistics.extraction import SourceWorkbook
-from stratbox.domains.cbr.methods.comparison.workbooks import compare_workbooks
-from stratbox.domains.cbr.methods.alignment.corporate_lending.debt.contracts import Cbr0105ADebtCorpStreamResult
-from stratbox.domains.cbr.methods.alignment.corporate_lending.issuance.contracts import IssuanceStreamResult
-from stratbox.domains.cbr.methods.publications.corporate_lending.contracts import (
+from stratbox.domains.russia.cbr.common.contracts import CorporateMeaning, SourceContentEvidence
+from stratbox.domains.russia.cbr.methods.tables.project_finance.evidence import EscrowTable
+from stratbox.domains.russia.cbr.codecs import ADMITTED_TYPES, _validate
+from stratbox.domains.russia.cbr.methods.tables.statistics.extraction import SourceWorkbook
+from stratbox.domains.russia.cbr.methods.comparison.workbooks import compare_workbooks
+from stratbox.domains.russia.cbr.methods.alignment.corporate_lending.debt.contracts import Cbr0105ADebtCorpStreamResult
+from stratbox.domains.russia.cbr.methods.alignment.corporate_lending.issuance.contracts import IssuanceStreamResult
+from stratbox.domains.russia.cbr.methods.publications.corporate_lending.contracts import (
     Cbr0105ADebtCorpSourceLink, IssuanceSourceLink,
 )
-from stratbox.domains.cbr.methods.tables.corporate_lending.debt.contracts import (
+from stratbox.domains.russia.cbr.methods.tables.corporate_lending.debt.contracts import (
     Cbr0105ADebtCorpSheetSpec, Cbr0105ADebtCorpSourceFailure, ParsedCbr0105ADebtCorpFile,
 )
-from stratbox.domains.cbr.methods.tables.corporate_lending.industry.contracts import (
+from stratbox.domains.russia.cbr.methods.tables.corporate_lending.industry.contracts import (
     IndustryRegionSpec, IndustrySelection, IndustrySpec, IndustryValidationIssue,
 )
-from stratbox.domains.cbr.methods.tables.corporate_lending.industry.streams import (
+from stratbox.domains.russia.cbr.methods.tables.corporate_lending.industry.streams import (
     STREAM_COLUMNS, optimize_industry_stream_dtypes,
 )
-from stratbox.domains.cbr.methods.tables.corporate_lending.issuance.contracts import (
+from stratbox.domains.russia.cbr.methods.tables.corporate_lending.issuance.contracts import (
     IssuanceSheetSpec, IssuanceSourceFailure, ParsedIssuanceFile,
 )
-from stratbox.domains.cbr.methods.tables.corporate_lending.observations import extract_observations
-from stratbox.domains.cbr.methods.tables.service_network.bank_offices.parser import (
+from stratbox.domains.russia.cbr.methods.tables.corporate_lending.observations import extract_observations
+from stratbox.domains.russia.cbr.methods.tables.service_network.bank_offices.parser import (
     ScannedCell, ScannedSource, ScannedTable,
 )
 from stratbox.shared.data.codecs.canonical import canonical_tree

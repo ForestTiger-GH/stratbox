@@ -12,12 +12,12 @@ import json
 import re
 
 from stratbox.core.formats.spreadsheets.cells import WorkbookSheetSelector, read_workbook_cells_stream
-from stratbox.domains.cbr.common.regional_finance import territory_note, territory_roles as _territory_roles
-from stratbox.domains.cbr.methods.interpretation.measurement import (
+from stratbox.domains.russia.cbr.common.regional_finance import territory_note, territory_roles as _territory_roles
+from stratbox.domains.russia.cbr.methods.interpretation.measurement import (
     FinancialMeasurement, MeasurementError, parse_header, period_columns, qualify_measurement,
 )
-from stratbox.domains.cbr.methods.tables.corporate_lending.observations import normalize_text
-from stratbox.domains.cbr.series.regional_finance import FINANCIAL_TABLES
+from stratbox.domains.russia.cbr.methods.tables.corporate_lending.observations import normalize_text
+from stratbox.domains.russia.cbr.series.regional_finance import FINANCIAL_TABLES
 from stratbox.shared.data.observations import PeriodRef
 from stratbox.shared.identity import ByteIdentity
 from stratbox.shared.time.reporting_dates import reporting_date
@@ -55,13 +55,13 @@ _MISSING = {
 
 @lru_cache(maxsize=256)
 def _metric(target, title):
-    from stratbox.domains.cbr.methods.tables.statistics.matching import role
+    from stratbox.domains.russia.cbr.methods.tables.statistics.matching import role
     table = role(FINANCIAL_TABLES[target], title)
     return _BINDINGS[target].get(tuple(table.split('.'))) if table else None
 
 
 def _check_heading(target, caption, heading, metric):
-    from stratbox.domains.cbr.methods.tables.statistics.matching import role
+    from stratbox.domains.russia.cbr.methods.tables.statistics.matching import role
     table = role(FINANCIAL_TABLES[target], caption, heading)
     if not table or _BINDINGS[target].get(tuple(table.split('.'))) != metric:
         raise ValueError(f'Contradictory CBR heading on {caption}: {heading[:320]}')
@@ -253,7 +253,7 @@ def _record_period(row):
 
 def _history(source, sink, currencies):
     if source.table is not None:
-        from stratbox.domains.cbr.methods.records.workbooks import verify
+        from stratbox.domains.russia.cbr.methods.records.workbooks import verify
         for item in (source.table if isinstance(source.table, tuple) else (source.table,)):
             verify(item)
     source = source.loaded()

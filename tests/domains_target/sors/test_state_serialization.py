@@ -7,12 +7,12 @@ import json
 import pandas as pd
 import pytest
 
-from stratbox.domains.cbr.calculations.sors import stages
-from stratbox.domains.cbr.calculations.sors.contracts import SorsRunConfig
-from stratbox.domains.cbr.calculations.sors.inputs.contracts import SorsSourceBundle
-from stratbox.domains.cbr.calculations.sors.publication import SorsPublicationLedger, build_publication_graph
-from stratbox.domains.cbr.calculations.sors.strict.interval_closure import SorsIntervalClosureState
-from stratbox.domains.cbr.calculations.sors.serialization import SNAPSHOT_SCHEMA, encode, decode
+from stratbox.domains.russia.cbr.calculations.sors import stages
+from stratbox.domains.russia.cbr.calculations.sors.contracts import SorsRunConfig
+from stratbox.domains.russia.cbr.calculations.sors.inputs.contracts import SorsSourceBundle
+from stratbox.domains.russia.cbr.calculations.sors.publication import SorsPublicationLedger, build_publication_graph
+from stratbox.domains.russia.cbr.calculations.sors.strict.interval_closure import SorsIntervalClosureState
+from stratbox.domains.russia.cbr.calculations.sors.serialization import SNAPSHOT_SCHEMA, encode, decode
 
 
 def _state():
@@ -43,7 +43,7 @@ def test_state_snapshot_resumes_same_next_scientific_action():
 def test_shared_exact_identity_hashes_scientific_state_and_ignores_only_derived_cache():
     from copy import deepcopy
     from stratbox.shared.data.codecs.identity import fingerprint
-    from stratbox.domains.cbr.calculations.sors.strict.interval_closure import _compile_closure_topology
+    from stratbox.domains.russia.cbr.calculations.sors.strict.interval_closure import _compile_closure_topology
     state = _state()
     original = fingerprint(state)
     state._closure._topology = _compile_closure_topology(

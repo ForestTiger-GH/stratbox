@@ -52,7 +52,7 @@ def pin_records(records_root, entries, *, through, as_of, compress=False):
 
 def pin_space_records(space, selections, *, through, as_of):
     """Select (records FileRef, availability date) pairs without acquiring or rebuilding any tables."""
-    from stratbox.domains.rosstat.common.national_display import TARGET
+    from stratbox.domains.russia.rosstat.common.national_display import TARGET
     from stratbox.sdk.analytical.regional.inputs import _description, _compatible_escrow
     from stratbox.sdk.space.acquisition.groups import qualify
 

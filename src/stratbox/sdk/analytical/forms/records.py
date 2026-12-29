@@ -5,7 +5,7 @@ from importlib.resources import files
 import json
 import re
 
-from stratbox.domains.cbr.calculations.reporting_forms.methods import SUPPORTED_FORMS
+from stratbox.domains.russia.cbr.calculations.reporting_forms.methods import SUPPORTED_FORMS
 from stratbox.shared.data.codecs.portable import restore_tree
 from stratbox.shared.data.datasets.models import DerivedDataset
 from stratbox.shared.data.space.observation_csv import MAX_ROWS, SCHEMA, WRITER, decode_rows
@@ -33,7 +33,7 @@ def _verify(dataset, meta):
     if calculation == "financial_formulas":
         if form not in SUPPORTED_FORMS:
             raise ValueError("forms.model_unavailable")
-        resource = files("stratbox.domains.cbr.calculations.reporting_forms.models").joinpath("form" + form + ".csv")
+        resource = files("stratbox.domains.russia.cbr.calculations.reporting_forms.models").joinpath("form" + form + ".csv")
         formula_sha256 = sha256(resource.read_bytes()).hexdigest()
         if not any(getattr(i, "sha256", None) == formula_sha256 for i in dataset.lineage):
             raise ValueError("forms.model_revision_required")
@@ -95,7 +95,7 @@ def calculate_records(space, source, *, negative_values=None):
             result = invoke(box, "command.calculate.formula", {"dataset": dataset},
                             "cbr.forms.f" + form + ".model")["dataset"]
         elif form in ("134", "803"):
-            from stratbox.domains.cbr.calculations.reporting_forms.adjustments import net_adjustments
+            from stratbox.domains.russia.cbr.calculations.reporting_forms.adjustments import net_adjustments
             result = net_adjustments(dataset, negative_values=negative_values)
         else:
             raise ValueError("forms.model_unavailable")

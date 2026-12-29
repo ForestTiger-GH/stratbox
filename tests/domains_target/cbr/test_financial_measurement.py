@@ -4,10 +4,10 @@ from decimal import Decimal
 
 import pytest
 
-from stratbox.domains.cbr.methods.interpretation.measurement import (
+from stratbox.domains.russia.cbr.methods.interpretation.measurement import (
     MeasurementError, parse_header, parse_period, qualify_measurement,
 )
-from stratbox.domains.cbr.series.regional_finance import FINANCIAL_TABLES
+from stratbox.domains.russia.cbr.series.regional_finance import FINANCIAL_TABLES
 from stratbox.shared.data.observations import PeriodRef
 
 

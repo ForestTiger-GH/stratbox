@@ -3,8 +3,8 @@ from datetime import date
 
 import pytest
 
-from stratbox.domains.fns.domain import DOMAIN
-from stratbox.domains.fns.methods.tables import legal_rows
+from stratbox.domains.russia.fns.domain import DOMAIN
+from stratbox.domains.russia.fns.methods.tables import legal_rows
 from stratbox.shared.errors import StratboxError
 
 

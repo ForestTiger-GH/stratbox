@@ -96,7 +96,7 @@ def _stage(rows, path, empty_columns, progress, *, spool_limit=2 * 1024**3):
 
 def record_rows(dataset):
     if not dataset.rows and dataset.semantics.get("interpretation") == "corporate_model_input":
-        from stratbox.domains.cbr.methods.records.corporate import record_rows as project
+        from stratbox.domains.russia.cbr.methods.records.corporate import record_rows as project
         yield from project(dataset)
     else:
         yield from dataset.rows

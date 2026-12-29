@@ -97,7 +97,7 @@ def local(space, access, request, demand, route, position, pin, eligible):
             if demand.codec == 'matrix' and meta.get('writer') != 'compact_matrix':
                 continue
             if demand.codec == 'group':
-                from stratbox.domains.rosstat.common.population.records import table_metadata
+                from stratbox.domains.russia.rosstat.common.population.records import table_metadata
                 table_metadata(ref)
             digest = meta.get('source_sha256')
         else:

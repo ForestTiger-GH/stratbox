@@ -12,29 +12,29 @@ import pytest
 from openpyxl import Workbook, load_workbook
 
 from stratbox.core.storage.filestore import LocalFileStore
-from stratbox.domains.cbr.products.corporate_lending.debt.contracts import Cbr0105ADebtCorpIndustryWorkbookRequest
-from stratbox.domains.cbr.products.corporate_lending.industry.contracts import IndustryPivotRequest as Cbr0105ADebtCorpPivotRequest
-from stratbox.domains.cbr.products.corporate_lending.debt.contracts import Cbr0105ADebtCorpPivotWorkbookRequest
-from stratbox.domains.cbr.methods.tables.corporate_lending.debt.contracts import Cbr0105ADebtCorpSourceFailure
-from stratbox.domains.cbr.methods.publications.corporate_lending.contracts import Cbr0105ADebtCorpSourceLink
-from stratbox.domains.cbr.methods.alignment.corporate_lending.debt.contracts import Cbr0105ADebtCorpStreamResult
-from stratbox.domains.cbr.methods.tables.corporate_lending.industry.contracts import IndustryValidationIssue as Cbr0105ADebtCorpValidationIssue
+from stratbox.domains.russia.cbr.products.corporate_lending.debt.contracts import Cbr0105ADebtCorpIndustryWorkbookRequest
+from stratbox.domains.russia.cbr.products.corporate_lending.industry.contracts import IndustryPivotRequest as Cbr0105ADebtCorpPivotRequest
+from stratbox.domains.russia.cbr.products.corporate_lending.debt.contracts import Cbr0105ADebtCorpPivotWorkbookRequest
+from stratbox.domains.russia.cbr.methods.tables.corporate_lending.debt.contracts import Cbr0105ADebtCorpSourceFailure
+from stratbox.domains.russia.cbr.methods.publications.corporate_lending.contracts import Cbr0105ADebtCorpSourceLink
+from stratbox.domains.russia.cbr.methods.alignment.corporate_lending.debt.contracts import Cbr0105ADebtCorpStreamResult
+from stratbox.domains.russia.cbr.methods.tables.corporate_lending.industry.contracts import IndustryValidationIssue as Cbr0105ADebtCorpValidationIssue
 from stratbox.core.storage.bytes import read_bounded_bytes, write_verified_bytes
 from stratbox.shared.identity import ByteIdentity
 from stratbox.shared.evidence import SourcePayload
-from stratbox.domains.cbr.products.corporate_lending.industry.views import build_cbr_0105a_debt_corp_pivot_set
-from stratbox.domains.cbr.methods.tables.corporate_lending.debt.parser import concat_industry_streams
-from stratbox.domains.cbr.methods.tables.corporate_lending.debt.parser import parse_cbr_0105a_debt_corp_excel_bytes
-from stratbox.domains.cbr.products.corporate_lending.industry.views import Cbr0105ADebtCorpPivotError
-from stratbox.domains.cbr.methods.tables.corporate_lending.industry.geography import CBR_0105A_DEBT_CORP_REGION_LAYOUT
-from stratbox.domains.cbr.methods.alignment.corporate_lending.industry.geography import normalize_cbr_0105a_debt_corp_regions_to_latest
-from stratbox.domains.cbr.methods.tables.corporate_lending.industry.schema import CBR_0105A_DEBT_CORP_INDUSTRY_SPECS
-from stratbox.domains.cbr.methods.publications.corporate_lending.debt import discover_cbr_0105a_debt_corp_links_from_html
+from stratbox.domains.russia.cbr.products.corporate_lending.industry.views import build_cbr_0105a_debt_corp_pivot_set
+from stratbox.domains.russia.cbr.methods.tables.corporate_lending.debt.parser import concat_industry_streams
+from stratbox.domains.russia.cbr.methods.tables.corporate_lending.debt.parser import parse_cbr_0105a_debt_corp_excel_bytes
+from stratbox.domains.russia.cbr.products.corporate_lending.industry.views import Cbr0105ADebtCorpPivotError
+from stratbox.domains.russia.cbr.methods.tables.corporate_lending.industry.geography import CBR_0105A_DEBT_CORP_REGION_LAYOUT
+from stratbox.domains.russia.cbr.methods.alignment.corporate_lending.industry.geography import normalize_cbr_0105a_debt_corp_regions_to_latest
+from stratbox.domains.russia.cbr.methods.tables.corporate_lending.industry.schema import CBR_0105A_DEBT_CORP_INDUSTRY_SPECS
+from stratbox.domains.russia.cbr.methods.publications.corporate_lending.debt import discover_cbr_0105a_debt_corp_links_from_html
 
-from stratbox.domains.cbr.products.corporate_lending.debt.rendering import render_cbr_0105a_debt_corp_pivot_workbook, render_cbr_0105a_debt_corp_industry_workbook
+from stratbox.domains.russia.cbr.products.corporate_lending.debt.rendering import render_cbr_0105a_debt_corp_pivot_workbook, render_cbr_0105a_debt_corp_industry_workbook
 
 def _render_industry(source, request):
-    from stratbox.domains.cbr.calculations.industry.apk import calculate_cbr_0105a_debt_corp_apk_industry
+    from stratbox.domains.russia.cbr.calculations.industry.apk import calculate_cbr_0105a_debt_corp_apk_industry
     frame = source.df_stream
     if request.industry_code == "apk":
         frame = calculate_cbr_0105a_debt_corp_apk_industry(frame).df_stream
@@ -298,12 +298,12 @@ def test_region_names_are_normalized_to_current_local_layout() -> None:
 
 
 def test_parse_uses_exact_bytes_read_from_explicit_store(tmp_path: Path) -> None:
-    from stratbox.domains.cbr.methods.tables.corporate_lending.extraction import extract
-    from stratbox.domains.cbr.methods.interpretation.industries import interpret
+    from stratbox.domains.russia.cbr.methods.tables.corporate_lending.extraction import extract
+    from stratbox.domains.russia.cbr.methods.interpretation.industries import interpret
     from stratbox.core.formats.spreadsheets.cells import read_workbook_cells
     from stratbox.shared.data.materials.carriers import Material
     from stratbox.shared.data.physical import WorkbookEvidence
-    from stratbox.domains.cbr.domain import DOMAIN
+    from stratbox.domains.russia.cbr.domain import DOMAIN
     from types import SimpleNamespace
     content = _workbook_bytes(report_date="01.06.2026", kemerovo_name="Кемеровская область - Кузбасс")
     store = LocalFileStore(root=str(tmp_path))
@@ -548,9 +548,9 @@ def test_pivot_partial_stream_policy_is_explicit() -> None:
 
 
 def test_apk_calculation_uses_corrected_lpk_formula() -> None:
-    from stratbox.domains.cbr.calculations.industry.apk import CBR_0105A_DEBT_CORP_APK_FORMULA_RU
-    from stratbox.domains.cbr.calculations.industry.apk import CBR_0105A_DEBT_CORP_LPK_FORMULA_RU
-    from stratbox.domains.cbr.calculations.industry.apk import calculate_cbr_0105a_debt_corp_apk_industry
+    from stratbox.domains.russia.cbr.calculations.industry.apk import CBR_0105A_DEBT_CORP_APK_FORMULA_RU
+    from stratbox.domains.russia.cbr.calculations.industry.apk import CBR_0105A_DEBT_CORP_LPK_FORMULA_RU
+    from stratbox.domains.russia.cbr.calculations.industry.apk import calculate_cbr_0105a_debt_corp_apk_industry
 
     result = _stream_result()
     stream = result.df_stream.copy()
@@ -589,8 +589,8 @@ def test_apk_calculation_uses_corrected_lpk_formula() -> None:
 
 
 def test_apk_calculation_rejects_incomplete_component_group() -> None:
-    from stratbox.domains.cbr.calculations.industry.apk import Cbr0105ADebtCorpDerivedIndustryError
-    from stratbox.domains.cbr.calculations.industry.apk import calculate_cbr_0105a_debt_corp_apk_industry
+    from stratbox.domains.russia.cbr.calculations.industry.apk import Cbr0105ADebtCorpDerivedIndustryError
+    from stratbox.domains.russia.cbr.calculations.industry.apk import calculate_cbr_0105a_debt_corp_apk_industry
 
     result = _stream_result()
     stream = result.df_stream.copy()
@@ -612,7 +612,7 @@ def test_apk_calculation_rejects_incomplete_component_group() -> None:
 
 
 def test_apk_calculation_integrates_with_six_sheet_pivot() -> None:
-    from stratbox.domains.cbr.calculations.industry.apk import calculate_cbr_0105a_debt_corp_apk_industry
+    from stratbox.domains.russia.cbr.calculations.industry.apk import calculate_cbr_0105a_debt_corp_apk_industry
 
     result = _stream_result()
     calculated = calculate_cbr_0105a_debt_corp_apk_industry(result.df_stream)
@@ -730,10 +730,10 @@ def test_industry_workbook_rejects_unknown_industry() -> None:
 
 
 def test_public_debt_chain_checks_tables_and_preserves_the_original_identity():
-    from stratbox.domains.cbr.methods.tables.corporate_lending.extraction import extract
-    from stratbox.domains.cbr.methods.interpretation.industries import interpret
-    from stratbox.domains.cbr.calculations.industry.actions import calculate
-    from stratbox.domains.cbr.domain import DOMAIN
+    from stratbox.domains.russia.cbr.methods.tables.corporate_lending.extraction import extract
+    from stratbox.domains.russia.cbr.methods.interpretation.industries import interpret
+    from stratbox.domains.russia.cbr.calculations.industry.actions import calculate
+    from stratbox.domains.russia.cbr.domain import DOMAIN
     from stratbox.core.formats.spreadsheets.cells import read_workbook_cells
     from stratbox.shared.data.materials.carriers import Material
     from stratbox.shared.data.physical import WorkbookEvidence
@@ -756,8 +756,8 @@ def test_public_debt_chain_checks_tables_and_preserves_the_original_identity():
 
 
 def test_selective_history_preserves_full_validation_and_batch_workbooks() -> None:
-    from stratbox.domains.cbr.methods.tables.corporate_lending.debt.selection import resolve_industry_codes
-    from stratbox.domains.cbr.methods.tables.corporate_lending.industry.contracts import IndustrySelection
+    from stratbox.domains.russia.cbr.methods.tables.corporate_lending.debt.selection import resolve_industry_codes
+    from stratbox.domains.russia.cbr.methods.tables.corporate_lending.industry.contracts import IndustrySelection
     raw = _workbook_bytes(report_date="01.06.2026", kemerovo_name="Кемеровская область - Кузбасс")
     full = parse_cbr_0105a_debt_corp_excel_bytes(raw, source_name="01_05_A_Debt_corp_20260601.xlsx")
     selected = parse_cbr_0105a_debt_corp_excel_bytes(raw, source_name="01_05_A_Debt_corp_20260601.xlsx", selection=IndustrySelection(("apk", "total")))
@@ -773,7 +773,7 @@ def test_selective_history_preserves_full_validation_and_batch_workbooks() -> No
 
 
 def test_selection_rejects_invalid_codes_and_detects_excluded_negative_cells() -> None:
-    from stratbox.domains.cbr.methods.tables.corporate_lending.industry.contracts import IndustrySelection
+    from stratbox.domains.russia.cbr.methods.tables.corporate_lending.industry.contracts import IndustrySelection
     raw = _workbook_bytes(report_date="01.06.2026", kemerovo_name="Кемеровская область - Кузбасс")
     with pytest.raises(ValueError, match="selection"):
         parse_cbr_0105a_debt_corp_excel_bytes(raw, source_name="01_05_A_Debt_corp_20260601.xlsx", selection=IndustrySelection(("total", "missing")))

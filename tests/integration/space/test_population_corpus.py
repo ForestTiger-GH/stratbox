@@ -7,8 +7,8 @@ from pathlib import Path
 import pytest
 
 from stratbox.actions.products.regional_mart.periods.inputs.real_economy import extract
-from stratbox.domains.rosstat.common.population.editions import BULLETIN, OPERATIONAL, candidate
-from stratbox.domains.rosstat.common.population.records import rows, table_metadata
+from stratbox.domains.russia.rosstat.common.population.editions import BULLETIN, OPERATIONAL, candidate
+from stratbox.domains.russia.rosstat.common.population.records import rows, table_metadata
 from stratbox.sdk import DataSpace
 from stratbox.sdk.analytical.regional.inputs import sources
 from tests.integration.standard_routes.test_regional_economy import _Collector
@@ -31,9 +31,9 @@ CORPUS = (
 
 def test_declared_issue_coverage_matches_reviewed_counts():
     import csv
-    from stratbox.domains.rosstat.common.population.editions import CHANNELS, LAYOUTS
-    from stratbox.domains.rosstat.common.population.compact import filename, identify
-    from stratbox.domains.rosstat.common.population.records import selection
+    from stratbox.domains.russia.rosstat.common.population.editions import CHANNELS, LAYOUTS
+    from stratbox.domains.russia.rosstat.common.population.compact import filename, identify
+    from stratbox.domains.russia.rosstat.common.population.records import selection
 
     source = Path(__file__).parents[2] / "fixtures/rosstat/population_issues.csv"
     with source.open(encoding="utf-8", newline="") as stream:
@@ -153,7 +153,7 @@ def test_publisher_corpus(tmp_path):
     ("2018", "18d7be8b1de957a8d5ab46e1dde7245221ede8e54b4521e6388d4dd5ffcb501e", 87, 24655),
 ])
 def test_early_bulletins(year, digest, subjects, totals):
-    from stratbox.domains.rosstat.common.population.records import MEMBERS
+    from stratbox.domains.russia.rosstat.common.population.records import MEMBERS
     from stratbox.sdk import StrategyBox
     from stratbox.shared.data.materials.carriers import Material
 
@@ -185,7 +185,7 @@ def test_early_bulletins(year, digest, subjects, totals):
 
 def test_intra_city_block_and_reviewed_homonyms():
     from types import SimpleNamespace
-    from stratbox.domains.rosstat.methods.population.values import Hierarchy
+    from stratbox.domains.russia.rosstat.methods.population.values import Hierarchy
 
     items = []
     hierarchy = Hierarchy({"municipalities": SimpleNamespace(add=items.append)}, "2025")
@@ -212,7 +212,7 @@ def test_intra_city_block_and_reviewed_homonyms():
 
 def test_locality_abbreviations_and_federal_city_groups():
     from types import SimpleNamespace
-    from stratbox.domains.rosstat.methods.population.values import Hierarchy, municipal_kind
+    from stratbox.domains.russia.rosstat.methods.population.values import Hierarchy, municipal_kind
 
     for label in ("г.Беломорск", "п Белые Берега", "пгт.Кубачи", "п. Залукокоаже"):
         assert municipal_kind(label, False) == "locality"
@@ -243,7 +243,7 @@ def test_locality_abbreviations_and_federal_city_groups():
 
 def test_printed_boundary_errors_do_not_attach_the_next_city_to_the_previous_district():
     from types import SimpleNamespace
-    from stratbox.domains.rosstat.methods.population.values import Hierarchy, municipal_kind
+    from stratbox.domains.russia.rosstat.methods.population.values import Hierarchy, municipal_kind
 
     items = []
     outlet = SimpleNamespace(add=items.append)

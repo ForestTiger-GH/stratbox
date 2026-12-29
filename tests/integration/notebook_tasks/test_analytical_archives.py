@@ -13,8 +13,8 @@ import pytest
 import xlwt
 
 from stratbox.core.execution.contracts import ExecutionSettings
-from stratbox.domains.frank_rg.common.naming import canonical_filename
-from stratbox.domains.frank_rg.methods.publications.recognition import recognize
+from stratbox.domains.russia.frank_rg.common.naming import canonical_filename
+from stratbox.domains.russia.frank_rg.methods.publications.recognition import recognize
 from stratbox.sdk import LocalProfile
 from stratbox.sdk.analytical import AnalyticalWorkspace, frank_directory, originals
 from stratbox.sdk.analytical.execution.context import TaskContext

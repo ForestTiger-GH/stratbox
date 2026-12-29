@@ -58,7 +58,7 @@ def test_escrow_reopens_saved_history_changes_geography_and_retains_originals(tm
 
 
 def test_escrow_distinguishes_cumulative_and_monthly_publication_columns(tmp_path):
-    from stratbox.domains.cbr.common.escrow import CUMULATIVE_BASIS, MONTHLY_BASIS
+    from stratbox.domains.russia.cbr.common.escrow import CUMULATIVE_BASIS, MONTHLY_BASIS
 
     issues = ('2026-07-01', '2026-08-01')
     cumulative = _ten_measure_publication()
@@ -185,7 +185,7 @@ def test_industry_shares_a_publisher_index_without_joining_series_inventories(tm
 
 
 def test_industry_product_keeps_decimal_financial_values_numeric_in_excel():
-    from stratbox.domains.cbr.methods.rendering.industries import render
+    from stratbox.domains.russia.cbr.methods.rendering.industries import render
 
     content = {'dates': ('2026-06-01',), 'flow': False, 'name': 'АПК',
         'sheets': (('итого', 'debt', 'total',
@@ -222,7 +222,7 @@ class _HistoryAcquisitionHTTP(ResourceHTTP):
 
 
 def test_escrow_receives_complete_selection_and_refills_before_slow_first_issue(tmp_path, monkeypatch):
-    from stratbox.domains.cbr.methods.tables.project_finance import extraction
+    from stratbox.domains.russia.cbr.methods.tables.project_finance import extraction
 
     issues = tuple(f'2026-{month:02d}-01' for month in range(1, 7))
     urls = tuple('https://www.cbr.ru/Collection/Collection/File/62109/'
@@ -252,7 +252,7 @@ def test_escrow_receives_complete_selection_and_refills_before_slow_first_issue(
 
 
 def test_industry_receives_both_families_before_extracting_either(tmp_path, monkeypatch):
-    from stratbox.domains.cbr.methods.tables.corporate_lending import extraction
+    from stratbox.domains.russia.cbr.methods.tables.corporate_lending import extraction
 
     urls = tuple('https://www.cbr.ru/vfs/statistics/bank_sector/sors/' + name
         for name in ('01_05_A_Debt_corp_20260601.xlsx', '01_04_A_New_loans_corp_20260601.xlsx'))

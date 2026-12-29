@@ -6,10 +6,10 @@ from contextlib import ExitStack
 from datetime import date, timedelta
 
 from stratbox.actions.products.regional_mart.periods.catalog import ESCROW, sheets_for, targets_for
-from stratbox.domains.fns.common.calendars import candidate
-from stratbox.domains.fns.methods.products.requirements import SERIES as REGISTERS
-from stratbox.domains.cbr.common.escrow import escrow_issue_date
-from stratbox.domains.rosstat.common.population.editions import BULLETIN, OPERATIONAL
+from stratbox.domains.russia.fns.common.calendars import candidate
+from stratbox.domains.russia.fns.methods.products.requirements import SERIES as REGISTERS
+from stratbox.domains.russia.cbr.common.escrow import escrow_issue_date
+from stratbox.domains.russia.rosstat.common.population.editions import BULLETIN, OPERATIONAL
 from stratbox.shared.data.selection import IssueQuery
 from stratbox.shared.errors.failures import ExecutionFailure
 

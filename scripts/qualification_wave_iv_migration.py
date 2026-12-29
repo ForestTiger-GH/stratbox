@@ -33,10 +33,10 @@ REVIEWED_SYMBOLS = (
         'notes': 'The selected action declarations now derive finite route descriptors; no parallel stage-only route truth remains.'}
         for name in ('_ACTION', '_ANCESTORS', '_BYTE_ONLY_STAGES')),
     {'old_locator': 'stratbox.domains.cbr.methods.actions.forms:_period_context',
-        'new_locator': 'stratbox.domains.cbr.common.issues:period_context',
+        'new_locator': 'stratbox.domains.russia.cbr.common.issues:period_context',
         'disposition': 'moved', 'notes': 'One domain period owner supplies diagnostics to forms and lifecycle-aware declarations.'},
     {'old_locator': 'stratbox.domains.cbr.methods.actions.forms:_period',
-        'new_locator': 'stratbox.domains.cbr.common.issues:resolve_form_period',
+        'new_locator': 'stratbox.domains.russia.cbr.common.issues:resolve_form_period',
         'disposition': 'replaced', 'notes': 'Selected form period rules resolve qualified YTD issues and verify explicit caller assertions.'},
 )
 

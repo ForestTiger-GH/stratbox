@@ -105,7 +105,7 @@ def test_ordinary_boolean_text_and_explicit_decimal_as_text_keep_their_types():
 
 
 def test_kep2_renderer_uses_exact_numeric_cells_in_all_three_native_blocks():
-    from stratbox.domains.rosstat.methods.rendering.monthly import render_monthly_workbook
+    from stratbox.domains.russia.rosstat.methods.rendering.monthly import render_monthly_workbook
     from stratbox.shared.data.datasets.models import SourceDataset
     from stratbox.shared.data.products import View
     values = (Decimal('67.599999999999994'), Decimal('2632.8999999999996'), Decimal('-0.00'))

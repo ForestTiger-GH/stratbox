@@ -7,7 +7,7 @@ import pytest
 from stratbox.actions.catalog.assembly import catalog_snapshot
 from stratbox.core.storage.evidence.store import StateEvidenceStore
 from stratbox.core.storage.evidence.value_codecs import PayloadCodecs
-from stratbox.domains.cbr.calculations.sors.contracts import SorsRunConfig
+from stratbox.domains.russia.cbr.calculations.sors.contracts import SorsRunConfig
 from stratbox.sdk.bootstrap import payload_codecs
 from stratbox.shared.data.codecs.identity import fingerprint
 
@@ -66,7 +66,7 @@ def test_codec_guard_changes_are_detected_without_reinterpreting_payloads(tmp_pa
 @pytest.mark.parametrize('dataset_wrapper', (False, True))
 def test_native_scientific_view_keeps_exact_payload_across_owner_reopen(tmp_path, dataset_wrapper):
     import pandas as pd
-    from stratbox.domains.cbr.products.corporate_lending.sors.results import SorsViewPack
+    from stratbox.domains.russia.cbr.products.corporate_lending.sors.results import SorsViewPack
     from stratbox.shared.data.datasets.models import DerivedDataset
     from stratbox.shared.data.products import View
     codecs=payload_codecs(catalog_snapshot())
@@ -91,8 +91,8 @@ def test_native_scientific_view_keeps_exact_payload_across_owner_reopen(tmp_path
 
 def test_cbr_payload_preserves_canonical_utf8_and_exact_byte_limit():
     import json
-    from stratbox.domains.cbr.methods.tables.corporate_lending.industry.contracts import IndustrySpec
-    from stratbox.domains.cbr.payloads import standard_decode, standard_encode
+    from stratbox.domains.russia.cbr.methods.tables.corporate_lending.industry.contracts import IndustrySpec
+    from stratbox.domains.russia.cbr.payloads import standard_decode, standard_encode
     from stratbox.shared.data.codecs.canonical import canonical_tree
 
     value = IndustrySpec('fixture', '\u0410\u041f\u041a\n"test"\U0001f33e' * 4800, None, 1, 0)

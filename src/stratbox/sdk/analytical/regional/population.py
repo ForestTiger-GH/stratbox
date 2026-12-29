@@ -1,5 +1,5 @@
 """Make the selected January inputs ready before opening the regional matrix."""
-from stratbox.domains.rosstat.common.population.editions import BULLETIN, OPERATIONAL
+from stratbox.domains.russia.rosstat.common.population.editions import BULLETIN, OPERATIONAL
 from stratbox.sdk.analytical.regional.inputs import _in_calendar
 from stratbox.sdk.space.acquisition.population import publish
 from stratbox.sdk.space.acquisition.sources import original

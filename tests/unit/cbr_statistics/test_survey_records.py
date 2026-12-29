@@ -6,10 +6,10 @@ from types import SimpleNamespace
 from openpyxl import Workbook
 import pytest
 
-from stratbox.domains.cbr.common import surveys
-from stratbox.domains.cbr.domain import DOMAIN
-from stratbox.domains.cbr.methods.interpretation.statistics import interpret
-from stratbox.domains.cbr.methods.tables.statistics.extraction import decode, extract
+from stratbox.domains.russia.cbr.common import surveys
+from stratbox.domains.russia.cbr.domain import DOMAIN
+from stratbox.domains.russia.cbr.methods.interpretation.statistics import interpret
+from stratbox.domains.russia.cbr.methods.tables.statistics.extraction import decode, extract
 from stratbox.sdk.analytical import cbr_surveys
 from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.space.statistical_csv import encode_group, verify_group

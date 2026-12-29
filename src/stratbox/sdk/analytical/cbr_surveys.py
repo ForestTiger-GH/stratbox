@@ -2,9 +2,9 @@
 from collections import Counter
 from hashlib import sha256
 
-from stratbox.domains.cbr.common.survey_roles import ROLES, settings
-from stratbox.domains.cbr.common.surveys import catalog, plan_table
-from stratbox.domains.cbr.methods.records.survey_checks import reconcile
+from stratbox.domains.russia.cbr.common.survey_roles import ROLES, settings
+from stratbox.domains.russia.cbr.common.surveys import catalog, plan_table
+from stratbox.domains.russia.cbr.methods.records.survey_checks import reconcile
 
 __all__ = ('catalog', 'inspect_workbook', 'request', 'reconcile')
 
@@ -12,7 +12,7 @@ __all__ = ('catalog', 'inspect_workbook', 'request', 'reconcile')
 def inspect_workbook(series, data, *, checkpoint=None):
     """Probe all package entries and report only unique, visible role candidates."""
     from stratbox.core.formats.spreadsheets.cells import probe_workbook
-    from stratbox.domains.cbr.methods.tables.statistics.matching import role, variant
+    from stratbox.domains.russia.cbr.methods.tables.statistics.matching import role, variant
     from stratbox.shared.data.codecs.identity import fingerprint
     spec = settings()[series]
     sheets = []

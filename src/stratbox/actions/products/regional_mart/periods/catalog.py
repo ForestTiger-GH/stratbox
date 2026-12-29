@@ -4,14 +4,14 @@ from __future__ import annotations
 from datetime import date, timedelta
 from functools import lru_cache
 
-from stratbox.domains.cbr.common.regional_display import (
+from stratbox.domains.russia.cbr.common.regional_display import (
     CBR, CORP, COUNT, CURRENCY, ESCROW, MONEY, PERIODS as _PERIODS, RETAIL,
     funding, lending, project_finance,
 )
-from stratbox.domains.fns.common.regional_display import legal, register
-from stratbox.domains.rosstat.common.regional_display import INDUSTRY, POPULATION, industry, population
+from stratbox.domains.russia.fns.common.regional_display import legal, register
+from stratbox.domains.russia.rosstat.common.regional_display import INDUSTRY, POPULATION, industry, population
 from stratbox.shared.data.indicator import Sheet
-from stratbox.domains.fns.methods.products.requirements import LEGAL, LEGAL_METRICS, REGISTER_METRICS, SME
+from stratbox.domains.russia.fns.methods.products.requirements import LEGAL, LEGAL_METRICS, REGISTER_METRICS, SME
 from stratbox.shared.time.aggregation import PeriodRule
 from ..contracts import DEFAULT_PROFILE, PERIOD_PROFILES
 

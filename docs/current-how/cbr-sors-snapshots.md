@@ -1,6 +1,6 @@
 # SORS inputs, independent commands and retained values
 
-SORS is the coupled calculation `cbr.sors` in `domains/cbr/calculations/sors`.
+SORS is the coupled calculation `cbr.sors` in `domains/russia/cbr/calculations/sors`.
 The source-neutral operation `operation.constraints.restore` supplies its graph.
 Domain records bind each standard command to one scientific method and immutable
 settings. There is one repository release identity; source bytes, reference
@@ -45,7 +45,7 @@ preserves every source and auxiliary constraint needed to justify the answer.
 ```python
 from stratbox.sdk import StrategyBox
 from stratbox.actions.model.targets import CalculationTarget
-from stratbox.domains.cbr.calculations.sors.contracts import SorsRunConfig
+from stratbox.domains.russia.cbr.calculations.sors.contracts import SorsRunConfig
 
 with StrategyBox() as box:
     outcome = box.invoke(
@@ -92,7 +92,7 @@ primary matrix.
 ```python
 from stratbox.sdk.space import DataSpace
 from stratbox.sdk.analytical import sors
-from stratbox.domains.cbr.calculations.sors.contracts import SorsRunConfig
+from stratbox.domains.russia.cbr.calculations.sors.contracts import SorsRunConfig
 
 day = "2026-07-01"
 with DataSpace.open(root, mode="offline") as space:

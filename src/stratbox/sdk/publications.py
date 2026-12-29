@@ -29,21 +29,25 @@ class PublicationAPI:
             raise ValueError('Publication monitoring requires a persistent LocalProfile.')
         return self._box._profile
 
-    def feeds(self):
+    def feeds(self, *, group=None):
+        """Return the monitoring feeds of active publishers in the requested group."""
         from stratbox.actions.catalog.publication_policy import restricted_feeds
-        return tuple(sorted(feed.id for feed in restricted_feeds(self._box.snapshot.domains)))
+        return tuple(sorted(feed.id for feed in restricted_feeds(self._box.domains, group=group)))
 
     def _purpose(self, feed):
         if feed not in self.feeds():
             raise StratboxValueError('publication.observation_scope_invalid')
         return self._box.sources.descriptor(feed).purpose
 
-    def status(self, feed=None):
+    def status(self, feed=None, *, group=None):
         """One short current row per family. No history, jobs, cards or subscription metadata."""
-        if feed is None:
-            return {key: self.status(key) for key in self.feeds()}
-        self._purpose(feed)
-        return self._profile.store.lifecycle.publication_summary(feed)
+        selected = self.feeds(group=group)
+        if feed is not None and feed not in selected:
+            raise StratboxValueError('publication.observation_scope_invalid')
+        if not selected:
+            return {}
+        summary = self._profile.store.lifecycle.publication_summary
+        return {key: summary(key) for key in selected} if feed is None else summary(feed)
 
     def details(self, feed):
         """Read operational diagnostics separately, only on explicit request."""
@@ -155,16 +159,19 @@ class PublicationAPI:
         with self._lock:
             return subscribe(self._profile, feed, route)
 
-    def dispatch(self, *, max_pages=4, max_deliveries=20, deliver=True):
-        """Prepare to a fixed high-water mark, then resume independent pending deliveries."""
+    def dispatch(self, *, group=None, max_pages=4, max_deliveries=20, deliver=True):
+        """Prepare and resume only the selected subscriptions, up to a fixed journal cut."""
         from stratbox.sdk.publication_delivery import dispatch
         _limit(max_pages, 100)
         _limit(max_deliveries, 1000)
+        selected = self.feeds(group=group)
+        if not selected:
+            return ()
         profile = self._profile
         with self._lock:
             cut = profile.journal.checkpoint().tail
             reports = []
-            for feed in self.feeds():
+            for feed in selected:
                 head = profile.store.lifecycle.publication_state(feed)
                 for entry in head.get('subscriptions', {}).values():
                     try:
@@ -175,13 +182,13 @@ class PublicationAPI:
                                             error=getattr(exc, 'code', type(exc).__name__)))
             return tuple(reports)
 
-    def run(self, *, space=None, data_root=None, deliver=True):
-        """Check each registered feed independently and drain even after a source outage."""
+    def run(self, *, group=None, space=None, data_root=None, deliver=True):
+        """Check selected feeds independently and drain their queues even after a source outage."""
         reports = {}
-        for feed in self.feeds():
+        for feed in self.feeds(group=group):
             try:
                 reports[feed] = (self.watch(feed) if self._purpose(feed) == 'observation_only'
                     else self.collect(feed, space=space, data_root=data_root))
             except (StratboxError, OSError, ValueError) as exc:
                 reports[feed] = {'status': 'unavailable', 'reason': getattr(exc, 'code', type(exc).__name__)}
-        return dict(feeds=reports, notifications=self.dispatch(deliver=deliver))
+        return dict(feeds=reports, notifications=self.dispatch(group=group, deliver=deliver))

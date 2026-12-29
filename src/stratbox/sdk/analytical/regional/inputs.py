@@ -10,14 +10,14 @@ import re
 from stratbox.actions.products.regional_mart.periods.catalog import ESCROW, INDUSTRY, POPULATION
 from stratbox.actions.products.regional_mart.periods.evidence import Source
 from stratbox.actions.products.regional_mart.contracts import PREPARED_SCHEMA
-from stratbox.domains.fns.common.calendars import aligned
-from stratbox.domains.fns.methods.products.requirements import SERIES as REGISTERS
-from stratbox.domains.cbr.common.escrow import escrow_issue_slot, record_method
-from stratbox.domains.cbr.series.regional_finance import FINANCIAL_TABLES
-from stratbox.domains.cbr.common.workbooks import BOOKS
-from stratbox.domains.rosstat.common.population.editions import CHANNELS, LAYOUTS, OPERATIONAL
-from stratbox.domains.rosstat.common.population.records import MEMBERS, SCHEMAS, table_metadata
-from stratbox.domains.rosstat.methods.interpretation.regional_industry import INDUSTRY_EDITIONS
+from stratbox.domains.russia.fns.common.calendars import aligned
+from stratbox.domains.russia.fns.methods.products.requirements import SERIES as REGISTERS
+from stratbox.domains.russia.cbr.common.escrow import escrow_issue_slot, record_method
+from stratbox.domains.russia.cbr.series.regional_finance import FINANCIAL_TABLES
+from stratbox.domains.russia.cbr.common.workbooks import BOOKS
+from stratbox.domains.russia.rosstat.common.population.editions import CHANNELS, LAYOUTS, OPERATIONAL
+from stratbox.domains.russia.rosstat.common.population.records import MEMBERS, SCHEMAS, table_metadata
+from stratbox.domains.russia.rosstat.methods.interpretation.regional_industry import INDUSTRY_EDITIONS
 
 from stratbox.sdk.space.intake.recognition import native_issue
 from stratbox.sdk.space.acquisition.records import regional_profile

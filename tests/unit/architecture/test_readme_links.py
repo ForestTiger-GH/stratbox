@@ -16,7 +16,7 @@ def test_maintained_package_readme_links_resolve():
 
 def test_broken_link_at_nested_depth_is_detected(tmp_path):
     checker = _checker()
-    package = tmp_path / "src/stratbox/domains/cbr/series"
+    package = tmp_path / "src/stratbox/domains/russia/cbr/series"
     package.mkdir(parents=True)
     (package / "README.md").write_text(
         "# Series\n\n[missing](../../../../../docs/missing.md)\n",

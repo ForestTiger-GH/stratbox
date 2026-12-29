@@ -5,7 +5,7 @@ from datetime import date
 
 import pytest
 
-from stratbox.domains.cbr.common.publications import ESCROW_INDEX, SORS_INDEX
+from stratbox.domains.russia.cbr.common.publications import ESCROW_INDEX, SORS_INDEX
 from stratbox.sdk import DataSpace
 from tests.integration.notebook_tasks.http_fixture import ResourceHTTP
 from tests.integration.space.test_regional_archive import _LEGAL, _write
@@ -136,7 +136,7 @@ def test_lost_original_is_a_gap_without_erasing_other_inputs_or_reviving_old_rev
 
 def test_paused_local_admission_is_distinct_from_publisher_refusal(tmp_path):
     from stratbox.core.network import HttpFailure
-    from stratbox.domains.cbr.domain import DOMAIN
+    from stratbox.domains.russia.cbr.domain import DOMAIN
     from tests.integration.space.test_regional_online import _ROLLING
 
     class _Paused(_Denied):

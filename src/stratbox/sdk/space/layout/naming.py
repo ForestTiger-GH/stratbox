@@ -94,8 +94,8 @@ class OriginalNaming:
 def record_names(routes, route, issue, members, primary_table, *, profile=None, selection=None):
     """Use one calendar directory and a stable filename per series, table and part."""
     if route.asset_id in {"population_workbook", "population_operational"}:
-        from stratbox.domains.rosstat.common.population.compact import filename
-        from stratbox.domains.rosstat.common.population.records import MEMBERS
+        from stratbox.domains.russia.rosstat.common.population.compact import filename
+        from stratbox.domains.russia.rosstat.common.population.records import MEMBERS
         roles = {value: key for key, value in MEMBERS.items()}
         if set(members) <= roles.keys():
             return {member: filename(route.target, issue, roles[member]) for member in members}

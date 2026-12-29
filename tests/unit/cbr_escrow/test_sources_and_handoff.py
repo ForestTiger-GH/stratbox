@@ -2,8 +2,8 @@
 from dataclasses import replace
 
 from stratbox.actions.model.targets import SeriesTarget
-from stratbox.domains.cbr.domain import DOMAIN
-from stratbox.domains.cbr.methods.publications.discovery import scan as publications_scan
+from stratbox.domains.russia.cbr.domain import DOMAIN
+from stratbox.domains.russia.cbr.methods.publications.discovery import scan as publications_scan
 from stratbox.sdk import StrategyBox
 from stratbox.shared.data.materials.carriers import Material
 

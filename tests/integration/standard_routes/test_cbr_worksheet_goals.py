@@ -8,10 +8,10 @@ from zipfile import ZipFile
 from openpyxl import Workbook
 import pytest
 
-from stratbox.domains.cbr.calculations.arrears import currency_residuals, share, verify_share
-from stratbox.domains.cbr.common.indicators import CONCEPTS, FIELDS
-from stratbox.domains.cbr.common.workbooks import BOOKS
-from stratbox.domains.cbr.methods.alignment.sheets import evaluate
+from stratbox.domains.russia.cbr.calculations.arrears import currency_residuals, share, verify_share
+from stratbox.domains.russia.cbr.common.indicators import CONCEPTS, FIELDS
+from stratbox.domains.russia.cbr.common.workbooks import BOOKS
+from stratbox.domains.russia.cbr.methods.alignment.sheets import evaluate
 from stratbox.sdk import DataSpace, Goal, Request
 from stratbox.sdk.analytical import cbr_workbooks as books
 
@@ -219,7 +219,7 @@ def test_damaged_table_does_not_discard_valid_sibling(tmp_path):
 def test_hidden_duplicate_is_only_inventory_evidence(tmp_path):
     from openpyxl import load_workbook
     from stratbox.core.formats.spreadsheets.cells import read_workbook_cells
-    from stratbox.domains.cbr.methods.tables.decoded_workbooks import decoded_sheets
+    from stratbox.domains.russia.cbr.methods.tables.decoded_workbooks import decoded_sheets
     book = load_workbook(BytesIO(workbook(duplicate=True)))
     book['врублях'].sheet_state = 'veryHidden'
     data = BytesIO()

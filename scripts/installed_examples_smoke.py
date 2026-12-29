@@ -126,7 +126,7 @@ def check_origins(runtime: Path) -> int:
 def fixtures(repository: Path, root: Path) -> dict[str, Path]:
     """Prepare finite scientific inputs without changing domain admission rules."""
     from openpyxl import Workbook
-    from stratbox.domains.minfin.common.semantics import BUDGET_ROWS
+    from stratbox.domains.russia.minfin.common.semantics import BUDGET_ROWS
     from tests.domains_target.fns.fixtures import encoded, fixture
     from tests.domains_target.minfin.test_static_domain import workbook
     from tests.domains_target.rosstat.fixtures import synthetic_kep2_bytes
@@ -155,7 +155,7 @@ def fixtures(repository: Path, root: Path) -> dict[str, Path]:
         'expected_sha256': digest(source)['sha256'], 'expected_size': source.stat().st_size}]))
     sys.path.insert(0, str(repository / 'tests/cbr_sors_restoration'))
     from test_snapshots import small_complete_bundle
-    from stratbox.domains.cbr.calculations.sors.serialization import encode
+    from stratbox.domains.russia.cbr.calculations.sors.serialization import encode
     paths['sors-source.json'].write_bytes(encode(small_complete_bundle()))
     return paths
 

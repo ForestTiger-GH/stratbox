@@ -9,9 +9,9 @@ from pathlib import Path
 from openpyxl import Workbook
 import pytest
 
-from stratbox.domains.frank_rg.common.recognition import RULES
-from stratbox.domains.frank_rg.methods.publications.recognition import recognize
-from stratbox.domains.frank_rg.statistics import ROLES
+from stratbox.domains.russia.frank_rg.common.recognition import RULES
+from stratbox.domains.russia.frank_rg.methods.publications.recognition import recognize
+from stratbox.domains.russia.frank_rg.statistics import ROLES
 from stratbox.sdk import DataSpace, Goal, Request, StrategyBox
 from stratbox.shared.data.materials.carriers import Material
 

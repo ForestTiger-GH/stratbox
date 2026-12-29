@@ -8,7 +8,7 @@ from stratbox.shared.data.materials.carriers import Material
 from stratbox.shared.data.publications import PublicationAsset, PublicationListing
 from stratbox.shared.data.assessment import Assessment
 from stratbox.shared.data.materials.attribution import SourceClaim
-from stratbox.domains.cbr.domain import DOMAIN
+from stratbox.domains.russia.cbr.domain import DOMAIN
 from stratbox.shared.identity import ByteIdentity
 from stratbox.actions.model.targets import SeriesTarget
 

@@ -3,10 +3,10 @@ from decimal import Decimal
 import pytest
 
 from stratbox.sdk import DataSpace, Goal, Ref, Request
-from stratbox.domains.minfin import records, derived_records
+from stratbox.domains.russia.minfin import records, derived_records
 from stratbox.shared.data.datasets.calculations import calculate_change, calculate_ratio
-from stratbox.domains.minfin.calculations.budget.changes import BUDGET_CHANGES
-from stratbox.domains.minfin.calculations.budget.ratios import BUDGET_RATIOS
+from stratbox.domains.russia.minfin.calculations.budget.changes import BUDGET_CHANGES
+from stratbox.domains.russia.minfin.calculations.budget.ratios import BUDGET_RATIOS
 from stratbox.shared.errors.failures import ExecutionFailure
 from tests.domains_target.minfin.test_matrix import HEADLINES, matrix
 from tests.domains_target.minfin.test_static_domain import workbook

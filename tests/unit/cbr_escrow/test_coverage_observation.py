@@ -3,8 +3,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from stratbox.domains.cbr.common.escrow import COVERAGE_GROUPS
-from stratbox.domains.cbr.methods.tables.project_finance.fulfillment import observe
+from stratbox.domains.russia.cbr.common.escrow import COVERAGE_GROUPS
+from stratbox.domains.russia.cbr.methods.tables.project_finance.fulfillment import observe
 from stratbox.shared.data.expectations import ExpectationSet, member_key
 from stratbox.shared.errors import StratboxValueError
 
@@ -64,7 +64,7 @@ def test_observation_rejects_mixed_or_duplicate_coordinates(conflict):
     (9.5, True, 'blank'), (9, False, 'absent'),
 ])
 def test_withholding_requires_a_reviewed_cell_and_integer_contract_count(count, column, status):
-    from stratbox.domains.cbr.methods.tables.project_finance.coverage import coverage, observations
+    from stratbox.domains.russia.cbr.methods.tables.project_finance.coverage import coverage, observations
 
     inputs = _inputs(count=count, debt=column)
     summary, _, _ = coverage(observations(inputs['datasets'][0].rows), (DAY,), inputs['members'])

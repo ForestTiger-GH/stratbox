@@ -8,12 +8,12 @@ from pathlib import PurePosixPath
 import re
 import zlib
 
-from stratbox.domains.cbr.common.workbooks import BOOKS
-from stratbox.domains.minfin.common import national_display as fiscal
-from stratbox.domains.fns.methods.products.requirements import SERIES
-from stratbox.domains.rosstat.common.national_display import TARGET
-from stratbox.domains.rosstat.common.population.compact import identify
-from stratbox.domains.rosstat.common.population.records import COLUMNS, SCHEMAS, rows as population_rows
+from stratbox.domains.russia.cbr.common.workbooks import BOOKS
+from stratbox.domains.russia.minfin.common import national_display as fiscal
+from stratbox.domains.russia.fns.methods.products.requirements import SERIES
+from stratbox.domains.russia.rosstat.common.national_display import TARGET
+from stratbox.domains.russia.rosstat.common.population.compact import identify
+from stratbox.domains.russia.rosstat.common.population.records import COLUMNS, SCHEMAS, rows as population_rows
 from stratbox.shared.data.codecs.identity import fingerprint
 from stratbox.shared.reference.geography import registry_digest
 

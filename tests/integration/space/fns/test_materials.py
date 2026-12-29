@@ -117,7 +117,7 @@ def test_occurrence_pin_cannot_be_substituted_or_fall_back(tmp_path):
 
 
 def test_independent_retention_failure_preserves_the_parse(tmp_path, monkeypatch):
-    from stratbox.domains.fns.methods.interpretation import sme
+    from stratbox.domains.russia.fns.methods.interpretation import sme
 
     started, release = Event(), Event()
     interpret = sme.interpret_counters

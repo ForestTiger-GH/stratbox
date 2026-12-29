@@ -92,7 +92,7 @@ def _publish(space, task, result, selection, scope):
 @contextmanager
 def _registers(space, references, observer):
     """Use a single local operation host for the selected register issues."""
-    from stratbox.domains.fns.methods.products.requirements import SERIES
+    from stratbox.domains.russia.fns.methods.products.requirements import SERIES
     from stratbox.sdk.space.acquisition.groups import reopen
     from stratbox.sdk.space.acquisition.sources import invoke
 
