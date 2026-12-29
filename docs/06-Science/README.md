@@ -13,6 +13,18 @@ Follow the reasoning across subjects. Each article supplies its own example. A r
 | [Mobile](05-Mobile/) | What is still knowable and permissible after suspension, disconnection or a delayed notice? |
 | [Plugins](06-Plugins/) | Can another provider meet the same guarantee for a new request or an interrupted operation? |
 
+## Reading by task
+
+For a first reading, follow one question across products. For a particular formula, failure or exception, use the subject guides above. Each case below states the assumptions for that example.
+
+| Start with | Follow the case |
+| --- | --- |
+| A number to interpret | [A charge on incorrect amounts](#a-recipient-can-explain-a-charge-but-still-has-a-wrong-amount) · [A displayed zero](#a-zero-after-a-refresh) · [A missing national series](#the-national-book-is-larger-but-a-series-is-missing) |
+| A result to reproduce | [A missing result](#a-table-survives-but-a-required-result-is-missing) · [A repeated month](#the-same-month-reappears-after-a-restart) · [Three unchanged amounts](#three-unchanged-amounts-after-a-replacement) |
+| A forecast to assess | [An unchanged forecast](#a-revision-leaves-the-forecast-unchanged) · [A changed assessment](#a-correction-changes-the-assessment) · [A second forecast author](#a-second-analyst-prepares-to-issue-a-forecast) |
+| Work to resume | [A different worker](#a-calculation-moves-to-another-worker) · [An earlier case](#an-analyst-reopens-a-case-before-a-new-release) · [A new participant](#another-participant-takes-over) |
+| A delivery or decision to check | [A lost reply](#a-reply-disappears-during-transfer) · [An unchanged report](#the-report-looks-unchanged) · [Two confirmations and a late review](#two-confirmations-and-a-late-review) |
+
 ## A table survives but a required result is missing
 
 First check [what another calculation can recover](01-Stratbox/07-Data-roles-and-transformations/01-Evidence-for-another-calculation.md) from the surviving material. Then recover [the obligations between results](01-Stratbox/08-Goals-and-result-evidence/01-Completion-of-a-request.md). A delivery may have its own [missing member](01-Stratbox/06-Release-and-receipt-evidence/01-Verifying-a-delivered-edition.md). Even a complete set of files can leave a statistical control unresolved.
@@ -109,3 +121,13 @@ A forecast summary still shows 60, 60 and 120. An analyst wants to know whether 
 4. Suppose preparing the revised package requires four inputs in a pool of 18 units. [Calculate the peak](03-Engine/03-Execution-placement/03-Peak-storage-in-batch-processing.md). One order fits when every input can be released immediately after use. Keeping the seven-unit input for another reader raises the minimum to 24.
 5. The returning reviewer receives an empty list of changed amounts. [Check the saved copy](05-Mobile/01-Intermittent-connectivity/03-Partial-updates-after-disconnection.md). The numbers can be current while the contributor assignment is stale. An earlier review cannot establish approval of a new basis by itself.
 6. A later reader needs the amounts, assignments and definitions after a loss. [Test which stores can supply the edition](06-Plugins/02-Provider-guarantees-and-limits/04-Recovery-after-loss-of-a-store.md). Recovering the table without its assignments leaves the original question open. A complete recovery still leaves the reader's current grant to be checked.
+
+## Two confirmations and a late review
+
+An editor circulates a comparison of three forecasting methods. The analyst sees a successful calculation, three passed checks and two confirmed transfers. A reviewer answers on a phone. Did the report establish a winner, did the promised files arrive and did the review take effect?
+
+1. [Check the result population](01-Stratbox/08-Goals-and-result-evidence/04-Partial-results-and-unresolved-members.md). A collection of every available prediction can succeed even when a method abstained. Require the report to identify such gaps. For this comparison take four eligible outturns and the nine issued predictions in [the paired comparison](02-Forecast/01-Assumptions-and-information-sets/03-Rankings-with-missing-forecasts.md). Each method beats one rival. The changing cases defeat a single ranking by those wins.
+2. [Interpret the three checks](04-Desktop/02-Feedback-and-error-recovery/05-Passed-checks-and-qualified-uses.md). They concern three attempts to use incomplete evidence. If each correctly declined to declare a winner, three passed checks are consistent with no qualified ranking. The editor can still circulate the comparison with that qualification.
+3. Before sending, the editor designates A, the table, and B, its explanation, as required. C, a chart, is optional. These letters now identify files. There is no separate completion marker. [Match three distinct replies to the transfers](06-Plugins/02-Provider-guarantees-and-limits/05-Attribution-of-acknowledgements.md). With exactly one reply per transfer, the first two could each concern A or B and the last could concern any file. Two confirmations followed by one unknown establish [coverage of the promised pair](01-Stratbox/06-Release-and-receipt-evidence/05-Required-transfers-and-completion-markers.md). Change the possibilities to AB, AC and BC. The unknown could now belong to B. The positive count stays two.
+4. The human answer is a separate event. [Test the deadline](05-Mobile/02-Constrained-participation/06-Decision-times-and-clock-uncertainty.md) if it arrived at tick 100 and was recorded at 101. An inclusive arrival deadline of 100 is met. An inclusive recording deadline of 100 is missed. Neither rule supplies a missing grant or identifies which revision the reviewer saw.
+5. The operator later finds an old snapshot and a maintenance queue. [Check whether whole groups can move](03-Engine/03-Execution-placement/04-Progress-with-indivisible-groups.md). Five groups of four arriving every four passes outrun a limit of six records per pass. Clearing that backlog would still leave the operator needing the exact record of the disputed transfer. A successful maintenance pass cannot supply a missing acknowledgement.

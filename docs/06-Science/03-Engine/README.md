@@ -12,3 +12,4 @@ Start with the event whose outcome matters. Then ask which history could establi
 8. [Can the reader resume at this position?](02-Coordination-and-failure-models/04-Consistent-snapshots-and-replay.md) Compare a snapshot with its continuation and find a pair of individually correct observations that never held together.
 9. [When is a place actually free?](03-Execution-placement/02-Resource-occupancy-after-withdrawal.md) Count the overlapping operations after a withdrawal and check whether a delayed replacement can meet its deadline.
 10. [How much space does the group need?](03-Execution-placement/03-Peak-storage-in-batch-processing.md) Reorder four contributions, then keep an extra reader alive. Check which package can finish under the same ceiling.
+11. [Will the maintenance queue ever clear?](03-Execution-placement/04-Progress-with-indivisible-groups.md) Fit indivisible evidence groups into repeated passes and compare actual progress with nominal capacity.

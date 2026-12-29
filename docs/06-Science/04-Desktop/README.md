@@ -11,3 +11,4 @@ A visible result has a subject and an observation time. Use the first question t
 7. [Which assignment was completed?](02-Feedback-and-error-recovery/04-Assignment-notices-and-completion.md) Follow two identically titled tasks through inspection and completion. Find what an accurate notice omits.
 8. [Was the intended amount pasted?](01-Analytical-interaction/04-Interpreting-pasted-amounts.md) Test two number conventions and two scales that can produce the same preview after a row moves.
 9. [Will a refresh preserve the intended pairs?](01-Analytical-interaction/05-Source-pairs-and-independent-filters.md) Add one format to the catalogue and distinguish choices that gave the same first preview.
+10. [What did the passed checks qualify?](02-Feedback-and-error-recovery/05-Passed-checks-and-qualified-uses.md) Compare a correct refusal, a partial result and a successful exercise on the wrong task.

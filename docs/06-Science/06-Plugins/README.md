@@ -10,3 +10,4 @@ Start with the use a client depends on. For an interrupted write, go directly to
 6. [Can the operation be delegated?](01-Substitutability-and-trust/04-Compatibility-of-delegated-permissions.md) Compare three routes that each satisfy a pair of parties. Determine whether any one route satisfies everyone.
 7. [How many calls did the search consume?](02-Provider-guarantees-and-limits/03-Call-limits-across-retry-layers.md) Compare a last error with the possible sequences of visits, inner attempts and a shared limit.
 8. [Which copies protect the whole edition?](02-Provider-guarantees-and-limits/04-Recovery-after-loss-of-a-store.md) Remove a store after every write succeeds. Compare a combined recovery with a reader restricted to one survivor.
+9. [Which transfer did the acknowledgement cover?](02-Provider-guarantees-and-limits/05-Attribution-of-acknowledgements.md) Recover a binding by elimination, then challenge the assumption of one distinct reply per request.
