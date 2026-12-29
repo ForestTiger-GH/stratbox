@@ -1,0 +1,19 @@
+# Evidence for a positive result
+
+Selective Work 13 under DEC-005, with the roles, admission tests and restrictions of ARCHITECTURE and ENDO-001 through 004. Apply SYN-070 with EVD-019 to 021. Keep the existing owners of docs tree `bfadf78aca6bebb5e2a141549cb7ee3455f4a266` under DEC-033. Only the additional Science readings below are candidates. A difference is material where the same visible result could support different conclusions for a named reader.
+
+An analyst sees a comparison report and a positive summary. A reviewer responds by phone. One of the report's transfers remains unsettled. Start in the Science guide with the data allowed into the comparison. Change the question to the ranking, then the evidence behind the checks, the effect of delivery, and the reply and its timing. Test which of these answers an operator can still recover. Use separate product guide entries to reach the same owners directly. Keep each argument independently reconstructible.
+
+| Owner in Science | New discriminating question and nearby boundary |
+| --- | --- |
+| Stratbox 08, article 04 | When can a collection of outcomes succeed while a member remains unresolved? Vary purpose, threshold and grouping after the candidate route is fixed. Keep the single request and route tests in 01 and 03. |
+| Stratbox 06, article 05 | What can a confirmed edition transfer mean with an optional unknown or a missing completion marker? Condition on attributable member evidence. Separate coverage and precedence from the finished edition in 01 and concurrent reading in 02. |
+| Forecast 01, article 03 | Can a reader rank methods under missing submissions? Hold the observed outcomes exact. Article 02 concerns incomplete outcome evidence. Compare cycles, changes in the set of cases and limits on a hypothetical completion. |
+| Engine 03, article 04 | Can a recurring maintenance pass clear the queue? Test whole groups, fixed order, competing capacity, burst and durable progress in an unattended host. Article 03 concerns peak staging space within a calculation. |
+| Desktop 02, article 05 | Does a passing check qualify the selected use? Hold the displayed totals fixed. Change the task, evidence kind and reason for no positive result. Articles 02 and 03 concern limited views and monitoring after restart. |
+| Mobile 02, article 06 | Whose deadline was met after a disconnect? Compare dispatch, receipt and authoritative recording under bounded clocks and variable delay. Hold rights fixed, then remove that assumption. Article 02 concerns the continuing force of a decision. |
+| Plugins 02, article 05 | Which exact effect does an acknowledgement cover? Vary witness constraints and completeness of replies before counting confirmations. Keep replacement and recovery at 01 and 04. No provider details or prescribed attribution algorithm. |
+
+A shared yes or no table would conflate a reliable reply to an optional transfer, permission to act and statistical comparability. Separate owners allow a change to any one assumption without revising every result. The guide keeps the connecting case and identifies what must be checked together. No new directory, target, control or design identity is needed. Retain the earlier links and questions. A bound on the number of examples in a display is distinct from a limit that removes the original evidence for assessment.
+
+Use sources/SRC-005 for changes, including new studies, and SYN-070 §5 for returns. Revisit affected claims, incoming uses and the joint case. Require a separate Work 14 assessment and a scoped decision before Work 16. For Work 18 bind the exact publication and test the seven ordinary jobs and their joint case without research or service files, then check grounds in both directions. Use verification/ENDO-001 and the disconfirming alternatives of SYN-070. Return source defects to synthesis and publication omissions to their owner. No current application or statistical performance verdict follows.

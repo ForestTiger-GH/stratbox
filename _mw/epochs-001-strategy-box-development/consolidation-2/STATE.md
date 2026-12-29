@@ -1,19 +1,19 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SYNTHESIS
-- Phase Reconcile the functional and technical accounts of readiness
-- Subject Positive results, unresolved effects and the next reader
-- Work 10, RESEARCH_CORPUS_SYNTHESIS
-- Practice Knowledge Engineering & Synthesis
+- Stage KNOWLEDGE_ARCHITECTURE
+- Phase Review seven additional Science uses
+- Subject Which conclusions survive a positive summary, a lost reply and another reader?
+- Work 14, KNOWLEDGE_PRODUCT_ARCHITECTURE_REVIEW
+- Practice Evaluation, Verification & Challenge
 - Evidence cut S at `8dd5bc5f7c5713098bc08dd3e28b17742758e59e`, W per BASELINE, method per METHOD-ROUTER
 
 ## Established
 
-DEC-033 admits the seven additional Science readings on selection in SRC-065 under the conditions of VRF-036. The same docs tree now has 72 admitted Science articles. The Desktop evidence locator is corrected. No published argument changed.
+DEC-033 admits the previous 72 articles in docs tree `bfadf78aca6bebb5e2a141549cb7ee3455f4a266`. SYN-070 compares the two historical readiness accounts with the controls in EVD-019 to 021. An aggregate can settle the required transfer with one optional effect still unresolved. A positive subset can yield a cycle in a comparison of methods.
 
 ## Next action
 
-Join SRC-066 and 067 and SYN-066 and 067 to EVD-019. Test aggregate and marker precedence, bounded maintenance and attribution, then the forecast ranking, desktop evidence and phone deadline. Return the seven uses to Work 13. Continue IN-0065 and 0066 separately.
+Challenge ENDO-018 against the exact Science guides, the seven comparisons and their source routes. Decide the scope for Work 16 only after Work 14. Continue the separate readings of IN-0065 and 0066.
 
 Check changes per sources/SRC-005. Retain the open routes of SYN-001, ENDO-002 and verification/ENDO-001. Remaining source transfer, cross-product composition and the final LLD examination and audit are open.
