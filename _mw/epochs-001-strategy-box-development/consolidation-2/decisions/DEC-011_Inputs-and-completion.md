@@ -1,0 +1,9 @@
+# Scope of the two new statistical readings
+
+The documentation controller admits ENDO-007 at `dfb86a17` for Work 16. The review in VRF-013 established separate failure cases with every existing input fixed. Use both proposed homes. A common chapter on performance would hide the request that needs one calculation with no reuse. A chapter on delivery would miss the user who needs a usable transient answer.
+
+For Stratbox 07 select the recoverability, transfer, qualification, scope and ancestry arguments of SRC-012 V02–13, V15–23, V28–34 and V40 with G03–06, G09, G13 and G19 in SRC-011. For 08 select the goal, joint control, assessment, membership, substitution, settlement and withdrawal arguments of G03–09, G12–19, G22–26 and G28 with V08, V17, V20, V24–28 and V34. Use SYN-012 for reconciliation and the producer checks in verification/EVD-003 for the derived examples, including disjoint required members and alternative groups. Preserve both the successful and blocked cases. Exact source ranges resolve via the keys at `46b8a243`. Bind the resulting uses and exclusions by section.
+
+Limit the selections to the ENDO-007 questions. Keep implementation conflicts and their diagnoses, including synthesis/EVD-003 and EVD-004, at the direct study owners. Hardware measurements, version-specific catalog coverage, historical task counts, protection and retention policies, selection under scarce capacity and admission by another model are outside this authority. EVD-004 bounds a further current guide. It does not change the existing quarterly route. The broader U and B work needs its own reconciliation before transfer.
+
+Require the reading and reverse checks in ENDO-007 on the actual joined edition before reliance. A new interpretation, group rule, recovery requirement or change of meaning on transfer reopens the corresponding premise and every affected use.
