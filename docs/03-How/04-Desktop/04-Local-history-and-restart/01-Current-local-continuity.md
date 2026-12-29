@@ -22,7 +22,7 @@ Use the original installation, runtime history and workspace for recovery. Confi
 | --- | --- | --- |
 | AppDock | Open the managed Desktop application in its assigned environment. | The entry checks the activation context, world, surface, package bindings and shared environment. A configuration refusal can exit with code 2 before the window opens. Check the activation and bindings with the environment owner. |
 | Standalone development | Outside an active AppDock context, use `python -m stratbox_windows --standalone-dev-root "C:\Analysis"` with your approved directory in place of the example. | The supplied directory is the workspace. A present AppDock activation takes precedence. Without either input startup fails. Switching entry routes can change where Desktop looks for history. |
-| Diagnostics | Use `--diagnose` for the AppDock check or `--no-gui` for ordinary diagnostics with the appropriate launch inputs. | A completed diagnostic prints JSON and exits with 0 for success or 2 for failure. It skips loading the analytical catalog. A successful check alone cannot establish that the workbook request will run. |
+| Diagnostics | Use `--diagnose` for the AppDock check or `--no-gui` for ordinary diagnostics with the appropriate launch inputs. | A completed diagnostic prints JSON and exits with 0 for success or 2 for failure. It skips building the analytical scenario list. Even a successful managed preflight can leave the chosen workspace unavailable. A successful check alone cannot establish that the workbook request will run. |
 
 Desktop declares Python 3.11 or later, PySide6 6.6 or later and the core extras `http`, `dataframe` and `excel`. The escrow task also lists `excel-legacy` among its local extras. Verify support for the actual workbook format. The Desktop package declaration alone leaves that extra unconfirmed. Passing the managed entry checks cannot verify installed package contents.
 
@@ -32,23 +32,27 @@ The local client uses the SHA-256 digest of the resolved root path string as its
 
 ## 2. Offline escrow history and early refusal
 
-For a single issue, prepare one valid escrow publication dated 1 June 2026 in an input directory under the workspace. Select the escrow account history scenario on the left. The scenario `scenario.atomic.escrow.history.export` runs one step, `step.main`, for the analytical task `escrow_history`. The field names below identify the underlying settings. Check the full right-hand parameter panel because earlier values can be restored and the center summary abbreviates them.
+For a single issue, prepare one valid escrow publication dated 1 June 2026 in an input directory under the workspace. On the left rail choose **Scenarios**, then select the escrow account history scenario. If the details drawer is hidden, use **⋮** beside the scenario card at the bottom of the center panel. Choose **Parameters** in the right drawer. Control names here are English translations of the window labels. The scenario `scenario.atomic.escrow.history.export` runs one step, `step.main`, for the analytical task `escrow_history`. The field names below identify the underlying settings. Check the full right-hand parameter panel because earlier values can be restored and the center summary abbreviates them.
 
 | Setting | Example choice | Effect |
 | --- | --- | --- |
 | Result directory, `target_dir` | Select a writable `exports` directory inside the workspace. | The client records the output scope relative to the workspace. Keep inputs and results outside the reserved `.stratbox-desktop` profile. |
-| Required issues, `issues` | Enter `2026-06-01`. Leave the start and end dates empty and the region list blank. | The issue list supplies the dates required. Blank regions use the latest publication basis. Use distinct comma-separated ISO dates within any bounds you do set. |
+| Required issues, `issues` | Enter `2026-06-01`. Leave the start and end dates empty and the region list blank. | The issue list supplies the dates required. Blank regions take the geographic basis from the latest requested issue. Use distinct comma-separated ISO dates within any bounds you do set. |
 | Offline originals, `originals_dir` | Under advanced settings choose the folder containing `escrow_01062026.xlsx`. Leave `publication_index` empty. | Desktop scans the immediate directory. It recognizes XLSX names with an ISO date in the stem or the exact `escrow_DDMMYYYY` stem. It needs 1 to 1,000 recognized files with distinct dates. A recognized name does not validate the contents. |
 | Source refresh, `refresh` | Turn it off. | The folder selects offline mode. A saved publication index also selects offline mode and must be an existing `.htm` or `.html` file in the workspace. Clearing both offline fields with refresh off selects update mode. |
 | Output and partial results | Select `XLSX` for `output_format`. Enable `allow_partial` for the comparisons in §6. | A workbook with incomplete coverage may be returned. Clear the partial option if incomplete history must block delivery. |
 
-Use the run control in the center once. Follow the point of refusal before deciding to submit again.
+Use the **→** run control once. Follow the point of refusal before deciding to submit again.
 
 - A busy window refuses another scenario. A closing window stops accepting work. A blank required result directory can return you to the parameter form before case creation. Saved preferences alone show no submission.
 - After case creation the worker can reject an unavailable workspace, duplicate workbook dates, a refresh request with offline files, an out-of-range issue or a path outside the root. The case and step can already show a start. Inspect the step message. A specific rejection during request construction or preflight precedes analytical submission. Correct that input before trying again.
 - An admissible analytical preflight confirms the request checks. It reserves no run, verifies no workbook data and guarantees no delivery. A generic failed case or a missing reply leaves the failure point open. Use §§3–5 before any repeat.
 
 ## 3. Case identity and lost observation
+
+Start with **All** in the top bar. This removes status restrictions but can still filter by the author selected in **Participants** on the left. Check the original participant. For your own work **Mine** uses the current user ID and can show nothing when that ID is unknown. Match the scenario, time and author, then check the run ID where available.
+
+**Running** includes prepared, queued and running cases. A warning can disappear from that list. **Success** includes warnings and successful cases together. **Errors** selects failed cases only. **Unread** tests a stored flag. Opening the card alone does not establish a change to that flag. Always inspect the actual outcome.
 
 Select the original card in the center history. In the case panel compare scenario, author, parameter summary, step status and message. Once an execution view exists, the execution details include a run ID. Keep that ID with the original workspace, task and output scope. A scenario identifies a reusable choice, a case identifies one Desktop attempt and a run identifies an execution.
 
@@ -75,6 +79,8 @@ The worker can stop before the step or after preflight and before submission. Af
 
 Return to the same authorized environment and output location. On startup Desktop loads its local case, event, artifact, log and assignment lists. It checks queued and running cases and any case with an interrupted execution view. **This is a result lookup.** It does not resume a thread or submit a replacement.
 
+If the card has disappeared, switch the saved top filter to **All** and check the author selected in **Participants**. Match the original scenario, time and run ID if known. A case that changed from running to warning can now appear under **Success** and be absent under both **Running** and **Errors**. Its presence there gives no assurance of a successful run.
+
 | Lookup condition | Recorded result | Safe response |
 | --- | --- | --- |
 | A full analytical reference matches a finished result | Desktop replaces the execution view, maps the outcome to the case, updates running or interrupted steps and merges recovered file references. Pending, failed or warning steps can keep the case at warning even after a successful run. | Compare run ID, steps, coverage and current file checks. Older file entries can remain in the merged list. |
@@ -85,13 +91,15 @@ Return to the same authorized environment and output location. On startup Deskto
 
 For an operator with access to the original analytical workspace, the core lookup is `open_result(task, run_id)` with the same profile and output root. For this example the profile is `.stratbox-desktop/analytical` under the workspace and the output root is `exports`. The recovery path checks stored identity and delivery evidence and can update the checkpoint or final manifest. It requires permission for those changes. An exact reopen can sometimes recover a successful delivery after a failed handle return. If proof is missing or inconsistent, retain the unresolved status and avoid editing history, guessing identifiers or replaying the work.
 
+Desktop stores its five history files under `runtime/history` in the managed application storage area, or under `.stratbox_windows/system/runtime/history` relative to the standalone development root. This location is separate from the analytical profile used for core lookup. Check the original storage selection if the history looks empty.
+
 The five history files are replaced separately. A damaged list can appear empty, a malformed row can be skipped and a missing case ID can be regenerated. A missing case, event or assignment therefore cannot rule out a core run. No single save covers both histories.
 
 ## 6. Result coverage and file handoff
 
 Inspect the execution summary for the outcome and coverage. Use the details to separate known inventory, required positions, confirmed items, missing items and positions without observations. Inspect diagnostic codes when present. For the one-step scenario, `succeeded` maps to success, `partial` and `unknown` to warning, `cancelled` to cancelled and `failed` to failed. A coverage status of `unknown` can accompany a known partial execution.
 
-These examples assume the same valid June workbook, the latest regional basis, partial results allowed and otherwise satisfactory inputs. In the last row the saved index lists June alone.
+These examples assume a fresh analytical profile with no retained index or other issues, the same valid June workbook, a blank region list, partial results allowed and otherwise satisfactory inputs. In the last row the explicitly supplied index lists June alone. “None” means no index was supplied.
 
 | Required issues | Publication index | Execution | Coverage | Primary delivery |
 | --- | --- | --- | --- | --- |
@@ -99,7 +107,11 @@ These examples assume the same valid June workbook, the latest regional basis, p
 | 1 May and 1 June 2026 | None | Partial | Unknown | Workbook |
 | 1 May and 1 June 2026 | June only | Partial | Partial | Workbook |
 
-The last two requests can look alike on a case card. Without the index the missing local May file leaves publication coverage uncertain. With the example index the available inventory establishes a gap against the two requested dates. Neither workbook justifies claiming both issues.
+In an existing profile, clearing the index field can still leave an index available. When an explicitly requested issue is missing from the supplied folder, the offline lookup can consult a retained index and use a retained copy for a matching asset. It can therefore yield different coverage. Check the original profile and the run evidence. Keep the recovery profile intact. A fresh comparison belongs in a separate workspace.
+
+With no custom region list, the latest **requested** date determines the geographic basis. If the June issue is missing and only May is usable, partial permission alone cannot supply June geography. The run can end without a workbook.
+
+The last two requests in the table can look alike on a case card. In the fresh profile without an index the missing local May file leaves publication coverage uncertain. With the example index the available inventory establishes a gap against the two requested dates. Neither workbook justifies claiming both issues.
 
 Use the case's first-artifact control. It prefers a primary delivery, falling back to the first recorded artifact. For an analytical file, Desktop looks up the path in its records and checks the delivery reference against the result, the location under the original output scope, file size and SHA-256 before handing the path to the operating system. For this example expect `exports/escrow_history/<run_id>/Escrow Accounts.xlsx` relative to the workspace. A refusal can mean changed bytes, a missing or relocated file, an unconfirmed reference or the wrong workspace. Preserve the discrepancy. Opening a similarly named file manually bypasses this check.
 
