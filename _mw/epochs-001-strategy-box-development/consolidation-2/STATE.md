@@ -10,10 +10,12 @@
 
 ## Established
 
-DEC-033 admits the previous 72 articles in docs tree `bfadf78aca6bebb5e2a141549cb7ee3455f4a266`. SYN-070 compares the two historical readiness accounts with the controls in EVD-019 to 021. An aggregate can settle the required transfer with one optional effect still unresolved. A positive subset can yield a cycle in a comparison of methods.
+DEC-033 admits 72 Science articles. SYN-070 with EVD-019 to 021 supplies ENDO-018 at `500052a7567ff315e5cc126bb0bc746e2f691793`. Its assessment remains separate.
+
+SRC-068 and SYN-068 cover IN-0065 in 196 groups over 947 lines. EVD-022 compares a latest delivery with the highest revision on the same set. Of 729 six-observation histories on three carriers, 390 distinguish these choices.
 
 ## Next action
 
-Challenge ENDO-018 against the exact Science guides, the seven comparisons and their source routes. Decide the scope for Work 16 only after Work 14. Continue the separate readings of IN-0065 and 0066.
+Resolve Work 14 on ENDO-018. Decide the scope for Work 16 and require separate Work 18. Continue IN-0066 and 0063. Join the former with SYN-068, EVD-022 and SYN-063 and 064 on the meaning of retained inputs before another Science use.
 
 Check changes per sources/SRC-005. Retain the open routes of SYN-001, ENDO-002 and verification/ENDO-001. Remaining source transfer, cross-product composition and the final LLD examination and audit are open.
