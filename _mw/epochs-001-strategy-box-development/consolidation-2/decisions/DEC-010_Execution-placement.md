@@ -1,0 +1,5 @@
+# Reliance on execution placement
+
+The documentation controller admits the DEC-008 question at docs tree `ab209082dc073f83c2bf2d5317d8328fd228b634`. Use Engine Science 03 article `dc936b9d3148ab3513e0029311a49cfa04ec1d8e` with coverage/SRC-013. VRF-012 supports its use to compare eligibility, time to the same endpoint, evidence after loss and replacement of a provider. The comparison at `7dadd260` could have suggested choosing between two simultaneous starting states of one worker. The corrected example names the local comparator. Its arithmetic and the joint path were rechecked.
+
+The separate publication-first challenge, selective comparison with the studies and independent calculations suffice for conditional explanations. Reuse earlier findings under DEC-007 and DEC-009 where the underlying text and assumptions are unchanged. Keep performance, permissions, actual persistence, scheduling and service selection outside this admission. Reopen for the triggers in VRF-012. The move to a worker supplies no new obligation in the target.

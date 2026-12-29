@@ -31,7 +31,7 @@ Consider a recurring calculation. Two processes wake for the same reporting mont
 
 First exclude locations that lack a necessary input, compatible interpretation, permission, capacity, continuity or delivery guarantee. A remote worker may have permission to receive a filtered query but no right to receive a copy of the complete workbook. A permitted read inside one environment gives no general permission to stage a copy elsewhere. A local calculation may be able to read a table yet lack the evidence needed to issue a qualified result.
 
-Compare two remaining routes for one complete, verified answer. Assume all intervals below occur in sequence, no setup is shared with another request and there is no further delivery duty.
+Compare local computation with a worker for one complete, verified answer. The worker has two possible starting conditions. Assume all intervals below occur in sequence, no setup is shared with another request and there is no further delivery duty.
 
 | Route | Work on the critical path | Time units |
 | --- | --- | ---: |
@@ -39,7 +39,7 @@ Compare two remaining routes for one complete, verified answer. Assume all inter
 | Worker near a permitted copy | Queue and prepare 2, calculate 3, verify 2, return 1 | 8 |
 | Same worker requiring a transfer | The previous path plus t to transfer and make inputs available | 8 + t |
 
-The third route wins at t below 6, ties at 6 and loses above 6. A separate approval taking 7 time units on the critical path raises the shortest worker path to 15. If permission is denied, the worker cannot perform that use at any price. Conversely, moving a narrow, permitted query to an already qualified copy could avoid transferring the full input.
+When the worker needs a transfer, compare 8 + t with the local time of 14. The worker is faster for t below 6, ties at 6 and takes longer above 6. A separate approval taking 7 time units on the critical path raises the shortest worker path to 15. If permission is denied, the worker cannot perform that use at any price. Conversely, moving a narrow, permitted query to an already qualified copy could avoid transferring the full input.
 
 State what each clock includes. A fresh process may have to establish applicable definitions and available capabilities before it can interpret even a small request. A persistent session can avoid setup while keeping outdated definitions. A changed capability can invalidate the saved preparation. When two phases overlap, only the parts that delay the required answer contribute to its critical path. A check timed inside calculation contributes once. Summing the parent interval and that check counts it twice.
 

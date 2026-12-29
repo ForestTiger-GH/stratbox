@@ -1,6 +1,6 @@
 # Scientific uses for execution placement
 
-Work 16 under DEC-008 at `40a0bcce`. Engine Science 03, article `e981409830fb136005bb966e089e550dfc49b022` on docs tree `c1fc9a0d15a457e886041f56667aeec50c1e1f1d`. The two entries are the Engine study path and the joint move from equivalent statistical work to admissible location and provider substitution. Extend the single register at SRC-004, 006 and 008. Preserve the earlier admissions on their own cuts.
+Work 16 under DEC-008 at `40a0bcce`. Engine Science 03, article `dc936b9d3148ab3513e0029311a49cfa04ec1d8e` on docs tree `ab209082dc073f83c2bf2d5317d8328fd228b634`. The two entries are the Engine study path and the joint move from equivalent statistical work to admissible location and provider substitution. Extend the single register at SRC-004, 006 and 008. Preserve the earlier admissions on their own cuts.
 
 The use is analytical comparison by a reader who knows what must be delivered and is considering moving or sharing the calculation. Materiality follows ENDO-006. Use S and the IN locators in sources/SRC-003 and 004. SYN-009 supplies the reconciled basis on the versions examined in VRF-010. The scientific grounds are the following recoverable conditional arguments. The study inputs identify why a distinction matters. No forecast of actual system cost follows.
 
