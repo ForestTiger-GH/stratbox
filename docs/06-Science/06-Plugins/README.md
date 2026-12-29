@@ -8,3 +8,4 @@ Start with the use a client depends on. For an interrupted write, go directly to
 4. [When did the conditions hold together?](01-Substitutability-and-trust/03-Eligibility-at-the-time-of-use.md) Check a binding, readiness and a grant against the start, duration and effect of one operation.
 5. [What did a conditional check establish?](02-Provider-guarantees-and-limits/02-Conditional-validation-of-a-retained-source.md) Distinguish a validated copy, a fresh transfer and a usable input when the retained material disappears.
 6. [Can the operation be delegated?](01-Substitutability-and-trust/04-Compatibility-of-delegated-permissions.md) Compare three routes that each satisfy a pair of parties. Determine whether any one route satisfies everyone.
+7. [How many calls did the search consume?](02-Provider-guarantees-and-limits/03-Call-limits-across-retry-layers.md) Compare a last error with the possible sequences of visits, inner attempts and a shared limit.

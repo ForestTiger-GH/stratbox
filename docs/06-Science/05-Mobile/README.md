@@ -8,3 +8,4 @@ Consider a device that can lose contact, suspend work or receive information lat
 4. [What do two views disclose together?](02-Constrained-participation/03-Disclosure-across-separate-views.md) Combine a saved table with a later notice and test what rounding, a known price or a change of extract can reveal.
 5. [Did a correction reach the reader?](01-Intermittent-connectivity/02-Reading-progress-across-devices.md) Combine two devices, account for a hidden item and test when one progress position suffices.
 6. [What does a gap disclose?](02-Constrained-participation/04-Gaps-in-a-restricted-history.md) Read positions 40 and 43 under different numbering and access rules. Test what can still be recovered after a new grant.
+7. [Was this amount zero on the latest day?](02-Constrained-participation/05-Dates-and-zeros-in-a-compact-view.md) Recover eight histories consistent with one dated zero and test what changes when only one row can be seen.
