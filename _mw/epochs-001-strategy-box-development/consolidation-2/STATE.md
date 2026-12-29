@@ -1,21 +1,21 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Challenge the Science routes for a zero after a refresh
-- Subject Eligibility, arithmetic, remaining occupancy, paste, compact view and provider calls
-- Work 14, KNOWLEDGE_PRODUCT_ARCHITECTURE_REVIEW
-- Practice Evaluation, Verification & Challenge
+- Stage SCIENCE
+- Phase Form the six readings about a zero after a refresh
+- Subject Coverage, sum, occupancy, entry, compact presentation and provider limits
+- Work 16, SCIENTIFIC_KNOWLEDGE_CORPUS_ASSEMBLY
+- Practice Knowledge Engineering & Synthesis
 - Evidence cut S at `8dd5bc5f7c5713098bc08dd3e28b17742758e59e`, W per BASELINE, method per METHOD-ROUTER
 
 ## Established
 
-DEC-027 admits the six readings at `1223d2be5724ad751251f75b5428ea8a62bdda51` after VRF-029. All 53 Science articles have bounded uses. ENDO-015, SYN-054 and EVD-012 at `322aa103a8c052c8e42abd9c5749a0bfd41320a1` await separate review.
+DEC-027 covers 53 Science articles for their bounded uses. DEC-028 admits ENDO-015 at `322aa103a8c052c8e42abd9c5749a0bfd41320a1` for formation after VRF-030. The proposed six additions still require publication and independent reading.
 
-SRC-056 and SYN-056 compare six complete guides. Six of sixteen hypothetical refresh plans expose a reference to the pre-alignment dataset while returning the aligned result. Regional arithmetic and fixed forecast precision are distinct.
+SYN-052 and 053 with SRC-052 and 053 recover the plan for 947,337 regional positions and the national selection of 78 out of 93 measures. They cover all 1,029 lines of IN-0068 and IN-0069. Keep their different populations distinct from reported editions in SYN-049. SYN-055 and 056 bind the survey and processing guides.
 
 ## Next action
 
-Review ENDO-015 at 322aa103 under ARCHITECTURE and DEC-005 against SYN-054, EVD-012 and the six neighboring reading paths before formation. Preserve SYN-055 and 056 for the next reconciliation. Read IN-0068, 0069, 0075 and 0076 together before extending transfer to the whole workbook family.
+Apply DEC-028 with VRF-030, SYN-054 and EVD-012. Publish the six readings and joined example, bind the exact uses in SRC-054 and check under Work 18. Read IN-0076 with IN-0068, 0069 and 0075 before widening the workbook conclusions.
 
 Check changes per sources/SRC-005. Retain the open routes of SYN-001, ENDO-002 and verification/ENDO-001. Remaining source transfer, cross-product composition and the final LLD examination and audit are open.
