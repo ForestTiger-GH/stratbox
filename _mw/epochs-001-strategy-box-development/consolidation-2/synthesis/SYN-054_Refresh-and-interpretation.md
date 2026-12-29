@@ -1,0 +1,45 @@
+# A zero after a refresh
+
+Work 10, post-theme cross-thematic reconciliation. An analyst reopens a table, copies an amount into a forecast, receives a summary showing zero and requests a fresh observation. Would the analyst learn more from another attempt, the previous copy, a larger display or the calculation itself?
+
+The discriminating evidence depends on the earliest point of divergence. Reissuing the same computation can faithfully repeat the wrong selection. An extra digit can distinguish two presentations and leave a missing observation missing. Repeating the acquisition can change the admissible issue, and stopping the earlier request can leave precisely the resource the repeat needs occupied.
+
+## 1. Comparisons and limits
+
+Freeze ARCHITECTURE, SYN-001, sources/SRC-003 and 005, coverage and synthesis at `091500596d1b9b3982b7a767e48bce2e024e9aa1`. Baselines and direct controls are as bound in the following uses. Use EVD-012 in this change for constructed controls. The pending second analyst verdict is independent of these inputs.
+
+| Question | Selected units and reason | Boundary |
+| --- | --- | --- |
+| M and E, a quantity owed | SRC-048 XL010–018, 032–037, 042–044, 069–079, 085, 091, 101–106, SYN-049 §§1–3. Compare SYN-036 and 038 on selection and historical applicability. | Use only the companion passages identified in SYN-049. IN-0076 pilot, IN-0068 proposed coverage, IN-0075 reported books and styling experiment and IN-0069 comparison and proposed expansion answer different questions. Their common inputs cannot confirm one another. |
+| M and F, an entered or calculated value | SRC-051 FG02–10, SYN-051 §§1–4, SYN-003 and 045 §1. | The archive and corresponding public sources at L and S share the forecast calculation. Label, interval membership, computational order, tolerance and the right to supply the value can each vary. |
+| U, getting a number in and reading it later | XL003–009, 045–049, 062–068, 088–094, 095–100, 107–111, SYN-049 §§3–5, FG07–08 and SYN-016 §§1–3. | The two proposed layouts and the controls on S allow comparisons of mappings. The two clients below are hypothetical. Neither the old reader trials nor the local edit path establishes an actual paste in a desktop client or mobile rendering. |
+| O and H, occupancy after withdrawal | SRC-049 EX035, 044–082, 132–144, 168–181, 190–192, 200–204, 245–247, SYN-050 §§1–3, 7. Compare SYN-043 §§1 and 5. | The authored policies, the earlier clients and later S controls give different meanings to starting and stopping. A shared origin with the previous consolidation limits corroboration. The historical paired clients are not established deployments. |
+| B, O and V, cost and meaning of another call | SRC-043 D01–03 and 11–14, SYN-044 §§1–2 and SRC-049 EX083–102, 160, 167–168, 174, 203, 250–252, SYN-050 §§4 and 6. | A in SYN-044 has one attempt per address visit. Repeating inside each visit is a changed condition. The comparison concerns possible provider contracts. Neither a provider choice nor permission to cause another effect follows. |
+
+## 2. What has to be present?
+
+One number can be repeated at a regional and national location. Two numbers in a pair of regional rows can meet just one obligation when either perimeter is acceptable. The first question is whether the evidence is admissible for the required measure, geography, date, revision and determination. Only then can it meet a slot. If a distinct perimeter is required, the two no longer substitute. With a fixed admissibility relation a deficit can be measured. A new national selection can change that relation itself.
+
+Subtracting every number from demand gives a net balance. The result can obscure a shortage even if negative. EVD-012 §1 derives the extent for an eight-position table and contrasts the older regional counts. SYN-049 §1 also supplies the strongest rival. A discovery list can be complete for the series it has found after the only value of another series disappears. It answers a legitimate query about the observed collection while failing as an independent test of a standing return. Restoring a real zero in that row can alter the selection even when the sum of all numbers stays fixed.
+
+A count by date has the same vulnerability. The old 40-row national comparison gives 107 nonempty row and frequency pairs and the expanded proposal gives 332. The three maxima can all stay the same. A maximum follows the existence of at least one eligible observation. An individual row can still end earlier. The four dates in SYN-049 §3 and the loss of an earlier operand distinguish a dated close from a period flow. Omission, suppression and an inapplicable period are distinct challenges even when a short view uses one blank.
+
+## 3. Where did the zero arise?
+
+First compare stored amounts and units. In the proposed display of whole billions a true zero and 438 million can coincide. A reader with the unrounded number and a trusted unit can recover this distinction. Giving a remote reader one more decimal distinguishes this pair but still collapses a positive amount below 0.05 billion into zero under the same rounding convention. The mobile issue is which actionable distinctions survive an incomplete view when the original cannot be fetched. Permission to disclose the presence of a value can itself be consequential.
+
+Next compare entry routes. At identical coordinates the table can identify a different subject. At a fixed subject the same token can represent two coefficients. An opposite change of scale can conceal that change exactly. Checking the normalized amount is sufficient for some calculations once the subject is established. It cannot prove the fidelity of an edit to the source or that an independently meaningful display convention survived. A correctly rejected patch can still have shown plausible individual edits.
+
+Finally the aggregation can create a zero before display. An exact common linear conversion commutes with addition. Necessary premises include comparable contributions, no premature rounding and the same membership. Even a disjoint cover with no conversion leaves arithmetic precision and order open. A forecast author may assert a value and request a check only. A second author may select the calculation to supply the operative value. The same discrepancy can therefore produce different effective values. A tolerance can describe closeness in both cases. It cannot identify the authoritative quantity or the acceptable family of measurements. EVD-012 §§2, 4 and 5 vary these conditions separately.
+
+## 4. Would a repeat settle it?
+
+When the earlier question names an issue, a new observation can be useful and still leave the original unanswered. When the question names the latest issue, a retained earlier observation can be reproducible and stale. Restore the selected subject before comparing cost. If the ambiguity concerns units, the intended cell or a rounded intermediate, a successful additional read of the same selected source under the same assumptions has no power to resolve it.
+
+The effective controls on repeated work protect different populations. EX070 permits removal from a queue with zero attempts. EX203 concerns the next source call after a stop. A blocked worker can retain its place after all demand has ended. A subsequent call can start a distinct generation under one name, so one current generation bounds neither occupied places nor actual requests. Conversely two active readers can share one physical acquisition. Charging their logical activity as two physical reads overstates that use. The numerical alternative in EVD-012 §3 fixes the demands and changes only the time to release.
+
+A separate limit governs how many actual calls a provider can make. The old successful second round could need nine calls after eight failures. A last outcome can accurately describe an attempt without accounting for earlier traffic. Treating the layer limits as additive understates the maximum when they restart independently. Conversely multiplication overstates an enforceable common limit or a shorter causal deadline. The comparison in §6 of EVD-012 changes just these terms. The ability to afford another call grants no permission to repeat a disputed write. A timeout after sending leaves separate obligations of inquiry and possibly correction.
+
+## 5. Disposition
+
+Use the paired changes for an explanation a reader can challenge without the reports. Partition the material by independent reader questions. Keep statistical validity, real host capacity, behavior of named applications, authority for forecast overrides and the terms of a specific destination open. Return any change to the counted selection, calendar, unit, computation, status visibility, caller lifetime, provider terms or allowed use to the table in §1. Recheck the affected paths and the combined example. Reconcile further workbook accounts under SRC-005 before extending claims about the full family. The finite controls settle conditional implications. More examples with exactly these assumptions cannot decide the missing empirical or owner questions.
