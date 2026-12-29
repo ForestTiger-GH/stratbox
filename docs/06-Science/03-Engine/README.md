@@ -8,3 +8,4 @@ Start with the event whose outcome matters. Then ask which history could establi
 4. [Which effect can continue?](02-Coordination-and-failure-models/02-Transfer-and-notification.md) Compare a confirmed transfer with an unknown notice, then vary the rights to inquire and act.
 5. [Can an apparently unchanged slot be used?](02-Coordination-and-failure-models/03-Conditional-changes-and-past-decisions.md) Compare two observations of vacancy with a past decision about an edition that has since been withdrawn.
 6. [What did a second client actually repeat?](01-Authority-and-work-lifetime/02-Scope-of-an-accepted-request.md) Compare sixteen requests to find changes in the plan that survive agreement on the options, review and package.
+7. [What did a recurring watch owe?](01-Authority-and-work-lifetime/03-Recurring-observations-and-missed-checks.md) Count missed checks after a disconnect and find the correction hidden by an unchanged day.
