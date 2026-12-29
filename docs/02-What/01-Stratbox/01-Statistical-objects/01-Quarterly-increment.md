@@ -46,14 +46,16 @@ The convention governs the reported amounts and their nominal difference. A sign
 
 ## 3. Outcomes and exclusions
 
-**QI-05 · A complete answer.** Only a calculated answer contains a quarterly amount. For an intelligible request identify the period and affected observation or shared premise, and explain the decisive obstacle. A malformed request must be identifiable as such even when its period cannot be read. Use the first applicable row.
+**QI-05 · A complete answer.** Only a calculated answer contains a quarterly amount. For an intelligible request identify the period and affected observation or shared premise, and explain the decisive obstacle. A malformed request must be identifiable as such even when its period cannot be read. Across **all** outcomes, a withheld amount must never be disclosed or used to infer another amount. This includes malformed submissions, explanations and diagnostics. Describe an offending position and condition without echoing any submitted value. For example, when a caller mistakenly supplies a number for a withheld March close, report conflicting status and amount for March. Do not reproduce the number.
+
+Use the first applicable row.
 
 | Outcome | Condition | Reader consequence |
 | --- | --- | --- |
 | Invalid request | Contradictory structure, duplicate choice, extra operand, invalid date or malformed number | Correct the submission. Two copies of the same close still count as two choices. |
 | Unsupported | A well-formed request outside the calendar, quantity, representation or scale limits | Choose another method or supply a supported representation without altering meaning. |
 | Inconsistent | Supplied evidence contradicts the required calendar, measurement basis, completeness, reset, unit or sign convention | Reconcile the conflict. A known 29 June end cannot be used for Q2. |
-| Unavailable | A required close or its amount is absent, unreported or withheld | Identify the affected position and distinguish the reported reason from simple absence. Expose no withheld amount. |
+| Unavailable | A required close or its amount is absent, unreported or withheld | Identify the affected position and distinguish the reported reason from simple absence. |
 | Unproven | No stronger obstacle applies and necessary evidence is unknown or insufficient | Identify what would establish the missing premise. No provisional quarter is owed. |
 | Calculated | All requirements above hold | Return the reported closing total less the comparator in the base unit, including a real zero. |
 
