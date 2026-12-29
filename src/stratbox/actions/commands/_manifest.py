@@ -124,7 +124,11 @@ from stratbox.actions.commands.readables.open import DEFINITION as OPEN_TRANSCRI
 from stratbox.actions.commands.marts.macro import DEFINITION as _MART_0
 from stratbox.actions.commands.marts.regional import DEFINITION as _MART_1
 
-DEFINITIONS = (_MART_0, _MART_1,
+from stratbox.actions.commands.publication.state.read import DEFINITION as PUBLICATION_0
+from stratbox.actions.commands.publication.record import DEFINITION as PUBLICATION_1
+from stratbox.actions.commands.publication.render_readable import DEFINITION as PUBLICATION_2
+
+DEFINITIONS = (PUBLICATION_0, PUBLICATION_1, PUBLICATION_2, _MART_0, _MART_1,
     OPEN_TRANSCRIPTION,
     STANDARDISE,
     VERIFY_PRODUCT,

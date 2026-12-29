@@ -171,6 +171,15 @@ class Capacity(_View):
 class LifecycleOperations(_View):
     """Record a lifecycle change and resolve its confirmed occurrence."""
 
+    def publication_summary(self, feed):
+        return self._backend.publication_summary(feed)
+
+    def publication_state(self, feed):
+        return self._backend.publication_state(feed)
+
+    def record_publication(self, update):
+        return self._backend.record_publication(update)
+
     def observe_change(self, change, **context):
         return self._backend.observe_change(change, **context)
 

@@ -5,6 +5,14 @@ numerical data. The same command contracts serve notebooks, applications and
 machine clients. Domain records supply the methods and exact rules for each
 continuing table series.
 
+## Publisher monitoring
+
+Use one persistent profile for repeated checks. The index-only feeds keep
+one current status per family. Exchange results create verified Markdown
+documents in a separate managed data space. The
+[monitoring guide](src/stratbox/sdk/publication_monitoring.md) covers the
+finite calls, local reads, subscriptions, retries and optional export.
+
 ## Economic workbooks
 
 On data tabs the 36 pt return button sits above five 18 pt rows. The first six

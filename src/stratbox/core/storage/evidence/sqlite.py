@@ -1,6 +1,7 @@
 """Physical SQLite owner of canonical state, evidence and its compact fact stream."""
 from __future__ import annotations
 
+from collections.abc import Mapping
 from contextlib import contextmanager, suppress
 from dataclasses import replace
 from datetime import datetime, timezone
@@ -24,6 +25,7 @@ from stratbox.core.storage.evidence.fact_stream import (
     _MAX_CONSUMERS, _Retention, _consumer, _preflight_metadata, _record_bytes, _fact)
 from stratbox.core.storage.evidence.ledger import Ledger
 from stratbox.core.storage.evidence.lifecycle import LifecycleJournal, basis_rows, prepare_basis
+from stratbox.core.storage.evidence.publications import PublicationJournal, install_head, validate_heads
 from stratbox.core.storage.evidence.products import ProductJournal, PRODUCT_TABLES, PRODUCT_EVENTS
 from stratbox.core.storage.evidence.objects import ImmutableObjects, encode, decode, references, sync_directory
 from stratbox.core.storage.evidence.proofs import AUTHORITY_FIELD, ProofPlanner
@@ -49,7 +51,7 @@ def _bounded_items(values, maximum):
     return result
 
 
-class SQLiteStateEvidence(_Retention, StorageCapacity, LifecycleJournal, ProductJournal, AcceptanceReads):
+class SQLiteStateEvidence(PublicationJournal, _Retention, StorageCapacity, LifecycleJournal, ProductJournal, AcceptanceReads):
     """Single cooperating writer, durable CAS, one acceptance transaction.
 
     Journal pages are compact. Rich metadata is read explicitly through verified
@@ -168,6 +170,7 @@ class SQLiteStateEvidence(_Retention, StorageCapacity, LifecycleJournal, Product
             self._load_state()
             self._verify_continuity()
             self._validate_capacity()
+            validate_heads(self._db, self._tail)
             self.objects.reserved_capacity = lambda: (self._reserved().objects, self._reserved().object_bytes)
             self.ledger.reserved_bytes = lambda: self._capacity_reserved(include_active=True,
                 protect_service=self._publication_depth > 0).ledger_bytes
@@ -398,10 +401,12 @@ class SQLiteStateEvidence(_Retention, StorageCapacity, LifecycleJournal, Product
             data=data, reservation_id=reservation_id, source_observation=True)
 
     def _append(self, *, kind, run_id, scope_id, command_id, output_name,
-                physical_work_id, attempt_id, data, reservation_id, source_observation=False):
+                physical_work_id, attempt_id, data, reservation_id, source_observation=False, publication_head=None):
         with self._publication_owner(), self._reservation_scope(reservation_id), self._object_allocation() as charge_objects:
             self._before_mutation()
-            if (kind in {'acceptance.committed', 'output.reported', 'accepted.retired', 'output.accepted',
+            if ((publication_head is None and (isinstance(kind, str) and kind.startswith('publication.')
+                                              or isinstance(data, Mapping) and 'publication_notice' in data))
+                    or kind in {'acceptance.committed', 'output.reported', 'accepted.retired', 'output.accepted',
                         'lifecycle.change_observed', *PRODUCT_EVENTS}
                     or (kind == 'source.observed' and not source_observation)):
                 raise StratboxValueError('evidence.reserved_event')
@@ -431,6 +436,8 @@ class SQLiteStateEvidence(_Retention, StorageCapacity, LifecycleJournal, Product
             terminal = self._is_reserved_terminal(kind)
             with self._exact_reservation(envelope, terminal=terminal) as identity, self.ledger.transaction():
                 self._insert_fact(fact, raw)
+                if publication_head is not None:
+                    install_head(self._db, publication_head, fact)
                 self._remember_projection(fact, delta)
                 if source_observation and (data or {}).get('observation_id'):
                     self._root('observation',data['observation_id'],compact['details_ref'])

@@ -142,13 +142,16 @@ class PublicationDescriptor:
     calendar_rule_ref: str | None = None
     revision_rule_ref: str | None = None
     target_kind: str = 'series'
+    purpose: str = 'data'
 
     def __post_init__(self):
         if (not self.source_id or not self.publisher_id
                 or self.issue_model not in {'rolling', 'dated', 'publisher', 'capture'}
                 or self.delivery_mode not in {'fixed_url', 'index', 'api', 'delivered_inventory'}
                 or self.artifact_category not in {'workbook', 'archive', 'page', 'publication', 'structured_data', 'document'}
-                or self.target_kind not in {'series', 'feed'}):
+                or self.target_kind not in {'series', 'feed'}
+                or self.purpose not in {'data', 'observation_only', 'readable_release'}
+                or self.purpose != 'data' and self.target_kind != 'feed'):
             raise StratboxValueError('domain.invalid_publication_descriptor')
         object.__setattr__(self, 'formats', frozenset(self.formats))
         for name in ('family_ids', 'stage_support'):
@@ -203,10 +206,16 @@ class PublicationSpec:
     family_ids: tuple[str, ...] = ()
     calendar_rule_ref: str | None = None
     revision_rule_ref: str | None = None
+    purpose: str = field(default='data', kw_only=True)
+    index_url: str | None = field(default=None, kw_only=True)
+    page_pattern: str | None = field(default=None, kw_only=True)
+    article_pattern: str | None = field(default=None, kw_only=True)
     lifecycle: DataLifecycleSpec | None = field(default=None, kw_only=True)
     transition_bindings: tuple[TransitionBinding, ...] = field(default=(), kw_only=True)
 
     def __post_init__(self):
+        if self.purpose not in {'data', 'observation_only', 'readable_release'}:
+            raise StratboxValueError('domain.invalid_publication_descriptor')
         _commands(self)
         object.__setattr__(self, 'formats', frozenset(self.formats))
         object.__setattr__(self, 'settings', freeze(self.settings))
@@ -218,6 +227,7 @@ class PublicationSpec:
         intrinsic = getattr(self.settings, 'descriptor', None)
         if isinstance(intrinsic, PublicationDescriptor):
             return replace(intrinsic, source_id=self.id, title=self.title or intrinsic.title,
+                purpose=self.purpose, target_kind='feed',
                 formats=self.formats or intrinsic.formats,
                 calendar_rule_ref=self.lifecycle.calendar.identity if self.lifecycle else self.calendar_rule_ref,
                 revision_rule_ref=self.lifecycle.revision.identity if self.lifecycle else self.revision_rule_ref,
@@ -226,7 +236,8 @@ class PublicationSpec:
             self.issue_model, self.delivery_mode, self.artifact_category, self.formats,
             self.family_ids, tuple(sorted(self.commands)),
             self.lifecycle.calendar.identity if self.lifecycle else self.calendar_rule_ref,
-            self.lifecycle.revision.identity if self.lifecycle else self.revision_rule_ref)
+            self.lifecycle.revision.identity if self.lifecycle else self.revision_rule_ref,
+            target_kind='feed', purpose=self.purpose)
 
 @dataclass(frozen=True, slots=True)
 class ObservationSemantics:

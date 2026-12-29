@@ -34,7 +34,7 @@ def bind_canonical_reads(role, requirements, inputs, accepted_input, admit_mater
 
 def _lifecycle_read(requirement, inputs):
     operation = requirement.operation
-    if operation == 'storage_scope':
+    if operation in {'storage_scope', 'publication_state'}:
         return None, None
     if operation == 'resolve_change':
         expected = fingerprint(inputs.get(requirement.input_name))

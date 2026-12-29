@@ -13,7 +13,7 @@ FILESTORE_ACCESS_OPERATIONS = frozenset({
 })
 HTTP_ACCESS_OPERATIONS = frozenset({'fetch_buffered', 'fetch_streamed'})
 DATASET_ACCESS_OPERATIONS = frozenset({'query', 'storage_scope'})
-LIFECYCLE_ACCESS_OPERATIONS = frozenset({'storage_scope', 'resolve_change', 'processing_evidence'})
+LIFECYCLE_ACCESS_OPERATIONS = frozenset({'storage_scope', 'resolve_change', 'processing_evidence', 'publication_state'})
 PRODUCT_ACCESS_OPERATIONS = frozenset({
     'storage_scope', 'knowledge_cut', 'accepted_record', 'available', 'currentness',
     'product_token', 'product_edition', 'product_edition_record', 'product_history',
@@ -136,7 +136,7 @@ def normalize_access_requirements(requirements, roles, inputs, parameters) -> tu
 
 def _validate_canonical_ports(requirement, inputs):
     operation = requirement.operation
-    if operation in {'storage_scope', 'knowledge_cut'}:
+    if operation in {'storage_scope', 'knowledge_cut', 'publication_state'}:
         if requirement.input_names:
             raise _invalid(operation)
         return

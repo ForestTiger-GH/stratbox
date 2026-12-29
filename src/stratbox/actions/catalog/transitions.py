@@ -9,6 +9,7 @@ from hashlib import sha256
 from types import MappingProxyType
 
 from stratbox.actions.catalog.closure import graph_calls
+from stratbox.actions.catalog.publication_policy import allows_action
 from stratbox.actions.catalog.resolution import target_id
 from stratbox.actions.model.domains import TransitionBinding
 from stratbox.actions.model.immutable import fingerprint
@@ -262,6 +263,8 @@ def compile_transitions(actions, domains, routes, rules, contracts):
             entries.append(Variant(operation, definition.function, case, None, None, identity,
                                    contract.effects, providers))
             for kind, record, commands, profiles, formats, explicit, owner in records:
+                if not allows_action(record, operation):
+                    continue
                 declared = explicit.get((operation, case.id))
                 if declared is not None:
                     _check_binding(record, declared, case, calls, profiles,

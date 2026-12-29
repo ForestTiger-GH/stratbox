@@ -75,7 +75,7 @@ def export_cut(owner, destination, *, max_bytes, max_files, max_file_bytes):
 
 
 def suffix_relations():
-    tables = ('accepted_uses', 'acceptance_groups', 'authority', 'edges', 'roots', 'facts', 'consumers', 'projection_charges', 'basis_uses', 'change_observations', *PRODUCT_TABLES)
+    tables = ('accepted_uses', 'acceptance_groups', 'authority', 'edges', 'roots', 'facts', 'consumers', 'projection_charges', 'basis_uses', 'change_observations', 'publication_heads', 'publication_work', *PRODUCT_TABLES)
     return {table: 'recovery_suffix_' + table for table in tables}
 
 
@@ -125,6 +125,11 @@ def stage_suffix(owner, live, temporary, *, after, max_bytes, max_files, max_fil
                 or owner._db.execute('SELECT 1 FROM '+name+' b LEFT JOIN main.'+table+' a ON '+match+
                     ' WHERE a."'+keys[0]+'" IS NULL AND b.sequence<=? LIMIT 1',(after,)).fetchone()):
             raise StratboxValueError('evidence.commit_conflict')
+    if owner._db.execute('''SELECT 1 FROM main.publication_work a
+            LEFT JOIN recovery_suffix_publication_work b USING(feed)
+            WHERE b.feed IS NULL OR b.sequence<a.sequence
+            OR (b.sequence=a.sequence AND b.digest<>a.digest) LIMIT 1''').fetchone():
+        raise StratboxValueError('evidence.commit_conflict')
     if owner._db.execute('''SELECT 1 FROM main.facts a LEFT JOIN recovery_suffix_facts b USING(sequence)
             WHERE a.sequence>? AND a.sequence<=? AND
             (b.sequence IS NULL OR a.payload IS NOT b.payload OR a.kind IS NOT b.kind OR a.run_id IS NOT b.run_id)
@@ -180,7 +185,7 @@ def install_suffix(owner, live, temporary, *, after):
             ' b WHERE NOT EXISTS(SELECT 1 FROM main.' + table + ' a WHERE a.' + identity + '=b.' + identity + ')')
     # A surviving owner is authoritative for active grants
     # and edges. Unioning these would revive retired grants.
-    for table in ('authority', 'edges', 'basis_uses', 'change_observations'):
+    for table in ('authority', 'edges', 'basis_uses', 'change_observations', 'publication_heads', 'publication_work'):
         owner._db.execute('DELETE FROM main.' + table)
         owner._db.execute('INSERT INTO main.' + table + ' SELECT * FROM ' + temporary[table])
     for table,keys in (('product_editions',('accepted_id',)),('product_transitions',('transition_id',)),

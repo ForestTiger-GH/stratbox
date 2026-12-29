@@ -124,11 +124,14 @@ def source(definition, values, parameters, record, catalog=None):
             listing = OutputRef('merge', 'listing')
         evidence = index
     steps.extend((Call('select', 'command.issue.select', {'listing': listing, 'query': InputRef('query')}), Call('assess', 'command.source.assess', {'evidence': listing, 'baseline': InputRef('baseline'), 'query': InputRef('query')})))
+    compact = getattr(descriptor, 'purpose', 'data') in {'observation_only', 'readable_release'}
+    if compact:
+        evidence = listing
     outputs = {'assessment': OutputRef('assess', 'assessment'), 'evidence': evidence, 'listing': listing,
                'selection': OutputRef('select', 'selection'), 'report': OutputRef('select', 'report')}
     if any(step.step_id == 'cards' for step in steps):
         outputs['pages'] = OutputRef('cards', 'items')
     return replace(definition, outputs={**definition.outputs,
-        'evidence': P('listing' if 'listing' in values else 'inventory' if 'location' in values else 'material'),
+        'evidence': P('listing' if compact or 'listing' in values else 'inventory' if 'location' in values else 'material'),
         'listing': P('listing', PublicationListing), 'report': P('selection_report', required=False)},
         body=GraphBody(tuple(steps), outputs, required_completions=('assess',)))

@@ -11,6 +11,24 @@ from stratbox.sdk.space.layout.naming import ProductAliases, readable_names, rec
 from stratbox.sdk._requests import request_digest
 
 
+def _release_member(feed, route, issue, members, info, basis, parent, role):
+    """Check the receipt of one rendered release before asking the store for a slot."""
+    if (role != 'readables' or parent is not None or not members or len(members) != 1
+            or route.entry_role != 'readables' or not re.fullmatch(feed.article_pattern, '/' + issue)):
+        raise ValueError('A release requires one readable document with its publisher ID.')
+    name, data = next(iter(members.items()))
+    fmt = info.get('format')
+    if (fmt not in {'md', 'html'} or not isinstance(data, bytes) or not data
+            or not re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}_' + re.escape(issue + '.' + fmt), name)):
+        raise ValueError('Invalid readable release member.')
+    datetime.strptime(name[:10], '%Y-%m-%d')
+    digest = sha256(data).hexdigest()
+    if (basis != digest or info.get('member_sha256') != {name: digest}
+            or not re.fullmatch('[a-f0-9]{64}', str(info.get('source_sha256', '')))
+            or fmt == 'html' and info['source_sha256'] != digest):
+        raise ValueError('Invalid readable release receipt.')
+
+
 class PublicationAccess:
     def capture(self, target, issue, payload=None, *, asset_id=None, filename=None,
                 metadata=None, role='originals', members=None, parent=None, basis=None):
@@ -21,6 +39,10 @@ class PublicationAccess:
             raise ValueError('Specify one source representation or one complete member mapping.')
         day = issue_key(issue) or ''
         info = dict(metadata or {})
+        if route.entry_role == 'readables':
+            feed = self._catalog.domains.get(route.publication_id)
+            if getattr(feed, 'purpose', None) == 'readable_release':
+                _release_member(feed, route, day, members, info, basis, parent, role)
         if (role == 'records' and target == 'cbr.service_network.bank_offices'
                 and info.get('schema') == 'regional-archive.v1' and info.get('date_basis') == 'archive'):
             # A supplied archive date is not a UTC capture instant.

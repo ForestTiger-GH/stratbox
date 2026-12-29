@@ -161,7 +161,8 @@ def choose(snapshot, definition, target, supplied, *, values=None, parameters=No
     candidates = snapshot.transitions.find(operation=definition.id, target=target)
     if not candidates and target is not None:
         record = snapshot.domains.get(target_id(target))
-        if (any(binding.operation == definition.id for binding in record.transition_bindings)
+        if (getattr(record, 'purpose', 'data') != 'data'
+                or any(binding.operation == definition.id for binding in record.transition_bindings)
                 or any(case.selector and (case.selector.needs_reader or case.selector.specialized)
                        and case.allowed_effects is not None for case in definition.transitions)):
             _fail(definition.id)

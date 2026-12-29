@@ -39,11 +39,24 @@ def compile_routes(catalog) -> RouteIndex:
                 raise ValueError(f'Duplicate product placement {product.placement}')
             products[product.id] = product.placement
     for domain in catalog.domains.values():
+        feeds = domain.common.get('publications', {})
+        for feed in feeds.values():
+            if feed.purpose == 'data':
+                continue
+            bindings = [asset for collection in domain.collections for asset in collection.assets
+                        if asset.publication_id == feed.id]
+            if feed.purpose == 'observation_only' and bindings:
+                raise ValueError(f'Observation feed cannot have a material placement: {feed.id}')
+            if feed.purpose == 'readable_release' and (len(bindings) != 1
+                    or any(asset.entry_role != 'readables' or asset.asset_id != 'main'
+                           or asset.partition != 'native' or asset.digits or asset.uses or asset.purposes
+                           for asset in bindings)):
+                raise ValueError(f'Release requires a single readable placement: {feed.id}')
         # A calculation-only or unmanaged extension need not own a data space.
         if not domain.collections:
             continue
-        feeds = domain.common.get('publications', {})
-        sources = {**domain.series, **feeds}
+        sources = {**domain.series, **{key: feed for key, feed in feeds.items()
+                                      if feed.purpose != 'observation_only'}}
         covered = set()
         for collection in domain.collections:
             prefix = collection.prefix
@@ -71,7 +84,8 @@ def compile_routes(catalog) -> RouteIndex:
                     if profile and target in feeds:
                         profile = replace(profile, reader=None, calculable=False, requires=())
                     route = Route(target, prefix, asset.slot, asset.partition, asset.asset_id,
-                                  owner, asset.entry_role, formats, asset.purposes, aliases, asset.digits, profile)
+                                  owner, asset.entry_role, formats, asset.purposes, aliases, asset.digits, profile,
+                                  release_only=record.descriptor.purpose == 'readable_release')
                     (numbered if asset.digits else entries).append(route)
                     covered.add(target)
         missing = sources.keys() - covered

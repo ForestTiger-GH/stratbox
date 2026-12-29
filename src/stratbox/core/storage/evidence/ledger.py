@@ -1,5 +1,6 @@
 """SQLite transaction owner for facts, accepted occurrences, roots and indexes."""
 from __future__ import annotations
+from stratbox.core.storage.evidence.publications import SCHEMA as PUBLICATION_SCHEMA
 
 from contextlib import contextmanager
 from pathlib import Path
@@ -73,7 +74,7 @@ class Ledger:
                 # all later canonical mutations, including a new empty owner.
                 self.db.execute('BEGIN IMMEDIATE')
                 claim_sqlite_schema(self.db, 'state_evidence')
-                for statement in (SCHEMA + LIFECYCLE_SCHEMA + PRODUCT_SCHEMA).split(';'):
+                for statement in (SCHEMA + LIFECYCLE_SCHEMA + PRODUCT_SCHEMA + PUBLICATION_SCHEMA).split(';'):
                     if statement.strip():
                         self.db.execute(statement)
                 for table in ('facts', 'accepted_uses', 'acceptance_groups', 'authority', 'edges', 'basis_uses', 'change_observations', *PRODUCT_TABLES):

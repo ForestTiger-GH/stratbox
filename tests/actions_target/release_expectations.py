@@ -12,6 +12,12 @@ EXCLUDED = MappingProxyType({
     'scenario': frozenset({'scenario.kep2.render'}),
     'cascade': frozenset(),
 })
+PUBLICATION_FEEDS = MappingProxyType({
+    'domrf.analytics_archive': 'observation_only',
+    'mineconomy.socioeconomic_forecasts': 'observation_only',
+    'jpmorgan.global_research': 'observation_only',
+    'moex.trading_results': 'readable_release',
+})
 DENSITY = 'regional.stationary_offices_per_100k'
 OBS20 = 'cbr.banking_sector_structure.obs_table_20s'
 ESCROW = 'cbr.project_finance.escrow'

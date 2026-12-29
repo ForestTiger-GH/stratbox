@@ -108,14 +108,22 @@ def test_dbf_companion_cannot_be_substituted(tmp_path):
 def test_source_profiles_preserve_physical_placement_for_every_route():
     catalog = catalog_snapshot()
     records = source_records(catalog.domains)
-    assert set(records) == {r.target for r in catalog.routes.entries}
+    placed = {r.target for r in catalog.routes.entries}
+    assert placed <= records.keys()
+    assert records.keys() - placed == {'mineconomy.socioeconomic_forecasts',
+                                       'jpmorgan.global_research', 'domrf.analytics_archive'}
     assert sum(kind == 'series' for kind, _ in records.values()) == 98
-    assert sum(kind == 'feed' for kind, _ in records.values()) == 7
+    assert sum(kind == 'feed' for kind, _ in records.values()) == 11
     for route in (*catalog.routes.entries, *catalog.routes.numbered):
         profile = source_profile(route)
         assert profile.family != 'unbound'
         assert (profile.reader is None) == (records[route.target][0] == 'feed')
-        assert source_profile(route.for_purpose('records')) == profile
+        if route.target == 'moex.trading_results':
+            for rejected in ('originals', 'records', 'technical'):
+                with pytest.raises(ValueError, match='Only readable releases'):
+                    route.for_purpose(rejected)
+        else:
+            assert source_profile(route.for_purpose('records')) == profile
         assert 'profile' not in route.descriptor()
     assert not source_profile(catalog.routes.resolve('cbr.reporting_forms.f134')).calculable
     assert not source_profile(catalog.routes.resolve('cbr.reporting_forms.f803')).calculable

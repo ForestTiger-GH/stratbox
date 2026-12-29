@@ -4,7 +4,7 @@ import pytest
 from .test_implementation_distributions import tool, write_archive, ROOT
 
 
-@pytest.mark.parametrize('family',('cbr','fns','minfin','frank_rg','rosstat'))
+@pytest.mark.parametrize('family',('cbr','fns','minfin','frank_rg','rosstat','domrf','jpmorgan','mineconomy','moex'))
 def test_omitted_domain_root_is_rejected(tmp_path,family):
     check=tool();source=ROOT/'src/stratbox';inventory=check['inventory']()
     archive=tmp_path/'stratbox-test.whl'

@@ -218,6 +218,9 @@ class Compiler:
                 raise StratboxValueError('recipe.bound_exceeded')
         from stratbox.actions.preparation.recipes import resolve_recipe
         record=_record(self.domains,target)
+        from stratbox.actions.catalog.publication_policy import require_action
+        require_action(record, identifier, parent=ancestry[-1] if ancestry else None,
+                       inputs=values, parameters=parameters)
         from stratbox.actions.preparation.transitions import resolve_profile
         values = resolve_profile(self.snapshot, definition, values, parameters, target)
         missing = {name for name, port in definition.inputs.items() if port.required} - values.keys()

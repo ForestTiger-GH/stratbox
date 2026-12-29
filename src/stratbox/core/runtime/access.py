@@ -69,7 +69,8 @@ _CONTRACTS = MappingProxyType({
         'prepare acknowledge register', effect='notification.state', replay=('prepare', 'acknowledge')),
     'source_state': _access('read query result links checkpoint retained_references observation_proof_referenced storage_usage recovery_metadata'),
     'effect_state': _access('get page usage recovery_metadata'),
-    'lifecycle': _access('', 'observe_change', effect='lifecycle.change'),
+    'lifecycle': _access('', {'observe_change': frozenset(('lifecycle.change',)),
+                              'record_publication': frozenset(('publication.record',))}),
     'products': _access('', {
             'commit_product_transition': frozenset(('product.publication',)),
             'register_product_delivery': frozenset(('product.delivery',)),
@@ -758,10 +759,10 @@ class BoundHTTPProvider(_Opaque):
     __slots__ = ('_operations', '_declared', 'accounts_http_budget')
 
     def __init__(self, adapter, offer, requirements, inputs, *, checkpoint, remaining, budget,
-                 routed_only=False, scope_digest=None):
+                 routed_only=False, scope_digest=None, exact_destination=False):
         _set(self, '_operations', http_operations(adapter, offer, requirements, inputs,
             checkpoint=checkpoint, remaining=remaining, budget=budget,
-            routed_only=routed_only, scope_digest=scope_digest))
+            routed_only=routed_only, scope_digest=scope_digest, exact_destination=exact_destination))
         _set(self, '_declared', frozenset(item.operation for item in requirements))
         _set(self, 'accounts_http_budget', getattr(adapter, 'accounts_http_budget', False) is True)
 

@@ -137,9 +137,19 @@ def make_context(coordinator, run, task, inputs):
             requirements = tuple(item for item in command.access_requirements if item.role == role
                 and (item.when is None or item.selected(command.settings, task.bound_parameters)))
             if selected.http_offer is not None:
+                exact = False
+                if run.catalog_snapshot is not None:
+                    from stratbox.actions.catalog.publication_policy import exact_destination
+                    from stratbox.actions.catalog.resolution import target_id
+                    try:
+                        exact = exact_destination(run.catalog_snapshot.domains, target_id(command.target),
+                                                  authority_inputs.get('request'))
+                    except ValueError:
+                        raise ExecutionFailure('http.destination_forbidden') from None
                 view = BoundHTTPProvider(selected.adapter, selected.http_offer, requirements, authority_inputs,
                     checkpoint=checkpoint, remaining=remaining, budget=budget,
-                    routed_only=selected.route == 'routed', scope_digest=selected.scope_digest)
+                    routed_only=selected.route == 'routed', scope_digest=selected.scope_digest,
+                    exact_destination=exact)
             else:
                 canonical_reads = bind_canonical_reads(role, requirements, authority_inputs, accepted_input,
                     lambda material: subjects.admit_material(material, read_basis='retention_read' in evidence_names)

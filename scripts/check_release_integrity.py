@@ -138,7 +138,10 @@ def main() -> int:
             if not catalog.definitions or not domains.domains:
                 errors.append('Empty canonical declarations')
             for domain_id, domain in domains.domains.items():
-                if domain.id != domain_id or not domain.series:
+                feeds = domain.common.get('publications', {})
+                publication_domain = bool(feeds) and all(
+                    spec.purpose in {'observation_only', 'readable_release'} for spec in feeds.values())
+                if domain.id != domain_id or not (domain.series or publication_domain):
                     errors.append(f'Domain identity/scope invalid: {domain_id}')
                 records = (*domain.series.values(), *domain.calculations.values(),
                            *domain.products.values(), *domain.common.get('publications', {}).values())
@@ -151,13 +154,13 @@ def main() -> int:
                             path = SRC.joinpath(*module.split('.'))
                             if not path.with_suffix('.py').is_file() and not (path / '__init__.py').is_file():
                                 errors.append(f'Missing method owner: {specification.method.locator}')
-                for series_id, series in domain.series.items():
-                    if series.id != series_id:
-                        errors.append(f'Series identity mismatch: {series_id}')
-                    for command_id in series.commands:
+                for source_id, source in (*domain.series.items(), *feeds.items()):
+                    if source.id != source_id:
+                        errors.append(f'Source identity mismatch: {source_id}')
+                    for command_id in source.commands:
                         definition = catalog.definitions.get(command_id)
                         if definition is None or definition.kind != 'command':
-                            errors.append(f'Unknown standard command: {series_id}: {command_id}')
+                            errors.append(f'Unknown standard command: {source_id}: {command_id}')
             from stratbox.shared.reference.assets import load_reference
             for name in ('banks', 'geography', 'okved2'):
                 load_reference('stratbox.shared.reference.' + name).validate_all()

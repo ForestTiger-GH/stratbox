@@ -228,8 +228,13 @@ class FileNotificationState:
                 (self.history_limit,))
             return selected
 
+    def pending_count(self, subscription_id):
+        with self._lock,self._connect() as db:
+            return db.execute('SELECT count(*) FROM intents WHERE subscription=?',
+                              (subscription_id,)).fetchone()[0]
+
     def preparation_basis(self, subscription_id='default'):
-        with self._lock, self._connect() as db:
+        with self._lock,self._connect() as db:
             checkpoint=db.execute('SELECT cursor,stream FROM subscriptions WHERE id=?',(subscription_id,)).fetchone()
             return {'checkpoint':checkpoint,'pending_count':db.execute('SELECT count(*) FROM intents').fetchone()[0],
                 'capacity':self.capacity}

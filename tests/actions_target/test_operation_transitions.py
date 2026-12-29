@@ -38,6 +38,8 @@ def test_standard_declarations_and_analysis_allowlist():
     added = {'operation.' + name for name in ('inventory.inspect', 'processing.assess',
         'originals.open', 'originals.retain', 'records.encode', 'records.retain', 'product.render', 'observations.standardise')}
     added.update({'operation.marts.macro', 'operation.marts.regional'})
+    added.update({'operation.publication.watch', 'operation.publication.collect',
+                  'operation.publication.render_readable'})
     added.update({'operation.dbf.convert', 'operation.publication.transcribe',
                   'operation.readables.open', 'operation.readables.retain'})
     assert len({op.id for op in operations} - added) == 52

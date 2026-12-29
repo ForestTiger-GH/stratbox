@@ -63,7 +63,7 @@ import sys
 from stratbox.actions.catalog import standard_action_catalog
 from stratbox.actions.catalog.domains import load_domains
 catalog, domains = standard_action_catalog(), load_domains()
-assert catalog.definitions and len(domains.domains) == 5
+assert catalog.definitions and len(domains.domains) == 9
 assert not {'pandas', 'numpy', 'openpyxl', 'highspy'} & sys.modules.keys()
 '''
     completed = subprocess.run([sys.executable, '-c', program],cwd=ROOT,capture_output=True,text=True)

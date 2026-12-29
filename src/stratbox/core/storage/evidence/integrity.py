@@ -29,6 +29,8 @@ def validate_relations(owner):
     owner._load_state()
     owner._verify_continuity()
     owner._validate_capacity()
+    from stratbox.core.storage.evidence.publications import validate_heads
+    validate_heads(owner._db, owner._tail)
     _validate_facts(owner)
     closure = tuple(owner.objects.closure(owner._roots()))
     payloads, payload_bytes = _validate_payloads(owner, closure)

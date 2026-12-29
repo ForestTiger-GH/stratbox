@@ -177,6 +177,8 @@ class StrategyBox:
         self._closed = False
         self._lock = RLock()
         self.sources = SourceAPI(self)
+        from stratbox.sdk.publications import PublicationAPI
+        self.publications = PublicationAPI(self)
         from stratbox.sdk.products import ProductAPI
         self.products = ProductAPI(self)
         from stratbox.sdk.state import EvidenceAPI, StateAPI

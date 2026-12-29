@@ -2,8 +2,9 @@
 
 class LifecycleProvider:
     def __init__(self, evidence, *, observe_change=None, resolve_change=None,
-                 advance_source_state=None, providers=None, effect_lookup=None):
+                 advance_source_state=None, providers=None, effect_lookup=None, publications=None):
         self.__evidence = evidence
+        self.__publications = publications
         self.__observe_change, self.__resolve_change = observe_change, resolve_change
         self.__advance_source_state = advance_source_state
         self.__provider = providers if callable(providers) else dict(providers or {}).get
@@ -17,6 +18,12 @@ class LifecycleProvider:
 
     def storage_scope(self):
         return self.__evidence.stream_id
+
+    def publication_state(self, feed):
+        return self.__publications.publication_state(feed)
+
+    def record_publication(self, update):
+        return self.__publications.record_publication(update)
 
     def observe_change(self, change):
         return self.__observe_change(change)

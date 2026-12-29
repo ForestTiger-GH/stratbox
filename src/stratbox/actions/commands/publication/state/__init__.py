@@ -1,0 +1,1 @@
+"""Durable publisher observation state."""

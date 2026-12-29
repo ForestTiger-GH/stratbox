@@ -178,7 +178,7 @@ class ExecutionService:
                 rollback.callback(activation.unregister, 'notification_state')
             if 'lifecycle' not in providers:
                 activation.register('lifecycle', LifecycleProvider(evidence,
-                    providers=selected_adapter, observe_change=lifecycle.observe_change,
+                    providers=selected_adapter, publications=lifecycle, observe_change=lifecycle.observe_change,
                     resolve_change=lifecycle.resolve_change, advance_source_state=advance_projection,
                     effect_lookup=effects.lookup))
                 rollback.callback(activation.unregister, 'lifecycle')

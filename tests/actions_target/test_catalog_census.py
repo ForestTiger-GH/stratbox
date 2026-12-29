@@ -283,6 +283,10 @@ rosstat.socioeconomic_regions.industrial_production
 
 EXPECTED_FEEDS = frozenset("""
 cbr.reporting_forms.publications
+domrf.analytics_archive
+jpmorgan.global_research
+mineconomy.socioeconomic_forecasts
+moex.trading_results
 frank_rg.delivered_reports
 rosstat.population_municipalities.publications
 rosstat.population_operational.publications
@@ -352,7 +356,11 @@ MARTS = frozenset({
     'operation.marts.regional',
     'command.marts.regional',
 })
-ACTIVE_ADDITIONS = MARTS | P20_ADDITIONS | P10_ADDITIONS | P3_ADDITIONS | P4_ADDITIONS | P13_ADDITIONS
+PUBLICATIONS = frozenset({
+    'command.publication.state.read', 'command.publication.record', 'command.publication.render_readable',
+    'operation.publication.watch', 'operation.publication.collect', 'operation.publication.render_readable',
+})
+ACTIVE_ADDITIONS = PUBLICATIONS | MARTS | P20_ADDITIONS | P10_ADDITIONS | P3_ADDITIONS | P4_ADDITIONS | P13_ADDITIONS
 
 
 def _ports(ports):
@@ -451,7 +459,8 @@ def test_reference_route_port_names_and_overlay_roles():
 def test_domain_bindings():
     domains = load_domains()
     actions = catalog_snapshot().actions
-    assert set(domains.domains) == {'cbr', 'fns', 'frank_rg', 'minfin', 'rosstat'}
+    assert set(domains.domains) == {'cbr', 'fns', 'frank_rg', 'minfin', 'rosstat',
+                                    'domrf', 'jpmorgan', 'mineconomy', 'moex'}
     seen = {'series': set(), 'feed': set(), 'calculation': set(), 'product': set()}
     for owner, domain in domains.domains.items():
         groups = {

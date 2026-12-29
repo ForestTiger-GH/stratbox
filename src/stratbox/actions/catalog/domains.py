@@ -7,6 +7,7 @@ from functools import lru_cache
 from types import MappingProxyType
 from stratbox.actions.model import DomainSpec, PublicationSpec, freeze
 from stratbox.actions.model.domains import CalculationSpec, ProductSpec
+from stratbox.actions.catalog.publication_policy import validate_feed
 from stratbox.actions.catalog.neutral import CALCULATIONS, calculation_scope
 from stratbox.actions.products.regional_mart.pilot.definition import REGIONAL_MART
 from stratbox.actions.products.office_density import DENSITY_TABLE
@@ -17,6 +18,10 @@ DOMAINS = freeze({
     'minfin': 'stratbox.domains.minfin.domain:DOMAIN',
     'frank_rg': 'stratbox.domains.frank_rg.domain:DOMAIN',
     'rosstat': 'stratbox.domains.rosstat.domain:DOMAIN',
+    'domrf': 'stratbox.domains.domrf.domain:DOMAIN',
+    'jpmorgan': 'stratbox.domains.jpmorgan.domain:DOMAIN',
+    'mineconomy': 'stratbox.domains.mineconomy.domain:DOMAIN',
+    'moex': 'stratbox.domains.moex.domain:DOMAIN',
 })
 
 @dataclass(frozen=True)
@@ -59,6 +64,17 @@ class DomainCatalog:
             if (not isinstance(publications, Mapping) or any(not isinstance(value, PublicationSpec) or key != value.id
                     for key, value in publications.items())):
                 raise StratboxValueError('catalog.feed_identity')
+            if not (publications or domain.series or domain.calculations or domain.products
+                    or domain.payload_codecs or domain.rules or domain.errors or domain.record_profiles):
+                raise StratboxValueError('catalog.domain_identity')
+            for feed in publications.values():
+                validate_feed(feed)
+            for series in domain.series.values():
+                owner = series.publication
+                feed_id = getattr(owner, 'feed_id', None) or getattr(owner, 'id', None)
+                if (getattr(owner, 'purpose', 'data') != 'data'
+                        or feed_id in publications and publications[feed_id].purpose != 'data'):
+                    raise StratboxValueError('catalog.feed_identity')
             for group in (domain.series, domain.calculations, domain.products, publications):
                 for key in group:
                     if key in seen: raise StratboxValueError('catalog.duplicate_target', context={"subject": key})

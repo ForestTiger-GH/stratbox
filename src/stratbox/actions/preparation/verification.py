@@ -375,6 +375,10 @@ def validate_catalog_binding(plan, snapshot, *, _iteration=None):
             if not isinstance(definition, CommandDefinition):
                 raise StratboxValueError('plan.catalog_mismatch')
             record = target_record(snapshot.domains, actual.target)
+            from stratbox.actions.catalog.publication_policy import require_action
+            parent_scope = scopes.get(owner.parent_id)
+            require_action(record, actual.id, parent=parent_scope.action_id if parent_scope else None,
+                           inputs=task.inputs, parameters=actual.parameters)
             specification, _ = resolve_specialization(definition, record)
             direct = (*definition.direct_errors, *(specification.direct_errors if specification else ()))
             expected = bind_command(definition, record, actual.target, actual.parameters, task.inputs, rule_definitions=snapshot.rules)

@@ -109,6 +109,7 @@ class Route:
     aliases: tuple[str, ...] = ()
     digits: int = 0
     profile: SourceProfile | None = field(default=None, compare=False)
+    release_only: bool = field(default=False, kw_only=True)
 
     def for_asset(self, asset: str) -> Route | None:
         if not self.digits or not asset.startswith(self.asset_id):
@@ -128,6 +129,8 @@ class Route:
         purpose = {'dbf_csv': 'dbf-to-csv', 'operation.dbf.export_csv': 'dbf-to-csv',
                    'source-file': 'originals', 'source-observations': 'records'}.get(purpose, purpose)
         role = dict(self.purposes).get(purpose, purpose)
+        if self.release_only and role != 'readables':
+            raise ValueError(f'Only readable releases are admitted for {self.target}')
         if role not in SOURCE_ROLES:
             raise ValueError(f'Unknown material purpose {purpose!r} for {self.target}')
         return self if role == self.entry_role else replace(self, entry_role=role)
@@ -136,7 +139,7 @@ class Route:
         return dict(target=self.target, prefix=self.prefix, slot=self.slot, partition=self.partition,
                     asset_id=self.asset_id, publication_id=self.publication_id, entry_role=self.entry_role,
                     formats=list(self.formats), purposes=dict(self.purposes), aliases=list(self.aliases),
-                    digits=self.digits)
+                    digits=self.digits, **({'release_only': True} if self.release_only else {}))
 
 
 @dataclass(frozen=True, slots=True)

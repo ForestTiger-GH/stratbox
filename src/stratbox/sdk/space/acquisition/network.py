@@ -15,7 +15,11 @@ def registered_hosts(snapshot):
     """Compile the publisher set from the same immutable catalog as the plan."""
     from stratbox.actions.catalog.selection import source_records
     hosts = set()
+    # Publication checks have their own endpoint scope. They must never add a
+    # publisher to the general, host-wide acquisition policy.
     for _, source in source_records(snapshot.domains).values():
+        if getattr(source, 'purpose', 'data') != 'data':
+            continue
         for spec in (source, getattr(source, 'publication', None), getattr(source, 'settings', None)):
             for name in ('locator', 'landing_url', 'index_url', 'data_url'):
                 value = getattr(spec, name, None)

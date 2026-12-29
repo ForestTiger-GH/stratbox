@@ -22,7 +22,7 @@ from stratbox.shared.data.expectations import ExpectationSet, MemberKey, Coverag
 
 MAX_SELECTION_ITEMS = 10000
 SOURCE_FACETS = frozenset({"publisher_id", "issue_model", "delivery_mode", "artifact_category",
-                          "formats", "family_ids", "stage_support", "target_kind"})
+                          "formats", "family_ids", "stage_support", "target_kind", "purpose"})
 
 
 class SelectionError(StratboxValueError):

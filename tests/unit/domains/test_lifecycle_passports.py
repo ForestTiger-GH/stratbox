@@ -42,11 +42,12 @@ def test_all_domain_records_and_every_binding_have_explicit_lifecycle_dispositio
 
     # Count direct declarations separately from uses of a nested publication.
     assert bindings == {
-        # 40 survey-independent workbook services add validate + standardise,
-        # 36 select physical sheets, escrow observes coverage, and the
-        # industry issue workbook declares prepare + render.
-        'cbr': (889, 0),
-        'fns': (19, 0),
+        'cbr': (915, 0),
+        'fns': (25, 0),
+        'domrf': (4, 0),
+        'mineconomy': (4, 0),
+        'jpmorgan': (4, 0),
+        'moex': (5, 0),
         'frank_rg': (115, 42),
         'minfin': (109, 0),
         'rosstat': (47, 20),
@@ -62,8 +63,8 @@ def test_all_domain_records_and_every_binding_have_explicit_lifecycle_dispositio
     monthly = catalog.get('rosstat.kep2.monthly', kind='product')
     assert {profile.format for profile in monthly.product_contract.profiles} == {'csv', 'xlsx'}
     assert 'rosstat.kep2.monthly.xlsx' not in catalog.domains['rosstat'].products
-    assert counts == [98, 20, 12, 1179]
-    assert sum(direct + nested for direct, nested in bindings.values()) == 1241
+    assert counts == [98, 21, 12, 1211 + 17]
+    assert sum(direct + nested for direct, nested in bindings.values()) == 1273 + 17
     for domain in catalog.domains.values():
         for source in domain.series.values():
             if hasattr(source.publication, 'commands'):

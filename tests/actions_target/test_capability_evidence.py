@@ -23,7 +23,7 @@ from stratbox.shared.data.space.source_profiles import source_profile
 from tests.actions_target import test_catalog_census as census
 from tests.actions_target.release_expectations import (
     BANK, BASELINE, BEFORE, BOOKS, BULLETIN, DELIVERED, DENSITY, DOCUMENTS, ESCROW, EXCLUDED, FORMS,
-    OBS20, OPERATIONAL, QUOTAS, SUPPORT, TERRITORIAL, VARIANTS, expected_roles, review_group,
+    OBS20, OPERATIONAL, PUBLICATION_FEEDS, QUOTAS, SUPPORT, TERRITORIAL, VARIANTS, expected_roles, review_group,
 )
 
 
@@ -75,10 +75,11 @@ def _scope(snapshot):
                   scenario={a.id for a in snapshot.actions.list(kind='scenario')},
                   cascade={a.id for a in snapshot.actions.list(kind='cascade')})
     for kind, keys in groups.items():
-        assert keys == getattr(census, 'EXPECTED_' + kind.upper() + ('' if kind == 'series' else 'S'))
+        expected = getattr(census, 'EXPECTED_' + kind.upper() + ('' if kind == 'series' else 'S'))
+        assert keys == expected | {name for name in census.MARTS if name.startswith(kind + '.')}
         assert EXCLUDED[kind] <= keys
         keys.difference_update(EXCLUDED[kind])
-    assert tuple(len(groups[k]) for k in EXCLUDED) == (96, 4, 20, 11, 6, 2)
+    assert tuple(len(groups[k]) for k in EXCLUDED) == (96, 8, 20, 11, 8, 3)
     assert Counter(map(review_group, groups['series'])) == QUOTAS
     assert set(snapshot.domains.neutral_products) == {'regional_mart', DENSITY + '.table'}
     assert set(snapshot.domains.neutral_calculations) == {DENSITY}
@@ -137,7 +138,29 @@ def _consumers(series, role):
     return 'operation.delivery.files'
 
 
+def _publication_cells(snapshot, groups):
+    for feed, purpose in PUBLICATION_FEEDS.items():
+        assert feed in groups['feed'] and snapshot.domains.get(feed).purpose == purpose
+        operations = {v.operation for v in snapshot.transitions.find(target=feed)}
+        release = purpose == 'readable_release'
+        expected = ({'operation.publication.collect', 'operation.publication.render_readable'}
+                    if release else {'operation.publication.watch'})
+        assert operations == {'operation.source.check'} | expected
+        fixture = 'actions_target/test_publication_policy.py'
+        yield Cell('feed', feed, 'index', 'listing', 'external', 'collect' if release else 'watch',
+                   'index', 'operation.publication.collect' if release else 'operation.publication.watch',
+                   (), 'command.publication.scan', (), '', (), 'command.publication.record', fixture)
+        if release:
+            assert snapshot.routes.resolve(feed).entry_role == 'readables'
+            yield Cell('feed', feed, 'main', 'document', 'external', 'render',
+                       'html', 'operation.publication.render_readable', ('readables',),
+                       'command.publication.render_readable', (), '', (), 'readables', fixture)
+        else:
+            assert not any(route.target == feed for route in snapshot.routes.entries)
+
+
 def _sources(snapshot, groups):
+    yield from _publication_cells(snapshot, groups)
     books = {book['series']: book for book in workbooks()}
     survey = {item['series']: item for item in surveys()}
     assert set(survey) == set(VARIANTS)
@@ -152,7 +175,7 @@ def _sources(snapshot, groups):
     for route in (*snapshot.routes.entries, *snapshot.routes.numbered):
         series = route.target
         kind = 'series' if series in groups['series'] else 'feed'
-        if series not in groups[kind]:
+        if series not in groups[kind] or series in PUBLICATION_FEEDS:
             continue
         profile = source_profile(route)
         assert profile.family != 'unbound'
@@ -326,7 +349,8 @@ def test_before_after_scope_and_public_bindings():
     snapshot = catalog_snapshot()
     _population()
     after = Counter(a.kind for a in snapshot.actions.definitions.values())
-    assert after == Counter(BEFORE) + Counter(command=1, operation=4)
+    extensions = Counter(name.partition('.')[0] for name in census.MARTS | census.PUBLICATIONS)
+    assert after == Counter(BEFORE) + Counter(command=1, operation=4) + extensions
     indexed = defaultdict(set)
     for variant in snapshot.transitions.entries:
         address = variant.operation, variant.case, variant.target, variant.asset_id

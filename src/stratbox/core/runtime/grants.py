@@ -118,6 +118,12 @@ def permits(grant, role, method, args, kwargs, provider, selection=None, *, guar
     if role == 'filestore':
         return _file(grant, method, args, kwargs, provider, guarded)
     if role == 'lifecycle':
+        if method == 'record_publication':
+            update = argument(args, kwargs, 0, 'update')
+            return (grant.kind == 'publication.record' and isinstance(update, Mapping)
+                    and grant.resource == update.get('feed')
+                    and grant.intent == {'scope': provider.storage_scope(), 'digest': fingerprint(update)}
+                    and grant.effect_id == 'publication:' + fingerprint(grant.intent))
         from stratbox.shared.data.lifecycle import ChangeObservation
         change = argument(args, kwargs, 0, 'change')
         return (method == 'observe_change' and grant.kind == 'lifecycle.change'

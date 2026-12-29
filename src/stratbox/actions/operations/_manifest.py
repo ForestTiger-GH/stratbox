@@ -81,7 +81,11 @@ from stratbox.actions.operations.readables.retain import DEFINITION as SAVE_TRAN
 from stratbox.actions.operations.wiki.marts.macro import DEFINITION as _MART_0
 from stratbox.actions.operations.wiki.marts.regional import DEFINITION as _MART_1
 
-DEFINITIONS = (_MART_0, _MART_1,
+from stratbox.actions.operations.external.publication.watch import DEFINITION as PUBLICATION_0
+from stratbox.actions.operations.external.publication.collect import DEFINITION as PUBLICATION_1
+from stratbox.actions.operations.external.publication.render_readable import DEFINITION as PUBLICATION_2
+
+DEFINITIONS = (PUBLICATION_0, PUBLICATION_1, PUBLICATION_2, _MART_0, _MART_1,
     TRANSCRIBE,
     OPEN_TRANSCRIPTION,
     SAVE_TRANSCRIPTION,

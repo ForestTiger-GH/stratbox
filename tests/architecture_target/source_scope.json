@@ -58,6 +58,9 @@
     "cbr.service_network.bank_offices",
     "cbr.service_network.territorial_offices"
   ],
+  "domrf": [
+    "domrf.analytics_archive"
+  ],
   "fns": [
     "fns.1yur",
     "fns.sme"
@@ -78,6 +81,12 @@
     "frg.regional.portfolios_mortgage",
     "frg.special.mortgage_refinancing"
   ],
+  "jpmorgan": [
+    "jpmorgan.global_research"
+  ],
+  "mineconomy": [
+    "mineconomy.socioeconomic_forecasts"
+  ],
   "minfin": [
     "minfin.conbud.annual",
     "minfin.conbud.monthly",
@@ -92,6 +101,9 @@
     "minfin.subbud.annual",
     "minfin.subbud.monthly",
     "minfin.subbud.quarterly"
+  ],
+  "moex": [
+    "moex.trading_results"
   ],
   "rosstat": [
     "rosstat.population_municipalities",

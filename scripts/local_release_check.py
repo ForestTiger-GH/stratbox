@@ -31,7 +31,8 @@ from stratbox.shared.reference.assets import load_reference
 from stratbox.shared.build import implementation_identity
 assert implementation_identity() == sys.argv[2]
 assert standard_action_catalog().definitions
-assert len(load_domains().domains) == 5
+assert set(load_domains().domains) == {
+    'cbr', 'fns', 'frank_rg', 'minfin', 'rosstat', 'domrf', 'jpmorgan', 'mineconomy', 'moex'}
 for family in ('banks','geography','okved2'):
     load_reference('stratbox.shared.reference.'+family).validate_all()
 with StrategyBox() as box:

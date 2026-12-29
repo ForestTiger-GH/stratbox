@@ -81,11 +81,15 @@ def _exchange(request, remaining, budget):
 
 
 def http_operations(adapter, offer, requirements, inputs, *, checkpoint, remaining, budget,
-                    routed_only=False, scope_digest=None):
+                    routed_only=False, scope_digest=None, exact_destination=False):
     """Bind a logical request, its permitted route and exactly one validated condition."""
     routes = {}
     resources = {}
     retained = inputs.get('retained')
+
+    def project(request):
+        exchange = _exchange(request, remaining, budget)
+        return replace(exchange, max_redirects=0) if exact_destination else exchange
 
     def observe(event):
         checkpoint()
@@ -101,7 +105,7 @@ def http_operations(adapter, offer, requirements, inputs, *, checkpoint, remaini
             raise ExecutionFailure('provider.undeclared', context={'subject': 'http.describe_route'})
         original_key, legacy = resources[key]
         try:
-            projected = _exchange(request, remaining, budget)
+            projected = project(request)
             route = HttpRouteBinding.unknown(projected) if legacy else describe_http_route(adapter, projected)
             if (routed_only and route.kind != 'routed'
                     or projected.headers.keys() & CONDITIONS and not route.conditional_get
@@ -134,6 +138,14 @@ def http_operations(adapter, offer, requirements, inputs, *, checkpoint, remaini
 
         def checked(request, route, result):
             response = result.response if isinstance(result, HttpStreamResponse) else result
+            if exact_destination and getattr(response, 'redirected', False):
+                return HttpFailure('redirect_forbidden', 'headers')
+            if exact_destination and route.kind == 'unknown' and isinstance(response, HttpResponse):
+                # Compare the evidence a provider did supply, even when it has
+                # no route descriptor. A safe locator contains only the origin.
+                if (public_https_parts(response.effective_locator_safe).hostname != route.host
+                        or response.target_sha256 not in {None, route.target_sha256}):
+                    return HttpFailure('destination_forbidden', 'headers')
             if isinstance(response, HttpFailure) or route.kind == 'unknown':
                 return result
             if not isinstance(response, HttpResponse):
@@ -159,14 +171,14 @@ def http_operations(adapter, offer, requirements, inputs, *, checkpoint, remaini
                     if isinstance(response, HttpResponse):
                         response = replace(response, origin_assurance='provider_reported',
                             transport_assurance=None, route_id=None, logical_target_sha256=None)
-                    return response
-                result = getattr(adapter, offer.buffered)(_exchange(request, remaining, budget))
+                    return checked(request, route, response)
+                result = getattr(adapter, offer.buffered)(project(request))
                 return checked(request, route, result)
             return buffered
 
         def streamed(request, sink, *, cancelled):
             route = verify(request)
-            result = adapter.exchange_into(_exchange(request, remaining, budget), sink, cancelled=cancelled)
+            result = adapter.exchange_into(project(request), sink, cancelled=cancelled)
             return checked(request, route, result)
         return streamed
 
