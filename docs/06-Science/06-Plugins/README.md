@@ -6,3 +6,4 @@ Start with the use a client depends on. For an interrupted write, go directly to
 2. [Can a successor settle an earlier transfer?](02-Provider-guarantees-and-limits/01-Replacement-after-an-interrupted-transfer.md) Trace a missing receipt, a writer whose permission expires and a restored history.
 3. [Can two components be used independently?](01-Substitutability-and-trust/02-Independent-use-and-required-evidence.md) Test the first useful operation in each direction and the companions that must agree.
 4. [When did the conditions hold together?](01-Substitutability-and-trust/03-Eligibility-at-the-time-of-use.md) Check a binding, readiness and a grant against the start, duration and effect of one operation.
+5. [What did a conditional check establish?](02-Provider-guarantees-and-limits/02-Conditional-validation-of-a-retained-source.md) Distinguish a validated copy, a fresh transfer and a usable input when the retained material disappears.

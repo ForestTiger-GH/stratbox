@@ -6,3 +6,4 @@ Consider a device that can lose contact, suspend work or receive information lat
 2. [What can a returning participant still do?](02-Constrained-participation/01-Delayed-notices-and-current-permission.md) Distinguish a delayed notice from a current assignment and test a change of permission even when the account name is unchanged.
 3. [Which decision can be resumed offline?](02-Constrained-participation/02-Resuming-a-decision.md) Check what a compact record can establish about a historical amount and a current review.
 4. [What do two views disclose together?](02-Constrained-participation/03-Disclosure-across-separate-views.md) Combine a saved table with a later notice and test what rounding, a known price or a change of extract can reveal.
+5. [Did a correction reach the reader?](01-Intermittent-connectivity/02-Reading-progress-across-devices.md) Combine two devices, account for a hidden item and test when one progress position suffices.
