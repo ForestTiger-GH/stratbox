@@ -10,12 +10,12 @@
 
 ## Established
 
-SYN-054 and EVD-012 reconcile selected uses of SYN-044, 049, 050 and 051 on `091500596d1b9b3982b7a767e48bce2e024e9aa1`. ENDO-015 proposes six new Science readings, including a separate location for Forecast calculations.
+DEC-027 admits the six readings at `1223d2be5724ad751251f75b5428ea8a62bdda51` after VRF-029. Together 53 Science articles have bounded uses. The current contents are unchanged through `322aa103a8c052c8e42abd9c5749a0bfd41320a1`.
 
-Six second analyst readings at `1223d2be5724ad751251f75b5428ea8a62bdda51` await separate Work 18 findings against coverage/SRC-050, ENDO-014, SYN-048, verification/EVD-011 and VRF-028. Preserve DEC-025 for the preceding 47.
+ENDO-015, SYN-054 and EVD-012 on that latter revision await a separate review. No target choice follows from the Science examples.
 
 ## Next action
 
-Review ENDO-015 under ARCHITECTURE and DEC-005 against SYN-054, EVD-012 and the six neighboring reading paths before formation. Reconcile the previous second analyst verdict separately. Read IN-0068, 0069, 0075 and 0076 together before extending transfer to the whole workbook family.
+Review ENDO-015 under ARCHITECTURE and DEC-005 against SYN-054, EVD-012 and the six neighboring reading paths before formation. Separately compare the thirteen rolling surveys in G025 with the direct source controls. Read IN-0068, 0069, 0075 and 0076 together before extending transfer to the whole workbook family.
 
 Check changes per sources/SRC-005. Retain the open routes of SYN-001, ENDO-002 and verification/ENDO-001. Remaining source transfer, cross-product composition and the final LLD examination and audit are open.

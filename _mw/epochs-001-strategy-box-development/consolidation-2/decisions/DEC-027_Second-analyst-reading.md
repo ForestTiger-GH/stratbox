@@ -1,0 +1,7 @@
+# Evidence for issuing a forecast
+
+Under DEC-005 and DEC-026 the documentation controller admits the six readings in coverage/SRC-050 and their joint case at `1223d2be5724ad751251f75b5428ea8a62bdda51` for the questions in ENDO-014. The docs tree `ea8f165687c4dd4d762aaefb20feeeb3ea5098cc` remains unchanged through `322aa103a8c052c8e42abd9c5749a0bfd41320a1`. The 47 earlier readings retain their conditions. No authority to issue a forecast follows from this admission.
+
+VRF-029 reconstructs the answers, links them to the direct evidence and tests plausible alternatives. A reviewer can rely on a ruling that covers the precise current request without recovering every vote. A forwarded tally alone cannot substitute for that ruling. For recovery after reading two flags, fixing the order of the three reads yields four coherent observations out of ten for each of the two orders compared. The final state is recovered in four cases for the marker last and all ten for the marker first. I confirmed the counts on the stated model. A correct final pair can still conceal an earlier action on a false premise.
+
+The reviewer had no authorship role. The shared AI model family, assigned case and explanations already present in the guide limit the independence of this examination. The finding supports the stated documentation uses only. Preserve all exclusions and reopen on changes identified in VRF-029. ENDO-015 has a separate review boundary.
