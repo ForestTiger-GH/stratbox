@@ -1,19 +1,19 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage KNOWLEDGE_ARCHITECTURE
-- Phase Review the extended Science responsibility map
-- Subject Six reader tasks including statistical reconstruction and reuse
-- Work 14, KNOWLEDGE_PRODUCT_ARCHITECTURE_REVIEW
-- Practice Evaluation, Verification & Challenge
+- Stage SCIENCE
+- Phase Assemble the first joint scientific reading
+- Subject Six reader tasks in ENDO-005 and DEC-006
+- Work 16, SCIENTIFIC_KNOWLEDGE_CORPUS_ASSEMBLY
+- Practice Knowledge Engineering & Synthesis
 - Evidence cut S at `8dd5bc5f7c5713098bc08dd3e28b17742758e59e`, W per BASELINE, method per METHOD-ROUTER
 
 ## Established
 
-Science-first priority recorded in DEC-005. Work 13 extended ENDO-005 to the complete set of Stratbox science children. Work 12 and 10 established SYN-006 and SYN-007 for measurement, comparability and costs. Work 04 retains them for synthesis. Use only the selected spans. IN-0093 has further unexamined claims, beginning with lines 1–22 at the blob in SYN-007.
+Work 12 on F, H, U and B and Work 10 on the selected units across SYN-002 through 007 established SYN-008. verification/EVD-001 reproduces the distinguishing examples. VRF-006 and DEC-006 admit the assembly scope including O. Work 04 retains earlier decisions and routes the next formation.
 
 ## Next action
 
-Review architecture/ENDO-005 blob `86967e5068fca09a2ba222240905c9cf21931090` against the earlier contract, SYN-001, SYN-006 and SYN-007. Decide reliance before Work 16. Reconcile Forecast, Engine, Desktop, Mobile and public provider evidence with the statistical arguments. Keep the existing vertical case through How. Broaden Science across subjects before extending target obligations, procedures, architecture and detail.
+Start with the meaning of one observation, then population, inference and equal-service cost. Extend the reading to Forecast, Engine, Desktop, Mobile and public providers per DEC-006. Register exact uses with coverage/SRC-004 and its extensions. Check the combined paths under Work 18 before reliance. Keep the quarterly case through How. IN-0093 at SYN-007 is partial. Unselected claims begin at lines 1–22.
 
 Check changes per sources/SRC-005. Retain the open routes of SYN-001, ENDO-002 and verification/ENDO-001. Remaining source transfer, cross-product composition and the final LLD examination and audit are open.
