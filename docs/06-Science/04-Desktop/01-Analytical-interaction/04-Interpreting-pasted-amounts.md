@@ -16,7 +16,7 @@ The following examples separate the identity of the copied cell, the meaning of 
 
 Consider a national table with six fixed rows at the top. Three group headings and ten earlier measures precede retail turnover. Counting from one, retail therefore falls at row 20. Column B holds a label. E is the first column that can contain an amount. The period comes from the heading of the selected column.
 
-A revised layout inserts three measures above retail. The new transport group occupies rows 19 through 21, with a year-on-year freight index at 20. Retail has moved to 23. Both E20 and E23 might contain ordinary decimal numbers. Reading B20 now identifies an index, even if an old selection still says E20 and the contents happen to agree.
+A revised layout inserts three measures above retail. The existing transport group moves to rows 19 through 21, with a year-on-year freight index at 20. Retail has moved to 23. Both E20 and E23 might contain ordinary decimal numbers. Reading B20 now identifies an index, even if an old selection still says E20 and the contents happen to agree.
 
 To compare the two editions, start with the row definition and the comparison period. Find the new occurrence, verify its unit and identify its date column afresh. An unchanged column letter is weak evidence when the first date in the table has moved. A freight index of 100 and an amount of 100 million cannot be reconciled by changing the display scale.
 

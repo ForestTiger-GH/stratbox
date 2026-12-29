@@ -2,12 +2,12 @@
 
 Work 16 under DEC-028 and VRF-030 at `8c6773f5bc81b02d3b5c2cdb9775702401dd366c`. ENDO-015, SYN-054 and EVD-012 at `322aa103a8c052c8e42abd9c5749a0bfd41320a1` define the questions, comparisons and independent arithmetic inputs. Bind the partitions of SYN-054 §1 to sources/SRC-003 and 005. The former publication is tree `ea8f165687c4dd4d762aaefb20feeeb3ea5098cc`.
 
-| Science owner in docs tree `7fca6fc727cf6898a46fc4e78a8e616e461cda96` | Git blob |
+| Science owner in docs tree `863439bd15fd2e9a6f18128b24ec98afb4eabf82` | Git blob |
 | --- | --- |
 | Stratbox 06, Coverage | `efa66a8d1f355c41941240b269361898a2dfdab9` |
 | Forecast 04, Calendar | `7501f50e4a00d249001e756ca8e972f35d05454d` |
-| Engine 03, Occupancy | `42de983361b688524739f7caa687f0075ee48ff8` |
-| Desktop 01, Paste | `4d807827c1245babf68a7187ee1fb34e98e98052` |
+| Engine 03, Occupancy | `1dfc464ed712c3932a3135a4645d1c6fe902ba1a` |
+| Desktop 01, Paste | `044bc88469c9aa0cf7a2acc06f0c7c96eb069736` |
 | Mobile 02, Dates | `f69701e23fa6e239e6245d24a648f03ad6c9cb8d` |
 | Plugins 02, Call limits | `2c1c4fd95743213f5ef9c8ac61f49e0470ea1f91` |
 
@@ -28,6 +28,14 @@ Use paths under src/stratbox at S unless specified. The examples take the publis
 
 ## Publication controls and remaining scope
 
-I checked the six routes both from the Science case and the subject entries, the positions of all five numbered sections per article, the source classifications and the tables against separate enumeration. Checks cover all 256 masks, sixteen annual covers and list counts, the six orders of each three-term illustration, all 625 schedules with both event orders, the four parses with scale, sixteen ordered pairs and completed outcome strings at allowances 3, 5, 8, 9 and 24. I checked the three ten-place-tick witnesses individually. No extant article changed. The graph reaches all 76 documents from the publication entry, with 264 link occurrences and 257 distinct source and destination pairs.
+I checked the six routes both from the Science case and the subject entries, the positions of all five numbered sections per article, the source classifications and the tables against separate enumeration. Checks cover all 256 masks, sixteen annual covers and list counts, the six orders of each three-term illustration, all 625 schedules with both event orders, the four parses with scale, sixteen ordered pairs and completed outcome strings at allowances 3, 5, 8, 9 and 24. I checked the three ten-place-tick witnesses individually. All 53 earlier articles survive. The graph reaches all 76 documents from the publication entry, with 264 link occurrences and 257 distinct source and destination pairs.
 
 The selected controls support interpretation under the stated premises. The accuracy of a particular release, provider behavior in service, domain permission for signed values and client behavior in use have no new empirical support. Retain the cross-edition limits in SYN-054 §5, including the pilot, proposed and observed populations. Keep the four-account reconciliation separate. Reopen for changes in those premises, the neighboring tasks, the display rule, release ordering or the scope of a stop. Require Work 18 before admitting the reading. No target authority or general claim of completeness follows.
+
+## Revision after VRF-031
+
+The first reading at da8fbc132dbc2835f8d31e676a8b76e25faa0863, docs tree 7fca6fc727cf6898a46fc4e78a8e616e461cda96, failed for joint reliance. Keep that judgment with its inputs. This table identifies the revised reading. Only Engine §3 and Desktop §1 changed.
+
+I repeated the count for the 625 ordered schedules. Among 450 with a peak of two, 168 have no delay of exactly two. Among 135 with a peak of three, 56 have no duration of exactly three. The new witnesses are delays (3,0,0,0) and durations (5,4,1,1). With release first at ties, an overlap occurs exactly when a delay among the first three is at least two. A triple requires duration five in the oldest and at least three in the middle generation of a consecutive triple. These suffice since the third holds a place on arrival. The minima by peak are 4, 6 and 10, maxima 11, 18 and 20, and total costs by peak 300, 5,205 and 1,995. Check the different tie convention separately.
+
+The transport heading already precedes retail in both editions, with three production measures added above it. The revised reading preserves the cell example while making the movement explicit. The other four articles and both sets of navigation routes are unchanged. Recheck the revised claims, reuse conditions and joint inference independently before relying on this edition.
