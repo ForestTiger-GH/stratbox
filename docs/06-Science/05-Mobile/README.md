@@ -9,3 +9,4 @@ Consider a device that can lose contact, suspend work or receive information lat
 5. [Did a correction reach the reader?](01-Intermittent-connectivity/02-Reading-progress-across-devices.md) Combine two devices, account for a hidden item and test when one progress position suffices.
 6. [What does a gap disclose?](02-Constrained-participation/04-Gaps-in-a-restricted-history.md) Read positions 40 and 43 under different numbering and access rules. Test what can still be recovered after a new grant.
 7. [Was this amount zero on the latest day?](02-Constrained-participation/05-Dates-and-zeros-in-a-compact-view.md) Recover eight histories consistent with one dated zero and test what changes when only one row can be seen.
+8. [Can the phone apply this update?](01-Intermittent-connectivity/03-Partial-updates-after-disconnection.md) Reconstruct a missed removal, an explicit zero and a late repeat. Check whether a complete replacement would answer the same question.
