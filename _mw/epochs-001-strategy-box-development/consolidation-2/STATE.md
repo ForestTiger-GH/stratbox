@@ -1,17 +1,17 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage KNOWLEDGE_ARCHITECTURE
-- Phase Test directory ownership and dependency lookup before assembly
-- Subject First statistical and continuity cases across six products
-- Next Work 13, KNOWLEDGE_PRODUCT_ARCHITECTURE_FORMATION
-- Practice Knowledge Engineering & Synthesis
+- Stage VERIFICATION
+- Phase Work 14 on the assembly contract, return to KNOWLEDGE_ARCHITECTURE
+- Subject Measurement, publication and host continuity as first retrieval cases
+- Work KNOWLEDGE_PRODUCT_ARCHITECTURE_REVIEW
+- Practice Evaluation, Verification & Challenge
 - Cut S at `8dd5bc5f7c5713098bc08dd3e28b17742758e59e`, W as in BASELINE
 
 ## Established
 
-Work 11 and 04. Read the four arrivals in full and routed 51 of 51 extracted groups in coverage/SRC-001 to the questions in synthesis/SYN-001. Expanded all unit ranges in both directions. The only unassigned nonblank source lines are two section headings in 016 (683, 724). Locator and assignment coverage do not settle the meaning of the claims. SRC-005 holds the earlier reading limits. The rest of the map is open.
+Works 05 and 06 produced synthesis/EVD-001 and EVD-002. The period converter, monthly ledger and fiscal headline ask different questions. The foreground queue does not prove host admission. Static observations only. Work 13 revised architecture/ENDO-002 and supplied ENDO-004. All 36 role and subject rows resolve with contiguous distinct child indices. Work 04 retains this as a candidate pending separate challenge.
 
 ## Next action
 
-Test ARCHITECTURE and architecture/ENDO-001 through 003 against the four lookup changes in the directory plan and the alternatives in SYN-001. Bind role-specific coverage, current versus target use and exact reverse lookup. Submit the resulting candidate separately to Work 14. Continue direct study and the M/V/E synthesis on cumulative amounts. The shared host case is a boundary test, not a deployment claim.
+Review ARCHITECTURE and architecture/ENDO-001 through 004 on this tree against verification/ENDO-001. Record defects and disposition before relying. In parallel reconcile synthesis/SYN-001 M with V and E, starting with EVD-001, the period guide, IN-0087/0088 and coverage/SRC-001 D6–D7 and W2–W5. Recheck new deltas against sources/SRC-005. Retain the remaining reading and independence limits. No operational compatibility verdict.

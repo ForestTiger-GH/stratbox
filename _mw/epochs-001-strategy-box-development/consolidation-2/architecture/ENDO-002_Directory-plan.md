@@ -32,10 +32,10 @@ Locate promises by the affected object. Quality, access and failure obligations 
 
 | `03-How/` | Proposed children in reading order |
 | --- | --- |
-| `01-Stratbox/` | `01-Discovery-and-preparation/` · `02-Collection-and-decoding/` · `03-Interpretation-and-alignment/` · `04-Integration-and-calculation/` · `05-Execution-and-evidence/` · `06-Edition-and-delivery/` · `07-Monitoring-and-recovery/` |
+| `01-Stratbox/` | `01-Discovery-and-preparation/` · `02-Collection-and-decoding/` · `03-Interpretation-and-alignment/` · `04-Integration-and-calculation/` · `05-Execution-and-evidence/` · `06-Edition-and-delivery/` · `07-Monitoring-and-recovery/` · `08-Recipient-verification/` |
 | `02-Forecast/` | `01-Import-and-comparison/` · `02-Calculation-and-revision/` · `03-Discussion-and-approval/` · `04-Handoff-and-reopening/` |
 | `03-Engine/` | `01-Host-startup-and-attachment/` · `02-Web-access-and-sessions/` · `03-Submission-and-supervision/` · `04-Outcome-recovery/` |
-| `04-Desktop/` | `01-Activation-and-connection/` · `02-Selection-and-dispatch/` · `03-Editing-and-inspection/` · `04-Restart-and-reconciliation/` |
+| `04-Desktop/` | `01-Application-activation/` · `02-Selection-and-dispatch/` · `03-Editing-and-inspection/` · `04-Local-history-and-restart/` · `05-Host-attachment/` |
 | `05-Mobile/` | `01-Session-and-refresh/` · `02-Background-and-resume/` · `03-Review-and-submission/` |
 | `06-Plugins/` | `01-Discovery-and-activation/` · `02-Binding-and-use/` · `03-Replacement-and-cleanup/` |
 
@@ -58,10 +58,10 @@ Views can share an element. Follow a concrete request through units, processes, 
 
 | `05-LLD/` | Proposed children in reading order |
 | --- | --- |
-| `01-Stratbox/` | `01-Issue-and-revision-selection/` · `02-Source-methods/` · `03-Period-and-unit-rules/` · `04-Plan-and-value-lifetime/` · `05-Selective-recomputation/` · `06-Edition-commit-and-recovery/` |
-| `02-Forecast/` | `01-Cell-identity-and-matching/` · `02-Scenario-evaluation/` · `03-Revision-conflicts/` · `04-Review-decision-binding/` |
-| `03-Engine/` | `01-Session-and-resource-binding/` · `02-Request-acceptance/` · `03-Job-and-artifact-state/` · `04-Event-replay-and-recovery/` |
-| `04-Desktop/` | `01-View-state-and-response-order/` · `02-Draft-and-preview-guards/` · `03-Session-reattachment/` |
+| `01-Stratbox/` | `01-Issue-and-revision-selection/` · `02-Source-methods/` · `03-Period-and-unit-rules/` · `04-Plan-and-value-lifetime/` · `05-Selective-recomputation/` · `06-Edition-commit-and-recovery/` · `07-Delivery-and-reader-evidence/` |
+| `02-Forecast/` | `01-Cell-identity-and-matching/` · `02-Scenario-evaluation/` · `03-Revision-conflicts/` · `04-Review-decision-binding/` · `05-Import-and-package-compatibility/` |
+| `03-Engine/` | `01-Session-and-resource-binding/` · `02-Request-acceptance/` · `03-Job-and-artifact-state/` · `04-Event-replay-and-recovery/` · `05-Web-session-and-disclosure/` |
+| `04-Desktop/` | `01-View-state-and-response-order/` · `02-Draft-and-preview-guards/` · `03-Session-reattachment/` · `04-Activation-validation/` |
 | `05-Mobile/` | `01-Cache-validity/` · `02-Pending-actions-and-replay/` · `03-Notification-and-session-resume/` |
 | `06-Plugins/` | `01-Provider-resolution/` · `02-Scoped-resource-access/` · `03-Receipt-and-release-rules/` |
 
@@ -71,7 +71,7 @@ A mechanism census is derived from the actual target separately. For every dedic
 
 | `06-Science/` | Proposed children in reading order |
 | --- | --- |
-| `01-Stratbox/` | `01-Economic-measurement/` · `02-Publication-and-vintage-evidence/` · `03-Comparability-and-geography/` · `04-Inference-and-reconstruction/` · `05-Reproducibility-and-cost/` |
+| `01-Stratbox/` | `01-Economic-measurement/` · `02-Publication-and-vintage-evidence/` · `03-Comparability-and-geography/` · `04-Inference-and-reconstruction/` · `05-Reproducibility-and-cost/` · `06-Release-and-receipt-evidence/` |
 | `02-Forecast/` | `01-Assumptions-and-information-sets/` · `02-Table-interpretation/` · `03-Revision-and-agreement-semantics/` |
 | `03-Engine/` | `01-Authority-and-work-lifetime/` · `02-Coordination-and-failure-models/` · `03-Execution-placement/` |
 | `04-Desktop/` | `01-Analytical-interaction/` · `02-Feedback-and-error-recovery/` |
