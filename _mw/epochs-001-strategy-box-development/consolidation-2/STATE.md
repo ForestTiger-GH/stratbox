@@ -1,21 +1,21 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Challenge the five Science readings on an unchanged report
-- Subject Stratbox index comparisons, controls and reuse, Engine recurring checks and Desktop monitoring
-- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
-- Practice Evaluation, Verification & Challenge
+- Stage SYNTHESIS
+- Phase Reconcile what a second analyst can infer and authorize
+- Subject Science across the six subjects, with a separate Work 18 review of the unchanged report still open
+- Work 10, RESEARCH_CORPUS_SYNTHESIS
+- Practice Knowledge Engineering & Synthesis
 - Evidence cut S at `8dd5bc5f7c5713098bc08dd3e28b17742758e59e`, W per BASELINE, method per METHOD-ROUTER
 
 ## Established
 
-Under DEC-024 the five new readings and their routes are candidates in docs tree `0aa8cd15782e568c8722687700f6efb68121bc30`. The other 42 Science articles retain their bounded status through DEC-023.
+SRC-045 and SYN-045 account for 1,205 lines in IN-0049 across 240 groups. A task may belong to its own author before a result exists. SRC-047 and SYN-047 cover 265 lines of IN-0079 across 119 groups. The eight notebook members match all 594,292 loose bytes. Three named profile comparisons disagree if reached. No execution is implied.
 
-Producer checks in coverage/SRC-044 cover 216 cells, six complement bounds, 125 histories and eight desktop cases. The earlier breakdown remains on its own edition after a full replacement loses one control.
+The five readings in `d7bb622758ad434421b9e81ae29b8c5c0ba58bae` await their separate verdict. DEC-023 retains the earlier bounded use.
 
 ## Next action
 
-Start from docs alone and follow the unchanged report. Then reverse-check SRC-044, ENDO-013, SYN-041, verification/EVD-010 and VRF-026 on the same publication. Route defects to their owners before admission. Reconcile the agreement evidence with SYN-043, 035 and 037, continuing across Science under DEC-005.
+Compare SYN-045 and 047 with SYN-003, 035, 037 and 043. Vary the electorate, observation order, visibility, joint authority and effective calculation independently. Retain the versions in SRC-045 and 047. Reconcile the Work 18 finding on SRC-044 before relying on its five readings. Continue across Science per DEC-005.
 
 Check changes per sources/SRC-005. Retain the open routes of SYN-001, ENDO-002 and verification/ENDO-001. Remaining source transfer, cross-product composition and the final LLD examination and audit are open.
