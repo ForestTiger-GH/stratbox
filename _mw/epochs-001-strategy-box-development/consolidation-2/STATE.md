@@ -1,19 +1,19 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SYNTHESIS
-- Phase Assess where an execution can move without changing the answer
-- Subject Engine placement and statistical work, cost, recovery and sharing
-- Work 12, THEMATIC_RESEARCH_SYNTHESIS
-- Practice Knowledge Engineering & Synthesis
+- Stage KNOWLEDGE_ARCHITECTURE
+- Phase Review the new scientific question on execution placement
+- Subject Engine 03 at ENDO-006 and the shared cost of statistical work
+- Work 14, KNOWLEDGE_PRODUCT_ARCHITECTURE_REVIEW
+- Practice Evaluation, Verification & Challenge
 - Evidence cut S at `8dd5bc5f7c5713098bc08dd3e28b17742758e59e`, W per BASELINE, method per METHOD-ROUTER
 
 ## Established
 
-VRF-007 through 009 separately examined the six reading tasks. DEC-007 admits those uses only on docs tree `7c61326eddddfcc4ce1bb059d6a81391c52e0b3b`. The original quarterly case remains the limit of accepted target work through How.
+DEC-007 preserves the first six admitted tasks. Work 12 completed the IN-0093 reading in coverage/SRC-010, including both failed historical controls. SYN-009 reconciles O and W11 with the earlier themes under Work 10. Work 13 proposed ENDO-006. The incompatible origin predicates require a separate current-use check.
 
 ## Next action
 
-Resolve IN-0093 at SYN-007 beyond the four previously selected spans, starting at lines 1–22, including implementation cuts and contradictory outcomes. Reconcile with W11 and SYN-008. Review the additional Engine 03 scope before assembly. Keep extension of target obligations behind the wider scientific reading.
+Review ENDO-006 blob `5b26569616690c567852fd40b5cddb08b18e0fd2` against SYN-009 and SRC-010 and decide the formation scope before Work 16. Continue related O and V readings at IN-0085 and IN-0086 independently. Finish separate checking of the current Desktop guide in the DEC-001 scope. Keep broader target refinement behind Science.
 
 Check changes per sources/SRC-005. Retain the open routes of SYN-001, ENDO-002 and verification/ENDO-001. Remaining source transfer, cross-product composition and the final LLD examination and audit are open.
