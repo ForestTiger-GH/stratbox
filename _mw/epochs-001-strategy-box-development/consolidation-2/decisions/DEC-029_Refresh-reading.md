@@ -1,0 +1,9 @@
+# Interpreting a dated zero
+
+Under DEC-005 and DEC-028 the documentation controller admits the six Science articles identified in coverage/SRC-054 and the joint reading at `1a2c3fb2beb4877fac25f6718dca35465b170296` for the questions in ENDO-015. Docs tree `863439bd15fd2e9a6f18128b24ec98afb4eabf82` stands unchanged through ee5d7dfc. The earlier 53 retain their limited uses. Keep the failed first reading and VRF-031 with the former edition.
+
+VRF-032 re-examines the revised tree and the assumptions needed to reuse the four unchanged articles. I checked the scope, identities, arithmetic and competing event orders against it. At capacity two, 490 schedules fit with releases first and 305 fit with acquisitions first. A bound that rejects a longer holding time just because it misses exact equality would lose valid explanations at both higher peaks. The corrected thresholds preserve them. The moved transport heading now also agrees with the two sets of rows. A matching amount cannot decide whether a paste refers to the same observation.
+
+Retaining the joint reading is warranted because the compact zero can represent an absent contribution, an exact cancellation or a small positive amount. A permitted reconstruction can resolve a historical question that repeating a request cannot settle. The separate reviewer had no authorship or repair role. Prior knowledge of the failure, common AI reasoning and shared upstream evidence limit independence. This use establishes no client behavior, release eligibility, statistical validity or infrastructure guarantee. Apply the reopening conditions in VRF-032.
+
+SYN-059 now distinguishes the four regional and national accounts, including 6,286 supplements and 12,245 open obligations under the selected classification. That comparison preserves the example in Release 03. The further questions of ENDO-016 require separate review.
