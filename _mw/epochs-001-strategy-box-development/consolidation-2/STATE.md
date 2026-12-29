@@ -1,19 +1,19 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage KNOWLEDGE_ARCHITECTURE
-- Phase Review the new scientific question on execution placement
-- Subject Engine 03 at ENDO-006 and the shared cost of statistical work
-- Work 14, KNOWLEDGE_PRODUCT_ARCHITECTURE_REVIEW
+- Stage VERIFICATION
+- Phase Check the versioned local recovery guide and resolve the Engine Science extension
+- Subject Current Desktop operation under DEC-001, with unrelated worksheet evidence kept separate
+- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
 - Practice Evaluation, Verification & Challenge
 - Evidence cut S at `8dd5bc5f7c5713098bc08dd3e28b17742758e59e`, W per BASELINE, method per METHOD-ROUTER
 
 ## Established
 
-DEC-007 preserves the first six admitted tasks. Work 12 completed the IN-0093 reading in coverage/SRC-010, including both failed historical controls. SYN-009 reconciles O and W11 with the earlier themes under Work 10. Work 13 proposed ENDO-006. The incompatible origin predicates require a separate current-use check.
+The local continuity candidate at docs tree `6ae56da96563b4a9031774e8f134acde6d484b06` has publication routes and a Work 15 account in coverage/EVD-002. Article `0277d425ce984d2f9c11c98ce277eeb937fbe143` distinguishes W, its specified H and the later S. Work 06 in synthesis/EVD-003 separately resolves why the native origin predicates can conflict at S. No current guide relies on that study yet.
 
 ## Next action
 
-Review ENDO-006 blob `5b26569616690c567852fd40b5cddb08b18e0fd2` against SYN-009 and SRC-010 and decide the formation scope before Work 16. Continue related O and V readings at IN-0085 and IN-0086 independently. Finish separate checking of the current Desktop guide in the DEC-001 scope. Keep broader target refinement behind Science.
+Examine the Desktop guide with Work 18 then Work 19 against DEC-001 and the actual W and H versions. VRF-010 and DEC-008 admit the Engine 03 scope on `fb141481`. In parallel form and verify that Science extension. Continue IN-0085 and IN-0086 under O and V. DEC-007 remains the last joint scientific admission. No new target obligations.
 
 Check changes per sources/SRC-005. Retain the open routes of SYN-001, ENDO-002 and verification/ENDO-001. Remaining source transfer, cross-product composition and the final LLD examination and audit are open.

@@ -1,0 +1,114 @@
+# Current Desktop case history and local recovery
+
+**Find the original run before you repeat a request.** A Desktop case can say *running* before an analytical task starts. A task can write a file before Desktop saves its run identifier. After an interruption the same case card can fit either sequence.
+
+This guide covers local foreground work in Strategy Box Windows `0.2.1` at `4348d8f3`. It describes the implementation and expected behavior for an analyst and a workspace operator. The application specifies Stratbox `26.1221.2053`. The core behavior described here uses the corresponding version at `e16defe2`. Stratbox `26.1229.1437` at `8dd5bc5f` is a separate revision. Check the actual environment before applying these instructions. No installed combination or live recovery is certified here.
+
+## Contents
+
+1. Launch options and the workspace that holds the run.
+2. An offline workbook request and the points where it can be refused.
+3. Case identity, progress and loss of the live view.
+4. Cancellation and the effect of closing the window.
+5. Restart, interrupted cases and missing references.
+6. Result coverage and verified file opening.
+7. History limits and loss of access.
+
+## 1. Launch and workspace identity
+
+Use the original installation, runtime history and workspace for recovery. Confirm permission to read the inputs and write local state, working files and results **before launch**. Startup can create directories and reconcile old executions. An operator limited to reading a snapshot should stop before that step.
+
+| Entry | Action | Check |
+| --- | --- | --- |
+| AppDock | Open the managed Desktop application in its assigned environment. | The entry checks the activation context, world, surface, package bindings and shared environment. A configuration refusal can exit with code 2 before the window opens. Check the activation and bindings with the environment owner. |
+| Standalone development | Outside an active AppDock context, use `python -m stratbox_windows --standalone-dev-root "C:\Analysis"` with your approved directory in place of the example. | The supplied directory is the workspace. A present AppDock activation takes precedence. Without either input startup fails. Switching entry routes can change where Desktop looks for history. |
+| Diagnostics | Use `--diagnose` for the AppDock check or `--no-gui` for ordinary diagnostics with the appropriate launch inputs. | A completed diagnostic prints JSON and exits with 0 for success or 2 for failure. It skips loading the analytical catalog. A successful check alone cannot establish that the workbook request will run. |
+
+Desktop declares Python 3.11 or later, PySide6 6.6 or later and the core extras `http`, `dataframe` and `excel`. The escrow task also lists `excel-legacy` among its local extras. Verify support for the actual workbook format. The Desktop package declaration alone leaves that extra unconfirmed. Passing the managed entry checks cannot verify installed package contents.
+
+In Settings, open the workspace page. Compare the **workspace root**, schema, data root selector and status. In a managed session a selected data root can override the activation selection. A schema can derive a workspace below a selector. Use the resulting workspace root for every path below. Availability means the directory exists. A schema's writable flag alone gives no evidence that a write will succeed.
+
+The local client uses the SHA-256 digest of the resolved root path string as its workspace identifier. Moving a tree can break the match. Replacing the contents at the same path can preserve it. Check the original data and access separately.
+
+## 2. Offline escrow history and early refusal
+
+For a single issue, prepare one valid escrow publication dated 1 June 2026 in an input directory under the workspace. Select the escrow account history scenario on the left. The scenario `scenario.atomic.escrow.history.export` runs one step, `step.main`, for the analytical task `escrow_history`. The field names below identify the underlying settings. Check the full right-hand parameter panel because earlier values can be restored and the center summary abbreviates them.
+
+| Setting | Example choice | Effect |
+| --- | --- | --- |
+| Result directory, `target_dir` | Select a writable `exports` directory inside the workspace. | The client records the output scope relative to the workspace. Keep inputs and results outside the reserved `.stratbox-desktop` profile. |
+| Required issues, `issues` | Enter `2026-06-01`. Leave the start and end dates empty and the region list blank. | The issue list supplies the dates required. Blank regions use the latest publication basis. Use distinct comma-separated ISO dates within any bounds you do set. |
+| Offline originals, `originals_dir` | Under advanced settings choose the folder containing `escrow_01062026.xlsx`. Leave `publication_index` empty. | Desktop scans the immediate directory. It recognizes XLSX names with an ISO date in the stem or the exact `escrow_DDMMYYYY` stem. It needs 1 to 1,000 recognized files with distinct dates. A recognized name does not validate the contents. |
+| Source refresh, `refresh` | Turn it off. | The folder selects offline mode. A saved publication index also selects offline mode and must be an existing `.htm` or `.html` file in the workspace. Clearing both offline fields with refresh off selects update mode. |
+| Output and partial results | Select `XLSX` for `output_format`. Enable `allow_partial` for the comparisons in §6. | A workbook with incomplete coverage may be returned. Clear the partial option if incomplete history must block delivery. |
+
+Use the run control in the center once. Follow the point of refusal before deciding to submit again.
+
+- A busy window refuses another scenario. A closing window stops accepting work. A blank required result directory can return you to the parameter form before case creation. Saved preferences alone show no submission.
+- After case creation the worker can reject an unavailable workspace, duplicate workbook dates, a refresh request with offline files, an out-of-range issue or a path outside the root. The case and step can already show a start. Inspect the step message. A specific rejection during request construction or preflight precedes analytical submission. Correct that input before trying again.
+- An admissible analytical preflight confirms the request checks. It reserves no run, verifies no workbook data and guarantees no delivery. A generic failed case or a missing reply leaves the failure point open. Use §§3–5 before any repeat.
+
+## 3. Case identity and lost observation
+
+Select the original card in the center history. In the case panel compare scenario, author, parameter summary, step status and message. Once an execution view exists, the execution details include a run ID. Keep that ID with the original workspace, task and output scope. A scenario identifies a reusable choice, a case identifies one Desktop attempt and a run identifies an execution.
+
+| Last evidence | What could have happened | Next check |
+| --- | --- | --- |
+| Only the form or a local assignment is visible | Desktop can create a review assignment for the identified author when the case is queued, before its worker starts. | Find the original case. An assignment, presence indication, background setting or surface hint supplies no confirmation of a running task. |
+| A queued case or a running step has no execution details | The worker may still be checking inputs. It may also have submitted successfully while Desktop has yet to store the reference. | If the original process is alive, return to that case and wait for an update. If it has stopped, use §5. Preserve uncertainty unless there is positive evidence of an early refusal. |
+| The execution details contain a run ID | The local client obtained a handle. The core starts a worker thread before returning it. The saved reference combines workspace ID, kind `analytical_task`, task ID, run ID and output scope. | Record the identity while authorized. Compare the same run on return. A reference alone gives no final outcome. |
+| A completion event appears | Cancellation and partial results can also produce a completion event. | Read the final step and execution outcome, then coverage and deliveries in §6. |
+
+Selecting another case changes the view. It sends no cancellation. The worker checks for results and progress with a half-second sleep between unfinished polls. The display can skip unchanged observations. A percentage requires an exact positive logical command total. An open total, different update revisions or a missing estimate prevents a reliable time-to-completion inference. Even all commands settled can leave result confirmation outstanding.
+
+A case and step key prevents repeat submission under that key in the same live client. A fresh case or client can bypass that protection. A new run changes the delivery identity even with identical inputs. Losing the window or access to it supplies no proof that an independent process accepted responsibility for the work.
+
+## 4. Cancellation and window closure
+
+For a deliberate stop, select the running case and use its cancellation control. The control appears with an execution view outside the finished and interrupted phases. It becomes disabled when the view records a cancellation request. The coordinator directs a case-specific request only to the matching active worker.
+
+The worker can stop before the step or after preflight and before submission. After submission it forwards a pending request once in the polling loop and keeps looking for a result. The handle can already be finished. Wait for the final outcome. A cancelled run can retain confirmed files. Check those files before interpreting the effect or starting a replacement.
+
+**Closing a busy window requests cancellation too.** The window stops accepting work, defers close while the worker is busy and tries again when idle. This can act before a case cancellation button appears. Client shutdown requests cancellation of remaining active handles and waits for their results. Normal close saves local history. There is no fixed time bound here. Forced termination can bypass both the wait and the save. Treat the next launch as recovery.
+
+## 5. Restart and interrupted history
+
+Return to the same authorized environment and output location. On startup Desktop loads its local case, event, artifact, log and assignment lists. It checks queued and running cases and any case with an interrupted execution view. **This is a result lookup.** It does not resume a thread or submit a replacement.
+
+| Lookup condition | Recorded result | Safe response |
+| --- | --- | --- |
+| A full analytical reference matches a finished result | Desktop replaces the execution view, maps the outcome to the case, updates running or interrupted steps and merges recovered file references. Pending, failed or warning steps can keep the case at warning even after a successful run. | Compare run ID, steps, coverage and current file checks. Older file entries can remain in the merged list. |
+| The reference exists but the root differs, the workspace is unavailable or the result cannot be confirmed | A handled lookup failure leaves a warning. An unfinished view becomes interrupted and loses active work and its estimate. Running steps become interrupted. | Check the actual root and original access. A later startup with the interrupted reference and correct workspace can try again. A displayed finish time can mark reconciliation itself. |
+| The eligible case has no execution reference | Desktop records a warning. It has no execution identity for an exact lookup. After this change the warning alone does not trigger another startup check. | Keep the outcome unresolved. Ask an authorized operator to reconcile the original records and any deliveries. Repeating the request creates a separate attempt. |
+| A direct action has lost its live handle and cached view | A fresh client cannot reopen that kind through the analytical result route. | Use evidence specific to that action. A run ID alone is insufficient. |
+| A failed case already has a finished view | Ordinary startup skips it. A handle exception can be cached as a finished failure even if delivery occurred before the final record failed to close. | Where effects matter, request an authorized check of the exact analytical run before repeating it. Restart alone may leave the failure unchanged. |
+
+For an operator with access to the original analytical workspace, the core lookup is `open_result(task, run_id)` with the same profile and output root. For this example the profile is `.stratbox-desktop/analytical` under the workspace and the output root is `exports`. The recovery path checks stored identity and delivery evidence and can update the checkpoint or final manifest. It requires permission for those changes. An exact reopen can sometimes recover a successful delivery after a failed handle return. If proof is missing or inconsistent, retain the unresolved status and avoid editing history, guessing identifiers or replaying the work.
+
+The five history files are replaced separately. A damaged list can appear empty, a malformed row can be skipped and a missing case ID can be regenerated. A missing case, event or assignment therefore cannot rule out a core run. No single save covers both histories.
+
+## 6. Result coverage and file handoff
+
+Inspect the execution summary for the outcome and coverage. Use the details to separate known inventory, required positions, confirmed items, missing items and positions without observations. Inspect diagnostic codes when present. For the one-step scenario, `succeeded` maps to success, `partial` and `unknown` to warning, `cancelled` to cancelled and `failed` to failed. A coverage status of `unknown` can accompany a known partial execution.
+
+These examples assume the same valid June workbook, the latest regional basis, partial results allowed and otherwise satisfactory inputs. In the last row the saved index lists June alone.
+
+| Required issues | Publication index | Execution | Coverage | Primary delivery |
+| --- | --- | --- | --- | --- |
+| 1 June 2026 | None | Succeeded | Complete | Workbook |
+| 1 May and 1 June 2026 | None | Partial | Unknown | Workbook |
+| 1 May and 1 June 2026 | June only | Partial | Partial | Workbook |
+
+The last two requests can look alike on a case card. Without the index the missing local May file leaves publication coverage uncertain. With the example index the available inventory establishes a gap against the two requested dates. Neither workbook justifies claiming both issues.
+
+Use the case's first-artifact control. It prefers a primary delivery, falling back to the first recorded artifact. For an analytical file, Desktop looks up the path in its records and checks the delivery reference against the result, the location under the original output scope, file size and SHA-256 before handing the path to the operating system. For this example expect `exports/escrow_history/<run_id>/Escrow Accounts.xlsx` relative to the workspace. A refusal can mean changed bytes, a missing or relocated file, an unconfirmed reference or the wrong workspace. Preserve the discrepancy. Opening a similarly named file manually bypasses this check.
+
+The check describes the bytes at handoff. A subsequent external read can see different bytes. A log opens separately and supplies no equivalent proof of delivery. Desktop requests one result page with a limit of 50 deliveries and a 131,072-byte budget. Only available rows become file references. It does not follow a continuation offset here. A missing link cannot settle whether another delivery exists. Ask the authorized operator for the original run's full product evidence.
+
+## 7. History access and revoked observation
+
+A review assignment, workspace digest or previously visible case grants no access rights. If permission has been revoked, stop reading, opening, cancelling and repeating work under the former permission. Refer the unresolved outcome to a currently authorized operator. A stale card cannot establish present access, continued execution, cancellation or delivery.
+
+For an authorized integration reader, the bounded history projection `stratbox-windows.case-history/1` relies on the caller to supply currently visible case IDs. It filters by that set and pages cases in reverse store order. The default is 25 from offset zero, with page sizes from 1 to 100. `total_cases` counts allowed cases and `next_offset` continues the case list. The event and artifact lists each stop at ten times the requested page size. Neither has a separate continuation here.
+
+A returned case can carry run, action, phase, outcome, coverage and diagnostic codes. An artifact entry gives a recorded delivery name, role, digest and size. The projection omits local paths and free-text event bodies. It neither rechecks file bytes nor decides whether supplied permissions are still valid. An absent row can reflect filtering, paging, a missing reference or lost history. An empty page cannot answer whether some other user ran the task or whether an earlier delivery still exists.
