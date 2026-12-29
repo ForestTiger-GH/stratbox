@@ -1,0 +1,9 @@
+# Reliance on a national selection
+
+Under DEC-005 and 030 the controller admits the six additional Stratbox Science readings identified in SRC-059 at `047125bd687adda653cfed198ec39575df24c791`, docs tree `acb6593ada41a09f9213047f51a3670cd2ed9718`, unchanged through `7768b333763b8472ac4dc2296e15b53b4757907a`. Retain the earlier 59 readings within their existing limits. This decision covers the combined national example, direct lookup and interpretation of the stated conditional tests.
+
+The separate analyst in VRF-034 had no production role. I compared the actual candidate, the 78 contributions, denominators, membership and all 88,704 disclosure classifications with that reconstruction. The independent count of 71 tables with no possible unit exchange agrees with the enumeration. Both reconstructions separate 262 open obligations under the stated assumptions from the extra gap under a substitution. Filtering out a whole indicator before counting its monthly reports can drop 996 report cells even with no change to monthly publication. These distinctions justify the separate readings over a single list of displayed totals.
+
+Common upstream evidence, a shared model family and knowledge of the brief limit the independence of this result. This comparison conveys no permission to infer or disclose missing observations, no confirmation of issuer practice, recipient delivery or actual operation. Retain the recheck conditions of VRF-034 and SRC-059. The additional questions in ENDO-017 require their own review and decision.
+
+At this reconciliation the two method heads and W match their bound revisions. S through 7768b333 changes only the two commissioned areas. The research tree is still `f9d34eaa37db215cd18143bb0f5ce091c588926c`. New evidence reopens affected uses per sources/SRC-005.
