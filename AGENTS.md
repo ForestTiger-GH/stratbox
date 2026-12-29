@@ -13,7 +13,7 @@ Strategy Box как проект шире этого репозитория: п�
 1. прочитай `README.md`;
 2. прочитай этот файл;
 3. открой `_mw/AGENTS.md` — паспорт центрального инженерного workspace Strategy Box, физически размещённого в этом репозитории;
-4. при задаче сведения знаний открой `_mw/epochs-001-strategy-box-development/consolidation/README.md`, его `STATE.md`, `CYCLE.md` и `METHOD-ROUTER.md`;
+4. For knowledge consolidation open `_mw/epochs-001-strategy-box-development/consolidation-2/` and read `STATE.md`, `PROGRAM.md`, `README.md` and `METHOD-ROUTER.md`. Follow the current task to its evidence and assembly contract.
 5. затем читай только те текущие product owners, документацию, код и тесты, которые нужны для конкретной задачи.
 
 Не восстанавливай текущую архитектуру по именам файлов, истории чатов или старым заметкам, если есть прямой текущий владелец.
@@ -22,7 +22,7 @@ Strategy Box как проект шире этого репозитория: п�
 
 - runtime и библиотечная реализация core: `src/stratbox/`;
 - упаковка и зависимости core: `pyproject.toml`;
-- Documentation under `docs/` is reserved for the next knowledge consolidation. The original archive is in `docs_old/1.0/`. The previous knowledge collection is in `docs_old/2.0/`. Current core behavior belongs to `src/stratbox/` and `tests/`.
+- `docs/` is the destination of the unified Strategy Box documentation program. The original archive is in `docs_old/1.0/`. The previous knowledge collection is in `docs_old/2.0/`. Current core behavior belongs to `src/stratbox/` and `tests/`.
 - проверочный контур core: `tests/` и `scripts/`;
 - центральный Strategy Box Research/Work/provenance workspace: `_mw/`.
 
@@ -52,14 +52,13 @@ pytest -q
 
 Research, заметки и workspace-only изменения не требуют имитации продуктового тестирования, если код и упаковка не менялись.
 
-## Knowledge Product и подготовка цикла
+## Unified Strategy Box documentation
 
-**Owner's concrete LCD clarification (2026-10-12):** `docs/lcd/` must include drafted target-language class, function/interface, type and module sketches or code stubs for scopes where these materially prepare implementation. Scope and candidate/accepted status are mandatory. Never treat design snippets as current product code or use documentation authority to edit product implementation.
+The active documentation program is `_mw/epochs-001-strategy-box-development/consolidation-2/`. Start or resume it only under a direct commission. Use its one checkpoint and bound Work instructions. Its six documentation roles end at verified Low-Level Design (LLD). The scope covers Stratbox, Forecast, Engine, Desktop, Mobile and public plugin contracts. Engine owns the target application runtime independently of the Windows UI. Documentation scope grants no authority to move code, create deployables or adopt product decisions.
 
+Keep the earlier `consolidation/` records, both documentation archives and historical research read-only. Reassess their content, including unresolved coverage and independent review. Earlier instructions to continue the old checkpoint or produce LCD do not apply to this program. Exclude Code-Level Design (CLD), planning and implementation. Establish current behavior at the component that implements it.
 
-The previous Knowledge Product, archived in `docs_old/2.0/`, contains substantive Science, Current HOW, qualified Target WHAT/HOW, Architecture and selective LDD. **Owner clarification (2026-10-12):** the complete Knowledge route also includes selective `docs/lcd/` for **Low Code Design**, a bounded implementation-readiness model distinct from existing **Low-Level Design** in `docs/ldd/`. This is a documentation scope clarification, not an approval of physical implementation decisions. It remains PARTIAL: source-unit semantic completeness, independent reverse verification and blind Research Amputation have not been passed. `_mw/epochs-001-strategy-box-development/consolidation/` owns the 566-source census, provenance ledgers, dispositions and checkpoint. `docs_old/` and historical Research remain preserved inputs at present, but `docs/` must stay readable and navigable if they are subsequently removed. All new publication must place material arguments and counterexamples in `docs/`, with no links back to disposable Research/Work/legacy material. Current implementation claims require direct code evidence and scope limits.
-
-Следующий полномасштабный непрерывный агентный цикл выполняется по применимым MADARAII Work-инструкциям, привязанным в `consolidation/METHOD-ROUTER.md`, и запускается отдельным прямым поручением. Агент сохраняет промежуточное состояние и проходит тематические проверки без искусственных пауз, но не принимает несанкционированные Product Decisions. Публичные результаты автономны: допускаются только общие упоминания методологии MADAR и абстрактных внешних ИИ-агентов; прямые адреса и специфика иных методологических или когнитивных проектов не публикуются. Исходные исторические исследования не редактировать ради стилистической зачистки. Закрытые реализации расширений и их внутренние сведения не переносить в открытый репозиторий.
+Keep documentation self-contained. Refer to external methods only generically and describe AI clients in neutral terms. Keep confidential integrations, identifying operational details and private source references out of all repository material, including Work records, examples and commit messages.
 
 ## Owner rule: research-independent maintained Knowledge (2026-10-12)
 

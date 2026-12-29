@@ -20,8 +20,8 @@ AppDock — отдельный внешний проект. Strategy Box мож�
 - Human Commission: 2026-10-09 — подготовить единый Knowledge Product и непрерывный агентный цикл, не начиная саму консолидацию.
 - Scope clarification: 2026-10-06 — один общий `_mw` используется для Research и Work по `stratbox` и `stratbox-windows`; дублирование каталогов и исследований между репозиториями не требуется.
 - Initial core baseline before workspace realization: `stratbox@72345991b2db272493e5d7c512c0f01ab32ca9b5`.
-- For continuous Knowledge Work, use the applicable instructions, FOUNDATION and the examples profile specified in `epochs-001-strategy-box-development/consolidation/METHOD-ROUTER.md`. The filename rules below govern new workspace documents.
-- `consolidation/` specializes the active epoch. This passport retains responsibility for workspace architecture.
+- For continuous Knowledge Work use the instructions, FOUNDATION and Examples edition bound in `epochs-001-strategy-box-development/consolidation-2/METHOD-ROUTER.md`. Retain this passport at `_mw/AGENTS.md`, this active epoch and the filename rules below. The program specializes publication naming, fixed control names and design addresses.
+- `consolidation-2/` specializes the active epoch. This passport retains workspace responsibility. Resolve current Work at its STATE and evidence at the pinned input or its direct current owner.
 - Core product boundary: root `README.md`, `docs/`, `pyproject.toml`, `src/stratbox/`, `tests/` and `scripts/`.
 - Windows product boundary: current direct owners in repository `ForestTiger-GH/stratbox-windows`.
 
@@ -37,9 +37,10 @@ AppDock — отдельный внешний проект. Strategy Box мож�
 | --- | --- | --- |
 | Strategy Box core implementation | `stratbox/src/stratbox/` | текущая библиотечная реализация core |
 | Core packaging and dependencies | `stratbox/pyproject.toml` | текущая упаковка и dependency contract core |
-| Shared Strategy Box Knowledge Product | `stratbox/docs/` | Reserved for the next knowledge consolidation |
+| Shared Strategy Box Knowledge Product | `stratbox/docs/` | Unified English publication through Low-Level Design under the current program |
 | Historic core documents | `stratbox/docs_old/1.0/` and `stratbox/docs_old/2.0/` | Original archive and previous knowledge collection, respectively. Both preserve the original files. |
-| Knowledge consolidation Work | `stratbox/_mw/epochs-001-strategy-box-development/consolidation/` | отдельные циклы, census, source dispositions и checkpoints |
+| Knowledge consolidation Work | `stratbox/_mw/epochs-001-strategy-box-development/consolidation-2/` | Current program, checkpoint, source accounting and verification |
+| Earlier consolidation | `stratbox/_mw/epochs-001-strategy-box-development/consolidation/` | Preserved evidence and open questions for reassessment |
 | Core verification | `stratbox/tests/`, `stratbox/scripts/` | проверки и evidence core |
 | Windows surface implementation | `ForestTiger-GH/stratbox-windows` | текущая реализация Windows application/surface |
 | Future Strategy Box surfaces | их собственные репозитории после материализации | platform-specific реализация |
@@ -58,7 +59,7 @@ AppDock — отдельный внешний проект. Strategy Box мож�
 
 **Purpose:** сформировать проверенную исходную картину Strategy Box как системы, сохранить прежние материалы с честной provenance-семантикой и подготовить дальнейшее согласованное развитие core и application surfaces.
 
-**Current posture:** `ACTIVE / CONTINUOUS CONSOLIDATION / PARTIAL / INDEPENDENT LOSSLESS ASSURANCE OPEN`. The previous publication in `docs_old/2.0/` passed structural checks for historical-source hyperlink removal and isolated navigation before archiving. Historical Research, provenance and source Work remain separate from published knowledge. No Research original or temporary local state determines current Product authority. Product decisions and runtime implementation remain separately admitted/verified.
+**Current posture.** This epoch remains active. Recover the documentation program from `consolidation-2/STATE.md`. Preserve the limits of the archived publication, including outstanding independent semantic verification. Product authority and execution evidence remain separate.
 
 Повторное глобальное переоформление этой же работы не создаёт новую эпоху. Новая эпоха нужна при новом самостоятельном глобальном исходе или после явного закрытия текущей.
 
@@ -183,7 +184,7 @@ nor authority to create a record or change the product.
 8. Исторический материал сохраняется; неизвестное наследие не удаляется ради чистоты.
 9. Один класс текущего продукта имеет один основной текущий маршрут. Производные описания и Research не конкурируют с product owner.
 10. AppDock-side продуктовые решения остаются в собственном проекте AppDock; здесь фиксируется только Strategy Box-side интеграционная семантика.
-11. Общая архитектура Work-контура остаётся в этом паспорте; специализированный контур Knowledge consolidation имеет отдельные STATE, BASELINE, ARCHITECTURE и CYCLE ввиду собственного жизненного цикла и объёма.
+11. The documentation program maintains its specialized contract, state and evidence in `consolidation-2/`. Its controller is defined in `PROGRAM.md`.
 
 ## Authority and change boundaries
 
@@ -214,7 +215,7 @@ Research может устанавливать evidence, гипотезы, вы�
 1. прочитать корневой `AGENTS.md` репозитория `stratbox`;
 2. прочитать корневой `README.md`;
 3. открыть этот `_mw/AGENTS.md`;
-4. для Research открыть README точной нужной ветки; для Knowledge consolidation открыть `consolidation/README.md`, `STATE.md`, `BASELINE.md`, `ARCHITECTURE.md`, `CYCLE.md`;
+4. For Research open the exact branch README. For Knowledge consolidation open `consolidation-2/` in the active epoch. Read `STATE.md`, `PROGRAM.md`, `README.md` and `METHOD-ROUTER.md`, then resolve `BASELINE.md`, `ARCHITECTURE.md` and the required inputs for the next Work.
 5. определить фактический product owner исследуемого компонента;
 6. читать только необходимые текущие code/docs/tests owners этого компонента и нужные Research materials.
 
@@ -241,13 +242,11 @@ Research может устанавливать evidence, гипотезы, вы�
 - cold entry перестаёт однозначно разрешать владельцев и безопасный следующий маршрут;
 - физическая структура начинает расходиться с описанной здесь семантикой.
 
-## Prepared Knowledge Consolidation
+## Unified documentation program
 
-**2026-10-12 owner scope correction:** the active continuous Knowledge cycle must carry the product model beyond Science/WHAT/HOW/Architecture and useful LDD (Low-Level Design) into scoped **LCD (Low Code Design)** decision-closure and cold-implementer readiness. Keep the current `docs/ldd/` manuscripts intact and use `docs/lcd/` for justified implementation-near models; exact physical packages/repositories and unapproved Product Decisions remain open. This is a continuation of the existing Work Program, not a new Research generation or Product deployment authorization.
+Use `_mw/epochs-001-strategy-box-development/consolidation-2/` for the next commissioned consolidation. Its fixed entry names are `README.md`, `STATE.md`, `PROGRAM.md`, `BASELINE.md`, `ARCHITECTURE.md` and `METHOD-ROUTER.md`. Keep external method bindings in that router. Use the existing document grammar for other new Work records. Keep one current checkpoint. The prior route is read-only, including its operating instructions, assurance records and historical source IDs.
 
-Точка входа: `_mw/epochs-001-strategy-box-development/consolidation/README.md`. Там один текущий Work State и проверяемая процедура длительного последовательного сведения исходных Research, старой документации и прямых реализационных оснований в раздельные публикуемые роли. Подготовка маршрута не принимает содержательные обязательства продукта и не запускает автономную работу. Для запуска следующему агенту требуется отдельная Human Commission; в её рамках предусмотрено непрерывное исполнение с checkpoint/recovery без обязательных межэтапных запросов к пользователю.
-
-Keep external methodology references in `consolidation/METHOD-ROUTER.md`. Published product documentation stands on its own. Express relevant principles in Strategy Box terms, describe external AI agents neutrally and omit references to external methodological or cognitive materials. Preserve historical research files and keep protected implementation details out of public documents.
+A direct start or resume commission activates continuous documentation work in that directory and `docs/` only. Re-evaluate the entire available knowledge base. End at a verified Low-Level Design set across the six subjects. Earlier LCD instructions are historical. Neither CLD nor product development belongs to this program. Changing a documentation boundary does not relocate an implementation. Keep private details out of both published and working material.
 
 ## Owner rule: research-independent maintained Knowledge (2026-10-12)
 
