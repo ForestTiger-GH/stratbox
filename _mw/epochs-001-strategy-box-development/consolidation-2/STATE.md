@@ -1,19 +1,19 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Challenge the four additional readings and join the existing routes
-- Subject Evidence across a change of participant
-- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
-- Practice Evaluation, Verification & Challenge
+- Stage SYNTHESIS
+- Phase Compare the decisions a short description can and cannot distinguish
+- Subject From the operation on screen to the set selected for use
+- Work 10, RESEARCH_CORPUS_SYNTHESIS
+- Practice Knowledge Engineering & Synthesis
 - Evidence cut S at `8dd5bc5f7c5713098bc08dd3e28b17742758e59e`, W per BASELINE, method per METHOD-ROUTER
 
 ## Established
 
-Work 16 under DEC-013 formed the four additions on docs tree `11f81adca32072af12300c74b66c5e8b5f0b19d9` with the direct uses in coverage/SRC-018. Verified 42 reachable documents and 108 distinct direct links. DEC-012 is the last admitted joint reading.
+DEC-014 admits the four additional readings on docs tree `11f81adca32072af12300c74b66c5e8b5f0b19d9` under VRF-016. All 25 Science articles now have bounded decisions. SRC-019 and SYN-017 account for IN-0001–0003 at S. Verified the three source identities, all 326 lines and the selection and summary branches at W. A window of 100 recent events can lose an earlier notice after 25 ordinary four-event launches.
 
 ## Next action
 
-Test each direct entry and the joint path with the publication alone. Reverse to the I, B and N selections, check the unchanged users and resolve findings under ENDO-008 and VRF-015. Reconcile IN-0002–0003 and IN-0090 as available. Keep the separate edition and slot concerns of SYN-018 with E and H. Continue the Science priority of DEC-005.
+Compare U and L in SYN-017 with SYN-013, 016 and the functional treatment of IN-0090 as it becomes available. Join the E and H counterexamples of SYN-018. Resolve what changes the operation, the edition and the authority to act. Select the affected Science questions for Work 13 under DEC-005. Retain IN-0091 and IN-0095 as separate inputs to reconcile.
 
 Check changes per sources/SRC-005. Retain the open routes of SYN-001, ENDO-002 and verification/ENDO-001. Remaining source transfer, cross-product composition and the final LLD examination and audit are open.
