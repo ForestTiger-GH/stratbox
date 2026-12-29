@@ -1,0 +1,7 @@
+# Reliance on the monthly comparison after restart
+
+The documentation controller admits the four Science articles and their combined example in coverage/SRC-032 on `69659dedff353362ffea0f6333b0421772c178c2`, docs tree `41569f4131cec96bf8c5f4955e8489f67eb2d788`, within DEC-020. VRF-023 recovered the answers through the published routes before checking the twelve uses in reverse. The earlier cases under DEC-019 retain their own limits.
+
+A single successful reopening could be mistaken for continuity of every choice. The separate reading recovered all seven possible membership shares in the August example, reproduced the calendar on a different 400-year interval and distinguished the extra inventory member with and without a report. A saved form can leave the earlier operation uncertain even on a single device. Two serial changes can also conflict despite a successful version check. These distinctions support using the texts together without transferring authority between them.
+
+The program findings through `ece17cf9` leave the four articles unchanged. A reconstructed outcome, interrupted observation of a correction and a comparison across releases have their own scope in ENDO-012. A separate AI reviewer using the same model family and problem framing supports this bounded analytical decision. No assurance of actual release coverage, application behavior, presentation to users, data rights, or end-to-end operation follows. Apply the reopening conditions of VRF-023. Continue the subject-wide Science comparison under DEC-005.
