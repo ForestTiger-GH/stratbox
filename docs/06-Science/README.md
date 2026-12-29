@@ -13,6 +13,10 @@ Follow the reasoning across subjects. Each article supplies its own example. A r
 | [Mobile](05-Mobile/) | What is still knowable and permissible after suspension, disconnection or a delayed notice? |
 | [Plugins](06-Plugins/) | Can another provider meet the same guarantee for a new request or an interrupted operation? |
 
+## A table survives but a required result is missing
+
+First check [what another calculation can recover](01-Stratbox/07-Data-roles-and-transformations/01-Evidence-for-another-calculation.md) from the surviving material. Then recover [the obligations between results](01-Stratbox/08-Goals-and-result-evidence/01-Completion-of-a-request.md). A delivery may have its own [missing member](01-Stratbox/06-Release-and-receipt-evidence/01-Verifying-a-delivered-edition.md). Even a complete set of files can leave a statistical control unresolved.
+
 ## A revision leaves the forecast unchanged
 
 1. A corrected first quarter can change [the flow implied by a cumulative total](01-Stratbox/01-Economic-measurement/01-Quarterly-flows-from-cumulative-amounts.md). Check [the issue available at the time](01-Stratbox/02-Publication-and-vintage-evidence/01-Information-available-at-a-cutoff.md).

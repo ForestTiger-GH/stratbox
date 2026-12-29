@@ -1,19 +1,19 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SCIENCE
-- Phase Form two independent readings on transformations and goal completion
-- Subject Stratbox Science 07 and 08 on the admitted architecture
-- Work 16, SCIENTIFIC_KNOWLEDGE_CORPUS_ASSEMBLY
-- Practice Knowledge Engineering & Synthesis
+- Stage VERIFICATION
+- Phase Challenge the two new Stratbox Science readings on one publication
+- Subject Data roles and evidence of completion under DEC-011
+- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
+- Practice Evaluation, Verification & Challenge
 - Evidence cut S at `8dd5bc5f7c5713098bc08dd3e28b17742758e59e`, W per BASELINE, method per METHOD-ROUTER
 
 ## Established
 
-Work 04 reconciled VRF-013 with ENDO-007 at `dfb86a17`. The two questions are admitted for formation in DEC-011. Verification/EVD-003 checks the group and ancestry examples. The separate current study synthesis/EVD-004 limits inference from a closed flow result. The selected guide under DEC-003 retains its scope.
+Work 16 produced Stratbox 07 and 08 on docs tree `783f6645647c2f98aa6393e84ffb8c7c168b736b` with direct uses and limits in coverage/SRC-014. Verified the producer controls in verification/EVD-003, all 38 documents and 88 distinct direct links. DEC-010 remains the last admission of a joint scientific reading.
 
 ## Next action
 
-Apply DEC-011, SYN-012, the bound G and V ranges and the two independent tests in VRF-013. Form Stratbox Science 07 and 08. Expose both through the existing study and joint reading paths. Bind their direct grounds and verify the resulting edition. Work 12 on IN-0092 and IN-0084 continues independently under U and B. DEC-005 retains the owner's priority for Science across subjects.
+Examine the two reader jobs and combined routes with docs alone. Confirm the direct grounds at G and V after the cold reading. Use ENDO-007 and VRF-013 to challenge membership, recovery, reversibility, common evidence and changed duties. Repair and recheck before admission. Reconcile U, B and H contributions from IN-0092, IN-0084 and IN-0094 as available. DEC-005 keeps Science first.
 
 Check changes per sources/SRC-005. Retain the open routes of SYN-001, ENDO-002 and verification/ENDO-001. Remaining source transfer, cross-product composition and the final LLD examination and audit are open.
