@@ -66,9 +66,11 @@ The same audit can be repeated after the old issue disappears from the publisher
 
 A writer can disappear after placing the files and before telling the caller. It can also disappear before the first write. Both histories leave the caller without an answer. Silence alone cannot distinguish them.
 
+A claim about all the books together requires one common view or evidence that the directory and its members stayed unchanged throughout inspection. Separate successful comparisons against a moving destination establish the individual matches only. The reader can have the correct copies even if they were never present there at the same time.
+
 | Observation by an authorized reader | What follows | What remains to establish |
 | --- | --- | --- |
-| Exact expected set present | The intended bytes are visible at the inspected destination at the observation time. | Which attempt supplied them, whether the edition was officially selected and whether anyone acknowledged it. |
+| Exact expected set present in a common view | The intended bytes were present together at the time covered by the view. | Which attempt supplied them, whether the edition was officially selected and whether anyone acknowledged it. |
 | Nothing visible | The inspected view has no visible set. | Whether the view is complete, the writer can still finish, or another participant moved the result. |
 | Missing, extra or different members | The visible set fails the comparison. Preserve the discrepancy. | Whether publication was partial, another edition was selected or a later change intervened. |
 | No independent expectation or access has expired | The requested verification cannot be completed. | A valid expectation or fresh authority. Absence of proof cannot justify a replacement write. |
@@ -77,4 +79,4 @@ A subsequent writer's permission does not settle the earlier writer's effect. Es
 
 ## Related reading
 
-[Check the quarterly calculation](../01-Economic-measurement/01-Quarterly-flows-from-cumulative-amounts.md) · [Identify the eligible issue](../02-Publication-and-vintage-evidence/01-Information-available-at-a-cutoff.md)
+[Follow a reader during replacement](02-Reading-an-edition-during-replacement.md) · [Check the quarterly calculation](../01-Economic-measurement/01-Quarterly-flows-from-cumulative-amounts.md) · [Identify the eligible issue](../02-Publication-and-vintage-evidence/01-Information-available-at-a-cutoff.md)

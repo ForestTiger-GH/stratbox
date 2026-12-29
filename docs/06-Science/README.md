@@ -27,6 +27,10 @@ First check [what another calculation can recover](01-Stratbox/07-Data-roles-and
 
 Compare [the same service over repeated uses](01-Stratbox/05-Reproducibility-and-cost/01-Equivalent-work-and-reuse.md) before asking [which location can meet the obligation](03-Engine/03-Execution-placement/01-Placement-and-capacity.md). A changed provider also raises the question of [compatibility for that use](06-Plugins/01-Substitutability-and-trust/01-Provider-compatibility-for-a-specific-use.md).
 
+## An analyst reopens a case before a new release
+
+Identify [the operation ready to start](04-Desktop/01-Analytical-interaction/02-Effective-request-and-visible-summary.md). Check whether [one input can serve every request](01-Stratbox/08-Goals-and-result-evidence/02-Conditions-for-a-shared-read.md). Follow [four books through replacement](01-Stratbox/06-Release-and-receipt-evidence/02-Reading-an-edition-during-replacement.md) and ask [which change the earlier review permits](03-Engine/02-Coordination-and-failure-models/03-Conditional-changes-and-past-decisions.md).
+
 ## Another participant takes over
 
 A reader sees the last page. Check [which items were actually visible](04-Desktop/02-Feedback-and-error-recovery/02-Coverage-of-a-bounded-view.md) and [which questions a compact record can settle offline](05-Mobile/02-Constrained-participation/02-Resuming-a-decision.md). If a delivery is complete but the message is in doubt, identify [the specific effect still open](03-Engine/02-Coordination-and-failure-models/02-Transfer-and-notification.md). Changing a service also calls for a check of [what the next reader can do independently](06-Plugins/01-Substitutability-and-trust/02-Independent-use-and-required-evidence.md).

@@ -1,0 +1,5 @@
+# Reliance on a common observation after publication
+
+Under DEC-001 the documentation controller admits the guide at `29f00eb5012859f796930f2a4801425b4387f381`, article `24b84e50aedf947f52b66984ba47e6741bbabbbb` with coverage/EVD-001 as bound in VRF-018. This replaces the DEC-003 reading for the seven current tasks at S. The only change in the article concerns §6. The recipient can distinguish current joint presence from a series of independent matches. A second directory listing can miss an intervening change just as the first can.
+
+VRF-018 establishes a separate publication reading, a check of the actual helper boundary and a review of the seven tasks. The same reviewer conducted both checks. Shared sources and model family limit their independence. The evidence supports the versioned instructions and explicit stops. It confers no guarantee about storage, deployed behavior or receipt. Preserve the reopen conditions of DEC-003 and VRF-018. The separate Science additions remain subject to their own verdict.

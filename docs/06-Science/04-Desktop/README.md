@@ -5,3 +5,4 @@ A visible result has a subject and an observation time. Use the first question t
 1. [Does the selected cell still mean the same thing?](01-Analytical-interaction/01-Selection-and-preview-scope.md) Rebuild the column order and compare two previews that both end at 115.
 2. [What does a late answer establish?](02-Feedback-and-error-recovery/01-Delayed-feedback-and-local-history.md) Trace a return to the same selection, distinguish an unsent edit from an unresolved submission and find the missing event on a complete page of cases.
 3. [Does a final page prove completeness?](02-Feedback-and-error-recovery/02-Coverage-of-a-bounded-view.md) Find a skipped item when lists share space. Distinguish it from a judgment missing from the record.
+4. [What would Run actually start?](01-Analytical-interaction/02-Effective-request-and-visible-summary.md) Separate a past case from the prepared operation and find three different outcomes behind one short description.
