@@ -1,0 +1,5 @@
+intake_id,group,relative_path_uri,git_blob,bytes,prior_same_path_id
+IN-0098,G016,06-consolidation-and-additional-research/RESE-013_Forecast-documents-and-spreadsheet-import.md,9315552b1a675a89f7388bf9982d6c61279c1633,87474,
+IN-0099,G016,06-consolidation-and-additional-research/RESE-014_Forecast-exchange-discussion-and-approval.md,ac6cb4868429eedcb9c1fdc2fd53b5cee6f7af3e,131127,
+IN-0100,G016,06-consolidation-and-additional-research/RESE-015_Portable-forecast-workspace-and-collaboration.md,66c2772716c6027b5ca0b91d0071281eb0c7f344,120303,
+IN-0101,G016,06-consolidation-and-additional-research/RESE-016_Engineering-and-product-lessons-from-AppDock-and-its-pilots.md,4e50dec0ef284af0ac9a6f050df42bac8baab1f2,144754,
