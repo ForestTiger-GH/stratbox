@@ -1,3 +1,6 @@
 # Strategy Box
 
-Start with the question the figure is meant to answer. The [statistical foundations](06-Science/) explain how to derive a quarterly amount, assess the information available on a past date and check a delivered workbook. These arguments establish conditions for interpretation. They do not promise a particular software outcome.
+## Working with a quarterly figure
+
+- [Current Stratbox workflows](03-How/) show how to calculate a quarter in Python, find a figure in the workbooks and check the destination after an interrupted return. Check the version on the guide.
+- [Statistical foundations](06-Science/) explain which amount the evidence supports, how to reconstruct a past information set and what a recipient can establish from a delivered copy.
