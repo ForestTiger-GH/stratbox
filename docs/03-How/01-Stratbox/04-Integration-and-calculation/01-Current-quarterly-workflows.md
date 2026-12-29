@@ -37,7 +37,13 @@ action = "operation.timeseries.aggregate"
 
 with StrategyBox() as box:
     preview = box.preflight(action, inputs=inputs)
-    if preview.status != "ready":
+    expected = {"readiness.output_acceptance"}
+    if action == "operation.calculate.flow":
+        expected.add("readiness.operand_closure")
+    unexpected = [check for check in preview.checks
+                  if check.status != "ready" and
+                  (check.status != "deferred" or check.code not in expected)]
+    if not preview.admissible or unexpected:
         raise RuntimeError(preview.checks, preview.diagnostics)
     with box.invoke(action, inputs=inputs) as result:
         if result.outcome != "succeeded":
@@ -47,7 +53,7 @@ with StrategyBox() as box:
         assessment = result.output("assessment")
 ```
 
-The example stops for review on a conditional preview. The API can admit a conditional plan. Check the deferred or conditional checks before proceeding. A blocked or truncated preview is inadmissible. Invocation still tests the values. Inspect execution diagnostics on failure, since an outer operation can report a less specific error than the converter.
+A normal admissible preview here has status `conditional`. The SDK always defers `readiness.output_acceptance` until execution. The row calculation in section 2.1 also defers `readiness.operand_closure`. The example allows these specific deferrals and stops for any other pending check or any blocked check, including one on a conditional branch. Truncation makes the report inadmissible. Inspect the checks and diagnostics before changing the request. Invocation still tests the values. Inspect execution diagnostics on failure, since an outer operation can report a less specific error than the converter.
 
 | Read after success | Expected observation |
 | --- | --- |
@@ -63,7 +69,7 @@ Use monthly or quarterly inputs for quarterly output. A monthly label such as `2
 
 ### 2.1. A breakdown from accumulated rows
 
-For a complete breakdown use `operation.calculate.flow` with `inputs={"observations": dataset}` in the preview and invocation pattern above. Read `result.output("dataset")`. A `SourceDataset` from `stratbox.shared.data.datasets.models` takes the source ID, tuple of row mappings and optional common semantics. Preserve the source issue, assessment and evidence. Use the following row contract for a single calendar year.
+For a complete breakdown set `action="operation.calculate.flow"` and `inputs={"observations": dataset}` before the preview in section 1. This activates the extra deferral for checking resolved operands. After a successful invocation replace the three series output reads with `derived = result.output("dataset")`. A `SourceDataset` from `stratbox.shared.data.datasets.models` takes the source ID, tuple of row mappings and optional common semantics. Preserve the source issue, assessment and evidence. Use the following row contract for a single calendar year.
 
 | Fields | Input required for this use |
 | --- | --- |
@@ -74,13 +80,13 @@ For a complete breakdown use `operation.calculate.flow` with `inputs={"observati
 
 For monthly cumulative inputs of 25, 60, 100, 140, 200 and 260 from January through June, the output amounts are 25, 35, 40, 40, 60 and 60. The April–June rows sum to 160. Quarterly cumulative rows of 100 and 260 instead produce two rows of 100 and 160. Resolve multiple revisions before grouping. Rows are ordered by the string representation of `period`. Use a consistent representation.
 
-Check each returned interval, `value_basis="period_flow"`, `value_status="derived"`, `cumulative_evidence_ref` and `preceding_cumulative_evidence_ref`. The first amount uses the reset. Later `derivation_basis` operands are ordered **previous, current**. Inspect `dataset.semantics` on the output for `applicability_outcome`, `applicability` and `assumptions`. An unqualified calculation can yield a number with unknown applicability.
+Check each returned interval, `value_basis="period_flow"`, `value_status="derived"`, `cumulative_evidence_ref` and `preceding_cumulative_evidence_ref`. The first amount uses the reset. Later `derivation_basis` operands are ordered **previous, current**. Inspect `derived.semantics` for `applicability_outcome`, `applicability` and `assumptions`. An unqualified calculation can yield a number with unknown applicability.
 
 | Failure or questionable result | Check before recalculation |
 | --- | --- |
 | `calculation.preceding_ytd_required` | Start each group in January or Q1. A changed scale or perimeter can split out a June row even if March exists. |
 | `calculation.ytd_period_gap` or `calculation.numeric_value_required` | Find the skipped step or missing value. This route cannot silently bridge a missing May. |
-| `calculation.semantic_mismatch` or `calculation.applicability_unproven` | Resolve conflicting definitions or missing evidence. The scientific fiscal profile requires a pass or conditional assessment. |
+| `calculation.semantic_mismatch` or `calculation.applicability_unproven` | Check the reported status first. A status of `missing` can trigger a semantic mismatch before the numeric check. Resolve conflicting definitions or missing evidence. The scientific fiscal profile requires a pass or conditional assessment. |
 | A plausible calendar end despite a short source period | Check original dates. This row path extracts year and month and writes the calendar close. A 29 June end can become 30 June. Recheck notes about changed populations that never entered the structured fields. |
 
 The row subtraction uses the active decimal context. For precision-sensitive comparisons retain that context and the exact operands. The direct converter instead sets local precision to at least 28 digits, expands it for aligned operands and rejects an aligned span above 100,000.
@@ -105,17 +111,18 @@ with DataSpace.open(root, mode="offline") as space:
         raise RuntimeError(review.items)
     with space.run(review) as run:
         reported = run.goal("ytd")
-        if not reported.accepted("group"):
+        if reported.outcome != "succeeded" or not reported.accepted("group"):
             raise RuntimeError(reported.outcome, reported.diagnostics)
         source_ref, = reported.output("group")
         flow = run.goal("flow")
-        if not (flow.accepted("dataset") and flow.accepted("group")):
+        if (flow.outcome != "succeeded" or not flow.accepted("dataset")
+                or not flow.accepted("group")):
             raise RuntimeError(flow.outcome, flow.diagnostics)
         data = flow.output("dataset")
         ref, = flow.output("group")
 ```
 
-Inspect the proposed actions and reasons in `review.items` before running. A changed binding can raise `space.binding_changed`. Preview the same intended selection again and compare the differences. Review each goal's outcome and assessment. Save both references, preserve the original material separately where permitted and keep the calculation evidence. Read `run.manifest["outcome"]` for execution and coverage. If execution is unknown, reconcile retained members before retrying. Partial results may already contain accepted outputs. The example forbids storage of originals in the space. An overview can take the two datasets separately as `reported` and `flows` under `minfin.budget.overview`.
+Here `review.closed` means that no proposed goal route was rejected. Inspect the actions and reasons in `review.items` before running. The example expects a single retained file per goal. If a goal fails, check both goals and their retained members before retrying. A changed binding can raise `space.binding_changed`. Preview the same intended selection again and compare the differences. Review each goal's outcome and assessment. Save both references, preserve the original material separately where permitted and keep the calculation evidence. Read `run.manifest["outcome"]` for execution and coverage. If execution is unknown, reconcile retained members before retrying. Partial results may already contain accepted outputs. The example forbids storage of originals in the space. An overview can take the two datasets separately as `reported` and `flows` under `minfin.budget.overview`.
 
 For a later read, open the same space and preview a new `Request` containing only `Goal("again", target="minfin.budget.period_flows", result="records", inputs={"reference": ref})`. Run the checked review and read the accepted `dataset` of `again` inside the result context. Live output leases expire on close. Compare metric, perimeter, frequency, start, end, unit, scale and value. The retained value table alone cannot explain every original qualification. If the reference is unavailable, inspect `space.store.list("records")` and compare retained group identities before considering another calculation. A fresh calculation does not recover the old reference.
 
@@ -130,11 +137,15 @@ Choose the question before choosing a cutoff. For compatible observation histori
 | What was known in a retained stream? | Use `mode="as_known_at"`, `knowledge_cut=cut` and `knowledge_history_closed=True` only with evidence of a closed history. A `KnowledgeCut` from `stratbox.shared.data.cuts` identifies stream, sequence, generation and retained floor. This mode requires floor zero and matching stream and generation. |
 | Which exact revision? | Use `mode="pinned_exact"` with `pinned_revisions` containing the retained revision identities. An exact choice alone establishes neither prior availability nor latest rank. |
 
+Eligibility and ranking are separate. A knowledge cut filters by sequence. Among eligible competitors, an explicit order takes precedence. Otherwise `as_known_at` ranks by the revision chronology’s `order` and `as_published_at` by publication time. In these two modes, tied winners for one coordinate must share a source and revision ID and agree in payload. With `mode="explicit_order"`, equal payloads can be coalesced by default with their evidence identities retained.
+
 A qualified `RevisionRule` with `scope="issue"` can replace a whole revision before coordinate selection. A subsequent issue revision omitting a row can therefore leave a gap that coordinate-by-coordinate selection would have filled. Incomplete order, incomparable chronology or unresolved ties can block selection. Recover the missing ordering or scope evidence. Keep the historical question open when it cannot be recovered. Check that expected issues and rows were actually available for comparison. Recheck the selected cutoff at each later use, including a forecast with an earlier information date.
 
 ## 4. Offline workbook inputs
 
 Use `pin_records`, `pin_space_records`, `build_marts` and `publish_marts` from `stratbox.sdk.economic_marts`. Pinning checks the **submitted set**. It does not search for an earlier eligible alternative. For example, an issue published on 11 July and received on 15 July may fit a 12 July publication study. A local selection declaring 15 July availability fails that cutoff. Submit the supported earlier edition for that local question. Preserve the evidence of actual receipt.
+
+Before running the build, check that XlsxWriter 3.2.5 or later is available. The project’s `excel` extra also includes openpyxl 3.1 or later. Provide an access-controlled writable temporary location with room for working copies, the regional database and compressed ledgers, as well as enough memory for input and output bytes.
 
 ### 4.1. Portable and retained records
 
@@ -156,13 +167,17 @@ edition = build_marts(records)
 
 Use full compatible records under those example names. A list of month totals alone lacks the inputs needed to interpret the credit table. The default `source-observations.v1` path uses the source series, sheet and territory hierarchy in `dimensions`, measurement header in `annotations`, period, kind, value, status, unit, scale and source digest with cell coordinate in `evidence_ref`. For this native CSV use `source_series`, `source_sheet` and `source_hierarchy` in the JSON dimensions and `source_measurement_header` in the JSON annotations. The evidence reference begins with the lowercase 64-digit source digest, then a colon, the sheet name, an exclamation mark and the cell reference. Check the original header and territory notes. A conflicting source digest or incompatible interval invalidates the comparison. The fiscal input is a reviewed budget matrix. Keep its three headline measures.
 
-`through` selects a closed month from December 2019 onward and must precede the month of `as_of`. Dated issues must be available no earlier than their issue date and no later than the cutoff. Both examples above use `rolling`, which supplies no publication date. Omitting `sha256` accepts a digest computed from the current input bytes. Keep the original source identity separately from the CSV digest. Where supplied, `source_sha256` identifies the source edition. A new copy at the same path can change the snapshot.
+`through` selects a closed month from December 2019 onward and must precede the month of `as_of`. The workbook calendar also limits the last month to December 2199. Dated issues must be available no earlier than their issue date and no later than the cutoff. Both examples above use `rolling`, which supplies no publication date. Omitting `sha256` accepts a digest computed from the current input bytes. Keep the original source identity separately from the CSV digest. Where supplied, `source_sha256` identifies the source edition. A new copy at the same path can change the snapshot.
 
 For retained records, `pin_space_records(space, selections, through="2026-06", as_of="2026-07-12")` takes pairs of a confirmed records file reference and its availability date. Use full releases. A declared date before the retained `known_at` date fails when that metadata exists. Pinning validates paths, schema, identities, revision consistency and dates. A later interpretation check can still reject the content.
 
+Keep the two references from section 2.2 for their original purpose. The dated `source_ref` cannot satisfy the fiscal manifest’s `rolling` issue rule. The derived `ref` carries the `minfin.calculated` schema. The headline reader requires a `minfin.budget` matrix. Use an eligible full release and retain the actual availability evidence. Relabelling an issue or a calculation would break that evidence.
+
 ### 4.2. Build and reported headline
 
-The default `scenario="both"` builds the regional workbooks first and passes their evidence into the national projection. The build runs in memory with HTTP disabled. Expect `regional` and `macro`, each with `snapshot`, `workbooks`, `audit`, `complete` and `evidence`. Decode each audit with `json.loads` from Python's `json` module. Match the snapshot and input list. The example selects only a small fraction of the regional catalogue. Inspect gaps before considering publication.
+The default `scenario="both"` builds the regional workbooks first and passes their evidence into the national projection. The build disables HTTP. Regional processing writes selected portable regional CSVs, a SQLite matrix and compressed observation and gap ledgers in a local temporary directory. If temporary storage is unavailable or full, resolve that constraint before rebuilding. Treat any residual files after interruption as working material.
+
+The caller receives workbook and audit bytes in memory. Publication to the final destination occurs only through the separate `publish_marts` step in this workflow. Expect `regional` and `macro`, each with `snapshot`, `workbooks`, `audit`, `complete` and `evidence`. Decode each audit with `json.loads` from Python's `json` module. Match the snapshot and input list. The example selects only a small fraction of the regional catalogue. Inspect gaps before considering publication.
 
 For the budget alone, pin just the fiscal member and use `build_marts(records, scenario="macro")`. The combined route needs usable regional observations. A rejected regional source can also block the national projection. A single-role result is insufficient for four-book publication. Resolve absent or rejected inputs at the source, then pin and rebuild the intended selection. A failed build never authorizes reuse of output from another snapshot.
 
