@@ -10,7 +10,7 @@
 
 ## Established
 
-EVD-014 challenges IN-0077 and 0078 against V17. In the two-edition model a narrower view can drop every row of the winning issue while retaining an earlier alternative. The comparison is static. Carry this limit into the processing synthesis and the scope check on reopening retained tables.
+Work 10 controls EVD-014 and 015 distinguish loss of a winning revision under projection and peak storage with retained readers. Use these with the two processing accounts. Preserve the difference between reopening a chosen table and choosing a revision again.
 
 The 59 Science articles through DEC-029 retain their limited uses. VRF-032 confirms the corrected six-part reading in docs tree `863439bd15fd2e9a6f18128b24ec98afb4eabf82`. Preserve the earlier failure in VRF-031 for its own edition.
 
