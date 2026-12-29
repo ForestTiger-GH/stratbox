@@ -7,3 +7,4 @@ Follow a forecast from its assumptions through a revised table to a review decis
 3. [What did the reviewer approve?](03-Revision-and-agreement-semantics/01-Scope-of-a-review-decision.md) Resolve a repeated response, a new request on identical content or a disagreement before issue.
 4. [What did the next reader receive?](03-Revision-and-agreement-semantics/02-Numerical-use-of-an-issued-forecast.md) Identify the numerical subset, choose an outcome and follow two copies of a withdrawal through six arrival orders.
 5. [Which forecast was closer?](01-Assumptions-and-information-sets/02-Scoring-forecasts-with-partial-outcome-evidence.md) Compare the underlying amounts, the published cells and the total. Test a correction and a missing outcome.
+6. [Do two yes votes suffice?](03-Revision-and-agreement-semantics/03-Quorum-and-decision-thresholds.md) Compare five positions under three majorities, a quorum and a veto. Test what a partial view can establish.

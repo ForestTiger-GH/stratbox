@@ -8,3 +8,4 @@ A visible result has a subject and an observation time. Use the first question t
 4. [What would Run actually start?](01-Analytical-interaction/02-Effective-request-and-visible-summary.md) Separate a past case from the prepared operation and find three different outcomes behind one short description.
 5. [What did the form remember?](01-Analytical-interaction/03-Restored-choices-and-effective-settings.md) Follow one setting through a later edit, a rejected save and a reset. Decide what to infer when a profile disappears.
 6. [Is monitoring still active?](02-Feedback-and-error-recovery/03-Monitoring-evidence-after-restart.md) Compare an earlier notice with a reset switch and a fresh status reply that still shows yesterday's issue.
+7. [Which assignment was completed?](02-Feedback-and-error-recovery/04-Assignment-notices-and-completion.md) Follow two identically titled tasks through inspection and completion. Find what an accurate notice omits.
