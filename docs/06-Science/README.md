@@ -27,6 +27,10 @@ First check [what another calculation can recover](01-Stratbox/07-Data-roles-and
 
 Compare [the same service over repeated uses](01-Stratbox/05-Reproducibility-and-cost/01-Equivalent-work-and-reuse.md) before asking [which location can meet the obligation](03-Engine/03-Execution-placement/01-Placement-and-capacity.md). A changed provider also raises the question of [compatibility for that use](06-Plugins/01-Substitutability-and-trust/01-Provider-compatibility-for-a-specific-use.md).
 
+## Another participant takes over
+
+A reader sees the last page. Check [which items were actually visible](04-Desktop/02-Feedback-and-error-recovery/02-Coverage-of-a-bounded-view.md) and [which questions a compact record can settle offline](05-Mobile/02-Constrained-participation/02-Resuming-a-decision.md). If a delivery is complete but the message is in doubt, identify [the specific effect still open](03-Engine/02-Coordination-and-failure-models/02-Transfer-and-notification.md). Changing a service also calls for a check of [what the next reader can do independently](06-Plugins/01-Substitutability-and-trust/02-Independent-use-and-required-evidence.md).
+
 ## A reply disappears during transfer
 
 Start at the point where evidence ran out. [Local history](04-Desktop/02-Feedback-and-error-recovery/01-Delayed-feedback-and-local-history.md) or an [offline draft](05-Mobile/01-Intermittent-connectivity/01-Suspension-and-offline-drafts.md) can explain what a reader saw. For the effect itself, locate [the authority over the work](03-Engine/01-Authority-and-work-lifetime/01-Acceptance-and-work-lifetime.md). If the writer changes, compare [competing histories](03-Engine/02-Coordination-and-failure-models/01-Competing-histories-and-writer-handover.md) and [what a successor can recover](06-Plugins/02-Provider-guarantees-and-limits/01-Replacement-after-an-interrupted-transfer.md). The recipient has a further question about [the members actually delivered](01-Stratbox/06-Release-and-receipt-evidence/01-Verifying-a-delivered-edition.md).
