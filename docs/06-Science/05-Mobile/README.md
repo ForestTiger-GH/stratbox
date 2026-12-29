@@ -1,0 +1,6 @@
+# Mobile observation and participation
+
+Consider a device that can lose contact, suspend work or receive information late. These examples explain what follows under those conditions. They assume no particular mobile implementation.
+
+1. [What could survive a suspension?](01-Intermittent-connectivity/01-Suspension-and-offline-drafts.md) Compare a cached view, an unsent draft and a response that might already have arrived.
+2. [What can a returning participant still do?](02-Constrained-participation/01-Delayed-notices-and-current-permission.md) Distinguish a delayed notice from a current assignment and test a change of permission even when the account name is unchanged.

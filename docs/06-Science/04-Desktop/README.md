@@ -1,0 +1,6 @@
+# Desktop selection and feedback
+
+A visible result has a subject and an observation time. Use the first question to identify the intended change and the second to judge the evidence after a delay.
+
+1. [Does the selected cell still mean the same thing?](01-Analytical-interaction/01-Selection-and-preview-scope.md) Rebuild the column order and compare two previews that both end at 115.
+2. [What does a late answer establish?](02-Feedback-and-error-recovery/01-Delayed-feedback-and-local-history.md) Trace a return to the same selection, distinguish an unsent edit from an unresolved submission and find the missing event on a complete page of cases.

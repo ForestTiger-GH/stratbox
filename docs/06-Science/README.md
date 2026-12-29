@@ -1,3 +1,22 @@
 # Scientific foundations
 
-Use [Stratbox](01-Stratbox/) to decide what an observation supports, which revisions are admissible and how far a second reader can verify the result.
+Two readers see the same number. Do they have the same observation, the same forecast or the same decision? Begin with the quantity, then change one condition at a time. Each subject can also be read on its own.
+
+| Subject | Question to settle |
+| --- | --- |
+| [Stratbox](01-Stratbox/) | Which measurement, population and issue support this number? How much can be reconstructed, reused or verified? |
+| [Forecast](02-Forecast/) | What did the author assert, what changed in a revised table and what did an answer settle? |
+| [Engine](03-Engine/) | Who can establish which work was accepted or completed after a failure or a change of writer? |
+| [Desktop](04-Desktop/) | Which selection, preview or local edit does the visible feedback concern? |
+| [Mobile](05-Mobile/) | What is still knowable and permissible after suspension, disconnection or a delayed notice? |
+| [Plugins](06-Plugins/) | Can another provider meet the same guarantee for a new request or an interrupted operation? |
+
+## A revision leaves the forecast unchanged
+
+1. A corrected first quarter can change [the flow implied by a cumulative total](01-Stratbox/01-Economic-measurement/01-Quarterly-flows-from-cumulative-amounts.md). Check [the issue available at the time](01-Stratbox/02-Publication-and-vintage-evidence/01-Information-available-at-a-cutoff.md).
+2. A forecast still reads 115. Establish [whether the corrected amount was an input or a comparison](02-Forecast/01-Assumptions-and-information-sets/01-Forecast-claims-and-revisions.md). Check [the moved cell](02-Forecast/02-Table-interpretation/01-Comparison-of-forecast-tables.md) and [the selection the reader saw](04-Desktop/01-Analytical-interaction/01-Selection-and-preview-scope.md).
+3. An earlier approval appears on the screen. Identify [the exact request it answered](02-Forecast/03-Revision-and-agreement-semantics/01-Scope-of-a-review-decision.md) and [whether the recipient can still act](05-Mobile/02-Constrained-participation/01-Delayed-notices-and-current-permission.md).
+
+## A reply disappears during transfer
+
+Start at the point where evidence ran out. [Local history](04-Desktop/02-Feedback-and-error-recovery/01-Delayed-feedback-and-local-history.md) or an [offline draft](05-Mobile/01-Intermittent-connectivity/01-Suspension-and-offline-drafts.md) can explain what a reader saw. For the effect itself, locate [the authority over the work](03-Engine/01-Authority-and-work-lifetime/01-Acceptance-and-work-lifetime.md). If the writer changes, compare [competing histories](03-Engine/02-Coordination-and-failure-models/01-Competing-histories-and-writer-handover.md) and [what a successor can recover](06-Plugins/02-Provider-guarantees-and-limits/01-Replacement-after-an-interrupted-transfer.md). The recipient has a further question about [the members actually delivered](01-Stratbox/06-Release-and-receipt-evidence/01-Verifying-a-delivered-edition.md).
