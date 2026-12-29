@@ -208,9 +208,9 @@ independently developed code.
 
 ## One data root
 
-See [Build, verify and deliver a data selection](docs/current-how/operation-transitions.md) for goal planning, result roles, model snapshots, transient files and ZIP delivery.
+See [Build, verify and deliver a data selection](docs_old/2.0/current-how/operation-transitions.md) for goal planning, result roles, model snapshots, transient files and ZIP delivery.
 
-Use [DataSpace](docs/current-how/data-space.md) for managed source operations,
+Use [DataSpace](docs_old/2.0/current-how/data-space.md) for managed source operations,
 analytical jobs and products. Opening an empty root creates the catalog and
 local control state. Data folders appear on demand. By default only
 registered Bank of Russia requests can use the network.
@@ -241,7 +241,7 @@ dated releases gets one child folder, with the issue in the filename.
 For example, the household lending workbook is stored at
 `originals/russia/authorities/cbr/02_14_Debt_mortgage.xlsx`.
 Choose `original_naming="month"` or `"prefix-day"` for dated sources. The
-[operator guide](docs/current-how/data-space.md) lists the available methods
+[operator guide](docs_old/2.0/current-how/data-space.md) lists the available methods
 and per-source options.
 
 Dated records use a year directory with the date in the filename, for example
@@ -253,7 +253,7 @@ serve several revisions. The immutable `ref.key` identifies one. Keep
 
 Reference editions live in `_registry/`, integrated economic
 snapshots in `universe/` and derived releases in `wiki/`. The
-[notebook guide](docs/current-how/notebook-task-routes.md) covers local
+[notebook guide](docs_old/2.0/current-how/notebook-task-routes.md) covers local
 delivery, Colab, network policy and reopening a run.
 
 ## Action contracts and package ownership
@@ -293,30 +293,46 @@ For a one-shot export, `operation.product.retain` and
 `operation.archive.retain` preserve the representation's existing assessment.
 Managed publication is an explicit additional request.
 
-- [Actions, catalogs, typed parameters and sealed plans](docs/current-how/actions-and-fundamental-contracts.md)
-- [Data lifecycle and qualified selective work](docs/current-how/data-lifecycle.md)
-- [Product editions, conditional publication and exact delivery](docs/current-how/product-lifecycle.md)
-- [Current storage format cutover](docs/current-how/data-lifecycle.md#7-storage-transition-and-qualification)
-- [Core 0.31 State & Evidence](docs/current-how/core-0-31-state-and-evidence.md)
-- [Core 0.34 domain adaptation and qualification](docs/current-how/core-0-34-qualification.md)
-- [Core 0.30 functional owners and qualification](docs/current-how/core-0-30-qualification.md)
-- [Core 0.29 Wave I closure and measured costs](docs/current-how/core-0-29-qualification.md)
-- [Core 0.28 historical qualification](docs/current-how/core-0-28-qualification.md)
-- [Standard definitions and execution ownership](docs/architecture/action-execution.md)
-- [Direct calls, prepared plans and result lifetime](docs/current-how/action-session.md)
-- [Independent typed processing stages](docs/current-how/standard-data-stages.md)
-- [Selective processing, retained state and a finite collector](docs/current-how/selective-processing-and-restart.md)
-- [Persistent operation, readiness and verified recovery](docs/current-how/persistent-operating-profile.md)
-- [Static domain catalogs and scientific coverage](docs/current-how/independent-domain-data-routes.md)
-- [Authored definitions and scoped readiness](docs/current-how/domain-definitions-and-readiness.md)
-- [Notebook task routes and retained inputs](docs/current-how/notebook-task-routes.md)
-- [Preview a selection, reuse validated files and resume work](docs/current-how/data-reuse.md)
-- [Typed month, quarter and year conversion](docs/current-how/period-conversion.md)
-- [Regional workbooks, historical archives and offline replay](docs/current-how/regional-mart.md)
-- [Forecast authoring, editions and XLSX export](docs/current-how/forecasting.md)
-- [Shared parallelism, analytical phases and Colab clients](docs/current-how/analytical-parallelism.md)
-- [Installation and local verification](docs/how/install-and-run-core.md)
-- [Maintained analytical knowledge](docs/README.md)
+## Documentation archive
+
+The next knowledge consolidation will use `docs/`. Both earlier collections
+retain their original files and directory structure.
+
+- [1.0 — legacy documents](docs_old/1.0/)
+- [2.0 — previous knowledge collection](docs_old/2.0/)
+
+For links that lead outside either collection, browse the
+[original repository layout](https://github.com/ForestTiger-GH/stratbox/tree/563156da0f9a42b5f925eb2a5f38d3642fb757bc).
+It preserves the relative paths to the source files and tests of that revision.
+
+### Guides from the 2.0 archive
+
+- [Actions, catalogs, typed parameters and sealed plans](docs_old/2.0/current-how/actions-and-fundamental-contracts.md)
+- [Data lifecycle and qualified selective work](docs_old/2.0/current-how/data-lifecycle.md)
+- [Product editions, conditional publication and exact delivery](docs_old/2.0/current-how/product-lifecycle.md)
+- [Current storage format cutover](docs_old/2.0/current-how/data-lifecycle.md#7-storage-transition-and-qualification)
+- [Core 0.31 State & Evidence](docs_old/2.0/current-how/core-0-31-state-and-evidence.md)
+- [Core 0.34 domain adaptation and qualification](docs_old/2.0/current-how/core-0-34-qualification.md)
+- [Core 0.30 functional owners and qualification](docs_old/2.0/current-how/core-0-30-qualification.md)
+- [Core 0.29 Wave I closure and measured costs](docs_old/2.0/current-how/core-0-29-qualification.md)
+- [Core 0.28 historical qualification](docs_old/2.0/current-how/core-0-28-qualification.md)
+- [Standard definitions and execution ownership](docs_old/2.0/architecture/action-execution.md)
+- [Direct calls, prepared plans and result lifetime](docs_old/2.0/current-how/action-session.md)
+- [Independent typed processing stages](docs_old/2.0/current-how/standard-data-stages.md)
+- [Selective processing, retained state and a finite collector](docs_old/2.0/current-how/selective-processing-and-restart.md)
+- [Persistent operation, readiness and verified recovery](docs_old/2.0/current-how/persistent-operating-profile.md)
+- [Static domain catalogs and scientific coverage](docs_old/2.0/current-how/independent-domain-data-routes.md)
+- [Authored definitions and scoped readiness](docs_old/2.0/current-how/domain-definitions-and-readiness.md)
+- [Notebook task routes and retained inputs](docs_old/2.0/current-how/notebook-task-routes.md)
+- [Preview a selection, reuse validated files and resume work](docs_old/2.0/current-how/data-reuse.md)
+- [Typed month, quarter and year conversion](docs_old/2.0/current-how/period-conversion.md)
+- [Regional workbooks, historical archives and offline replay](docs_old/2.0/current-how/regional-mart.md)
+- [Forecast authoring, editions and XLSX export](docs_old/2.0/current-how/forecasting.md)
+- [Shared parallelism, analytical phases and Colab clients](docs_old/2.0/current-how/analytical-parallelism.md)
+- [Installation and local verification](docs_old/2.0/how/install-and-run-core.md)
+- [Analytical knowledge index](docs_old/2.0/README.md)
+
+## Local verification
 
 ```sh
 python -m pip install -e ".[test]" build

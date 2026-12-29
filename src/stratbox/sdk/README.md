@@ -1,6 +1,6 @@
 # Public invocation facade
 
-Use [DataSpace](../../../docs/current-how/data-space.md) for managed data roots.
+Use [DataSpace](../../../docs_old/2.0/current-how/data-space.md) for managed data roots.
 Its planner evaluates a fresh inventory for each request. The runtime shares
 publisher observations within a run and stores a receipt for each completed
 child. Use `sources_batch` to mix source requests and analytical jobs.
@@ -13,10 +13,10 @@ that plan, while `invoke()` combines those steps.
 `submit()` returns a handle for waiting, cancellation and status inspection.
 Read `handle.progress()` for logical command progress, use `format_progress()`
 for a text snapshot, or call `stratbox.sdk.notebook.display_progress()` for a
-[live notebook view](../../../docs/current-how/action-session.md#41-live-display-in-colab-or-jupyter).
+[live notebook view](../../../docs_old/2.0/current-how/action-session.md#41-live-display-in-colab-or-jupyter).
 Use `handle.work_accounting()` for physical work counts and grouped phase
 timing and `result.work_accounting` for the final summary. See
-[physical work accounting](../../../docs/current-how/action-session.md#42-physical-work-accounting).
+[physical work accounting](../../../docs_old/2.0/current-how/action-session.md#42-physical-work-accounting).
 Use a context manager for the box and close results when their library-owned
 outputs are no longer needed. Supply provider implementations, execution
 settings and, for explicit composition, a canonical store with `store=`. The
@@ -66,14 +66,14 @@ The snippet assumes an independently selected `ProductScope`, exact accepted
 member bindings, and an eligible explicit delivery intent. Check result outcomes
 before reading required outputs. See the [complete offline example](../../../examples/product_lifecycle.py)
 for the actual content acceptance, retention, conditional publication, per-path
-provider scopes and byte verification. The [product lifecycle guide](../../../docs/current-how/product-lifecycle.md)
+provider scopes and byte verification. The [product lifecycle guide](../../../docs_old/2.0/current-how/product-lifecycle.md)
 documents all read methods and the unknown-effect reconciliation route.
 
 The facade delegates graph construction to [actions](../actions/)
 and lifecycle management to [core execution](../core/execution/).
 [Machine projection](machine.py) provides bounded descriptions for external clients.
 
-See [calls, plans and result lifetime](../../../docs/current-how/action-session.md).
+See [calls, plans and result lifetime](../../../docs_old/2.0/current-how/action-session.md).
 
-See [actions and fundamental contracts](../../../docs/current-how/actions-and-fundamental-contracts.md)
+See [actions and fundamental contracts](../../../docs_old/2.0/current-how/actions-and-fundamental-contracts.md)
 for snapshot ownership, exact catalog admission and description budgets.

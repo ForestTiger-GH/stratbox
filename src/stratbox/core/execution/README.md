@@ -10,7 +10,7 @@ condition. `TaskState` owns the current operation reference and outcome.
 `RunHandle.workload_snapshot()` and `ExecutionService.workload_snapshot(run_id)`.
 `RunHandle.progress()` and `ExecutionService.progress(run_id)` project a
 coherent run total and one requested page of progress groups. See
-[execution progress](../../../../docs/current-how/action-session.md#4-execution-progress)
+[execution progress](../../../../docs_old/2.0/current-how/action-session.md#4-execution-progress)
 for the read contract and notebook example.
 
 | Owner | Responsibility |
@@ -48,7 +48,7 @@ holds its completion through logical acceptance, including after index eviction.
 completions and cache bytes, and bytes retained by open logical results.
 `ExecutionService.physical_work_accounting()` measures unique physical method
 calls across the service. `work_accounting(run_id)` reads per-run counts and
-grouped phase timing. See [physical work and phase timing](../../../../docs/current-how/core-execution-and-admission.md#physical-work-and-phase-timing).
+grouped phase timing. See [physical work and phase timing](../../../../docs_old/2.0/current-how/core-execution-and-admission.md#physical-work-and-phase-timing).
 
 After physical completion, a command enters `awaiting_acceptance` until a
 worker starts preparing its candidate in `accepting`. The coordinator reserves
@@ -74,5 +74,5 @@ The [journal](../observability/journal/) records lifecycle facts outside the
 execution condition. Optional observers receive committed facts through a
 bounded dispatcher, and notifications read the journal independently.
 [Actions preparation](../../actions/preparation/) owns the prepared plan and
-its contracts. See [admission and resources](../../../../docs/current-how/core-execution-and-admission.md)
-and [result lifetime](../../../../docs/current-how/action-session.md).
+its contracts. See [admission and resources](../../../../docs_old/2.0/current-how/core-execution-and-admission.md)
+and [result lifetime](../../../../docs_old/2.0/current-how/action-session.md).

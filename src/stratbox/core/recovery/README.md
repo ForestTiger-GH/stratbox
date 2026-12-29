@@ -20,5 +20,5 @@ The State & Evidence owner verifies and replays its own checkpoint history.
 The `journal/` block in recovery v4 holds its ledger, fact stream, immutable
 evidence closure, storage marker and payload codec requirements. Source State,
 Effects and Notifications provide their own snapshots.
-See [persistent operating profiles](../../../../docs/current-how/persistent-operating-profile.md)
+See [persistent operating profiles](../../../../docs_old/2.0/current-how/persistent-operating-profile.md)
 for the public usage and qualified local environment.

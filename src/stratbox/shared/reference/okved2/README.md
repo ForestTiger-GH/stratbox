@@ -8,4 +8,4 @@ Dataframe access requires pandas. The classification supplies an identifier
 vocabulary; a domain's selected industries, aggregation and economic perimeter
 remain separately declared.
 
-See [reference loading and updates](../../../../../docs/current-how/reference-snapshots-and-update.md).
+See [reference loading and updates](../../../../../docs_old/2.0/current-how/reference-snapshots-and-update.md).

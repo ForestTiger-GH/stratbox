@@ -9,4 +9,4 @@ not replace the standard action's meaning or runtime authority.
 
 Technical handlers belong to [core commands](../../core/commands/).
 [Preparation](../preparation/) binds the selected specification before execution.
-See [the typed processing stages](../../../../docs/current-how/standard-data-stages.md).
+See [the typed processing stages](../../../../docs_old/2.0/current-how/standard-data-stages.md).

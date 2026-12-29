@@ -14,5 +14,5 @@ Callable definitions and preparation belong to [actions](../actions/);
 portable values belong to [shared](../shared/). Applications own deployment,
 schedules, channels and user interfaces.
 
-See [core boundaries](../../../docs/architecture/core-operation-boundaries.md)
-and [admission](../../../docs/current-how/core-execution-and-admission.md).
+See [core boundaries](../../../docs_old/2.0/architecture/core-operation-boundaries.md)
+and [admission](../../../docs_old/2.0/current-how/core-execution-and-admission.md).

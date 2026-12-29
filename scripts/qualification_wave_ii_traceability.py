@@ -157,7 +157,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--junit', type=Path, required=True)
     parser.add_argument('--gate', action='append', default=[], help='NAME=executed-or-reviewed-report.json')
-    parser.add_argument('--wave-i', type=Path, default=Path(__file__).resolve().parents[1] / 'docs/current-how/core-0-29-traceability.json')
+    parser.add_argument('--wave-i', type=Path, default=Path(__file__).resolve().parents[1] / 'docs_old/2.0/current-how/core-0-29-traceability.json')
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args(argv)
     cases = junit_cases(args.junit)

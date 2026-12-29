@@ -114,7 +114,7 @@ then validates its surviving rows against exact canonical records and observatio
 proofs after suffix replay. Recomputed file hashes alone cannot qualify a
 fabricated projection seed.
 
-See the [State & Evidence architecture](../../../../../docs/architecture/state-and-evidence.md)
+See the [State & Evidence architecture](../../../../../docs_old/2.0/architecture/state-and-evidence.md)
 for the complete transaction and recovery contract.
 
 

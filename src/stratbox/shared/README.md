@@ -9,5 +9,5 @@ Use [data contracts](data/) for portable values and source-use evidence,
 [time helpers](time/) for calendar semantics. Fingerprints identify actual
 content; conceptual identifiers address its role.
 
-See [semantic contracts](../../../docs/current-how/shared-semantic-contracts.md)
-and [shared ownership](../../../docs/architecture/shared-ownership.md).
+See [semantic contracts](../../../docs_old/2.0/current-how/shared-semantic-contracts.md)
+and [shared ownership](../../../docs_old/2.0/architecture/shared-ownership.md).

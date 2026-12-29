@@ -19,5 +19,5 @@ transactional checkpoints and explicit count, byte and scan budgets.
 Bounded byte and staging primitives support these operations. Domain methods
 prepare data or presentation content; storage providers own the external write.
 
-See [storage and publication limits](../../../../docs/current-how/local-filestore-missingness-and-publication-limits.md)
-and [dataset retention](../../../../docs/current-how/logical-dataset-snapshots.md).
+See [storage and publication limits](../../../../docs_old/2.0/current-how/local-filestore-missingness-and-publication-limits.md)
+and [dataset retention](../../../../docs_old/2.0/current-how/logical-dataset-snapshots.md).

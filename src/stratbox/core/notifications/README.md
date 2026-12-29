@@ -27,4 +27,4 @@ The [journal](../observability/journal/) owns source facts.
 [command handlers](../commands/) bind the declared inputs and scoped ports.
 [Checkpoint verification](checkpoint.py) preserves subscriptions, cursor
 coverage and exact pending intents during recovery.
-See [notification contracts](../../../../docs/current-how/notifications.md).
+See [notification contracts](../../../../docs_old/2.0/current-how/notifications.md).

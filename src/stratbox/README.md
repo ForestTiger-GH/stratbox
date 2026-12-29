@@ -10,6 +10,6 @@ The package separates six responsibilities.
 - Forecasting owns model evaluation and local forecasting repositories.
 - [SDK](sdk/) provides one caller-facing lifecycle for discovery, prepared plans, asynchronous calls and results.
 
-See [the processing stages](../../docs/current-how/standard-data-stages.md)
-for data flow and [execution ownership](../../docs/architecture/action-execution.md)
+See [the processing stages](../../docs_old/2.0/current-how/standard-data-stages.md)
+for data flow and [execution ownership](../../docs_old/2.0/architecture/action-execution.md)
 for the boundary between declarations and runtime behavior.

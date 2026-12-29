@@ -11,5 +11,5 @@ members and immutable details through Evidence. The canonical owner commits
 acceptance groups and their compact facts together.
 
 `envelope.py` supplies the common fact context and data preparation.
-See [execution facts](../../../../../docs/architecture/observability.md) for
+See [execution facts](../../../../../docs_old/2.0/architecture/observability.md) for
 observation and replay.

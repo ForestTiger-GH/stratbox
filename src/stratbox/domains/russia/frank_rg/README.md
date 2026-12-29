@@ -10,4 +10,4 @@ Supplied bytes can be preserved before a reviewed numerical layout is available.
 Caller-supplied cell maps keep their own evidence scope. Filename dates, weeks
 and quarter markers establish conditional publication identity.
 
-See [the data route and layout prerequisites](../../../../../docs/current-how/frank-rg-data-route.md).
+See [the data route and layout prerequisites](../../../../../docs_old/2.0/current-how/frank-rg-data-route.md).

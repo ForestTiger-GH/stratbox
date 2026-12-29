@@ -9,5 +9,5 @@ Use `ErrorRef` and `StratboxError` when raising a declared failure. Execution
 adds occurrence identity, location and causal references through the same
 contract. Scientific assessment findings keep their separate domain meaning.
 
-See the maintained [typed errors and diagnostics guide](../../../../docs/current-how/typed-errors-and-diagnostics.md)
+See the archived [typed errors and diagnostics guide](../../../../docs_old/2.0/current-how/typed-errors-and-diagnostics.md)
 for authoring, catalog overlays, disclosure, result inspection and retention.

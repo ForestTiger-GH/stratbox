@@ -9,5 +9,5 @@ reference vocabularies and reviewed row definitions.
 interpretation, validation and alignment. Stock differences and stock ratios
 require explicit comparable operands; event accumulation limits remain visible.
 
-See [source interpretation and coverage](../../../../../docs/current-how/fns-data-pipeline.md)
-and [standard command bindings](../../../../../docs/current-how/fns-action-migration.md).
+See [source interpretation and coverage](../../../../../docs_old/2.0/current-how/fns-data-pipeline.md)
+and [standard command bindings](../../../../../docs_old/2.0/current-how/fns-action-migration.md).

@@ -11,5 +11,5 @@ an accepted analytical value and a confirmed external write carry different
 meaning. Source methods return evidence and qualifications through their ports;
 they do not deliver notifications.
 
-See [observation boundaries](../../../../docs/architecture/observability.md)
+See [observation boundaries](../../../../docs_old/2.0/architecture/observability.md)
 and [notification state](../notifications/).

@@ -15,4 +15,4 @@ Calculation purposes are bound by the [domain catalog](../../domain.py).
 [Reporting-form layouts](../../methods/tables/reporting_forms/) own the source
 geometry, and [products](../../products/reporting_forms/) own presentation.
 
-See [form semantics and missing periods](../../../../../../../docs/current-how/cbr-forms-semantic-model-and-missing-periods.md).
+See [form semantics and missing periods](../../../../../../../docs_old/2.0/current-how/cbr-forms-semantic-model-and-missing-periods.md).

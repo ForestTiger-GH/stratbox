@@ -10,4 +10,4 @@ registry loading. Use `resolve_bank_entity()` for registration identity and
 `resolve_registered_bank()` for traceable name-policy resolution.
 
 Workbook and dataframe access require the corresponding optional dependencies.
-See [reference loading and updates](../../../../../docs/current-how/reference-snapshots-and-update.md).
+See [reference loading and updates](../../../../../docs_old/2.0/current-how/reference-snapshots-and-update.md).

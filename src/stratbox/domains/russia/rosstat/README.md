@@ -10,5 +10,5 @@ KEP2, population and regional industry preserve their reviewed scopes and
 historical limits. The growth calculation requires native percent indices and
 preserves each observation's comparison base.
 
-See [publication evidence](../../../../../docs/current-how/rosstat-publications.md)
-and [table interpretation](../../../../../docs/current-how/rosstat-data-route.md).
+See [publication evidence](../../../../../docs_old/2.0/current-how/rosstat-publications.md)
+and [table interpretation](../../../../../docs_old/2.0/current-how/rosstat-data-route.md).

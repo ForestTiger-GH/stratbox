@@ -8,4 +8,4 @@ portfolio perimeters remain attached to the interpreted values.
 identifier mapping. Coupled reconstruction belongs to
 [SORS](../../../calculations/sors/), rather than the source parser.
 
-See [corporate-lending semantics](../../../../../../../../docs/current-how/cbr-corporate-lending.md).
+See [corporate-lending semantics](../../../../../../../../docs_old/2.0/current-how/cbr-corporate-lending.md).

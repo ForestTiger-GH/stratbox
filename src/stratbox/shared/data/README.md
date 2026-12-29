@@ -9,5 +9,5 @@ Values cross standard command ports. Their canonical representation supports
 identity and retained replay; execution, provider selection and external storage
 belong to core. Publisher-specific parsers and scientific settings belong to domains.
 
-See [semantic contracts](../../../../docs/current-how/shared-semantic-contracts.md)
-and [independent processing stages](../../../../docs/current-how/standard-data-stages.md).
+See [semantic contracts](../../../../docs_old/2.0/current-how/shared-semantic-contracts.md)
+and [independent processing stages](../../../../docs_old/2.0/current-how/standard-data-stages.md).

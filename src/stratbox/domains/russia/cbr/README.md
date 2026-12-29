@@ -9,4 +9,4 @@ semantics; [series](series/) declare each source's command specifications.
 and SORS. [Products](products/) prepare source-aware views and representations.
 
 Use the [SDK](../../../sdk/) to execute a selected standard route.
-See [source processing and scientific scope](../../../../../docs/current-how/cbr-data-pipeline.md).
+See [source processing and scientific scope](../../../../../docs_old/2.0/current-how/cbr-data-pipeline.md).

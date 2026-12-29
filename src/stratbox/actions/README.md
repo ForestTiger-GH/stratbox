@@ -14,8 +14,8 @@ The [route](route/) defines processing roles and legal transitions. Publisher
 facts and scientific methods come from [domains](../domains/); the
 [execution service](../core/execution/) runs an already prepared plan.
 
-See [composition](../../../docs/current-how/executable-composition.md) and
-[action execution](../../../docs/architecture/action-execution.md).
+See [composition](../../../docs_old/2.0/current-how/executable-composition.md) and
+[action execution](../../../docs_old/2.0/architecture/action-execution.md).
 
-See [Actions and fundamental contracts](../../../docs/current-how/actions-and-fundamental-contracts.md)
+See [Actions and fundamental contracts](../../../docs_old/2.0/current-how/actions-and-fundamental-contracts.md)
 for coherent catalog snapshots, normalized intents, sealed plans and actual admission.

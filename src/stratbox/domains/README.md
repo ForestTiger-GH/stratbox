@@ -17,6 +17,6 @@ The [domain catalog](../actions/catalog/domains.py) loads these declarations.
 executes them. Methods consume supplied physical or numerical evidence and return
 qualified values.
 
-See [domain routes and scientific coverage](../../../docs/current-how/independent-domain-data-routes.md).
-See [authored definitions and scoped readiness](../../../docs/current-how/domain-definitions-and-readiness.md)
+See [domain routes and scientific coverage](../../../docs_old/2.0/current-how/independent-domain-data-routes.md).
+See [authored definitions and scoped readiness](../../../docs_old/2.0/current-how/domain-definitions-and-readiness.md)
 for declaration ownership and the separate verification dimensions.

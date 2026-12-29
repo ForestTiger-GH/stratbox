@@ -9,7 +9,7 @@ unreviewed territorial or aggregation crosswalk.
 [Resolution](resolver.py) handles exact, alias, unmatched, ambiguous and
 out-of-scope outcomes. Domain parsers retain their own source row identities.
 
-See [the geography interpretation contract](../../../../../docs/current-how/geography-name-resolution.md).
+See [the geography interpretation contract](../../../../../docs_old/2.0/current-how/geography-name-resolution.md).
 
 ## Regional reporting
 

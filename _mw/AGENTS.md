@@ -37,8 +37,8 @@ AppDock — отдельный внешний проект. Strategy Box мож�
 | --- | --- | --- |
 | Strategy Box core implementation | `stratbox/src/stratbox/` | текущая библиотечная реализация core |
 | Core packaging and dependencies | `stratbox/pyproject.toml` | текущая упаковка и dependency contract core |
-| Shared Strategy Box Knowledge Product | `stratbox/docs/` | Maintained, partial, source-independent Science, Target WHAT, Current HOW, Target HOW, Architecture and selected LDD plus owner-directed bounded LCD (Low Code Design); independent lossless semantic assurance remains open |
-| Historic core documents | `stratbox/docs_old/` | content-preserved archive, не текущая спецификация |
+| Shared Strategy Box Knowledge Product | `stratbox/docs/` | Reserved for the next knowledge consolidation |
+| Historic core documents | `stratbox/docs_old/1.0/` and `stratbox/docs_old/2.0/` | Original archive and previous knowledge collection, respectively. Both preserve the original files. |
 | Knowledge consolidation Work | `stratbox/_mw/epochs-001-strategy-box-development/consolidation/` | отдельные циклы, census, source dispositions и checkpoints |
 | Core verification | `stratbox/tests/`, `stratbox/scripts/` | проверки и evidence core |
 | Windows surface implementation | `ForestTiger-GH/stratbox-windows` | текущая реализация Windows application/surface |
@@ -58,7 +58,7 @@ AppDock — отдельный внешний проект. Strategy Box мож�
 
 **Purpose:** сформировать проверенную исходную картину Strategy Box как системы, сохранить прежние материалы с честной provenance-семантикой и подготовить дальнейшее согласованное развитие core и application surfaces.
 
-**Current posture:** `ACTIVE / CONTINUOUS CONSOLIDATION / PARTIAL / INDEPENDENT LOSSLESS ASSURANCE OPEN`. Historical Research branches, provenance and source Work remain separate from the self-contained maintained `docs/` Knowledge Product; no Research original or temporary local state determines current Product authority. Historical-source hyperlink removal and isolated docs-only navigation have passed structural CI. Product decisions and runtime implementation remain separately admitted/verified.
+**Current posture:** `ACTIVE / CONTINUOUS CONSOLIDATION / PARTIAL / INDEPENDENT LOSSLESS ASSURANCE OPEN`. The previous publication in `docs_old/2.0/` passed structural checks for historical-source hyperlink removal and isolated navigation before archiving. Historical Research, provenance and source Work remain separate from published knowledge. No Research original or temporary local state determines current Product authority. Product decisions and runtime implementation remain separately admitted/verified.
 
 Повторное глобальное переоформление этой же работы не создаёт новую эпоху. Новая эпоха нужна при новом самостоятельном глобальном исходе или после явного закрытия текущей.
 

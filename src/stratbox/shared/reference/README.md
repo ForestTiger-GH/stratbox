@@ -9,4 +9,4 @@ policies, [OKVED2](okved2/) for industry classification, or [geography](geograph
 for reviewed territorial naming rules. Source-specific statistical perimeters
 and mappings remain the responsibility of the consuming domain.
 
-See [reference loading and updates](../../../../docs/current-how/reference-snapshots-and-update.md).
+See [reference loading and updates](../../../../docs_old/2.0/current-how/reference-snapshots-and-update.md).
