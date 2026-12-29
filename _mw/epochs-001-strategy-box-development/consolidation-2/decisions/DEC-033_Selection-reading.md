@@ -1,0 +1,9 @@
+# Evidence for a selection after a change of issue
+
+Under DEC-005 and 032 the controller admits the seven Science articles and joint reading in SRC-065 at `21972b17f7b2f1e258fd9538bbcad43aef803056`. The docs tree `bfadf78aca6bebb5e2a141549cb7ee3455f4a266` remains unchanged at `99cf08f6910074b88f634a0ef0ae557a7920c992`. Retain the previous 65 within their individual decisions. Admission covers the seven conditional comparisons, grounds, study route and product lookups.
+
+The separate reviewer in VRF-036 reconstructed the cases from the publication and challenged the source relations. I checked the actual tables, the order and allocation arguments and the full finite controls of SRC-065 again. Of 343 panel triples, 25 balance at the stated values and only seven have the unconditional identity for unrestricted components. The same 60, 60 and 120 can survive substitution even when the evidence needed to approve that substitution fails. In the recovery comparison 42 of 343 placements survive only if a reader can combine surviving stores. Neither result can be recovered reliably from the visible totals alone. Keep the two explanations separate.
+
+I returned the Desktop locator in SRC-065 to Work 16 and corrected 13–70 to 14–64 after checking the exact S blob named in VRF-036. The catalogue construction is at 14–20, frozen selection against a refreshed catalogue at 23–30, and empty and unknown selections at 33–44. The section ends at 64. The repaired evidence route agrees with SYN-061 §1. It changes no argument, dependency or article.
+
+Shared upstream cases and model family limit the separation of the two analyses. These are static conclusions, with no user trial or present behavior verdict. Apply the triggers and returns in VRF-036 and SYN-065 §5, including changes to selection scope, permissions and the cost of retaining a result. The following readiness comparison has its own grounds and needs its own assessment.
