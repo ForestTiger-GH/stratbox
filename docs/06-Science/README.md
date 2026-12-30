@@ -20,6 +20,7 @@ For a first reading, follow one question across products. For a particular formu
 | Start with | Follow the case |
 | --- | --- |
 | A number to interpret | [A charge on incorrect amounts](#a-recipient-can-explain-a-charge-but-still-has-a-wrong-amount) · [A displayed zero](#a-zero-after-a-refresh) · [A missing national series](#the-national-book-is-larger-but-a-series-is-missing) · [One lending result](#one-search-result-and-an-empty-quarter) · [A revised briefing](#one-briefing-and-three-checks) |
+| A measured relationship | [A quarterly share, a seasonal reversal and a peer](#a-quarterly-share-a-seasonal-reversal-and-a-peer) |
 | A result to reproduce | [A missing result](#a-table-survives-but-a-required-result-is-missing) · [A repeated month](#the-same-month-reappears-after-a-restart) · [Three unchanged amounts](#three-unchanged-amounts-after-a-replacement) |
 | A forecast to assess | [An unchanged forecast](#a-revision-leaves-the-forecast-unchanged) · [A changed assessment](#a-correction-changes-the-assessment) · [A second forecast author](#a-second-analyst-prepares-to-issue-a-forecast) · [Feedback after a source returns](#an-earlier-file-returns-before-the-next-forecast) · [A new forecast round](#a-new-forecast-round-and-a-correction) |
 | Work to resume | [A different worker](#a-calculation-moves-to-another-worker) · [An earlier case](#an-analyst-reopens-a-case-before-a-new-release) · [A new participant](#another-participant-takes-over) |
@@ -178,3 +179,11 @@ A colleague takes over in July. Two June rows have the same number. The manager 
 1. [Recover the earlier question](02-Forecast/02-Table-interpretation/02-Questions-across-forecast-rounds.md) and compare May with July, even if the intermediate handoff cannot be confirmed. [Check the selection](04-Desktop/01-Analytical-interaction/01-Selection-and-preview-scope.md) before attaching an answer to a cell.
 2. [Test which advice the manager could use](02-Forecast/03-Revision-and-agreement-semantics/04-Required-advice-before-a-decision.md). Establish whose decision is still due. A returning participant may see [an earlier notice under a changed permission](05-Mobile/02-Constrained-participation/01-Delayed-notices-and-current-permission.md).
 3. After an authorized issue, [identify the audience for a correction](02-Forecast/03-Revision-and-agreement-semantics/05-Corrections-after-forecast-distribution.md). Separate [the two effects of a transfer and a notice](03-Engine/02-Coordination-and-failure-models/02-Transfer-and-notification.md) and ask [what the replies identify](06-Plugins/02-Provider-guarantees-and-limits/05-Attribution-of-acknowledgements.md). A count alone can leave a former recipient unresolved.
+
+## A quarterly share, a seasonal reversal and a peer
+
+A colleague sends a short lending note with three claims. Check each on its own evidence.
+
+1. [Fourteen percent of quarterly advances](01-Stratbox/01-Economic-measurement/06-Standard-comparisons-and-missing-months.md) passed through a channel. Recover what remains known after losing two monthly files. Ask whether a typical month can still be described.
+2. An October increase was weaker than usual. [Hold the October figures fixed](01-Stratbox/09-Time-series-analysis/01-Seasonal-adjustment-and-endpoint-revisions.md) and compare the sign under two histories. Which estimate could the author have seen?
+3. A similar series might help with the next forecast. [Separate the common seasonal movement from the choice of peer](01-Stratbox/09-Time-series-analysis/02-Common-movements-and-selected-correlations.md). Then [check when the earlier errors became usable](02-Forecast/01-Assumptions-and-information-sets/04-Availability-of-past-forecast-errors.md). A pattern apparent today may have been unavailable at the decision.

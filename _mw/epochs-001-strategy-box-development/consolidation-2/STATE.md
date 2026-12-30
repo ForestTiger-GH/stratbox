@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SCIENCE
-- Phase Form three readings on comparisons and time series
-- Subject Stratbox Science 01/06 and 09/01 to 02
-- Work 16, SCIENTIFIC_KNOWLEDGE_CORPUS_ASSEMBLY
-- Practice Knowledge Engineering & Synthesis
+- Stage VERIFICATION
+- Phase Challenge ordinary and fitted comparisons using only published evidence
+- Subject Stratbox Science 01/06 and 09/01 to 02 on the new docs tree
+- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
+- Practice Evaluation, Verification & Challenge
 - Inputs T and V per sources/SRC-007, records direction DEC-043, method per METHOD-ROUTER
 
 ## Established
@@ -24,11 +24,11 @@ Coverage/SRC-084 and SYN-084 cover IN-0105 in full. SYN-085, ENDO-025, VRF-053 a
 
 Coverage/SRC-086 and SYN-086 cover IN-0106 in full. SYN-087, ENDO-026, VRF-055 and DEC-052 cover placement. Coverage/SRC-087, VRF-056 and DEC-053 cover three Forecast readings and a guide task at docs c59ebc842206a6ce209c2b08d9810c27b5e9bfc6. Current Science population 96.
 
-Coverage/SRC-088 and SYN-088 cover IN-0107 in full. SYN-089, ENDO-027, VRF-057 and DEC-054 establish placement. Keep the 96 earlier bodies intact.
+Coverage/SRC-088 and SYN-088 cover IN-0107 in full. SYN-089, ENDO-027, VRF-057 and DEC-054 establish placement. Coverage/SRC-089 binds the three new readings to docs bf56752f213885c2bb3a9ff59496a70a20159e3a. Science population 99, last three awaiting review.
 
 ## Next action
 
-Use ENDO-027, SYN-088 to 089 and VRF-042. Form the economic support, seasonal revision and selected association examples, the guide task and reverse coverage. Then check their actual edition under 18.
+Read the three tasks separately and together. Reconstruct the bounds, both directions of the seasonal comparison and the whole peer selection by other means. Test coverage against ENDO-027 and coverage/SRC-089. Keep external validation separate.
 
 ## Open routes
 
