@@ -41,7 +41,7 @@ Compare [the same service over repeated uses](01-Stratbox/05-Reproducibility-and
 
 ## An analyst reopens a case before a new release
 
-Identify [the operation ready to start](04-Desktop/01-Analytical-interaction/02-Effective-request-and-visible-summary.md). Check whether [one input can serve every request](01-Stratbox/08-Goals-and-result-evidence/02-Conditions-for-a-shared-read.md). Follow [four books through replacement](01-Stratbox/06-Release-and-receipt-evidence/02-Reading-an-edition-during-replacement.md) and ask [which change the earlier review permits](03-Engine/02-Coordination-and-failure-models/03-Conditional-changes-and-past-decisions.md).
+Identify [the operation ready to start](04-Desktop/01-Analytical-interaction/02-Effective-request-and-visible-summary.md). Check whether [one input can serve every request](01-Stratbox/08-Goals-and-result-evidence/02-Conditions-for-a-shared-read.md). Ask [which checks can be performed together and in what order](01-Stratbox/08-Goals-and-result-evidence/05-Order-and-cost-of-shared-checks.md). Follow [four books through replacement](01-Stratbox/06-Release-and-receipt-evidence/02-Reading-an-edition-during-replacement.md) and ask [which change the earlier review permits](03-Engine/02-Coordination-and-failure-models/03-Conditional-changes-and-past-decisions.md).
 
 ## Another participant takes over
 

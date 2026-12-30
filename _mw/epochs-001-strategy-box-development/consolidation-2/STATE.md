@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SCIENCE
-- Phase Form the ordered-check argument
+- Stage VERIFICATION
+- Phase Check the ordered-check Science addition
 - Subject Ordered procedures versus access to existing values
-- Work 16, SCIENTIFIC_KNOWLEDGE_CORPUS_ASSEMBLY
-- Practice Knowledge Engineering & Synthesis
+- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
+- Practice Evaluation, Verification & Challenge
 - Inputs T and V in sources/SRC-007, S and W for earlier claims, method per METHOD-ROUTER
 
 ## Established
@@ -14,7 +14,7 @@ Continuous work resumed under the owner direction and DEC-005. DEC-035 resolves 
 
 ## Next action
 
-VRF-043 reviewed architecture/ENDO-020. DEC-039 permits formation only. Use synthesis/SYN-075 and the existing publication at ecb53d24b413696c6b8cb047ab1de6197743808f. Form Stratbox Science 08/05 and its two routes. Check the controls and preserve prior owners. Return the exact candidate to Work 18.
+Under VRF-043 and DEC-039, Work 16 formed Stratbox Science 08/05 with both guides on docs tree 053189c203d2f34fdd46bbbe4dc4094c7d99167e. Use coverage/SRC-075, SYN-075 and ENDO-020. Challenge ordering and cost separately, including repeats, withdrawal and prior publication. Return defects to 16. Keep independent assurance distinct from a new method.
 
 ## Open routes
 
