@@ -1,0 +1,15 @@
+# A complete screen with an unanswered question
+
+**Work 14 verdict — PASS** for ENDO-023 `8926becb9f86ed0da506ddbfef9cfb9fe823a4ea` and SYN-081 `a0744d70af9700a3c50cdb1aa24d4eea15a9d0c5` at `a1df402942a5b1785ccd13a903190b80a3d6a285`. Use ENDO-004, the assignment under coverage/SRC-080 and the specified prior tree. Test whether two changes of answer genuinely need two owners. The review concerns applicability and placement, without admitting either architecture or content.
+
+## Hold the other decision fixed
+
+Start in Desktop 01/05. Select the correct publisher and variant and preserve them through every catalogue change. Fix the issue and the right to see it. The displayed quarter can still exclude both necessary evidence intervals from a search. Stratbox 01/01 explains the cumulative difference and counts possible monthly closes. Article 01/02 determines what an observed balance means. Neither can answer how many alternatives a prior containment filter loses among independently supplied quarterly, monthly and cumulative inputs. A local notebook can have this problem with no screen. A new measurement owner can reach the arithmetic without modifying it.
+
+In the opposite direction fix the correct economic interpretation and retain every needed input. The first page may still have lost all visible candidates as a consequence of applying a limit before entitlement. This is possible on one unchanging list without a missing continuation or mixed versions. Desktop 02/02 covers two lists and limits. Desktop 01/01 and 01/02 ask what was reviewed and executed. A first result that changes with hidden membership can be wrong before any one of these acts. Even if every displayed candidate is entitled, a derived count can disclose the change. The new analytical interaction owner can address this without claiming the client controls the underlying grant.
+
+## Test the handover
+
+A later correction may change the question, current issue or displayed result. It cannot alone replace a saved citation. Walk from the task to the two new owners, then to the established pair, date and calculation readings. The reverse study must distinguish a retained calculation from the choice process, and a comparison of search results from a claim of user success. A changed experiment may reopen only the corresponding historical evidence. A changed definition of the eligible population can alter the route calculation and both guides.
+
+The proposed numbers are free. The article roles fit the existing directories. Requiring a research listing or a particular screen would defeat the intended use. The per-group experiment, application status and authority boundaries remain resolvable separately. No second design ledger or repeated pair proof is warranted. Preserve old links, revise the shared case on the same tree and return any lost question or fused owner to 13. Separate task challenge by the proposing participant. No independent editorial clearance, actual display measurement, verification of another person's rights or product choice.
