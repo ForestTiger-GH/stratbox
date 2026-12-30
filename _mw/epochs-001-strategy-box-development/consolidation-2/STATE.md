@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SYNTHESIS
-- Phase Reconcile permissible sharing across themes
+- Stage KNOWLEDGE_ARCHITECTURE
+- Phase Review the bounded ordered-check placement
 - Subject Ordered procedures versus access to existing values
-- Work 10, RESEARCH_CORPUS_SYNTHESIS
-- Practice Knowledge Engineering & Synthesis
+- Work 14, KNOWLEDGE_PRODUCT_ARCHITECTURE_REVIEW
+- Practice Evaluation, Verification & Challenge
 - Inputs T and V in sources/SRC-007, S and W for earlier claims, method per METHOD-ROUTER
 
 ## Established
@@ -14,7 +14,7 @@ Continuous work resumed under the owner direction and DEC-005. DEC-035 resolves 
 
 ## Next action
 
-Bind SYN-071, 072, 073 and 074 with the related source rows and earlier O controls. Test joining two otherwise eligible producers under opposing orders. Vary performance versus use, cost, withdrawal, late results and effects. Compare Stratbox Science 05/01 and 08/01–04 before considering a new reader route. Check the source delta.
+Work 10 reconciled the order and cost claims in SYN-075. Check the Work 13 proposal architecture/ENDO-020 against the existing reading routes, especially Stratbox Science 05/01 and 08/01–04. Challenge under the exact assembly contract before commissioning any article.
 
 ## Open routes
 

@@ -1,0 +1,34 @@
+# When the same inputs require different performances
+
+Work 10, post-theme cross-thematic reconciliation at `a70af48c722c458fb8fe7c76f1dfd15e5fd22a32`. The user commissioning a fresh check and the operator accounting for completed work can disagree even where the inputs, method, access and individual results agree. Can either reader infer the number of performances needed from a list of distinct checks?
+
+## 1. Fix the claims before joining evidence
+
+Use sources/SRC-003, 005 and 007 at the above cut. The research subtree still equals T. This assignment takes the following claims, with the indicated original controls, from SYN-001. It leaves the other uses with their existing syntheses. The older execution proposals and the subsequent implementation comparison share concepts and examples. They supply no independent count of actual executions.
+
+| Question and input | What would break the inference? |
+| --- | --- |
+| O · SYN-074 §§1–4, CW18, 21, 27–35, 40–42, 49–51, 54, 60–61. SYN-071 §§2–3 and 7, EF051–057, 064–075, 112 and 167. | A match between two uses does not demonstrate a valid joint ordering. A logical dependency, attempted procedure and confirmed performance are distinct. At T compare actions/preparation/dependencies.py 71–102 and core/execution/coordinator/engine.py 1322–1356 under src/stratbox. |
+| M and V · SYN-072 §§2–4, DP017–020, 033, 040 and 093. SYN-073 §4, EVD-022 §§1–3. Earlier O comparisons in SYN-062 §3, 063 §5 and 064 §3. | Returning the eligible value, performing the check and supplying independent corroboration require different witnesses. Retained A can survive a change from A through B back to A. It cannot alone reconstruct both observations or establish fresh performance. |
+| E, H and B · SYN-071 §5, EF094–108. SYN-072 §§5–6, DP078–085, 094–111. SYN-074 §5 and T core/effects/reconciliation.py 8–53. | A lost reply can leave an external obligation unresolved even when every inspection is finished. A withdrawal can remove an order constraint for future work while earlier attempts and confirmed effects survive. |
+| U and F · SYN-071 §6, SYN-072 §7 and VRF-042 §§3–4 as boundary tests. | A summary can omit an order condition. Two visible reviews need not supply two distinct opinions. Repetition in a different round cannot be deduplicated by matching text. |
+
+The five procedures in IN-0062 1282–1298 can be shared under the example's compatible order. The ordering caveat at 815–830 defeats extension to arbitrary checks. Keep identical predicates, scope and inputs for the next comparison. Exclude rights to write, timed expiry and independent performance mandates initially. Require each occurrence in a request to finish before its successor starts, with no constraint between requests beyond the proposed shared performances.
+
+## 2. Establish what can be merged
+
+Each requested sequence must embed, in order, in the actual sequence. For two requests of lengths m and n, a shared pair occupies one physical place. Read those places in order. Their labels form a common subsequence of both requests. Conversely, select any matching subsequence. Interleave the unmatched runs before, between and after its labels, performing each chosen match once. This constructs a legal order under the assumptions. Thus the least count is m + n minus the longest common subsequence length. If the cost of each performance is fixed by its label and additive, replace length saved by the greatest weight of a common subsequence. Repeated labels require distinct positions within one request.
+
+For ABC and CAB the longest match is AB. The only four-place solution is CABC. At weights 1, 1, 7 the separate cost is 18 and that solution costs 16. Sharing C instead gives ABCAB, five performances costing 11. The alternatives tie at weight 2 for C. A hard limit of four performances rules out the cheaper five. Two execution places working at once change the time model, even if the total work is unchanged.
+
+With more requests, test the proposed grouping as a whole. A group can contain only compatible occurrences. Draw a strict edge for each required precedence between groups, including a self-edge if distinct ordered steps collapse. A cycle prevents execution. Without a cycle, repeatedly take a group with no incoming edge among the remaining groups. If none existed, following predecessors would revisit one in a finite graph. This gives a sufficient order when the stated precedences are the only remaining constraints.
+
+XY, YZ and ZX are jointly impossible with one execution per letter. Each pair alone needs three. Four suffice for all three and the shortest possibilities are XYZX, YZXY and ZXYZ. If repeats are forbidden, no legal order exists. If only use of retained results is ordered, the three values can be produced once where the retention, permissions and stable evidence actually permit it. The difference is the protected event. An upstream causal dependency cannot be relaxed by changing presentation order.
+
+## 3. Check and route
+
+For each of the two examples I enumerated all words over the relevant labels, from length one to the number of logical uses. Advance each request only at its next matching letter. The survivors give the lengths, orders and costs above. Unused letters can be removed under the model. For two permutations of five distinct checks fix the first order and vary the second. Enumerating possible shared subsets in preserved order yields 1, 16, 61, 41, 1 relative orders requiring five through nine performances. There is no empirical frequency claim. Opposite orders still allow one common performance. With no available repeat, the remaining work can instead be impossible.
+
+For recovery distinguish a surviving completion in the right position, a returned value, evidence of use by each consumer and a missing acknowledgement. Cancellation after the first step changes the outstanding problem. Reordering the history would falsely refund already incurred cost. A changed input can make a cheap continuation ineligible. An economic interpretation, authority to issue and receipt by a person cannot be inferred from feasibility of this order. The model establishes no scheduling guarantee, timing result, forecast decision or capability in a particular release.
+
+Stratbox Science 08/02 covers common inputs and independence. Its minimum assumes no constraint between final selections. Article 08/03 compares alternatives and a limited explanation. Article 05/01 compares work across repeated valid uses. None settles the order problem under fixed eligibility. Carry §2 and the surviving checks of §3 forward for a focused Science reading. Preserve those existing owners. Return the surrounding coverage, operating, projection and recovery questions to the routes in §1. Reopen for changes in event meaning, prerequisites, reuse, cancellation, permissions, time or joint cost.
