@@ -2,9 +2,9 @@
 
 - Status ACTIVE
 - Stage SYNTHESIS
-- Phase Separate the user method, calculation and attributable assertion
-- Subject IN-0105 in sources/SRC-006
-- Work 12, THEMATIC_RESEARCH_SYNTHESIS
+- Phase Compare attribution, precision and proof with the admitted Science readings
+- Subject SYN-001 M and adjacent evidence, decision and review questions
+- Work 10, RESEARCH_CORPUS_SYNTHESIS
 - Practice Knowledge Engineering & Synthesis
 - Inputs T and V per sources/SRC-007, records direction DEC-043, method per METHOD-ROUTER
 
@@ -20,9 +20,11 @@ Coverage/SRC-082 and SYN-082 cover all 967 lines of IN-0104. Four of 256 depende
 
 SYN-083 and architecture/ENDO-024 distinguish a correction missed between visits from a recorded correction attributed to the wrong change. VRF-051 and DEC-048 cover placement. Coverage/SRC-083, VRF-052 and DEC-049 cover both readings and the task at docs tree 7652b1ca1bb931897cb399e43091c4f767a1ee1b. Current Science population 91.
 
+Coverage/SRC-084 and SYN-084 cover IN-0105 in full. An unchanged weighted mean can reverse the explanation. The endpoint of a rounding interval needs the tie rule. Correct totals and the set of supporting files can survive a wrong pairing.
+
 ## Next action
 
-Read IN-0105 blob 84965431927e6f12dace03f6844958d0dc009141 from line 1 through 1387. Previous impact review only. Use SYN-001 M, VRF-042, SYN-079 to 083 and direct T owners. Check attribution, calendar bases, evidence carried by a second analyst and alternative explanations.
+Reconcile SYN-084 §§1–6 against the actual readings, especially Stratbox 01, 02, 03, 05 and 07, and the original source routes in coverage/SRC-084. Identify the missing reader questions and compare placement alternatives under 13. Preserve the current QI-1 scope.
 
 ## Open routes
 
