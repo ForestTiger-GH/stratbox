@@ -152,3 +152,13 @@ A search for loans issued to companies returns one monetary series. A second scr
 2. [Identify the borrowers and the interval](01-Stratbox/01-Economic-measurement/04-Selecting-an-economic-series.md). In the example the inclusive amount of 174 answers a different question from the companies-only 160. For the latter, two cumulative amounts starting in January can both disappear from a search restricted to complete intervals within Q2.
 3. [Check the cumulative difference](01-Stratbox/01-Economic-measurement/01-Quarterly-flows-from-cumulative-amounts.md). Under the common basis, 260 less 100 gives 160. Against 150 for the other region the lead is 10. A revision of the March amount can change the conclusion even when June is unchanged.
 4. [Restore the chosen pairs](04-Desktop/01-Analytical-interaction/05-Source-pairs-and-independent-filters.md) before repeating the comparison. A new variant may be useful for exploration. A citation still needs the supporting observations and the statement that was issued.
+
+## The right figures and a late correction
+
+A colleague says that a correction was first reported on Thursday. The regional gap and the forecast error are correct today. Was Thursday the first time the comparison changed?
+
+1. [Check what could have been seen](03-Engine/01-Authority-and-work-lifetime/04-Detecting-short-lived-revisions.md). If an earlier correction could have disappeared between two visits, the first public appearance may be unresolved.
+2. [Recover the order of the editions](01-Stratbox/02-Publication-and-vintage-evidence/05-Delivery-order-and-retained-revisions.md). A return to a familiar file can be a new event. Distinguish a local sighting from the publisher's decision.
+3. [Reconstruct the first affected comparison](01-Stratbox/02-Publication-and-vintage-evidence/06-Attributing-a-review-to-a-revision.md). Even with a complete ordered history, skipping the revised March input can move two reviews from edition 3 to edition 4.
+4. [Identify the forecast being evaluated](02-Forecast/01-Assumptions-and-information-sets/01-Forecast-claims-and-revisions.md). A later score need not replace the first assessment. Check the actuals chosen for each.
+5. [Distinguish a correction from its notice](03-Engine/02-Coordination-and-failure-models/02-Transfer-and-notification.md). Verify what reached each recipient before repeating an uncertain delivery.

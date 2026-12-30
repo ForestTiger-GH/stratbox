@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SCIENCE
-- Phase Explain the missed episode and the wrongly dated review
-- Subject Engine Science 01/04 and Stratbox Science 02/06
-- Work 16, SCIENTIFIC_KNOWLEDGE_CORPUS_ASSEMBLY
-- Practice Knowledge Engineering & Synthesis
+- Stage VERIFICATION
+- Phase Challenge the two readings on correction timing
+- Subject Both Science owners and their joined task in coverage/SRC-083
+- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
+- Practice Evaluation, Verification & Challenge
 - Inputs T and V per sources/SRC-007, records direction DEC-043, method per METHOD-ROUTER
 
 ## Established
@@ -18,11 +18,11 @@ Coverage/SRC-080 and SYN-080 cover IN-0103 lines 1–1312. SYN-081, ENDO-023 and
 
 Coverage/SRC-082 and SYN-082 cover all 967 lines of IN-0104. Four of 256 dependency subsets pass the original review labels. The June-only change distinguishes the complete subset. The six-position replay needs its own independent obligation.
 
-SYN-083 and architecture/ENDO-024 distinguish a correction missed between visits from a recorded correction attributed to the wrong change. VRF-051 and DEC-048 admit this placement.
+SYN-083 and architecture/ENDO-024 distinguish a correction missed between visits from a recorded correction attributed to the wrong change. VRF-051 and DEC-048 admit this placement. Coverage/SRC-083 binds the two articles and their task to docs tree 7652b1ca1bb931897cb399e43091c4f767a1ee1b. Content verdict pending.
 
 ## Next action
 
-Form both readings and the shared task under DEC-048. Bind SYN-082, SYN-083 and coverage/SRC-082. Check every finite case, earlier bodies and isolation of the target articles. Then verify this tree separately.
+Verify the exact edition under DEC-048. Reconstruct the gaps and the review sets by different methods. Check date and audience handover, source dispositions, direct lookup and earlier owners.
 
 ## Open routes
 
