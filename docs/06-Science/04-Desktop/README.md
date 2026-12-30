@@ -14,3 +14,4 @@ A visible result has a subject and an observation time. Use the first question t
 10. [What did the passed checks qualify?](02-Feedback-and-error-recovery/05-Passed-checks-and-qualified-uses.md) Compare a correct refusal, a partial result and a successful exercise on the wrong task.
 11. [What does a single search result establish?](01-Analytical-interaction/06-Interpreting-ranked-search-results.md) Compare two rankings on the same tasks and find the visible entry lost before a page was shown.
 12. [Do these files belong to one save?](02-Feedback-and-error-recovery/06-Interrupted-saves-of-local-history.md) Inspect five local histories after repeated interruptions. Find the mixture that can survive two completed saves.
+13. [Can a smaller chart support a new calculation?](01-Analytical-interaction/07-What-a-reduced-chart-preserves.md) Recover the range, challenge the trend and distinguish an overlapping estimate from a missing point.

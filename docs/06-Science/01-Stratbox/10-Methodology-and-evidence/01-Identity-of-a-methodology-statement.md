@@ -32,12 +32,12 @@ Keep the whole sentence together when a qualification changes how the rest must 
 
 ## 2. A small, readable collection
 
-When only one measure owns an explanation, writing it beside that measure can make errors easy to notice. When several measures use it independently, a reference can let a writer maintain the wording once. Here is a possible plain text file named `methodology-population.toml`.
+When only one measure owns an explanation, writing it beside that measure can make errors easy to notice. When several measures use it independently, a reference can let a writer maintain the wording once. For comparison, here is a grouped alternative named `methodology-population.toml`. The six-digit text keys belong to this example alone.
 
 ```toml
-METH-000041 = "Measure the population at the opening of 1 January."
-METH-000042 = "Include temporary residents."
-METH-000043 = "Exclude temporary residents."
+000041 = "Measure the population at the opening of 1 January."
+000042 = "Include temporary residents."
+000043 = "Exclude temporary residents."
 ```
 
 The left side identifies the statement throughout the collection. A reader can inspect or search the right side without opening a workbook. The first table uses 41 and 42, the second 41 and 43, abbreviated here for reading. The association belongs with the decision that selects a measure or treatment. The file alone cannot tell which table needs it.

@@ -21,7 +21,7 @@ For a first reading, follow one question across products. For a particular formu
 | --- | --- |
 | A number to interpret | [A charge on incorrect amounts](#a-recipient-can-explain-a-charge-but-still-has-a-wrong-amount) · [A displayed zero](#a-zero-after-a-refresh) · [A missing national series](#the-national-book-is-larger-but-a-series-is-missing) · [One lending result](#one-search-result-and-an-empty-quarter) · [A revised briefing](#one-briefing-and-three-checks) |
 | A revision to explain | [The first affected edition](#the-right-figures-and-a-late-correction) · [A misplaced explanation](#the-right-sentence-beside-the-wrong-figure) |
-| A measured relationship | [A quarterly share, a seasonal reversal and a peer](#a-quarterly-share-a-seasonal-reversal-and-a-peer) |
+| A measured relationship | [A quarterly share, a seasonal reversal and a peer](#a-quarterly-share-a-seasonal-reversal-and-a-peer) · [A better fit and a larger error](#a-better-fit-and-a-larger-error) |
 | A result to reproduce | [A missing result](#a-table-survives-but-a-required-result-is-missing) · [A repeated month](#the-same-month-reappears-after-a-restart) · [Three unchanged amounts](#three-unchanged-amounts-after-a-replacement) · [A transferred register](#a-register-balances-but-the-notebook-stops) |
 | A forecast to assess | [An unchanged forecast](#a-revision-leaves-the-forecast-unchanged) · [A changed assessment](#a-correction-changes-the-assessment) · [A second forecast author](#a-second-analyst-prepares-to-issue-a-forecast) · [Feedback after a source returns](#an-earlier-file-returns-before-the-next-forecast) · [A new forecast round](#a-new-forecast-round-and-a-correction) |
 | Work to resume | [A different worker](#a-calculation-moves-to-another-worker) · [An earlier case](#an-analyst-reopens-a-case-before-a-new-release) · [A new participant](#another-participant-takes-over) |
@@ -197,6 +197,7 @@ A colleague reopens a quarterly book. The explanation of six million looks famil
 2. [Recover how the six was obtained](01-Stratbox/10-Methodology-and-evidence/02-Evidence-for-the-selected-treatment.md). Which explanations survive if the measure is a flow and the only input date is 31 March?
 3. [Rebuild the intended worksheet positions](01-Stratbox/10-Methodology-and-evidence/03-Methodology-in-a-delivered-workbook.md). Find the two uses lost when West has no number for advances. If a direct quarterly report later supplies six, which statement needs a narrower scope?
 4. [Verify the copy actually delivered](01-Stratbox/06-Release-and-receipt-evidence/01-Verifying-a-delivered-edition.md) before attributing the mistake to the issued book.
+5. The same collection explains a quarterly sum and makes a claim about a bank. [Identify the applied definition](01-Stratbox/10-Methodology-and-evidence/04-Dated-statements-and-restatements.md) when an August issue uses two bases. Then [test whether the office figures establish the claim](01-Stratbox/03-Comparability-and-geography/05-Institutional-shares-from-territorial-counts.md). A precise calculation rule and a claim about the size of one group require different evidence.
 
 ## A register balances but the notebook stops
 
@@ -213,3 +214,12 @@ After a restart the desktop shows four jobs ended out of six and three timely de
 1. [Check which local files survived](04-Desktop/02-Feedback-and-error-recovery/06-Interrupted-saves-of-local-history.md). Even matching labels at the ends of the save can conceal a replacement in the middle. If every label matches, [check the original capture](03-Engine/02-Coordination-and-failure-models/04-Consistent-snapshots-and-replay.md) as well.
 2. [Reconstruct the reporting population](03-Engine/01-Authority-and-work-lifetime/05-Delivery-by-a-deadline.md). With the same six orders and cutoff, at least one order must qualify on both counts. Replace one member in the second population. Now the two positive lists can be disjoint.
 3. Return to the six orders in the delivery example. At 10:15 recover a receipt for C proving acceptance at 09:59. Which conclusion about the 10:00 deadline changes? Before sending anything again, [identify the effect still in doubt](03-Engine/02-Coordination-and-failure-models/02-Transfer-and-notification.md).
+
+## A better fit and a larger error
+
+An analyst sends a chart with a new factor, two lines meeting at 27 million in August and a higher R². A colleague wants to use the equation for the next forecast.
+
+1. [Check the plotted layers](04-Desktop/01-Analytical-interaction/07-What-a-reduced-chart-preserves.md). Which August value was observed? Could the reduced picture alone establish even the direction of a fitted trend?
+2. [Rebuild the competing fits](01-Stratbox/09-Time-series-analysis/03-Regression-fit-and-conditional-forecasts.md). Compare the same months, then assess September and October. Removing the first two months changes the fit statistic even if the equation stays the same.
+3. [Test the coefficient interpretation](01-Stratbox/09-Time-series-analysis/04-Coefficient-stability-and-uncertainty.md). A small residual sum can leave substantial uncertainty. If a candidate factor measures a market return, [verify both ends of each interval](01-Stratbox/09-Time-series-analysis/05-Pairing-returns-across-calendars.md) before pairing markets or aggregating movements.
+4. [Recover the claim at the forecast origin](02-Forecast/01-Assumptions-and-information-sets/01-Forecast-claims-and-revisions.md). If the factors became known only later, which calculation survives and which claim about August must be withdrawn?
