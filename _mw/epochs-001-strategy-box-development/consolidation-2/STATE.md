@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SCIENCE
-- Phase Form the Forecast continuity and correction readings
-- Subject Forecast Science 02/02, 03/04, 03/05 and guides
-- Work 16, SCIENTIFIC_KNOWLEDGE_CORPUS_ASSEMBLY
-- Practice Knowledge Engineering & Synthesis
+- Stage VERIFICATION
+- Phase Reconstruct continuity, timeliness of consultation and corrective scope
+- Subject Coverage/SRC-087 and A new forecast round and a correction
+- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
+- Practice Evaluation, Verification & Challenge
 - Inputs T and V per sources/SRC-007, records direction DEC-043, method per METHOD-ROUTER
 
 ## Established
@@ -22,11 +22,11 @@ SYN-083 and architecture/ENDO-024 distinguish a correction missed between visits
 
 Coverage/SRC-084 and SYN-084 cover IN-0105 in full. SYN-085, ENDO-025, VRF-053 and DEC-050 cover placement. Coverage/SRC-085, VRF-054 and DEC-051 cover the indicator readings at docs d20e18eabd4c1f970eab199ddb8c714676c47a1d. Current Science population 93.
 
-Coverage/SRC-086 and SYN-086 cover IN-0106 in full. SYN-087, ENDO-026, VRF-055 and DEC-052 cover the three placements.
+Coverage/SRC-086 and SYN-086 cover IN-0106 in full. SYN-087, ENDO-026, VRF-055 and DEC-052 govern placement. Coverage/SRC-087 binds the three new readings to docs c59ebc842206a6ce209c2b08d9810c27b5e9bfc6. Producer checks only.
 
 ## Next action
 
-Use coverage/SRC-086 and SYN-086 to 087. Write the three readings and task. Recompute the populations without the study code, compare all earlier bodies and preserve distinctions between a proposal, a decision, an authorized issue, past exposure and current permission. Return the exact edition to 18.
+Check by a different method from the material in docs. Verify the layout and occurrence histories, advice and changed opinion, recipients and permission. Confirm all earlier bodies and guide routes. Trace all 62 assignments and decide permitted scope separately.
 
 ## Open routes
 
