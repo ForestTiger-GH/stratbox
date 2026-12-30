@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage KNOWLEDGE_ARCHITECTURE
-- Phase Challenge the proposed Science routes for a monthly comparison
-- Subject Three new questions and the compact-table amendment
-- Work 14, KNOWLEDGE_PRODUCT_ARCHITECTURE_REVIEW
-- Practice Evaluation, Verification & Challenge
+- Stage SCIENCE
+- Phase Form the monthly comparison and compact issue example
+- Subject Stratbox Science 01/07, 08/06, 05/07 and 07/07 §5
+- Work 16, SCIENTIFIC_KNOWLEDGE_CORPUS_ASSEMBLY
+- Practice Knowledge Engineering & Synthesis
 - Inputs T and V per sources/SRC-007, P per sources/SRC-009, R25, R26c and M1 per sources/SRC-011 to 014, R27 per sources/SRC-015 to 016, earlier research per sources/SRC-003, 004, 006, 010 and 012, method per METHOD-ROUTER
 
 ## Established
@@ -24,11 +24,11 @@ Sources/SRC-010 to 014 fix 111 then-current research entries including seven gui
 
 Coverage/SRC-105 and SYN-105 account for IN-0048. SYN-106, ENDO-033, VRF-070 to 071, DEC-067 to 068 and coverage/SRC-106 cover the recovery point and reader deadline on docs 97bf4dbcd3850c0003598a691f288021fc3c5f18. Science reaches 114 articles. Synthesis/EVD-007 traces three controls through one path lookup. A late disappearance can lead to a folder. Coverage/EVD-004 binds the amended guide at 568506c66235537fee23658b5e3cb030c36be2fe. VRF-072 and DEC-069 cover only those local tasks.
 
-Sources/SRC-015 to 017, coverage/SRC-107 and SYN-107 account for IN-0113. Compared 19,261 positions across four public workbook and matrix pairs. Of 105 substantive texts at R27, 69 have whole-text assignments. The remaining 36 earlier texts are still open. SYN-108 and ENDO-034 propose Science ownership for the new uses.
+Sources/SRC-015 to 017, coverage/SRC-107 and SYN-107 account for IN-0113. Compared 19,261 positions across four public workbook and matrix pairs. Of 105 substantive texts at R27, 69 have whole-text assignments. The remaining 36 earlier texts are still open. SYN-108, ENDO-034, VRF-073 and DEC-070 authorise the Science formation only.
 
 ## Next action
 
-Check ENDO-034 against SYN-107 to 108, DEC-043, VRF-042 and the existing publication. Challenge independent use, coverage and scope. If admitted form under 16, then verify under 18. Return to IN-0009 at 225128f2599f0792422c0b31cb3cbe1437991ced line 1.
+Apply DEC-070, ENDO-034, SYN-107 to 108 and VRF-073. Include the note lost in a compact copy, verified denominators, ranking change and numerical tie tests. Preserve earlier routes. Verify the result under 18, then return to IN-0009 at 225128f2599f0792422c0b31cb3cbe1437991ced line 1.
 
 ## Open routes
 
