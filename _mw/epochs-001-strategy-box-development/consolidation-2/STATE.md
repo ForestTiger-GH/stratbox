@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage KNOWLEDGE_ARCHITECTURE
-- Phase Review the selective Science contract for a constrained review
-- Subject Architecture/ENDO-035, Mobile 02/07 and Engine 03/05
-- Work 14, KNOWLEDGE_PRODUCT_ARCHITECTURE_REVIEW
-- Practice Evaluation, Verification & Challenge
+- Stage SCIENCE
+- Phase Form the two readings of a constrained delivery review
+- Subject Mobile 02/07 and Engine 03/05 under DEC-074
+- Work 16, SCIENTIFIC_KNOWLEDGE_CORPUS_ASSEMBLY
+- Practice Knowledge Engineering & Synthesis
 - Inputs T and V per sources/SRC-007, P per sources/SRC-009, R25, R26c and M1 per sources/SRC-011 to 014, R27 per sources/SRC-015 to 016, earlier research per sources/SRC-003, 004, 006, 010 and 012, method per METHOD-ROUTER
 
 ## Established
@@ -28,11 +28,11 @@ Sources/SRC-015 to 017, coverage/SRC-107 and SYN-107 account for IN-0113. Compar
 
 Coverage/SRC-109 and 110 and SYN-109 and 110 account for IN-0009 and IN-0028. Synthesis/EVD-008 and 009 distinguish the active case, assignment, visible feed, file selection, initial drawer and log. VRF-075 and 076 and DEC-072 and 073 cover the guide changes in coverage/EVD-005 and 006 through docs d68b15a84d82cb9e5f78c9162e53554b7a21960b. The two dated office names change order on a single click.
 
-Coverage/SRC-111 to 112 and SYN-111 to 112 account for IN-0043 and IN-0051. A single work revision can leave the subject of confirmation ambiguous. Eight sets of options can imply six distinct delivery terms under two short labels. Rechecked method heads, Windows and all 107 platform specification pairs with no change in the bound scopes. SYN-113 distinguishes fixed and adaptive evidence from grouping inquiries. Architecture/ENDO-035 proposes two separate reader tasks.
+Coverage/SRC-111 to 112 and SYN-111 to 112 account for IN-0043 and IN-0051. A single work revision can leave the subject of confirmation ambiguous. Eight sets of options can imply six distinct delivery terms under two short labels. Rechecked method heads, Windows and all 107 platform specification pairs with no change in the bound scopes. SYN-113 distinguishes fixed and adaptive evidence from grouping inquiries. Architecture/ENDO-035, VRF-077 and DEC-074 permit separate Mobile and Engine Science formation.
 
 ## Next action
 
-Check architecture/ENDO-035 against SYN-113 and the prior decision, cost, snapshot and preview articles. Try a two-answer review and a complete decision with a separate price for each contact. Establish the exact assembly scope before Work 16.
+Form both articles and the three guides on docs d68b15a84d82cb9e5f78c9162e53554b7a21960b. Use SYN-113, ENDO-035, VRF-077 and DEC-074. Test two and three answers, a change between reads, a constrained contact budget and a recipient entitled only to a conclusion. Then verify the exact edition under Work 18.
 
 ## Open routes
 
