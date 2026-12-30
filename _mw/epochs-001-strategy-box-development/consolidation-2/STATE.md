@@ -2,9 +2,9 @@
 
 - Status ACTIVE
 - Stage SYNTHESIS
-- Phase Compact records and early harmonisation
-- Subject What belongs in rows, a table name or separately recoverable evidence?
-- Work 12, THEMATIC_RESEARCH_SYNTHESIS
+- Phase Reconcile table identity across readers
+- Subject What can be transferred from a compact table to a claim?
+- Work 10, RESEARCH_CORPUS_SYNTHESIS
 - Practice Knowledge Engineering & Synthesis
 - Inputs T and V per sources/SRC-007, office family per sources/SRC-008, method per METHOD-ROUTER
 
@@ -12,9 +12,11 @@
 
 Continuous work resumed under the owner direction and DEC-005. DEC-035 resolves the Engine return. DEC-036 to 040 cover the five retained-input additions, QI-1 and ordered checks. Coverage/SRC-074 and SYN-074 cover all of IN-0062. Coverage/SRC-076 and SYN-076 cover IN-0102 lines 1–1298. DEC-041 and 042 with VRF-046 cover the reader change and terminology on docs tree 581af1ba378fbe7586baba7d07b5291f565c82ca. Independent editorial assurance remains open.
 
+DEC-043 sets the records direction. Coverage/SRC-078 and SYN-078 establish the two-series comparison, T reader limits and recovery challenge on eight files. No product change.
+
 ## Next action
 
-DEC-043 is the new owner direction. Use the two contracts and complete CSV population of sources/SRC-008. Compare T service_network readers, SYN-038, 069 §3, 073, 076 and 077. Test loss of the filename, variable qualifiers, duplicate bytes, changed headings and detached evidence. Preserve the direct wiki route and complete Universe admission.
+Reconcile SYN-078 with SYN-038, 069 §3, 073 and 076–077. Test copy, rename, a narrowed extract and correction. Inspect IN-0108 and 0109 for the relation between stable context and explanatory notes. Check existing Science 07 and 05 before proposing a reader route under 13.
 
 ## Open routes
 
