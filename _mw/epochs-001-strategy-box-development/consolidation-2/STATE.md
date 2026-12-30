@@ -1,10 +1,10 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Challenge the three methodology articles and their joint reading
-- Subject Science at docs a9d4d2e0ff1fefa87906f0fa52dbe418265ffc23
-- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
+- Stage SYNTHESIS
+- Phase Challenge sources and reader coverage before extending Science
+- Subject Six Science subjects and the remaining groups of BASELINE
+- Work 22, SYSTEMATIC_RESEARCH_GAP_DISCOVERY
 - Practice Evaluation, Verification & Challenge
 - Inputs T and V per sources/SRC-007, records direction DEC-043, method per METHOD-ROUTER
 
@@ -24,13 +24,13 @@ Coverage/SRC-084 and SYN-084 cover IN-0105 in full. SYN-085, ENDO-025, VRF-053 a
 
 Coverage/SRC-086 and SYN-086 cover IN-0106 in full. SYN-087, ENDO-026, VRF-055 and DEC-052 cover placement. Coverage/SRC-087, VRF-056 and DEC-053 cover three Forecast readings and a guide task at docs c59ebc842206a6ce209c2b08d9810c27b5e9bfc6. Science population at that cut 96.
 
-Coverage/SRC-088 and SYN-088 cover IN-0107 in full. SYN-089, ENDO-027, VRF-057 and DEC-054 cover placement. Coverage/SRC-089, VRF-058 and DEC-055 cover the three comparison readings at docs bf56752f213885c2bb3a9ff59496a70a20159e3a. Science population 99.
+Coverage/SRC-088 and SYN-088 cover IN-0107 in full. SYN-089, ENDO-027, VRF-057 and DEC-054 cover placement. Coverage/SRC-089, VRF-058 and DEC-055 cover the three comparison readings at docs bf56752f213885c2bb3a9ff59496a70a20159e3a. Science population at that cut 99.
 
-Coverage/SRC-090 and SYN-090 cover IN-0108 and 0109 in full. SYN-091, ENDO-028, VRF-059 and DEC-056 establish scope. Coverage/SRC-091 binds the three articles and producer checks at the named tree. Science population 102, three pending review.
+Coverage/SRC-090 and SYN-090 cover IN-0108 and 0109 in full. SYN-091, ENDO-028 and DEC-056 assign three readings. Coverage/SRC-091, VRF-060 and DEC-057 cover them at docs a9d4d2e0ff1fefa87906f0fa52dbe418265ffc23. Science population 102. All eight recent inputs have bounded uses.
 
 ## Next action
 
-Use only docs for the first reading. Reconstruct the notebook failure, date collision, competing sources, erased uses and completely wrong placements. Compare the direct evidence in coverage/SRC-091 and issue a bounded verdict. Then challenge outstanding source coverage and six-subject readiness.
+Rebuild source assignments from sources/SRC-001 to 008 and coverage through SRC-091. Contrast SYN-001, ENDO-001 to 004, verification/ENDO-001, current questions and actual six-subject reader tasks. Disposition the omissions and start the next material source or owner check.
 
 ## Open routes
 
