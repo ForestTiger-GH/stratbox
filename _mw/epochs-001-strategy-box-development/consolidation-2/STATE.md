@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage KNOWLEDGE_ARCHITECTURE
-- Phase Review the three reader tasks for methodology
-- Subject Stratbox Science group 10 under architecture/ENDO-028
-- Work 14, KNOWLEDGE_PRODUCT_ARCHITECTURE_REVIEW
-- Practice Evaluation, Verification & Challenge
+- Stage SCIENCE
+- Phase Form Science on statements, treatments and delivered notes
+- Subject Stratbox Science group 10 and a joint guide task
+- Work 16, SCIENTIFIC_KNOWLEDGE_CORPUS_ASSEMBLY
+- Practice Knowledge Engineering & Synthesis
 - Inputs T and V per sources/SRC-007, records direction DEC-043, method per METHOD-ROUTER
 
 ## Established
@@ -26,11 +26,11 @@ Coverage/SRC-086 and SYN-086 cover IN-0106 in full. SYN-087, ENDO-026, VRF-055 a
 
 Coverage/SRC-088 and SYN-088 cover IN-0107 in full. SYN-089, ENDO-027, VRF-057 and DEC-054 cover placement. Coverage/SRC-089, VRF-058 and DEC-055 cover the three comparison readings at docs bf56752f213885c2bb3a9ff59496a70a20159e3a. Science population 99.
 
-Coverage/SRC-090 and SYN-090 cover IN-0108 and 0109 in full. SYN-091 and architecture/ENDO-028 separate the edit, the explanation of one result and the check of a delivered book.
+Coverage/SRC-090 and SYN-090 cover IN-0108 and 0109 in full. SYN-091, architecture/ENDO-028, VRF-059 and DEC-056 establish the three reader tasks for assembly.
 
 ## Next action
 
-Check ENDO-028 against SYN-090 to 091, DEC-043 and the current 99 articles. Attempt a correct display with an exchanged statement, a lost decision on reopening and an incorrect but valid workbook destination. Decide assembly scope before writing.
+Use DEC-056 and ENDO-028 to form the three readings at 06-Science/01-Stratbox/10-Methodology-and-evidence. Check compensating exchanges, lost support, the final placement and the guide routes. Bind the exact edition for Work 18.
 
 ## Open routes
 
