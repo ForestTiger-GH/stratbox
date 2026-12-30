@@ -20,11 +20,11 @@ Verification/EVD-025 gives the remaining population at 8a6a1903. Coverage/SRC-09
 
 Sources/SRC-009, synthesis/EVD-005 and coverage/EVD-003 support the direct managed entry conflict. VRF-067 and DEC-064 cover the local recovery guide on docs 136931767103dd921734d30275662f5be278e31c. Installed behavior is unknown.
 
-EVD-025 still has 38 earlier research texts requiring full assignment. SYN-100 §§3–5 distinguishes continued observation from ownership of a result.
+The access correction in sources/SRC-009 distinguishes a public SDK boundary from repository visibility. It does not change the schema comparison. IN-0047 at f919df034a2e15ae8947d51aaec9cd564fe462ad has been read through line 784, the end. Extraction and disposition remain open for all five spans. 38 earlier texts still require full assignments.
 
 ## Next action
 
-Under 12 read IN-0047 from line 1 at the sources/SRC-003 blob. Compare the host decision in G025, SYN-035 §§1,6, SYN-037, SYN-043, SYN-097 to 100 and the direct local and shared state evidence. Check whether a restored history and the same address identify a current writer.
+Under 12 reconcile IN-0047 lines 1–111, 112–263, 264–427, 428–604 and 605–784, including the 20 failure cases, 16 questions and 12 criteria. Compare the host decision in G025, SYN-035 §§1,6, SYN-037, SYN-043, SYN-097 to 100 and the direct local and shared state evidence. Check whether a restored history and the same address identify a current writer.
 
 ## Open routes
 
