@@ -2,11 +2,11 @@
 
 - Status ACTIVE
 - Stage SYNTHESIS
-- Phase Reconcile persistence and authority after host replacement
-- Subject SYN-001 H, IN-0047 and the two host arrangements
+- Phase Reconcile charts, calendar changes, fitted values and forecast evidence
+- Subject SYN-001 M, V, U and F at IN-0110 and IN-0111
 - Work 12, THEMATIC_RESEARCH_SYNTHESIS
 - Practice Knowledge Engineering & Synthesis
-- Inputs T and V per sources/SRC-007, P per sources/SRC-009, research keys per sources/SRC-003, 004 and 006, method per METHOD-ROUTER
+- Inputs T and V per sources/SRC-007, P per sources/SRC-009, R25 and R26 per sources/SRC-011, research per sources/SRC-003, 004, 006 and 010, method per METHOD-ROUTER
 
 ## Established
 
@@ -18,13 +18,13 @@ The eight additions IN-0102 to IN-0109 have full text assignments in the coverag
 
 Verification/EVD-025 gives the remaining population at 8a6a1903. Coverage/SRC-092 through 100 and SYN-092 through 100 account for IN-0081, 0080, 0061, 0059, 0097, 0044, 0036 and 0027, including the rest of G015. VRF-061 to 066 and DEC-058 to 063 cover the added Science uses through the reopened report, 107 Science articles.
 
-Sources/SRC-009, synthesis/EVD-005 and coverage/EVD-003 support the direct managed entry conflict. VRF-067 and DEC-064 cover the local recovery guide on docs 136931767103dd921734d30275662f5be278e31c. Installed behavior is unknown.
+Sources/SRC-009, synthesis/EVD-005 and coverage/EVD-003 support the direct managed entry conflict. VRF-067 and DEC-064 cover the local recovery guide on docs 136931767103dd921734d30275662f5be278e31c. Installed behavior is unknown. Coverage/SRC-101 and SYN-101 account for IN-0047. A ready record can precede the end of exclusion. The package label alone cannot establish recovery after loss of the original owner.
 
-The access correction in sources/SRC-009 distinguishes a public SDK boundary from repository visibility. It does not change the schema comparison. IN-0047 at f919df034a2e15ae8947d51aaec9cd564fe462ad has been read through line 784, the end. Extraction and disposition remain open for all five spans. 38 earlier texts still require full assignments.
+The advance from e9eebeb3 through R25 and R26 added IN-0110 and IN-0111 alone. Sources/SRC-010 and 011 bind 111 entries including seven guides. 37 earlier texts and two arrivals require full assignments. IN-0110 at 56161f0b706754f8bdadd7455bf60b5ab3043c72 read 1–363, extraction open.
 
 ## Next action
 
-Under 12 reconcile IN-0047 lines 1–111, 112–263, 264–427, 428–604 and 605–784, including the 20 failure cases, 16 questions and 12 criteria. Compare the host decision in G025, SYN-035 §§1,6, SYN-037, SYN-043, SYN-097 to 100 and the direct local and shared state evidence. Check whether a restored history and the same address identify a current writer.
+Under 12 continue IN-0110 at 364–672, reconcile all sections with the T and V consumers and reconstruct calculations independently. Read IN-0111 at 69809ba285f44af2e722597ce63ae2a9487381b2 from 1 through 718 against SYN-090 and 091. Test their joint chart before admission. Return to IN-0048 at 57ae0d79c91b8a5839668f73abfd7af4284f1142 from line 1 with SYN-101 §§3–4 and SYN-100 §2.
 
 ## Open routes
 
