@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Challenge placement before forming the indicator examples
-- Subject Architecture ENDO-025 against SYN-084, SYN-085 and existing Science
-- Work 14, KNOWLEDGE_PRODUCT_ARCHITECTURE_REVIEW
-- Practice Evaluation, Verification & Challenge
+- Stage SCIENCE
+- Phase Form the dated indicator, weighted change and rounding examples
+- Subject Stratbox Science 01/05, 03/04, 04/01 and guides
+- Work 16, SCIENTIFIC_KNOWLEDGE_CORPUS_ASSEMBLY
+- Practice Knowledge Engineering & Synthesis
 - Inputs T and V per sources/SRC-007, records direction DEC-043, method per METHOD-ROUTER
 
 ## Established
@@ -20,11 +20,11 @@ Coverage/SRC-082 and SYN-082 cover all 967 lines of IN-0104. Four of 256 depende
 
 SYN-083 and architecture/ENDO-024 distinguish a correction missed between visits from a recorded correction attributed to the wrong change. VRF-051 and DEC-048 cover placement. Coverage/SRC-083, VRF-052 and DEC-049 cover both readings and the task at docs tree 7652b1ca1bb931897cb399e43091c4f767a1ee1b. Current Science population 91.
 
-Coverage/SRC-084 and SYN-084 cover IN-0105 in full. SYN-085 joins the economic, evidence and editorial questions. ENDO-025 assigns two new readings and a local extension to an existing one.
+Coverage/SRC-084 and SYN-084 cover IN-0105 in full. SYN-085, ENDO-025, VRF-053 and DEC-050 establish three local uses for formation. Preserve the existing text and anchors in 04/01.
 
 ## Next action
 
-Test the three boundaries in architecture/ENDO-025 on the present publication and exact inputs. Check direct and joint entry, content to preserve, limits of transfer and the response to a different question. Decide placement separately.
+Use coverage/SRC-084, SYN-084 and 085 with the exact preceding edition. Write the two articles, the joint rounding test and both guide routes. Check the arithmetic, prior content and all paths, register support and return the candidate to 18.
 
 ## Open routes
 
