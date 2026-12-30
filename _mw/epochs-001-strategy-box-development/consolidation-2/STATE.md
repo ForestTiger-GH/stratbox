@@ -2,8 +2,8 @@
 
 - Status ACTIVE
 - Stage SYNTHESIS
-- Phase Reconcile earlier whole-system questions with the current divided responsibilities
-- Subject G018 IN-0097 and G013 IN-0044, SYN-001 and EVD-025
+- Phase Reconcile local recovery with the earlier quality and authorization questions
+- Subject G013 IN-0036, SYN-035, SYN-097 and EVD-025
 - Work 12, THEMATIC_RESEARCH_SYNTHESIS
 - Practice Knowledge Engineering & Synthesis
 - Inputs T and V per sources/SRC-007, research keys per sources/SRC-003, 004 and 006, method per METHOD-ROUTER
@@ -16,11 +16,11 @@ DEC-043, sources/SRC-008, coverage/SRC-078 to 079, SYN-078 to 079, VRF-048 and D
 
 The eight additions IN-0102 to IN-0109 have full text assignments in the coverage records indexed by verification/EVD-025. DEC-041 to 042 and 046 to 057 bind the associated Science uses. The latest three methodology articles, guide task and checks are in coverage/SRC-091 and VRF-060. Independent editorial assurance remains open.
 
-Verification/EVD-025 lists the remaining sources and six-subject checks at 8a6a1903. Coverage/SRC-092 and SYN-092 account for IN-0081 and IN-0080 in full. VRF-062 and DEC-059 cover source use on the reviewed docs tree f0ac2f36e80269ee7147ddf009fde9985551038a with 103 Science articles. SYN-094 to 096 and coverage/SRC-094 to 096 complete G015 text assignment and the two checks under ENDO-030. VRF-064 and DEC-061 cover the tested uses on docs tree 888becae453ea969253b8c3b4aa30ccc995270bb with 105 Science articles. 42 earlier research texts or briefs still require full assignments.
+Verification/EVD-025 lists the remaining sources and six-subject checks at 8a6a1903. Coverage/SRC-092 and SYN-092 account for IN-0081 and IN-0080 in full. VRF-062 and DEC-059 cover source use on the reviewed docs tree f0ac2f36e80269ee7147ddf009fde9985551038a with 103 Science articles. SYN-094 to 096 and coverage/SRC-094 to 096 complete G015 text assignment and the two checks under ENDO-030. VRF-064 and DEC-061 cover the tested uses on docs tree 888becae453ea969253b8c3b4aa30ccc995270bb with 105 Science articles. Coverage/SRC-097 and SYN-097 account for IN-0097 and IN-0044 in full and compare all ten local decision sections. 40 earlier research texts still require full assignments.
 
 ## Next action
 
-Read IN-0097 from the start using sources/SRC-003, then IN-0044 at its exact blob. Compare the requested combined register with surviving owner decisions and the six-subject division. Reconcile cross-subject assumptions and locate displaced evidence before expanding any topic. Retain the five other reader probes in EVD-025.
+Read IN-0036 in sources/SRC-003 from line 1 at blob 636c854e25bde15d380e757aa6e4762cf587b3b8. Its register is compared in SRC-097. Reconcile the body with SYN-097 §§2–5 and SYN-035. Pass the partial-save problem and remaining independent findings to Work 10. Preserve the subject probes in EVD-025.
 
 ## Open routes
 
