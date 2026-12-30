@@ -19,7 +19,7 @@ For a first reading, follow one question across products. For a particular formu
 
 | Start with | Follow the case |
 | --- | --- |
-| A number to interpret | [A charge on incorrect amounts](#a-recipient-can-explain-a-charge-but-still-has-a-wrong-amount) · [A displayed zero](#a-zero-after-a-refresh) · [A missing national series](#the-national-book-is-larger-but-a-series-is-missing) |
+| A number to interpret | [A charge on incorrect amounts](#a-recipient-can-explain-a-charge-but-still-has-a-wrong-amount) · [A displayed zero](#a-zero-after-a-refresh) · [A missing national series](#the-national-book-is-larger-but-a-series-is-missing) · [One lending result](#one-search-result-and-an-empty-quarter) |
 | A result to reproduce | [A missing result](#a-table-survives-but-a-required-result-is-missing) · [A repeated month](#the-same-month-reappears-after-a-restart) · [Three unchanged amounts](#three-unchanged-amounts-after-a-replacement) |
 | A forecast to assess | [An unchanged forecast](#a-revision-leaves-the-forecast-unchanged) · [A changed assessment](#a-correction-changes-the-assessment) · [A second forecast author](#a-second-analyst-prepares-to-issue-a-forecast) · [Feedback after a source returns](#an-earlier-file-returns-before-the-next-forecast) |
 | Work to resume | [A different worker](#a-calculation-moves-to-another-worker) · [An earlier case](#an-analyst-reopens-a-case-before-a-new-release) · [A new participant](#another-participant-takes-over) |
@@ -143,3 +143,12 @@ A reviewer reopens an analysis after the original session has ended. The table s
 3. [Inspect the shared footnote](01-Stratbox/07-Data-roles-and-transformations/06-Transcription-and-numerical-evidence.md). Suppose 130 excludes new establishments. A forecast for all establishments needs a compatible outturn. A perfect reading of 130 alone cannot supply it.
 4. [Locate the unresolved positions](01-Stratbox/04-Inference-and-reconstruction/05-Unresolved-amounts-in-a-selection.md). Four selected blanks might include any of the three disputed amounts among eight blanks. Knowing that the file was recovered does not settle the selected rows.
 5. [Rebuild the information available at each forecast](02-Forecast/01-Assumptions-and-information-sets/04-Availability-of-past-forecast-errors.md). Even if the scope and gaps are resolved on Tuesday, a Sunday receipt alone cannot establish an eligible error on Monday. Check for an independently qualifying earlier reading, access and evidence of the choice actually made.
+
+## One search result and an empty quarter
+
+A search for loans issued to companies returns one monetary series. A second screen reports no inputs for the quarter. Can a colleague still verify a comparison of regions?
+
+1. [Check how the ranked list was formed](04-Desktop/01-Analytical-interaction/06-Interpreting-ranked-search-results.md). A single visible entry can follow a limit applied to a wider list. Even a complete result for one concept can leave the population open.
+2. [Identify the borrowers and the interval](01-Stratbox/01-Economic-measurement/04-Selecting-an-economic-series.md). In the example the inclusive amount of 174 answers a different question from the companies-only 160. For the latter, two cumulative amounts starting in January can both disappear from a search restricted to complete intervals within Q2.
+3. [Check the cumulative difference](01-Stratbox/01-Economic-measurement/01-Quarterly-flows-from-cumulative-amounts.md). Under the common basis, 260 less 100 gives 160. Against 150 for the other region the lead is 10. A revision of the March amount can change the conclusion even when June is unchanged.
+4. [Restore the chosen pairs](04-Desktop/01-Analytical-interaction/05-Source-pairs-and-independent-filters.md) before repeating the comparison. A new variant may be useful for exploration. A citation still needs the supporting observations and the statement that was issued.

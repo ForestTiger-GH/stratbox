@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SCIENCE
-- Phase Assemble both discovery readings
+- Stage VERIFICATION
+- Phase Verify both Science discovery readings
 - Subject A short result list and a quarter outside the input filter
-- Work 16, SCIENTIFIC_KNOWLEDGE_CORPUS_ASSEMBLY
-- Practice Knowledge Engineering & Synthesis
+- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
+- Practice Evaluation, Verification & Challenge
 - Inputs T and V per sources/SRC-007, records direction DEC-043, method per METHOD-ROUTER
 
 ## Established
@@ -18,9 +18,11 @@ Coverage/SRC-080 and SYN-080 cover IN-0103 lines 1–1312, including both trial 
 
 SYN-081 and architecture/ENDO-023 assign separate owners for the result list and the economic choice. VRF-049 and DEC-046 admit the placement.
 
+Coverage/SRC-081 establishes both articles and the task at docs tree c7bc598987dae749b8846959b0338a4a68d7f340. Separate content verdict pending.
+
 ## Next action
 
-Form Stratbox 01/04 and Desktop 01/06 with the shared task, two product guides and transfer records under ENDO-023. Check the adverse tests in SYN-080 and SYN-081, preserve the earlier articles, then verify under 18.
+Verify the exact articles and task under ENDO-023 and DEC-046 with coverage/SRC-080 to 081. Reconstruct the display and coverage answers independently and challenge what remains after a refresh. Preserve older verdicts at their cuts.
 
 ## Open routes
 
