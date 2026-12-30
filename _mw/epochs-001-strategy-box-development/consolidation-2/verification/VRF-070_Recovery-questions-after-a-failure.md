@@ -1,0 +1,15 @@
+# What does the operator have to recover?
+
+**Work 14 verdict — PASS** for the limited Science allocation in architecture/ENDO-033, 1586c4179c6281186e0c93bd8fd100481f1ca757 at cfbfbee71716329800491fef01b418e4371f49a4. Compare SYN-106 c6c04711978d7fbfaf61585103284b070753dd4c, the assembly owners it invokes and publication 3291049a15ecce44a4a4516e7057fd1ae506830d. I formed the candidate. This separate editorial challenge uses retrieval, removal and change tests on the same input. It cannot provide independent authorship, certify an operational assurance level or vouch for a numerical guarantee.
+
+## 1. Try to avoid the new owner
+
+From the surviving-table task a reader reaches Stratbox 07/01, 07/07, 07/08, 08/01 and 06/01. Grant the reader the correct table, role, access and inventory. Those answers survive when a three-minute retrieval is forced to wait for a four-minute one. The promised finish can change. From Plugins 02/04 remove the failing store and establish combined recovery. Its §4 already asks for timely access. Even a fixed placement and a single survivor allow a late handover. Neither route currently settles the timing question.
+
+From the Engine guide follow entry 8 to the consistent cut. Grant every row a consistent history. The freshness and finish of different rows are still not interchangeable. Entry 13 can count a delivery accepted before a deadline. An acceptance before an incident can remain true when no history with sufficient coverage can be read in time after it. Entry 9 concerns an occupied resource. Releasing it alone need not make the reader eligible. The proposed owner survives all three substitutions. It also retains a direct use with a single already identified table, no change of provider and no desktop involved.
+
+## 2. Try to break the return path
+
+Treat the table name as dispensable while all values are unchanged. The earlier identity article remains the direct place to challenge that loss. A separate recovery example can fail a route on that premise without duplicating the table design. Changing the grant so it is needed only at the start should reopen the time calculation and the task using it. It has no effect on the earlier store-placement counts. Changing case lookup belongs to current Desktop, even if a permission happens to be expressed through that client.
+
+The proposed extension has a free position, one article owner and two ordinary routes. It adds no design allocation, implementation claim, index, fixed dependency data, external reader requirement or replacement for earlier articles. Use the same reading and evidence boundaries as ENDO-004. All required times, identities, units, action rules and exceptions must be available locally at the direct destination. Test from just docs, then check against the precise evidence. Verify changed task links against a wrong but reachable destination. A changed owner or loss of one of these routes requires a placement return. A misleading worked example requires a content return. No placement defect found. Wider cross-product completeness stays open.
