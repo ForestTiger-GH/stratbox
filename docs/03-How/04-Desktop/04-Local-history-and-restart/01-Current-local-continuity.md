@@ -55,6 +55,8 @@ The local client uses the SHA-256 digest of the resolved root path string as its
 
 For a single issue, prepare one valid escrow publication dated 1 June 2026 in an input directory under the workspace. On the left rail choose **Scenarios**, then select the escrow account history scenario. If the details drawer is hidden, use **⋮** beside the scenario card at the bottom of the center panel. Choose **Parameters** in the right drawer. Control names here are English translations of the window labels. The scenario `scenario.atomic.escrow.history.export` runs one step, `step.main`, for the analytical task `escrow_history`. The field names below identify the underlying settings. Check the full right-hand parameter panel because earlier values can be restored and the center summary abbreviates them.
 
+The startup setting for opening the right panel can be checked while the drawer starts closed. Desktop reads the preferred tab separately. Check the visible tab when you open the drawer. Selecting a valid case can switch it back to **Case**.
+
 | Setting | Example choice | Effect |
 | --- | --- | --- |
 | Result directory, `target_dir` | Select a writable `exports` directory inside the workspace. | The client records the output scope relative to the workspace. Keep inputs and results outside the reserved `.stratbox-desktop` profile. |
@@ -114,6 +116,20 @@ Two more local indicators can survive differently from the case.
 - **Participants.** Refresh can update the current participant's time locally. A failed case can add to a participant's count. Restart rebuilds the list without counting every saved case again. An online label proves no remote contact or receipt of an assignment.
 
 If the original case or result remains uncertain, follow §5. Check access under §7 before investigating or making any change.
+
+### Which log belongs to this case?
+
+**An empty log list is normal for the escrow request described here.** This analytical step returns its status without supplying an operation log to the case. Check **Steps** and, where available, **Execution**. A diagnostics scenario can supply an operation log even when it fails. Its presence says nothing about the escrow result.
+
+Before inspecting a log, confirm your access to that file. Select the original case again after a restart. In the right drawer, **Logs** can list all retained log records until a case is selected. Check the title of the list and select the intended row by time, title and path after each change of case or refresh.
+
+| Control | What it shows |
+| --- | --- |
+| **Open first log** in **Case** | Requests the matching log with the latest recorded creation time. A missing or unreadable time can be replaced by the time of loading. If the file is gone, its parent folder can open instead. |
+| A row in **Logs** | Reads the file and shows at most the last 300 lines. A warning on line one of a 301-line log disappears from this preview. A missing file, an empty file and a read error can each produce a message instead. |
+| **Show log in folder** | Normally opens the containing folder. The folder can remain after the file is gone. |
+
+If an earlier warning matters, inspect the complete authorized copy for the correct step. Desktop saves the log reference separately from the file contents. A log listed as an artifact follows its own location check. Use §6 for evidence of workbook delivery.
 
 ## 4. Cancellation and window closure
 
@@ -178,6 +194,23 @@ For an analytical delivery Desktop checks the reference on the record it found a
 | A workbook opens | Compare the actual location with the expected run path. Replacement after verification can change what the viewer reads. Opening directly from the workspace browser or using a copied path bypasses the delivery check. A log has a separate opening route and cannot establish delivery. |
 
 If paths coincide, evidence conflicts or you need to establish exactly which bytes were used, preserve the discrepancy. Ask an authorized operator to match the original run under §5, including the delivery name, role, size and digest, against the copy used. Reopening can change recovery state and requires the corresponding permission. Even a match with the current file leaves a previous read unresolved if the original copy or equivalent evidence is missing. Keep that uncertainty with the analysis.
+
+### Which file is selected after a refresh?
+
+**Check the full name and path again before opening or copying.** In **Explorer** the heading identifies the mounted location and can be shortened. Hover over the row for its path. Compare it with the workspace root in Settings and the intended folder. The **Type** column can come from the filename extension alone.
+
+A refresh tries the previous folder and can return to the workspace root if that folder is unavailable. Even in the same folder, sorting or refreshing selects the first ordinary entry when one exists, skipping **Up**. Returning from Settings or receiving a case update that refreshes the window can rebuild the list too. Check the row again even if you have left the original case open.
+
+Suppose a folder holds only these two related tables. Both can stay together.
+
+| Full name | What to expect |
+| --- | --- |
+| `2026-12-01_OFFICES.csv` | Credit institutions by region, with a daily collection label for this issue. |
+| `2026-12-01_OFFICES-REG.csv` | Territorial totals without the institution breakdown, with a monthly reference date. |
+
+In ascending name order the hyphen before `REG` sorts before the dot in `.csv`. The territorial table comes first. Click **Name** again to reverse the order and the institution table comes first. The date and type still match. If you need the institution breakdown, check the exact designation and confirm the contents and edition. When a table name also carries a unit or currency, keep it with any extract that depends on it.
+
+**An empty listing is inconclusive.** Failure to read the directory entries can leave the root blank or a subfolder showing only **Up**. If Desktop cannot open a location at all, it can show a workspace message. Check the directory and access with an authorized operator before concluding a file is gone. For a delivered workbook, return to its case and the run checks above. Opening a browser row or copying its path gives no delivery confirmation.
 
 ## 7. History access and revoked observation
 

@@ -8,6 +8,10 @@ If you can see an old case, [check which scenario would run now](04-Local-histor
 
 If a review looks complete but the result is missing, [distinguish the notice from the run](04-Local-history-and-restart/01-Current-local-continuity.md#a-completed-assignment-beside-a-missing-case) before opening the assignment. For a discrepancy with an export, [compare the two event selections](04-Local-history-and-restart/01-Current-local-continuity.md#why-chat-and-export-differ).
 
+If a warning seems to have disappeared, [check the case and the log preview](04-Local-history-and-restart/01-Current-local-continuity.md#which-log-belongs-to-this-case). The preview can omit the first warning in the file.
+
 If the live view is gone, start with [restart and case identity](04-Local-history-and-restart/01-Current-local-continuity.md#5-restart-and-interrupted-history). If you have a file, check [coverage and handoff](04-Local-history-and-restart/01-Current-local-continuity.md#6-result-coverage-and-file-handoff) before treating it as the result.
+
+After returning to a folder, [check the selected file](04-Local-history-and-restart/01-Current-local-continuity.md#which-file-is-selected-after-a-refresh). Two tables can have the same date and type but cover different subjects.
 
 If a file opens under an unexpected case or you see a folder, [identify the run behind the file](04-Local-history-and-restart/01-Current-local-continuity.md#which-run-supplied-the-file). A matching name alone cannot identify the delivery.
