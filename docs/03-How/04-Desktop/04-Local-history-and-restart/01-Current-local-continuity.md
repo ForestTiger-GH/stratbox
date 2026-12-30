@@ -134,9 +134,23 @@ With no custom region list, the latest **requested** date determines the geograp
 
 The last two requests in the table can look alike on a case card. In the fresh profile without an index the missing local May file leaves publication coverage uncertain. With the example index the available inventory establishes a gap against the two requested dates. Neither workbook justifies claiming both issues.
 
-Use the case's first-artifact control. It prefers a primary delivery, falling back to the first recorded artifact. For an analytical file, Desktop looks up the path in its records and checks the delivery reference against the result, the location under the original output scope, file size and SHA-256 before handing the path to the operating system. For this example expect `exports/escrow_history/<run_id>/Escrow Accounts.xlsx` relative to the workspace. A refusal can mean changed bytes, a missing or relocated file, an unconfirmed reference or the wrong workspace. Preserve the discrepancy. Opening a similarly named file manually bypasses this check.
+### Which run supplied the file?
 
-The check describes the bytes at handoff. A subsequent external read can see different bytes. A log opens separately and supplies no equivalent proof of delivery. Desktop requests one result page with a limit of 50 deliveries and a 131,072-byte budget. Only available rows become file references. It does not follow a continuation offset here. A missing link cannot settle whether another delivery exists. Ask the authorized operator for the original run's full product evidence.
+Select the original card. In the right drawer open **Case** and look at the first line of **Execution** for the run ID. That tab needs an execution view. Compare the workspace, task and output directory from §§1–3. For this request expect `exports/escrow_history/<run_id>/Escrow Accounts.xlsx` under the original workspace. The same workbook name in two different run directories is normal.
+
+**Open first artifact** picks the first primary delivery in the case list, falling back to the first record if none is primary. Records appear newest first by recorded time, with store order breaking ties. An enabled button means the case has a record. The file can still be missing.
+
+The button, **Artifacts** list and chat send a path. Even with the list filtered to one case, Desktop looks for the first matching path across **all** stored records. It compares resolved path strings, falling back to the supplied strings on resolution errors. If two records resolve to the same path, the first match can belong to another case. Saving the newest records first and loading in that order can change which one wins. A successful opening after restart leaves the earlier choice uncertain.
+
+For an analytical delivery Desktop checks the reference on the record it found against the result for **that reference's run**. It can use a cached result, consult a live execution or reopen a result as in §5. It derives the expected path from the output scope, task, run and delivery name. It checks the workspace, location, size and SHA-256 digest, closes the file and passes the path on.
+
+| What you see | What to check before using the workbook |
+| --- | --- |
+| A refusal or a missing link | Check the workspace, run, recorded delivery and original location. A missing file, changed bytes or unconfirmed reference can prevent opening. Desktop takes one page of up to 50 deliveries with a 131,072-byte budget. Only available rows become references. More deliveries may exist. |
+| A folder opens | If the file disappears after verification and its parent still exists, Desktop can ask Windows to open the parent. A directory listing gives no confirmation of a workbook read. |
+| A workbook opens | Compare the actual location with the expected run path. Replacement after verification can change what the viewer reads. Opening directly from the workspace browser or using a copied path bypasses the delivery check. A log has a separate opening route and cannot establish delivery. |
+
+If paths coincide, evidence conflicts or you need to establish exactly which bytes were used, preserve the discrepancy. Ask an authorized operator to match the original run under §5, including the delivery name, role, size and digest, against the copy used. Reopening can change recovery state and requires the corresponding permission. Even a match with the current file leaves a previous read unresolved if the original copy or equivalent evidence is missing. Keep that uncertainty with the analysis.
 
 ## 7. History access and revoked observation
 
