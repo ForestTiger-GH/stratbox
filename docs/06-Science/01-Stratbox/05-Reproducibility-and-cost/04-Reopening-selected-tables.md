@@ -1,6 +1,6 @@
 # Reopening selected tables
 
-A colleague can open the same source file, recover the same visible rows and still fail to reproduce the calculation. **Reproduction depends on which representation supplied each input and which decision the reader is trying to repeat.** A retained copy can predate an alignment, omit a qualification or preserve digits that a new reader silently converts.
+A colleague can open the same source file, recover the same visible rows and still fail to reproduce the calculation. **Reproduction depends on which representation supplied each input and which decision the reader is trying to repeat.** A retained copy can predate harmonisation, omit a qualification or preserve digits that a new reader silently converts.
 
 The examples below compare explicit policies. They concern an analyst reopening a fixed choice. Where the analyst wants to choose again, the evidence needed to make that decision can be larger than the requested table.
 
@@ -44,11 +44,13 @@ Now suppose the saved view retains the earlier Y as an alternative and only the 
 
 Quoting the saved decision is sound while its identity and authority hold. For a fresh choice, recover the full comparison population or equivalent evidence of which issue governs Y, including its omission. A patch applying only to X or an earlier historical cutoff could legitimately leave the old Y in force. A newly preferred edition might also differ from the one used in the original calculation. Keep these questions separate when assessing a fallback.
 
-## 3. The stage before alignment
+## 3. The stage before harmonisation
 
-Suppose a calculation starts with a dataset D. Optional alignment yields A. A report uses A if alignment is active, otherwise D. Retention encodes D and ingestion takes a snapshot of D. A short reference names the retained representation where present, otherwise the ingested snapshot. A report has a separate reference. Assume all requested steps succeed and the four choices can be made independently.
+Suppose a calculation starts with a native table D. The analyst can request harmonisation, called *alignment* in earlier descriptions. With that choice the calculation returns the transformed table A. Otherwise it returns D. A direct report, if requested, uses the returned table. Admission to Universe is a separate question. It requires full harmonisation for the declared target in either case.
 
-| Alignment | Retention or ingestion | Report | Combinations | What the short reference identifies |
+Retention encodes D and ingestion takes a snapshot of D. A short reference names the retained representation where present, otherwise the ingested snapshot. A report has a separate reference. Assume all requested steps succeed and the four choices can be made independently.
+
+| Harmonisation | Retention or ingestion | Report | Combinations | What the short reference identifies |
 | --- | --- | --- | ---: | --- |
 | Yes | Either or both | Optional | 6 | Input D, while the returned table is A |
 | No | Either or both | Optional | 6 | D, also the returned stage |
@@ -56,7 +58,7 @@ Suppose a calculation starts with a dataset D. Optional alignment yields A. A re
 
 For the first line there are three nonempty choices of storage effects and two choices for reporting. In six of the sixteen configurations the short reference and the returned table therefore concern different stages. This counts configurations, without assigning probabilities or implying that any particular system supports all of them.
 
-If D contains 438 million and A expresses 0.438 billion, attaching the final label to the stored digits yields 438 billion. The exact stored number survived. Its interpretation changed by a factor of a thousand. The two forms can be reconciled if the conversion and units are known. An alignment that removed rows or joined territories can require the original table and reference version as well.
+If D contains 438 million and A expresses 0.438 billion, attaching the final label to the stored digits yields 438 billion. The exact stored number survived. Its interpretation changed by a factor of a thousand. The two forms can be reconciled if the conversion and units are known. Harmonisation that removed rows or joined territories can require the original table and reference version as well.
 
 ## 4. A number preserved as text
 

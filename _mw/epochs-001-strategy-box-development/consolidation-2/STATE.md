@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SCIENCE
-- Phase Form the reader handover explanation
+- Stage VERIFICATION
+- Phase Check the reader handover explanation and revised terminology
 - Subject Which analytical answer survives a change of representation or session?
-- Work 16, SCIENTIFIC_KNOWLEDGE_CORPUS_ASSEMBLY
-- Practice Knowledge Engineering & Synthesis
+- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
+- Practice Evaluation, Verification & Challenge
 - Inputs T and V in sources/SRC-007, S and W for earlier claims, method per METHOD-ROUTER
 
 ## Established
@@ -16,7 +16,7 @@ Coverage/SRC-075, VRF-043 and 044, DEC-039 and 040 cover Stratbox Science 08/05 
 
 ## Next action
 
-Work 12 completed IN-0102 lines 1–1298, including all 35 reference entries. See coverage/SRC-076 and synthesis/SYN-076. Work 10 reconciled the four questions in SYN-077. Under VRF-045 and DEC-041 use architecture/ENDO-021 and SYN-077. Form Stratbox Science 05/05 and its routes. Qualify the 05/04 terminology against coverage/SRC-059 and VRF-034, preserving older proofs. Check both together before any reliance.
+Work 12 completed IN-0102 lines 1–1298, including all 35 reference entries. See coverage/SRC-076 and synthesis/SYN-076. Work 10 reconciled the four questions in SYN-077. Under VRF-045 and DEC-041, Work 16 formed Stratbox Science 05/05 and revised 05/04 on docs tree 581af1ba378fbe7586baba7d07b5291f565c82ca. Use coverage/SRC-077, ENDO-021, SYN-077, VRF-034 and coverage/SRC-059. Challenge the unseen month, predicates, ties and prior consumers. Return any repair to 16.
 
 ## Open routes
 

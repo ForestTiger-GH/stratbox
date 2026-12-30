@@ -37,6 +37,8 @@ First check [what another calculation can recover](01-Stratbox/07-Data-roles-and
 
 ## A calculation moves to another worker
 
+An analyst hands over a quarterly total of 30 million. The next reader obtains the same amount using a different February observation. [Check what survived the change of reader](01-Stratbox/05-Reproducibility-and-cost/05-Equivalent-answers-from-different-readers.md), including the missing evidence that could change the conclusion.
+
 Compare [the same service over repeated uses](01-Stratbox/05-Reproducibility-and-cost/01-Equivalent-work-and-reuse.md) before asking [which location can meet the obligation](03-Engine/03-Execution-placement/01-Placement-and-capacity.md). A changed provider also raises the question of [compatibility for that use](06-Plugins/01-Substitutability-and-trust/01-Provider-compatibility-for-a-specific-use.md).
 
 ## An analyst reopens a case before a new release
