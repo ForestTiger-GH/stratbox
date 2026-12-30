@@ -1,0 +1,15 @@
+# Reading a compact table away from its original directory
+
+Work 13. Selective addition to ENDO-001 through 004 under DEC-005 and DEC-043. Baseline `6f5b11249fa3b6163a46215a1a20bf1533b60694`, docs tree `581af1ba378fbe7586baba7d07b5291f565c82ca`, SYN-078 and its coverage, with SYN-079 in this proposal. An analyst receives two dated files and takes a slice into a separate calculation. Determine what can be recorded once, what must remain apparent at a finer level and which claims require separately recoverable evidence.
+
+## Assignment
+
+Use one Stratbox Science article at 07/07 under Data roles and transformations. Keep the whole study in the article. Provide a lookup from the Stratbox guide and a route from the surviving-table task in the Science guide. Use the two office designations as a concrete lookup example with explicit time bases. Supply a self-contained small reconstruction and a cost comparison. Cover every change of answer in SYN-079, including a moved extract, loss of a source link, early harmonisation and a valid direct report. Preserve the difference between binding a qualification and displaying a sentence. Make no choice of parser, naming grammar, note syntax, physical evidence store or specialist historical equivalence. Actual validators stay in coverage/SRC-078 for Current HOW.
+
+Stratbox 07/01 §2 already owns recoverability for a subsequent calculation. Adding everything there would hide a separate first-use question about distributing qualifications over one issue, several related files and a detached selection. Link the two questions. Leave the eight routes and integrated admission at 07/05, transcribed headings at 07/06, selection fallback and changing readers at 05/04 and 05/05. An analyst reading one file can need the new answer without changing engines or comparing methods. Do not copy it to each consumer or add a new directory.
+
+## Recovery and challenge
+
+Test a reader with only the publication, a same-day pair, a renamed foreign-currency file, concatenation, a sorted extract, conflicting group evidence and a classification change. A helpful answer should distinguish the unsupported use from an intact one in each case. Compare a long exchange and a bare matrix with the compact table at the same fidelity. Reject a design that silently requires another directory or an original for every use. Reconstruct the path from an isolated table back to a safe downstream use and from a cell dispute back to the required evidence.
+
+Use ENDO-004 for single-tree release including the two guide edits and transfer accounting. Preserve prior articles and citations at the old cut. Check incoming links, fragments and direct discovery by table and task. Recheck under 18 after 16. Return a misplaced owner to 13, a loss of meaning to 16, an altered table or code population through 09 and a new qualification conflict through 10. Record the scope of review separately from permission to rely. Reconsider portable readings when the remaining studies change their premises. Later commitments and all formal design relations stay with their respective roles.

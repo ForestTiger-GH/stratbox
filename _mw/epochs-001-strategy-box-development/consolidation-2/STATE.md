@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SYNTHESIS
-- Phase Reconcile table identity across readers
-- Subject What can be transferred from a compact table to a claim?
-- Work 10, RESEARCH_CORPUS_SYNTHESIS
-- Practice Knowledge Engineering & Synthesis
+- Stage KNOWLEDGE_ARCHITECTURE
+- Phase Review the placement of compact records in Science
+- Subject A detached extract, two dated tables and the evidence for a cell
+- Work 14, KNOWLEDGE_PRODUCT_ARCHITECTURE_REVIEW
+- Practice Evaluation, Verification & Challenge
 - Inputs T and V per sources/SRC-007, office family per sources/SRC-008, method per METHOD-ROUTER
 
 ## Established
@@ -14,9 +14,11 @@ Continuous work resumed under the owner direction and DEC-005. DEC-035 resolves 
 
 DEC-043 sets the records direction. Coverage/SRC-078 and SYN-078 establish the two-series comparison, T reader limits and recovery challenge on eight files. No product change.
 
+SYN-079 reconciles the four questions. Architecture/ENDO-022 proposes one addition. No placement decision yet.
+
 ## Next action
 
-Reconcile SYN-078 with SYN-038, 069 §3, 073 and 076–077. Test copy, rename, a narrowed extract and correction. Inspect IN-0108 and 0109 for the relation between stable context and explanatory notes. Check existing Science 07 and 05 before proposing a reader route under 13.
+Review ENDO-022 against ENDO-004, DEC-043, the surviving-table route and the existing owners in Stratbox 07 and 05. Challenge the need for a new owner. If admitted, form under 16 and recheck the exact edition under 18.
 
 ## Open routes
 
