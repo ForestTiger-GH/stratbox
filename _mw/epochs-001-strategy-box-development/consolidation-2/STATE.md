@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SYNTHESIS
-- Phase Reconcile coverage, equivalent selections and session handover
+- Stage KNOWLEDGE_ARCHITECTURE
+- Phase Review the reader handover placement
 - Subject Which analytical answer survives a change of representation or session?
-- Work 10, RESEARCH_CORPUS_SYNTHESIS
-- Practice Knowledge Engineering & Synthesis
+- Work 14, KNOWLEDGE_PRODUCT_ARCHITECTURE_REVIEW
+- Practice Evaluation, Verification & Challenge
 - Inputs T and V in sources/SRC-007, S and W for earlier claims, method per METHOD-ROUTER
 
 ## Established
@@ -16,7 +16,7 @@ Coverage/SRC-075, VRF-043 and 044, DEC-039 and 040 cover Stratbox Science 08/05 
 
 ## Next action
 
-Work 12 completed IN-0102 lines 1–1298, including all 35 reference entries. See coverage/SRC-076 and synthesis/SYN-076. Compare the four questions at the end of SYN-076 with SYN-038, 047, 065, 073, 075, VRF-042 and the cited Science owners. Distinguish a missing explanation from an existing answer under an older term.
+Work 12 completed IN-0102 lines 1–1298, including all 35 reference entries. See coverage/SRC-076 and synthesis/SYN-076. Work 10 reconciled the four questions in SYN-077. Review architecture/ENDO-021 against that synthesis, VRF-034 and coverage/SRC-059. Check placement for the handover and the preservation conditions for the term update in Stratbox Science 05/04.
 
 ## Open routes
 
