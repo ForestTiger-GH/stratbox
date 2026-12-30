@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage KNOWLEDGE_ARCHITECTURE
-- Phase Test the two proposed ownership boundaries in Science
-- Subject ENDO-024 and SYN-083
-- Work 14, KNOWLEDGE_PRODUCT_ARCHITECTURE_REVIEW
-- Practice Evaluation, Verification & Challenge
+- Stage SCIENCE
+- Phase Explain the missed episode and the wrongly dated review
+- Subject Engine Science 01/04 and Stratbox Science 02/06
+- Work 16, SCIENTIFIC_KNOWLEDGE_CORPUS_ASSEMBLY
+- Practice Knowledge Engineering & Synthesis
 - Inputs T and V per sources/SRC-007, records direction DEC-043, method per METHOD-ROUTER
 
 ## Established
@@ -18,11 +18,11 @@ Coverage/SRC-080 and SYN-080 cover IN-0103 lines 1–1312. SYN-081, ENDO-023 and
 
 Coverage/SRC-082 and SYN-082 cover all 967 lines of IN-0104. Four of 256 dependency subsets pass the original review labels. The June-only change distinguishes the complete subset. The six-position replay needs its own independent obligation.
 
-SYN-083 and architecture/ENDO-024 distinguish a correction missed between visits from a recorded correction attributed to the wrong change. The two proposed owners await review.
+SYN-083 and architecture/ENDO-024 distinguish a correction missed between visits from a recorded correction attributed to the wrong change. VRF-051 and DEC-048 admit this placement.
 
 ## Next action
 
-Review ENDO-024 against the actual earlier readers and both directions of the handover. Use SYN-082, SYN-083 and coverage/SRC-082. Test the need for each placement, late changes and the shared reading before deciding assembly use.
+Form both readings and the shared task under DEC-048. Bind SYN-082, SYN-083 and coverage/SRC-082. Check every finite case, earlier bodies and isolation of the target articles. Then verify this tree separately.
 
 ## Open routes
 
