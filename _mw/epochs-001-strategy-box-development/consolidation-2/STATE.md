@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Check the two office names and the missing first warning
-- Subject Desktop local guide §§2–3 and 6
-- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
-- Practice Evaluation, Verification & Challenge
+- Stage SYNTHESIS
+- Phase Reconcile presentation duties across supported and proposed clients
+- Subject G013 IN-0043, then G014 IN-0051 and the U contract
+- Work 12, THEMATIC_RESEARCH_SYNTHESIS
+- Practice Knowledge Engineering & Synthesis
 - Inputs T and V per sources/SRC-007, P per sources/SRC-009, R25, R26c and M1 per sources/SRC-011 to 014, R27 per sources/SRC-015 to 016, earlier research per sources/SRC-003, 004, 006, 010 and 012, method per METHOD-ROUTER
 
 ## Established
@@ -28,11 +28,11 @@ Sources/SRC-015 to 017, coverage/SRC-107 and SYN-107 account for IN-0113. Compar
 
 Coverage/SRC-109 and SYN-109 account for IN-0009 against Windows at 959e9c4c and V. The four registered scenarios differ despite matching totals. Cancellation and file replacement changed. Local assignment notices, participant labels and background preferences can disagree with a case. Synthesis/EVD-008 establishes the distinction between the assignment, case, displayed notice and next submission in the local foreground client. Coverage/EVD-005 binds the amended guide and index at docs ab2eab19f0007117197921af43cc9834fb34dfd7. VRF-075 and DEC-072 cover the returning analyst and the authorized export reader at this exact revision.
 
-Coverage/SRC-110 and SYN-110 bind all of IN-0028. The proposed destinations answer different questions. At V a refresh can change which table is selected. A visible log tail can omit an earlier warning. The saved drawer choice differs from the initial width. Synthesis/EVD-009 establishes the exact browser selection, missing listing, drawer and log paths. The two dated office names change order on a single click. Coverage/EVD-006 binds the additions at docs d68b15a84d82cb9e5f78c9162e53554b7a21960b.
+Coverage/SRC-110 and SYN-110 bind all of IN-0028. The proposed destinations answer different questions. At V a refresh can change which table is selected. A visible log tail can omit an earlier warning. The saved drawer choice differs from the initial width. Synthesis/EVD-009 establishes the exact browser selection, missing listing, drawer and log paths. The two dated office names change order on a single click. Coverage/EVD-006 binds the additions at docs d68b15a84d82cb9e5f78c9162e53554b7a21960b. VRF-076 and DEC-073 cover those operating questions only.
 
 ## Next action
 
-Check coverage/EVD-006 on its exact tree against synthesis/EVD-009, W, V and the office pair from sources/SRC-008. Test adverse selection and observation, then audit the named reliance by 19. Return to IN-0043 and IN-0051 from line 1 via sources/SRC-003.
+Read IN-0043 at 1443b1b2f23172b1768603c416f7f4906ac1ac80 from line 1 via sources/SRC-003. Reconcile with SYN-110 and VRF-076 including the difference between selecting, inspecting and acting. Compare IN-0051 at 9613663bb0b546c404a6937193e05ec499eec656 from line 1.
 
 ## Open routes
 
