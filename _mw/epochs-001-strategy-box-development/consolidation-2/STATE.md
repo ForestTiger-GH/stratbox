@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SYNTHESIS
-- Phase Compare what aggregate checks and startup outcomes can establish
-- Subject Control evidence in SYN-095 and historical stops in SYN-094
-- Work 10, RESEARCH_CORPUS_SYNTHESIS
-- Practice Knowledge Engineering & Synthesis
+- Stage KNOWLEDGE_ARCHITECTURE
+- Phase Review placement of aggregate checks and first failures
+- Subject ENDO-030 under the Science assembly contract
+- Work 14, KNOWLEDGE_PRODUCT_ARCHITECTURE_REVIEW
+- Practice Evaluation, Verification & Challenge
 - Inputs T and V per sources/SRC-007, research keys per sources/SRC-003, 004 and 006, method per METHOD-ROUTER
 
 ## Established
@@ -16,11 +16,11 @@ DEC-043, sources/SRC-008, coverage/SRC-078 to 079, SYN-078 to 079, VRF-048 and D
 
 The eight additions IN-0102 to IN-0109 have full text assignments in the coverage records indexed by verification/EVD-025. DEC-041 to 042 and 046 to 057 bind the associated Science uses. The latest three methodology articles, guide task and checks are in coverage/SRC-091 and VRF-060. Independent editorial assurance remains open.
 
-Verification/EVD-025 lists the remaining sources and six-subject checks at 8a6a1903. Coverage/SRC-092 and SYN-092 account for IN-0081 and IN-0080 in full. VRF-062 and DEC-059 cover source use on the reviewed docs tree f0ac2f36e80269ee7147ddf009fde9985551038a with 103 Science articles. Coverage/SRC-094 and 095 with SYN-094 and 095 account for IN-0061 and IN-0059 in full. All G015 texts now have full assignments. 42 earlier texts elsewhere still require them.
+Verification/EVD-025 lists the remaining sources and six-subject checks at 8a6a1903. Coverage/SRC-092 and SYN-092 account for IN-0081 and IN-0080 in full. VRF-062 and DEC-059 cover source use on the reviewed docs tree f0ac2f36e80269ee7147ddf009fde9985551038a with 103 Science articles. Coverage/SRC-094 and 095 with SYN-094 and 095 account for IN-0061 and IN-0059 in full. All G015 texts now have full assignments. 42 earlier texts elsewhere still require them. SYN-096 reconciles the evidence and ENDO-030 proposes two questions for separate review.
 
 ## Next action
 
-Compare SYN-095 §§3,5–6 and SYN-094 §§1–2 with SYN-025, 038, 047, 079, 092 and Stratbox Science 04/04, 05/02–04 and 07/03,07–08. Derive which mistakes can survive every available check or be masked at a prior stop. Decide which need Science treatment and retain implementation questions for current study. Then take the remaining group comparisons in EVD-025.
+Challenge ENDO-030 on the current edition under 14. Test identification with every count visible and several stops with a shared later check. If admitted, form 04/06 and 05/06 under 16, then verify the exact edition under 18. Return to EVD-025 for the remaining families.
 
 ## Open routes
 
