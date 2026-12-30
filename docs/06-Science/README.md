@@ -21,7 +21,7 @@ For a first reading, follow one question across products. For a particular formu
 | --- | --- |
 | A number to interpret | [A charge on incorrect amounts](#a-recipient-can-explain-a-charge-but-still-has-a-wrong-amount) · [A displayed zero](#a-zero-after-a-refresh) · [A missing national series](#the-national-book-is-larger-but-a-series-is-missing) · [One lending result](#one-search-result-and-an-empty-quarter) · [A revised briefing](#one-briefing-and-three-checks) |
 | A measured relationship | [A quarterly share, a seasonal reversal and a peer](#a-quarterly-share-a-seasonal-reversal-and-a-peer) |
-| A result to reproduce | [A missing result](#a-table-survives-but-a-required-result-is-missing) · [A repeated month](#the-same-month-reappears-after-a-restart) · [Three unchanged amounts](#three-unchanged-amounts-after-a-replacement) |
+| A result to reproduce | [A missing result](#a-table-survives-but-a-required-result-is-missing) · [A repeated month](#the-same-month-reappears-after-a-restart) · [Three unchanged amounts](#three-unchanged-amounts-after-a-replacement) · [A transferred register](#a-register-balances-but-the-notebook-stops) |
 | A forecast to assess | [An unchanged forecast](#a-revision-leaves-the-forecast-unchanged) · [A changed assessment](#a-correction-changes-the-assessment) · [A second forecast author](#a-second-analyst-prepares-to-issue-a-forecast) · [Feedback after a source returns](#an-earlier-file-returns-before-the-next-forecast) · [A new forecast round](#a-new-forecast-round-and-a-correction) |
 | Work to resume | [A different worker](#a-calculation-moves-to-another-worker) · [An earlier case](#an-analyst-reopens-a-case-before-a-new-release) · [A new participant](#another-participant-takes-over) |
 | A delivery or decision to check | [A lost reply](#a-reply-disappears-during-transfer) · [An unchanged report](#the-report-looks-unchanged) · [Two confirmations and a late review](#two-confirmations-and-a-late-review) |
@@ -196,3 +196,11 @@ A colleague reopens a quarterly book. The explanation of six million looks famil
 2. [Recover how the six was obtained](01-Stratbox/10-Methodology-and-evidence/02-Evidence-for-the-selected-treatment.md). Which explanations survive if the measure is a flow and the only input date is 31 March?
 3. [Rebuild the intended worksheet positions](01-Stratbox/10-Methodology-and-evidence/03-Methodology-in-a-delivered-workbook.md). Find the two uses lost when West has no number for advances. If a direct quarterly report later supplies six, which statement needs a narrower scope?
 4. [Verify the copy actually delivered](01-Stratbox/06-Release-and-receipt-evidence/01-Verifying-a-delivered-edition.md) before attributing the mistake to the issued book.
+
+## A register balances but the notebook stops
+
+An analyst sends a register of 150 businesses and a panel that also uses a second table. The recipient wants to confirm a revised microenterprise count before circulating the panel.
+
+1. [Check what the totals can detect](01-Stratbox/04-Inference-and-reconstruction/06-Errors-that-preserve-register-totals.md). Moving one company from micro to small changes the figure even when every reported form total agrees. An independent size count could expose the change.
+2. [Identify what travelled with the register](01-Stratbox/07-Data-roles-and-transformations/07-Compact-records-and-table-identity.md). A date in the filename can be useful. Confirm the issue, the selection and the supporting evidence for the disputed count.
+3. [Read the first failure in each notebook attempt](01-Stratbox/05-Reproducibility-and-cost/06-Failures-hidden-by-an-earlier-stop.md). None reached the supplied material. Saving the second table before a new offline trial changes what the recipient can recompute. It cannot settle the earlier classification dispute.
