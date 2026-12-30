@@ -1,12 +1,12 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SYNTHESIS
-- Phase Reconcile observations, regression, presentation and dated explanation
-- Subject SYN-001 M, V, F, E and U at SYN-102 and 103
-- Work 10, RESEARCH_CORPUS_SYNTHESIS
-- Practice Knowledge Engineering & Synthesis
-- Inputs T and V per sources/SRC-007, P per sources/SRC-009, R25 and R26c per sources/SRC-011 to 013, research per sources/SRC-003, 004, 006, 010 and 012, method per METHOD-ROUTER
+- Stage KNOWLEDGE_ARCHITECTURE
+- Phase Examine six explanations and one revised illustration
+- Subject Science under architecture/ENDO-032 and SYN-104
+- Work 14, KNOWLEDGE_PRODUCT_ARCHITECTURE_REVIEW
+- Practice Evaluation, Verification & Challenge
+- Inputs T and V per sources/SRC-007, P per sources/SRC-009, R25, R26c and M1 per sources/SRC-011 to 014, research per sources/SRC-003, 004, 006, 010 and 012, method per METHOD-ROUTER
 
 ## Established
 
@@ -20,11 +20,11 @@ Verification/EVD-025 gives the remaining population at 8a6a1903. Coverage/SRC-09
 
 Sources/SRC-009, synthesis/EVD-005 and coverage/EVD-003 support the direct managed entry conflict. VRF-067 and DEC-064 cover the local recovery guide on docs 136931767103dd921734d30275662f5be278e31c. Installed behavior is unknown. Coverage/SRC-101 and SYN-101 account for IN-0047. A ready record can precede the end of exclusion. The package label alone cannot establish recovery after loss of the original owner.
 
-Sources/SRC-010 to 013 bind 111 live entries including seven guides. Use IN-0111 through IN-0112 at 108f9282. Coverage/SRC-102 and 103 with SYN-102 and 103 account for both late studies, including the corrected names and costs. Of the 104 substantive texts 37 earlier ones still require full assignments.
+Sources/SRC-010 to 013 bind 111 live entries including seven guides. Use IN-0111 through IN-0112 at 108f9282. Coverage/SRC-102 and 103 with SYN-102 and 103 account for both late studies, including the corrected names and costs. Of the 104 substantive texts 37 earlier ones still require full assignments. Sources/SRC-014 and synthesis/EVD-006 cover two actual statements on M1. Check the numerical keys against their own collection. Institutional shares remain unproved by the paired tables alone. SYN-104 reconciles support, interpretation and transfer.
 
 ## Next action
 
-Under 10 reconcile SYN-102 and 103 with SYN-089, 090 and 091, VRF-042 and 060, DEC-043, the existing time-series, Forecast, methodology and Desktop readings. Challenge identical equations on different months, equal calendar endpoints, a reduced line and a dated explanation. Rebind the next missing Science uses under 13 and 14. Return to IN-0048 at 57ae0d79c91b8a5839668f73abfd7af4284f1142 from line 1 with SYN-101 §§3–4 and SYN-100 §2.
+Challenge ENDO-032 against SYN-104, EVD-006, VRF-042 and 060, DEC-043 and 057, the study and direct entries, a changed name and a change of actual use. Check ownership before admitting 16. Return to IN-0048 at 57ae0d79c91b8a5839668f73abfd7af4284f1142 from line 1 with SYN-101 §§3–4 and SYN-100 §2.
 
 ## Open routes
 
