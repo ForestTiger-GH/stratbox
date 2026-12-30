@@ -1,0 +1,13 @@
+# Checks on an analyst's explanation
+
+Work 13 on the publication and input cuts in SYN-085, under ARCHITECTURE, ENDO-001 to 004, DEC-005, DEC-043 and DEC-049. Extend the Science contract only. Bind SYN-084 and 085 with coverage/SRC-084. Preserve the reviewed quarter and prior readers. Three failures in the same briefing have different owners.
+
+| Reader and change | Responsible location in Stratbox Science | Boundary |
+| --- | --- | --- |
+| The next analyst receives the right three files but a claim refers to the wrong one. The opening population is revised. | 01 Economic measurement, new 05 on an analyst-defined indicator. | Own the definition, dated roles, evidence pairing, calculation, editorial interpretation and limits of reopening in one economic example. Retain 05/03 for session transfer and 07/07 for placement of constants. |
+| An editor sees the same average with a different explanation, or a new group enters. | 03 Comparability and geography, new 04 on weighted rate changes. | Own competing decompositions, membership, identification, contribution denominators and the limits of causal inference. Keep the equal-change case and population definition in 03/01. |
+| A published quarter disagrees with the monthly sum by the apparent rounding allowance. | Extend 04/01 at the existing joint constraint discussion. | Preserve its inverse rules and earlier anchors. Show an attainable endpoint, an impossible one and the consequence of an unproved basis. No general tolerance or adjustment policy. |
+
+One longer report example in 07/02 would keep checking in one place but obscure lookup of the dated denominator and of entry with zero prior exposure. A separate rounding article would repeat the inverse problem in 04/01. Use two new entries, one local extension, the subject guide and a single Science task joining the three independent failures. Existing computation, evidence, compact records and history routes remain current. A direct entrant must be able to recover the decision without the task or a study. The claims concern logical evidence and invented quantities. Do not prescribe an editor, storage scheme, review office, exact measure or operating procedure.
+
+Test under 14 against a loss of only the separately reported total, a change of the business question from a closing rate to a period rate and a different tie policy. Require the previous body plus the bounded addition on one tree, a forward and reverse transfer account and a separate 18 challenge before admission. Reopen on altered group meaning, scaling, role cardinality, dates, selection, proof, rights or precision. Return a collision to 13, weak support to 10 or 12 and a scientific error to 16. No formal design identity or change of product status.

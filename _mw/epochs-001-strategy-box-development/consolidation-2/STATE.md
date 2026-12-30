@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SYNTHESIS
-- Phase Compare attribution, precision and proof with the admitted Science readings
-- Subject SYN-001 M and adjacent evidence, decision and review questions
-- Work 10, RESEARCH_CORPUS_SYNTHESIS
-- Practice Knowledge Engineering & Synthesis
+- Stage VERIFICATION
+- Phase Challenge placement before forming the indicator examples
+- Subject Architecture ENDO-025 against SYN-084, SYN-085 and existing Science
+- Work 14, KNOWLEDGE_PRODUCT_ARCHITECTURE_REVIEW
+- Practice Evaluation, Verification & Challenge
 - Inputs T and V per sources/SRC-007, records direction DEC-043, method per METHOD-ROUTER
 
 ## Established
@@ -20,11 +20,11 @@ Coverage/SRC-082 and SYN-082 cover all 967 lines of IN-0104. Four of 256 depende
 
 SYN-083 and architecture/ENDO-024 distinguish a correction missed between visits from a recorded correction attributed to the wrong change. VRF-051 and DEC-048 cover placement. Coverage/SRC-083, VRF-052 and DEC-049 cover both readings and the task at docs tree 7652b1ca1bb931897cb399e43091c4f767a1ee1b. Current Science population 91.
 
-Coverage/SRC-084 and SYN-084 cover IN-0105 in full. An unchanged weighted mean can reverse the explanation. The endpoint of a rounding interval needs the tie rule. Correct totals and the set of supporting files can survive a wrong pairing.
+Coverage/SRC-084 and SYN-084 cover IN-0105 in full. SYN-085 joins the economic, evidence and editorial questions. ENDO-025 assigns two new readings and a local extension to an existing one.
 
 ## Next action
 
-Reconcile SYN-084 §§1–6 against the actual readings, especially Stratbox 01, 02, 03, 05 and 07, and the original source routes in coverage/SRC-084. Identify the missing reader questions and compare placement alternatives under 13. Preserve the current QI-1 scope.
+Test the three boundaries in architecture/ENDO-025 on the present publication and exact inputs. Check direct and joint entry, content to preserve, limits of transfer and the response to a different question. Decide placement separately.
 
 ## Open routes
 
