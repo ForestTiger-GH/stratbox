@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SCIENCE
-- Phase Form the dated indicator, weighted change and rounding examples
-- Subject Stratbox Science 01/05, 03/04, 04/01 and guides
-- Work 16, SCIENTIFIC_KNOWLEDGE_CORPUS_ASSEMBLY
-- Practice Knowledge Engineering & Synthesis
+- Stage VERIFICATION
+- Phase Reconstruct the three checks from the candidate edition
+- Subject Coverage/SRC-085 and One briefing and three checks
+- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
+- Practice Evaluation, Verification & Challenge
 - Inputs T and V per sources/SRC-007, records direction DEC-043, method per METHOD-ROUTER
 
 ## Established
@@ -20,11 +20,11 @@ Coverage/SRC-082 and SYN-082 cover all 967 lines of IN-0104. Four of 256 depende
 
 SYN-083 and architecture/ENDO-024 distinguish a correction missed between visits from a recorded correction attributed to the wrong change. VRF-051 and DEC-048 cover placement. Coverage/SRC-083, VRF-052 and DEC-049 cover both readings and the task at docs tree 7652b1ca1bb931897cb399e43091c4f767a1ee1b. Current Science population 91.
 
-Coverage/SRC-084 and SYN-084 cover IN-0105 in full. SYN-085, ENDO-025, VRF-053 and DEC-050 establish three local uses for formation. Preserve the existing text and anchors in 04/01.
+Coverage/SRC-084 and SYN-084 cover IN-0105 in full. SYN-085, ENDO-025, VRF-053 and DEC-050 govern the two additions and the extension. Coverage/SRC-085 identifies the candidate at docs d20e18eabd4c1f970eab199ddb8c714676c47a1d. Producer checks only.
 
 ## Next action
 
-Use coverage/SRC-084, SYN-084 and 085 with the exact preceding edition. Write the two articles, the joint rounding test and both guide routes. Check the arithmetic, prior content and all paths, register support and return the candidate to 18.
+Check the candidate under 18 independently by method. Recover the dated ratio, pairings and missing supports. Recompute the crossed rate effects, entrant and endpoint claims and challenge each with changed premises. Inspect both guide routes, all earlier bodies and the reverse use of coverage/SRC-084. Decide scope separately.
 
 ## Open routes
 

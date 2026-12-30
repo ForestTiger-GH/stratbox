@@ -19,7 +19,7 @@ For a first reading, follow one question across products. For a particular formu
 
 | Start with | Follow the case |
 | --- | --- |
-| A number to interpret | [A charge on incorrect amounts](#a-recipient-can-explain-a-charge-but-still-has-a-wrong-amount) · [A displayed zero](#a-zero-after-a-refresh) · [A missing national series](#the-national-book-is-larger-but-a-series-is-missing) · [One lending result](#one-search-result-and-an-empty-quarter) |
+| A number to interpret | [A charge on incorrect amounts](#a-recipient-can-explain-a-charge-but-still-has-a-wrong-amount) · [A displayed zero](#a-zero-after-a-refresh) · [A missing national series](#the-national-book-is-larger-but-a-series-is-missing) · [One lending result](#one-search-result-and-an-empty-quarter) · [A revised briefing](#one-briefing-and-three-checks) |
 | A result to reproduce | [A missing result](#a-table-survives-but-a-required-result-is-missing) · [A repeated month](#the-same-month-reappears-after-a-restart) · [Three unchanged amounts](#three-unchanged-amounts-after-a-replacement) |
 | A forecast to assess | [An unchanged forecast](#a-revision-leaves-the-forecast-unchanged) · [A changed assessment](#a-correction-changes-the-assessment) · [A second forecast author](#a-second-analyst-prepares-to-issue-a-forecast) · [Feedback after a source returns](#an-earlier-file-returns-before-the-next-forecast) |
 | Work to resume | [A different worker](#a-calculation-moves-to-another-worker) · [An earlier case](#an-analyst-reopens-a-case-before-a-new-release) · [A new participant](#another-participant-takes-over) |
@@ -162,3 +162,11 @@ A colleague says that a correction was first reported on Thursday. The regional 
 3. [Reconstruct the first affected comparison](01-Stratbox/02-Publication-and-vintage-evidence/06-Attributing-a-review-to-a-revision.md). Even with a complete ordered history, skipping the revised March input can move two reviews from edition 3 to edition 4.
 4. [Identify the forecast being evaluated](02-Forecast/01-Assumptions-and-information-sets/01-Forecast-claims-and-revisions.md). A later score need not replace the first assessment. Check the actuals chosen for each.
 5. [Distinguish a correction from its notice](03-Engine/02-Coordination-and-failure-models/02-Transfer-and-notification.md). Verify what reached each recipient before repeating an uncertain delivery.
+
+## One briefing and three checks
+
+A reviewer receives three tables, a revised paragraph and a quarterly appendix.
+
+1. The debt figure is unchanged, yet the amount per resident rises. [Recover the calculation for each decision date](01-Stratbox/01-Economic-measurement/05-Evidence-for-an-analyst-defined-indicator.md). Decide whether a sum of two groups can replace a missing quotation.
+2. The portfolio rate stays at 8.4% after a correction. [Check the claim that both group rates fell](01-Stratbox/03-Comparability-and-geography/04-Changes-in-weighted-rates.md). Use the known earlier rates and later weights to decide which decline follows even if the only limit on the later rates is nonnegativity.
+3. Three monthly flows in the appendix sum to 10.9 million. The quarter reads 10.7 million. [Test whether the reporting rule permits the discrepancy](01-Stratbox/04-Inference-and-reconstruction/01-Identification-from-rounded-values.md#a-quarterly-discrepancy-exactly-at-the-limit). Then check [which version the reviewer actually saw](04-Desktop/01-Analytical-interaction/01-Selection-and-preview-scope.md) before attributing the sentence to that review.

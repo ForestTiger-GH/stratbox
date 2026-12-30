@@ -60,6 +60,27 @@ The pairs listed for 10 exhaust the integer solutions. Continuous amounts also a
 
 The same issue changes quotients. Let the part be in [0, 4] and the whole in [2, 5], with part no greater than whole. Separate extremes give 4/2 = 2. The joint maximum is 1, attained for example at (3, 3). If a zero whole is feasible, the quotient may be undefined even with a zero part. Conditioning on a positive whole changes the population of admissible cases.
 
+### A quarterly discrepancy exactly at the limit
+
+Three monthly flows print as 3.1, 3.3 and 4.5 million. Their sum is 10.9 million. The separately published quarter reads **10.7 million**. Assume that the exact monthly amounts add to the exact quarter, with common coverage and measurement rules. All four figures are rounded independently to the nearest tenth of a million.
+
+Each rounding can move an amount by at most 0.05. The discrepancy of 0.20 exhausts all four allowances. To attain it, every monthly amount must be at its lower tie and the exact quarter at its upper tie. There is only one possible triple.
+
+| Item | Exact amount required | Printed amount required | Direction at the tie |
+| --- | ---: | ---: | --- |
+| First month | 3.05 | 3.1 | Up |
+| Second month | 3.25 | 3.3 | Up |
+| Third month | 4.45 | 4.5 | Up |
+| Quarter | 10.75 | 10.7 | Down |
+
+Under the rule in section 1 the quarter becomes 10.8. Under ties to even it also becomes 10.8 and each month rounds down. **Under either rule the discrepancy cannot come from rounding alone.**
+
+To see why the rule matters, take a hypothetical rule choosing the odd last retained digit at a tie. Every printed value in the table ends in an odd digit. The same triple now works. Even a known discrepancy and a known step leave the answer open if the tie convention is unknown.
+
+Move the printed quarter to 10.8. The triple 3.07, 3.27, 4.47 sums to 10.81 and gives the requested four readings under all three rules. No tie is involved. Conversely, displaying the quarter as a whole number makes 10.7, 10.8 and 10.9 look alike. A matching display cannot qualify the hidden amounts.
+
+A failed test challenges the joint assumptions. A separately adjusted quarter, a different revision or a quarter formed by adding the already rounded months requires a different comparison. Preserve the reported figure and the reconstructed result while checking those premises.
+
 ## 4. Inference, bounds and point selection
 
 Two closes each printed as 100 have printed change zero. If any two values in [99.5, 100.5) can occur together, their true difference lies strictly between −1 and 1. Neither extreme is attained. A common constraint that the two closes are equal would give an exact zero. A wider bound can be valid yet insufficient for the decision.
