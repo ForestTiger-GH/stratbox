@@ -1,0 +1,16 @@
+# From a result list to a statement
+
+Work 13 on `68f59053439f1f69446f0d1b4d4db685b6e127c8`, docs `0372adce4d9b330b37de01977877f7d8623b3394`. Under ENDO-001 to 004, DEC-005 and DEC-043 use SYN-081, SYN-080 `7c7d71e23ca237db4393084f1f8965342c2eb780` and coverage/SRC-080 with their named earlier uses. Serve the analyst who finds only one candidate and a second reader who tries to reproduce the quarterly comparison. Preserve QI-1 and the current guides at their issued cuts.
+
+## Two owners, one task
+
+- Stratbox Science 01/04 owns the economic consequence of a bilingual match, source and variant, inclusion versus exclusion, temporal input expansion, the three-route calculation and the precise object retained for reuse. Show a case where the words find a series and the analyst still cannot assert the intended amount. Preserve the distinction between discovery, native inspection, a calculation and a published claim. Use 01/01 for the cumulative proof, 01/02 for observation identity, 05/05 for verified coverage and 07/07 for transfer of qualifications.
+- Desktop Science 01/06 owns the reading of a short ranked result, the difference between measures of success, the cost reversal and the hidden-entry comparison. Include a counterexample after applying the visible limit correctly. The findings concern what the displayed view can support, applicable to other clients where the assumptions hold. Keep pair expansion at 01/05, preview force at 01/01 and shared page exhaustion at 02/02.
+
+A single article under economic measurement would place the display experiment beyond the reader looking for the meaning of an empty page. Expanding Desktop 01/05 would bury the pre-selection duty in an article about preservation after selection. The new questions can vary separately. Give each a direct guide entry and add a single task in the Science guide that combines both with the existing selector and quarterly reading. Keep all illustrative client behaviour conditional. No new folder, index, edition, formal design address or unverified product claim.
+
+## What must remain testable
+
+Reconstruct the decisions with a handful of labelled observations, without a historical implementation, desktop, network, experimental code or original query log. Test a corrected spelling against a changed exclusion, a broader candidate against an exact series, one method against all permitted methods, and a negative result against the rights and extent of the view. Change only the use of the retained selection after a catalogue change. Test the same numerical answer with changed supporting obligations. Preserve counterarguments, finite denominators, freedom to inspect, and the separate limits of the reported trials.
+
+Keep evidence and conditional derivations in the existing transfer records. Use ENDO-004 to assemble and verify both answers on one tree, preserve earlier bodies and update the routes together. Late studies can reopen an altered premise through 09 and 10. Assign a placement failure to 13, a reading failure to 16, an altered study to its source and changed economic commitments to later roles. Review the placement under 14 and issue a new admission before writing. Require a separate 18 result on the assembled edition and record its actual independence. No layer transition.

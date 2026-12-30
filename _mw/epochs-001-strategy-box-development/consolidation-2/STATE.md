@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SYNTHESIS
-- Phase Reconcile discovery, access and operand coverage
-- Subject IN-0103 against actual discovery, fixed choices and QI-1
-- Work 10, RESEARCH_CORPUS_SYNTHESIS
-- Practice Knowledge Engineering & Synthesis
+- Stage KNOWLEDGE_ARCHITECTURE
+- Phase Verify the two proposed discovery readings
+- Subject A short result list and a quarter outside the input filter
+- Work 14, KNOWLEDGE_PRODUCT_ARCHITECTURE_REVIEW
+- Practice Evaluation, Verification & Challenge
 - Inputs T and V per sources/SRC-007, records direction DEC-043, method per METHOD-ROUTER
 
 ## Established
@@ -16,9 +16,11 @@ DEC-043 to 045, sources/SRC-008, coverage/SRC-078 to 079, SYN-078 to 079 and VRF
 
 Coverage/SRC-080 and SYN-080 cover IN-0103 lines 1–1312, including both trial appendices, the six-way comparison and the direct T and V checks. The research subtree still equals T.
 
+SYN-081 and architecture/ENDO-023 propose separate owners for the result list and the economic choice. No admission yet.
+
 ## Next action
 
-Compare SYN-080 with SYN-042, 059, 065, 076–079 and VRF-042. Determine which reader questions on search, visibility and period expansion still lack an answer. Preserve Desktop 01/05 and Stratbox 01/01–02. Review any placement under 13 and 14 before writing.
+Review the two discovery questions against the current reader routes and ENDO-004. Challenge prior coverage in Desktop 01/01, 01/05, 02/02 and Stratbox 01/01–02. Require separate formation and verification under 16 and 18 after a placement decision.
 
 ## Open routes
 
