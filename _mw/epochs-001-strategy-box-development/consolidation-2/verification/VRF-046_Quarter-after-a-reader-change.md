@@ -1,0 +1,25 @@
+# A quarter another reader can verify
+
+**Work 18 verdict — PASS** for the repeatable Science arguments in Stratbox 05/04 and 05/05 on `21cbb17dd1d9b070f4dcfd67fc44d84f4bb15ef0`, docs `581af1ba378fbe7586baba7d07b5291f565c82ca`. Bind ENDO-021, DEC-041, coverage/SRC-077, SYN-077 and the prior decision DEC-031. Both article identities match. The later direction on compact records controls a new work item. It also challenges whether the reader here needs every qualification physically repeated in the data.
+
+## 1. Try to verify 30 from the publication alone
+
+From the case of moving a calculation choose the published-total request. A row for February domestic issuance can equal its published all-currency total. If the role is kept only in the filename and the reader loses it, the two identical 12s cannot settle that choice. With a trusted binding to the exact table and its scope, a separate per-row copy of that label adds no information. Thus 05/05 requires recoverable roles, without prescribing a storage layout.
+
+Count admissible subsets for a month using a variable x for number of rows and y for a missing total. With the total present the polynomial is x(1+x)². With only one or both components it is y(2x+x²). Cube their sum. Evaluating at x = 1 gives 64, 144, 108 and 27 by increasing missing count. The coefficient of x³ is (1+2y)³. This confirms 27 three-row passes, one meeting the target. For a method using only the reported totals the fourth month can be absent. For a four-month admission check a decision about conflicting April values can reverse the result without changing any visible quarter term. A proved decision and a request to repeat that decision require different access.
+
+The two signed halves have exact sum zero and the truncated pair has sum zero. The first addition in the bounded example still exceeds the limit. Moving one from January to February gives 9 + 13 + 8 = 30. Both exact projections at two percent equal 30.6. A prior end date alone does not establish a forecaster's access. Check against IN-0102 229–257, 370–386, 711–723 and 1103–1110 and the independent predicates in SYN-076. No hidden extension of the earlier QI-1 method to monthly sums.
+
+## 2. Try a complete read with a missing member
+
+Choose the two ordered visible pairs directly. There are twelve choices per page. For each of the 144 combinations there are four arrangements of the unseen halves. Count the intersection sizes of the two visible pairs. The resulting 96, 384 and 96 pairs of full arrangements repeat zero, one or two members. For every split in two through six rows, grouping full orders by their first k members as sets and summing squared group counts reproduces n! × k! × (n − k)!. A reordered prefix AB to BA is harmless for coverage. A demand for an ordered sequence would be stronger.
+
+The alternative date-only reader is hypothetical. At T the actual ordering and visible restrictions in the query paths cited in SRC-077 remain a contrast. The local job, transfer and publication questions can be answered separately at the end of the new article. The linked Engine route still covers the work charged for verification. A fresh grant cannot establish a lost earlier receipt.
+
+## 3. Preserve the old reading
+
+Compare 05/04 against the exact earlier publication at `047125bd687adda653cfed198ec39575df24c791`. Sections 1, 2, 4 and 5 are byte-identical. The opening changes the term only. Under the T recipe 34–63 cited in coverage/SRC-077, the earlier reference still selects D. Of the four binary choices, nonempty storage has three settings, report has two, and selecting the transformation gives six returned A with native references. Omitting it gives six D. No storage gives four more. The three-role and four-role fallback partitions, the factor of a thousand and the 179 combinations in VRF-034 are unaffected. The earlier alignment name remains discoverable. Integrated admission is independent of the optional native report, consistent with the new records direction and 07/05.
+
+I found all three earlier incoming links and the added one. No link still relies on the retired heading. Both guides reach the new article. The change leaves 84 Science articles and all non-Science bodies untouched. All 103 Markdown files were reachable. All 372 links resolve across 350 directed page pairs, with contents, case, anchors, duplicate bodies and target isolation checked. Neither the old archive nor a live session is required for these arguments.
+
+Separate verification by the same participant as formation. The polynomial and visible-pair counts are different derivations. The premise and editorial choices were known. No independent reviewer, execution evidence, or general guarantee about a data provider. Reopen for changed coverage, hidden context, arithmetic order, use, permissions, continuation or surviving evidence. Return proof and routing repairs to 16, an altered assembly contract to 13, and a new material condition to synthesis. No reliance decision here.

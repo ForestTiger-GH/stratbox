@@ -1,25 +1,23 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Check the reader handover explanation and revised terminology
-- Subject Which analytical answer survives a change of representation or session?
-- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
-- Practice Evaluation, Verification & Challenge
-- Inputs T and V in sources/SRC-007, S and W for earlier claims, method per METHOD-ROUTER
+- Stage SYNTHESIS
+- Phase Compact records and early harmonisation
+- Subject What belongs in rows, a table name or separately recoverable evidence?
+- Work 12, THEMATIC_RESEARCH_SYNTHESIS
+- Practice Knowledge Engineering & Synthesis
+- Inputs T and V per sources/SRC-007, office family per sources/SRC-008, method per METHOD-ROUTER
 
 ## Established
 
-Continuous work resumed under the owner direction and DEC-005. DEC-035 resolves the Engine return. DEC-036 and 037 cover five Science additions under VRF-040 and 041. Independent editorial assurance remains open. VRF-042 and DEC-038 preserve the quarterly boundary under DEC-016. Work 12 completed IN-0062 lines 1–1673 in coverage/SRC-074 and synthesis/SYN-074.
-
-Coverage/SRC-075, VRF-043 and 044, DEC-039 and 040 cover Stratbox Science 08/05 on docs tree 053189c203d2f34fdd46bbbe4dc4094c7d99167e. Use the stated bounds on repeatable evidence.
+Continuous work resumed under the owner direction and DEC-005. DEC-035 resolves the Engine return. DEC-036 to 040 cover the five retained-input additions, QI-1 and ordered checks. Coverage/SRC-074 and SYN-074 cover all of IN-0062. Coverage/SRC-076 and SYN-076 cover IN-0102 lines 1–1298. DEC-041 and 042 with VRF-046 cover the reader change and terminology on docs tree 581af1ba378fbe7586baba7d07b5291f565c82ca. Independent editorial assurance remains open.
 
 ## Next action
 
-Work 12 completed IN-0102 lines 1–1298, including all 35 reference entries. See coverage/SRC-076 and synthesis/SYN-076. Work 10 reconciled the four questions in SYN-077. Under VRF-045 and DEC-041, Work 16 formed Stratbox Science 05/05 and revised 05/04 on docs tree 581af1ba378fbe7586baba7d07b5291f565c82ca. Use coverage/SRC-077, ENDO-021, SYN-077, VRF-034 and coverage/SRC-059. Challenge the unseen month, predicates, ties and prior consumers. Return any repair to 16.
+DEC-043 is the new owner direction. Use the two contracts and complete CSV population of sources/SRC-008. Compare T service_network readers, SYN-038, 069 §3, 073, 076 and 077. Test loss of the filename, variable qualifiers, duplicate bytes, changed headings and detached evidence. Preserve the direct wiki route and complete Universe admission.
 
 ## Open routes
 
-- Carry VRF-042 §§3–5 forward for Science and the full new readings in SRC-006 and 007. Distinguish impact checks from full extraction.
+- Carry VRF-042 §§3–5 forward. IN-0103 through 0109 still need full readings after earlier impact checks. Revisit explanations and binding under DEC-043.
 - Preserve SYN-001, architecture/ENDO-002 and verification/ENDO-001. Earlier source groups, six-subject checks, composed LLD verification and audit remain open.
 - Recheck arrivals under SRC-007 at substantive transitions. No general blocker or whole-layer verdict.
