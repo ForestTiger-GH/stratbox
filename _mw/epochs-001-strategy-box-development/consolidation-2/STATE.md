@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SCIENCE
-- Phase Compact records in Stratbox 07
-- Subject Read one issue, take a subset and preserve usable evidence
-- Work 16, SCIENTIFIC_KNOWLEDGE_CORPUS_ASSEMBLY
-- Practice Knowledge Engineering & Synthesis
+- Stage VERIFICATION
+- Phase Science verification of a compact table
+- Subject Stratbox 07/07 and two guide changes
+- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
+- Practice Evaluation, Verification & Challenge
 - Inputs T and V per sources/SRC-007, office family per sources/SRC-008, method per METHOD-ROUTER
 
 ## Established
@@ -16,9 +16,11 @@ DEC-043 sets the records direction. Coverage/SRC-078 and SYN-078 establish the t
 
 SYN-079 reconciles the four questions. VRF-047 and DEC-044 admit the bounded assembly in architecture/ENDO-022.
 
+Coverage/SRC-079 establishes the new article and producer checks at docs tree 0372adce4d9b330b37de01977877f7d8623b3394. No content verdict yet.
+
 ## Next action
 
-Form Stratbox Science 07/07 with both existing guide routes and the source uses from SYN-078 and 079. Challenge row order and a changed scope for a qualifier. Preserve all earlier articles. Check the exact edition separately under 18.
+Review the exact publication from the detached-table use. Apply ENDO-022, DEC-043–044, coverage/SRC-078–079 and SYN-079. Challenge both suffixes, the loss of order and the early conversion. Keep its verdict and the reliance decision separate.
 
 ## Open routes
 
