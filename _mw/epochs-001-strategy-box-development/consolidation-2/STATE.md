@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Examine the proposed Science routes for retained inputs
+- Stage SCIENCE
+- Phase Form the five retained-input explanations
 - Subject Five questions in architecture/ENDO-019
-- Work 14, knowledge architecture review
-- Practice Evaluation, Verification & Challenge
+- Work 16, SCIENTIFIC_KNOWLEDGE_CORPUS_ASSEMBLY
+- Practice Knowledge Engineering & Synthesis
 - Inputs T and V in sources/SRC-007, S and W for earlier claims, method per METHOD-ROUTER
 
 ## Established
@@ -14,7 +14,7 @@ The owner resumed continuous work and lifted the earlier pause. DEC-005 still go
 
 ## Next action
 
-Compare ENDO-019 with synthesis/SYN-073, verification/EVD-022 through 024, ENDO-001 through 004 in architecture, verification/ENDO-001 and the T additions affecting each premise. Test the five lookups against the existing articles. Record a separate verdict and decision before Work 16. Return the resulting exact edition to Work 18.
+VRF-040 and DEC-036 admit ENDO-019 for assembly. Apply synthesis/SYN-073, verification/EVD-022 through 024 and the new constraints in VRF-040. Write the five readings in their admitted slots and join them from the Science and subject guides. Keep the proof, the observer and the right to act distinct. Return the exact edition to Work 18 before reliance.
 
 ## Open routes
 
