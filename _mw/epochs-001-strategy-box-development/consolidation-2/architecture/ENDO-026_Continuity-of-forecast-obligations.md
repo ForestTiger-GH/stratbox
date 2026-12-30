@@ -1,0 +1,15 @@
+# Obligations across forecast rounds
+
+Work 13 on the cuts and consumer of SYN-087 under ARCHITECTURE, ENDO-001 to 004, DEC-005, DEC-043 and DEC-051. Bind SYN-086 with all assignments in coverage/SRC-086. Preserve all earlier bodies. The decision concerns Science placement and its tests only.
+
+| New location under Forecast | Independent task | Retained neighbouring owners |
+| --- | --- | --- |
+| 02 Table interpretation, 02 | Take over a question after two changes of workbook. Establish the economic comparison and any continuous history separately, including a missing intermediate match, absent actuals and a changed horizon. | Keep 02/01 for two-table interpretation, 01 for actuals and timing, 04 for arithmetic. Desktop 01/01 owns selection under a changed layout. |
+| 03 Revision and agreement semantics, 04 | Determine whether a manager may decide after a consultation within a consultation, including revised advice, limited visibility, a late reply, transfer and a changed question. | Keep 03/01 and 03/03 for request and quorum. Engine owns common order and recovery. The client can expose only a permitted view. |
+| 03 Revision and agreement semantics, 05 | Reconstruct who may need action after a partial distribution. Separate issue authority, current disclosure, exact representation, former exposure, uncertain repetition, withdrawal and receipt. | Keep 03/02 for numerical contributions, Engine 02/02 for distinct effects, Plugins 02 for channel guarantees and Mobile 02 for inference across permitted views. |
+
+One case in the Science guide can walk all three failures. The Forecast guide also gives a direct route to each. Require locally complete conditions and counterexamples without any joint-example dependency. Use a changed assignment and a changed list that leave the numbers intact. Keep the 192-history model, the finite decision orders and the smaller correction case distinct. No current client, statistical store, personal directory, automatic promotion or communications service is a premise.
+
+Appending everything to the existing scope-of-review article would mix a problem that can precede the request with one that survives a valid issue. Splitting the audience reasoning by communication channel would duplicate the same eligibility question and hide the distinction from a reader who has already confirmed a batch. No extra directory or generated view is warranted. Revisit assignment if the reader's question changes from historical exposure to an actual guarantee of one channel or a product rule.
+
+Challenge under 14 against a valid end comparison but a broken chain, a complete roster with stale consideration, and an exact count with ambiguous destinations. Reconcile late evidence at its owner. After admission, bind guides and all articles to a single tree. Require both direct and joint reader tests, reverse support, prior-body preservation, calculation by different means and a separate 18 verdict. Return a faulty example to 16, an owner collision to 13 and an insufficient basis to 10 or 12. Subsequent authority decisions remain separate.

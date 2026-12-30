@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SYNTHESIS
-- Phase Reconcile open duties, nested examination and correction audiences
-- Subject SYN-086 with Forecast, client, Engine and provider Science
-- Work 10, RESEARCH_CORPUS_SYNTHESIS
-- Practice Knowledge Engineering & Synthesis
+- Stage VERIFICATION
+- Phase Challenge the placement of three questions about forecast continuity
+- Subject Architecture ENDO-026 against SYN-087 and current readers
+- Work 14, KNOWLEDGE_PRODUCT_ARCHITECTURE_REVIEW
+- Practice Evaluation, Verification & Challenge
 - Inputs T and V per sources/SRC-007, records direction DEC-043, method per METHOD-ROUTER
 
 ## Established
@@ -22,11 +22,11 @@ SYN-083 and architecture/ENDO-024 distinguish a correction missed between visits
 
 Coverage/SRC-084 and SYN-084 cover IN-0105 in full. SYN-085, ENDO-025, VRF-053 and DEC-050 cover placement. Coverage/SRC-085, VRF-054 and DEC-051 cover the indicator readings at docs d20e18eabd4c1f970eab199ddb8c714676c47a1d. Current Science population 93.
 
-Coverage/SRC-086 and SYN-086 cover IN-0106 in full. The 192 layouts, 138 switches, nested opinions, role controls and changing recipient sets have distinct proof limits.
+Coverage/SRC-086 and SYN-086 cover IN-0106 in full. SYN-087 separates three cases where the final totals are known but the history is incomplete. ENDO-026 proposes their placement.
 
 ## Next action
 
-Reconcile SYN-086 §§1–7 with SYN-003, 035, 045, 051 and 065, coverage/SRC-007 and the current Forecast and adjacent readings. Test which claims survive a skipped or ambiguous middle, revised specialist advice and nonidentifying delivery evidence. Route the missing reader questions through 13.
+Check ENDO-026 against the actual article boundaries and all three counterexamples. Test entry by task and subject, change and isolation. Decide scope separately before 16.
 
 ## Open routes
 
