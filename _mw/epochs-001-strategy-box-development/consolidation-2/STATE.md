@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Challenge ordinary and fitted comparisons using only published evidence
-- Subject Stratbox Science 01/06 and 09/01 to 02 on the new docs tree
-- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
-- Practice Evaluation, Verification & Challenge
+- Stage SYNTHESIS
+- Phase Compare inline and separately authored methodology
+- Subject IN-0108 and IN-0109 against actual data, calculation and workbook evidence
+- Work 12, THEMATIC_RESEARCH_SYNTHESIS
+- Practice Knowledge Engineering & Synthesis
 - Inputs T and V per sources/SRC-007, records direction DEC-043, method per METHOD-ROUTER
 
 ## Established
@@ -22,16 +22,16 @@ SYN-083 and architecture/ENDO-024 distinguish a correction missed between visits
 
 Coverage/SRC-084 and SYN-084 cover IN-0105 in full. SYN-085, ENDO-025, VRF-053 and DEC-050 cover placement. Coverage/SRC-085, VRF-054 and DEC-051 cover the indicator readings at docs d20e18eabd4c1f970eab199ddb8c714676c47a1d. Science population at that cut 93.
 
-Coverage/SRC-086 and SYN-086 cover IN-0106 in full. SYN-087, ENDO-026, VRF-055 and DEC-052 cover placement. Coverage/SRC-087, VRF-056 and DEC-053 cover three Forecast readings and a guide task at docs c59ebc842206a6ce209c2b08d9810c27b5e9bfc6. Current Science population 96.
+Coverage/SRC-086 and SYN-086 cover IN-0106 in full. SYN-087, ENDO-026, VRF-055 and DEC-052 cover placement. Coverage/SRC-087, VRF-056 and DEC-053 cover three Forecast readings and a guide task at docs c59ebc842206a6ce209c2b08d9810c27b5e9bfc6. Science population at that cut 96.
 
-Coverage/SRC-088 and SYN-088 cover IN-0107 in full. SYN-089, ENDO-027, VRF-057 and DEC-054 establish placement. Coverage/SRC-089 binds the three new readings to docs bf56752f213885c2bb3a9ff59496a70a20159e3a. Science population 99, last three awaiting review.
+Coverage/SRC-088 and SYN-088 cover IN-0107 in full. SYN-089, ENDO-027, VRF-057 and DEC-054 cover placement. Coverage/SRC-089, VRF-058 and DEC-055 cover the three comparison readings at docs bf56752f213885c2bb3a9ff59496a70a20159e3a. Science population 99.
 
 ## Next action
 
-Read the three tasks separately and together. Reconstruct the bounds, both directions of the seasonal comparison and the whole peer selection by other means. Test coverage against ENDO-027 and coverage/SRC-089. Keep external validation separate.
+Read IN-0108 blob 83615400388c382876d46e5d1bf4b500de768281 from line 1 through 940, then IN-0109 blob 10dada1e1b6e74472fed3f9b1c6fee4f25e158bf from line 1 through 926. Use sources/SRC-006, 007, SYN-079 and 088 to 089. Challenge text identity, coverage of gaps and actual use.
 
 ## Open routes
 
-- IN-0108 and 0109 need full readings after earlier impact checks. Preserve the questions in sources/SRC-007 and the record and note distinctions in SYN-079.
+- Keep the existing question map and owner direction under DEC-043. Earlier impact review alone covers neither methodology study.
 - Preserve SYN-001, architecture/ENDO-002, verification/ENDO-001 and coverage/ENDO-002. Earlier source groups, six-subject checks, composed LLD verification and audit remain open.
 - Recheck arrivals at substantive transitions under SRC-007. No general blocker or whole-layer verdict.
