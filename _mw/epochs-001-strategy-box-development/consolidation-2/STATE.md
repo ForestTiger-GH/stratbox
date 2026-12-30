@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Reconstruct the three checks from the candidate edition
-- Subject Coverage/SRC-085 and One briefing and three checks
-- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
-- Practice Evaluation, Verification & Challenge
+- Stage SYNTHESIS
+- Phase Reconstruct a forecast round and what prior decisions can survive
+- Subject IN-0106 with IN-0098 to 0100 and earlier Forecast foundations
+- Work 12, THEMATIC_RESEARCH_SYNTHESIS
+- Practice Knowledge Engineering & Synthesis
 - Inputs T and V per sources/SRC-007, records direction DEC-043, method per METHOD-ROUTER
 
 ## Established
@@ -18,16 +18,16 @@ Coverage/SRC-080 and SYN-080 cover IN-0103 lines 1–1312. SYN-081, ENDO-023 and
 
 Coverage/SRC-082 and SYN-082 cover all 967 lines of IN-0104. Four of 256 dependency subsets pass the original review labels. The June-only change distinguishes the complete subset. The six-position replay needs its own independent obligation.
 
-SYN-083 and architecture/ENDO-024 distinguish a correction missed between visits from a recorded correction attributed to the wrong change. VRF-051 and DEC-048 cover placement. Coverage/SRC-083, VRF-052 and DEC-049 cover both readings and the task at docs tree 7652b1ca1bb931897cb399e43091c4f767a1ee1b. Current Science population 91.
+SYN-083 and architecture/ENDO-024 distinguish a correction missed between visits from a recorded correction attributed to the wrong change. VRF-051 and DEC-048 cover placement. Coverage/SRC-083, VRF-052 and DEC-049 cover both readings and the task at docs tree 7652b1ca1bb931897cb399e43091c4f767a1ee1b. Science population at that cut 91.
 
-Coverage/SRC-084 and SYN-084 cover IN-0105 in full. SYN-085, ENDO-025, VRF-053 and DEC-050 govern the two additions and the extension. Coverage/SRC-085 identifies the candidate at docs d20e18eabd4c1f970eab199ddb8c714676c47a1d. Producer checks only.
+Coverage/SRC-084 and SYN-084 cover IN-0105 in full. SYN-085, ENDO-025, VRF-053 and DEC-050 cover placement. Coverage/SRC-085, VRF-054 and DEC-051 cover the dated indicator, changes in weighted rates and the rounding endpoint at docs d20e18eabd4c1f970eab199ddb8c714676c47a1d. Current Science population 93.
 
 ## Next action
 
-Check the candidate under 18 independently by method. Recover the dated ratio, pairings and missing supports. Recompute the crossed rate effects, entrant and endpoint claims and challenge each with changed premises. Inspect both guide routes, all earlier bodies and the reverse use of coverage/SRC-084. Decide scope separately.
+Read IN-0106 in sources/SRC-006 blob 1d1fb2611c3a38e3d5256e37eff6c84e00257fc9 from line 1 through 840. Previous impact review only. Use SYN-001 F, SYN-003, 045, 051, VRF-042 and the direct owners. Vary cell placement, outstanding questions, delegated work, decision, release, receipt and repeat requests independently.
 
 ## Open routes
 
-- IN-0106 to 0109 need full readings after earlier impact checks. Preserve the questions in sources/SRC-007 and the record and note distinctions in SYN-079.
+- IN-0107 to 0109 need full readings after earlier impact checks. Preserve the questions in sources/SRC-007 and the record and note distinctions in SYN-079.
 - Preserve SYN-001, architecture/ENDO-002, verification/ENDO-001 and coverage/ENDO-002. Earlier source groups, six-subject checks, composed LLD verification and audit remain open.
 - Recheck arrivals at substantive transitions under SRC-007. No general blocker or whole-layer verdict.
