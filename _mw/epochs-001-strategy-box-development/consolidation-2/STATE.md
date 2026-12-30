@@ -2,8 +2,8 @@
 
 - Status ACTIVE
 - Stage SYNTHESIS
-- Phase Reconcile persistent visual cues with interrupted changes
-- Subject SYN-001 U, IN-0032 and IN-0029 after DEC-075
+- Phase Compare movement, accepted work and continuity of reading
+- Subject SYN-001 U, IN-0029 after the visual comparison in SYN-114
 - Work 12, THEMATIC_RESEARCH_SYNTHESIS
 - Practice Knowledge Engineering & Synthesis
 - Inputs T and V per sources/SRC-007, P per sources/SRC-009, R25, R26c and M1 per sources/SRC-011 to 014, R27 per sources/SRC-015 to 016, earlier research per sources/SRC-003, 004, 006, 010 and 012, method per METHOD-ROUTER
@@ -24,15 +24,15 @@ Sources/SRC-010 to 014 fix 111 then-current research entries including seven gui
 
 Coverage/SRC-105 and SYN-105 account for IN-0048. SYN-106, ENDO-033, VRF-070 to 071, DEC-067 to 068 and coverage/SRC-106 cover the recovery point and reader deadline on docs 97bf4dbcd3850c0003598a691f288021fc3c5f18. Science reaches 114 articles. Synthesis/EVD-007 traces three controls through one path lookup. A late disappearance can lead to a folder. Coverage/EVD-004 binds the amended guide at 568506c66235537fee23658b5e3cb030c36be2fe. VRF-072 and DEC-069 cover only those local tasks.
 
-Sources/SRC-015 to 017, coverage/SRC-107 and SYN-107 account for IN-0113. Compared 19,261 positions across four public workbook and matrix pairs. Of 105 substantive texts at R27, 73 have whole-text assignments through coverage/SRC-112, leaving 32 earlier texts open. SYN-108, ENDO-034, VRF-073 and DEC-070 authorise the Science formation only. Coverage/SRC-108 records the resulting 117 Science articles at docs 3a48a1c6838e1593fffbc008ce4eae60012fb433 with the limited reading verified in VRF-074 and accepted in DEC-071.
+Sources/SRC-015 to 017, coverage/SRC-107 and SYN-107 account for IN-0113. Compared 19,261 positions across four public workbook and matrix pairs. Of 105 substantive texts at R27, 74 have whole-text assignments through coverage/SRC-114, leaving 31 earlier texts open. SYN-108, ENDO-034, VRF-073 and DEC-070 authorise the Science formation only. Coverage/SRC-108 records the resulting 117 Science articles at docs 3a48a1c6838e1593fffbc008ce4eae60012fb433 with the limited reading verified in VRF-074 and accepted in DEC-071.
 
 Coverage/SRC-109 and 110 and SYN-109 and 110 account for IN-0009 and IN-0028. Synthesis/EVD-008 and 009 distinguish the active case, assignment, visible feed, file selection, initial drawer and log. VRF-075 and 076 and DEC-072 and 073 cover the guide changes in coverage/EVD-005 and 006 through docs d68b15a84d82cb9e5f78c9162e53554b7a21960b. The two dated office names change order on a single click.
 
-Coverage/SRC-111 to 112 and SYN-111 to 112 account for IN-0043 and IN-0051. A single work revision can leave the subject of confirmation ambiguous. Eight sets of options can imply six distinct delivery terms under two short labels. Rechecked method heads, Windows and all 107 platform specification pairs with no change in the bound scopes. SYN-113 distinguishes fixed and adaptive evidence from grouping inquiries. Architecture/ENDO-035, VRF-077 and DEC-074 permit separate Mobile and Engine Science formation. Coverage/SRC-113 binds the two articles, three guides and 27th Science task to docs 8fd52725b922caa080e9da962971aeb573adab7a. VRF-078 and DEC-075 cover those uses only. Science now has 119 articles.
+Coverage/SRC-111 to 112 and SYN-111 to 112 account for IN-0043 and IN-0051. A single work revision can leave the subject of confirmation ambiguous. Eight sets of options can imply six distinct delivery terms under two short labels. Rechecked method heads, Windows and all 107 platform specification pairs with no change in the bound scopes. SYN-113 distinguishes fixed and adaptive evidence from grouping inquiries. Architecture/ENDO-035, VRF-077 and DEC-074 permit separate Mobile and Engine Science formation. Coverage/SRC-113 binds the two articles, three guides and 27th Science task to docs 8fd52725b922caa080e9da962971aeb573adab7a. VRF-078 and DEC-075 cover those uses only. Science now has 119 articles. Coverage/SRC-114 and SYN-114 account for IN-0032. Text legibility and the distinction between adjacent surfaces can give different results. A wider row can request a narrower message.
 
 ## Next action
 
-Resolve both studies from sources/SRC-003. Start at line 1 of IN-0032. Compare the visual claims and the motion study with the historical and current Windows owners, SYN-109 to 112 and the settings evidence. Trace a changed selection, progress, failure and loss of motion or colour through a stable alternative. Preserve proposal and implementation status.
+Resolve IN-0029 at sources/SRC-003 from line 1. Compare SYN-114, SYN-109 to 113 and V, including actual wheel, follow, inspector toggle, terminal and notice paths. Test an interrupted transition and a stable alternative with evidence for the same object. Then assess affected explanatory and user tasks.
 
 ## Open routes
 
