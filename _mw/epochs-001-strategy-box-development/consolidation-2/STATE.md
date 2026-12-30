@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SYNTHESIS
-- Phase Compare earlier interface requirements with current user actions
-- Subject G012 IN-0028 and the Desktop and Mobile boundary
-- Work 12, THEMATIC_RESEARCH_SYNTHESIS
-- Practice Knowledge Engineering & Synthesis
+- Stage CURRENT_STUDY
+- Phase Locate the evidence before reusing a file or a log
+- Subject Desktop local history and the identity of compact records
+- Work 05, CURRENT_STATE_COVERAGE_DISCOVERY
+- Practice Analysis & Modeling
 - Inputs T and V per sources/SRC-007, P per sources/SRC-009, R25, R26c and M1 per sources/SRC-011 to 014, R27 per sources/SRC-015 to 016, earlier research per sources/SRC-003, 004, 006, 010 and 012, method per METHOD-ROUTER
 
 ## Established
@@ -24,13 +24,15 @@ Sources/SRC-010 to 014 fix 111 then-current research entries including seven gui
 
 Coverage/SRC-105 and SYN-105 account for IN-0048. SYN-106, ENDO-033, VRF-070 to 071, DEC-067 to 068 and coverage/SRC-106 cover the recovery point and reader deadline on docs 97bf4dbcd3850c0003598a691f288021fc3c5f18. Science reaches 114 articles. Synthesis/EVD-007 traces three controls through one path lookup. A late disappearance can lead to a folder. Coverage/EVD-004 binds the amended guide at 568506c66235537fee23658b5e3cb030c36be2fe. VRF-072 and DEC-069 cover only those local tasks.
 
-Sources/SRC-015 to 017, coverage/SRC-107 and SYN-107 account for IN-0113. Compared 19,261 positions across four public workbook and matrix pairs. Of 105 substantive texts at R27, 70 have whole-text assignments including the addition below. The remaining 35 earlier texts are still open. SYN-108, ENDO-034, VRF-073 and DEC-070 authorise the Science formation only. Coverage/SRC-108 records the resulting 117 Science articles at docs 3a48a1c6838e1593fffbc008ce4eae60012fb433 with the limited reading verified in VRF-074 and accepted in DEC-071.
+Sources/SRC-015 to 017, coverage/SRC-107 and SYN-107 account for IN-0113. Compared 19,261 positions across four public workbook and matrix pairs. Of 105 substantive texts at R27, 71 have whole-text assignments through coverage/SRC-110, leaving 34 earlier texts open. SYN-108, ENDO-034, VRF-073 and DEC-070 authorise the Science formation only. Coverage/SRC-108 records the resulting 117 Science articles at docs 3a48a1c6838e1593fffbc008ce4eae60012fb433 with the limited reading verified in VRF-074 and accepted in DEC-071.
 
 Coverage/SRC-109 and SYN-109 account for IN-0009 against Windows at 959e9c4c and V. The four registered scenarios differ despite matching totals. Cancellation and file replacement changed. Local assignment notices, participant labels and background preferences can disagree with a case. Synthesis/EVD-008 establishes the distinction between the assignment, case, displayed notice and next submission in the local foreground client. Coverage/EVD-005 binds the amended guide and index at docs ab2eab19f0007117197921af43cc9834fb34dfd7. VRF-075 and DEC-072 cover the returning analyst and the authorized export reader at this exact revision.
 
+Coverage/SRC-110 and SYN-110 bind all of IN-0028. The proposed destinations answer different questions. At V a refresh can change which table is selected. A visible log tail can omit an earlier warning. The saved drawer choice differs from the initial width.
+
 ## Next action
 
-Read IN-0028 at 0668c3af7cec9862e638ad1b3f74b8f847404fca from line 1 via sources/SRC-003. Account for the whole text and compare SYN-109, synthesis/EVD-008, IN-0043 and IN-0051. Keep targets distinct from W and V. Reconcile any changes to the earlier tasks before new reliance.
+Trace SYN-110 §§2–4 both ways from the workspace row, drawer and log display at W and V. Check the actual selection and permission before expanding current guidance. Reconcile under 04, then return to IN-0043 at 1443b1b2f23172b1768603c416f7f4906ac1ac80 and IN-0051 at 9613663bb0b546c404a6937193e05ec499eec656 from line 1.
 
 ## Open routes
 
