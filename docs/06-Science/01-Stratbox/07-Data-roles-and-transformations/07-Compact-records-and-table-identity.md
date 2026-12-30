@@ -91,6 +91,14 @@ Move the balances file to another directory with its full name. If the definitio
 
 Replace an issue under the same name. A quotation can still refer to the earlier issue if the earlier content and its selection survive. A fresh comparison needs the applicable revision. Even an unchanged figure of 6 can switch from a directly reported quarter to a closing observation. The explanation of the selected method can be kept once and applied to the relevant places. The association has to survive if the reader will need to establish which method supplied the figure.
 
+### A missing note on one period
+
+Suppose a compact table keeps a November column headed `2026-11`. The original heading carried two references. One marked November preliminary. The other explained a change in the treatment of an item. A copy with just the month and figures can preserve every decimal amount. It cannot tell the reader which of the two qualifications applied.
+
+Now change the original heading to remove the first reference only. The compact copy can remain identical. The new heading alone still supplies no positive declaration of final status. Even retaining both symbols would be insufficient if their explanation changed elsewhere on the sheet. Two different tables can use the same symbol for different purposes.
+
+For a review, recover the original issue, the affected column, the actual note and any exception to its scope. A statement applying to the whole column can travel once with that association. A reader taking a single cell needs the applicable qualification too. A note explaining how the analyst calculated growth cannot supply an issuer's missing statement. When the evidence is lost, a permitted reading of the recorded amount may survive while finality or comparability remains unresolved.
+
 Finally, send only a total to a reader allowed to see the total. The recipient may be able to quote it without permission to see the underlying rows. Neither the name nor the fact that a file arrived confers that permission. The smallest useful table depends on the question the recipient is entitled to answer.
 
 ## Related reading
