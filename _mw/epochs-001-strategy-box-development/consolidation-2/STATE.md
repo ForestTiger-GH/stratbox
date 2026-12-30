@@ -2,9 +2,9 @@
 
 - Status ACTIVE
 - Stage SYNTHESIS
-- Phase Compare inline and separately authored methodology
-- Subject IN-0108 and IN-0109 against actual data, calculation and workbook evidence
-- Work 12, THEMATIC_RESEARCH_SYNTHESIS
+- Phase Reconcile wording identity, actual treatment and final placement
+- Subject IN-0108 and IN-0109 against compact records, Universe and wiki
+- Work 10, RESEARCH_CORPUS_SYNTHESIS
 - Practice Knowledge Engineering & Synthesis
 - Inputs T and V per sources/SRC-007, records direction DEC-043, method per METHOD-ROUTER
 
@@ -26,12 +26,13 @@ Coverage/SRC-086 and SYN-086 cover IN-0106 in full. SYN-087, ENDO-026, VRF-055 a
 
 Coverage/SRC-088 and SYN-088 cover IN-0107 in full. SYN-089, ENDO-027, VRF-057 and DEC-054 cover placement. Coverage/SRC-089, VRF-058 and DEC-055 cover the three comparison readings at docs bf56752f213885c2bb3a9ff59496a70a20159e3a. Science population 99.
 
+Coverage/SRC-090 and SYN-090 cover IN-0108 and 0109 in full. The eight research arrivals IN-0102 through IN-0109 have full readings and assignments.
+
 ## Next action
 
-Read IN-0108 blob 83615400388c382876d46e5d1bf4b500de768281 from line 1 through 940, then IN-0109 blob 10dada1e1b6e74472fed3f9b1c6fee4f25e158bf from line 1 through 926. Use sources/SRC-006, 007, SYN-079 and 088 to 089. Challenge text identity, coverage of gaps and actual use.
+Compare SYN-090 with the exact current edition and SYN-076, 079, 081 to 089. Challenge a successful text check with a wrong binding, a shared period detail after reopening and a valid but misdirected worksheet. Assign only the missing reader arguments under 13.
 
 ## Open routes
 
-- Keep the existing question map and owner direction under DEC-043. Earlier impact review alone covers neither methodology study.
 - Preserve SYN-001, architecture/ENDO-002, verification/ENDO-001 and coverage/ENDO-002. Earlier source groups, six-subject checks, composed LLD verification and audit remain open.
 - Recheck arrivals at substantive transitions under SRC-007. No general blocker or whole-layer verdict.
