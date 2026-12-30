@@ -2,9 +2,9 @@
 
 - Status ACTIVE
 - Stage SYNTHESIS
-- Phase Distinguish a standard method, its profile, implementation and request
-- Subject IN-0107 against the calculation, selection and edition evidence
-- Work 12, THEMATIC_RESEARCH_SYNTHESIS
+- Phase Reconcile numerical, statistical and selection claims
+- Subject IN-0107 and the existing measurement, revision and comparison readings
+- Work 10, RESEARCH_CORPUS_SYNTHESIS
 - Practice Knowledge Engineering & Synthesis
 - Inputs T and V per sources/SRC-007, records direction DEC-043, method per METHOD-ROUTER
 
@@ -24,9 +24,11 @@ Coverage/SRC-084 and SYN-084 cover IN-0105 in full. SYN-085, ENDO-025, VRF-053 a
 
 Coverage/SRC-086 and SYN-086 cover IN-0106 in full. SYN-087, ENDO-026, VRF-055 and DEC-052 cover placement. Coverage/SRC-087, VRF-056 and DEC-053 cover three Forecast readings and a guide task at docs c59ebc842206a6ce209c2b08d9810c27b5e9bfc6. Current Science population 96.
 
+Coverage/SRC-088 and SYN-088 cover IN-0107 in full. Source trials remain reported only.
+
 ## Next action
 
-Read IN-0107 in sources/SRC-006 blob 506c9fdd74be693d753e5e40d0d39f54d5a08925 from line 1 through 1209. Previous impact review only. Use SYN-001 M and V, VRF-042, SYN-076, 081 to 086 and direct T. Separate reported seasonal trials from independent arithmetic. Challenge calendar, endpoint revision and the comparison population for related series.
+Compare SYN-088 with VRF-042 and SYN-076, 079, 081 to 087 at the current publication. Challenge equal labels on incompatible measures, changes of profile versus origin and reuse of a validation block in ranking. Assign missing arguments under 13 with explicit reader tests.
 
 ## Open routes
 
