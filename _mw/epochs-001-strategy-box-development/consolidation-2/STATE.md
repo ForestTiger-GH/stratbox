@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SYNTHESIS
-- Phase Determine the evidence needed to select an interpretation
-- Subject Standard actions on supplied material under SYN-001 O, M, V, B and E
-- Work 10, RESEARCH_CORPUS_SYNTHESIS
-- Practice Knowledge Engineering & Synthesis
+- Stage KNOWLEDGE_ARCHITECTURE
+- Phase Test the proposed Science reading for a supplied table
+- Subject Stratbox Science 07/08 and its existing entry paths
+- Work 14, KNOWLEDGE_PRODUCT_ARCHITECTURE_REVIEW
+- Practice Evaluation, Verification & Challenge
 - Inputs T and V per sources/SRC-007, research keys per sources/SRC-003, 004 and 006, method per METHOD-ROUTER
 
 ## Established
@@ -16,11 +16,11 @@ DEC-043, sources/SRC-008, coverage/SRC-078 to 079, SYN-078 to 079, VRF-048 and D
 
 The eight additions IN-0102 to IN-0109 have full text assignments in the coverage records indexed by verification/EVD-025. DEC-041 to 042 and 046 to 057 bind the associated Science uses. The latest three methodology articles, guide task and checks are in coverage/SRC-091 and VRF-060. The reviewed docs tree is a9d4d2e0ff1fefa87906f0fa52dbe418265ffc23 with 102 Science articles. Independent editorial assurance remains open.
 
-Verification/EVD-025 gives the remaining source and six-subject checks at 8a6a1903. Coverage/SRC-092 and SYN-092 account for all of IN-0081 and IN-0080. Of the 46 texts then outstanding, 44 still need full assignments.
+Verification/EVD-025 lists the remaining sources and six-subject checks at 8a6a1903. Coverage/SRC-092 and SYN-092 account for IN-0081 and IN-0080 in full. 44 of the 46 texts then outstanding remain open. SYN-093 reconciles the joint assignment and scale tests. ENDO-029 proposes one Science owner.
 
 ## Next action
 
-Compare SYN-092 §§2–3 with SYN-074, 079, 090–091 and the actual Stratbox Science readings on data roles, source identity and shared checks. Challenge the difference between a joint use and pairwise matches, and between settled amount and unresolved origin. Route only the missing reader answer. Preserve IN-0059 and 0061 for G015.
+Review architecture/ENDO-029 under 14 against SYN-092 and 093, DEC-043 and the existing 07/01, 07/07, 08/02 and 10/02 routes. Require a distinguishing change of use with constant pairs. If admitted, form under 16 and verify under 18. Return to IN-0061 and 0059.
 
 ## Open routes
 
