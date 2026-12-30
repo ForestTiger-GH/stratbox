@@ -2,9 +2,9 @@
 
 - Status ACTIVE
 - Stage SYNTHESIS
-- Phase Reconstruct a forecast round and what prior decisions can survive
-- Subject IN-0106 with IN-0098 to 0100 and earlier Forecast foundations
-- Work 12, THEMATIC_RESEARCH_SYNTHESIS
+- Phase Reconcile open duties, nested examination and correction audiences
+- Subject SYN-086 with Forecast, client, Engine and provider Science
+- Work 10, RESEARCH_CORPUS_SYNTHESIS
 - Practice Knowledge Engineering & Synthesis
 - Inputs T and V per sources/SRC-007, records direction DEC-043, method per METHOD-ROUTER
 
@@ -20,11 +20,13 @@ Coverage/SRC-082 and SYN-082 cover all 967 lines of IN-0104. Four of 256 depende
 
 SYN-083 and architecture/ENDO-024 distinguish a correction missed between visits from a recorded correction attributed to the wrong change. VRF-051 and DEC-048 cover placement. Coverage/SRC-083, VRF-052 and DEC-049 cover both readings and the task at docs tree 7652b1ca1bb931897cb399e43091c4f767a1ee1b. Science population at that cut 91.
 
-Coverage/SRC-084 and SYN-084 cover IN-0105 in full. SYN-085, ENDO-025, VRF-053 and DEC-050 cover placement. Coverage/SRC-085, VRF-054 and DEC-051 cover the dated indicator, changes in weighted rates and the rounding endpoint at docs d20e18eabd4c1f970eab199ddb8c714676c47a1d. Current Science population 93.
+Coverage/SRC-084 and SYN-084 cover IN-0105 in full. SYN-085, ENDO-025, VRF-053 and DEC-050 cover placement. Coverage/SRC-085, VRF-054 and DEC-051 cover the indicator readings at docs d20e18eabd4c1f970eab199ddb8c714676c47a1d. Current Science population 93.
+
+Coverage/SRC-086 and SYN-086 cover IN-0106 in full. The 192 layouts, 138 switches, nested opinions, role controls and changing recipient sets have distinct proof limits.
 
 ## Next action
 
-Read IN-0106 in sources/SRC-006 blob 1d1fb2611c3a38e3d5256e37eff6c84e00257fc9 from line 1 through 840. Previous impact review only. Use SYN-001 F, SYN-003, 045, 051, VRF-042 and the direct owners. Vary cell placement, outstanding questions, delegated work, decision, release, receipt and repeat requests independently.
+Reconcile SYN-086 §§1–7 with SYN-003, 035, 045, 051 and 065, coverage/SRC-007 and the current Forecast and adjacent readings. Test which claims survive a skipped or ambiguous middle, revised specialist advice and nonidentifying delivery evidence. Route the missing reader questions through 13.
 
 ## Open routes
 
