@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SYNTHESIS
-- Phase Reconcile what a reader can decide from successive partial observations
-- Subject U, O, H and E on confirming the contents of a delivery
-- Work 10, RESEARCH_CORPUS_SYNTHESIS
-- Practice Knowledge Engineering & Synthesis
+- Stage KNOWLEDGE_ARCHITECTURE
+- Phase Review the selective Science contract for a constrained review
+- Subject Architecture/ENDO-035, Mobile 02/07 and Engine 03/05
+- Work 14, KNOWLEDGE_PRODUCT_ARCHITECTURE_REVIEW
+- Practice Evaluation, Verification & Challenge
 - Inputs T and V per sources/SRC-007, P per sources/SRC-009, R25, R26c and M1 per sources/SRC-011 to 014, R27 per sources/SRC-015 to 016, earlier research per sources/SRC-003, 004, 006, 010 and 012, method per METHOD-ROUTER
 
 ## Established
@@ -28,11 +28,11 @@ Sources/SRC-015 to 017, coverage/SRC-107 and SYN-107 account for IN-0113. Compar
 
 Coverage/SRC-109 and 110 and SYN-109 and 110 account for IN-0009 and IN-0028. Synthesis/EVD-008 and 009 distinguish the active case, assignment, visible feed, file selection, initial drawer and log. VRF-075 and 076 and DEC-072 and 073 cover the guide changes in coverage/EVD-005 and 006 through docs d68b15a84d82cb9e5f78c9162e53554b7a21960b. The two dated office names change order on a single click.
 
-Coverage/SRC-111 and SYN-111 account for IN-0043. The foreground close path requests cancellation. A single work revision can still leave the subject of confirmation ambiguous. Distinguish the comparison scope from the number of fields. Coverage/SRC-112 and SYN-112 account for IN-0051. Eight sets of options can imply six distinct delivery terms under two short labels. Rechecked method heads, Windows and all 107 platform specification pairs with no change in the bound scopes.
+Coverage/SRC-111 to 112 and SYN-111 to 112 account for IN-0043 and IN-0051. A single work revision can leave the subject of confirmation ambiguous. Eight sets of options can imply six distinct delivery terms under two short labels. Rechecked method heads, Windows and all 107 platform specification pairs with no change in the bound scopes. SYN-113 distinguishes fixed and adaptive evidence from grouping inquiries. Architecture/ENDO-035 proposes two separate reader tasks.
 
 ## Next action
 
-Compare SYN-111 §2 and SYN-112 §§2–3 with SYN-074, SYN-100 and the existing readings in Desktop 01/02, Mobile 02/02 and Engine 01/02 and 02/03. Test whether a conditional question can be omitted and whether answers obtained in sequence can be combined at all. Bind the exact input revisions before extending Science.
+Check architecture/ENDO-035 against SYN-113 and the prior decision, cost, snapshot and preview articles. Try a two-answer review and a complete decision with a separate price for each contact. Establish the exact assembly scope before Work 16.
 
 ## Open routes
 
