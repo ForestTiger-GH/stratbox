@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage KNOWLEDGE_ARCHITECTURE
-- Phase Review the placement of compact records in Science
-- Subject A detached extract, two dated tables and the evidence for a cell
-- Work 14, KNOWLEDGE_PRODUCT_ARCHITECTURE_REVIEW
-- Practice Evaluation, Verification & Challenge
+- Stage SCIENCE
+- Phase Compact records in Stratbox 07
+- Subject Read one issue, take a subset and preserve usable evidence
+- Work 16, SCIENTIFIC_KNOWLEDGE_CORPUS_ASSEMBLY
+- Practice Knowledge Engineering & Synthesis
 - Inputs T and V per sources/SRC-007, office family per sources/SRC-008, method per METHOD-ROUTER
 
 ## Established
@@ -14,11 +14,11 @@ Continuous work resumed under the owner direction and DEC-005. DEC-035 resolves 
 
 DEC-043 sets the records direction. Coverage/SRC-078 and SYN-078 establish the two-series comparison, T reader limits and recovery challenge on eight files. No product change.
 
-SYN-079 reconciles the four questions. Architecture/ENDO-022 proposes one addition. No placement decision yet.
+SYN-079 reconciles the four questions. VRF-047 and DEC-044 admit the bounded assembly in architecture/ENDO-022.
 
 ## Next action
 
-Review ENDO-022 against ENDO-004, DEC-043, the surviving-table route and the existing owners in Stratbox 07 and 05. Challenge the need for a new owner. If admitted, form under 16 and recheck the exact edition under 18.
+Form Stratbox Science 07/07 with both existing guide routes and the source uses from SYN-078 and 079. Challenge row order and a changed scope for a qualifier. Preserve all earlier articles. Check the exact edition separately under 18.
 
 ## Open routes
 

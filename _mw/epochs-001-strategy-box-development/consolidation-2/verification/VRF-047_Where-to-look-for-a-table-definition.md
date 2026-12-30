@@ -1,0 +1,15 @@
+# A table offered in isolation
+
+**Work 14 verdict — PASS** for the placement and review scope of ENDO-022 `713a8103074e5129d5928b7acaf18add3382b3b2` at `1b969fc33d382283e7a62f3f3fce01099bc5d851`. Use ENDO-004, DEC-043, SYN-079 `96a337723f69599c7d6fbdfb61ef40702eac4b97` and the proposal's source and publication cuts. The check concerns whether the analyst can find a defensible decision and challenge it. It leaves the article's proof for a later review.
+
+## Attempt to use existing routes
+
+The surviving-table task in Science already starts at 07/01. Its section 2.2 tests what a descriptor can establish about one value. A reader can answer that question in the affirmative for both files, then create an ambiguous result by appending their rows. No descriptor is lost. Each describes every source row correctly. A decision about the scope of each field on extraction is still needed. The proposed route can sit between the general evidence test and the obligations of the whole request.
+
+Starting at the Stratbox guide, try territory, date and copy in turn. Article 03/01 covers nested offices, 02/01 covers competing revisions, 05/04 covers retained roles and 05/05 covers a query in a different reader. Keep all four successful. Sorting just two rows can still damage a physical locator, while a visible territorial qualifier survives. The alternative of expanding 07/01 would mix assignment of fields on formation with admission of a subsequent calculation. The direct compact-records lookup has a distinct question even if the table never enters a calculation. The next local number is free.
+
+## Challenge change and recovery
+
+A new date convention can invalidate the paired-file interpretation without invalidating the index reconstruction. A new interpretation of a note can restrict one category without changing the table. Follow the affected condition through the article and either guide on a single publication. Compare the direct labels and roles with the specified source cut. A changed validator reopens the implementation contrast and any claim relying on its behaviour. It cannot change a combinatorial result that assumes only ordered positions. Conversely a requirement to replay each source cell would enlarge the evidence duty even with unchanged code.
+
+Removal of the archive from ordinary reading leaves a possible self-contained comparison. The distributed definition, narrower valid result, heading change, contrary example and cost are acceptance conditions. Descriptive cases can remain valid without supporting historical equivalence. Detailed syntax, formal design addresses, external publishing powers and a new view generator are outside the placement. No competing authority for a fact or a design link. Prior direct routes survive if the guide additions are made in place. Return for review on a split, an enlarged use, mandatory external evidence or a change to the reader contracts. Separate analytical challenge by the same participant who made the proposal. Independent editorial clearance is outstanding. No repair or admission in this check.
