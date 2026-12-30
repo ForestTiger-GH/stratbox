@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SYNTHESIS
-- Phase Reconcile wording identity, actual treatment and final placement
-- Subject IN-0108 and IN-0109 against compact records, Universe and wiki
-- Work 10, RESEARCH_CORPUS_SYNTHESIS
-- Practice Knowledge Engineering & Synthesis
+- Stage KNOWLEDGE_ARCHITECTURE
+- Phase Review the three reader tasks for methodology
+- Subject Stratbox Science group 10 under architecture/ENDO-028
+- Work 14, KNOWLEDGE_PRODUCT_ARCHITECTURE_REVIEW
+- Practice Evaluation, Verification & Challenge
 - Inputs T and V per sources/SRC-007, records direction DEC-043, method per METHOD-ROUTER
 
 ## Established
@@ -26,11 +26,11 @@ Coverage/SRC-086 and SYN-086 cover IN-0106 in full. SYN-087, ENDO-026, VRF-055 a
 
 Coverage/SRC-088 and SYN-088 cover IN-0107 in full. SYN-089, ENDO-027, VRF-057 and DEC-054 cover placement. Coverage/SRC-089, VRF-058 and DEC-055 cover the three comparison readings at docs bf56752f213885c2bb3a9ff59496a70a20159e3a. Science population 99.
 
-Coverage/SRC-090 and SYN-090 cover IN-0108 and 0109 in full. The eight research arrivals IN-0102 through IN-0109 have full readings and assignments.
+Coverage/SRC-090 and SYN-090 cover IN-0108 and 0109 in full. SYN-091 and architecture/ENDO-028 separate the edit, the explanation of one result and the check of a delivered book.
 
 ## Next action
 
-Compare SYN-090 with the exact current edition and SYN-076, 079, 081 to 089. Challenge a successful text check with a wrong binding, a shared period detail after reopening and a valid but misdirected worksheet. Assign only the missing reader arguments under 13.
+Check ENDO-028 against SYN-090 to 091, DEC-043 and the current 99 articles. Attempt a correct display with an exchanged statement, a lost decision on reopening and an incorrect but valid workbook destination. Decide assembly scope before writing.
 
 ## Open routes
 
