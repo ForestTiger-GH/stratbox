@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage KNOWLEDGE_ARCHITECTURE
-- Phase Test the proposed Science reading for a supplied table
-- Subject Stratbox Science 07/08 and its existing entry paths
-- Work 14, KNOWLEDGE_PRODUCT_ARCHITECTURE_REVIEW
-- Practice Evaluation, Verification & Challenge
+- Stage SCIENCE
+- Phase Form the argument about evidence for a particular source use
+- Subject Stratbox Science 07/08 under ENDO-029
+- Work 16, SCIENTIFIC_KNOWLEDGE_CORPUS_ASSEMBLY
+- Practice Knowledge Engineering & Synthesis
 - Inputs T and V per sources/SRC-007, research keys per sources/SRC-003, 004 and 006, method per METHOD-ROUTER
 
 ## Established
@@ -16,11 +16,11 @@ DEC-043, sources/SRC-008, coverage/SRC-078 to 079, SYN-078 to 079, VRF-048 and D
 
 The eight additions IN-0102 to IN-0109 have full text assignments in the coverage records indexed by verification/EVD-025. DEC-041 to 042 and 046 to 057 bind the associated Science uses. The latest three methodology articles, guide task and checks are in coverage/SRC-091 and VRF-060. The reviewed docs tree is a9d4d2e0ff1fefa87906f0fa52dbe418265ffc23 with 102 Science articles. Independent editorial assurance remains open.
 
-Verification/EVD-025 lists the remaining sources and six-subject checks at 8a6a1903. Coverage/SRC-092 and SYN-092 account for IN-0081 and IN-0080 in full. 44 of the 46 texts then outstanding remain open. SYN-093 reconciles the joint assignment and scale tests. ENDO-029 proposes one Science owner.
+Verification/EVD-025 lists the remaining sources and six-subject checks at 8a6a1903. Coverage/SRC-092 and SYN-092 account for IN-0081 and IN-0080 in full. 44 of the 46 texts then outstanding remain open. VRF-061 and DEC-058 admit ENDO-029 for formation only.
 
 ## Next action
 
-Review architecture/ENDO-029 under 14 against SYN-092 and 093, DEC-043 and the existing 07/01, 07/07, 08/02 and 10/02 routes. Require a distinguishing change of use with constant pairs. If admitted, form under 16 and verify under 18. Return to IN-0061 and 0059.
+Use coverage/SRC-092, SYN-092 §§1–3, SYN-093, ENDO-029 and DEC-043. Form one reading and the two routes, preserving the prior bodies. Check under 18 before reliance. Resume G015 with IN-0061 and 0059.
 
 ## Open routes
 
