@@ -2,7 +2,7 @@
 
 © 2026 ForestTiger-GH. All rights reserved. See `LICENSE` in the Stratbox source for terms.
 
-Target core revision: `60e396663db5c9c7e929a3fb756f648c4f36bd9f`.
+Target core revision: `e082529b6a6edcf5e8809649dff6967094de1436`.
 
 ## First run in the trial set
 
