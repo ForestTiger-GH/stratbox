@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage CURRENT_STUDY
-- Phase Locate the evidence before reusing a file or a log
-- Subject Desktop local history and the identity of compact records
-- Work 05, CURRENT_STATE_COVERAGE_DISCOVERY
-- Practice Analysis & Modeling
+- Stage HOW
+- Phase Give a returning analyst the file and log checks
+- Subject Desktop current guide after local entry
+- Work 15, CURRENT_HOW_ASSEMBLY_AND_RECONSTRUCTION
+- Practice Knowledge Engineering & Synthesis
 - Inputs T and V per sources/SRC-007, P per sources/SRC-009, R25, R26c and M1 per sources/SRC-011 to 014, R27 per sources/SRC-015 to 016, earlier research per sources/SRC-003, 004, 006, 010 and 012, method per METHOD-ROUTER
 
 ## Established
@@ -28,11 +28,11 @@ Sources/SRC-015 to 017, coverage/SRC-107 and SYN-107 account for IN-0113. Compar
 
 Coverage/SRC-109 and SYN-109 account for IN-0009 against Windows at 959e9c4c and V. The four registered scenarios differ despite matching totals. Cancellation and file replacement changed. Local assignment notices, participant labels and background preferences can disagree with a case. Synthesis/EVD-008 establishes the distinction between the assignment, case, displayed notice and next submission in the local foreground client. Coverage/EVD-005 binds the amended guide and index at docs ab2eab19f0007117197921af43cc9834fb34dfd7. VRF-075 and DEC-072 cover the returning analyst and the authorized export reader at this exact revision.
 
-Coverage/SRC-110 and SYN-110 bind all of IN-0028. The proposed destinations answer different questions. At V a refresh can change which table is selected. A visible log tail can omit an earlier warning. The saved drawer choice differs from the initial width.
+Coverage/SRC-110 and SYN-110 bind all of IN-0028. The proposed destinations answer different questions. At V a refresh can change which table is selected. A visible log tail can omit an earlier warning. The saved drawer choice differs from the initial width. Synthesis/EVD-009 establishes the exact browser selection, missing listing, drawer and log paths. The two dated office names change order on a single click.
 
 ## Next action
 
-Trace SYN-110 §§2–4 both ways from the workspace row, drawer and log display at W and V. Check the actual selection and permission before expanding current guidance. Reconcile under 04, then return to IN-0043 at 1443b1b2f23172b1768603c416f7f4906ac1ac80 and IN-0051 at 9613663bb0b546c404a6937193e05ec499eec656 from line 1.
+Reconcile synthesis/EVD-009 with coverage/EVD-002 through 005 and the current Desktop guide and index. Add the return checks at the existing owner. Verify under 18 then 19. Return to IN-0043 and IN-0051 from line 1 via sources/SRC-003.
 
 ## Open routes
 
