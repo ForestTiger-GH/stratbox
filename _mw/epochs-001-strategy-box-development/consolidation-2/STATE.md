@@ -1,12 +1,12 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Check the local case and file handoff
-- Subject Desktop 04/01 §6 and its index route
-- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
-- Practice Evaluation, Verification & Challenge
-- Inputs T and V per sources/SRC-007, P per sources/SRC-009, R25, R26c and M1 per sources/SRC-011 to 014, research per sources/SRC-003, 004, 006, 010 and 012, method per METHOD-ROUTER
+- Stage SYNTHESIS
+- Phase Reconcile reported and calculated selections
+- Subject IN-0113 at R27, DEC-043 and the existing quarter and source-use cases
+- Work 12, THEMATIC_RESEARCH_SYNTHESIS
+- Practice Knowledge Engineering & Synthesis
+- Inputs T and V per sources/SRC-007, P per sources/SRC-009, R25, R26c and M1 per sources/SRC-011 to 014, R27 per sources/SRC-015 to 016, earlier research per sources/SRC-003, 004, 006, 010 and 012, method per METHOD-ROUTER
 
 ## Established
 
@@ -20,13 +20,15 @@ Verification/EVD-025 gives the remaining population at 8a6a1903. Coverage/SRC-09
 
 Sources/SRC-009, synthesis/EVD-005 and coverage/EVD-003 support the direct managed entry conflict. VRF-067 and DEC-064 cover the local recovery guide on docs 136931767103dd921734d30275662f5be278e31c. Installed behavior is unknown. Coverage/SRC-101 and SYN-101 account for IN-0047. A ready record can precede the end of exclusion. The package label alone cannot establish recovery after loss of the original owner.
 
-Sources/SRC-010 to 014 fix 111 current research entries including seven guides, IN-0111 read through IN-0112 at 108f9282, and two methodology statements at M1. Coverage/SRC-102 to 104, SYN-102 to 104, synthesis/EVD-006 and DEC-065 to 066 account for both late studies, the two statements and six analytical readings. Preserve the month first and six digits. Of the 104 substantive texts 36 earlier ones still require full assignments.
+Sources/SRC-010 to 014 fix 111 then-current research entries including seven guides, IN-0111 read through IN-0112 at 108f9282, and two methodology statements at M1. Coverage/SRC-102 to 104, SYN-102 to 104, synthesis/EVD-006 and DEC-065 to 066 account for both late studies, the two statements and six analytical readings. Preserve the month first and six digits.
 
-Coverage/SRC-105 and SYN-105 account for IN-0048. SYN-106, ENDO-033, VRF-070 to 071, DEC-067 to 068 and coverage/SRC-106 cover the recovery point and reader deadline on docs 97bf4dbcd3850c0003598a691f288021fc3c5f18. Science reaches 114 articles. Synthesis/EVD-007 traces three controls through one path lookup. A late disappearance can lead to a folder. Coverage/EVD-004 binds the amended guide at 568506c66235537fee23658b5e3cb030c36be2fe.
+Coverage/SRC-105 and SYN-105 account for IN-0048. SYN-106, ENDO-033, VRF-070 to 071, DEC-067 to 068 and coverage/SRC-106 cover the recovery point and reader deadline on docs 97bf4dbcd3850c0003598a691f288021fc3c5f18. Science reaches 114 articles. Synthesis/EVD-007 traces three controls through one path lookup. A late disappearance can lead to a folder. Coverage/EVD-004 binds the amended guide at 568506c66235537fee23658b5e3cb030c36be2fe. VRF-072 and DEC-069 cover only those local tasks.
+
+Sources/SRC-015 to 016 account for IN-0113. Of 105 substantive texts at R27, 68 have whole-text assignments. The new input and 36 earlier texts remain.
 
 ## Next action
 
-Check the article and index in coverage/EVD-004 from both directions against synthesis/EVD-007, coverage/EVD-002 to 003 and DEC-009 and 064. Separate verdict from sufficiency under 19 and controller reliance. Continue IN-0009 at 225128f2599f0792422c0b31cb3cbe1437991ced line 1.
+Read IN-0113 blob b1b94d66242dc931f9a436ca4bc0759ee8447689 from line 1 in full under sources/SRC-016. Check calculation inputs, status across editions, complete result membership, failures and notice effects. Revisit affected claims, then return to IN-0009 at 225128f2599f0792422c0b31cb3cbe1437991ced line 1.
 
 ## Open routes
 
