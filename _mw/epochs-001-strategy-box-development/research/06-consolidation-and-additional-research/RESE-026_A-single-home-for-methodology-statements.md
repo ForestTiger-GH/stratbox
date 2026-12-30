@@ -2,7 +2,7 @@
 
 **RESE-026 · Strategy Box · 31 December 2026 · Economic meaning, contextual help, Universe, wiki and portable source delivery**
 
-**Recommendation for review.** Keep all Stratbox explanations in `src/stratbox/methodology/`. Give each statement one file such as `METH-000101-R2-model-fit-2025-01.txt`. Its name carries the unique ID, a readable subject and the month the formulation entered use. Its body contains just the words the analyst sees. Group files under numbered headings for common methods, registries and domains. Code binds the ID at the decision that makes the explanation true. A reader needs only **Why?** beside the result.
+**Recommendation for review.** Keep all Stratbox explanations in `src/stratbox/methodology/`. Give each statement one file such as `2025-01-000101-R2-model-fit.txt`. Start the filename with the month the formulation entered use, then give its six-digit ID and a short English subject in sentence case. Its body contains just the words the analyst sees. Group files under numbered headings for common methods, registries and domains. Code binds the ID at the decision that makes the explanation true. A reader needs only **Why?** beside the result.
 
 **Local findings.** A stable subject name can serve successive rules. Keep a distinct ID for each meaning. Selecting by observation month gave two wrong answers in four deliberately difficult cases. Binding to the actual treatment got all four right. Moving 18 statements preserved the tested explanations and workbook uses. The notebook selector retained all 18 and their inventory. The assessed Python build omitted the inventory until given a targeted inclusion rule. The reader, dated layout and interactions are proposals. No installed product behaviour has been changed.
 
@@ -57,18 +57,18 @@ A correction to an inaccurate description merits checking already issued interpr
 
 ### 2.1 One place for words, many places that can make them true
 
-The owner requires a single home in the repository, plain editable text, stable ID references from across Stratbox, automatic collection and a complete account in each relevant book. The design also considers the preference for individually named statements, hyphenated names, a visible year and month, and access to earlier formulations. The definition of the month and the choice of carrier below are engineering proposals.
+The owner requires a single home in the repository, plain editable text, stable ID references from across Stratbox, automatic collection and a complete account in each relevant book. The design also considers the preference for one file per statement, a leading year and month, a plain numeric ID, a short hyphenated English subject in sentence case and access to earlier formulations. The definition of the month and the choice of carrier below are engineering proposals.
 
-**Proposed starting layout.** Create only populated topics. The paths in this table describe a possible collection. They do not designate shipped files.
+**Proposed starting layout.** The discussion abbreviates IDs to the final three digits. Filenames, code references and the inventory always use all six. Create only populated topics. The paths in this table describe a possible collection. They do not designate shipped files.
 
 | Key | Path below `src/stratbox/methodology/` | Question that takes a colleague there |
 |---|---|---|
 | L0 | `methodology.ids` | Which identifiers should be present? |
-| L1 | `01-Core/01-Periods/METH-000002-Period-end-balance-2025-01.txt` | How is a closing balance selected? |
-| L2 | `01-Core/02-Regression/METH-000101-R2-model-fit-2025-01.txt` | What does R² measure? |
-| L3 | `02-Registries/01-Geography/METH-000007-Location-of-reporting-office-2025-01.txt` | Which location determines the territory? |
-| L4 | `03-Domains/01-Offices/METH-000009-Offices-included-in-count-2025-01.txt` | Which establishments enter the count? |
-| L5 | `03-Domains/01-Offices/METH-000107-Offices-included-in-count-2026-07.txt` | How did the definition change? |
+| L1 | `01-Core/01-Periods/2025-01-000002-Period-end-balance.txt` | How is a closing balance selected? |
+| L2 | `01-Core/02-Regression/2025-01-000101-R2-model-fit.txt` | What does R² measure? |
+| L3 | `02-Registries/01-Geography/2025-01-000007-Location-of-reporting-office.txt` | Which location determines the territory? |
+| L4 | `03-Domains/01-Offices/2025-01-000009-Offices-included-in-count.txt` | Which establishments enter the count? |
+| L5 | `03-Domains/01-Offices/2026-07-000107-Offices-included-in-count.txt` | How did the definition change? |
 
 The first folder groups statements by responsibility. `01-Core` covers reusable analytical conventions regardless of where the function lives. `02-Registries` explains distinctions a reader needs when using reference data. The entities, lookups, revisions and crosswalks stay with their existing owners. `03-Domains` contains subject-specific rules. Give a topic a publisher prefix where ambiguity warrants it. The two-digit folder numbers order the menu locally. They have no meaning in code. The optional second level groups related statements. Create no empty categories.
 
@@ -80,7 +80,7 @@ A point-in-time headcount and an annual mean can have the same unit and territor
 
 | Key | Retain | Change for a single home |
 |---|---|---|
-| C1 · Text | UTF-8, stable six-digit references and one or two sentences | Put the ID in the filename of one plain-text statement. Add a readable label and month. Keep grouped TOML as the tested alternative. |
+| C1 · Text | UTF-8, stable six-digit references and one or two sentences | Use a month, six digits and a readable subject in the filename. The single directory already identifies this collection. Keep grouped TOML as the tested alternative. |
 | C2 · Binding | The declaration or selected branch knows when to use a statement. | A code move has no effect on the text path. Folder membership never selects a sentence. |
 | C3 · Inventory | A generated, sorted ID-only list and comparison with previously accepted IDs | Keep the sole list beside the topics. Read only this root during use. Look elsewhere solely to detect misplaced files. |
 | C4 · Delivery | Validate the actual receiving copy, including the words. | Drop pre-collection from external folders, subtraction of already transported pairs, generation of a catch-up TOML file and collision handling for that staging file. |
@@ -91,7 +91,7 @@ The distinction developed in RESE-023 remains useful. The person writing a mathe
 
 ### 2.3 What exists today?
 
-The following observations refer to Stratbox `baa24c1c20b15e7c6990bfcee7adaa073d28c488` and Strategy Box Windows `152986be30a2e0afdf4ad2732f2b3705bcb81e36`. The applicable source, tests and packaging files were unchanged on recheck at `e9eebeb313f5b20e635a0872943db1f295c89fb7`. The library identified itself as `26.1229.1437`. The examined Stratbox tree contained 6,201 tracked paths, including 2,036 under `src/stratbox/`. No tracked file matched the proposed statement, topic or inventory names. There is no migration of a deployed 18-statement collection to perform. Those statements belong to the experiment.
+The following observations refer to Stratbox `baa24c1c20b15e7c6990bfcee7adaa073d28c488` and Strategy Box Windows `152986be30a2e0afdf4ad2732f2b3705bcb81e36`. The applicable source, tests and packaging files were unchanged on recheck at `24cde1d271291f81412ce1c15285eb47d047d8ae`. The library identified itself as `26.1229.1437`. The examined Stratbox tree contained 6,201 tracked paths, including 2,036 under `src/stratbox/`. No tracked file matched the proposed statement, topic or inventory names. There is no migration of a deployed 18-statement collection to perform. Those statements belong to the experiment.
 
 | Key | Existing mechanism inspected | Reuse and remaining gap |
 |---|---|---|
@@ -141,18 +141,18 @@ Times below are **median milliseconds** across 21 warm runs after a warm-up, CPy
 
 | Trial | Files | Largest directory, entries | Word search | ID search | Edit and restore | Full collection | Duplicate |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| A · 18 | 1 | 2 | 0.031 | 0.030 | 0.251 | 0.342 | 0.236 |
-| B · 18 | 4 | 5 | 0.081 | 0.078 | 0.115 | 0.401 | 0.341 |
-| C · 18 | 4 | 5 | 0.122 | 0.122 | 0.104 | 0.425 | 0.449 |
-| D · 18 | 4 | 4 | 0.136 | 0.123 | 0.115 | 0.429 | 0.516 |
-| A · 2,400 | 1 | 2 | 0.294 | 0.293 | 32.812 | 36.204 | 29.796 |
-| B · 2,400 | 120 | 121 | 2.292 | 2.244 | 0.281 | 37.651 | 36.300 |
-| C · 2,400 | 120 | 30 | 2.360 | 2.251 | 0.266 | 34.960 | 40.514 |
-| D · 2,400 | 120 | 60 | 2.522 | 2.472 | 0.274 | 38.748 | 36.672 |
+| A · 18 | 1 | 2 | 0.028 | 0.028 | 0.208 | 0.261 | 0.221 |
+| B · 18 | 4 | 5 | 0.078 | 0.061 | 0.090 | 0.319 | 0.244 |
+| C · 18 | 4 | 5 | 0.105 | 0.103 | 0.086 | 0.309 | 0.367 |
+| D · 18 | 4 | 4 | 0.130 | 0.130 | 0.113 | 0.388 | 0.367 |
+| A · 2,400 | 1 | 2 | 0.376 | 0.309 | 28.769 | 30.776 | 28.493 |
+| B · 2,400 | 120 | 121 | 2.279 | 2.307 | 0.259 | 35.596 | 35.368 |
+| C · 2,400 | 120 | 30 | 2.491 | 2.401 | 0.262 | 36.307 | 36.693 |
+| D · 2,400 | 120 | 60 | 5.521 | 2.512 | 0.267 | 35.283 | 36.053 |
 
-**Reproduction.** For the small collection use the six regression lines below and the twelve meanings in section 10. Search for `R²` or `METH-000101`. For the larger collection, cycle periods, geography, offices and regression 30 times, adding the cycle number to the topic. Use 20 consecutive IDs per file starting at 1. Use `Use the closing observation for item 000001. An earlier value is unsuitable.` with the corresponding six digits each time, double quotes, one space around `=` and LF. Assign periods and regression to core in D and spread the 30 office files cyclically over ten publishers. In C use a different section for each topic. Combine in generation order for A. Search for `item 002400` or its ID. Prefix the search term with X for the edit. For duplicate detection append the first assignment of the lexically first path to the last file. The edited large file was 223,200 bytes in A and 1,860 bytes in B–D. Exact times depend on the machine, path order and cache.
+**Reproduction.** For the small collection use the six regression lines below and the twelve meanings in section 10. Search for `R²` or `000101 =`. For the larger collection, cycle periods, geography, offices and regression 30 times, adding the cycle number to the topic. Use 20 consecutive IDs per file starting at 1. Use `Use the closing observation for item 000001. An earlier value is unsuitable.` with the corresponding six digits each time, double quotes, one space around `=` and LF. Assign periods and regression to core in D and spread the 30 office files cyclically over ten publishers. In C use a different section for each topic. Combine in generation order for A. Search for `item 002400` or `002400 =`. Prefix the search term with X for the edit. For duplicate detection append the first assignment of the lexically first path to the last file. The edited large file was 211,200 bytes in A and 1,760 bytes in B–D. Exact times depend on the machine, path order and cache.
 
-A separate loop retrieved one fixed ID 10,000 times from the validated in-memory mapping in 0.50–0.66 ms across these cases, including list construction. That is a lookup microbenchmark. It excludes permission checks, selection, layout and display.
+A separate loop retrieved one fixed ID 10,000 times from the validated in-memory mapping in 0.45–0.58 ms across these cases, including list construction. That is a lookup microbenchmark. It excludes permission checks, selection, layout and display.
 
 | Task from the open root | A | B | C | D |
 |---|---|---|---|---|
@@ -161,29 +161,29 @@ A separate loop retrieved one fixed ID 10,000 times from the validated in-memory
 | Correct a known line | 1 edit + 1 save | Same | Same | Same |
 | Discover a duplicate across the proposed collection | 1 validation | Same | Same | Same |
 
-These are counted operations in a prescribed route. They do not measure where people hesitate. Opening a file can still leave hundreds of lines to scan. The difference between 35 and 39 ms on a warm local tree is a weak basis for choosing headings.
+These are counted operations in a prescribed route. They do not measure where people hesitate. Opening a file can still leave hundreds of lines to scan. The difference between 35 and 37 ms on a warm local tree is a weak basis for choosing headings.
 
 ### 3.4 One file for one statement
 
-The individual-file trial retained D's broad headings, numbered the directories and made each topic a folder. The same six-digit key, a hyphenated label and `2025-01` formed the filename. I tested a sentence alone in TXT and a single `text = "…"` assignment in TOML. Both avoided copying the key into the body. The inventory remained separate. Under the grouped convention a TOML key still carries the ID. Choose one convention for the active collection. Accepting both would restore two ways to author the same definition.
+The individual-file trial retained D's broad headings, numbered the directories and made each topic a folder. Each name began with `2025-01`, followed by the same six-digit key and a hyphenated label. I tested a sentence alone in TXT and a single `text = "…"` assignment in TOML. Both avoided copying the key into the body. The inventory remained separate. Under the grouped convention a TOML key still carries the ID. Choose one convention for the active collection. Accepting both would restore two ways to author the same definition.
 
 | Trial | Largest directory | Word search, ms | ID by filename, ms | Edit, ms | Full collection, ms | Duplicate, ms |
 |---|---:|---:|---:|---:|---:|---:|
-| TXT · 18 | 7 | 0.325 | 0.184 | 0.022 | 0.376 | 0.343 |
-| TOML · 18 | 7 | 0.291 | 0.180 | 0.035 | 0.467 | 0.498 |
-| TXT · 2,400 | 60 | 47.071 | 17.454 | 0.035 | 82.897 | 49.183 |
-| TOML · 2,400 | 60 | 44.902 | 19.396 | 0.046 | 77.899 | 79.794 |
+| TXT · 18 | 7 | 0.442 | 0.188 | 0.021 | 0.563 | 0.684 |
+| TOML · 18 | 7 | 0.437 | 0.183 | 0.038 | 0.889 | 0.475 |
+| TXT · 2,400 | 60 | 44.278 | 27.642 | 0.021 | 51.932 | 53.348 |
+| TOML · 2,400 | 60 | 49.364 | 21.855 | 0.051 | 79.536 | 84.869 |
 
-The timings used the initial experimental labels before the final English naming pass. The large case used the same 120 topics and 20 statements per topic. Use `Closing-item-000001` and successive numbers as labels in the stress test only. ID lookup here enumerated and sorted paths. Text lookup read the files. A known edit touched 77 bytes of TXT or 86 bytes of TOML. For the duplicate, copy the first file into the last directory. The TXT reader checked the full name and contents. The individual TOML control extracted the prefix and checked the one-field table. These are different implementations. Their small timing differences give no reliable parser ranking.
+The small test used the names in section 10.2. The large text and TOML file tests used the same date-first naming rule. The large case used the same 120 topics and 20 statements per topic. Use `Closing-item-000001` and successive numbers as labels in the stress test only. ID lookup here enumerated and sorted paths and compared the six characters immediately after the month and its separator. Text lookup read the files. The large test edited a file of 77 bytes in TXT or 86 bytes in TOML. For the duplicate, copy the first file into the last directory. The TXT reader checked the full name and contents. The individual TOML control extracted the six digits and checked the one-field table. These are different implementations. Their small timing differences give no reliable parser ranking.
 
-**The price is paid per file.** I also compressed just the collection and its inventory with Python ZIP deflation, extracted into a new empty directory and checked the whole mapping. The control put the same statements into one TOML file per topic, grouped by the same numbered area. Medians use seven trials after one warm-up.
+**The price is paid per file.** I also compressed just the collection and its inventory with Python ZIP deflation, extracted into a new empty directory and checked the whole mapping. The control put the same statements into one TOML file per topic, grouped by the same numbered area. For this ZIP control, use `methodology-` followed by the lowercase numbered topic name and `.toml`, with assignments sorted by key and a blank line before keys 005, 103 and 105 if present. Medians use seven trials after one warm-up.
 
 | Layout | ZIP bytes | Extract, ms | Extract and validate, ms |
 |---|---:|---:|---:|
-| 18 statements in 4 topics | 1,585 | 0.33 | 0.81 |
-| 18 dated text files | 4,627 | 0.92 | 1.48 |
-| 2,400 statements in 120 topics | 47,384 | 5.34 | 40.42 |
-| 2,400 dated text files | 688,704 | 95.66 | 151.36 |
+| 18 statements in 4 topics | 1,540 | 0.37 | 0.95 |
+| 18 dated text files | 4,773 | 1.18 | 1.77 |
+| 2,400 statements in 120 topics | 46,274 | 9.49 | 50.32 |
+| 2,400 dated text files | 664,113 | 127.05 | 192.65 |
 
 **Decision.** Prefer individual TXT files here. A colleague can pick a subject, ID or earlier month directly in a repository or file picker, edit one sentence without quoting rules and review a move or correction on its own. A name search followed by an open still takes two actions. Direct browsing takes up to three opens. Reading all six neighbouring sentences separately costs six opens in a basic viewer. Opening their grouped topic costs one. A folder search with previews or an on-demand list can recover that reading convenience.
 
@@ -195,30 +195,32 @@ The choice would change if ordinary sessions read thousands of files across a sl
 
 ### 4.1 A filename that does real work
 
-Open `01-Core/02-Regression/METH-000101-R2-model-fit-2025-01.txt`. Here is its entire content.
+Open `01-Core/02-Regression/2025-01-000101-R2-model-fit.txt`. Here is its entire content.
 
 ```text
 R² gives the share of variation in the outcome explained on the fitting sample. Forecast accuracy needs a separate check.
 ```
 
-Keep the same filename for a spelling correction. No repeated key, title, quotes, tags, condition, date field or front matter appears in the body. A reader who knows only the words can search the folder. A developer sees the ID in the path. Code compares that ID exactly. A change to a topic number or a descriptive label leaves the binding intact. On a case-insensitive filesystem, use a temporary name for a case-only rename and check the recorded spelling in the final tree. On a case-insensitive filesystem, use a temporary name for a case-only rename and check the recorded spelling in the final tree.
+Keep the same filename for a spelling correction. No repeated key, title, quotes, tags, condition, date field or front matter appears in the body. A reader who knows only the words can search the folder. A developer sees the ID in the path. Code compares that ID exactly. A change to a topic number or a descriptive label leaves the binding intact. On a case-insensitive filesystem, use a temporary name for a case-only rename and check the recorded spelling in the final tree.
 
 | Part | Proposed convention | Role |
 |---|---|---|
-| Identifier | `METH-000001` through `METH-999999`, uppercase prefix, six ASCII digits | Globally unique across active and retained definitions. No category encoded. |
+| Month | `YYYY-MM` at the very start of the filename, Gregorian year 0001–9999 and month 01–12 | First month this meaning is in use in the collection. See section 4.3. |
+| Identifier | `000001` through `999999`, exactly six ASCII digits kept as a string | Unique across active and retained definitions. Preserve leading zeros. |
 | English name | A short English phrase in sentence case, normally two to five words joined by hyphens | A colleague should recognise the subject from the filename alone. Keep it when only the applicable definition changes. |
-| Month | Final `YYYY-MM` before `.txt`, Gregorian year 0001–9999 and month 01–12 | First month this meaning is in use in the collection. See section 4.3. |
 | Body | One nonempty UTF-8 line, preferably one or two plain sentences, ordinary final newline allowed | Display the original characters. Review length and inseparable qualifications together. |
 
-**Name the question the reader can recognise.** In `METH-<six digits>-<Subject-in-words>-<YYYY-MM>.txt` the English phrase is required. Capitalise the first letter of the English name after the ID. Keep subsequent words lowercase. Prefer full words when an acronym would otherwise lose its conventional spelling. Separate the parts and the words with single hyphens. The ID retains its official uppercase form. The file extension stays lowercase. Prefer the measure and the distinction that matters. An abbreviation can help search when paired with its meaning. Generic labels such as `Rule-description` still fail the editorial test even if they pass a syntax check.
+**Name the question the reader can recognise.** In `YYYY-MM-NNNNNN-Subject-in-words.txt` the English phrase is required. Capitalise the first letter of the English name after the ID. Keep subsequent words lowercase. Prefer full words when an acronym would otherwise lose its conventional spelling. Separate the parts and the words with single hyphens. The directory identifies the collection and the binding field identifies the reference in code. Neither needs a repeated letter prefix. The file extension stays lowercase. Prefer the measure and the distinction that matters. An abbreviation can help search when paired with its meaning. Generic labels such as `Rule-description` still fail the editorial test even if they pass a syntax check.
 
 | Filename | What a reader can identify before opening it |
 |---|---|
-| `METH-000005-Change-from-previous-month-2025-01.txt` | The calendar comparator |
-| `METH-000006-Zero-base-for-growth-2025-01.txt` | Why a growth rate can be undefined |
-| `METH-000101-R2-model-fit-2025-01.txt` | The statistic and its purpose |
-| `METH-000103-Mean-absolute-error-2025-01.txt` | The particular error measure |
-| `METH-000104-Root-mean-square-error-2025-01.txt` | The other error measure |
+| `2025-01-000005-Change-from-previous-month.txt` | The calendar comparator |
+| `2025-01-000006-Zero-base-for-growth.txt` | Why a growth rate can be undefined |
+| `2025-01-000101-R2-model-fit.txt` | The statistic and its purpose |
+| `2025-01-000103-Mean-absolute-error.txt` | The particular error measure |
+| `2025-01-000104-Root-mean-square-error.txt` | The other error measure |
+
+**What sorting buys.** Within a topic, ordinary ascending filename order puts the earliest formulation month first. Filter on the subject to see its successive formulations in that order. The middle six digits identify one of them across all folders. Search by name for discovery and compare the parsed ID for an exact match. A month shared by two formulations gives no precedence between them.
 
 **Edit procedure.** Open the root. Use **Find in Files** for words or **Open File by Name** for an ID. Check related lines or filenames, edit the original, save and review affected examples. Move by renaming the file in one change. A new meaning needs a new file and a new ID. Only a change to the set of IDs requires new inventory bytes.
 
@@ -227,12 +229,14 @@ Keep the same filename for a spelling correction. No repeated key, title, quotes
 | Probe | Procedure and observation |
 |---|---|
 | F1 · Editor | In Vim 9.1 in Ex mode, UTF-8 literal `R²` succeeded and `R2` failed. Replacing one phrase and saving changed only 101 in the mapping. A line tested in a separate fixture preserved Cyrillic, double quotes, a hyphen, an em dash, a decimal comma and `1,5%`. |
-| F2 · Filename | `git ls-files 'src/stratbox/methodology/*METH-000101-*.txt'` found one original. Searching file **contents** for the ID found only the inventory. The label `R2-model-fit` lets a reader use ASCII in a filename search. |
+| F2 · Filename | `git ls-files 'src/stratbox/methodology/*-000101-*.txt'` found one original. Searching file **contents** for the ID found only the inventory. The label `R2-model-fit` lets a reader use ASCII in a filename search. |
 | F3 · Repository | In an isolated Git index, `git write-tree` and `git show` recovered the original. `git grep` for the symbol found the same file. On a shared branch a colleague can browse to that file and read its source. No repository web editor was tested. |
 | F4 · Recipient | After selective ZIP extraction a fresh editor found the closing-balance phrase in 002. A separate Python process reproduced every pair. |
 | F5 · Application | Applying `unicodedata.normalize("NFKC", text).casefold()` to both query and candidate text found 101 for `R2` [E4]. Preserve original spelling for display. Compatibility matches are suggestions and must never establish identity or applicability. |
 
-A final naming pass replaced the short experimental labels with the English phrases in section 10.2. The 18 ID-to-text pairs were identical. In case-insensitive filename-only substring searches, `balance`, `absolute`, `scenario`, `r2`, `growth` and `residence` each found one file. `office` returned two — `Location-of-reporting-office` and `Offices-included-in-count`. Those are different questions. A person can choose by the distinguishing words. These are controlled search results, with no measured claim about readers.
+I compared the 18 dated files with the four grouped originals using the same six-digit keys. All 18 ID-to-text pairs were identical. In case-insensitive filename-only substring searches, `balance`, `absolute`, `scenario`, `r2`, `growth` and `residence` each found one file. `office` returned two — `Location-of-reporting-office` and `Offices-included-in-count`. Those are different questions. A person can choose by the distinguishing words. These are controlled search results, with no measured claim about readers.
+
+In a second search I added a different statement named `2026-06-000108-Reference-number-000101.txt` in the temporary tree. A substring search for `000101` returned two names. Comparing the parsed ID returned only the R² definition. Keeping the key as a string also protects its leading zeros in code and workbook cells.
 
 A plain folder is sufficient for direct authoring. A combined reading view, if needed, should search both the filenames and the decoded text. It can show nearby subjects and open the one original. It needs no synonym fields or manual maintenance.
 
@@ -244,8 +248,8 @@ Consider two filenames with the same English name.
 
 | File | Text inside |
 |---|---|
-| `METH-000009-Offices-included-in-count-2025-01.txt` | Count permanent offices open on the observation date. |
-| `METH-000107-Offices-included-in-count-2026-07.txt` | Include staffed mobile offices as well as permanent offices. |
+| `2025-01-000009-Offices-included-in-count.txt` | Count permanent offices open on the observation date. |
+| `2026-07-000107-Offices-included-in-count.txt` | Include staffed mobile offices as well as permanent offices. |
 
 A wording correction preserves ID and month. When the population changes, the measure owner introduces the new treatment, reviews comparability and changes its binding for that treatment to 107. Keep 009 available. A method change can affect numbers and scientific identity. A reader choosing **Earlier explanations** should see the earlier phrase with its month and the scope in which it was used. This action neither rebinds the selected result nor recomputes it.
 
@@ -260,26 +264,26 @@ For a concrete test, suppose ten permanent and two staffed mobile offices were o
 
 Always taking the latest file failed T1 and T4. Choosing by observation month failed T3 and T4. Choosing by issue month failed T4. A mapping keyed by the selected population returned the four expected IDs. A local workbook with T2 alone printed only 107. A comparison printed 009 against T1 and T4 and 107 against T2 and T3. Reopening the older file after a wording correction retained its original sentence.
 
-Reusing 009 with a different suffix failed duplicate validation. Treating `(ID, month)` as the key would allow two meanings under one ID, make an ID-only reference ambiguous and hide the loss of one of those meanings from the simple inventory. Two distinct choices with the same label and month also survived as separate IDs in a stress case. Within-month changes need their exact selection in the rule evidence. A third file, 108, in the same month as 107 cannot be ordered reliably by the month or allocator.
+Reusing 009 with another month at the start of the name failed duplicate validation. Treating `(ID, month)` as the key would allow two meanings under one ID, make an ID-only reference ambiguous and hide the loss of one of those meanings from the simple inventory. Two distinct choices with the same label and month also survived as separate IDs in a stress case. Within-month changes need their exact selection in the rule evidence. A third file, 108, in the same month as 107 cannot be ordered reliably by the month or allocator.
 
 **History without a second registry.** For the same qualified measure and role, use the treatment owner's existing alternatives or retained selections to find earlier IDs. Matching subject labels can help an author search. Only the owner's evidence establishes a historical relationship. If that history is unavailable, offer a browse result with its limits. A day-specific rule, an announcement date, a later correction and the exact printed words require their own evidence. Moving 107 from a July filename to a June filename left the tested ID and text mapping unchanged. Review such a change in the source diff and compare expected filenames on transfer.
 
 ### 4.4 The complete grouped alternative
 
-Here is the complete experimental `core/methodology-regression.toml` for the grouped comparison. The numbers are illustrative. No IDs are reserved by this study.
+Here is the complete experimental `core/methodology-regression.toml` for the grouped comparison. TOML treats a bare all-digit key as a string [E1]. The reader preserved the leading zeros. The numbers are illustrative. No IDs are reserved by this study.
 
 ```toml
-METH-000101 = "R² gives the share of variation in the outcome explained on the fitting sample. Forecast accuracy needs a separate check."
-METH-000102 = "These projections use the factor values supplied in the scenario."
+000101 = "R² gives the share of variation in the outcome explained on the fitting sample. Forecast accuracy needs a separate check."
+000102 = "These projections use the factor values supplied in the scenario."
 
-METH-000103 = "MAE is the average absolute error in the original units."
-METH-000104 = "RMSE gives more weight to large errors. It uses the original units."
+000103 = "MAE is the average absolute error in the original units."
+000104 = "RMSE gives more weight to large errors. It uses the original units."
 
-METH-000105 = "These values use factors observed later. They describe a retrospective calculation."
-METH-000106 = "Compare the fixed predictions with actuals withheld from estimation. Error is actual minus prediction."
+000105 = "These values use factors observed later. They describe a retrospective calculation."
+000106 = "Compare the fixed predictions with actuals withheld from estimation. Error is actual minus prediction."
 ```
 
-Keep related lines together, with optional blank lines. TOML rejects repeated keys within a file [E1–E2]. Reject non-text values and check other files before combining them. A content search for `METH-000101` found both the inventory and the authoritative assignment in this design. Restrict it to `*.toml`. The grouped alternative makes neighbouring definitions easy to read, but its filename can no longer date each individual meaning. It would need another agreed way to navigate historical uses. The alternatives were evaluated in separate copies.
+Keep related lines together, with optional blank lines. TOML rejects repeated keys within a file [E1–E2]. Reject non-text values and check other files before combining them. A content search for `000101` found both the inventory and the authoritative assignment in this design. Restrict it to `*.toml`. The grouped alternative makes neighbouring definitions easy to read, but its filename can no longer date each individual meaning. It would need another agreed way to navigate historical uses. The alternatives were evaluated in separate copies.
 
 ### 4.5 Three lists with different jobs
 
@@ -312,7 +316,9 @@ If wording is indispensable for safe interpretation, a bare number is insufficie
 
 ### 5.2 Repository review uses a wider boundary
 
-Scan **names** from the proposed project tree, including intended additions during local review. Reserve `methodology.ids` and `METH-*.txt`, flag `methodology-*.toml` as a misplaced grouped candidate during review, detect case variants and malformed reserved names, and report a misplaced path with a destination such as `Move this statement under src/stratbox/methodology/03-Domains/ and check for an existing definition.` Only the approved root supplies definitions. Checking a stray file by importing it into the collection would let an accident expand the active vocabulary.
+Scan **names** from the proposed project tree, including intended additions during local review. Use `methodology.ids` and the specific `YYYY-MM-NNNNNN-Subject-in-words.txt` shape as signals. Check for misplaced grouped candidates named `methodology-*.toml` during review. Allow for case variants and report a misplaced path with a destination such as `Move this statement under src/stratbox/methodology/03-Domains/ and check for an existing definition.` Only the approved root supplies definitions. Checking a stray file by importing it into the collection would let an accident expand the active vocabulary.
+
+A date and number can also occur in an unrelated attachment. Outside the resource root, review a matching candidate in its source context. Do not reserve all dated files or treat six digits in prose as an ID. A malformed name outside the root can evade this check. Inside it, every entry is checked.
 
 In the experiment, a file with a new ID beside a domain changed the number of misplaced paths from zero to one. Runtime still returned 18 statements. In the grouped control, an ordinary research Markdown file, a sample ending in `.toml.example`, a source file and a PDF did not trigger that name check. Keep test constructions temporary. A genuine publisher attachment in a data collection remains publisher material. If a checked-in fixture needs to illustrate a reserved name, store the illustration as data in the test or with a fixture suffix. Never search arbitrary user data for definitions.
 
@@ -331,7 +337,7 @@ Let D be the keys after validating every definition, P the previously accepted k
 | V5 | An independent example specifies which ID belongs where and what each ID means. | Reject a known ID applied to the wrong role. Review changed text and uses separately. |
 | V6 | Reopen the delivered collection against expected paths and ID and text pairs. Reopen a book against its expected uses. | Detect stale words and omissions even when each local inventory agrees with its own files. |
 
-For a new entry, have the check propose one more than the highest number in the accepted and working definitions. With a validated nonempty union of keys, `f"METH-{max(int(k[5:]) for k in keys) + 1:06d}"` gives the next suggestion below exhaustion. Start at 000001 when both sets are empty. Never fill gaps automatically. Stop at exhaustion. In a separate collision trial both authors proposed 107. Combining two different files exposed the collision before accepting the list. Have the authors distinguish shared intent from independent meanings and move one assignment and its own references together if necessary. A merge can also collapse identical lines at the same path. Compare competing additions to the same base when reviewing concurrent edits. The combined mapping alone cannot reveal an edit that has vanished.
+For a new entry, have the check propose one more than the highest number in the accepted and working definitions. With a validated nonempty union of keys, `f"{max(map(int, keys)) + 1:06d}"` gives the next suggestion below exhaustion. Start at 000001 when both sets are empty. Never fill gaps automatically. Stop at exhaustion. In a separate collision trial both authors proposed 107. Combining two different files exposed the collision before accepting the list. Have the authors distinguish shared intent from independent meanings and move one assignment and its own references together if necessary. A merge can also collapse identical lines at the same path. Compare competing additions to the same base when reviewing concurrent edits. The combined mapping alone cannot reveal an edit that has vanished.
 
 Keep a valid old definition after its last current use. Deliberate retirement would require checking retained consumers and preventing number reuse. For the ordinary workflow there is no need for retirement fields. A standalone copy with no prior inventory proves only internal coherence. Losing a file and regenerating R removed six keys while satisfying V3. An edit to 101 also passed V3. Only the former broke V2. Only a text comparison distinguished the latter from a stale delivery.
 
@@ -343,15 +349,15 @@ The snippets are proposals. `explain` represents a small association between an 
 
 ```python
 # A domain measure. Its definition already fixes what counts as an office.
-office_count = explain(permanent_office_measure, methodology="METH-000009")
+office_count = explain(permanent_office_measure, methodology="000009")
 
 # A shared conversion. The completed result still carries its chosen rule.
 if conversion.rule == "end" and kind == "stock" and value is not None:
-    closing = explain(period_result, methodology="METH-000002")
+    closing = explain(period_result, methodology="000002")
 
 # A result. Apply the statement to the conditional segment alone.
 if segment.factor_origin == "user_scenario":
-    projected = explain(segment, methodology="METH-000102")
+    projected = explain(segment, methodology="000102")
 ```
 
 A reviewed territory mapping can similarly supply 007 for the location of the office or 008 for residence. A lookup by territory label would miss that distinction. On the calculation side, prefer the existing typed decision and a nearby ID over threading an extra parameter through the arithmetic. On the reader side, keep a small association of **selected object or position, role and ID** until projection is finished. Roles such as input, condition, result and comparison are properties of the use.
@@ -562,15 +568,15 @@ Use the already verified source snapshot when it covers the actual resources. Ot
 
 ### 10.1 A small independent reader
 
-The following is the plain-text reader exercised on directory and ZIP-backed resources. It uses only Python's standard library. The caller supplies one trusted root. It permits up to two numbered directory levels and checks every entry encountered. A production repository check should also check approved area names and archive or path ambiguity before this reader runs. The reader checks the month and the shape of the subject, including an uppercase initial, a lowercase letter and at least two parts. A human judges whether the English phrase is clear. A browse view can retain them from the same pass. They have no part in selecting a result.
+The following is the plain-text reader exercised on directory and ZIP-backed resources. It uses only Python's standard library. The caller supplies one trusted root. It permits up to two numbered directory levels and checks every entry encountered. A production repository check should also check approved area names and archive or path ambiguity before this reader runs. The reader checks the leading month, six-digit ID and subject shape, including an uppercase initial, a lowercase letter and at least two parts. A human judges whether the English phrase is clear. A browse view can retain the month and subject from the same pass. They have no part in selecting a result.
 
 ```python
 import re
 from types import MappingProxyType
 
 name = re.compile(
-    r"(METH-(?!000000)[0-9]{6})-([A-Z][a-z0-9]*(?:-[a-z0-9]+)+)-"
-    r"((?!0000)[0-9]{4}-(?:0[1-9]|1[0-2]))\.txt"
+    r"((?!0000)[0-9]{4}-(?:0[1-9]|1[0-2]))-"
+    r"((?!000000)[0-9]{6})-([A-Z][a-z0-9]*(?:-[a-z0-9]+)+)\.txt"
 )
 folder = re.compile(r"[0-9]{2}-[A-Z][a-z0-9]*(?:-[a-z0-9]+)*")
 
@@ -587,7 +593,7 @@ def collect(root, previous=()):
             match = name.fullmatch(f.name)
             if not match or not f.is_file():
                 raise ValueError(("unexpected entry", str(f)))
-            key, label, month = match.groups()
+            month, key, label = match.groups()
             if not re.search("[a-z]", label):
                 raise ValueError(("missing English label", str(f)))
             if key in origins:
@@ -626,8 +632,8 @@ with TemporaryDirectory() as work:
     root = Path(work)
     area = root / "03-Domains" / "01-Offices"
     area.mkdir(parents=True)
-    old = area / "METH-000009-Offices-included-in-count-2025-01.txt"
-    new = area / "METH-000107-Offices-included-in-count-2026-07.txt"
+    old = area / "2025-01-000009-Offices-included-in-count.txt"
+    new = area / "2026-07-000107-Offices-included-in-count.txt"
     old.write_text("Count permanent offices open on the observation date.\n",
                    encoding="utf-8")
     new.write_text("Include staffed mobile offices as well as permanent offices.\n",
@@ -636,7 +642,8 @@ with TemporaryDirectory() as work:
     index = root / "methodology.ids"
     index.write_text(inventory(accepted), encoding="utf-8")
     assert open_help(root) == accepted
-    assert len(accepted) == 2
+    assert sorted(accepted) == ["000009", "000107"]
+    assert sorted(area.glob("*.txt")) == [old, new]
 
     old.unlink()
     index.write_text(inventory(collect(root)), encoding="utf-8")
@@ -644,7 +651,7 @@ with TemporaryDirectory() as work:
     try:
         collect(root, previous=accepted)
     except ValueError as error:
-        assert error.args[0][1] == ["METH-000009"]
+        assert error.args[0][1] == ["000009"]
     else:
         raise AssertionError("Lost the earlier meaning without detection")
 ```
@@ -700,7 +707,7 @@ The first column below identifies the level of the proposed handoff. **Reinforce
 | Science · Reinforces | Equal values can arise from different treatments. Period, release and method clocks differ. | A restated June figure and the original have their own explanation. | The statistical owner preserves the chosen treatment, scope and evidence. | Select solely by observation month in T3. |
 | Science · Reinforces | Fit and predictive accuracy answer different questions. | Higher R² and higher MAE appear together. | The calculation owner distinguishes fit, assumptions, later factors and held-out actuals. | Show an August forecast using factors learned later. |
 | WHAT · Proposal | Readers need a reason beside the result and an intelligible copy. | A blank names the missing comparator. Earlier meanings appear on request. | The SDK provides the permitted answer and the client exposes it on the position or segment. | Attach the scenario sentence to the actual line or hide all help for a blank. |
-| HOW · Proposal | One correction should reach precisely its intended uses. | Find by name or words, edit once, keep the current ID on a clarification. | The author maintains one dated file. Repository review compares the proposed change against accepted IDs and examples. | Regenerate a consistent list after dropping one file and accept the loss. |
+| HOW · Proposal | One correction should reach precisely its intended uses. | Find by name or words, edit once, keep the current ID on a clarification. | The author maintains one file per statement with month first, six digits and a short English name. Repository review compares the proposed change against accepted IDs and examples. | Regenerate a consistent list after dropping one file and accept the loss. |
 | Architecture · Proposal | Mathematical and distribution identities reacted differently. | A text edit preserves the calculation and updates newly opened help. | Shared resource reader, qualified domain bindings, SDK projection and session-scoped source verification. | Pass a note as a numerical setting or reuse stale help under the same implementation identity. |
 | LLD · Proposal | Equal counts hid misplaced uses. | Each book retains all and only its authorised destinations. | Product planner supplies expected uses. The writer groups and the independent reader expands and checks them. | Exchange C7 and C9 while preserving the number of occurrences. |
 | LLD · Open | Per-file access dominated the transfer comparison. | A first request remains responsive on the selected medium. | Measure source selection, extraction and first use on the actual host. Reconsider grouping if needed. | Benchmark warm dictionary hits alone and declare transport acceptable. |
@@ -709,7 +716,7 @@ The first column below identifies the level of the proposed handoff. **Reinforce
 
 | Key | Source and specific support |
 |---|---|
-| E1 | [TOML 1.0 specification](https://toml.io/en/v1.0.0) defines UTF-8 input, permits dashes in bare keys and rejects repeated definitions in one document. Cross-file uniqueness belongs to the collector. |
+| E1 | [TOML 1.0 specification](https://toml.io/en/v1.0.0) defines UTF-8 input, defines all-digit bare keys as strings and rejects repeated definitions in one document. Cross-file uniqueness belongs to the collector. |
 | E2 | [Python tomllib](https://docs.python.org/3.12/library/tomllib.html) documents the standard parser from Python 3.11, its dictionary result and decode errors. The application adds its flat text checks. |
 | E3 | [Python package resources](https://docs.python.org/3.12/library/importlib.resources.html) describes resource traversal and the possibility of resources inside a ZIP. Inclusion in a particular transfer requires a separate check. |
 | E4 | [Python Unicode data](https://docs.python.org/3.12/library/unicodedata.html) describes compatibility decomposition and composition in NFKC. The R² spelling result was tested locally. |
