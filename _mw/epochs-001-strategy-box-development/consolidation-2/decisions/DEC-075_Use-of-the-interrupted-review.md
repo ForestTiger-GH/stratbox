@@ -1,0 +1,5 @@
+# Use of the interrupted review
+
+The controller accepts the five publication changes at the exact edition examined in VRF-078 for reasoning about an incomplete review and comparing complete inquiry strategies. A single inquiry can be sufficient if the evidence supports an authoritative finding. Conversely a lengthy exchange can fail to establish one coherent proposal. The numerical result assumes the operations and population stated in the articles. Retain the independent editorial limitation and the source and reliance triggers in VRF-078.
+
+Continue the U question from SYN-001 with the visual distinctions in IN-0032 and their behaviour over time in IN-0029. Use the actual observation and proposal boundaries of SYN-109 to 112 and the earlier settings evidence. Can an analyst identify the same item, recognise an interrupted change and tell whether work was accepted when colour or motion is unavailable? Test the underlying state and an accessible static alternative before deciding which explanation is missing. No client feature or appearance is mandated.
