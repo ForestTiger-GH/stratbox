@@ -1,0 +1,21 @@
+# The intended statement at the intended place
+
+Work 16 under ENDO-028, VRF-059 and DEC-056 at 1b317bf40e68886d17ed525762d612dc9d53b187. Candidate docs tree `a9d4d2e0ff1fefa87906f0fa52dbe418265ffc23`. Compare sources/SRC-006 to 007 at T. The full research tree is unchanged. Use the 99 line groups for IN-0108 and IN-0109 at coverage/SRC-090, the direct contrasts in SYN-090, cross-topic reconciliation in SYN-091 and owner direction DEC-043. The following entries bind the exact support within Stratbox Science group 10. The common studies share examples. New numbers below are conditional derivations.
+
+## 01 · Identity of a methodology statement
+
+Blob `ee6fcf782dbf5a1982116e16ec9cf6dbb3cb22b8`. IN-0108 50–75,94–124,149–252,300–317,629–660,717–764. IN-0109 24–61,76–132,149–364,387–413,658–665,691–768,793–845,871–902. Sections 1–2 and 5 use the time and inclusion counterexample of SYN-091 §1 and 01/05. Section 2 supplies a new illustrative file. Decoded as three exact string pairs, each ID occurs once. Section 3 gives its own inverse-permutation proof, independent of any parser. Section 4 compares a required two-element set with a three-element set. Compare T scripts/build_analytical_notebooks.py 263–295,312–329, MANIFEST.in 3 and pyproject.toml 37–48 for scope differences only. Neither the file nor the method is a deployment claim.
+
+## 02 · Evidence for the selected treatment
+
+Blob `cf85e55057453977276c3694fac2cfcb433d90af`. IN-0108 24–49,76–93,111–148,253–398,597–628,661–716. IN-0109 62–75,133–148,414–619,769–792. Sections 1–2 restrict SYN-090 §3 to three illustrative histories and a monthly contrast. Compare T src/stratbox/shared/time/aggregation.py 14–64,80–106, shared/data/period_conversion.py 41–47,70–119 and shared/data/datasets/calculations.py 286–317. Neither an isolated detail nor a common method determines an observed branch. Preserve 01/01 and VRF-042 for the cumulative comparison. Sections 3–5 use the competing contributions of SYN-090 §4 with newly specified related reports, a display collision and gap cases. Compare core/storage/universe/queries.py 16–38,71–197 and sdk/space/universe.py 236–269 under T src/stratbox. The selected alternative, actual permission and direct route are independent premises. Apply 07/07, 05/05 and Mobile 02/03 for the boundaries in SYN-091 §2.
+
+## 03 · Methodology in a delivered workbook
+
+Blob `c22e670f1552fd3cc18c6987d65e969a95b1e2bc`. IN-0108 399–596,691–716,756–865. IN-0109 520–552,620–690,736–768,888–902. Sections 1–2 use the six-place independent control of SYN-090 §5 and SYN-091 §3 with a full intended map and recurrence. Sections 3–5 change one branch, physical offsets and a sentence independently. Contrast T src/stratbox/actions/products/economic_marts/national.py 122–138,148–174,219–256, regional_mart/workbooks.py 108–169 and excel_checks.py 75–132,153–221 under actions/products. The independent economic plan and printed check solve different problems. Production routing, publication and revision evidence stay with 06/01, 06/03–04 and 02/06. No layout change inferred.
+
+## Exclusions and self-check
+
+SYN-090 retains the measured trials, alternatives, integration failures, release conditions, owner proposals, exact vocabulary and prior workbooks. Use §§1–3 for format and discovery, §§3–4 for numerical identity and branch support, §§5–7 for the book, copy, client and package boundaries. In particular retain the implementation-specific settings tests, search and input gestures, projections, sparse workbook dimensions, release and external references at their historical roles in coverage/SRC-090. No timing, installation, editor preference, live reader, actual workbook or language trial is a premise of the three arguments.
+
+Enumerated 576 pairs twice with distinct and repeated wording, all 1,800 placements, their 720 full combinations and two single-axis restrictions. Rechecked the interval examples by substitution. The Science guide joins all three readings and the delivery question. All 119 Markdown files reached. Checked 489 internal links over 450 page pairs, headings, fragments, case, exact duplicates, target isolation and preservation of the 99 previous Science bodies. Reopen for changes to scope, claim identity, operations, copy selection, evidence disclosure or placement. Send this same edition for separate examination under 18.

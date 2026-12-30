@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SCIENCE
-- Phase Form Science on statements, treatments and delivered notes
-- Subject Stratbox Science group 10 and a joint guide task
-- Work 16, SCIENTIFIC_KNOWLEDGE_CORPUS_ASSEMBLY
-- Practice Knowledge Engineering & Synthesis
+- Stage VERIFICATION
+- Phase Challenge the three methodology articles and their joint reading
+- Subject Science at docs a9d4d2e0ff1fefa87906f0fa52dbe418265ffc23
+- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
+- Practice Evaluation, Verification & Challenge
 - Inputs T and V per sources/SRC-007, records direction DEC-043, method per METHOD-ROUTER
 
 ## Established
@@ -26,11 +26,11 @@ Coverage/SRC-086 and SYN-086 cover IN-0106 in full. SYN-087, ENDO-026, VRF-055 a
 
 Coverage/SRC-088 and SYN-088 cover IN-0107 in full. SYN-089, ENDO-027, VRF-057 and DEC-054 cover placement. Coverage/SRC-089, VRF-058 and DEC-055 cover the three comparison readings at docs bf56752f213885c2bb3a9ff59496a70a20159e3a. Science population 99.
 
-Coverage/SRC-090 and SYN-090 cover IN-0108 and 0109 in full. SYN-091, architecture/ENDO-028, VRF-059 and DEC-056 establish the three reader tasks for assembly.
+Coverage/SRC-090 and SYN-090 cover IN-0108 and 0109 in full. SYN-091, ENDO-028, VRF-059 and DEC-056 establish scope. Coverage/SRC-091 binds the three articles and producer checks at the named tree. Science population 102, three pending review.
 
 ## Next action
 
-Use DEC-056 and ENDO-028 to form the three readings at 06-Science/01-Stratbox/10-Methodology-and-evidence. Check compensating exchanges, lost support, the final placement and the guide routes. Bind the exact edition for Work 18.
+Use only docs for the first reading. Reconstruct the notebook failure, date collision, competing sources, erased uses and completely wrong placements. Compare the direct evidence in coverage/SRC-091 and issue a bounded verdict. Then challenge outstanding source coverage and six-subject readiness.
 
 ## Open routes
 

@@ -187,3 +187,12 @@ A colleague sends a short lending note with three claims. Check each on its own 
 1. [Fourteen percent of quarterly advances](01-Stratbox/01-Economic-measurement/06-Standard-comparisons-and-missing-months.md) passed through a channel. Recover what remains known after losing two monthly files. Ask whether a typical month can still be described.
 2. An October increase was weaker than usual. [Hold the October figures fixed](01-Stratbox/09-Time-series-analysis/01-Seasonal-adjustment-and-endpoint-revisions.md) and compare the sign under two histories. Which estimate could the author have seen?
 3. A similar series might help with the next forecast. [Separate the common seasonal movement from the choice of peer](01-Stratbox/09-Time-series-analysis/02-Common-movements-and-selected-correlations.md). Then [check when the earlier errors became usable](02-Forecast/01-Assumptions-and-information-sets/04-Availability-of-past-forecast-errors.md). A pattern apparent today may have been unavailable at the decision.
+
+## The right sentence beside the wrong figure
+
+A colleague reopens a quarterly book. The explanation of six million looks familiar, the list of notes is complete and every link works.
+
+1. [Check what an earlier reference means](01-Stratbox/10-Methodology-and-evidence/01-Identity-of-a-methodology-statement.md). Exchanging both words and uses can leave the new screen correct and an older notebook wrong.
+2. [Recover how the six was obtained](01-Stratbox/10-Methodology-and-evidence/02-Evidence-for-the-selected-treatment.md). Which explanations survive if the measure is a flow and the only input date is 31 March?
+3. [Rebuild the intended worksheet positions](01-Stratbox/10-Methodology-and-evidence/03-Methodology-in-a-delivered-workbook.md). Find the two uses lost when West has no number for advances. If a direct quarterly report later supplies six, which statement needs a narrower scope?
+4. [Verify the copy actually delivered](01-Stratbox/06-Release-and-receipt-evidence/01-Verifying-a-delivered-edition.md) before attributing the mistake to the issued book.
