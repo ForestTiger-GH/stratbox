@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SYNTHESIS
-- Phase Test the scope of a table-wide comparison
-- Subject A fiscal question across inputs, calculations and notices
-- Work 10, RESEARCH_CORPUS_SYNTHESIS
-- Practice Knowledge Engineering & Synthesis
+- Stage KNOWLEDGE_ARCHITECTURE
+- Phase Challenge the proposed Science routes for a monthly comparison
+- Subject Three new questions and the compact-table amendment
+- Work 14, KNOWLEDGE_PRODUCT_ARCHITECTURE_REVIEW
+- Practice Evaluation, Verification & Challenge
 - Inputs T and V per sources/SRC-007, P per sources/SRC-009, R25, R26c and M1 per sources/SRC-011 to 014, R27 per sources/SRC-015 to 016, earlier research per sources/SRC-003, 004, 006, 010 and 012, method per METHOD-ROUTER
 
 ## Established
@@ -24,11 +24,11 @@ Sources/SRC-010 to 014 fix 111 then-current research entries including seven gui
 
 Coverage/SRC-105 and SYN-105 account for IN-0048. SYN-106, ENDO-033, VRF-070 to 071, DEC-067 to 068 and coverage/SRC-106 cover the recovery point and reader deadline on docs 97bf4dbcd3850c0003598a691f288021fc3c5f18. Science reaches 114 articles. Synthesis/EVD-007 traces three controls through one path lookup. A late disappearance can lead to a folder. Coverage/EVD-004 binds the amended guide at 568506c66235537fee23658b5e3cb030c36be2fe. VRF-072 and DEC-069 cover only those local tasks.
 
-Sources/SRC-015 to 017, coverage/SRC-107 and SYN-107 account for IN-0113. Compared 19,261 positions across four public workbook and matrix pairs. Of 105 substantive texts at R27, 69 have whole-text assignments. The remaining 36 earlier texts are still open.
+Sources/SRC-015 to 017, coverage/SRC-107 and SYN-107 account for IN-0113. Compared 19,261 positions across four public workbook and matrix pairs. Of 105 substantive texts at R27, 69 have whole-text assignments. The remaining 36 earlier texts are still open. SYN-108 and ENDO-034 propose Science ownership for the new uses.
 
 ## Next action
 
-Reconcile SYN-107 with SYN-076, 079, 080, 082, 084, 088, 090, 092, 095 and 102–103, DEC-043 and VRF-042. Test the common close, middle operand, batch rounding, missing controls and note scope. Check the Science owners before formation. Then return to IN-0009 at 225128f2599f0792422c0b31cb3cbe1437991ced line 1.
+Check ENDO-034 against SYN-107 to 108, DEC-043, VRF-042 and the existing publication. Challenge independent use, coverage and scope. If admitted form under 16, then verify under 18. Return to IN-0009 at 225128f2599f0792422c0b31cb3cbe1437991ced line 1.
 
 ## Open routes
 
