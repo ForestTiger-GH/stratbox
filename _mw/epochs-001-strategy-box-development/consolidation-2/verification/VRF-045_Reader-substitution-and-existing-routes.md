@@ -1,0 +1,16 @@
+# Which existing route can decide the handover?
+
+**Work 14 verdict — PASS** for the Science assembly in ENDO-021, blob `93fc1d09ebd3e6fba4c335bd83c4d0f16e41f473`, at `d32f226a42a83714d43e159982d7dbefeb52a074`. The current publication, source and owner cuts are those in the proposal. Bind SYN-077 `04deec2bf7f4b4ed25728eb9f649fe5ec14d938e`, SRC-076 in coverage and ENDO-004. Evaluate the analyst's recovery question and the change to terminology. Preserve unrelated controls.
+
+## Try to answer without the additional owner
+
+1. From the task about moving a calculation, a reader can compare costs, placement and compatibility. Engine 03/01 §5 already states the verification cost and significance of a whole-edition control. Give the analyst a subset that preserves every requested month. Change only the effective scope of that control. Whether the reader can avoid access to April depends on the proof attached to that subset. No engine choice answers it.
+2. From the Stratbox guide, 05/03 §1 separates the old result from recomputation. Article 05/04 decides source fallback and numerical survival. Article 06/01 asks for independent expected membership. Give the reader an admitted input for every month, with a different currency scope in one. Each old claim can stand and the requested published-total comparison can still fail. The proposed 05/05 slot is free.
+3. Desktop 02/02 §1 already identifies stable ordering or member evidence. Its two-list limit and the changing population in Desktop 02/01 §4 are different problems. The proposed control holds one list, scope, edition and length fixed. Two valid arrangements of the same four rows can cause an omission. Engine 02/04 concerns a history cut and a replay. The article can solve this remaining case without duplicating either proof.
+4. Access to an aggregate alone can suffice to apply a forecast multiplier. It cannot certify each monthly operand or settle whether a prior reviewer approved the basis. Keep both consequences visible. No new Forecast, host or design owner follows.
+
+## Check the older article under change
+
+I found three incoming links to 05/04, from the two guides and Stratbox 02/04. None selects its section 3 fragment. SRC-059 in coverage and VRF-034 require the old selection, stage, precision and combination arguments to survive. At T, src/stratbox/actions/scenarios/series/_recipe.py 34–63 retains the pre-transformation reference, then chooses the returned and report data separately. That correspondence survives the term change. A claim that optional processing on this route permits an incompletely interpreted Universe entry would contradict 07/05. Keep the distinction explicit.
+
+Apply the existing assembly and recovery rules on one tree. If the ordering argument needs a changed population or a real service trace, return the claim to synthesis. A separate definition of admission belongs with the existing owner. The study guide and direct lookup can share one new answer. Prior editions remain identifiable in Git. Sizing, rights determinations, external protocol compatibility and a new design allocation are outside the review. The analyst challenge and reference inspection are repeatable, by the same participant as the proposal. Independent editorial clearance and actual content checking are separate. No repair or admission here.
