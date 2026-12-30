@@ -1,0 +1,5 @@
+# Scope of the analytical reading
+
+Admit architecture/ENDO-032 at the edition examined in VRF-068 for formation only. A compact pair of records can answer different questions. Preserve the positive example under DEC-043 while challenging an inference that would require another dimension. A new measured claim in an editable statement needs its own grounds. Use fictitious populations. Do not assign any actual percentage or reserve any methodology key.
+
+Allow the six new entries, one grouped illustration correction and both routes in that contract. Keep the dated individual file easy to find and the earlier grouped example comparable by key. The reader needs both discovery and evidence for the actual use. Reconcile the arithmetic on a common history, the explanation, and the evidence retained after transfer. Test the actual candidate under 18, including the three existing routes to the edited illustration. No adoption of format, runtime behavior, application feature or specialist judgment. Reopen for changed scope, receipt conditions, a new authoritative selection or loss of one of the tested distinctions.
