@@ -2,10 +2,10 @@
 
 - Status ACTIVE
 - Stage CURRENT_STUDY
-- Phase Identify the current file selection and the one verified
-- Subject Desktop current guide §6, SYN-105 §3 and SYN-043 §6
-- Work 05, CURRENT_STATE_COVERAGE_DISCOVERY
-- Practice Analysis & Modeling
+- Phase Qualify the current case selection and file handoff
+- Subject Desktop 04/01 §6 and its index route
+- Work 15, CURRENT_HOW_ASSEMBLY_AND_RECONSTRUCTION
+- Practice Knowledge Engineering & Synthesis
 - Inputs T and V per sources/SRC-007, P per sources/SRC-009, R25, R26c and M1 per sources/SRC-011 to 014, research per sources/SRC-003, 004, 006, 010 and 012, method per METHOD-ROUTER
 
 ## Established
@@ -22,11 +22,11 @@ Sources/SRC-009, synthesis/EVD-005 and coverage/EVD-003 support the direct manag
 
 Sources/SRC-010 to 014 fix 111 current research entries including seven guides, IN-0111 read through IN-0112 at 108f9282, and two methodology statements at M1. Coverage/SRC-102 to 104, SYN-102 to 104, synthesis/EVD-006 and DEC-065 to 066 account for both late studies, the two statements and six analytical readings. Preserve the month first and six digits. Of the 104 substantive texts 36 earlier ones still require full assignments.
 
-Coverage/SRC-105 and SYN-105 account for IN-0048. SYN-106, ENDO-033, VRF-070 to 071, DEC-067 to 068 and coverage/SRC-106 cover the recovery point and reader deadline on docs 97bf4dbcd3850c0003598a691f288021fc3c5f18. Science reaches 114 articles. The conditional Desktop selection problem remains a current guide question.
+Coverage/SRC-105 and SYN-105 account for IN-0048. SYN-106, ENDO-033, VRF-070 to 071, DEC-067 to 068 and coverage/SRC-106 cover the recovery point and reader deadline on docs 97bf4dbcd3850c0003598a691f288021fc3c5f18. Science reaches 114 articles. Synthesis/EVD-007 traces three controls through one path lookup. A late disappearance can lead to a folder. The conditional selection problem remains a guide question.
 
 ## Next action
 
-Check the full first-artifact path from the case panel through the main window, lookup, save order and analytical verifier in W and V. Bind the actual supported inputs and absence of an observed collision. Test the consequence for an operator under 06, amend the guide under 15 if needed and recheck under 18 and 19. Then continue IN-0009 at 225128f2599f0792422c0b31cb3cbe1437991ced line 1.
+Use synthesis/EVD-007 and coverage/EVD-002 to 003 with DEC-001, 009 and 064. Qualify the current Desktop guide §6 for the selection, verified reference, folder and operator return. Preserve the earlier entry and recovery evidence. Then check under 18 and 19. Continue IN-0009 at 225128f2599f0792422c0b31cb3cbe1437991ced line 1.
 
 ## Open routes
 
