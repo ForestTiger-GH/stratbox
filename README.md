@@ -1,5 +1,8 @@
 # Stratbox
 
+© 2026 ForestTiger-GH. All rights reserved. See [LICENSE](LICENSE) for
+terms and licensing inquiries.
+
 Stratbox provides standard, composable actions for statistical publications and
 numerical data. The same command contracts serve notebooks, applications and
 machine clients. Domain records supply the methods and exact rules for each

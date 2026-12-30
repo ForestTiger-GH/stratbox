@@ -74,6 +74,7 @@ RETIRED_MODULES = (
     'stratbox.domains.russia.rosstat.methods.types',
 )
 REQUIRED = (
+    'LICENSE',
     'README.md', 'pyproject.toml', 'src/stratbox/py.typed',
     'scripts/installed_notebook_kernel.py', 'scripts/release_qualification.py',
     'src/stratbox/actions/model/domains.py',
