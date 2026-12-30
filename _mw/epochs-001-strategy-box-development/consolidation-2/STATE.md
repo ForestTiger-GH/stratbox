@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Examine the added time series group and the economic comparison
-- Subject SYN-089 and architecture/ENDO-027 against the existing Science edition
-- Work 14, KNOWLEDGE_PRODUCT_ARCHITECTURE_REVIEW
-- Practice Evaluation, Verification & Challenge
+- Stage SCIENCE
+- Phase Form three readings on comparisons and time series
+- Subject Stratbox Science 01/06 and 09/01 to 02
+- Work 16, SCIENTIFIC_KNOWLEDGE_CORPUS_ASSEMBLY
+- Practice Knowledge Engineering & Synthesis
 - Inputs T and V per sources/SRC-007, records direction DEC-043, method per METHOD-ROUTER
 
 ## Established
@@ -24,11 +24,11 @@ Coverage/SRC-084 and SYN-084 cover IN-0105 in full. SYN-085, ENDO-025, VRF-053 a
 
 Coverage/SRC-086 and SYN-086 cover IN-0106 in full. SYN-087, ENDO-026, VRF-055 and DEC-052 cover placement. Coverage/SRC-087, VRF-056 and DEC-053 cover three Forecast readings and a guide task at docs c59ebc842206a6ce209c2b08d9810c27b5e9bfc6. Current Science population 96.
 
-Coverage/SRC-088 and SYN-088 cover IN-0107 in full. SYN-089 and ENDO-027 propose three distinct readings. The source experiments remain bounded by SYN-088.
+Coverage/SRC-088 and SYN-088 cover IN-0107 in full. SYN-089, ENDO-027, VRF-057 and DEC-054 establish placement. Keep the 96 earlier bodies intact.
 
 ## Next action
 
-Use ENDO-001 to 004, SYN-088 to 089 and the exact prior publication. Challenge ordinary support without a fit, sign reversal with intact sources and unchanged pair with altered search. Decide placement before assembly.
+Use ENDO-027, SYN-088 to 089 and VRF-042. Form the economic support, seasonal revision and selected association examples, the guide task and reverse coverage. Then check their actual edition under 18.
 
 ## Open routes
 
