@@ -20,11 +20,12 @@ For a first reading, follow one question across products. For a particular formu
 | Start with | Follow the case |
 | --- | --- |
 | A number to interpret | [A charge on incorrect amounts](#a-recipient-can-explain-a-charge-but-still-has-a-wrong-amount) · [A displayed zero](#a-zero-after-a-refresh) · [A missing national series](#the-national-book-is-larger-but-a-series-is-missing) · [One lending result](#one-search-result-and-an-empty-quarter) · [A revised briefing](#one-briefing-and-three-checks) |
+| A revision to explain | [The first affected edition](#the-right-figures-and-a-late-correction) · [A misplaced explanation](#the-right-sentence-beside-the-wrong-figure) |
 | A measured relationship | [A quarterly share, a seasonal reversal and a peer](#a-quarterly-share-a-seasonal-reversal-and-a-peer) |
 | A result to reproduce | [A missing result](#a-table-survives-but-a-required-result-is-missing) · [A repeated month](#the-same-month-reappears-after-a-restart) · [Three unchanged amounts](#three-unchanged-amounts-after-a-replacement) · [A transferred register](#a-register-balances-but-the-notebook-stops) |
 | A forecast to assess | [An unchanged forecast](#a-revision-leaves-the-forecast-unchanged) · [A changed assessment](#a-correction-changes-the-assessment) · [A second forecast author](#a-second-analyst-prepares-to-issue-a-forecast) · [Feedback after a source returns](#an-earlier-file-returns-before-the-next-forecast) · [A new forecast round](#a-new-forecast-round-and-a-correction) |
 | Work to resume | [A different worker](#a-calculation-moves-to-another-worker) · [An earlier case](#an-analyst-reopens-a-case-before-a-new-release) · [A new participant](#another-participant-takes-over) |
-| A delivery or decision to check | [A lost reply](#a-reply-disappears-during-transfer) · [An unchanged report](#the-report-looks-unchanged) · [Two confirmations and a late review](#two-confirmations-and-a-late-review) |
+| A delivery or decision to check | [A lost reply](#a-reply-disappears-during-transfer) · [An unchanged report](#the-report-looks-unchanged) · [Two confirmations and a late review](#two-confirmations-and-a-late-review) · [A reopened delivery report](#a-reopened-delivery-report) |
 
 ## A table survives but a required result is missing
 
@@ -204,3 +205,11 @@ An analyst sends a register of 150 businesses and a panel that also uses a secon
 1. [Check what the totals can detect](01-Stratbox/04-Inference-and-reconstruction/06-Errors-that-preserve-register-totals.md). Moving one company from micro to small changes the figure even when every reported form total agrees. An independent size count could expose the change.
 2. [Identify what travelled with the register](01-Stratbox/07-Data-roles-and-transformations/07-Compact-records-and-table-identity.md). A date in the filename can be useful. Confirm the issue, the selection and the supporting evidence for the disputed count.
 3. [Read the first failure in each notebook attempt](01-Stratbox/05-Reproducibility-and-cost/06-Failures-hidden-by-an-earlier-stop.md). None reached the supplied material. Saving the second table before a new offline trial changes what the recipient can recompute. It cannot settle the earlier classification dispute.
+
+## A reopened delivery report
+
+After a restart the desktop shows four jobs ended out of six and three timely deliveries confirmed out of six. Each order has one job and one delivery due. Does any one order have both properties?
+
+1. [Check which local files survived](04-Desktop/02-Feedback-and-error-recovery/06-Interrupted-saves-of-local-history.md). Even matching labels at the ends of the save can conceal a replacement in the middle. If every label matches, [check the original capture](03-Engine/02-Coordination-and-failure-models/04-Consistent-snapshots-and-replay.md) as well.
+2. [Reconstruct the reporting population](03-Engine/01-Authority-and-work-lifetime/05-Delivery-by-a-deadline.md). With the same six orders and cutoff, at least one order must qualify on both counts. Replace one member in the second population. Now the two positive lists can be disjoint.
+3. Return to the six orders in the delivery example. At 10:15 recover a receipt for C proving acceptance at 09:59. Which conclusion about the 10:00 deadline changes? Before sending anything again, [identify the effect still in doubt](03-Engine/02-Coordination-and-failure-models/02-Transfer-and-notification.md).
