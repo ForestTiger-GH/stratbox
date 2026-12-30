@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SYNTHESIS
-- Phase Reconcile numerical, statistical and selection claims
-- Subject IN-0107 and the existing measurement, revision and comparison readings
-- Work 10, RESEARCH_CORPUS_SYNTHESIS
-- Practice Knowledge Engineering & Synthesis
+- Stage VERIFICATION
+- Phase Examine the added time series group and the economic comparison
+- Subject SYN-089 and architecture/ENDO-027 against the existing Science edition
+- Work 14, KNOWLEDGE_PRODUCT_ARCHITECTURE_REVIEW
+- Practice Evaluation, Verification & Challenge
 - Inputs T and V per sources/SRC-007, records direction DEC-043, method per METHOD-ROUTER
 
 ## Established
@@ -24,11 +24,11 @@ Coverage/SRC-084 and SYN-084 cover IN-0105 in full. SYN-085, ENDO-025, VRF-053 a
 
 Coverage/SRC-086 and SYN-086 cover IN-0106 in full. SYN-087, ENDO-026, VRF-055 and DEC-052 cover placement. Coverage/SRC-087, VRF-056 and DEC-053 cover three Forecast readings and a guide task at docs c59ebc842206a6ce209c2b08d9810c27b5e9bfc6. Current Science population 96.
 
-Coverage/SRC-088 and SYN-088 cover IN-0107 in full. Source trials remain reported only.
+Coverage/SRC-088 and SYN-088 cover IN-0107 in full. SYN-089 and ENDO-027 propose three distinct readings. The source experiments remain bounded by SYN-088.
 
 ## Next action
 
-Compare SYN-088 with VRF-042 and SYN-076, 079, 081 to 087 at the current publication. Challenge equal labels on incompatible measures, changes of profile versus origin and reuse of a validation block in ranking. Assign missing arguments under 13 with explicit reader tests.
+Use ENDO-001 to 004, SYN-088 to 089 and the exact prior publication. Challenge ordinary support without a fit, sign reversal with intact sources and unchanged pair with altered search. Decide placement before assembly.
 
 ## Open routes
 
