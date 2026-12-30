@@ -1,0 +1,17 @@
+# The notice and the next request
+
+Work 15 amendment to the existing current Desktop guide in 03-How/04-Desktop/04-Local-history-and-restart. The returning analyst wants the outcome of an earlier request. A second operator can have a history export with different evidence. Apply DEC-001, 009, 064 and 069, ENDO-002 §3, ENDO-004 and the continuity tasks in verification/ENDO-001. Use the actual post-entry client, its local history and its relationship to an earlier case. Keep the existing operating limits. The controller assigns this to the existing guide because the risk arises at the point of launching a new request while looking for an old one.
+
+Starting text as in coverage/EVD-004 at 84753bd4d9b024bff1359c392a4a220dc042494c. Use synthesis/EVD-008 ccaf34d83e843e0f6113c8f30a56a948953134d1, SYN-109 §§2–4 and coverage/EVD-002 to 004. W and V share the relevant code. Keep H for the analytical example. No change of pairing or claim about the deployed configuration. Proposed docs ab2eab19f0007117197921af43cc9834fb34dfd7, article c59c59aa019cab3963617adfb0e44be9139d999b and Desktop guide 3b5503d814a5fb2cdf0042ca6e15508aa83de083.
+
+| Task and route | Contribution from synthesis/EVD-008 and limit |
+| --- | --- |
+| §2, bottom control | The case and the next request. The catalogue selection, fallback and form belong with the last input check. Identify a new request explicitly in the previous single-click instruction. Opening the earlier case cannot be relied on to set parameters. The ordering at G is excluded. |
+| §3, follow-up | How an assignment creates a notice. A conditional local assignment, its two actions, a missing case, and the difference between a memory change and two separately written lists. The warning about a write precedes the double-click instruction. Keep the read-only stop in §1. |
+| §3, observation after a filter change | Filters, order and blanks. Preserve the existing case predicates and add the different author rules for notices, order, time and empty state. A new success notice can coexist with a failed calculation. The unread flag cannot certify delivery. |
+| §3, other indicators | A clock and a switch. Use the strip, next and last fields, local registration, effect of an absent identifier and reconstruction after restart. A separate service or another participant is outside this observation. |
+| §7, integration reader | Filters, order and blanks. Derive the twelve-event example from the order of the four lifecycle events and two assignment actions. Retain the former export restrictions. A larger page can affect the count even with one permitted case. Outside the example a full account requires checking membership and truncation. |
+
+The assignment panel, case panel and executable request carry independent identities. Direct entries for the three new subheadings expose the change to a reader arriving from the subject. Preserve the original seven section addresses and earlier guide routes. The constructed counts, research chronology, implementation paths, future client alternatives and proposed product changes have no role in this operating guidance.
+
+Producer checked all 134 publication files, 592 references and 40 fragment uses, including each earlier route. Only this guide and its subject index changed. Reopen for changed source behavior, new duties, filter rules, case identity, persistence, runtime pairing, other evidence of actual use or an incomplete reader path. Check the exact revision by 18 and sufficiency for this reading by 19 before admission.

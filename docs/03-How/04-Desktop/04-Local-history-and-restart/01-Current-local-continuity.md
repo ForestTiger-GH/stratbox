@@ -63,7 +63,15 @@ For a single issue, prepare one valid escrow publication dated 1 June 2026 in an
 | Source refresh, `refresh` | Turn it off. | The folder selects offline mode. A saved publication index also selects offline mode and must be an existing `.htm` or `.html` file in the workspace. Clearing both offline fields with refresh off selects update mode. |
 | Output and partial results | Select `XLSX` for `output_format`. Enable `allow_partial` for the comparisons in §6. | A workbook with incomplete coverage may be returned. Clear the partial option if incomplete history must block delivery. |
 
-Use the **→** run control once. Follow the point of refusal before deciding to submit again.
+### Before using the run arrow
+
+**Check the title at the bottom of the window, even if the correct case is open on the right.** Selecting a case changes the case details, logs and artifact list. The bottom card and **Parameters** still belong to the scenario selected for the next request. You can be looking at an old escrow case with regional books ready to run.
+
+On startup Desktop tries the saved scenario. If that entry has disappeared it can select the first registered choice instead. In the full catalogue here the choices are source collection, escrow history, regional books and diagnostics. All four have a single step. The **Cascades** panel can be empty.
+
+For a new request, choose the intended scenario explicitly. Check its title and every relevant value in **Parameters**, including the advanced fields. The bottom summary keeps at most two comma-separated parts, so a list of dates can crowd out another setting. A valid edit can be remembered before you run anything. If you are looking for an earlier result, leave the arrow alone and continue with §3.
+
+For the new escrow request, use the **→** run control once. Follow the point of refusal before deciding to submit again.
 
 - A busy window refuses another scenario. A closing window stops accepting work. A blank required result directory can return you to the parameter form before case creation. Saved preferences alone show no submission.
 - After case creation the worker can reject an unavailable workspace, duplicate workbook dates, a refresh request with offline files, an out-of-range issue or a path outside the root. The case and step can already show a start. Inspect the step message. A specific rejection during request construction or preflight precedes analytical submission. Correct that input before trying again.
@@ -87,6 +95,25 @@ Select the original card in the center history. In the case panel compare scenar
 Selecting another case changes the view. It sends no cancellation. The worker checks for results and progress with a half-second sleep between unfinished polls. The display can skip unchanged observations. A percentage requires an exact positive logical command total. An open total, different update revisions or a missing estimate prevents a reliable time-to-completion inference. Even all commands settled can leave result confirmation outstanding.
 
 A case and step key prevents repeat submission under that key in the same live client. A fresh case or client can bypass that protection. A new run changes the delivery identity even with identical inputs. Losing the window or access to it supplies no proof that an independent process accepted responsibility for the work.
+
+### A completed assignment beside a missing case
+
+A notice under **Success** can mean that someone marked a local review assignment complete. The calculation itself can have failed. Look for the case card with the scenario title, status and steps. The notice shows an author label, time and message. A matching title and minute can occur on more than one attempt.
+
+1. Check **Assignments** on the left. A queued case with an author ID can create a review assigned to that author. In standalone development the case can have no author ID, so no automatic review appears.
+2. **Opening an active assignment can write history.** If you have permission to change local history, double-clicking an active row records an update notice and requests the linked case where available. The assignment can remain active. With no matching case the drawer can still show the previous one. Check the scenario, author, steps and run ID again. For read-only inspection use an authorized copy of the records outside this interaction.
+3. **Complete selected** changes the local assignment and can add a success notice. It checks neither the result nor anyone else's review. An interrupted save can leave the notice on disk while the assignment is still active on return. Do not mark a review complete just to find a missing run.
+
+Use **All** and check the participant restriction on cases. A selected participant can narrow the case list while notices from other authors remain. **Mine** can show notices with no author ID even when it finds no cases. A case can display its finish time even though Desktop sorts it by creation time. Look earlier in the list too. A general ready message can fill an empty view.
+
+Desktop keeps the last **100 events** by recorded creation time for this view, then selects system, background and assignment notices and applies the notice filter. Even events that never appear separately in chat can push a notice out. The limit applies to this event selection. The case card list uses a different selection and the event count in **Case** includes all retained events linked to that case. See §7 for the separate history export.
+
+Two more local indicators can survive differently from the case.
+
+- **Background.** Enabling an item can put it on the strip and save a notice while the process remains idle. Check the last and next run fields. The switch alone schedules no work here. All three switches start disabled when the local stores are rebuilt, even if a notice about enabling one survives.
+- **Participants.** Refresh can update the current participant's time locally. A failed case can add to a participant's count. Restart rebuilds the list without counting every saved case again. An online label proves no remote contact or receipt of an assignment.
+
+If the original case or result remains uncertain, follow §5. Check access under §7 before investigating or making any change.
 
 ## 4. Cancellation and window closure
 
@@ -157,5 +184,11 @@ If paths coincide, evidence conflicts or you need to establish exactly which byt
 A review assignment, workspace digest or previously visible case grants no access rights. If permission has been revoked, stop reading, opening, cancelling and repeating work under the former permission. Refer the unresolved outcome to a currently authorized operator. A stale card cannot establish present access, continued execution, cancellation or delivery.
 
 For an authorized integration reader, the bounded history projection `stratbox-windows.case-history/1` relies on the caller to supply currently visible case IDs. It filters by that set and pages cases in reverse store order. The default is 25 from offset zero, with page sizes from 1 to 100. `total_cases` counts allowed cases and `next_offset` continues the case list. The event and artifact lists each stop at ten times the requested page size. Neither has a separate continuation here.
+
+### Why chat and export differ
+
+Consider one authorized case with twelve stored events in order. Four mark the start and end of the case and its single step. The analyst then opens its active assignment seven times and marks it complete once. Assume there are no later events and the chat filter admits all notices.
+
+The **Case** panel reports twelve events for this one case. Chat can show eight assignment notices. With a page size of one the export takes the first ten events linked to the selected case, starting at the earliest. That leaves room for just six openings. The completion is missing. A page size of two with only this case authorized can include all twelve events. With more cases the event allowance is shared across the page. A hundred newer events elsewhere can remove all eight notices from chat while the case and its linked events remain in storage.
 
 A returned case can carry run, action, phase, outcome, coverage and diagnostic codes. An artifact entry gives a recorded delivery name, role, digest and size. The projection omits local paths and free-text event bodies. It neither rechecks file bytes nor decides whether supplied permissions are still valid. An absent row can reflect filtering, paging, a missing reference or lost history. An empty page cannot answer whether some other user ran the task or whether an earlier delivery still exists.

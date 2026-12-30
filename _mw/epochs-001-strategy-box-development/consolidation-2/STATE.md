@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage CURRENT_STUDY
-- Phase Clarify what a local notice tells the returning analyst
+- Stage VERIFICATION
+- Phase Check the original case, the notice and the next launch
 - Subject Desktop current guide §§2–3 and 7
-- Work 15, CURRENT_HOW_ASSEMBLY_AND_RECONSTRUCTION
-- Practice Knowledge Engineering & Synthesis
+- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
+- Practice Evaluation, Verification & Challenge
 - Inputs T and V per sources/SRC-007, P per sources/SRC-009, R25, R26c and M1 per sources/SRC-011 to 014, R27 per sources/SRC-015 to 016, earlier research per sources/SRC-003, 004, 006, 010 and 012, method per METHOD-ROUTER
 
 ## Established
@@ -26,11 +26,11 @@ Coverage/SRC-105 and SYN-105 account for IN-0048. SYN-106, ENDO-033, VRF-070 to 
 
 Sources/SRC-015 to 017, coverage/SRC-107 and SYN-107 account for IN-0113. Compared 19,261 positions across four public workbook and matrix pairs. Of 105 substantive texts at R27, 70 have whole-text assignments including the addition below. The remaining 35 earlier texts are still open. SYN-108, ENDO-034, VRF-073 and DEC-070 authorise the Science formation only. Coverage/SRC-108 records the resulting 117 Science articles at docs 3a48a1c6838e1593fffbc008ce4eae60012fb433 with the limited reading verified in VRF-074 and accepted in DEC-071.
 
-Coverage/SRC-109 and SYN-109 account for IN-0009 against Windows at 959e9c4c and V. The four registered scenarios differ despite matching totals. Cancellation and file replacement changed. Local assignment notices, participant labels and background preferences can disagree with a case. Synthesis/EVD-008 establishes the distinction between the assignment, case, displayed notice and next submission in the local foreground client.
+Coverage/SRC-109 and SYN-109 account for IN-0009 against Windows at 959e9c4c and V. The four registered scenarios differ despite matching totals. Cancellation and file replacement changed. Local assignment notices, participant labels and background preferences can disagree with a case. Synthesis/EVD-008 establishes the distinction between the assignment, case, displayed notice and next submission in the local foreground client. Coverage/EVD-005 binds the amended guide and index at docs ab2eab19f0007117197921af43cc9834fb34dfd7.
 
 ## Next action
 
-Apply synthesis/EVD-008 to the existing current guide and Desktop index under DEC-001, 009, 064 and 069. Resolve the changed selection, write on opening, missing reference and event limits. Verify the exact text under 18 then 19. Resume IN-0028 at 0668c3af7cec9862e638ad1b3f74b8f847404fca line 1.
+Review coverage/EVD-005 and the changed text against synthesis/EVD-008 and the direct W and V routes. Rebuild the selection and event examples. Apply 19 separately for the returning reader and retain earlier entry and recovery limits. Resume IN-0028 at 0668c3af7cec9862e638ad1b3f74b8f847404fca line 1.
 
 ## Open routes
 
