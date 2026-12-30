@@ -6,7 +6,7 @@ This guide covers local foreground work in Strategy Box Windows `0.2.1` at `4348
 
 ## Contents
 
-1. Launch options and the workspace that holds the run.
+1. Launch options, managed startup refusal and the workspace that holds the run.
 2. An offline workbook request and the points where it can be refused.
 3. Case identity, progress and loss of the live view.
 4. Cancellation and the effect of closing the window.
@@ -20,13 +20,34 @@ Use the original installation, runtime history and workspace for recovery. Confi
 
 | Entry | Action | Check |
 | --- | --- | --- |
-| AppDock | Open the managed Desktop application in its assigned environment. | The entry checks the activation context, world, surface, package bindings and shared environment. A configuration refusal can exit with code 2 before the window opens. Check the activation and bindings with the environment owner. |
+| AppDock | Check the pairing below before opening Desktop in its assigned environment. | The entry checks the activation context, world, surface, package bindings and shared environment. A configuration refusal can exit with code 2 before the window opens. Check the activation and bindings with the environment owner. |
 | Standalone development | Outside an active AppDock context, use `python -m stratbox_windows --standalone-dev-root "C:\Analysis"` with your approved directory in place of the example. | The supplied directory is the workspace. A present AppDock activation takes precedence. Without either input startup fails. Switching entry routes can change where Desktop looks for history. |
-| Diagnostics | Use `--diagnose` for the AppDock check or `--no-gui` for ordinary diagnostics with the appropriate launch inputs. | A completed diagnostic prints JSON and exits with 0 for success or 2 for failure. It skips building the analytical scenario list. Even a successful managed preflight can leave the chosen workspace unavailable. A successful check alone cannot establish that the workbook request will run. |
+| Diagnostics | The managed check uses the same entry with `--diagnose`. Use `--no-gui` for ordinary diagnostics with the appropriate launch inputs. | A completed diagnostic prints JSON and exits with 0 for success or 2 for failure. It skips building the analytical scenario list. Even a successful managed preflight can leave the chosen workspace unavailable. A successful check alone cannot establish that the workbook request will run. |
+
+### Managed startup refusal
+
+**Check the runtime context even if the connector passed.** The connector and the surface launch declaration use version `4.0`. The actual input at launch is a separate document labelled `3.0`. Windows `0.2.1` at `4348d8f3` and `152986be` has the same reader. A context conforming to the public AppDock schema at `dc88d341`, passed directly to that managed entry, cannot reach the application. This conclusion concerns those revisions. The version label alone cannot identify your installation.
+
+The reader checks fields before it checks the required bindings. Look for the first reported error. The following cases assume the earlier checks passed.
+
+| Reported problem | What it means for this launch |
+| --- | --- |
+| Unsupported `workspace.data_root_identity` | With status `available` the schema requires both a path and this identity. The reader rejects the identity. This refusal gives no evidence that the directory or its contents are damaged. |
+| Unsupported `incarnation` and `world_instance_id` under `node` | The schema permits this pair together. The reader accepts neither name. A node without these extra fields can get farther. |
+| Unsupported `payload_digest_policy` in `runtime_packages` | The schema requires that field on **every** package. The reader rejects it even when the package names and digest strings are correct. |
+| Missing runtime binding | The schema permits an omitted or empty package list. Desktop requires both `stratbox-core-python` and `stratbox-windows-python` in one environment. With no packages it reports the missing core binding first. |
+
+The last two rows cover every package list allowed by this schema. A change of directory alone cannot resolve the conflict. A missing or unreadable context, wrong world or surface, and inconsistent bindings can also cause refusal on their respective paths.
+
+**Read the message as well as the exit code.** At this early refusal the entry prints an error and exits with `2` before the window opens. Even `--diagnose` produces no application JSON report on that branch. A completed diagnostic with a JSON report and code `2` reached a later check. A managed preflight that reports success in degraded mode can still lack a usable workspace.
+
+Record the entry used, both revisions and the failing field or binding name. Ask the environment owner to confirm a compatible pairing. Keep the supplied context intact. Switching to a development root can lead to different history. This entry refusal starts no new case through that invocation. An earlier request can still need investigation under §5.
+
+### Workspace after successful entry
 
 Desktop declares Python 3.11 or later, PySide6 6.6 or later and the core extras `http`, `dataframe` and `excel`. The escrow task also lists `excel-legacy` among its local extras. Verify support for the actual workbook format. The Desktop package declaration alone leaves that extra unconfirmed. Passing the managed entry checks cannot verify installed package contents.
 
-In Settings, open the workspace page. Compare the **workspace root**, schema, data root selector and status. In a managed session a selected data root can override the activation selection. A schema can derive a workspace below a selector. Use the resulting workspace root for every path below. Availability means the directory exists. A schema's writable flag alone gives no evidence that a write will succeed.
+Managed startup reads the context again when constructing the application environment. If the selection changed, verify it before any new work. In Settings, open the workspace page. Compare the **workspace root**, schema, data root selector and status. In a managed session a selected data root can override the activation selection. A schema can derive a workspace below a selector. Use the resulting workspace root for every path below. Availability means the directory exists. A schema's writable flag alone gives no evidence that a write will succeed.
 
 The local client uses the SHA-256 digest of the resolved root path string as its workspace identifier. Moving a tree can break the match. Replacing the contents at the same path can preserve it. Check the original data and access separately.
 
@@ -77,7 +98,7 @@ The worker can stop before the step or after preflight and before submission. Af
 
 ## 5. Restart and interrupted history
 
-Return to the same authorized environment and output location. On startup Desktop loads its local case, event, artifact, log and assignment lists. It checks queued and running cases and any case with an interrupted execution view. **This is a result lookup.** It does not resume a thread or submit a replacement.
+Return to the same authorized environment and output location. If managed startup stops before the window opens, check §1 first. That refusal leaves the earlier outcome unresolved. On startup Desktop loads its local case, event, artifact, log and assignment lists. It checks queued and running cases and any case with an interrupted execution view. **This is a result lookup.** It does not resume a thread or submit a replacement.
 
 If the card has disappeared, switch the saved top filter to **All** and check the author selected in **Participants**. Match the original scenario, time and run ID if known. A case that changed from running to warning can now appear under **Success** and be absent under both **Running** and **Errors**. Its presence there gives no assurance of a successful run.
 
