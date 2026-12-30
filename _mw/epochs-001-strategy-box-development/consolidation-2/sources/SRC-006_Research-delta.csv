@@ -1,0 +1,9 @@
+intake_id,group,relative_path_uri,git_blob,bytes,prior_same_path_id
+IN-0102,G016,06-consolidation-and-additional-research/RESE-017_Harmonised-Universe-editions-and-portable-analytical-execution.md,72952f773e903b84fae59e44d74ff2e5a213ba04,192807,
+IN-0103,G016,06-consolidation-and-additional-research/RESE-018_Economic-search-and-series-selection.md,fc00d1b191fbd4925505fb389181f160accb469c,119237,
+IN-0104,G016,06-consolidation-and-additional-research/RESE-019_Release-calendars-and-revision-impact.md,b6250ab6400fff8c446f38a3552799fca1ecf72b,112094,
+IN-0105,G016,06-consolidation-and-additional-research/RESE-020_User-defined-indicators-and-change-analysis.md,84965431927e6f12dace03f6844958d0dc009141,120240,
+IN-0106,G016,06-consolidation-and-additional-research/RESE-021_Recurring-forecast-rounds-and-team-review.md,1d1fb2611c3a38e3d5256e37eff6c84e00257fc9,110910,
+IN-0107,G016,06-consolidation-and-additional-research/RESE-022_Standard-calculations-seasonal-adjustment-and-related-series.md,506c9fdd74be693d753e5e40d0d39f54d5a08925,137807,
+IN-0108,G016,06-consolidation-and-additional-research/RESE-023_Methodology-notes-for-Universe-and-wiki.md,83615400388c382876d46e5d1bf4b500de768281,100533,
+IN-0109,G016,06-consolidation-and-additional-research/RESE-024_Portable-methodology-files-and-code-bindings.md,10dada1e1b6e74472fed3f9b1c6fee4f25e158bf,104838,
