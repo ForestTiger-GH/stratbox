@@ -544,6 +544,7 @@ def test_hosted_fetches_only_pinned_public_source_once(cells, tmp_path, monkeypa
     with ZipFile(content, "w") as files:
         files.writestr(prefix + "/src/stratbox/sdk/notebook_source.py", "# sample")
         files.writestr(prefix + "/pyproject.toml", "[project]")
+        files.writestr(prefix + "/LICENSE", "Original notice")
         files.writestr(prefix + "/docs/other", "unused")
     fetch = Mock(return_value=BytesIO(content.getvalue()))
     monkeypatch.setattr(request, "urlopen", fetch)
@@ -551,6 +552,7 @@ def test_hosted_fetches_only_pinned_public_source_once(cells, tmp_path, monkeypa
         root = ns["_hosted_source"](tmp_path)
         assert root == tmp_path / prefix and not (root / "docs").exists()
         assert (root / "pyproject.toml").is_file()
+        assert (root / "LICENSE").read_bytes() == b"Original notice"
     fetch.assert_called_once()
     assert fetch.call_args.args[0].endswith("/zip/" + ns["REVISION"])
     (root / "src/stratbox/sdk/notebook_source.py").write_text("changed")

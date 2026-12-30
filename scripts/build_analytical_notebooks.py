@@ -17,6 +17,10 @@ from stratbox.sdk.analytical.catalog import TASKS as SPECS
 
 
 DEFAULT_PARALLELISM = 4
+NOTICE = (
+    "© 2026 ForestTiger-GH. All rights reserved. "
+    "See `LICENSE` in the Stratbox source for terms."
+)
 
 
 def _parallelism(task):
@@ -309,7 +313,7 @@ def _hosted_source(home):
                 folder, _, name = row.filename.partition("/")
                 if folder != root.name or row.is_dir():
                     continue
-                if name != "pyproject.toml" and not name.startswith("src/stratbox/"):
+                if name not in ("pyproject.toml", "LICENSE") and not name.startswith("src/stratbox/"):
                     continue
                 total += row.file_size
                 if (total > 256 * 1024**2 or "\\" in name or row.external_attr >> 28 == 10
@@ -927,7 +931,9 @@ def _cell(kind, source, identifier):
 
 
 def _write_notebook(path, task, revision, sources):
-    sources = (*sources, ('markdown', DIAGNOSTIC_TITLE), ('code', DIAGNOSTICS))
+    (_, introduction), *steps = sources
+    sources = (('markdown', f'{introduction}\n\n{NOTICE}'), *steps,
+               ('markdown', DIAGNOSTIC_TITLE), ('code', DIAGNOSTICS))
     notebook = {
         'nbformat': 4, 'nbformat_minor': 5,
         'metadata': {
@@ -992,7 +998,7 @@ To regenerate this set, use the notebook builder with `--trial` and the target r
 
 ''' if trial else ''
     readme.write_text(
-        '# Stratbox analytical notebooks\n\n'
+        f'# Stratbox analytical notebooks\n\n{NOTICE}\n\n'
         f'Target core revision: `{revision}`.\n\n{trial_intro}'
         f'## [Regional mart]({REGIONAL_FILENAME})\n\n'
         "Open a clean notebook in Python 3.11+ with the required libraries available. In Jupyter use a trusted Git source configured by the host. The environment supplies the data space. Choose Run All. Use one session per task. Hosted Colab can fetch the pinned public sources on a fresh online run. "

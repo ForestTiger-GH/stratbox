@@ -25,7 +25,11 @@ def test_identical_source_delivery(tmp_path, trial):
     with ZipFile(target) as bundle:
         assert len(bundle.namelist()) == 8
         for p in first:
-            assert bundle.read("notebooks/" + p.name) == p.read_bytes()
+            raw = bundle.read("notebooks/" + p.name)
+            assert raw == p.read_bytes()
+            intro = "".join(json.loads(raw)["cells"][0]["source"])
+            assert "© 2026 ForestTiger-GH. All rights reserved." in intro
+            assert "`LICENSE`" in intro
     item = first[0]
     doc = json.loads(item.read_bytes())
     doc["cells"][0]["source"].append("local note")

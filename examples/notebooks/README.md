@@ -1,6 +1,8 @@
 # Stratbox analytical notebooks
 
-Target core revision: `0db2bf2c28e6455faaa27b417838fcf0ff53f253`.
+© 2026 ForestTiger-GH. All rights reserved. See `LICENSE` in the Stratbox source for terms.
+
+Target core revision: `60e396663db5c9c7e929a3fb756f648c4f36bd9f`.
 
 ## First run in the trial set
 
