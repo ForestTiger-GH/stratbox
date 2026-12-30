@@ -161,6 +161,7 @@ def _exercise(path, directory, carrier):
     import os
     os.environ['STRATBOX_DEVELOPMENT'] = '1'
     from stratbox.core.runtime import dependencies
+    from stratbox.sdk.space import DataSpace
     from tests.integration.notebook_tasks.test_build_analytical_notebooks import _scenario
 
     settings, start, review, run, present, diagnose = _cells(path)
@@ -217,7 +218,12 @@ def _exercise(path, directory, carrier):
         exec(run, state)
         exec(present, state)
         exec(diagnose, state)
-        _check_outputs(state, inputs, providers, carrier)
+        # Presentation closes the session. Verify the same saved run as a new reader.
+        completed = state['result']
+        with DataSpace.read_only(state['DATA_ROOT']) as reader:
+            saved = reader.open_result(task, completed.run_id)
+            assert saved.run_id == completed.run_id and saved.snapshot_id == completed.snapshot_id
+            _check_outputs({**state, 'result': saved}, inputs, providers, carrier)
     finally:
         state['client'].close(state)
 
