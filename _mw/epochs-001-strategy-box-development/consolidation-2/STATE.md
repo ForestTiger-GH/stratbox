@@ -2,9 +2,9 @@
 
 - Status ACTIVE
 - Stage SYNTHESIS
-- Phase Reconcile edition identity and analytical portability
+- Phase Reconcile coverage, equivalent selections and session handover
 - Subject Which analytical answer survives a change of representation or session?
-- Work 12, THEMATIC_RESEARCH_SYNTHESIS
+- Work 10, RESEARCH_CORPUS_SYNTHESIS
 - Practice Knowledge Engineering & Synthesis
 - Inputs T and V in sources/SRC-007, S and W for earlier claims, method per METHOD-ROUTER
 
@@ -16,7 +16,7 @@ Coverage/SRC-075, VRF-043 and 044, DEC-039 and 040 cover Stratbox Science 08/05 
 
 ## Next action
 
-Read IN-0102 from line 1 in sources/SRC-006, blob 72952f773e903b84fae59e44d74ff2e5a213ba04. Earlier impact checks covered selected passages only. Bind M and V under SYN-001, follow E, O, H, F, B and U where they change the result. Compare direct owners, SYN-073, VRF-042 and the surviving reading routes.
+Work 12 completed IN-0102 lines 1–1298, including all 35 reference entries. See coverage/SRC-076 and synthesis/SYN-076. Compare the four questions at the end of SYN-076 with SYN-038, 047, 065, 073, 075, VRF-042 and the cited Science owners. Distinguish a missing explanation from an existing answer under an older term.
 
 ## Open routes
 
