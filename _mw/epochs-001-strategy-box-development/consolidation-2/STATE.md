@@ -2,8 +2,8 @@
 
 - Status ACTIVE
 - Stage SYNTHESIS
-- Phase Reconcile failures in notebook execution with the effective inputs
-- Subject IN-0061 in G015 under SYN-001 U, O, B and E
+- Phase Reconcile domain action proposals with actual records and harmonisation
+- Subject IN-0059, the remaining G015 text under SYN-001 O, M, U and E
 - Work 12, THEMATIC_RESEARCH_SYNTHESIS
 - Practice Knowledge Engineering & Synthesis
 - Inputs T and V per sources/SRC-007, research keys per sources/SRC-003, 004 and 006, method per METHOD-ROUTER
@@ -16,11 +16,11 @@ DEC-043, sources/SRC-008, coverage/SRC-078 to 079, SYN-078 to 079, VRF-048 and D
 
 The eight additions IN-0102 to IN-0109 have full text assignments in the coverage records indexed by verification/EVD-025. DEC-041 to 042 and 046 to 057 bind the associated Science uses. The latest three methodology articles, guide task and checks are in coverage/SRC-091 and VRF-060. Independent editorial assurance remains open.
 
-Verification/EVD-025 lists the remaining sources and six-subject checks at 8a6a1903. Coverage/SRC-092 and SYN-092 account for IN-0081 and IN-0080 in full. 44 of the 46 texts then outstanding remain open. VRF-062 and DEC-059 cover the article on source use and both paths. The current reviewed docs tree is f0ac2f36e80269ee7147ddf009fde9985551038a with 103 Science articles.
+Verification/EVD-025 lists the remaining sources and six-subject checks at 8a6a1903. Coverage/SRC-092 and SYN-092 account for IN-0081 and IN-0080 in full. VRF-062 and DEC-059 cover source use on the reviewed docs tree f0ac2f36e80269ee7147ddf009fde9985551038a with 103 Science articles. Coverage/SRC-094 and SYN-094 account for IN-0061 through line 379. 43 earlier texts still require complete assignments.
 
 ## Next action
 
-Read IN-0061 from line 1 through its end using sources/SRC-003. Compare SYN-047, coverage/SRC-047, sources/SRC-007 and the actual notebook, selection and failure paths at T. Distinguish the historical discovery, reported fix and present evidence. Then read IN-0059 from line 1.
+Read IN-0059 from line 1 at the blob in sources/SRC-003. Contrast SYN-025, 038, 074, 079, 092 and DEC-043 with current FNS owners at T. Preserve SYN-094 §§1–2 for Work 10 against SYN-047 and 092. Assess which reader questions remain after comparing existing Science 05/03 and 07/08.
 
 ## Open routes
 
