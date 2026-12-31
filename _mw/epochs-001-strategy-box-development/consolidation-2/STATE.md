@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage CURRENT_STUDY
-- Phase Form the versioned guide to local notification results
-- Subject How can the analyst check a missed notice before another call?
-- Work 15, CURRENT_HOW_ASSEMBLY_AND_RECONSTRUCTION
-- Practice Knowledge Engineering & Synthesis
+- Stage VERIFICATION
+- Phase Check the candidate and then its six current tasks
+- Subject A retained day and pending notice despite a completed journal scan
+- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
+- Practice Evaluation, Verification & Challenge
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 022.
 
 ## Established
@@ -16,11 +16,11 @@ Verification/EVD-025 and subsequent coverage through SRC-132 account for the res
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-DEC-097 to 099 and VRF-103 to 105 retain Engine 02/07 and Desktop recovery. SRC-022 confirms the cut. Coverage/SRC-132 and SYN-127 assign IN-0030. Synthesis/EVD-021 establishes that a returned subscription can be caught up with pending items. VRF-106 and DEC-100 admit ENDO-045 for assembly only.
+DEC-097 to 099 and VRF-103 to 105 retain Engine 02/07 and Desktop recovery. SRC-022 confirms the cut. Coverage/SRC-132 and SYN-127 assign IN-0030. Synthesis/EVD-021 establishes that a returned subscription can be caught up with pending items. How, Stratbox 07/01 at docs 62b86cefafc14c0037ecc6253d47f1d810e54233 and coverage/SRC-133 implement DEC-100. Verify the candidate before relying on its conclusions.
 
 ## Next action
 
-Use synthesis/EVD-021 and DEC-100 to form How, Stratbox 07/01 with the existing three guides. Then check under 18 and 19. Return to IN-0050 from line 1 in sources/SRC-003, blob 0d2cc9226bbc5791143a655c2e304341ef9b9e82. Compare SYN-126 §4 and SYN-127 §§2,4. Challenge paired changes and the actual connection between allowed actions.
+Use DEC-100, VRF-106, synthesis/EVD-021 and coverage/SRC-133. Reconstruct the scan, queue prefix, effect and receipt independently. Review the operator tasks under 19. Return to IN-0050 from line 1 in sources/SRC-003, blob 0d2cc9226bbc5791143a655c2e304341ef9b9e82. Compare SYN-126 §4 and SYN-127 §§2,4. Challenge paired changes and the actual connection between allowed actions.
 
 ## Open routes
 

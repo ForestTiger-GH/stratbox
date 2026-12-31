@@ -2,6 +2,8 @@
 
 ## Current library
 
+[Check a publication notice](07-Monitoring-and-recovery/01-Current-publication-notices.md) in 26.1229.1437. [Read the dispatch report](07-Monitoring-and-recovery/01-Current-publication-notices.md#4-read-the-dispatch-report), [investigate a blocked queue](07-Monitoring-and-recovery/01-Current-publication-notices.md#5-why-does-the-next-notice-never-appear) or [return after a lost reply](07-Monitoring-and-recovery/01-Current-publication-notices.md#6-return-after-losing-the-reply).
+
 [Open a saved banking form result](08-Recipient-verification/01-Current-banking-form-results.md) to compare the requested and observed subjects. [Diagnose a missing date](08-Recipient-verification/01-Current-banking-form-results.md#3-why-is-a-date-missing-from-the-workbook), [verify an earlier workbook](08-Recipient-verification/01-Current-banking-form-results.md#4-verify-the-selected-workbook) or [return to the notebook](08-Recipient-verification/01-Current-banking-form-results.md#6-return-to-the-notebook).
 
 For a single quarter, [prepare both closing amounts](04-Integration-and-calculation/01-Current-quarterly-workflows.md#1-direct-quarterly-conversion). Choose the [local Python function](04-Integration-and-calculation/01-Current-quarterly-workflows.md#11-calculate-directly-in-python) or [SDK preview and invocation](04-Integration-and-calculation/01-Current-quarterly-workflows.md#12-preview-and-invoke-through-the-sdk). The SDK section also explains why an import can mention Forecast before a statistical calculation starts.
