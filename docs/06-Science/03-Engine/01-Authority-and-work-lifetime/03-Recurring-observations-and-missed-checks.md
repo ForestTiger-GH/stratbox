@@ -77,3 +77,4 @@ Keeping each occasion and its disposition costs more than retaining the latest s
 
 - [Acceptance and work lifetime](01-Acceptance-and-work-lifetime.md) examines a single request after contact loss.
 - [Transfer and notification](../02-Coordination-and-failure-models/02-Transfer-and-notification.md) distinguishes a retained result from a delivered message.
+- [Checks with overlapping deadlines](../03-Execution-placement/09-Checks-with-overlapping-deadlines.md) counts the extra observations needed when two reviews can share just one turn.
