@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Challenge numerical witnesses for two sums
-- Subject Stratbox Science 04/07 §2
-- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
-- Practice Evaluation, Verification & Challenge
+- Stage SYNTHESIS
+- Phase Which competing amounts can an unfinished search still rule out?
+- Subject Stratbox, inference from partial comparisons
+- Work 12, THEMATIC_RESEARCH_SYNTHESIS
+- Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 037.
 
 ## Established
@@ -16,11 +16,11 @@ Sources/SRC-035 joins 113 issued keys, 112 current representations, seven guides
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-Use DEC-105 to 167, VRF-114 to 194, coverage/SRC-151 to 194, coverage/EVD-021 to 023, SYN-137 to 168 and sources/SRC-036,037. SYN-151 §§1–4 retains both host arrangements and SYN-161 §§1–4 preserves the P01 and A01 conditions. Coverage/SRC-168,169,171,173,175,177,178,180,184,187,190,192 assign 63 of the 197 G025 texts in SRC-036 at 1,2,5,10,11,14,16,17,19,20,23,24,35,115,119,126,131,143,149,156–158,160,163,171,173,182,183,184,186,187,193–199,201,219–222,224,228,230–233,240–242,249 and 259–268. Recheck MAC-10 and MAC-12 before using a historical result. Keep 117,167,236,247,248 in separate reading scopes. Retain verification/EVD-035 to 040, synthesis/EVD-043 to 049 and ENDO-061 to 073. SYN-163 §3 and SYN-164,165 recover the Forecast agreement cases. SYN-166 §3 corrects two earlier test populations. EVD-049 and coverage/SRC-191 with VRF-190 to 192 and DEC-164,165 establish the two reference guides. SYN-167 and coverage/SRC-192 reconcile four G025 and twelve earlier SORS texts. Keep §3 on unfinished comparisons for a separate challenge of Stratbox Science 04/03 and 04/05, and §4 on scenario inclusion for validation. SYN-168 derives tests for the membership of a residual and the discrepancy in printed totals. ENDO-074, VRF-193 and DEC-166 establish placement at Stratbox Science 04/07. VRF-194 and DEC-167 admit the continuous comparison, membership tests and both routes in coverage/SRC-193. Check the addition at coverage/SRC-194 on numerical witnesses before using it.
+Use DEC-105 to 168, VRF-114 to 195, coverage/SRC-151 to 194, coverage/EVD-021 to 023, SYN-137 to 168 and sources/SRC-036,037. SYN-151 §§1–4 retains both host arrangements and SYN-161 §§1–4 preserves the P01 and A01 conditions. Coverage/SRC-168,169,171,173,175,177,178,180,184,187,190,192 assign 63 of the 197 G025 texts in SRC-036 at 1,2,5,10,11,14,16,17,19,20,23,24,35,115,119,126,131,143,149,156–158,160,163,171,173,182,183,184,186,187,193–199,201,219–222,224,228,230–233,240–242,249 and 259–268. Recheck MAC-10 and MAC-12 before using a historical result. Keep 117,167,236,247,248 in separate reading scopes. Retain verification/EVD-035 to 040, synthesis/EVD-043 to 049 and ENDO-061 to 073. SYN-163 §3 and SYN-164,165 recover the Forecast agreement cases. SYN-166 §3 corrects two earlier test populations. EVD-049 and coverage/SRC-191 with VRF-190 to 192 and DEC-164,165 establish the two reference guides. SYN-167 and coverage/SRC-192 reconcile four G025 and twelve earlier SORS texts. Keep §3 on unfinished comparisons for a separate challenge of Stratbox Science 04/03 and 04/05, and §4 on scenario inclusion for validation. SYN-168 derives tests for the membership of a residual and the discrepancy in printed totals. ENDO-074, VRF-193 and DEC-166 establish placement at Stratbox Science 04/07. VRF-194 and DEC-167 admit the continuous comparison, membership tests and both routes in coverage/SRC-193. VRF-195 and DEC-168 admit the added grid threshold under coverage/SRC-194.
 
 ## Next action
 
-Check the insert in coverage/SRC-194 by deriving the admissible tick count from rounded integers. Challenge both parity branches, zeros and the threshold. Decide use separately. Return to SYN-167 §3 and Stratbox Science 04/03,05.
+Return to SYN-167 §3 with G025 157,228,230 and Stratbox Science 04/03,05. Check the attempted cost rule, lower bounds, joint feasibility and incomplete comparison problem. Form a bounded addition only for missing conclusions. Keep 155,159,200 for full reading after this comparison.
 
 ## Open routes
 
