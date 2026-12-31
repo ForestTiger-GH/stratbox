@@ -1,10 +1,10 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SYNTHESIS
-- Phase Compare movement, accepted work and continuity of reading
-- Subject SYN-001 U, IN-0029 after the visual comparison in SYN-114
-- Work 12, THEMATIC_RESEARCH_SYNTHESIS
+- Stage CURRENT_STUDY
+- Phase Assemble the local reading after a change of position
+- Subject Desktop case history and progress under DEC-073 and DEC-075
+- Work 15, CURRENT_HOW_ASSEMBLY_AND_RECONSTRUCTION
 - Practice Knowledge Engineering & Synthesis
 - Inputs T and V per sources/SRC-007, P per sources/SRC-009, R25, R26c and M1 per sources/SRC-011 to 014, R27 per sources/SRC-015 to 016, earlier research per sources/SRC-003, 004, 006, 010 and 012, method per METHOD-ROUTER
 
@@ -30,9 +30,11 @@ Coverage/SRC-109 and 110 and SYN-109 and 110 account for IN-0009 and IN-0028. Sy
 
 Coverage/SRC-111 to 112 and SYN-111 to 112 account for IN-0043 and IN-0051. A single work revision can leave the subject of confirmation ambiguous. Eight sets of options can imply six distinct delivery terms under two short labels. Rechecked method heads, Windows and all 107 platform specification pairs with no change in the bound scopes. SYN-113 distinguishes fixed and adaptive evidence from grouping inquiries. Architecture/ENDO-035, VRF-077 and DEC-074 permit separate Mobile and Engine Science formation. Coverage/SRC-113 binds the two articles, three guides and 27th Science task to docs 8fd52725b922caa080e9da962971aeb573adab7a. VRF-078 and DEC-075 cover those uses only. Science now has 119 articles. Coverage/SRC-114 and SYN-114 account for IN-0032. Text legibility and the distinction between adjacent surfaces can give different results. A wider row can request a narrower message.
 
+Sources/SRC-018 confirms the unchanged evidence at f82af8a9. Coverage/SRC-115 and SYN-115 account for IN-0029 in full. At R27, 75 of 105 substantive research texts now have full assignments, 30 remain. Synthesis/EVD-010 distinguishes a row count, unread state, progress, actual case and interrupted controls at W and V. No change yet to the guide or to Science.
+
 ## Next action
 
-Resolve IN-0029 at sources/SRC-003 from line 1. Compare SYN-114, SYN-109 to 113 and V, including actual wheel, follow, inspector toggle, terminal and notice paths. Test an interrupted transition and a stable alternative with evidence for the same object. Then assess affected explanatory and user tasks.
+Use synthesis/EVD-010, SYN-114 to 115, coverage/EVD-006 and VRF-076 to amend Desktop How 04/01 and its guide for an analyst returning to an earlier case. Check the exact candidate under 18 and 19. Then test separate Science uses for a reading position and a measure of progress under 13 and 14. Preserve the open U assignments in SYN-001.
 
 ## Open routes
 
