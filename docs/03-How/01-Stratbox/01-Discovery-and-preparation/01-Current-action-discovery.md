@@ -54,6 +54,29 @@ If you have the original snapshot, compare its `identity` with the earlier `cata
 
 If you have only the prepared plan and its original box is still open, try `box.describe_plan(plan)` and inspect the catalogue and plan identities in section 5. A live plan can keep its own selection available to that box. If you have only a printed identifier after restart, you cannot recover the earlier selection from the name alone. Do not start a receive or retention operation to determine whether it ran before.
 
+### Why can the name match and the plan fail?
+
+Compare three things separately. The identifier finds an action in one catalogue. Its definition describes that action. The prepared plan depends on the **whole selected catalogue** and the build.
+
+If you still have two trusted local snapshots, `selected` and `other`, and the earlier `plan`, use this comparison in the same interpreter. It reads the definitions even when a short search result omitted a field.
+
+```python
+name = plan.action_id
+for snap in (selected, other):
+    action = snap.actions.definitions.get(name)
+    print(name, action.fingerprint if action is not None else "absent")
+    print(snap.identity, snap.identity == plan.catalog_identity)
+```
+
+For example, adding a file receipt operation can leave the definition of `operation.timeseries.aggregate` unchanged. The two action fingerprints then agree while the catalogue identities differ. Use the catalogue that matches the plan. To compare the definitions themselves when both exist, use `selected.actions.get(name) == other.actions.get(name)`. Even identical definitions leave the source edition, inputs and runtime conditions to check.
+
+When the catalogue itself failed to form, look at where the repeat occurred.
+
+- Assembly of the standard list rejects any repeated identifier with `catalog.duplicate_id`.
+- A temporary extension compares definitions under that identifier. An equal repeat passes this check. Changing even the summary of the aggregation operation can give `catalog.conflicting_definition`. The extension cannot select a winner by argument order. Two separate catalogues can each have an entry under that name.
+
+For a plan that already exists, [check which catalogue the report describes](#which-catalogue-does-the-report-describe).
+
 ## 2. Diagnose an empty filtered search
 
 First remove the transition filters. Keep only the text query and, if known, one of `command`, `operation`, `scenario` or `cascade` as `kind`. A transition describes one way an **operation** can accept inputs and produce results. Adding `function`, `input_role`, `output_role`, `target`, `use`, `method` or an availability level other than `defined` restricts the search to matching operations. A command can disappear solely because of that restriction.
@@ -178,5 +201,33 @@ Use `tasks` and `scopes` with their own continuations. Keep the outer offset fix
 - A truncated preflight or an unconditional blocked check makes the report inadmissible. Inspect `truncation_reason`, `checks` and `diagnostics`. Resolve missing evidence before relying on the request.
 - A blocked check on a conditional branch alone can leave `admissible` true. Inspect that branch before using it. In the quarterly example even a successful preview defers `readiness.output_acceptance`. The usual status is `conditional`. Compare `report.catalog_identity` and `report.build_identity` with the corresponding fields in the plan view. A preview of the same calculation in another session can use different definitions.
 - If preparation raises, there is no new plan to inspect. A direct preflight of an invalid request can instead return a blocked report with no plan identity. Do not mix an existing plan with new inputs. For `plan.catalog_mismatch`, recover the matching catalogue and build or start a fresh inquiry. After a kernel restart recheck the copy and rebuild the inputs. A newly prepared plan cannot establish what an earlier invocation did.
+
+### Which catalogue does the report describe?
+
+Keep the plan and the report side by side. For the preparation failure below, check `report.checks[0].code` and `report.diagnostics` along with the identities.
+
+| Observation | Interpretation and next step |
+| --- | --- |
+| `box.preflight(plan, snapshot=other)` selected a different catalogue | Expect a blocked preparation check with `plan.catalog_mismatch`. The report names **other**. Its plan and build identities are both `None`. Read the original identities from the plan. |
+| A new box has never seen the temporary catalogue | `box.describe_plan(plan)` can raise `plan.catalog_mismatch`. Preflight without an explicit snapshot can instead report the base catalogue on that failure. A successful search by name in that base leaves the mismatch unresolved. |
+| The catalogue identities agree but the check still fails | Check the build and plan integrity. Preflight can also report `plan.catalog_mismatch` when a command or scope in the plan disagrees with its catalogue. Keep the diagnostic. A successful description alone cannot settle this check. |
+
+If the original trusted snapshot is still available in memory as `selected`, inspect the plan in that scope. This example uses the standard local build.
+
+```python
+from stratbox.sdk import StrategyBox
+
+if selected.identity == plan.catalog_identity:
+    with StrategyBox(snapshot=selected) as reader:
+        if reader.build_identity == plan.build_identity:
+            view = reader.describe_plan(plan)
+            print(view.get("plan_identity"), view.get("trust"))
+        else:
+            print("Different build")
+else:
+    print("Different catalogue")
+```
+
+A description can raise if plan verification fails. If the view is abbreviated, allow more bytes or request smaller task and detail pages. A missing field leaves the comparison open. A build label alone cannot recover the earlier files. If either identity differs or the snapshot was lost, keep the old evidence separate from any new preparation.
 
 Stop here to inspect only. For an intended calculation, [preview and invoke the quarter](../04-Integration-and-calculation/01-Current-quarterly-workflows.md#12-preview-and-invoke-through-the-sdk) after checking the inputs again. If a prior write may have happened, [check the destination and the earlier evidence](../04-Integration-and-calculation/01-Current-quarterly-workflows.md#6-local-publication-and-uncertain-returns) before deciding whether another action is warranted.
