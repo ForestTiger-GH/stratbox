@@ -2,7 +2,7 @@
 
 - Status ACTIVE
 - Stage VERIFICATION
-- Phase Audit the standalone task and its source reports
+- Phase Recheck repaired coverage against the issued archive guide
 - Subject Stratbox Current How 02/03
 - Work 19, CURRENT_STATE_COVERAGE_CLOSURE_AUDIT
 - Practice Evaluation, Verification & Challenge
@@ -20,11 +20,11 @@ Use DEC-105 to 193, VRF-114 to 224, coverage/SRC-151 to 218, SYN-137 to 188 and 
 
 SYN-151 and 161 retain the two host arrangements and P01, A01 conditions. SYN-163 to 169 retain Forecast agreement, corrected test populations, scenario inclusion and record grades. Preserve coverage/EVD-021 to 023, verification/EVD-035 to 040, synthesis/EVD-043 to 054 and ENDO-061 to 086. For current operations use EVD-049 to 054 and DEC-165,175,179,181,187. For reports and interrupted writes use SRC-209 to 212 with SYN-180 to 183 and VRF-214 to 218. At d1a64b5e SRC-213, VRF-220 and DEC-189 establish the bounded Engine argument at 03/08.
 
-SRC-214 and SYN-185 reconcile five early readings, the original references at 246.3, the older and current Windows paths and all 55 uses of 53 proposed checks. SYN-186, ENDO-085, SRC-215, VRF-221,222 and DEC-190,191 establish Mobile Science 01/04 at 34150af5 for the final display after overlapping corrections. SRC-040, coverage/SRC-216, SYN-187 and EVD-054 compare the four earlier changes and seven G025 texts with their distinct implementations. Keep the 5, 8, 14, 16 and 37 case populations separate. SYN-188 and ENDO-086 assign two separate inquiries on current delivery and recovering earlier issues. VRF-223 and DEC-192 admit both assignments for formation. SRC-217 maps Stratbox Science 02/08 and its two entrances at b7a2aef0. VRF-224 and DEC-193 establish that bounded result. SRC-218 assigns the current directory guide and eight new entrances for review.
+SRC-214 and SYN-185 reconcile five early readings, the original references at 246.3, the older and current Windows paths and all 55 uses of 53 proposed checks. SYN-186, ENDO-085, SRC-215, VRF-221,222 and DEC-190,191 establish Mobile Science 01/04 at 34150af5 for the final display after overlapping corrections. SRC-040, coverage/SRC-216, SYN-187 and EVD-054 compare the four earlier changes and seven G025 texts with their distinct implementations. Keep the 5, 8, 14, 16 and 37 case populations separate. SYN-188 and ENDO-086 assign two separate inquiries on current delivery and recovering earlier issues. VRF-223 and DEC-192 admit both assignments for formation. SRC-217 maps Stratbox Science 02/08 and its two entrances at b7a2aef0. VRF-224 and DEC-193 establish that bounded result. SRC-218 assigns the current directory guide and eight new entrances for review. At 2c47fe07 the final repair exit is line 254. SRC-218 now includes that line and the asynchronous identity binding.
 
 ## Next action
 
-Review the issued guide under 19 and 18 using SRC-218 and the direct owners in SRC-216. Challenge the independent May comparison, projected requests, source effects after partial and strict delivery, and the recovered result. Decide permitted reliance separately.
+Use the corrected SRC-218 through line 254 and the unchanged article at 2c47fe07. Verify the article and audit its coverage under 18 and 19. Compare source eligibility, strict and partial delivery and the distinct storage effects.
 
 ## Open routes
 
