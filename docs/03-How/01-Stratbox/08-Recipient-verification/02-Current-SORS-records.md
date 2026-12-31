@@ -83,6 +83,23 @@ The first three are short labels. Two calculations with identical settings can s
 
 For this derived group `ref.metadata["source_sha256"]` refers to the **calculation result**. Compare original digests in `inputs` by role. Compare `ref.sha256` for one file. Use the space, exact member key and group receipt for the saved edition. Keep separate evidence for which attempt delivered it and when a recipient had access.
 
+### Classifier evidence in a saved table
+
+To compare two saved results, take these three values from each table. This step uses the returned table alone.
+
+```python
+def classifier_fields(t):
+    return tuple(t.semantics[field] for field in (
+        "classifier", "classifier_sha256", "classifier_snapshot"
+    ))
+```
+
+The first field identifies the family, here `reference.okved2`. The next identifies the bytes of its `data` file by digest. The third identifies the normalized family definition, including declarations for `meta` and `structure`. Look here even when the source workbook vector agrees.
+
+If the family and data match and only the snapshot differs among these three fields, a changed companion declaration is one possible explanation. The strict model includes the classification evidence. A different family basis can change its label even with identical main data. Compare the original definitions to identify what changed. Without them the cause remains open.
+
+Opening the saved result checks the stored group and selected tables. It does not repeat the original classification read. If you also have a local installation, compare the tuple above with the three fields printed by [the OKVED2 reader](../02-Collection-and-decoding/02-Current-reference-readers.md#4-reading-okved2-codes-and-companions). Agreement supports a present match to the recorded evidence. It cannot date an installation or identify a particular attempt.
+
 ## 4. Coverage of a region and activity
 
 All six tables describe the `CORPORATE_TOTAL` portfolio. Amounts are stocks in **millions of rubles** (`unit="RUB"`, `scale=1000000`). For example, 12 in `overdue.source_fx` is 12 million rubles in the foreign currency and precious metals category. The overdue amount is already included in debt. Adding it again counts it twice. Adding stocks across dates does not measure new loans.
@@ -105,6 +122,36 @@ Check the returned row's `period`, region and class names, `metric`, `portfolio_
 The `full` scope accounts for every combination in this population. For two regions and three classes there are six rows. Five accepted values and one unavailable value give six rows, one unavailable key and `coverage.complete == False`. The coverage lists contain identifiers. Find the affected coordinates in the rows. For a subtotal that needs all six, withhold the full subtotal even if the five known balances happen to add to zero.
 
 The recorded controls are `source_vector`, `fixed_point` and `feasibility`. They concern the inputs and calculation. A reader still needs to check the required cells and their evidence. This profile qualifies the records for analysis. Further use as model inputs or release to others requires a separate basis.
+
+### Two meanings of Other
+
+When comparing the class rows with a published subtotal, first check its level. In the category table built for this version, the same label `PUBLISHED_OTHER` has two memberships.
+
+| Level | Classes in Other | Count |
+| --- | --- | --- |
+| National, by class | 80, 84, 87, 88, 96, 97, 98, 99 | 8 |
+| Federal district, by section | All classes in sections N, O, Q, S, T and U, covering the national eight plus 77, 78, 79, 81, 82, 86, 94 and 95 | 16 |
+
+For example, class 86 has its own national line and falls in the district residual. Class 87 falls in both residuals. With exact amounts, complete disjoint districts, the same portfolio, metric and date, and these assignments, the sum of district residuals includes the extra eight classes. To compare it with national Other, add their national balances to national Other first. If one balance is missing, the full comparison needs more evidence. Allow separately for publication rounding.
+
+A further check applies when inspecting the calculation that maps traditional activities to OKVED2. Its district residual takes the complement of the section codes observed across the corporate district input grid. Compare those codes with A through M, P and R. If they differ, rebuild the membership from the actual grid. Replacing P with Q throughout would keep the number of named sections unchanged but add 85 and remove 86, 87 and 88 from the residual. This illustrates the membership rule alone. A saved list of 88 classes cannot establish which sections appeared in that grid.
+
+If you also have the interpreted source bundle for the calculation, the following check compares the two district memberships. It reports added and removed **classes** relative to the table above. It cannot check omissions confined to a single district.
+
+```python
+def district_changes(bundle):
+    grid = bundle.federal_district_okved2_grid
+    observed = set(grid["activity_code"].astype(str)) - {"PUBLISHED_OTHER"}
+    declared = set("ABCDEFGHIJKLMPR")
+    classes = bundle.okved2_classes_grid
+    def other(sections):
+        outside = ~classes["section_code"].astype(str).isin(sections)
+        return set(classes.loc[outside, "class_code"].astype(str))
+    expected, actual = other(declared), other(observed)
+    return sorted(actual - expected), sorted(expected - actual)
+```
+
+For the P to Q substitution the result is `(["85"], ["86", "87", "88"])`. For an unexpected change, check the section labels for each district and metric before using a subtotal. Keep the saved figures and the evidence of the difference together.
 
 ## 5. Zero, point or unavailable?
 
