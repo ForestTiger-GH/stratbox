@@ -1,0 +1,27 @@
+# Which completed check can the reader name?
+
+**Work 18 · PASS on Engine Science 01/08 at 09fdf9eee935ca8bd3d6d21e26bfccd6857bd083.** Article 4637c7fe6ee860e800c7ae282aca4d2b85d37c5b, Engine guide d01ef7da71e8e35c17ee6bed511972df98d14afd and Science guide 354a5127806464efa200f4a3ece5942a204b4718. Scope DEC-139, coverage/SRC-170. Same editor using a separate route, slot-first generation and discrimination by opposing pairs. No independent reviewer, execution of software under study, installation or deployment evidence.
+
+## 1. Cold reading and counterexamples
+
+Read the two paths with only publication material. From a lost reply establish that the event is a check finishing for the one request, regardless of the finding. The two disconnections overlap in 3–5. The first and third rows in §2 let each check finish with someone still connected in at least one history. No named check is essential even though two finishes are. From Engine item 22 the first table alone supplies the constraints. Removing one of the three slots from the evidence can leave two. Reporting two of them empty contradicts the records. An observed finish need not mean the host was reachable for other work. Neither reader has to consult a deployment proposal.
+
+Take the histories of §2 before consulting the inputs. The first and second differ only on E. An observer restricted to confirmation of all five finishes cannot distinguish them. The third has the same number as the first with both pairs reversed. The browser case changes the population. For a transfer after the checks, the event whose outcome must still be established is receipt at its destination. Prior acceptance remains relevant even when there were no visible updates. No inference of cancellation or survival of an individual process.
+
+## 2. Selecting slots before names
+
+Pass once through slots 1 to 8. At each position leave it empty or choose any remaining letter. Retain all histories containing all five letters. This gives 6,720 possibilities before applying the windows from lines 23–27. Exactly 80 pass. Group by the four occupied slots of A through D with the order removed within each pair. The sets at lines 62–66 partition the 80 into five equal parts. Their counts for two and three respectively are (0,16), (12,4), (12,4), (12,4), (0,16). Every E column agrees. No finish is forced in any one gap slot. Each can be empty in 12 histories.
+
+Repeat with 4 occupied by another client. Of the 80 histories, 24 have one unattended finish and 56 have two. With that client in 3 and 4, 12 histories have none and 68 have one. For the faster worker generate the 32,768 unrestricted ordered assignments of slots to the five letters and allow at most two at a time. Of the 516 meeting capacity and windows, 3,35,136,204,119,19 permit respectively zero through five unattended finishes. Compare both admitted sets with independent generation by the windows first. Both agree item by item. The factual limit on concurrency must be justified separately.
+
+## 3. Opposite answers after the same inquiries
+
+Pair each of the 36 two-finish histories with each of the 44 three-finish histories. For each of these 1,584 pairs record every slot where the replies differ. A fixed list succeeds exactly when it intersects every such set. Examine all 256 subsets of the eight slots. With exact labels 41 subsets succeed. With only occupancy 39 succeed. In each case the only success of size at most three is the set 3,4,5.
+
+For each first slot group these opposite pairs by their common first answer. A second question can always work precisely when, in each group, there is some slot distinguishing every pair in that group. Empty groups need no second question. With names only a first inquiry at 4 works. Coarsening to empty, A/B/E and C/D also leaves 4 as the only winning start. Occupancy alone gives no winning start. Test the actual rules at 91–98 on all 80 histories with each of the two richer first replies. They settle the correct count in all 160 applications. If the C or D branch asks about 3 by mistake, the guaranteed occupied position can yield a false count of three. A right answer about another run or a withheld reply does not meet the assumptions.
+
+## 4. Source and publication return
+
+Reverse from §§1,5 to each of the five research uses and the historical host scope in SRC-170. Direct support for §§2–4 is the explicit finite argument, recoverable without the earlier terminology. Figures about an installed product, a duty to progress, API choices and independence of the historical proposals were excluded. The candidate preserves the relevant lifetime and recovery distinctions without adopting those other claims. Repeating the publication screen of verification/EVD-035 on 162 pages gives 26 hits with the new explanation. The two proposed routes now answer the common-gap question. Existing owners still answer obligations, elapsed time, rendering, placement, clock and reader authority separately.
+
+Both guides preserve every earlier line. Recount 162 pages, 1,574,955 bytes, 920 references, 689 directed pairs, 188 fragment uses and 135 Science articles. Check the two new incoming links, all five related destinations, heading uniqueness, table widths, root reachability, Science alone and the remainder with Science hidden. No defect found. Reopen for changes in these routes or the consumer, the evidence assumptions in SRC-170, additional authoritative material or an adverse independent result. No layer or whole-corpus verdict.
