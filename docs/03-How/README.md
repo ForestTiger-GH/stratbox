@@ -2,6 +2,7 @@
 
 ## Current behavior
 
+- [Frank RG regional observations](01-Stratbox/08-Recipient-verification/03-Current-Frank-RG-observations.md) show how to check the individual dates and recover a retained table from a named request.
 - [Regional credit records](01-Stratbox/08-Recipient-verification/02-Current-SORS-records.md) explain which SORS tables a local read checks and why the same execution label can lead to different editions.
 - [Saved DBF conversions](01-Stratbox/02-Collection-and-decoding/01-Current-DBF-conversions.md) explain how to read a preservation file, investigate a missing issue and distinguish a full transfer from full coverage.
 - [Provider discovery and activation](06-Plugins/) covers source packages, installed declarations, notebook startup and a conflict after an empty lookup.

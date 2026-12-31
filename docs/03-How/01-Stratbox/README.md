@@ -2,6 +2,8 @@
 
 ## Current library
 
+[Check a Frank RG result](08-Recipient-verification/03-Current-Frank-RG-observations.md). [Identify the regional table and metric](08-Recipient-verification/03-Current-Frank-RG-observations.md#2-three-names-and-two-kinds-of-date), [check the four positions](08-Recipient-verification/03-Current-Frank-RG-observations.md#check-the-four-positions), [explain a failed selection](08-Recipient-verification/03-Current-Frank-RG-observations.md#5-why-did-the-selection-fail) or [read the retained rows](08-Recipient-verification/03-Current-Frank-RG-observations.md#a-whole-table-was-retained).
+
 [Open a saved SORS result](08-Recipient-verification/02-Current-SORS-records.md). [Verify one table or all six](08-Recipient-verification/02-Current-SORS-records.md#2-one-table-or-the-entire-edition), [compare labels](08-Recipient-verification/02-Current-SORS-records.md#3-matching-execution-labels), [interpret a zero or an exact value](08-Recipient-verification/02-Current-SORS-records.md#5-zero-point-or-unavailable) or [recover after a lost reply](08-Recipient-verification/02-Current-SORS-records.md#6-recovery-after-a-lost-reply).
 
 [Inspect a saved DBF conversion](02-Collection-and-decoding/01-Current-DBF-conversions.md). [Explain a partial result](02-Collection-and-decoding/01-Current-DBF-conversions.md#3-why-is-a-strict-run-partial), [verify a CSV pair](02-Collection-and-decoding/01-Current-DBF-conversions.md#4-check-one-csv-and-its-companion), [compare downloads with replay](02-Collection-and-decoding/01-Current-DBF-conversions.md#5-what-can-another-reader-receive) or [investigate a banking reader refusal](02-Collection-and-decoding/01-Current-DBF-conversions.md#6-why-can-a-banking-calculation-decline-the-pair).

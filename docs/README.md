@@ -6,6 +6,8 @@ Start with the [scientific foundations](06-Science/). Follow a reported amount i
 
 ## Recovering local work
 
+[Check a Frank RG regional comparison](03-How/01-Stratbox/08-Recipient-verification/03-Current-Frank-RG-observations.md). Both dates and both regions can appear in the result while neither region has two balances.
+
 [Verify a saved SORS balance](03-How/01-Stratbox/08-Recipient-verification/02-Current-SORS-records.md). Open an earlier regional credit result and distinguish a rounded zero from an unresolved amount.
 
 [Check a saved DBF conversion](03-How/01-Stratbox/02-Collection-and-decoding/01-Current-DBF-conversions.md). Two CSV downloads can be the entire usable result for one month while the next month is missing.
