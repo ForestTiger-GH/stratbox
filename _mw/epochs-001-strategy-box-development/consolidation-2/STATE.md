@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Test Engine Science on separately observed inputs
-- Subject Admissible time choices, abstention and changed information
-- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
-- Practice Evaluation, Verification & Challenge
+- Stage HOW
+- Phase Compile a versioned guide to the current loader
+- Subject Provider discovery and activation in a trusted checkout
+- Work 15, CURRENT_HOW_ASSEMBLY_AND_RECONSTRUCTION
+- Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 027.
 
 ## Established
@@ -16,11 +16,11 @@ Verification/EVD-025 and subsequent coverage through SRC-145 account for the res
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-Keep DEC-105 to 114 and VRF-114 to 127 on SDK inspection, forecast and provider claims and current Desktop at docs 70d4e9b51b6088eddb1b29bb70bebefbda1b01ab. Coverage/SRC-143 to 145 and SYN-131 to 133 reconcile IN-0023, 0020 and 0022 with the planned hosts. Synthesis/EVD-031 identifies a cached empty lookup. After verification/EVD-030 the placements ENDO-052 and 053 separately address joint feasibility and current discovery. VRF-128 and 129 with DEC-115 admit both placements for formation only. Coverage/SRC-146 binds Engine Science 03/06 and both entrances, docs c2c043047dcb7dbb5c1556d758064bbd45e743e9, pending 18.
+Keep DEC-105 to 114 and VRF-114 to 127 on SDK inspection, forecast and provider claims and current Desktop at docs 70d4e9b51b6088eddb1b29bb70bebefbda1b01ab. Coverage/SRC-143 to 145 and SYN-131 to 133 reconcile IN-0023, 0020 and 0022 with the planned hosts. Synthesis/EVD-031 identifies a cached empty lookup. After verification/EVD-030 the placements ENDO-052 and 053 separately address joint feasibility and current discovery. VRF-128 and 129 with DEC-115 admit both placements for formation only. Coverage/SRC-146 binds Engine Science 03/06 and both entrances, docs c2c043047dcb7dbb5c1556d758064bbd45e743e9. VRF-130 and DEC-116 limit reliance to two-window comparisons.
 
 ## Next action
 
-Read the two entrances and 03/06 under DEC-115. Reconstruct the timing and capacity comparison, failure and refusal counts, stale cases, and test the cycle criterion independently including sparse and disconnected populations. After admission return to ENDO-053 and VRF-129 under 15.
+Apply DEC-115 and DEC-116, ENDO-053, VRF-129 and synthesis/EVD-031. Prepare one Plugins current article, root and How entries and short subject guide. Verify the exact text and six jobs under 18 and 19. Then read IN-0013 from line 1.
 
 ## Open routes
 
