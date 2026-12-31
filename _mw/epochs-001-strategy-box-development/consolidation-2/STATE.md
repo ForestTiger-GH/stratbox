@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage CURRENT_STUDY
-- Phase Check the actual inspection route for a source cascade
+- Stage KNOWLEDGE_ARCHITECTURE
+- Phase Review the local source cascade inspection tasks
 - Subject Which requested issue supplied a returned dataset?
-- Work 06, CURRENT_STATE_BOUNDED_STUDY
-- Practice Analysis & Modeling
+- Work 14, KNOWLEDGE_PRODUCT_ARCHITECTURE_REVIEW
+- Practice Evaluation, Verification & Challenge
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 025.
 
 ## Established
@@ -16,11 +16,11 @@ Verification/EVD-025 and subsequent coverage through SRC-140 account for the res
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-DEC-101 covers publication inquiries, DEC-103 the two feeds and DEC-105 SDK discovery. DEC-107 covers bounds on evidence for a new reader. DEC-109 admits the six inspections in Stratbox How 05/01. Coverage/SRC-140 and SYN-130 reconcile IN-0011. Synthesis/EVD-028 distinguishes the two source cascade paths and the ordinals of compact values. VRF-122 and 123, DEC-110 and 111 admit Forecast Science 01/05 at coverage/SRC-141 on docs 74e2b102c091bc47872152b109f4a969ad360899.
+DEC-101 covers publication inquiries, DEC-103 the two feeds and DEC-105 SDK discovery. DEC-107 covers bounds on evidence for a new reader. DEC-109 admits the six inspections in Stratbox How 05/01. Coverage/SRC-140 and SYN-130 reconcile IN-0011. Synthesis/EVD-028 distinguishes the two source cascade paths and the ordinals of compact values. VRF-122 and 123, DEC-110 and 111 admit Forecast Science 01/05 at coverage/SRC-141 on docs 74e2b102c091bc47872152b109f4a969ad360899. Synthesis/EVD-029 binds inspection of a specific result to the original request. ENDO-051 proposes the six tasks.
 
 ## Next action
 
-Complete the local SDK caller view of synthesis/EVD-028. Trace the member, port, ordinal and permitted result after preparation, filtering, failure and release. Compare material and scenario requests and the current guide at Stratbox How 05/01. Return to 13 for any uncovered reading. Preserve IN-0023 for a full assignment.
+Test ENDO-051 against synthesis/EVD-028 and 029, DEC-109 and 111. Resolve whether the guides in Stratbox How 01,05 and 08 already suffice. Check return after lost evidence. Preserve IN-0023 for full reading.
 
 ## Open routes
 
