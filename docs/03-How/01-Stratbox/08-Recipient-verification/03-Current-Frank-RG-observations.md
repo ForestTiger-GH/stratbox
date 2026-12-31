@@ -201,6 +201,7 @@ If only the filtered goal survived, look for a separately retained original or c
 
 ## Related reading
 
+- [Current Frank RG directory archives](../02-Collection-and-decoding/03-Current-Frank-RG-archives.md) covers selecting the original workbook and verifying a local ZIP before interpreting figures.
 - [Current banking form results](01-Current-banking-form-results.md) covers a different task and its requested subjects.
 - [Current SORS records](02-Current-SORS-records.md) explains how to check a derived regional balance.
 - [Current work counts](../05-Execution-and-evidence/01-Current-work-accounting.md) distinguishes accepted work from the calls and outputs behind it.

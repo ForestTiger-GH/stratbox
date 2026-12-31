@@ -44,6 +44,8 @@ If a plan fails after a catalogue change, [compare the two definitions](01-Disco
 
 [Compare saved classifier fields](08-Recipient-verification/02-Current-SORS-records.md#classifier-evidence-in-a-saved-table) and [check which classes count as Other](08-Recipient-verification/02-Current-SORS-records.md#two-meanings-of-other) in a SORS result.
 
+[Collect a Frank RG directory](02-Collection-and-decoding/03-Current-Frank-RG-archives.md#2-collect-one-family-without-changing-the-source-files). [Find a missing ZIP](02-Collection-and-decoding/03-Current-Frank-RG-archives.md#why-is-there-no-zip), [verify an issue](02-Collection-and-decoding/03-Current-Frank-RG-archives.md#4-does-the-zip-contain-the-intended-file), [review proposed removals](02-Collection-and-decoding/03-Current-Frank-RG-archives.md#before-confirming-removal), [investigate a failed copy after ZIP delivery](02-Collection-and-decoding/03-Current-Frank-RG-archives.md#after-a-successful-zip-and-a-failed-copy) or [reopen the run](02-Collection-and-decoding/03-Current-Frank-RG-archives.md#6-reopen-a-run-after-an-interruption).
+
 [Check a Frank RG result](08-Recipient-verification/03-Current-Frank-RG-observations.md). [Identify the regional table and metric](08-Recipient-verification/03-Current-Frank-RG-observations.md#2-three-names-and-two-kinds-of-date), [check the four positions](08-Recipient-verification/03-Current-Frank-RG-observations.md#check-the-four-positions), [explain a failed selection](08-Recipient-verification/03-Current-Frank-RG-observations.md#5-why-did-the-selection-fail) or [read the retained rows](08-Recipient-verification/03-Current-Frank-RG-observations.md#a-whole-table-was-retained).
 
 ### Calculate quarterly amounts
