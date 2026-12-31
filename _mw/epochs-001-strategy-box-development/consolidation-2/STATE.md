@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage KNOWLEDGE_ARCHITECTURE
-- Phase Review the reading path for conflicting reports
-- Subject Engine Science and the six consumers of an earlier issue
-- Work 14, KNOWLEDGE_PRODUCT_ARCHITECTURE_REVIEW
-- Practice Evaluation, Verification & Challenge
+- Stage SCIENCE
+- Phase Form the conditional reading after placement review
+- Subject Engine Science 02/08 and two consumer entries
+- Work 16, SCIENTIFIC_KNOWLEDGE_CORPUS_ASSEMBLY
+- Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 035.
 
 ## Established
@@ -16,11 +16,11 @@ Sources/SRC-035 joins 113 issued keys, 112 current representations, seven guides
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-Keep DEC-105 to 130, VRF-114 to 148 and coverage/SRC-151 to 165. Preserve the two planned hosts in SYN-137 §2, repeat question in SYN-138 §3 and SYN-141 §4, missing reference in SYN-144 §1 and regional comparison in SYN-145 §2. DEC-130 admits Desktop Science 01/06 §6 and its routes. Use SYN-146 for the operating limits of the method comparison and SYN-147 §§1,5 for the joint inquiry that a topic matrix can miss. Verification/EVD-033, SYN-148 and ENDO-058 distinguish recovering an earlier issue from inconsistent accounts and making a new choice.
+Keep DEC-105 to 130, VRF-114 to 148 and coverage/SRC-151 to 165. Preserve the two planned hosts in SYN-137 §2, repeat question in SYN-138 §3 and SYN-141 §4, missing reference in SYN-144 §1 and regional comparison in SYN-145 §2. DEC-130 admits Desktop Science 01/06 §6 and its routes. Use SYN-146 for the operating limits of the method comparison and SYN-147 §§1,5 for the joint inquiry that a topic matrix can miss. Verification/EVD-033, SYN-148 and ENDO-058 distinguish recovering an earlier issue from inconsistent accounts and making a new choice. VRF-149 and DEC-131 admit only the placement.
 
 ## Next action
 
-Review ENDO-058 against SYN-148, verification/EVD-033, Engine Science 02/06 and 07, Plugins 02/04, Forecast 03/03 and the current task routes. Set the boundary of any 16 assignment. Preserve verification/EVD-025 §2 for non-research inputs.
+Use DEC-131, VRF-149, ENDO-058, SYN-148 and verification/EVD-033. Write the separate article and the direct and six-subject task entries. Test the one-error bound, an unavailable account and the additional inquiry. Send the exact candidate to Work 18.
 
 ## Open routes
 
