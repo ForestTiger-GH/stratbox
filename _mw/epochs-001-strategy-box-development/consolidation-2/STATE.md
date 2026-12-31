@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage HOW
-- Phase Amend the guide to current local restart
-- Subject Desktop 04/01 and its task index
-- Work 15, CURRENT_HOW_ASSEMBLY_AND_RECONSTRUCTION
-- Practice Knowledge Engineering & Synthesis
+- Stage VERIFICATION
+- Phase Check the managed runtime interpretation under 18 then 19
+- Subject Desktop How 04/01 section 5 and index under coverage/EVD-016
+- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
+- Practice Evaluation, Verification & Challenge
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 029.
 
 ## Established
@@ -16,11 +16,11 @@ Verification/EVD-025 and subsequent coverage through SRC-153 account for the res
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-Keep DEC-105 to 117 and VRF-114 to 132. Coverage/SRC-148 to 150, SYN-134 and 135, DEC-118 to 120 and VRF-133 to 136 cover selection and saved technical issues. Coverage/SRC-151 and SYN-136 assign IN-0014, including exclusions, and separate a batch acknowledgement from evidence of simultaneous visibility. Verification/EVD-031, ENDO-055 and DEC-121 led to Plugins Science 02/06. Coverage/SRC-152 passed VRF-138 under DEC-122. Coverage/SRC-153 and SYN-137 reconcile IN-0054 with both planned host profiles and the actual managed entry. Synthesis/EVD-034 distinguishes last activity from a saved execution.
+Keep DEC-105 to 117 and VRF-114 to 132. Coverage/SRC-148 to 150, SYN-134 and 135, DEC-118 to 120 and VRF-133 to 136 cover selection and saved technical issues. Coverage/SRC-151 and SYN-136 assign IN-0014, including exclusions, and separate a batch acknowledgement from evidence of simultaneous visibility. Verification/EVD-031, ENDO-055 and DEC-121 led to Plugins Science 02/06. Coverage/SRC-152 passed VRF-138 under DEC-122. Coverage/SRC-153 and SYN-137 reconcile IN-0054 with both planned host profiles and the actual managed entry. Synthesis/EVD-034 distinguishes last activity from a saved execution. Coverage/EVD-016 has a candidate explanation of the shutdown fields.
 
 ## Next action
 
-Apply ENDO-004 to the managed runtime record in synthesis/EVD-034. Explain how a clean end can still show resumable, when the chosen and active cases differ and how to verify the result independently. Verify by 18 and 19. Return to IN-0042 at c3689ec26afe9aeef80742ba2ab3f75bd2d721d5.
+Compare the five runtime updates at V with the reader instructions and verify how the next window uses the snapshot. Include case selection after success, missing records and possible mismatch with the active case. Resolve admission separately. Continue IN-0042 at c3689ec26afe9aeef80742ba2ab3f75bd2d721d5.
 
 ## Open routes
 

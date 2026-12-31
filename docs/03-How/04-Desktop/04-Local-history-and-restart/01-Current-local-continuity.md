@@ -14,6 +14,7 @@ This guide covers local foreground work in Strategy Box Windows `0.2.1` at `4348
    Check why a notice under Mine can appear on the incoming side.
 4. Cancellation and the effect of closing the window.
 5. Restart, interrupted cases and missing references.
+   Interpret a session marked resumable after a clean exit.
 6. Result coverage and verified file opening.
 7. History limits and loss of access.
 
@@ -258,6 +259,23 @@ For an operator with access to the original analytical workspace, the core looku
 Desktop stores its five history files under `runtime/history` in the managed application storage area, or under `.stratbox_windows/system/runtime/history` relative to the standalone development root. This location is separate from the analytical profile used for core lookup. Check the original storage selection if the history looks empty.
 
 The five history files are replaced separately. A damaged list can appear empty, a malformed row can be skipped and a missing case ID can be regenerated. A missing case, event or assignment therefore cannot rule out a core run. No single save covers both histories.
+
+### Does resumable mean the run will continue?
+
+**A clean exit can leave `resumable=true` beside a fresh heartbeat.** If the managed window opened and you may inspect the original session record, look at `state_kind`, `clean_shutdown` and `active_view` together. After a normal GUI shutdown Desktop writes `shutdown`, `true` and `closed`. That write updates `heartbeat_utc` and can retain the flag set when the window opened. Even a failed case can be followed by this combination.
+
+This record is optional. Standalone development has no managed session writer. In a managed session the activation can supply a `runtime_state_ref` for the file. If you have an authorized copy, check it before reopening the window. Startup itself can replace the clues below. A missing, unreadable or outdated record leaves the outcome open.
+
+| Clue in the runtime record | What can produce it |
+| --- | --- |
+| `active_job` names a scenario | Desktop writes the scenario ID before asking the coordinator to create a case. |
+| `active_job` names case B while `surface_state.last_case_id` names A | B is active when someone opens A. The recorded case status describes A. After submission the active field can hold a case ID. Neither field supplies the analytical run ID. |
+| `active_job` is empty | The worker can have finished, or someone can have selected a scenario while work continued. |
+| `surface_state.last_outputs` is empty | Opening a case can clear this list even if that very case just returned a workbook. The recent artifact list can include files from other cases. |
+
+For example, B returns a workbook. You select B again and close the window normally. The record can show a clean end, a resumable session and no last outputs. **Check the workbook under B's run ID** using [the original delivery](#which-run-supplied-the-file). A second click on the run arrow would request new work.
+
+On return, if the event store is empty, the readiness notice can quote the saved scenario title, fall back to the last operation title or give general instructions. A scenario selection alone can supply that title. Check [the current choice](#before-using-the-run-arrow) separately. Use the lookup table above for the previous case, even if a notice names exactly the task you expected.
 
 ## 6. Result coverage and file handoff
 
