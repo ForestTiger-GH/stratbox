@@ -10,6 +10,7 @@ The examples compare hypothetical mandates for one live proposal. They assume th
 2. Compare three majorities on one ballot.
 3. Derive the number of qualifying ballots.
 4. Test a veto and an incomplete view.
+   Test whether every yes could depend on the same input mistake.
 5. Check what survives a renewed request.
 
 ## 1. Who was asked to decide what?
@@ -66,6 +67,32 @@ Now reveal just two eligible affirmatives in the first two positions. There are 
 To check the bounds, a full majority needs at least one further yes. Excluding the 3³ completions without another yes leaves 37. The present rule adds six cases, one additional participant voting no or abstaining and two absent. The cast rule with no further yes permits just zero or one no, with quorum still required. Zero no gives seven ways to use P and M while excluding three absences. One no gives twelve ways. Adding 19 to 37 gives 56.
 
 None of these counts tells the restricted reader which decision occurred. An authoritative determination for the exact question, governing rule and relevant time can supply that answer without disclosing every individual response. Checking the determination independently may demand stronger access.
+
+### 4.1. Could every yes depend on the same mistake?
+
+Two analysts separately check the calculation supporting a manual forecast of 115. Both use a saved list that still points to 500. The latest eligible observation is already 501. Both can correctly reproduce the original calculation and miss the change. The mistake would be to use the list as evidence that 500 is still current.
+
+Suppose the first two reviewers alone used that list. All five are eligible and hold distinct positions. The vote concerns the fixed packet. A colleague knows the motion passed, but cannot see the ballot. **Must someone outside the pair have voted yes?**
+
+Keep the quorum of three and allow all the attendance and voting choices above, with no veto. For each rule, find the smallest possible number of affirmative votes in a win.
+
+| Majority of | Fewest yes votes | One winning ballot | Must a win include a yes from outside the pair? |
+| --- | --- | --- | --- |
+| The full roster | 3 | Y,Y,Y,M,M | Yes. Two cannot supply three votes. |
+| Those present | 2 | Y,Y,P,M,M | No. Two out of three present suffice. |
+| Decisive votes cast | 1 | Y,P,P,M,M | No. Two abstentions can complete the quorum. |
+
+The bounds follow from a roster of five, attendance of at least three, and the need to beat even zero negatives. The ballots attain them. In this example, **a win guarantees at least one affirmative outside a specified group exactly when the group is smaller than the minimum in the table**. For a smaller group the count forces an outside vote. For any larger group or one exactly at the minimum, put the affirmative positions of the example inside the group. The rules treat all positions alike. A compulsory reviewer or a fixed attendance list could change that argument.
+
+How often is the pair sufficient among the possible ballots? Count wins in which **every** yes comes from that pair. The two need not both support.
+
+- Under the full rule there are none.
+- Under the present rule both must support. Just one other person can attend, either voting no or abstaining. Three choices of person and two answers give six ballots.
+- Under the cast rule, if both support, the remaining three can supply no negatives with at least one present (seven patterns), or exactly one negative with the other two abstaining or absent (twelve). If just one supports, choose that person in two ways. At least two of the other four must abstain and the rest must be absent. There are 6 + 4 + 1 = 11 ways. In total there are 7 + 12 + 2 × 11 = 41 ballots.
+
+These are possibilities, without odds attached. Knowing that all five attended would already raise the minimum for a present majority to three. With the actual ballot Y,Y,N,P,M the cast majority passes entirely on the two votes exposed to the old list.
+
+An outside vote only establishes participation in the majority by someone outside that group. A reviewer who used another list might have consulted the same outdated catalogue. If that is the suspected fault, identify everyone who relied on the catalogue and repeat the test. To check currency, [verify the selection independently](../../01-Stratbox/08-Goals-and-result-evidence/02-Conditions-for-a-shared-read.md#4-independence-of-the-work) against the publication history at the relevant cutoff. Repeating the arithmetic with 500 cannot answer that question. A finding about the original packet also leaves approval of a refreshed attachment open.
 
 ## 5. A new request on identical content
 
