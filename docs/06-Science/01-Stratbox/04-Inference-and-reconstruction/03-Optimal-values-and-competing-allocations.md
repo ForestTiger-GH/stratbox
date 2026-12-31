@@ -66,6 +66,38 @@ Nine wins this contest by 0.75 / 47 over ten. Yet t = u = 0 gives y = 0 at the f
 
 An unfinished calculation for nine could make ten look best among completed results. The unresolved rival can be excluded if a valid lower bound on its cost already puts it beyond the threshold for changing that conclusion. A time limit by itself provides no such bound. Each additional target can require two extremum calculations and a separate cost comparison for each competing bucket. Limiting the search saves work at the cost of a narrower answer.
 
+### When an unfinished comparison is enough
+
+In a separate example only prints ten, eleven and twelve compete. The least costs for ten and twelve are 4 and 7. The calculation for eleven stopped with a feasible choice costing 5 and a proved lower bound of 3. Ten is cheapest among completed results. Eleven could still win. The same record fits a case where 5 is its minimum and one where another way to obtain eleven costs 3.
+
+If the lower bound for eleven rises to 4.2, ten wins by **at least** 0.2 even if the exact cost for eleven remains unknown. Equality is possible. The point costing 5 alone could never establish that margin. It gives an upper bound on the minimum.
+
+The direction of the bound also matters for a budget. A choice costs 4 and may exceed the unrestricted minimum by at most 1. A proved lower bound of 3 on that minimum suffices. Another feasible choice costing 3 leaves open an unrestricted minimum of 2. In that case the first choice would exceed the allowance.
+
+### When only the two neighboring prints need checking
+
+Suppose an assignment printing eleven costs 3. Every assignment printing ten costs at least 3.2 and every one printing twelve costs at least 3.4. Nothing has been reported for thirteen. Consider three additional conditions.
+
+1. Any two feasible assignments can be mixed in any proportion and the mixture remains feasible.
+2. The target amount in a mixture is the same weighted average of the two target amounts.
+3. The cost of the mixture is at most the weighted average of the two costs.
+
+Divisible amounts subject to linear constraints, a linear target and a sum of absolute deviations from fixed amounts satisfy these conditions. The third follows from the triangle inequality. These are convexity conditions on the full comparison. All bounds must cover the entire print interval under the same constraints and cost.
+
+Take any feasible assignment printing thirteen or more. Move from the example printing eleven toward that assignment. Some fraction q of the move, strictly between zero and one, gives a target printing twelve. If the distant assignment costs F, then
+
+**3.4 ≤ (1 − q) × 3 + qF**, so **F ≥ 3 + 0.4/q**.
+
+The same argument going down through ten uses 0.2 in place of 0.4. Thus no distant alternative can beat eleven. If a neighboring print is proved impossible, the same mixing argument excludes every farther print on that side. A failed search for it gives no such proof.
+
+For a sharper check, take the initial hidden amount to be exactly 11. Moving a quarter of the way to 13 reaches 11.5, which prints twelve. The cost at 13 is at least 4.6. A quarter of the way to 9 reaches 10.5, which still prints eleven. Use fractions just **above** a quarter. Each gives the lower bound 3 + 0.2/q for the cost at 9. Taking q down to a quarter gives a bound of 3.8.
+
+Both bounds can be attained. Charge 3 plus 0.4 per unit below 11 or 0.8 per unit above 11. As the amount approaches 10.5 from below, its cost approaches 3.2. Every amount printing ten costs strictly more than 3.2, yet no larger uniform lower bound works.
+
+Now keep all amounts below 12.5 and replace the rest by a single indivisible alternative of 13 costing 2. The evidence for ten, eleven and twelve is unchanged. Thirteen wins. The move to 13 is no longer available in every proportion. A fee that jumps with the printed result can also break the cost condition. A comparison that excludes part of a neighboring interval needs separate evidence for that gap.
+
+These checks can establish a winning print while leaving the cheapest assignment inside it unknown. The exact amount, the cost allowance and the ability to use several winning prints together remain separate questions.
+
 ## 5. A common budget
 
 Take two independent copies of the example, each with its own t and u and six equally weighted copies of the three penalties. The free joint minimum is 2 × 6 × 0.4 = 4.8. Allow one extra unit **in total**. Requiring nine on either target while the other remains free costs an extra
