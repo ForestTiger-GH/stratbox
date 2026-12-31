@@ -1,12 +1,12 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Challenge one stored DBF result
-- Subject Stratbox How 02/01 and its entry and return routes
-- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
-- Practice Evaluation, Verification & Challenge
-- Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 028.
+- Stage SYNTHESIS
+- Phase Assess the public execution boundary
+- Subject G012 IN-0014 and the extent of provider responsibilities
+- Work 12, THEMATIC_RESEARCH_SYNTHESIS
+- Practice Knowledge Engineering & Synthesis
+- Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 029.
 
 ## Established
 
@@ -16,11 +16,11 @@ Verification/EVD-025 and subsequent coverage through SRC-149 account for the res
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-Keep DEC-105 to 117 and VRF-114 to 132 on SDK, Forecast, Desktop, Engine and Plugins. SYN-131 to 133 preserve host alternatives, roles and request continuity. SRC-148 and SYN-134 reconcile IN-0013. DEC-118 with VRF-133 covers Windows selection. Coverage/SRC-149 and SYN-135 account for IN-0012 including exclusions. Synthesis/EVD-033 distinguishes conversion, publication, replay and analytical recovery. ENDO-054 passed VRF-134 with DEC-119. SRC-150 locates the candidate for a saved conversion.
+Keep DEC-105 to 117 and VRF-114 to 132 on SDK, Forecast, Desktop, Engine and Plugins. SYN-131 to 133 preserve host alternatives, roles and request continuity. SRC-148 and SYN-134 reconcile IN-0013. DEC-118 with VRF-133 covers Windows selection. Coverage/SRC-149 and SYN-135 account for IN-0012 including exclusions. Synthesis/EVD-033 distinguishes conversion, publication, replay and analytical recovery. ENDO-054 passed VRF-134 with DEC-119. Coverage/SRC-150 passed VRF-135 and 136 for six reader tasks under DEC-120.
 
 ## Next action
 
-Verify the exact SRC-150 edition under 18 from selection and receipt through physical restoration. Audit the six ENDO-054 tasks independently under 19. Return failures to 15. Then resume the remaining G012 inquiry.
+Apply sources/SRC-029. Read IN-0014 from the start at its SRC-003 version. Assign admitted public questions and exclusions by range. Compare the resulting responsibilities with current evidence and the open Science questions.
 
 ## Open routes
 
