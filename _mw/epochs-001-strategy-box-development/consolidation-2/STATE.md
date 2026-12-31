@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SCIENCE
-- Phase Form the explanation admitted by DEC-086
-- Subject Recovering a decision after the catalogue is lost
-- Work 16, SCIENTIFIC_KNOWLEDGE_CORPUS_ASSEMBLY
-- Practice Knowledge Engineering & Synthesis
+- Stage VERIFICATION
+- Phase Challenge the new Engine Science explanation
+- Subject Recovering release decisions under loss of the register
+- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
+- Practice Evaluation, Verification & Challenge
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 019.
 
 ## Established
@@ -16,11 +16,11 @@ Verification/EVD-025 and subsequent coverage through SRC-122 account for the res
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-Coverage/SRC-122, synthesis/EVD-017 and SYN-121 distinguish an inventory from the choice. VRF-093 and DEC-086 admit the placement in ENDO-040. The prior edition of docs is 5b37121599e4706185b185a962ddaed05c0cc9e9.
+Coverage/SRC-123 records formation under DEC-086. At docs 89eea668a292ebe104a0accd0e8d25468c9be48d Engine 02/06 and two indexes bring Science to 125 articles and 30 tasks. Producer checks only.
 
 ## Next action
 
-Use DEC-086, ENDO-040 and SYN-121 §§2–5 to form Engine Science 02/06. Give the reader an exact way to recover the possible pairs. Integrate both guides. Bind coverage and return the actual edition to 18 for an independent calculation and a reader challenge.
+Derive the possible pairs from the reader jobs in VRF-093. Challenge the table and general count in Engine 02/06 with varying eligibility, order, lost members and changed rights. Check the two guides and preservation against c5a46e6c2e62a98658200a9b12e28eef1398fe30. Return a failure to 16. Decide separately on the checked edition.
 
 ## Open routes
 
