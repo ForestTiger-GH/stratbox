@@ -28,6 +28,7 @@ For a first reading, follow one question across products. For a particular formu
 | A forecast total to explain | [Four divisions and two totals](#four-divisions-and-two-totals) |
 | A forecast to assess | [An unchanged forecast](#a-revision-leaves-the-forecast-unchanged) · [A changed assessment](#a-correction-changes-the-assessment) · [A second forecast author](#a-second-analyst-prepares-to-issue-a-forecast) · [Feedback after a source returns](#an-earlier-file-returns-before-the-next-forecast) · [A new forecast round](#a-new-forecast-round-and-a-correction) |
 | Work to resume | [A different worker](#a-calculation-moves-to-another-worker) · [An earlier case](#an-analyst-reopens-a-case-before-a-new-release) · [A new participant](#another-participant-takes-over) |
+| Two checks sharing limited space | [A schedule without contact](#two-workers-and-one-observation-window) |
 | Two changing sources | [One investigation](#two-feeds-and-one-investigation) |
 | A possible outage | [Two failed workbooks](#two-failed-workbooks-and-a-shared-warning) |
 | A replacement reader | [Four successful comparisons](#four-checks-before-a-reader-change) |
@@ -312,3 +313,11 @@ Both forecasting methods average 100 million. Each has a mean absolute error of 
 1. [Check which event counts](03-Engine/01-Authority-and-work-lifetime/05-Delivery-by-a-deadline.md). A submission can arrive first and become eligible second. Can a display timestamp settle that question?
 2. [Reconstruct the four selections](02-Forecast/01-Assumptions-and-information-sets/05-Selection-by-forecast-arrival-time.md). The editor used B only once. Which record would tell whether the briefing averaged 95, 100 or 105 million?
 3. [Compare time to a usable result and total work](01-Stratbox/05-Reproducibility-and-cost/01-Equivalent-work-and-reuse.md). If a three-minute deadline leaves two cases without both forecasts, [check which cases a score still represents](02-Forecast/01-Assumptions-and-information-sets/03-Rankings-with-missing-forecasts.md).
+
+## Two workers and one observation window
+
+The lending and funding checks for a briefing share three units of temporary space. Each can use the early or late window. A schedule exists for every pair of inputs. Both workers lose contact before choosing.
+
+1. [Check what must be available together](03-Engine/03-Execution-placement/01-Placement-and-capacity.md#4-capacity-at-a-shared-resource). Can either worker rely on its own check fitting?
+2. [Give each worker only its own input](03-Engine/03-Execution-placement/06-Scheduling-with-separate-information.md). Try to satisfy all four cases with rules chosen in advance. What is the best possible result if the workers may hold a proposal but may never submit incompatible times together?
+3. Before granting a reply, [check what the other worker could infer](05-Mobile/02-Constrained-participation/03-Disclosure-across-separate-views.md). Suppose the reply belongs to an earlier briefing. Which check can fail even with enough space?
