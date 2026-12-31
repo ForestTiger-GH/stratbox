@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage HOW
-- Phase Clarify the origin of a personal notice under the existing Desktop guide
-- Subject What does an incoming message in Mine establish?
-- Work 15, CURRENT_HOW_ASSEMBLY_AND_RECONSTRUCTION
-- Practice Knowledge Engineering & Synthesis
+- Stage VERIFICATION
+- Phase Challenge personal attribution in the local case history
+- Subject Which notice was generated and which actor can be inferred?
+- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
+- Practice Evaluation, Verification & Challenge
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 026.
 
 ## Established
@@ -16,11 +16,11 @@ Verification/EVD-025 and subsequent coverage through SRC-143 account for the res
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-DEC-105 to 113 and VRF-114 to 126 establish SDK inspection and the scope of selected forecast and provider claims. Stratbox How 05/02 is admitted at coverage/SRC-142, docs 737f9ece6053ff87dc862d6bf228341c574ea02a. Coverage/SRC-143 and SYN-131 reconcile IN-0023 with the planned host profiles. Synthesis/EVD-030 distinguishes acting category, author filter and actual application decision in local Desktop.
+DEC-105 to 113 and VRF-114 to 126 establish SDK inspection and the scope of selected forecast and provider claims. Stratbox How 05/02 is admitted at coverage/SRC-142, docs 737f9ece6053ff87dc862d6bf228341c574ea02a. Coverage/SRC-143 and SYN-131 reconcile IN-0023 with the planned host profiles. Synthesis/EVD-030 distinguishes acting category, author filter and actual application decision in local Desktop. Coverage/EVD-014 adds this distinction to Desktop How 04/01 at docs 70d4e9b51b6088eddb1b29bb70bebefbda1b01ab for verification.
 
 ## Next action
 
-Apply the existing Desktop scope of DEC-076,095,098 and 099 to synthesis/EVD-030. Amend the current Desktop guide at §3 with an entry and the §7 limit. Verify by 18 and 19. Then take IN-0020 and 0022 as separate full assignments.
+Use coverage/EVD-014, synthesis/EVD-030, VRF-105 and Desktop §§3,7. Vary acting category, current and stored identities, membership and loss of fields. Check 18 and 19 on one candidate. Then take IN-0020 and 0022 separately.
 
 ## Open routes
 

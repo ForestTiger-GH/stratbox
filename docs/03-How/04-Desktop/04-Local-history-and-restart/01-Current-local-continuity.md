@@ -10,6 +10,7 @@ This guide covers local foreground work in Strategy Box Windows `0.2.1` at `4348
    Compare the two diagnostic commands and their effects.
 2. An offline workbook request and the points where it can be refused.
 3. Case identity, progress and loss of the live view.
+   Check why a notice under Mine can appear on the incoming side.
 4. Cancellation and the effect of closing the window.
 5. Restart, interrupted cases and missing references.
 6. Result coverage and verified file opening.
@@ -175,6 +176,23 @@ Two more local indicators can survive differently from the case.
 
 If the original case or result remains uncertain, follow §5. Check access under §7 before investigating or making any change.
 
+### Why is my own notice incoming?
+
+**Mine** filters by the recorded author ID. The side of a message also depends on the kind of actor. In the usual left-to-right layout incoming rows appear on the left. No second user is necessary.
+
+| Record | Why it can appear under Mine | How it appears |
+| --- | --- | --- |
+| Your case, with your current ID | The case author matches you | Outgoing, with a user badge |
+| Startup notice when the event list was empty | Desktop used your current ID | Incoming system notice, possibly with your own account name |
+| Update of your automatic review assignment | The notice carries the assignment author's ID | Incoming system notice. Without a separate display name it says *System*. |
+| Background switch changed locally | This notice has no author ID | Incoming background notice |
+
+With no current user ID, **Mine** can show notices with no author but no cases. With a current ID, notices attributed to a different ID fall outside that filter. System, background and AI notices are always placed on the incoming side. A notice attributed to a user or host user is outgoing only for a matching, known current ID.
+
+A badge describes a display rule. For example, a saved notice with actor kind `ai` and no author label can show **AI** beside *System*. This version can read that category. The scenario launch described here takes its choice and fields from the form. It supplies no evidence of an assistant call, contact with another computer or a decision by someone else.
+
+For a read-only inquiry, use a permitted copy of `events.json` in the [original history directory](#5-restart-and-interrupted-history). Compare the time, body and type of notice. If you can identify one event, check `event_id`, `kind`, `actor_kind`, `author_id`, `author_label` and any `case_id`. An unknown actor kind can be displayed as a system event after loading. The displayed minute and name alone can match several events. A generic prompt can also fill an empty view without an event. If the link to a case is missing or ambiguous, leave it unresolved. Use the case's own status and run evidence for the calculation.
+
 ### Which log belongs to this case?
 
 **An empty log list is normal for the escrow request described here.** This analytical step returns its status without supplying an operation log to the case. Check **Steps** and, where available, **Execution**. A diagnostics scenario can supply an operation log even when it fails. Its presence says nothing about the escrow result.
@@ -301,6 +319,8 @@ A review assignment, workspace digest or previously visible case grants no acces
 For an authorized integration reader, the bounded history projection `stratbox-windows.case-history/1` relies on the caller to supply currently visible case IDs. It filters by that set and pages cases in reverse store order. The default is 25 from offset zero, with page sizes from 1 to 100. `total_cases` counts allowed cases and `next_offset` continues the case list. The event and artifact lists each stop at ten times the requested page size. Neither has a separate continuation here.
 
 ### Why chat and export differ
+
+Each exported event carries its event ID, kind, status, linked case ID and creation time. The acting category, author ID, author label and message body are absent. Even a complete page of these records cannot tell you [which side a notice appeared on](#why-is-my-own-notice-incoming) or who approved a result.
 
 Consider one authorized case with twelve stored events in order. Four mark the start and end of the case and its single step. The analyst then opens its active assignment seven times and marks it complete once. Assume there are no later events and the chat filter admits all notices.
 
