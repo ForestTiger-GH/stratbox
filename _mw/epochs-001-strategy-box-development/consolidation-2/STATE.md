@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Verify the revised Desktop Current How §1
-- Subject When a diagnostic passes with failed checks
-- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
-- Practice Evaluation, Verification & Challenge
+- Stage SYNTHESIS
+- Phase Reconcile the second observability proposal
+- Subject What can retained reports establish about an interruption or a common failure?
+- Work 12, THEMATIC_RESEARCH_SYNTHESIS
+- Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 020.
 
 ## Established
@@ -16,11 +16,11 @@ Verification/EVD-025 and subsequent coverage through SRC-128 account for the res
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-Coverage/EVD-011 binds the revision to synthesis/EVD-019, SYN-124 and the original managed entry conditions. The guide and Desktop index are formed on docs 9fd18774fe0ac66f9b53a6db87894452b1d0e902. Producer checks only.
+DEC-094 and VRF-100 admit the forecast vote comparison. Coverage/SRC-128, SYN-124 and synthesis/EVD-019 account for IN-0019. VRF-101 and DEC-095 admit the Desktop diagnostic reading at docs 9fd18774fe0ac66f9b53a6db87894452b1d0e902 for the stated checks.
 
 ## Next action
 
-Compare the revised §1 to both entries and the Windows package at W and V. Recompute the normal return criteria including degraded mode, test incomplete reports and the write probe, then audit authorized use separately under 19. Route defects to 15. Next read IN-0052 from line 1 against SYN-098 and 124.
+Read IN-0052 in sources/SRC-003, blob 2bca524da78d844b49aa1e12e1a7ce70d2acd944, from line 1. Compare SYN-098 §§1–5, SYN-124 and synthesis/EVD-019. Test a shared condition, a missing recorder reply and the choice of evidence surviving a restart. Reconcile under 10 and use the smallest adequate existing route.
 
 ## Open routes
 
