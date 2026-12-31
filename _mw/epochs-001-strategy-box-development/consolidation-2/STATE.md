@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Check the published inference about shared loss
-- Subject Engine Science 02/07 and the task and subject routes
-- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
-- Practice Evaluation, Verification & Challenge
+- Stage SYNTHESIS
+- Phase Reconstruct the request behind a stop or repeat
+- Subject Execution control, parameter identity and retained effects
+- Work 12, THEMATIC_RESEARCH_SYNTHESIS
+- Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 021.
 
 ## Established
@@ -16,11 +16,11 @@ Verification/EVD-025 and subsequent coverage through SRC-129 account for the res
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-SRC-021, coverage/SRC-129 and SYN-125 account for IN-0052. VRF-102 and DEC-096 admit ENDO-044. Coverage/SRC-130 binds docs b682df48426bd189ee515f921697f74d0edcfebe. Producer checks only. Preserve DEC-094 and 095.
+SRC-021, coverage/SRC-129 and SYN-125 account for IN-0052. VRF-103 and DEC-097 admit Engine Science 02/07 and its routes at docs b682df48426bd189ee515f921697f74d0edcfebe. Preserve DEC-094 to 096 and the limits of VRF-101.
 
 ## Next action
 
-Reconstruct the losses without using the article's count. Check a new task, the cost of excluding each alternative, the no-fit case, a changed interval and permitted disclosure. Compare with docs at 591e2307. Decide separately, then follow the unresolved distinction between execution control and reported progress in IN-0015.
+Read IN-0015 in sources/SRC-003, blob 0cf37ddf3b0b44495a30ec1d31117fc9dfc70671, from line 1. Compare SYN-098, SYN-116, SYN-124 to 125, coverage/SRC-074 and the actual paths at V and T. Test an edited profile, a late withdrawal and a missing effect receipt. Reconcile under 10.
 
 ## Open routes
 
