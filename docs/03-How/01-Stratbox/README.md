@@ -20,6 +20,8 @@
 
 ### Prepare a request and follow its execution
 
+[Look up an analytical task](01-Discovery-and-preparation/02-Current-analytical-task-catalogue.md), [check why ZIP became XLSX](01-Discovery-and-preparation/02-Current-analytical-task-catalogue.md#3-check-what-survives-in-a-managed-plan) or [distinguish the regional pilot from a period edition](01-Discovery-and-preparation/02-Current-analytical-task-catalogue.md#4-distinguish-the-regional-pilot-from-a-period-edition).
+
 [Find an action in the SDK](01-Discovery-and-preparation/01-Current-action-discovery.md). Diagnose [an empty search](01-Discovery-and-preparation/01-Current-action-discovery.md#2-diagnose-an-empty-filtered-search), [check a register extraction](01-Discovery-and-preparation/01-Current-action-discovery.md#3-check-one-extraction-against-the-intended-source), [recover a missing requirement](01-Discovery-and-preparation/01-Current-action-discovery.md#4-recover-details-missing-from-a-short-description) or [inspect a prepared request](01-Discovery-and-preparation/01-Current-action-discovery.md#5-inspect-a-prepared-request).
 
 If a plan fails after a catalogue change, [compare the two definitions](01-Discovery-and-preparation/01-Current-action-discovery.md#why-can-the-name-match-and-the-plan-fail) and [identify the catalogue shown in the report](01-Discovery-and-preparation/01-Current-action-discovery.md#which-catalogue-does-the-report-describe).

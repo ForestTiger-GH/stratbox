@@ -1,0 +1,16 @@
+# Which analytical task will the caller prepare?
+
+Work 15 at b9e6b74aa59fd2b445a58a907edd3ec413b321f7 for DEC-197, VRF-229 and ENDO-088. The non-submitting path is supported by EVD-057 and EVD-056. Preserve implementation and declared consumer uses separately. No guarantee about unspecified imports, installed builds, origin of differences or actual operating outcomes. The intended reader has an ID, a form choice or an open standard local session.
+
+| Stratbox Current How 01/02 | Grounds and disposition | Falsifying inquiry |
+| --- | --- | --- |
+| 1–36 | EVD-057 §1 and action guide §1. One catalogue call and separate identity test. Preserve the supported module spelling for this edition only. | Try the pilot action as a task and the analytical kind as an action filter. Separate import failure from a missing task. |
+| 37–68 | EVD-057 §§1,3 with A/catalog.py 180–320. Each declaration has an output, a coverage population and at least one route-specific choice. Keep the two projections accessible by name. | The thirteen-field pair exposes a substitution that a cardinality test misses. A listed save option can depend on managed capture. |
+| 69–100 | EVD-057 §2 through S/contracts.py and the escrow branch. Compare supplied values with omitted fields before a later refusal or substitution. | Opposite cases of logical equality and effect equality. A changed binding defeats cross-session reuse of a plan. |
+| 101–133 | EVD-057 §4 plus domains/russia/fns/methods/products/requirements.py 3–11 at 8dd5bc5f, cfcdea3970a472b6246b2c6d8e2e6b7e41064ee2. Include the explicit managed pilot, separate dates, partial defaults, registry and period selection. | Resolve the same blank arguments on adjacent dates across month end. Repeat with a pin. |
+| 134–147 | EVD-056 §§2–3, EVD-057 §1 and Desktop Current How 04/01 §2. Keep the three identities and old dependency apart from the later library. | Apply the refresh field directly, then use the form. The two paths have different admissions. |
+| 148–159 | EVD-057 §§1–3. S/planning/review.py 146–162 and S/acquisition/indexes.py 84–112,142–145 at 8dd5bc5f, ae2ca999a0078970805fe276b60b5febd49b68e7, support the discovery caution. | A known task can have written local state before rejecting a field. A refused prepare call alone gives no such run. |
+
+The full lists of optional fields, per-adapter error handling, exact package changes and old composite example remain evidence in EVD-056,057 and SYN-191. They are outside this versioned inspection. No presentation route claims a private API guarantee or supplies a submission recipe. Keep the independent article owners in ENDO-088. Six neighboring files matched their assigned identities before editing. The four added entrances preserve every prior line, including the earlier Desktop recovery example.
+
+The draft adds one article to 192 documents. The 193-file reading view has 1,168 links in 855 directed pairs and 312 fragments. It passes static route, table, heading, reachability and independent reading checks with the archives hidden and a separate pass excluding Science for operating routes. Check actual publication under 19 and 18, including the counterexamples, edition split and limits of observation. Return failed behavior evidence to 06, exposition to 15 and scope changes to 13. No behavior changes or target selection.

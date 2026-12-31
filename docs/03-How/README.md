@@ -13,6 +13,7 @@
 - [Source cascade results](01-Stratbox/05-Execution-and-evidence/02-Current-source-cascade-results.md) show which issue produced each dataset and what a failed member can leave behind.
 - [SDK progress callbacks and worker queues](01-Stratbox/05-Execution-and-evidence/03-Current-execution-observations.md) explain where to resume a journal inspection when the first recorded loss is out of order.
 - [SDK and notebook work counts](01-Stratbox/05-Execution-and-evidence/01-Current-work-accounting.md) explain an avoided call after failure and how to inspect a run after closing its result.
+- [Analytical task options](01-Stratbox/01-Discovery-and-preparation/02-Current-analytical-task-catalogue.md) show which choices the data space fixes and when a regional plan can cover a different month.
 - [Action discovery in the local SDK](01-Stratbox/01-Discovery-and-preparation/01-Current-action-discovery.md) explains why an operation disappears and which checks remain after a plan is prepared.
 - [Stratbox calculations and workbooks](01-Stratbox/) cover direct library use and local files in 26.1229.1437.
 - [Publication notices](01-Stratbox/07-Monitoring-and-recovery/01-Current-publication-notices.md) explain how a failed check can leave a valid date and how to read a pending delivery in the local SDK.

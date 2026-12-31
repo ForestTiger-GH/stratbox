@@ -89,6 +89,8 @@ To check an interrupted request, stay with the original workspace and [identify 
 
 ## 2. Offline escrow history and early refusal
 
+The Windows form uses the standalone task in its specified core. If you are comparing this case with Python output from Stratbox `26.1229.1437`, [match the task and version](../../01-Stratbox/01-Discovery-and-preparation/02-Current-analytical-task-catalogue.md#5-match-a-windows-choice-to-the-correct-library) before applying the managed workbook rules.
+
 For a single issue, prepare one valid escrow publication dated 1 June 2026 in an input directory under the workspace. On the left rail choose **Scenarios**, then select the escrow account history scenario. If the details drawer is hidden, use **⋮** beside the scenario card at the bottom of the center panel. Choose **Parameters** in the right drawer. Control names here are English translations of the window labels. The scenario `scenario.atomic.escrow.history.export` runs one step, `step.main`, for the analytical task `escrow_history`. The field names below identify the underlying settings. Check the full right-hand parameter panel because earlier values can be restored and the center summary abbreviates them.
 
 The startup setting for opening the right panel can be checked while the drawer starts closed. Desktop reads the preferred tab separately. Check the visible tab when you open the drawer. Selecting a valid case can switch it back to **Case**.
