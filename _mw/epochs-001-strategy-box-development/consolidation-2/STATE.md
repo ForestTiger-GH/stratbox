@@ -2,11 +2,11 @@
 
 - Status ACTIVE
 - Stage SYNTHESIS
-- Phase Reconcile authority, restoration and evidence retention under competing histories
-- Subject Engine and Stratbox, G025 244,245 and the related direct owners
+- Phase Check combinations of independently retained histories
+- Subject Engine Science, admissible prefixes for one analytical report
 - Work 12, THEMATIC_RESEARCH_SYNTHESIS
 - Practice Knowledge Engineering & Synthesis
-- Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 037.
+- Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 038.
 
 ## Established
 
@@ -16,11 +16,11 @@ Sources/SRC-035 joins 113 issued keys, 112 current representations, seven guides
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-Use DEC-105 to 175, VRF-114 to 203, coverage/SRC-151 to 201, coverage/EVD-021 to 023, SYN-137 to 174 and sources/SRC-036,037. SYN-151 §§1–4 retains both host arrangements and SYN-161 §§1–4 preserves the P01 and A01 conditions. Coverage/SRC-168,169,171,173,175,177,178,180,184,187,190,192,196,199,200 assign 71 distinct ordinals among the 197 G025 texts in SRC-036 at 1,2,5,10,11,14,16,17,19,20,23,24,35,115,117,119,120,126,131,143,149,155–160,163,166,171,173,182,183,184,186,187,193–201,207,219–224,228,230–233,240–242,249 and 259–268. Recheck MAC-10 and MAC-12 before using a historical result. Keep 167,236,247,248 in separate reading scopes. Retain verification/EVD-035 to 040, synthesis/EVD-043 to 050 and ENDO-061 to 077. SYN-163 §3 and SYN-164,165 recover the Forecast agreement cases. SYN-166 §3 corrects two test populations. EVD-049 and coverage/SRC-191 qualify the reference guides. Keep SYN-167 §4 on scenario inclusion and SYN-169 §1 on the grade change and older readings. DEC-166 to 169 cover residuals and allocations. SYN-170, EVD-050, DEC-170,171 cover the current reuse and delivery guide. SYN-171, ENDO-076, coverage/SRC-198, VRF-200,201 and DEC-172,173 establish the conditions for the file coverage comparison at Stratbox Science 05/08. Coverage/SRC-199 and SYN-172 distinguish run admission, evidence for a successor and the storage checks by owner. Coverage/SRC-200 and SYN-173 recover the original questions in 207 and 223, the two scales and the historical population behind the twelve labels. SYN-174 and ENDO-077 propose a bounded comparison of incomplete correction histories. VRF-202 and DEC-174 admit its location in Stratbox Science 02/07. Coverage/SRC-201, VRF-203 and DEC-175 establish the bounded Science result.
+Use DEC-105 to 175, VRF-114 to 203, coverage/SRC-151 to 202, coverage/EVD-021 to 023, SYN-137 to 175 and sources/SRC-036,037. SYN-151 §§1–4 retains both host arrangements and SYN-161 §§1–4 preserves the P01 and A01 conditions. Coverage/SRC-168,169,171,173,175,177,178,180,184,187,190,192,196,199,200,202 assign 73 distinct ordinals among the 197 G025 texts in SRC-036 at 1,2,5,10,11,14,16,17,19,20,23,24,35,115,117,119,120,126,131,143,149,155–160,163,166,171,173,182,183,184,186,187,193–201,207,219–224,228,230–233,240–242,244,245,249 and 259–268. Recheck MAC-10 and MAC-12 before using a historical result. Keep 167,236,247,248 in separate reading scopes. Retain verification/EVD-035 to 040, synthesis/EVD-043 to 050 and ENDO-061 to 077. SYN-163 §3 and SYN-164,165 recover the Forecast agreement cases. SYN-166 §3 corrects two test populations. EVD-049 and coverage/SRC-191 qualify the reference guides. Keep SYN-167 §4 on scenario inclusion and SYN-169 §1 on the grade change and older readings. DEC-166 to 169 cover residuals and allocations. SYN-170, EVD-050, DEC-170,171 cover the current reuse and delivery guide. SYN-171, ENDO-076, coverage/SRC-198, VRF-200,201 and DEC-172,173 establish the conditions for the file coverage comparison at Stratbox Science 05/08. Coverage/SRC-199 and SYN-172 distinguish run admission, evidence for a successor and the storage checks by owner. Coverage/SRC-200 and SYN-173 recover the original questions in 207 and 223, the two scales and the historical population behind the twelve labels. SYN-174 and ENDO-077 propose a bounded comparison of incomplete correction histories. VRF-202 and DEC-174 admit its location in Stratbox Science 02/07. Coverage/SRC-201, VRF-203 and DEC-175 establish the bounded Science result. Coverage/SRC-202 and SYN-175 recover the distinct grades, faults, host participants and conditions for a coherent restore.
 
 ## Next action
 
-Begin with both complete readings 244 and 245, the source routes at SRC-036 and the return from SYN-172 §4. Separate the actual local profile from a prospective shared host. Check the existing Engine and Plugins recovery owners before selecting the next scientific or current-use result.
+Use SYN-175 §3 and coverage/SRC-202. Compare a common backup with combinations from separate histories. Derive and challenge the strongest recoverable set and the consequence of one extra copy. Check adjacency with Engine Science 02/04,05, Plugins 02/04 and Desktop 02/06. Keep 146 and SYN-172 §4 for actual local behavior.
 
 ## Open routes
 
