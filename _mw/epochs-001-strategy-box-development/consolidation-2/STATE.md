@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SCIENCE
-- Phase Explain which completions must fall inside the common gap
-- Subject Engine Science 01/08 and two existing reader paths
-- Work 16, SCIENTIFIC_KNOWLEDGE_CORPUS_ASSEMBLY
-- Practice Knowledge Engineering & Synthesis
+- Stage VERIFICATION
+- Phase Reconstruct the five finish times and the cost of further evidence
+- Subject Engine Science 01/08 and the two reader routes
+- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
+- Practice Evaluation, Verification & Challenge
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 036.
 
 ## Established
@@ -16,11 +16,11 @@ Sources/SRC-035 joins 113 issued keys, 112 current representations, seven guides
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-Retain DEC-105 to 138, VRF-114 to 158, coverage/SRC-151 to 169 and coverage/EVD-021 to 022. SYN-137 §2 and 151 §§1–4 preserve the two planned host arrangements and distinguish authority, disconnected clients, local history, current preview jobs and launch evidence. Synthesis/EVD-039 to 041 lead to Stratbox How 08/03 and 01/01 and Desktop How 04/01 §5. Sources/SRC-036 binds 268 former publication files in G025. SRC-168 and 169 under coverage with SYN-150 and 151 account for positions 1,2,5,16,17,23,171,193,196 and 259–268. Recheck MAC-10 and MAC-12 before using a historical result. Verification/EVD-035, SYN-152 and architecture/ENDO-061 propose one Science inquiry about evidence of completions when all clients are absent. VRF-159 and DEC-139 accept that placement for assembly only.
+Retain DEC-105 to 138, VRF-114 to 158, coverage/SRC-151 to 169 and coverage/EVD-021 to 022. SYN-137 §2 and 151 §§1–4 preserve the two planned host arrangements and distinguish authority, disconnected clients, local history, current preview jobs and launch evidence. Synthesis/EVD-039 to 041 lead to Stratbox How 08/03 and 01/01 and Desktop How 04/01 §5. Sources/SRC-036 binds 268 former publication files in G025. SRC-168 and 169 under coverage with SYN-150 and 151 account for positions 1,2,5,16,17,23,171,193,196 and 259–268. Recheck MAC-10 and MAC-12 before using a historical result. Verification/EVD-035, SYN-152 and ENDO-061 with VRF-159 and DEC-139 support the Engine Science 01/08 candidate at coverage/SRC-170.
 
 ## Next action
 
-Form 01/08 under ENDO-061 with the two guide entries. Use SYN-152 and its primary comparisons. Check the exact article through 18 and repeat the limited gap check. Return to G025 184,233,197 and the companion platform witnesses.
+Read the exact 01/08 edition cold. Check the conditional counts from slot populations, the best fixed and adaptive inquiries, weaker permissions, two capacity variants and both guide paths. Repeat the affected EVD-035 search. Then take G025 184,233,197 and the companion platform witnesses.
 
 ## Open routes
 
