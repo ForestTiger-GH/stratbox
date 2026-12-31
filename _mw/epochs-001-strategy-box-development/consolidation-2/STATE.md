@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage CURRENT_STUDY
-- Phase Check the actual retrieval and interpretation of regional credit results
+- Stage KNOWLEDGE_ARCHITECTURE
+- Phase Review the location and duties of a current SORS guide
 - Subject Stratbox, SYN-001 V, M and E
-- Work 06, CURRENT_STATE_BOUNDED_STUDY
-- Practice Analysis & Modeling
+- Work 14, KNOWLEDGE_PRODUCT_ARCHITECTURE_REVIEW
+- Practice Evaluation, Verification & Challenge
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 031.
 
 ## Established
@@ -16,11 +16,11 @@ Verification/EVD-025 and subsequent coverage through SRC-156 account for the res
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-Keep DEC-105 to 124 and VRF-114 to 140. Coverage/SRC-151 to 154 and SYN-136 to 138 distinguish simultaneous visibility, both planned host profiles and the actual Desktop restart and background controls. Coverage/SRC-155 and SYN-139 assign IN-0056 and reconcile the seven registers across affected subjects. Synthesis/EVD-036 corrects a purported event even at the historical cut and locates two different operation identifiers on a single escrow delivery. The Desktop inquiry in coverage/EVD-018 passed VRF-141 under DEC-125. The saved event may remain unresolved even with a confirmed analytical delivery. Coverage/SRC-156 and SYN-140 assign IN-0045 and identify a current distinction between SORS execution labels and saved results.
+Keep DEC-105 to 125 with VRF-114 to 141. Coverage/SRC-151 to 155 and SYN-136 to 139 distinguish simultaneous visibility, both planned host profiles and the actual Desktop controls, restart evidence and two operation IDs. Retain the corrections in synthesis/EVD-034 to 036. Coverage/SRC-156 and SYN-140 assign IN-0045. Synthesis/EVD-037 follows the local SORS result to its recipient. An execution label may repeat, a reader of one table can receive twelve references and even a point value needs separate interpretation. ENDO-056 proposes a single guide.
 
 ## Next action
 
-Follow SYN-140 §4. Use SYN-029,039,042 and SRC-031. Compare sdk/analytical/sors.py, the local data space, the identity and projection owners and the retained inputs. Test the scope of a single table read before any guide. Return to IN-0040 at 2da168de6f5bd4f3b105f59b8ed194cd31abafc6 and retain SYN-138 §3.
+Review ENDO-056 against synthesis/EVD-037, especially the reader and writer boundaries. Return to IN-0040 at 2da168de6f5bd4f3b105f59b8ed194cd31abafc6. Keep SYN-138 §3.
 
 ## Open routes
 
