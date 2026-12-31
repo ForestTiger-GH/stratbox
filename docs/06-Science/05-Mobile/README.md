@@ -13,3 +13,4 @@ Consider a device that can lose contact, suspend work or receive information lat
 9. [Did the answer arrive in time?](02-Constrained-participation/06-Decision-times-and-clock-uncertainty.md) Bound the phone's clock offset, then distinguish a dispatch deadline from one governing receipt or a recorded decision.
 10. [Which question should the reviewer ask next?](02-Constrained-participation/07-Choosing-the-next-review-question.md) Choose two questions before losing contact. Test the same replies after a change of packaging and recipient.
 11. [Which table is still pending?](02-Constrained-participation/08-Overlapping-status-notices.md) Combine three short reports that name no missing table. Test a lost reply and a different order of the checks.
+12. [Can every correction arrive and the screen still be wrong?](01-Intermittent-connectivity/04-Overlapping-monthly-corrections.md) Find the months to refresh when two different screens show the right quarterly total.

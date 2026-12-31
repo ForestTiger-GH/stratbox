@@ -85,3 +85,7 @@ Now let access cover all three entries again. If Y became eligible during the in
 Consider a forecast review that calls for inputs from the replacement issue. The first amount of 60 depended on Y. Once Y is absent, suppose the author permits using the mean of two contributions independent of Y. Their mean is (30 + 90) / 2 = 60 again. A list comparing amounts alone is empty if the other rows also agree. It can reproduce the figures perfectly while leaving the old attribution on the phone. Withdraw the author's permission to substitute and the arithmetic still works while the proposed basis for the new review fails.
 
 For a historical reading the saved issue may be exactly the evidence wanted, where access permits. For a fresh decision the reader needs to identify the applicable issue, the contributions and calculation it represents, and the request the reader is still entitled to answer. A correct table at one position settles only the contents compared at that position.
+
+## Related reading
+
+If the phone received figures assembled independently, there may be no sequence of consecutive changes to recover. [Test whether any order can reproduce the corrected months](04-Overlapping-monthly-corrections.md), even when the quarterly total agrees.
