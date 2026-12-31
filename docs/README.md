@@ -6,6 +6,8 @@ Start with the [scientific foundations](06-Science/). Follow a reported amount i
 
 ## Recovering local work
 
+[Diagnose a provider conflict before launching again](03-How/06-Plugins/01-Discovery-and-activation/01-Current-provider-discovery.md). An empty lookup can affect the next attempt in the same Python session.
+
 [Find the missing month in a source cascade](03-How/01-Stratbox/05-Execution-and-evidence/02-Current-source-cascade-results.md). Two datasets can answer three requests when an optional issue fails.
 
 [Read the work counts for a run](03-How/01-Stratbox/05-Execution-and-evidence/01-Current-work-accounting.md). Trace an apparent saving to a shared call, a completed result or a saved workbook.

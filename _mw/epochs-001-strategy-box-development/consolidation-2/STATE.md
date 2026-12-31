@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage HOW
-- Phase Compile a versioned guide to the current loader
-- Subject Provider discovery and activation in a trusted checkout
-- Work 15, CURRENT_HOW_ASSEMBLY_AND_RECONSTRUCTION
-- Practice Knowledge Engineering & Synthesis
+- Stage VERIFICATION
+- Phase Challenge the launch paths before reliance
+- Subject The six current provider tasks in ENDO-053
+- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
+- Practice Evaluation, Verification & Challenge
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 027.
 
 ## Established
@@ -16,11 +16,11 @@ Verification/EVD-025 and subsequent coverage through SRC-145 account for the res
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-Keep DEC-105 to 114 and VRF-114 to 127 on SDK inspection, forecast and provider claims and current Desktop at docs 70d4e9b51b6088eddb1b29bb70bebefbda1b01ab. Coverage/SRC-143 to 145 and SYN-131 to 133 reconcile IN-0023, 0020 and 0022 with the planned hosts. Synthesis/EVD-031 identifies a cached empty lookup. After verification/EVD-030 the placements ENDO-052 and 053 separately address joint feasibility and current discovery. VRF-128 and 129 with DEC-115 admit both placements for formation only. Coverage/SRC-146 binds Engine Science 03/06 and both entrances, docs c2c043047dcb7dbb5c1556d758064bbd45e743e9. VRF-130 and DEC-116 limit reliance to two-window comparisons.
+Keep DEC-105 to 114 and VRF-114 to 127 for SDK, forecast and Desktop evidence. SRC-143 to 145 and SYN-131 to 133 reconcile IN-0023,0020,0022 with the planned hosts. DEC-115 and 116 cover the two placements and Engine Science 03/06 at SRC-146 under VRF-130. Coverage/SRC-147 and synthesis/EVD-031 give the new current Plugins 01/01 and its entrances at docs f0d5305c30b2dbd307d6cc4d1895c639c5f2085f. Candidate pending 18 and 19.
 
 ## Next action
 
-Apply DEC-115 and DEC-116, ENDO-053, VRF-129 and synthesis/EVD-031. Prepare one Plugins current article, root and How entries and short subject guide. Verify the exact text and six jobs under 18 and 19. Then read IN-0013 from line 1.
+Verify the four files in SRC-147 against EVD-031. Distinguish unchanged selection from repeated activation, automatic absence from deliberate exclusion, and refusal from uncertain effects. Check the six reader jobs under 19. Return under 04 to IN-0013 after any corrections and admission.
 
 ## Open routes
 

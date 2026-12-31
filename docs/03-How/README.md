@@ -2,6 +2,7 @@
 
 ## Current behavior
 
+- [Provider discovery and activation](06-Plugins/) covers source packages, installed declarations, notebook startup and a conflict after an empty lookup.
 - [Source cascade results](01-Stratbox/05-Execution-and-evidence/02-Current-source-cascade-results.md) show which issue produced each dataset and what a failed member can leave behind.
 - [SDK and notebook work counts](01-Stratbox/05-Execution-and-evidence/01-Current-work-accounting.md) explain an avoided call after failure and how to inspect a run after closing its result.
 - [Action discovery in the local SDK](01-Stratbox/01-Discovery-and-preparation/01-Current-action-discovery.md) explains why an operation disappears and which checks remain after a plan is prepared.
