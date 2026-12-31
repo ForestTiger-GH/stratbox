@@ -108,3 +108,5 @@ The calculation ceases to be a complete bound when there are overlapping writes,
 ## Related reading
 
 [Placement and capacity](01-Placement-and-capacity.md) · [Resource occupancy after withdrawal](02-Resource-occupancy-after-withdrawal.md)
+
+[Space for pending replies](08-Space-for-pending-replies.md) examines a choice of order when the contributions are still unknown and later decisions can depend on earlier answers.
