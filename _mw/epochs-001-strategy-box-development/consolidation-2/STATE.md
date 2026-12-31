@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Verify Engine Science 01/06 and both reader routes
-- Subject Counting investigations on two changing feeds
-- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
-- Practice Evaluation, Verification & Challenge
+- Stage CURRENT_STUDY
+- Phase Check the inquiry before submitting a request
+- Subject A missing operation in a local SDK search
+- Work 06, CURRENT_STATE_BOUNDED_STUDY
+- Practice Analysis & Modeling
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 023.
 
 ## Established
@@ -16,11 +16,11 @@ Verification/EVD-025 and subsequent coverage through SRC-134 account for the res
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-DEC-097 to 099 and VRF-103 to 105 retain Engine 02/07 and Desktop recovery. SRC-022 confirms the cut. Coverage/SRC-132 and SYN-127 assign IN-0030. DEC-101 admits the six publisher notice inquiries in How, Stratbox 07/01 at docs 542a8eebe8096a8e35e313936b5930ceb3649dc2. Keep the original issue in VRF-108 and the return in VRF-109 and 110. SRC-023 and coverage/SRC-134 with synthesis/EVD-023 and SYN-128 reconcile IN-0050. The historical omitted overwrite value and the current empty search have different owners. Verification/EVD-027 distinguishes number and identity under a common clock correction. DEC-102 admits the placement. Coverage/SRC-135 identifies the new article and two guides pending separate review.
+DEC-097 to 099 and VRF-103 to 105 retain Engine 02/07 and Desktop recovery. SRC-022 confirms the cut. Coverage/SRC-132 and SYN-127 assign IN-0030. DEC-101 admits the six publisher notice inquiries in How, Stratbox 07/01 at docs 542a8eebe8096a8e35e313936b5930ceb3649dc2. Keep the original issue in VRF-108 and the return in VRF-109 and 110. SRC-023 and coverage/SRC-134 with synthesis/EVD-023 and SYN-128 reconcile IN-0050. The historical omitted overwrite value and the current empty search have different owners. Verification/EVD-027, ENDO-046 and DEC-102 to 103 admit the bounded Engine Science 01/06 in coverage/SRC-135 after VRF-111 and 112. Current docs 10feda0805228b8ddf47f7e3300b18a2f2b191b6, 128 Science articles.
 
 ## Next action
 
-Check docs 10feda0805228b8ddf47f7e3300b18a2f2b191b6 under ENDO-046 and VRF-111. Compare all small assignments with the ordered scan and sample both interiors and endpoints of the correction cells. Check actual pairs and the late report. Return any defect to 16. Retain synthesis/EVD-023 §2 for a separate current guide check.
+Extend synthesis/EVD-023 §2 at its exact SDK tree. Compare SYN-064,072,080 and 128 to the four search kinds, filters, variant selection and the limits of an abbreviated return. Derive a reproducible inquiry for a caller without executing it. Apply 13 and 14 before adding a new guide.
 
 ## Open routes
 
