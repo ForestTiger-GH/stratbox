@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage KNOWLEDGE_ARCHITECTURE
-- Phase Review the explanation needed by a recipient
-- Subject A printed difference that disagrees with visible subtraction
-- Work 14, KNOWLEDGE_PRODUCT_ARCHITECTURE_REVIEW
-- Practice Evaluation, Verification & Challenge
+- Stage SCIENCE
+- Phase Form the joint reading of a workbook and briefing
+- Subject A discrepancy between three individually rounded amounts
+- Work 16, SCIENTIFIC_KNOWLEDGE_CORPUS_ASSEMBLY
+- Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and the comparison in sources/SRC-018.
 
 ## Established
@@ -16,11 +16,11 @@ Verification/EVD-025 and subsequent coverage through SRC-117 account for the res
 
 VRF-079 to 080 and DEC-076 cover the return to the local case at W and V. ENDO-036, SYN-116, coverage/SRC-116, VRF-081 to 082 and DEC-077 to 078 cover three Science readings and the 28th task. There are 122 Science articles at docs 30f5c95ded5840d59dd9655ad3da65821155d0ad.
 
-Coverage/SRC-117 and SYN-117 account for IN-0031. Synthesis/EVD-012 separates a later format override, statistical book projection and forecast rounding. SYN-118 compares joint promises. Architecture/ENDO-037 is a proposal only.
+Coverage/SRC-117, SYN-117 and synthesis/EVD-012 account for IN-0031 and the different writer paths. SYN-118 reconciles the joint promise. VRF-083 and DEC-079 admit architecture/ENDO-037 for formation.
 
 ## Next action
 
-Challenge architecture/ENDO-037 against Stratbox Science 06/01 and 05/07, the June task, the source cut in SYN-118 and the scope in DEC-078. Return a placement issue to 13. After disposition form under 16 and verify the exact edition under 18.
+Form one Stratbox Science article at 06/06, one direct guide entry and one new step in the June task. Apply ENDO-037 and VRF-083 with SYN-118. Preserve the earlier inverse and sequential rounding owners. Record the transfer, then verify under 18.
 
 ## Open routes
 
