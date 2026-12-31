@@ -13,3 +13,7 @@ Docs 58cd6d330026503ab0f6523cd8277a2b9d83e3dd. How, Stratbox 01/01 4c73b68469c67
 | §5 | EVD-024 §4. C 364–435,551–570, M 305–316,461–559, readiness.py 13–75,128–268. Reuse the earlier quarter inputs. No invocation in this inquiry. Test a changed lookup, conditional refusal, deferred acceptance, second preparation and a lost reply. |
 
 The producer checked counts, primary examples and known intended assertions in EVD-024. Parsed four Python examples as text. No product execution. All previous lines survive. All 148 files reachable and 771 local links resolve. Apply 18 to the technical claims, 19 independently to the five decisions. Reopen on a changed catalogue, role, projection, target or readiness guarantee, adverse reader result or revised reliance boundary.
+
+## A prior action missing from the base
+
+Under 15 after VRF-114 and synthesis/EVD-025 at 416bada9, extend §1 of the guide within DEC-104. Docs a8dd359c24c4255cd943ec8bd7a579b37e70102b, article 9cc7a2ae6b33e4a245bf1643e9cdf8ad4acbe360. The three guides, earlier text and evidence stand. The new case distinguishes the two similar local file operations and the separate retention of members. A supplied matching snapshot, a live plan with its owner and a printed identifier have different recovery limits. A new search cannot confirm a previous effect. All previous lines survive and 771 links resolve. Require recheck of the changed subject, shared scope and cold reading. No wider activation procedure.

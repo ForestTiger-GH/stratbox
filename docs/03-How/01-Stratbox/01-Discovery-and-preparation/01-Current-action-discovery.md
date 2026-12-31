@@ -40,6 +40,20 @@ A text query looks for a substring in the identifier and summary, ignoring case.
 
 For a longer list, retain the same snapshot and filters and keep passing the returned `next_offset` until it is `None`. To keep one scope across calls, make those calls inside the same `with` block. Use a nonnegative integer offset and an integer limit from 1 to 200. A page at offset 192 can be empty with a total of 192. Start at offset zero after changing a filter, the catalogue or an extension. With a temporary catalogue, keep the actual snapshot returned by `box.overlay` and pass it explicitly. Omitting `snapshot` on an ordinary search uses the base catalogue. A closed box raises `sdk.closed`.
 
+### The earlier plan names an action I cannot find
+
+A local analytical workflow can use a temporary catalogue. Three operations in this version illustrate the difference.
+
+| Identifier absent from the standard list | Where it can appear |
+| --- | --- |
+| `operation.analytical.receive_file` | Receiving a supplied local original, including a banking form |
+| `operation.analytical.retain_archive_members` | Unpacking and retaining selected archive members |
+| `operation.analytical.retain_file` | Retaining local file contents, for example when preparing a bundle |
+
+If you have the original snapshot, compare its `identity` with the earlier `catalog_identity`. With a matching snapshot called `selected`, try `box.describe("operation.analytical.receive_file", snapshot=selected)` for that exact identifier. A different temporary catalogue may contain only one of the other entries. A base search can still return no match.
+
+If you have only the prepared plan and its original box is still open, try `box.describe_plan(plan)` and inspect the catalogue and plan identities in section 5. A live plan can keep its own selection available to that box. If you have only a printed identifier after restart, you cannot recover the earlier selection from the name alone. Do not start a receive or retention operation to determine whether it ran before.
+
 ## 2. Diagnose an empty filtered search
 
 First remove the transition filters. Keep only the text query and, if known, one of `command`, `operation`, `scenario` or `cascade` as `kind`. A transition describes one way an **operation** can accept inputs and produce results. Adding `function`, `input_role`, `output_role`, `target`, `use`, `method` or an availability level other than `defined` restricts the search to matching operations. A command can disappear solely because of that restriction.
