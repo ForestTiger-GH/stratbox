@@ -1,0 +1,13 @@
+# Inspection with and without the author database
+
+**Work 19 · PASS for the five local inspection tasks at 6889309af8e2803151864fe58d710d3c21e80bd1.** Use the exact article and three entries identified by VRF-176. Same editor with a role-based reading limited to the publication and a separate comparison against ENDO-067, synthesis/EVD-046, coverage/SRC-182 and the technical findings. No independent user trial or comprehensive audit of Forecast.
+
+| Expected task from the study | Publication-only check and boundary |
+| --- | --- |
+| Identify a received edition | From the root recovery question use §1. A title and counter alone are insufficient. Match full B6 to the seal and compare B3 and B5 to the stored document. A draft can have no B6. Without the author store stop at what the copy says. No initialization is required. |
+| Find the historical evidence | From the subject's historical question use §2. An author can recover the amount from facts even after the source payload disappears. Proving which series the row represented or what was available in January needs separate evidence. Two matching rows cannot be resolved by assuming one has the right unit. |
+| Explain the old version | From current How and the subject's counter question use §3. Version 3 is the baseline. Add and undo one note. Use 5 for the draft, 3 for the stored revision. Restoring only the display by changing the decimal spelling need not suffice. An unresolved comparison in the other scenario can still block the first choice. |
+| Check all sheets | The file-only reader can use §§1,4. The trace and signed difference recover 110.005, while the other scenario remains identifiable. Empty selectors widen the projection. A rejected audience restriction stops distribution even if the primary table looks right. |
+| Handle a missing or uncertain result | §§1,5 distinguish a missing local revision, an earlier matching copy, a conflict, a lost response and a successful observation later overtaken. Without the expected bytes leave the original result unsettled. Explicit overwrite cannot arbitrate a race. |
+
+All five study questions and all five transfer rows have a terminal reader test. Checks include one coherent path and adverse variations for each task. They sample inputs, clients and exceptions. They cannot establish actual permission, support for an alternative store, Desktop behavior, tamper detection, historical availability, approval, delivery or a general forecasting workflow. No residual issue blocks these five tasks. Reopen for changed capability, API, subject entry, installed version, error behavior or need to identify an edition from different evidence. Keep the Desktop route separate.
