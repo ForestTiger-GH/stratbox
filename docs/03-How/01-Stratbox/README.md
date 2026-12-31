@@ -2,6 +2,8 @@
 
 ## Current library
 
+[Inspect a saved DBF conversion](02-Collection-and-decoding/01-Current-DBF-conversions.md). [Explain a partial result](02-Collection-and-decoding/01-Current-DBF-conversions.md#3-why-is-a-strict-run-partial), [verify a CSV pair](02-Collection-and-decoding/01-Current-DBF-conversions.md#4-check-one-csv-and-its-companion), [compare downloads with replay](02-Collection-and-decoding/01-Current-DBF-conversions.md#5-what-can-another-reader-receive) or [investigate a banking reader refusal](02-Collection-and-decoding/01-Current-DBF-conversions.md#6-why-can-a-banking-calculation-decline-the-pair).
+
 [Inspect `cascade.sources.refresh`](05-Execution-and-evidence/02-Current-source-cascade-results.md). [Match the issues to the values](05-Execution-and-evidence/02-Current-source-cascade-results.md#3-match-datasets-to-requested-positions), [explain a failed member](05-Execution-and-evidence/02-Current-source-cascade-results.md#5-why-did-one-member-fail) or [check what survived interruption](05-Execution-and-evidence/02-Current-source-cascade-results.md#6-what-survives-interruption-or-release).
 
 [Read the work counts](05-Execution-and-evidence/01-Current-work-accounting.md) in the SDK and notebooks. Inspect [an action after closure](05-Execution-and-evidence/01-Current-work-accounting.md#2-read-one-action), [an avoided call after failure](05-Execution-and-evidence/01-Current-work-accounting.md#3-why-was-a-call-counted-as-avoided), [a retry in a group](05-Execution-and-evidence/01-Current-work-accounting.md#4-check-pages-and-earlier-attempts) or [a reused workbook](05-Execution-and-evidence/01-Current-work-accounting.md#6-which-run-produced-this-workbook).

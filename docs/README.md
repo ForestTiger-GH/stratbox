@@ -6,6 +6,8 @@ Start with the [scientific foundations](06-Science/). Follow a reported amount i
 
 ## Recovering local work
 
+[Check a saved DBF conversion](03-How/01-Stratbox/02-Collection-and-decoding/01-Current-DBF-conversions.md). Two CSV downloads can be the entire usable result for one month while the next month is missing.
+
 [Diagnose a provider conflict before launching again](03-How/06-Plugins/01-Discovery-and-activation/01-Current-provider-discovery.md). An empty lookup can affect the next attempt in the same Python session.
 
 [Find the missing month in a source cascade](03-How/01-Stratbox/05-Execution-and-evidence/02-Current-source-cascade-results.md). Two datasets can answer three requests when an optional issue fails.

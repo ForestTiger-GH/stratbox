@@ -2,6 +2,7 @@
 
 ## Current behavior
 
+- [Saved DBF conversions](01-Stratbox/02-Collection-and-decoding/01-Current-DBF-conversions.md) explain how to read a preservation file, investigate a missing issue and distinguish a full transfer from full coverage.
 - [Provider discovery and activation](06-Plugins/) covers source packages, installed declarations, notebook startup and a conflict after an empty lookup.
 - [Source cascade results](01-Stratbox/05-Execution-and-evidence/02-Current-source-cascade-results.md) show which issue produced each dataset and what a failed member can leave behind.
 - [SDK and notebook work counts](01-Stratbox/05-Execution-and-evidence/01-Current-work-accounting.md) explain an avoided call after failure and how to inspect a run after closing its result.

@@ -163,3 +163,7 @@ For a saved run, preserve the original root and set `OPEN_RUN_ID` to the exact I
 2. For a different selection, clear `OPEN_RUN_ID`, keep publication resumption off, edit `OPTIONS` and review again. Use preview first if you only want the plan. The printed selection counts separate banks and groups by form. Replacing bank 7 with bank 8 leaves the count unchanged. Check the triples before a new run. Editing `OPTIONS` while reopening an old ID cannot change the saved request.
 3. If progress display stops, check the submitted task. An interrupt during the managed progress wait requests cancellation. A request to cancel is not a terminal result. Where the handle is still available, obtain `task_handle.result()` before deciding whether work finished. Preserve the run ID and resolve any uncertainty before another submission.
 4. A reused run may omit the detailed form summary on screen. Check the saved metrics. Results can close the workspace. After it closes, use the same local root and run ID for a fresh reader. If an earlier cell failed, use the diagnostics for that attempt and verify the run identifiers before trusting any value left in the notebook.
+
+## Related reading
+
+[Check an earlier DBF conversion](../02-Collection-and-decoding/01-Current-DBF-conversions.md) when technical tables exist but the requested issue is unavailable for interpretation.
