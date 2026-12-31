@@ -1,0 +1,5 @@
+# Evidence available to two workers
+
+Work 09 at 13b5af35bf3c1e36ef43babe7486f5977baec82a. Repeat SRC-026 against the 40 groups of the 5,661-file base, each of 566 predecessor keys and the earlier internal pairs. The same two comparison changes remain among 549 pairs. Six research ledgers through SRC-016 still cover 112 paths and 11,175,730 bytes under 113 unique intake keys, retaining the replacement at IN-0112 and all seven navigation files. G016 has 28 files through the numbered 027. No research delta. G012 IN-0020 and IN-0022 match the originals named in coverage/SRC-144 and 145.
+
+6,512 files and 229,101,042 bytes. Relative to 1a3fc5df, 15 additions and three replacements. Relative to R27, 258 additions and 18 replacements including the program instruction of SRC-020. No removal or change outside the program and publication by path, kind, object and size in either comparison. The program has 681 files and 6,526,832 bytes. Docs has 152 files and 1,428,787 bytes. V, both methods and the comparison heads under SRC-024 remain the same. Preserve the late evidence rule of SRC-025.

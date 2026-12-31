@@ -1,0 +1,7 @@
+# Two decisions before workers can compare inputs
+
+Work 13 at SRC-027. Apply DEC-088,114, ENDO-001 to 004, verification/ENDO-001, coverage/SRC-143 to 145, SYN-131 to 133 and verification/EVD-030. The analyst checking a simultaneous observation needs to know whether a table of feasible schedules is enough to authorize separate selection. The engineer needs an exact test of when the obligation can survive the loss of a communication path.
+
+Propose Engine Science 03-Execution-placement/06-Scheduling-with-separate-information.md. Keep the decision before the checks and the evidence after them separate. Compare a central choice, independent rules agreed in advance, refusal, changed capacity and one additional observation. Include a distinguishing example with every case jointly feasible, the limit even with shared random choices, the positive condition for a restricted family and a counterexample after reuse of an old signal. Avoid presuming a cost model, topology or freedom to disclose.
+
+Challenge a shorter addition to 03/01 and the existing questions about grouping inquiries, constrained review and joint permission. Preserve their current scopes. Test a direct Engine lookup and one task through the Science guide, with all conditions, proofs, return boundaries and alternatives inside the publication. Include the reader who has evidence of just three cases. Require 14 on the placement and 18 on the resulting edition. Revisit only the consuming routes if the example, commitment or evidence model changes.
