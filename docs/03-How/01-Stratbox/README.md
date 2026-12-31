@@ -13,3 +13,5 @@ If a notebook subtraction differs from the calculated flow, [check the working p
 ## Target procedure
 
 [Calculate a single quarter from a fixed selection](04-Integration-and-calculation/02-Selected-quarter-calculation.md) describes the proposed QI-1 calculation. For a lost answer or a revised observation, use [failure and operating limits](04-Integration-and-calculation/02-Selected-quarter-calculation.md#5-failure-and-operating-limits).
+
+[Find the steps for each quarterly requirement](04-Integration-and-calculation/02-Selected-quarter-calculation.md#6-which-steps-satisfy-each-requirement), including how the call protects a withheld amount and how a reader can detect a change of issue.
