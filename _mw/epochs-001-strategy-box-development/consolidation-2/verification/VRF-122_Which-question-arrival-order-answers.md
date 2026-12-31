@@ -1,0 +1,15 @@
+# Which question does the arrival order answer?
+
+**Work 14 · PASS for a bounded Forecast Science article.** ENDO-050 c23bcf18beedfd4c152aea5b72d02085031207a2 and verification/EVD-029 947c357951e3bbf77190ff99d5f82245801fc38a at 6a00d9f38d11a482e9b9768a0dc1b9e4d87093d1. Apply ENDO-001 to 004, verification/ENDO-001, the selective change rule in DEC-088, sources/SRC-025 and SYN-130 against docs ac71766ab6592c8ba2bfa66d6e2965938a32775d. Same editor using a different task and counterexample. Limited to placement, required meaning and ability to check it. No independent editorial assurance or verdict on a future text.
+
+## A case with no performance gain
+
+Two days each have two approved estimates available before the deadline. On both days a timestamp records only the minute. One estimate is above the eventual outcome by four units and the other below by four. The authors exchange positions on day two. If the editor chose the first eligible estimate in actual order, both upper values could have won. So could both lower ones. A binding priority on equality at the recorded minute would instead give both days to the same author. A reader needs the event, resolution and decision rule before using the timestamp. A correction to the outturn changes the scores without changing what the editor chose.
+
+Neither time to the first result nor a comparison of historically available errors can resolve this example. Stratbox 05/01 preserves the cost question. Forecast 01/04 preserves the distinction between historical and subsequent information. Forecast 04/02 already identifies when changing weights can break a balanced total. One number per author per day suffices here. No totals or missing components are needed. A long supplement to any of those readings would require an unrelated subject and a different return condition.
+
+## Retrieval and change
+
+A novice arriving through the Science question should be able to say which rule a score belongs to even if the earlier application and its event history have vanished. An expert starting at the Forecast subject should find the bound, its explicit assumptions about which cases can be selected and a counterexample to extrapolation. Keep the hypotheses and worked table together and test the internal paths in both directions. The missing case link is a limit to explain. A record of every paired event can remove it. A provider timing change reopens claims about replay using that timing, while a changed actual revisits the historical score only under the revised comparison.
+
+The proposed title and one article serve both tasks. Use one task entrance and one subject entrance and keep all work and source locators outside the publication. No role for a new index, dedicated implementation document or mechanism identity. Withhold any claim as to the method a person should use, the quality of an actual forecast or the speed of a particular service. Review the article separately including the equality and correction cases. Reopen placement for a different object of selection or an explanatory dependency on a particular implementation.

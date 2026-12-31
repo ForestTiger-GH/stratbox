@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage KNOWLEDGE_ARCHITECTURE
-- Phase Review the proposed owner before adding Science
-- Subject Selection by forecast arrival time
-- Work 14, KNOWLEDGE_PRODUCT_ARCHITECTURE_REVIEW
-- Practice Evaluation, Verification & Challenge
+- Stage SCIENCE
+- Phase Form the forecast selection argument
+- Subject The forecast chosen by time of readiness
+- Work 16, SCIENTIFIC_KNOWLEDGE_CORPUS_ASSEMBLY
+- Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 025.
 
 ## Established
@@ -16,11 +16,11 @@ Verification/EVD-025 and subsequent coverage through SRC-140 account for the res
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-DEC-101 covers publication inquiries, DEC-103 the two feeds and DEC-105 SDK discovery. DEC-107 covers bounds on evidence for a new reader. DEC-109 admits the six inspections in Stratbox How 05/01. Coverage/SRC-140 and SYN-130 reconcile IN-0011. Synthesis/EVD-028 distinguishes the two source cascade paths and the ordinals of compact values. Verification/EVD-029 finds a gap in retrospective scoring. ENDO-050 proposes Forecast Science 01/05.
+DEC-101 covers publication inquiries, DEC-103 the two feeds and DEC-105 SDK discovery. DEC-107 covers bounds on evidence for a new reader. DEC-109 admits the six inspections in Stratbox How 05/01. Coverage/SRC-140 and SYN-130 reconcile IN-0011. Synthesis/EVD-028 distinguishes the two source cascade paths and the ordinals of compact values. VRF-122 and DEC-110 admit ENDO-050 for article formation only.
 
 ## Next action
 
-Review ENDO-050 and verification/EVD-029 against the three alternative homes and a different timing condition. Decide on bounded use. Then form under 16 only if admitted. Preserve the current source cascade handoff in synthesis/EVD-028 and the full reading of IN-0023.
+Form Forecast Science 01/05 from verification/EVD-029 and SYN-130 §§3,5. Use ENDO-050 and DEC-110. Preserve the two other scoring cases and the cost comparison. Verify under 18 on the fixed edition. Keep the current source cascade job and IN-0023 open.
 
 ## Open routes
 
