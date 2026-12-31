@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage KNOWLEDGE_ARCHITECTURE
-- Phase Review the local source cascade inspection tasks
+- Stage HOW
+- Phase Assemble the versioned source issue inspection guide
 - Subject Which requested issue supplied a returned dataset?
-- Work 14, KNOWLEDGE_PRODUCT_ARCHITECTURE_REVIEW
-- Practice Evaluation, Verification & Challenge
+- Work 15, CURRENT_HOW_ASSEMBLY_AND_RECONSTRUCTION
+- Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 025.
 
 ## Established
@@ -16,11 +16,11 @@ Verification/EVD-025 and subsequent coverage through SRC-140 account for the res
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-DEC-101 covers publication inquiries, DEC-103 the two feeds and DEC-105 SDK discovery. DEC-107 covers bounds on evidence for a new reader. DEC-109 admits the six inspections in Stratbox How 05/01. Coverage/SRC-140 and SYN-130 reconcile IN-0011. Synthesis/EVD-028 distinguishes the two source cascade paths and the ordinals of compact values. VRF-122 and 123, DEC-110 and 111 admit Forecast Science 01/05 at coverage/SRC-141 on docs 74e2b102c091bc47872152b109f4a969ad360899. Synthesis/EVD-029 binds inspection of a specific result to the original request. ENDO-051 proposes the six tasks.
+DEC-101 covers publication inquiries, DEC-103 the two feeds and DEC-105 SDK discovery. DEC-107 covers bounds on evidence for a new reader. DEC-109 admits the six inspections in Stratbox How 05/01. Coverage/SRC-140 and SYN-130 reconcile IN-0011. Synthesis/EVD-028 distinguishes the two source cascade paths and the ordinals of compact values. VRF-122 and 123, DEC-110 and 111 admit Forecast Science 01/05 at coverage/SRC-141 on docs 74e2b102c091bc47872152b109f4a969ad360899. Synthesis/EVD-029 binds inspection of a specific result to the original request. ENDO-051 proposes the six tasks. VRF-124 and DEC-112 admit the inspection boundary only.
 
 ## Next action
 
-Test ENDO-051 against synthesis/EVD-028 and 029, DEC-109 and 111. Resolve whether the guides in Stratbox How 01,05 and 08 already suffice. Check return after lost evidence. Preserve IN-0023 for full reading.
+Use ENDO-051, synthesis/EVD-028 and 029, VRF-124 and DEC-112. Write Stratbox How 05/02 and its three entries. Check the worked omissions and preserve the original run. Keep IN-0023 for full reading.
 
 ## Open routes
 

@@ -1,0 +1,11 @@
+# Can a reader locate the missing issue?
+
+**Work 14 · PASS for placement and scope.** At aed364cc35e8f4f2b9d988416fcf95311cb5181d review ENDO-051 18f741a73a29af84d3859c6fcf74a75a2d4a7d14 and its dependence on synthesis/EVD-029 ebae5464007d00d711b3dc9e20cea467c2b74537 with EVD-028. Apply ARCHITECTURE §§1,3–5, ENDO-002 §3, verification/ENDO-001, DEC-088,109,111. Same editor. Test independently by changing the record in hand and keeping the analyst's question fixed. This is a review of the proposed distribution of explanations.
+
+Start with two labelled monthly datasets. Fix all work counts and move the optional failure from the middle to the end of the request. The correct interpretation of the second position changes. A work count can be perfectly accurate in both cases. Extending 05/01 would bind a source-specific relationship to a general measure valid even for a run without a collection.
+
+Give the caller a plan alone. How 01/01 explains the preparation boundary. The same plan can supply more than one attempt and cannot tell the caller which month was retained. A banking receipt can verify a workbook at 08/01, yet neither that receipt nor the period calculation at 04/01 is a prerequisite to this action. The prior guides have no owner for the member ordinal or optional set. A second owner within 05 gives an independent entry for the six jobs without duplicating preparation, work counts or downstream checks.
+
+Now withhold the retained values. A guide that promises to recover the datasets from a report fails the support job. Conversely the case with two complete outputs needs both the original population and an independent issue check. A new diagnostic projection, changed lifetime or decision to select the first ready member would reopen the respective use. The bounds on reports, direct results, evidence, loss and side effects in ENDO-051 let a reader stop before that unsupported conclusion.
+
+No split, derived edition, design address or migration required. Test the three entries, direct technical lookup, unavailability and a repeated issue on the fixed candidate. A changed input form, aggregation order or new claim about deployment requires review at its owner. No verdict yet on any article or running software.
