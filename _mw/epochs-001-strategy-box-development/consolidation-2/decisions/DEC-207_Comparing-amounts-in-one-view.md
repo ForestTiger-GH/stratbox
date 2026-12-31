@@ -1,0 +1,3 @@
+# Comparing amounts in one view
+
+Admit architecture/ENDO-092 at d2aae3854545a4242f6cbd4da84fc3119482ed37 for Science formation only within VRF-241. Finding a passage is insufficient to know whether a reviewer can see all material lines together. Give this question one owner in analytical interaction and keep a direct route from the compact decision. Preserve the separate issue evidence, alternatives and limits of each claim. Check the resulting article and all affected routes under Work 18 before reliance. Reopen on the review triggers. No interface requirement or change of product stage follows.
