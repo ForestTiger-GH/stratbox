@@ -83,3 +83,4 @@ A reader who stops waiting can leave another valid use of the same calculation i
 
 - [Information available at a cutoff](../02-Publication-and-vintage-evidence/01-Information-available-at-a-cutoff.md)
 - [Verifying a delivered edition](../06-Release-and-receipt-evidence/01-Verifying-a-delivered-edition.md)
+- [File checks under a shared budget](08-File-checks-under-a-shared-budget.md)
