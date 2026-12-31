@@ -97,3 +97,4 @@ A permitted correction can change the unit, add precision, identify a small nonz
 - [Methodology in a delivered workbook](../10-Methodology-and-evidence/03-Methodology-in-a-delivered-workbook.md) checks which cells a note actually qualifies.
 - [Restored choices and effective settings](../../04-Desktop/01-Analytical-interaction/03-Restored-choices-and-effective-settings.md) considers a missing presentation choice.
 - [Numerical use of an issued forecast](../../02-Forecast/03-Revision-and-agreement-semantics/02-Numerical-use-of-an-issued-forecast.md) asks what the recipient can use in another calculation.
+- [Identify a series after a change of format](08-Identifying-series-across-report-formats.md) when the order or the legend has changed.

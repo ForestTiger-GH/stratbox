@@ -1,0 +1,13 @@
+# Evidence for series identity across formats
+
+Work 16 under DEC-184 and ENDO-082 at 7bd6744a01cf5c24fad4817e7b1a0a47657ef4dc. Stratbox Science 06/08 assembles the recipient question of SYN-181. Resolve the inputs through sources/SRC-035,039, coverage/SRC-117,209 and the existing IN-0033 record. The specific original and proposal limits are preserved in SRC-209. No evidence is added by repeated use of the same original.
+
+| Article lines | Material role and direct basis | Reversal and remaining owner |
+| --- | --- | --- |
+| 1–31 | IN-0031:724–771,2000–2050 and the distinctions at 210:29–51 motivate role, order, projection and final readability. Work an invented, exact lending comparison through both possible associations. | The missing key defeats identification. A corrected local key can leave a cross-report obligation unsatisfied. Recheck numerics at 06/06. |
+| 32–57 | Conditional construction. Each incident link forces a switch. Follow both routes in a disputed group to prove the closed-walk criterion, then count orientations with and without anchors. | Compare disconnected cases and inconsistent prescriptions on an open chain. This is a feasibility test. Actual use needs evidence. |
+| 58–84 | Direct enumeration under positive additive charges, one permitted naming action per pair, one label rule and no overview. | Check all eight divisions after removing the irrelevant stroke swap. Paying for the cheapest panel first fails at budget six. |
+| 85–115 | Four distinct marks, two independent readings and one common intervention. Enumerate complements. Compare removal of the overview and protection through a third binary feature. | Keep the distinction between losing one feature and having only one remaining. Other costs or unavailable names require a new comparison. |
+| 116–132 | IN-0031:1030–1164,1920–1953,1990–2050,2123–2146 and IN-0033:726–751,788–806,846–880,2310–2359 inform conditional choice, substitution and evidence limits. 212:32–80 supplies the historical counterproposal. | Settings belong to Desktop Science 01/03 §5. A correct rendering needs actual reader evidence. No software or accessibility result follows. |
+
+Compare the existing reading texts of VRF-214 and Desktop 01/03 at 0f30de0d0a88ab9fcdd65a51ca6be680d0b199b2. The numerical method, preferred appearance, chart reduction and delivery controls have their own owners. The three extensions are links only. Check the occupied paths and new article in both directions. The proposed full reading has 185 files with 1,098 routes including 283 fragments and 147 Science articles. Reopen for changed marks, loss, grant, cost, panel membership, actual association or contrary evidence.

@@ -97,3 +97,4 @@ For a copy, make the dates, scale, legend, gaps and status of any assumptions re
 - [Changed selections and previews](01-Selection-and-preview-scope.md)
 - [Values pasted with another scale](04-Interpreting-pasted-amounts.md)
 - [The historical fit and the later outcomes](../../01-Stratbox/09-Time-series-analysis/03-Regression-fit-and-conditional-forecasts.md)
+- [The same series in several charts](../../01-Stratbox/06-Release-and-receipt-evidence/08-Identifying-series-across-report-formats.md#2-can-two-strokes-work-throughout-the-report)
