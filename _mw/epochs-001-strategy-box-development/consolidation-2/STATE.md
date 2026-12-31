@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SYNTHESIS
-- Phase Establish when a saved result is the one needed on return
-- Subject Stratbox, selection, restart and portable identities
-- Work 12, THEMATIC_RESEARCH_SYNTHESIS
-- Practice Knowledge Engineering & Synthesis
+- Stage CURRENT_STUDY
+- Phase Check the actual decision on a second lookup
+- Subject Stratbox, retained work and recovery of a named delivery
+- Work 05, CURRENT_STATE_COVERAGE_DISCOVERY
+- Practice Analysis & Modeling
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 037.
 
 ## Established
@@ -16,11 +16,11 @@ Sources/SRC-035 joins 113 issued keys, 112 current representations, seven guides
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-Use DEC-105 to 169, VRF-114 to 196, coverage/SRC-151 to 195, coverage/EVD-021 to 023, SYN-137 to 169 and sources/SRC-036,037. SYN-151 §§1–4 retains both host arrangements and SYN-161 §§1–4 preserves the P01 and A01 conditions. Coverage/SRC-168,169,171,173,175,177,178,180,184,187,190,192 assign 63 distinct ordinals among the 197 G025 texts in SRC-036 at 1,2,5,10,11,14,16,17,19,20,23,24,35,115,119,126,131,143,149,156–158,160,163,171,173,182,183,184,186,187,193–199,201,219–222,224,228,230–233,240–242,249 and 259–268. Recheck MAC-10 and MAC-12 before using a historical result. Keep 117,167,236,247,248 in separate reading scopes. Retain verification/EVD-035 to 040, synthesis/EVD-043 to 049 and ENDO-061 to 073. SYN-163 §3 and SYN-164,165 recover the Forecast agreement cases. SYN-166 §3 corrects two earlier test populations. EVD-049 and coverage/SRC-191 with VRF-190 to 192 and DEC-164,165 establish the two reference guides. SYN-167 and coverage/SRC-192 reconcile four G025 and twelve earlier SORS texts. SYN-169 §1 restores the grade change in SYN-039 §2 and the overlapping readings in coverage/SRC-030,038. Keep SYN-167 §4 on scenario inclusion for validation. SYN-168 derives tests for the membership of a residual and the discrepancy in printed totals. ENDO-074, VRF-193 and DEC-166 establish placement at Stratbox Science 04/07. VRF-194 and DEC-167 admit the continuous comparison, membership tests and both routes in coverage/SRC-193. VRF-195 and DEC-168 admit the added grid threshold under coverage/SRC-194. SYN-169 §§2–4 tests which alternatives require evidence after a timeout. Coverage/SRC-195, VRF-196 and DEC-169 admit the additional comparison in Stratbox Science 04/03 §4.
+Use DEC-105 to 169, VRF-114 to 196, coverage/SRC-151 to 196, coverage/EVD-021 to 023, SYN-137 to 170 and sources/SRC-036,037. SYN-151 §§1–4 retains both host arrangements and SYN-161 §§1–4 preserves the P01 and A01 conditions. Coverage/SRC-168,169,171,173,175,177,178,180,184,187,190,192,196 assign 66 distinct ordinals among the 197 G025 texts in SRC-036 at 1,2,5,10,11,14,16,17,19,20,23,24,35,115,119,126,131,143,149,155–160,163,171,173,182,183,184,186,187,193–201,219–222,224,228,230–233,240–242,249 and 259–268. Recheck MAC-10 and MAC-12 before using a historical result. Keep 117,167,236,247,248 in separate reading scopes. Retain verification/EVD-035 to 040, synthesis/EVD-043 to 049 and ENDO-061 to 073. SYN-163 §3 and SYN-164,165 recover the Forecast agreement cases. SYN-166 §3 corrects two earlier test populations. EVD-049 and coverage/SRC-191 with VRF-190 to 192 and DEC-164,165 establish the two reference guides. SYN-167 and coverage/SRC-192 reconcile four G025 and twelve earlier SORS texts. SYN-169 §1 restores the grade change in SYN-039 §2 and the overlapping readings in coverage/SRC-030,038. Keep SYN-167 §4 on scenario inclusion for validation. SYN-168 derives tests for the membership of a residual and the discrepancy in printed totals. ENDO-074, VRF-193 and DEC-166 establish placement at Stratbox Science 04/07. VRF-194 and DEC-167 admit the continuous comparison, membership tests and both routes in coverage/SRC-193. VRF-195 and DEC-168 admit the added grid threshold under coverage/SRC-194. SYN-169 §§2–4 tests which alternatives require evidence after a timeout. Coverage/SRC-195, VRF-196 and DEC-169 admit the additional comparison in Stratbox Science 04/03 §4. Coverage/SRC-196 and SYN-170 reconcile the return to a retained result, the conflicting authority epochs and the two probe populations.
 
 ## Next action
 
-Use sources/SRC-036 G025 155,159,200 and the open boundaries of SYN-166 §4. Recover the historical inputs and candidate arithmetic. Test the actual retained value, admission and restart evidence separately. Reconcile with earlier readings before a bounded addition or the next G025 scope.
+Use SYN-170 §§2–4 and coverage/SRC-196 at B. Trace both assessment entrances to decision and receipt handling. Test allowance thresholds, pages, competing uses and the priority of uncertainty before a versioned guide. Keep the unrelated source scopes open.
 
 ## Open routes
 
