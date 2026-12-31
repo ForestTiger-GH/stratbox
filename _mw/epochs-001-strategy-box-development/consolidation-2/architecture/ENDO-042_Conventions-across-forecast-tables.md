@@ -1,0 +1,9 @@
+# Conventions across forecast tables
+
+Work 13 at 4e5ffc7c90191fe4ba9c80c1dc5e64586173ec54. Apply DEC-087, 088 and 090, ENDO-001 to 004, verification/ENDO-001, coverage/SRC-124, synthesis/EVD-018 and SYN-122. The reader receives four independent contributions for one scenario and needs to check both a total and a proposed explanation of the change, with no facts table. The decision rests on the scope over which one number convention must apply.
+
+Propose one Forecast Science article at 02-Table-interpretation/03-Reconciling-number-conventions.md, a direct Forecast entry and a case in the Science task guide. Give the reader an exact test of admissible interpretations and their consequences. Include a second period, a changed assumption about sharing, absent or conflicting evidence and a use for which the answer is already sufficient. Keep source retrieval, actual editing and decision authority separate. Preserve every earlier route.
+
+The cheapest alternative extends Desktop 01/04. It already resolves a token when a discriminating neighbour shares a convention. Here no single field has that property and no interaction device is required. Forecast 02/01 already treats an ambiguous cell in a wider comparison. A section there could suffice if the complete argument were a single-cell rule. The new reader instead needs a joint check that can fail even with every cell syntactically valid and the panel fixed. Challenge both smaller placements before admission.
+
+Use 14 to compare the actual reading jobs. If admitted use 16 then 18. Require an alternative count, a test of dependence on the controls, exact consistency across origins and periods and ordinary use without work records. A revision of general interpretation or a new adjacent owner reopens the affected boundary. No new target commitment.
