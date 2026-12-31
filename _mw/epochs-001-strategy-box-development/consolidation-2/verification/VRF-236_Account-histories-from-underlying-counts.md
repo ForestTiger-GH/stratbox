@@ -1,0 +1,21 @@
+# Account histories tested from the underlying counts
+
+Work 18. PASS for the conditional comparison in Stratbox Science 03/07 at b0687fdf691732f92d8141efcfd941ac19929fda and the three entrances. Apply ENDO-090, DEC-202 and SRC-228. Same editor using a separate forward calculation, exact count comparisons and publication-only reading. This supplies internal arithmetic and route checks. It is not independent editorial assurance or validation of a source publication.
+
+## Forward construction
+
+Fix four open counts separately from one through nine. Generate every feasible-sized funded count independently from zero through its matching total. For each of these 8,503,056 complete candidate histories find the smallest allowed limit from the grid 0,5,…,50 percentage points. For neighbors x of a and y of b, the required index is the ceiling of 20 times the absolute difference xb − ya divided by ab. Use the maximum over the three steps. Count the history at each permitted limit and record its first count against the four denominators, last count and limit. Include keys with no history.
+
+Compare all 433,026 keys with the backward integer ranges in SRC-228. First-count sets and total history multiplicities match at every key. The 9,666,566 accepted history and limit combinations give 1,385,888 distinct key and first-count pairs. There are 83,248 empty keys and 3,074 nonempty sets with an interior gap. For denominators 2,1,3,2 ending at one with a 35-point limit, the paths are 0,0,1,1 and 2,1,2,1. Imposing the third share of one half loses both. This tests the finite calculation. The necessity and sufficiency for longer paths come from the continuation proof, limited to adjacent restrictions.
+
+## Independent endpoint test
+
+Enumerate both early counts with 120 and b open, then 70 funded of 100. In units of 1/(120b), the two movements have magnitudes given by the absolute differences between successive entries of jb, 120f, 84b for January j and February f. Compare the larger with the limit before rounding. At b = 119 a five-point bound permits 144 pairs, with first counts 73–95. The first possible failure of strict growth has j = 96, f = 89 and threshold 744/14280 = 31/595. The next one has threshold 804/14280. At 5.2 points there are still 144 pairs, at the exact threshold 145 and at 5.3 points 169 with one tie. With b = 120 the five-point limit already permits 169, including the tie at 96,90.
+
+From the example alone, dividing 96 by each imputed base 84,90,96,102 gives the four linked indices on base 100. The overlap contributes no restriction before March without the stated hypothesis. A positive common starting count, zero, a missing count and an estimate lead to different permitted answers. A reader can dispute the assumption without losing the comparison of March and July. The whole-span increase is qualified at both the proof and the lookup.
+
+## Reading and preservation
+
+Use only the publication. From observation identity, find the reason a supplied account count does not meet the question about growth. From membership, recover the correction of one account and the two possible first counts with a hole. From the index, distinguish the series-selection route from the correction, methodology and coverage routes. The answers are locally available in §§1–6. Four return routes give the broader arguments. The two existing articles retain their entire earlier text. The new index retains all 75 previous destinations and introduces one, in eight task groups with the same title. Both the former check on the quarterly limit and the exact recovery control remain directly addressable.
+
+The remote 195-file view has 1,182 links, 868 directed pairs, 314 fragments and 154 Science articles. No unresolved targets, fragments, ambiguous headings, inconsistent table widths or missing entries from the publication and Science roots. All other roles remain reachable with Science hidden. Reverse checks against SRC-228, SYN-196,197 and their cited premises preserve the difference between constructed counts and dated report meanings. No claim about present library behavior, frequency of such changes, estimated likelihood, execution or new permissions. Reopen for changed definitions, time basis, precision, other constraints or a changed consumer.
