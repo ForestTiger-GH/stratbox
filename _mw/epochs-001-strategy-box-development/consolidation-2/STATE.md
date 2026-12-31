@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Challenge the route for a missing operation
-- Subject Inspection before submitting a request
-- Work 14, KNOWLEDGE_PRODUCT_ARCHITECTURE_REVIEW
-- Practice Evaluation, Verification & Challenge
+- Stage CURRENT_STUDY
+- Phase Form the versioned SDK inspection guide
+- Subject Finding a definition, checking a whole case and inspecting a request
+- Work 15, CURRENT_HOW_ASSEMBLY_AND_RECONSTRUCTION
+- Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 023.
 
 ## Established
@@ -16,11 +16,11 @@ Verification/EVD-025 and subsequent coverage through SRC-134 account for the res
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-DEC-097 to 099 and VRF-103 to 105 retain Engine 02/07 and Desktop recovery. SRC-022 confirms the cut. Coverage/SRC-132 and SYN-127 assign IN-0030. DEC-101 admits the six publisher notice inquiries in How, Stratbox 07/01 at docs 542a8eebe8096a8e35e313936b5930ceb3649dc2. Keep the original issue in VRF-108 and the return in VRF-109 and 110. SRC-023 and coverage/SRC-134 with synthesis/EVD-023 and SYN-128 reconcile IN-0050. The historical omitted overwrite value and the current empty search have different owners. Verification/EVD-027, ENDO-046 and DEC-102 to 103 admit the bounded Engine Science 01/06 in coverage/SRC-135 after VRF-111 and 112. Current docs 10feda0805228b8ddf47f7e3300b18a2f2b191b6, 128 Science articles. Synthesis/EVD-024 resolves the default first page and the different detail and selection scopes.
+DEC-097 to 099 and VRF-103 to 105 retain Engine 02/07 and Desktop recovery. SRC-022 confirms the cut. Coverage/SRC-132 and SYN-127 assign IN-0030. DEC-101 admits the six publisher notice inquiries in How, Stratbox 07/01 at docs 542a8eebe8096a8e35e313936b5930ceb3649dc2. Keep the original issue in VRF-108 and the return in VRF-109 and 110. SRC-023 and coverage/SRC-134 with synthesis/EVD-023 and SYN-128 reconcile IN-0050. The historical omitted overwrite value and the current empty search have different owners. Verification/EVD-027, ENDO-046 and DEC-102 to 103 admit the bounded Engine Science 01/06 in coverage/SRC-135 after VRF-111 and 112. Current docs 10feda0805228b8ddf47f7e3300b18a2f2b191b6, 128 Science articles. Synthesis/EVD-024 and ENDO-047 address the missing operation. VRF-113 and DEC-104 accept the placement alone.
 
 ## Next action
 
-Check ENDO-047 against the quarterly and publication guides, the five reader jobs and the exact implementation in synthesis/EVD-024. Keep placement verdict and admission distinct. Then route to 15 if supported.
+Use ENDO-047, VRF-113 and synthesis/EVD-023 §2 and 024 to answer the five inquiry tasks in How, Stratbox 01. Preserve earlier guides and add the three entry routes. Require separate 18 and 19 checks.
 
 ## Open routes
 
