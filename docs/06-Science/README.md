@@ -27,6 +27,7 @@ For a first reading, follow one question across products. For a particular formu
 | A forecast total to explain | [Four divisions and two totals](#four-divisions-and-two-totals) |
 | A forecast to assess | [An unchanged forecast](#a-revision-leaves-the-forecast-unchanged) · [A changed assessment](#a-correction-changes-the-assessment) · [A second forecast author](#a-second-analyst-prepares-to-issue-a-forecast) · [Feedback after a source returns](#an-earlier-file-returns-before-the-next-forecast) · [A new forecast round](#a-new-forecast-round-and-a-correction) |
 | Work to resume | [A different worker](#a-calculation-moves-to-another-worker) · [An earlier case](#an-analyst-reopens-a-case-before-a-new-release) · [A new participant](#another-participant-takes-over) |
+| A possible outage | [Two failed workbooks](#two-failed-workbooks-and-a-shared-warning) |
 | A lost catalogue | [Three editions after a failure](#three-editions-after-a-failure) |
 | A change on screen | [Two attempts on the same issue](#two-attempts-on-the-same-june-issue) |
 | A delivery or decision to check | [A lost reply](#a-reply-disappears-during-transfer) · [An unchanged report](#the-report-looks-unchanged) · [Two confirmations and a late review](#two-confirmations-and-a-late-review) · [A reopened delivery report](#a-reopened-delivery-report) · [A short review](#a-short-review-and-a-change-of-recipient) |
@@ -280,3 +281,11 @@ A reviewer can verify that the total forecast rose by 5 million. The proposed ex
 1. [Check how the fields were copied](04-Desktop/01-Analytical-interaction/04-Interpreting-pasted-amounts.md). A single paste can bring together independently prepared tables.
 2. [Reconcile the four submissions](02-Forecast/02-Table-interpretation/03-Reconciling-number-conventions.md). Compare the change in A and D under both readings. Repeat with evidence that exactly one division switched conventions between periods.
 3. [Identify the scope of the review](02-Forecast/03-Revision-and-agreement-semantics/01-Scope-of-a-review-decision.md). Can the reviewer confirm the aggregate while leaving the explanation open? Reconsider the answer if the second total was calculated from the disputed rows.
+
+## Two failed workbooks and a shared warning
+
+The regional and macroeconomic checks both fail. A third analyst needs only the list of releases. A fourth has a saved forecast that uses neither the list nor the two workbooks.
+
+1. [Establish what each failure identifies](01-Stratbox/05-Reproducibility-and-cost/06-Failures-hidden-by-an-earlier-stop.md). Did the check name the first unavailable input or only report failure for the workbook as a whole?
+2. [Test whether the list must be unavailable](03-Engine/02-Coordination-and-failure-models/07-Inferring-a-shared-outage.md). Compare another attempt with proof that the regional file can be read separately. Can a short briefing be impossible even when each of its two inputs might be available?
+3. Let an alert arrive after access returns. [Check what the recipient may act on now](05-Mobile/02-Constrained-participation/01-Delayed-notices-and-current-permission.md). Before repeating an earlier delivery, [establish which effect remains open](03-Engine/02-Coordination-and-failure-models/02-Transfer-and-notification.md). What evidence would justify holding the separate forecast?

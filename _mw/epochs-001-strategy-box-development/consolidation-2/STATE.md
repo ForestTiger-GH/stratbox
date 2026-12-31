@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SCIENCE
-- Phase Form the conditional argument for an untried task
-- Subject Engine Science, shared failures across workflows
-- Work 16, SCIENTIFIC_KNOWLEDGE_CORPUS_ASSEMBLY
-- Practice Knowledge Engineering & Synthesis
+- Stage VERIFICATION
+- Phase Check the published inference about shared loss
+- Subject Engine Science 02/07 and the task and subject routes
+- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
+- Practice Evaluation, Verification & Challenge
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 021.
 
 ## Established
@@ -16,11 +16,11 @@ Verification/EVD-025 and subsequent coverage through SRC-129 account for the res
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-SRC-021, coverage/SRC-129 and SYN-125 account for IN-0052. VRF-102 separately tested ENDO-044. DEC-096 admits the placement at the unchanged docs tree 9fd18774fe0ac66f9b53a6db87894452b1d0e902. Preserve DEC-094 and 095.
+SRC-021, coverage/SRC-129 and SYN-125 account for IN-0052. VRF-102 and DEC-096 admit ENDO-044. Coverage/SRC-130 binds docs b682df48426bd189ee515f921697f74d0edcfebe. Producer checks only. Preserve DEC-094 and 095.
 
 ## Next action
 
-Form Engine Science 02/07 and the task and subject routes. Compare a repeated check with a new one. Test the five-resource comparison in VRF-102, an inconsistent report, a stale observation and permission to notify. Return the fixed edition to 18.
+Reconstruct the losses without using the article's count. Check a new task, the cost of excluding each alternative, the no-fit case, a changed interval and permitted disclosure. Compare with docs at 591e2307. Decide separately, then follow the unresolved distinction between execution control and reported progress in IN-0015.
 
 ## Open routes
 
