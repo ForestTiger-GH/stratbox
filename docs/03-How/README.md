@@ -3,6 +3,7 @@
 ## Current behavior
 
 - [Stratbox calculations and workbooks](01-Stratbox/) cover direct library use and local files in 26.1229.1437.
+- [Banking form results](01-Stratbox/08-Recipient-verification/01-Current-banking-form-results.md) cover the local SDK and notebook, including the difference between complete publications and missing observations.
 - [Desktop case history and local recovery](04-Desktop/) cover Windows 0.2.1 with the earlier core revision specified by that application. Check the pairing before applying the recovery guidance.
 
 ## Target procedure

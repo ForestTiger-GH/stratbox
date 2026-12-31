@@ -6,6 +6,8 @@ Start with the [scientific foundations](06-Science/). Follow a reported amount i
 
 ## Recovering local work
 
+[Check a saved banking form](03-How/01-Stratbox/08-Recipient-verification/01-Current-banking-form-results.md). Identify the requested banks and groups, investigate a missing date and verify an older workbook after replacement.
+
 [Find a Desktop case after interruption](03-How/04-Desktop/). This guide covers the Windows application with its specified core version.
 
 ## Working with a quarterly figure

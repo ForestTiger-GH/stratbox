@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage CURRENT_STUDY
-- Phase Form a versioned recipient guide
-- Subject Banking form selections, coverage and reopening
-- Work 15, CURRENT_HOW_ASSEMBLY_AND_RECONSTRUCTION
-- Practice Knowledge Engineering & Synthesis
+- Stage VERIFICATION
+- Phase Check the candidate Current How and six local jobs
+- Subject Inspect a saved banking form and its selected bytes
+- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
+- Practice Evaluation, Verification & Challenge
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 019.
 
 ## Established
@@ -16,11 +16,11 @@ Verification/EVD-025 and subsequent coverage through SRC-120 account for the res
 
 DEC-076 to 083 with VRF-079 to 089 cover Desktop, the related readings, the quarterly correction in synthesis/EVD-014, the briefing check and the bank comparison. Keep the two earlier findings in VRF-085 and 086. The edition at b15dc291dcc6fe7bb8e04b46ddba76765e229fdf has 124 Science articles and 29 tasks.
 
-Synthesis/EVD-015 and 016 establish the selector, plan, report and reader paths. VRF-090 and DEC-084 admit ENDO-039 for six bounded reader jobs. The actual notebook source selection differs from the earlier cut.
+VRF-090 and DEC-084 admit the scope in ENDO-039. Work 15 formed Stratbox Current How 08/01 with three reader entries at docs 5b37121599e4706185b185a962ddaed05c0cc9e9. Coverage/EVD-010 identifies the exact edition and producer comparisons.
 
 ## Next action
 
-Apply 15 to the six jobs in VRF-090. Form Current How 08/01 for Stratbox at the inspected version with three entries, record exact source use and the boundary of the historical read. Under 18 and 19 challenge the fixed edition separately from the formation check.
+Start from the symptoms and inspect Stratbox Current How 08/01 under 18, then audit the six jobs under 19. Recheck the version, examples, outcome and receipt guards independently against the owners in synthesis/EVD-015 and 016. Return defects to 15 and recheck all affected consumers before a separate admission.
 
 ## Open routes
 
