@@ -2,8 +2,8 @@
 
 - Status ACTIVE
 - Stage SYNTHESIS
-- Phase Reconcile evidence for causal order and interruption
-- Subject Engine and client Science, event and effect evidence
+- Phase Reconcile admission, resource ownership and work closure
+- Subject Engine and client Science, work outcomes
 - Work 12, THEMATIC_RESEARCH_SYNTHESIS
 - Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 041.
@@ -16,7 +16,7 @@ Sources/SRC-035 joins 113 issued keys, 112 current representations, seven guides
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-Use DEC-105 to 204, VRF-114 to 238, coverage/SRC-151 to 230, SYN-137 to 197 and sources/SRC-036 to 041. Coverage/SRC-168,169,171,173,175,177,178,180,184,187,190,192,196,199,200,202,204,206,209,211,214,216,219,221,222,225,227,229 assign 105 distinct ordinals among 197 G025 texts in SRC-036 at 1,2,5,10,11,14,16,17,19,20,23,24,28,35,115,117,119,120,126,131–135,138,143,146,148,149,155–160,163,166,171,173,177,179–184,186,187,190,192–201,207,210–235,240–242,244–246,249,253,256,259–268. Keep 167,236,247,248 in separate reading scopes. Use SYN-192 §§2–4 on MAC-10,12, the incompatible fixture at B and the absent T11,14,18 in the shorter matrix.
+Use DEC-105 to 204, VRF-114 to 238, coverage/SRC-151 to 231, SYN-137 to 198 and sources/SRC-036 to 041. Coverage/SRC-168,169,171,173,175,177,178,180,184,187,190,192,196,199,200,202,204,206,209,211,214,216,219,221,222,225,227,229,231 assign 107 distinct ordinals among 197 G025 texts in SRC-036 at 1,2,5,10,11,14,16,17,19,20,23,24,28,35,115,117,119,120,126,131–135,138,143,146,148,149,155–160,163,166,171,173,177,179–184,186,187,190,192–201,207,210–235,238–242,244–246,249,253,256,259–268. Keep 167,236,247,248 in separate reading scopes. Use SYN-192 §§2–4 on MAC-10,12, the incompatible fixture at B and the absent T11,14,18 in the shorter matrix.
 
 SYN-151 and 161 retain the two host arrangements and P01, A01 conditions. SYN-163 to 169 retain Forecast agreement, corrected test populations, scenario inclusion and record grades. Preserve coverage/EVD-021 to 023, verification/EVD-035 to 040, synthesis/EVD-043 to 058 and ENDO-061 to 090. For current operations use EVD-049 to 054 and DEC-165,175,179,181,187,194,199. For reports and interrupted writes use SRC-209 to 212 with SYN-180 to 183 and VRF-214 to 218. At d1a64b5e SRC-213, VRF-220 and DEC-189 establish the bounded Engine argument at 03/08.
 
@@ -26,9 +26,11 @@ SRC-225 and SYN-194 reconcile 215–217. Preserve 165 keyed rows, 37 additional 
 
 SRC-229 and synthesis/EVD-058 reconcile 28, the 104-line previous edition and the direct source owners. Use the 84 issue labels and three territorial kinds in §4 to test dated eligibility. Distinguish earlier accumulation, recent monthly releases and regional obligations. SRC-230 maps Stratbox Current How 08/04 and its three entrances. VRF-237,238 and DEC-204 establish this local reading at f7dfce7b.
 
+SRC-231 and SYN-198 reconcile 238,239. Keep the two distinct OBS populations, restore O-17 and separate stopped before dispatch from stopped before a handler call. Precommit failure and failure before acknowledgement can have different consequences.
+
 ## Next action
 
-Read G025 238 and 239 in sources/SRC-036 with the two original editions. Trace causal and effect obligations and examples against prior coverage/SRC-049. Reconcile 257 and 258 separately with the earlier host and execution assignments. Test what a recipient can establish after interruption before new assembly.
+Under DEC-204 read G025 257 and 258 with prior coverage/SRC-036,049. Rejoin the repeated primary material to SYN-198. Distinguish proposed tests, authority and the evidence after a late answer. Reconcile cross-theme implications before assembly.
 
 ## Open routes
 
