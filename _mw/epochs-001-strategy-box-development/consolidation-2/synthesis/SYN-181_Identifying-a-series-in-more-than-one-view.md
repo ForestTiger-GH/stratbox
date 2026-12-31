@@ -1,0 +1,21 @@
+# Identifying a series in more than one view
+
+Work 10, post-theme reconciliation. At a448e9548b12791ff98a00e217dded99e6ca79e7 bind SYN-180 §§1–3, SYN-117 §§1–4, SYN-028 §3 and the tests in Stratbox Science 06/06 §4 and Desktop Science 01/03 §5, 01/07 §5. Use the existing input at coverage/SRC-117,209 and sources/SRC-035,039. The choice and copy tests share the same report premise. The calculations below are conditional deductions for E,M,U,B. They supply no new empirical evidence.
+
+## 1. Distinct content, requested treatment and observed marks
+
+IN-0031:724–771,1920–1953,1990–2050 gives four material controls. Establish what each series means even when reordered. Resolve approved combinations under an applicable edition and scope. Check which features each output can carry. Test actual distinction when a cue is lost. Contrast IN-0033:726–751,788–806,2310–2359. A more permissive default policy changes which proposals can be considered. It cannot change which roles are still distinguishable in a copy. A user changing a screen preference may leave all the files and their interpretation unchanged.
+
+Keep separate the semantic role and its local position. Two well drawn panels may both use a solid stroke for the first line. If they reverse the series and reuse the first legend, a reader can reverse the amount by which an observed figure exceeds plan. Position is a valid shortcut only with the appropriate alignment. The example needs the reader to know the two possible roles in each panel and the mapping of visible differences to those roles. Merely distinguishing two shapes cannot establish which is the forecast.
+
+## 2. What composes across outputs?
+
+Require one choice per series across six pair comparisons of actual A, plan P, base forecast B and stress forecast S. Assume reliable panel-specific keys, fixed rendering conditions, equal marks on the same series, and a cost to name both lines directly in a particular comparison. This can remove that comparison's dependence on the marks. A single global legend without local context would impose a different condition. A fixed form may preclude direct naming altogether.
+
+For two strokes the feasible unlabelled pairs are exactly the edges that cross between the two stroke groups. An odd cycle forbids a common assignment. Alternating choices from a starting series provide a construction or locate a contradiction. A lone correct panel, even every pair of correct panels, can miss this obstruction. With costs AP,AB,AS,PB,PS,BS equal to 1,3,4,4,3,8 the best common assignment pays 6 for AB and PS. The cheapest individual change AP appears in no optimum. Local changes in drawing order or permissions can defeat this answer.
+
+A stricter profile calls for unique full marks for all four in an overview. In the pairs one copy preserves only stroke, another only point shape. Pay once per pair needing direct names in either. Two values of each feature suffice for the overview. Exactly the two complementary pairs remain identifiable in both copies without direct naming. Their largest combined saved cost is 9 of 23. The minimum rises to 14. The extra constraint on the overview is decisive. Without it duplicating the first distinction on both features attains 6 and the stroke-only view supplies the lower bound. If a third binary feature is reliably available and at most one is lost, four distinct assignments with every pair differing in two places suffice. Keeping only one feature gives a contrary result.
+
+## 3. Limits and route
+
+The observation rule applies to the actual recipient conditions and to the rights and data required for each use. A second feature can be unusable at the final size. A cropped key, crossed lines, clipping, an inaccessible label or a hidden assumption can invalidate even a nominally distinct pair. A different naming cost, a direct association by text, a different permitted variation by format, or a demand for one global key changes the model. Scope stops at the conditional inference about observable marks. Selection, rendering, delivery, receipt, accessibility in a real setting and semantic correctness require evidence at their own owners. Reopen for changed use or counterexample. No writer, mandatory mark or default is selected.
