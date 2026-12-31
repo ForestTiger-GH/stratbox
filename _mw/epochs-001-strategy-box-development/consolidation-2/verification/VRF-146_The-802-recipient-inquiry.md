@@ -1,0 +1,12 @@
+# Can a recipient explain one missing amount?
+
+**Work 19 · PASS for the six local tasks including this form 802 lookup.** Same cut as VRF-145. Use DEC-084 and the six problems of VRF-092 048139a72dea30b44db0c8d59cb59c565522d07a. Start from the symptoms and the edition alone. Then compare to the direct paths and checks of VRF-145 and synthesis/EVD-038. Same editor with shared evidence. Scope excludes an independent user trial, truth of the publication, general ability to recover every input and successful local execution.
+
+1. With an earlier workbook at a reused name the root leads to §§1,4. The retained product is verified before using the sheet. The additional read reopens the same snapshot. A different edition or multiple source tables stops the lookup.
+2. With a matching registration, §2 and the new Stratbox entry distinguish bank and group. The day, label, indicator, code and channel survive the trip to the third sheet. A shared label across two indicator names cannot select an amount on its own.
+3. With all issues processed and a missing value, §3 tests subject coverage before the new §4 inquiry. On the exact admitted table group 7 with only code 1 has no 14 match. Adding a blank 14 changes the witness count to one while leaving the model amount empty. Reported zero is a different status. An absent group, damaged member or incompatible table stops the inquiry. A search for f802.14 finds the same owner.
+4. For a new plan §5 still separates preparation from a new effect. Inspection of the stored source table requires no new submission. A request to change retention cannot recover an old token.
+5. The notebook question still starts in §6. No change to startup, preview, delivery or interruption. The new lookup explicitly requires the matching SDK, a known run and an idle reader.
+6. With altered labels the saved triple and source pair play different roles. Reuse cannot justify choosing a different day. A retained model can be checked against its operand and the issue, with no promise that saving the model was enabled.
+
+The change enlarges evidence within the earlier missing-cell inquiry. The earlier guard, restart and reuse conditions remain textually intact and use the same code. No new caller needs a study file to reach the answer. The current reader can decide when to stop without explaining the publisher's choice or reconstructing a missing body. Keep those claims outside reliance. Admission belongs to 04. Reopen together with the affected findings in VRF-091,092 and 145.
