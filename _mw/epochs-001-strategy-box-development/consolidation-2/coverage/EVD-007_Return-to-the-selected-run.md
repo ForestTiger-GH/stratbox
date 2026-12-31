@@ -1,0 +1,14 @@
+# Return to the selected run
+
+Work 15 at 6727e36926b019d75482c9364890c9b1c22f4930 under architecture/ENDO-002 §3, ENDO-004, DEC-005, 069, 072, 073 and 075. The consumer is an analyst who loses the earlier line or the progress bar in an authorized local session. Keep one current route under 03-How/04-Desktop/04-Local-history-and-restart, for the pair of versions given at its start. Use coverage/EVD-005 and 006 for existing case, log, notice and file boundaries. Use synthesis/EVD-010 blob 43513eb6c766bf245df7a73cd0c84f6f2ac53389 at W and V for this change. SYN-114 and 115 identify confusions. Proposed timings, alternative layouts, reported impressions and device behaviour supply no operating instructions.
+
+| Question from the direct study | Current owner and transfer |
+| --- | --- |
+| EVD-010 §1. Does clicking All preserve a visible case? | §3 warns before the existing search step. Where did the case go after a refresh distinguishes a click from a normal update. A reset on the same filter defeats relying on its unchanged label. Retain the author restriction and creation order. |
+| §1. Does the button show outstanding work or reading? | §3 table compares one case in two views, removal and the order of count clearance and arrival. Preserve the existing Unread instruction and separate assignment path. A new row and an updated result can occur separately. |
+| §2. Did the controls reach the expected position? | §3 covers a possible old wheel target, checking the card after motion, two toggles, selecting the existing case and closing the panel. Keep §2 for opening Parameters. Exact wheel scaling and drawing time would supply no reliable recovery action. |
+| §3. What did the number describe? | §3 ties the bar to selected case, phase, total, fallback and truncation. Preserve the distinct preflight, submission, busy, cancellation and result checks in §§2–6. Keep the existing log reselection and delivery boundary. No inferred elapsed fraction, new submission or continuously updated log. |
+
+The old article already explained the outcome and the step. It lacked the action to take before a filter click and the possibility of a cleared count before arrival. A separate troubleshooting article would divide the very sequence the reader needs. Retain its complete former text in order and add one direct route from the Desktop guide.
+
+Producer check on docs a350c0023a97ab2a6e1ce96b958ad41994ad3506. Article ac429cd3ee191c31ca8381ba5896cdab50db184f and index 57daa7e0405c948868497c3c95d5558f1812886a have additions only. All 136 Markdown files reachable, 613 local references including 44 fragments. No old article lines lost. No claim for an installed combination, overlapping native events, actual physical visibility, intent or successful recovery. Reopen for changed inputs, access, selectors, phase, counter, signals or operation. Return for 18 and 19 on this exact scope.

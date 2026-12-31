@@ -81,6 +81,8 @@ For the new escrow request, use the **→** run control once. Follow the point o
 
 ## 3. Case identity and lost observation
 
+If you still see the case, take note of its details before starting a search. A filter click can move you away from it.
+
 Start with **All** in the top bar. This removes status restrictions but can still filter by the author selected in **Participants** on the left. Check the original participant. For your own work **Mine** uses the current user ID and can show nothing when that ID is unknown. Match the scenario, time and author, then check the run ID where available.
 
 **Running** includes prepared, queued and running cases. A warning can disappear from that list. **Success** includes warnings and successful cases together. **Errors** selects failed cases only. **Unread** tests a stored flag. Opening the card alone does not establish a change to that flag. Always inspect the actual outcome.
@@ -97,6 +99,22 @@ Select the original card in the center history. In the case panel compare scenar
 Selecting another case changes the view. It sends no cancellation. The worker checks for results and progress with a half-second sleep between unfinished polls. The display can skip unchanged observations. A percentage requires an exact positive logical command total. An open total, different update revisions or a missing estimate prevents a reliable time-to-completion inference. Even all commands settled can leave result confirmation outstanding.
 
 A case and step key prevents repeat submission under that key in the same live client. A fresh case or client can bypass that protection. A new run changes the delivery identity even with identical inputs. Losing the window or access to it supplies no proof that an independent process accepted responsibility for the work.
+
+### Where did the case go after a refresh?
+
+**Before touching the filters, identify the card you were reading.** Keep the author, scenario, step and any run ID you are allowed to record. Even a click on the active filter asks Desktop to return to the bottom. A change of filter or effective author also resets the view.
+
+An ordinary update with the same filter and author behaves differently. Within 12 scroll units of the old bottom, including the boundary, Desktop tries to follow the end. Farther away it tries to keep the old scroll value up to the new maximum. If an earlier card grows, a different line can occupy that position. If you interrupt a scroll, Desktop can calculate the next wheel movement from the old destination. Check the visible card again.
+
+| What you see | How to check it |
+| --- | --- |
+| The **↓** button in the history | Its tooltip counts rows added while you were away from the bottom. A row can leave without subtracting from that count. Pressing **↓** clears the count before the movement ends. Check where you landed. **Unread** uses separate saved flags. |
+| No new row when a case finishes | Under **All** the same card can change in place. Under **Success** an existing case can enter the list for the first time and count as an addition. Check the outcome even if there is no arrow. |
+| The drawer is moving or showing another case | Select the case card itself to request the **Case** tab. Two quick presses of **⋮** can both request opening. Use **✕** to close the drawer. Check the selected step and run ID again after the panel settles. |
+
+**Read the progress bar against the selected case.** For a running case whose execution view shows a phase other than finished or interrupted, look for the command total. With an exact positive total, the bar uses completed commands, falling back to settled commands if the completed count is absent, then to zero. Two of three gives 66 percent after rounding down. The third command could take longer than the first two together. With an open total the bar can show activity without a percentage. A result can arrive before the first progress update.
+
+If the bar disappears, return to the original case and read its step message and execution outcome. Use §4 for a pending cancellation and §§5–6 for a missing reference or file. If two attempts still fit, leave the outcome unresolved. The **→** control at the bottom requests a new run and cannot recover the earlier observation.
 
 ### A completed assignment beside a missing case
 
