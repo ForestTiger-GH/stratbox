@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Verify joint reading and version evidence in Desktop Science
-- Subject Desktop Science, analytical interaction
-- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
-- Practice Evaluation, Verification & Challenge
+- Stage CURRENT_STUDY
+- Phase Locate the current owners of startup, selection and form writes
+- Subject Desktop Current How, inspection before a local run
+- Work 05, CURRENT_STATE_COVERAGE_DISCOVERY
+- Practice Analysis & Modeling
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 041.
 
 ## Established
@@ -16,7 +16,7 @@ Sources/SRC-035 joins 113 issued keys, 112 current representations, seven guides
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-Use DEC-105 to 207, VRF-114 to 241, coverage/SRC-151 to 237, SYN-137 to 204 and sources/SRC-036 to 041. Coverage/SRC-168,169,171,173,175,177,178,180,184,187,190,192,196,199,200,202,204,206,209,211,214,216,219,221,222,225,227,229,231,232,234,235,236 assign 116 distinct ordinals among 197 G025 texts in SRC-036 at 1,2,5,10,11,14,16,17,19,20,23,24,28,35,115,117,119,120,126,131–135,138,143,146,148,149,155–160,163,166,171,173,177,179–184,186,187,190,192–201,203,204,207,210–235,238–242,244–253,256–268. Keep 167,236 in separate reading scopes. Use SYN-192 §§2–4 on MAC-10,12, the incompatible fixture at B and the absent T11,14,18 in the shorter matrix.
+Use DEC-105 to 208, VRF-114 to 242, coverage/SRC-151 to 237, SYN-137 to 204 and sources/SRC-036 to 041. Coverage/SRC-168,169,171,173,175,177,178,180,184,187,190,192,196,199,200,202,204,206,209,211,214,216,219,221,222,225,227,229,231,232,234,235,236 assign 116 distinct ordinals among 197 G025 texts in SRC-036 at 1,2,5,10,11,14,16,17,19,20,23,24,28,35,115,117,119,120,126,131–135,138,143,146,148,149,155–160,163,166,171,173,177,179–184,186,187,190,192–201,203,204,207,210–235,238–242,244–253,256–268. Keep 167,236 in separate reading scopes. Use SYN-192 §§2–4 on MAC-10,12, the incompatible fixture at B and the absent T11,14,18 in the shorter matrix.
 
 SYN-151 and 161 retain the two host arrangements and P01, A01 conditions. SYN-163 to 169 retain Forecast agreement, corrected test populations, scenario inclusion and record grades. Preserve coverage/EVD-021 to 023, verification/EVD-035 to 040, synthesis/EVD-043 to 058 and ENDO-061 to 092. For current operations use EVD-049 to 054 and DEC-165,175,179,181,187,194,199. For reports and interrupted writes use SRC-209 to 212 with SYN-180 to 183 and VRF-214 to 218. At d1a64b5e SRC-213, VRF-220 and DEC-189 establish the bounded Engine argument at 03/08.
 
@@ -26,11 +26,11 @@ SRC-225 and SYN-194 reconcile 215–217. Preserve 165 keyed rows, 37 additional 
 
 SRC-229 and synthesis/EVD-058 reconcile 28, the 104-line previous edition and the direct source owners. Use the 84 issue labels and three territorial kinds in §4 to test dated eligibility. Distinguish earlier accumulation, recent monthly releases and regional obligations. SRC-230 maps Stratbox Current How 08/04 and its three entrances. VRF-237,238 and DEC-204 establish this local reading at f7dfce7b.
 
-SRC-231 and SYN-198 reconcile 238,239. Keep the two distinct OBS populations, restore O-17 and separate stopped before dispatch from stopped before a handler call. Precommit failure and failure before acknowledgement can have different consequences. SRC-232 and SYN-199 join 257 and 258 to 166 keyed positions in seven primary texts. Keep the two admission scopes, the double membership of F09, the gap between F03 and T06, the risk in F13 and the difference between EX-09 in summary and in full. SYN-200 and architecture/ENDO-091 form the joint release inquiry. VRF-239 and DEC-205 admit the formation scope at 3f39c5e5. SRC-233 maps Engine Science 01/09 and three entry files. VRF-240 and DEC-206 establish joint timing at 0422d0fd. SRC-234 and SYN-201 rejoin 203,204 to SRC-029. Preserve the two distinct sets of seventeen, the disagreement on precedence and the different tab readers at V. SRC-235 and SYN-202 cover 248,250,251. Keep 57 names separate from 27 component rows. Preserve the differences between selection, execution, elapsed time and visible evidence after a change of width. SRC-236 and SYN-203 reconcile 247,252. All eighteen historical items have routes across three texts. Only 26 of the stated 29 checks have support under the checklist rule. The left entry and central conversation can coexist. Inspecting a case need not select its scenario. SYN-204 and architecture/ENDO-092 distinguish a common view from a common edition. Preserve all three agreeing pairs across revisions. VRF-241 and DEC-207 admit formation at d2aae385. SRC-237 maps Desktop Science 01/10 and three entrances. Verify the article before relying on its conclusions.
+SRC-231 and SYN-198 reconcile 238,239. Keep the two distinct OBS populations, restore O-17 and separate stopped before dispatch from stopped before a handler call. Precommit failure and failure before acknowledgement can have different consequences. SRC-232 and SYN-199 join 257 and 258 to 166 keyed positions in seven primary texts. Keep the two admission scopes, the double membership of F09, the gap between F03 and T06, the risk in F13 and the difference between EX-09 in summary and in full. SYN-200 and architecture/ENDO-091 form the joint release inquiry. VRF-239 and DEC-205 admit the formation scope at 3f39c5e5. SRC-233 maps Engine Science 01/09 and three entry files. VRF-240 and DEC-206 establish joint timing at 0422d0fd. SRC-234 and SYN-201 rejoin 203,204 to SRC-029. Preserve the two distinct sets of seventeen, the disagreement on precedence and the different tab readers at V. SRC-235 and SYN-202 cover 248,250,251. Keep 57 names separate from 27 component rows. Preserve the differences between selection, execution, elapsed time and visible evidence after a change of width. SRC-236 and SYN-203 reconcile 247,252. All eighteen historical items have routes across three texts. Only 26 of the stated 29 checks have support under the checklist rule. The left entry and central conversation can coexist. Inspecting a case need not select its scenario. SYN-204 and architecture/ENDO-092 distinguish a common view from a common edition. Preserve all three agreeing pairs across revisions. VRF-241 and DEC-207 admit formation at d2aae385. SRC-237 maps Desktop Science 01/10 and three entrances. VRF-242 and DEC-208 establish that local reading at 018c8798.
 
 ## Next action
 
-Verify SRC-237 with ENDO-092, SYN-204 and DEC-207 at this revision. Compare all top positions, inverse readings, prior destinations and separate evidence of the edition. Then follow SYN-201 and 203 through Works 05 and 06.
+Under DEC-208 find the actual control and save owners in V. Check SYN-201 §3 and SYN-203 §1, EVD-010 and the existing Desktop guides. Follow the stored choices through startup, case selection, draft validation, failure and next use. Return the bounded question to Work 06.
 
 ## Open routes
 

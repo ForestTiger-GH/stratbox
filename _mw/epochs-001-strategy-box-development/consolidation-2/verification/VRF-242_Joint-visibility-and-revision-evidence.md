@@ -1,0 +1,23 @@
+# Evidence for a simultaneous reading of balances
+
+Work 18. PASS for the conditional comparison in Desktop Science 01/10 and its three entry changes at 018c87983adfa8077342abe576cc474249eefe92, article blob 8d852609da280c71aaec974e7acd8e3b6afda388. Use ENDO-092, VRF-241 and DEC-207 for the expected decision and SRC-237 for reverse support. Same editor using arithmetic of balances, direct enumeration, source and route review. A separate derivation supplies internal challenge. Independent editorial review, real user trials and accessibility assurance remain open.
+
+## Decision and counterexamples
+
+Start at the subject guide with only docs visible. The new comparison gives all units and group assumptions. Subtract the opening balance from the reported closing one and then subtract the addition. The result is 6 less 8, or a decrease of 2. Applying the same order to the three complete editions gives 6 less 4, 10 less 8 and 10 less 8. Each gives an increase of 2. The example would not settle growth of the original group if the added branches overlapped. An unchanged balance does not settle lending volume.
+
+Index the four illustrated triples by the three increasing cases followed by the decreasing case. Retain the triples whose two exposed coordinates equal each observed pair. Tops 10,9,8 give sets {1,4}, {2,4}, {3,4}. Eight combinations of readings remain without a common issue constraint or an order rule. The only constant combination is 4,4,4. The combination 1,2,3 passes every repeated-value check. In the actual decreasing issue the two readings at 10 and 8 already recover every field. The article distinguishes access, review and permission to act.
+
+## Visibility and boundaries
+
+The three pair intersections for the middle strip are {7,10}, {9} and {8,11}. The full intersection is empty. The direct scan in VRF-241 independently recovers both edge placements, the extra row and lost position with a footer. The lower bound in §3 comes from the last required line, the upper from the first. The endpoint proof requires one continuous band and individually feasible spans. The n-line example assumes enough room on each side to centre any omitted line. The proof survives a longer contiguous qualification because every required line must fit. Moving or duplicated material requires a new model.
+
+For an independent finite challenge use every document length 1 through 10, every window height 1 through that length, every subset of usable slots including none and every nonempty subset of required lines. In the direct scan shift the entire slot pattern to every legal top. Retain the top if its exposed lines contain all required ones. Separately partition required lines and visible slots into maximal consecutive intervals. Form the union of translated feasible intervals per passage and intersect across passages. Clip to the document boundaries. Compare the entire set of legal answers.
+
+Of 2,788,036 choices, 175,862 admit a position and 2,612,174 admit none. All sets agree across 5,539,314 candidate positions. In 3,945 choices with at least three required lines each pair of single lines fits somewhere while the full set fails. None has a single usable band. The latter class accounts for 355,639 choices in total. These counts describe the finite construction only.
+
+## Reading, support and repair
+
+All five sections can be used without the archive. From the refresh article one can now proceed from a point to the entire comparison. From the compact review one can test edition consistency. Each former article remains as an exact prefix. All eighteen prior guide labels, explanations and destinations including the search fragment survive. The old opening sentence remains, with the old ordinal directions replaced to fit three groups. Five return links lead to the relevant comparisons. The article and the three changed entries match their remote versions.
+
+The 198 publication files include 156 Science articles. The 1,208 links give 889 ordered file pairs and 322 fragments. No missing destinations, duplicate heading identifiers, inconsistent table widths or unreachable files in the full, Science-only or Science-hidden reading. Reverse reading of §1–5 matches SRC-237. The examples are derived in place, the old studies motivate the problem and no device or operational claim has entered. Preserve the separate remedy for an inconsistent edition even with sufficient space. Return omitted premises or interpretation to 10 or 12, article defects to 16, changes of scope to 13. Reopen for changed reading, edition, geometry, effective task or affected navigation. No wider completeness or product verdict.
