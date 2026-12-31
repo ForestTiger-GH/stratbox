@@ -14,6 +14,8 @@ Start with the [scientific foundations](06-Science/). Follow a reported amount i
 
 [Diagnose a provider conflict before launching again](03-How/06-Plugins/01-Discovery-and-activation/01-Current-provider-discovery.md). An empty lookup can affect the next attempt in the same Python session.
 
+[Compare two preflight reports for the same plan](03-How/06-Plugins/01-Discovery-and-activation/02-Current-provider-operation-checks.md). A ready HTTP provider can still lack the operation a particular read requires.
+
 [Find the missing month in a source cascade](03-How/01-Stratbox/05-Execution-and-evidence/02-Current-source-cascade-results.md). Two datasets can answer three requests when an optional issue fails.
 
 [Investigate a quiet progress display](03-How/01-Stratbox/05-Execution-and-evidence/03-Current-execution-observations.md). Check a local action, look for a missed update in the journal or explain why a free worker stays idle.

@@ -6,6 +6,7 @@
 - [Regional credit records](01-Stratbox/08-Recipient-verification/02-Current-SORS-records.md) explain which SORS tables a local read checks and why the same execution label can lead to different editions.
 - [Saved DBF conversions](01-Stratbox/02-Collection-and-decoding/01-Current-DBF-conversions.md) explain how to read a preservation file, investigate a missing issue and distinguish a full transfer from full coverage.
 - [Provider discovery and activation](06-Plugins/) covers source packages, installed declarations, notebook startup and a conflict after an empty lookup.
+- [Provider operation checks in the SDK](06-Plugins/01-Discovery-and-activation/02-Current-provider-operation-checks.md) explain how the same plan can become blocked after the service opens.
 - [Source cascade results](01-Stratbox/05-Execution-and-evidence/02-Current-source-cascade-results.md) show which issue produced each dataset and what a failed member can leave behind.
 - [SDK progress callbacks and worker queues](01-Stratbox/05-Execution-and-evidence/03-Current-execution-observations.md) explain where to resume a journal inspection when the first recorded loss is out of order.
 - [SDK and notebook work counts](01-Stratbox/05-Execution-and-evidence/01-Current-work-accounting.md) explain an avoided call after failure and how to inspect a run after closing its result.
