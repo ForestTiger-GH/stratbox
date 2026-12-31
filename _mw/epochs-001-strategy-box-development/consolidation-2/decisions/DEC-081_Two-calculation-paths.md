@@ -1,0 +1,7 @@
+# Reliance on the two calculations
+
+Under DEC-001 admit the versioned Stratbox How reading and local index examined in VRF-087 for the seven named tasks at S. This replaces the DEC-016 guide for those tasks. Keep its distinction between an interrupted reply and a later stable observation. Retain the adverse findings in VRF-085 and 086 and the recheck conditions in VRF-087.
+
+One common calculation with two ways in keeps the evidence for the same quarter together. Requiring an SDK preview for the local function introduced a condition that could prevent its use. Giving the two calls independent articles would obscure their shared numerical owner. The distinct row calculation needs its own precision guard. For that premise use synthesis/EVD-014 in place of the last sentence of the row comparison in coverage/SRC-005 line 67. Neither a different notebook precision nor a second copy of the inputs changes the reporting step. This correction leaves the independently justified QI-1 obligations and procedure in DEC-004 and 005 intact.
+
+The review supports the stated documentation use only, subject to the same-editor and static limits in VRF-087. Reconsider if that task needs stronger assurance. Continue B with IN-0010 in sources/SRC-003. Compare the earlier claims about packaged data and a caller's first usable reference with direct evidence, separating observation, recipe and present support.
