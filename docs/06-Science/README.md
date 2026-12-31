@@ -29,6 +29,7 @@ For a first reading, follow one question across products. For a particular formu
 | Work to resume | [A different worker](#a-calculation-moves-to-another-worker) · [An earlier case](#an-analyst-reopens-a-case-before-a-new-release) · [A new participant](#another-participant-takes-over) |
 | Two changing sources | [One investigation](#two-feeds-and-one-investigation) |
 | A possible outage | [Two failed workbooks](#two-failed-workbooks-and-a-shared-warning) |
+| A replacement reader | [Four successful comparisons](#four-checks-before-a-reader-change) |
 | A lost catalogue | [Three editions after a failure](#three-editions-after-a-failure) |
 | A change on screen | [Two attempts on the same issue](#two-attempts-on-the-same-june-issue) |
 | A delivery or decision to check | [A lost reply](#a-reply-disappears-during-transfer) · [An unchanged report](#the-report-looks-unchanged) · [Two confirmations and a late review](#two-confirmations-and-a-late-review) · [A reopened delivery report](#a-reopened-delivery-report) · [A short review](#a-short-review-and-a-change-of-recipient) |
@@ -298,3 +299,7 @@ An analyst can book one review slot. The lending feed changed at 08:00 and 12:00
 1. [Count the qualifying cases](03-Engine/01-Authority-and-work-lifetime/06-Matching-changes-across-two-feeds.md#4-one-case-two-possible-subjects). A single common clock error makes one slot sufficient. It leaves the contents of the review open.
 2. [Check how the clock difference was established](05-Mobile/02-Constrained-participation/06-Decision-times-and-clock-uncertainty.md#2-what-time-was-it-on-the-host). Could a reset between readings invalidate that count?
 3. If an earlier change appears later, [recover what was knowable at the time](01-Stratbox/02-Publication-and-vintage-evidence/01-Information-available-at-a-cutoff.md). [Distinguish a revised pairing from a completed review](03-Engine/01-Authority-and-work-lifetime/06-Matching-changes-across-two-feeds.md#6-the-earlier-report-arrives-last) before relying on [the answer to an earlier request](02-Forecast/03-Revision-and-agreement-semantics/01-Scope-of-a-review-decision.md).
+
+## Four checks before a reader change
+
+A team tests a replacement on a file and a stream, before and after a correction, with and without a restart. Start with [the basis for taking differences](01-Stratbox/01-Economic-measurement/01-Quarterly-flows-from-cumulative-amounts.md). Use a control that can [catch a stale March figure](01-Stratbox/07-Data-roles-and-transformations/02-Testing-a-calculation-against-its-inputs.md). All four comparisons pass. Check [which mistakes can still reverse the sign](06-Plugins/01-Substitutability-and-trust/05-Evidence-for-untested-combinations.md) on the corrected stream after a restart. If a repeat could also trigger delivery, first [resolve the earlier handoff](06-Plugins/02-Provider-guarantees-and-limits/01-Replacement-after-an-interrupted-transfer.md).
