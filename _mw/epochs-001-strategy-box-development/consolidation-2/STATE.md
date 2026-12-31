@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Check the regional guide and its reader tasks
-- Subject Stratbox Current How 08/03 and the three lookup changes
-- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
-- Practice Evaluation, Verification & Challenge
+- Stage CURRENT_STUDY
+- Phase Check the surviving reference after an omitted case
+- Subject Desktop Current How, history, restart and independent traces
+- Work 05, CURRENT_STATE_COVERAGE_DISCOVERY
+- Practice Analysis & Modeling
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 035.
 
 ## Established
@@ -16,11 +16,11 @@ Sources/SRC-035 joins 113 issued keys, 112 current representations, seven guides
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-Keep DEC-105 to 134, VRF-114 to 152 and coverage/SRC-151 to 167. Preserve both planned hosts in SYN-137 §2, missing reference in SYN-144 §1 and regional comparison in SYN-145 §2. Use SYN-146 for method limits and SYN-147 §§1,5 for the joint inquiry that a topic matrix can miss. SYN-148, VRF-150 and DEC-132 establish Engine Science 02/08 on conflicting reports of one earlier issue. SYN-149, VRF-152 and DEC-134 establish 01/07 on counting repeated changes and selecting their reports including a restoration. Synthesis/EVD-039 traces a selected regional amount and its local evidence. ENDO-060 proposes a recipient guide. VRF-153 and DEC-135 admit the placement. Coverage/EVD-020 identifies the candidate.
+Keep DEC-105 to 134, VRF-114 to 152 and coverage/SRC-151 to 167. Preserve both planned hosts in SYN-137 §2, missing reference in SYN-144 §1 and regional comparison in SYN-145 §2. Use SYN-146 for method limits and SYN-147 §§1,5 for the joint inquiry that a topic matrix can miss. SYN-148, VRF-150 and DEC-132 establish Engine Science 02/08 on conflicting reports of one earlier issue. SYN-149, VRF-152 and DEC-134 establish 01/07 on counting repeated changes and selecting their reports including a restoration. Synthesis/EVD-039, VRF-154,155 and DEC-136 establish Stratbox How 08/03 for regional Frank RG values and retained evidence.
 
 ## Next action
 
-Check the exact current guide under 18, then the six recipient tasks under 19 against that same revision. Test the scope, four positions and actual retained rows against the public implementation. Preserve SYN-144 §1 for a separate study.
+Take SYN-144 §1 at V and follow an omitted warning through load, reconciliation and the next write. Compare evidence of a surviving reference with proof of recovery. Check DEC-123,125 and the current Desktop guide.
 
 ## Open routes
 
