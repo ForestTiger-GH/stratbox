@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SCIENCE
-- Phase Form the joint reading of four forecast contributions
-- Subject Independent totals and the scope of a number convention
-- Work 16, SCIENTIFIC_KNOWLEDGE_CORPUS_ASSEMBLY
-- Practice Knowledge Engineering & Synthesis
+- Stage VERIFICATION
+- Phase Check the joint reading of a revised forecast
+- Subject Who accounts for the increase when a division changes its convention?
+- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
+- Practice Evaluation, Verification & Challenge
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 020.
 
 ## Established
@@ -16,11 +16,11 @@ Verification/EVD-025 and subsequent coverage through SRC-124 account for the res
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-VRF-097 and DEC-091 admit the scope in ENDO-042. The previous edition of docs is 24fbc2d45cfa5bde20d5119b5f688ee1fa08c695. Keep the separate controls, unchanged panel and first-period revision together.
+Coverage/SRC-125 records the Forecast Science 02/03 candidate and both entries at docs a1533523481f5329930eb5e88237c0aa585ed287. The candidate contains 126 Science articles and 31 tasks. DEC-091 only admits the scope.
 
 ## Next action
 
-Use SYN-122 §3, EVD-018 §2 and VRF-097 to form Forecast Science 02/03 and both guide entries. Test changes to control tolerance, origin and sharing across periods. Verify the result separately under 18.
+Read the two tables from the edition itself. Derive the permitted pairs by a different method, including zero, one and unrestricted switches and the tolerance boundary. Check the reviewer task and both directions in SRC-125. Compare the edition with 7d52319c5c6e8477a0af49a461d7ece4ff0d38f6. Return a failure to 16.
 
 ## Open routes
 

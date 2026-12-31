@@ -24,6 +24,7 @@ For a first reading, follow one question across products. For a particular formu
 | A bank comparison | [More lending by most banks?](#the-same-banks-with-new-identifiers) |
 | A measured relationship | [A quarterly share, a seasonal reversal and a peer](#a-quarterly-share-a-seasonal-reversal-and-a-peer) · [A better fit and a larger error](#a-better-fit-and-a-larger-error) |
 | A result to reproduce | [A missing result](#a-table-survives-but-a-required-result-is-missing) · [A repeated month](#the-same-month-reappears-after-a-restart) · [Three unchanged amounts](#three-unchanged-amounts-after-a-replacement) · [A transferred register](#a-register-balances-but-the-notebook-stops) |
+| A forecast total to explain | [Four divisions and two totals](#four-divisions-and-two-totals) |
 | A forecast to assess | [An unchanged forecast](#a-revision-leaves-the-forecast-unchanged) · [A changed assessment](#a-correction-changes-the-assessment) · [A second forecast author](#a-second-analyst-prepares-to-issue-a-forecast) · [Feedback after a source returns](#an-earlier-file-returns-before-the-next-forecast) · [A new forecast round](#a-new-forecast-round-and-a-correction) |
 | Work to resume | [A different worker](#a-calculation-moves-to-another-worker) · [An earlier case](#an-analyst-reopens-a-case-before-a-new-release) · [A new participant](#another-participant-takes-over) |
 | A lost catalogue | [Three editions after a failure](#three-editions-after-a-failure) |
@@ -270,3 +271,11 @@ The catalogue is gone. Three editions survive and all three transfers are confir
 
 1. Grant [every required transfer](01-Stratbox/06-Release-and-receipt-evidence/05-Required-transfers-and-completion-markers.md). Now [recover the possible release decisions](03-Engine/02-Coordination-and-failure-models/06-Recovering-release-decisions.md). Add proof that every edition was registered. Which order still matters?
 2. Establish that C was the last eligible choice, then lose one of its members. Check [which copies can supply it](06-Plugins/02-Provider-guarantees-and-limits/04-Recovery-after-loss-of-a-store.md). An old notice about A reaches a second analyst. Establish [what the recipient may see or do](05-Mobile/02-Constrained-participation/01-Delayed-notices-and-current-permission.md) before sharing the recovered figures.
+
+## Four divisions and two totals
+
+A reviewer can verify that the total forecast rose by 5 million. The proposed explanation credits divisions A and D. All four tables are legible, with a known currency and scale.
+
+1. [Check how the fields were copied](04-Desktop/01-Analytical-interaction/04-Interpreting-pasted-amounts.md). A single paste can bring together independently prepared tables.
+2. [Reconcile the four submissions](02-Forecast/02-Table-interpretation/03-Reconciling-number-conventions.md). Compare the change in A and D under both readings. Repeat with evidence that exactly one division switched conventions between periods.
+3. [Identify the scope of the review](02-Forecast/03-Revision-and-agreement-semantics/01-Scope-of-a-review-decision.md). Can the reviewer confirm the aggregate while leaving the explanation open? Reconsider the answer if the second total was calculated from the disputed rows.
