@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage KNOWLEDGE_ARCHITECTURE
-- Phase Review the reading task for shared failures
-- Subject What can two failures establish about an untried task?
-- Work 14, KNOWLEDGE_PRODUCT_ARCHITECTURE_REVIEW
-- Practice Evaluation, Verification & Challenge
+- Stage SCIENCE
+- Phase Form the conditional argument for an untried task
+- Subject Engine Science, shared failures across workflows
+- Work 16, SCIENTIFIC_KNOWLEDGE_CORPUS_ASSEMBLY
+- Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 021.
 
 ## Established
@@ -16,11 +16,11 @@ Verification/EVD-025 and subsequent coverage through SRC-129 account for the res
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-DEC-094 and 095 admit the forecast vote comparison and the Desktop diagnostic reading. SRC-021, coverage/SRC-129 and SYN-125 complete the initial assignment of IN-0052, including the later storage clarification and differences at V. ENDO-044 is a proposal.
+SRC-021, coverage/SRC-129 and SYN-125 account for IN-0052. VRF-102 separately tested ENDO-044. DEC-096 admits the placement at the unchanged docs tree 9fd18774fe0ac66f9b53a6db87894452b1d0e902. Preserve DEC-094 and 095.
 
 ## Next action
 
-Check ENDO-044 against Stratbox Science 05/06, Desktop 02/05 and Engine 02/02 at docs 9fd18774fe0ac66f9b53a6db87894452b1d0e902. Vary the explanation while holding all reported results fixed. Decide the smallest adequate place, then form under 16 and verify under 18.
+Form Engine Science 02/07 and the task and subject routes. Compare a repeated check with a new one. Test the five-resource comparison in VRF-102, an inconsistent report, a stale observation and permission to notify. Return the fixed edition to 18.
 
 ## Open routes
 
