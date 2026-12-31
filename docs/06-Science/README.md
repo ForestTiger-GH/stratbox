@@ -27,6 +27,7 @@ For a first reading, follow one question across products. For a particular formu
 | A forecast total to explain | [Four divisions and two totals](#four-divisions-and-two-totals) |
 | A forecast to assess | [An unchanged forecast](#a-revision-leaves-the-forecast-unchanged) · [A changed assessment](#a-correction-changes-the-assessment) · [A second forecast author](#a-second-analyst-prepares-to-issue-a-forecast) · [Feedback after a source returns](#an-earlier-file-returns-before-the-next-forecast) · [A new forecast round](#a-new-forecast-round-and-a-correction) |
 | Work to resume | [A different worker](#a-calculation-moves-to-another-worker) · [An earlier case](#an-analyst-reopens-a-case-before-a-new-release) · [A new participant](#another-participant-takes-over) |
+| Two changing sources | [One investigation](#two-feeds-and-one-investigation) |
 | A possible outage | [Two failed workbooks](#two-failed-workbooks-and-a-shared-warning) |
 | A lost catalogue | [Three editions after a failure](#three-editions-after-a-failure) |
 | A change on screen | [Two attempts on the same issue](#two-attempts-on-the-same-june-issue) |
@@ -289,3 +290,11 @@ The regional and macroeconomic checks both fail. A third analyst needs only the 
 1. [Establish what each failure identifies](01-Stratbox/05-Reproducibility-and-cost/06-Failures-hidden-by-an-earlier-stop.md). Did the check name the first unavailable input or only report failure for the workbook as a whole?
 2. [Test whether the list must be unavailable](03-Engine/02-Coordination-and-failure-models/07-Inferring-a-shared-outage.md). Compare another attempt with proof that the regional file can be read separately. Can a short briefing be impossible even when each of its two inputs might be available?
 3. Let an alert arrive after access returns. [Check what the recipient may act on now](05-Mobile/02-Constrained-participation/01-Delayed-notices-and-current-permission.md). Before repeating an earlier delivery, [establish which effect remains open](03-Engine/02-Coordination-and-failure-models/02-Transfer-and-notification.md). What evidence would justify holding the separate forecast?
+
+## Two feeds and one investigation
+
+An analyst can book one review slot. The lending feed changed at 08:00 and 12:00. The regional feed reports 08:00 and 14:00 on a clock that may be ten minutes fast or slow. The rule covers regional changes strictly after a lending change and up to two hours later. Which editions should the analyst send for review?
+
+1. [Count the qualifying cases](03-Engine/01-Authority-and-work-lifetime/06-Matching-changes-across-two-feeds.md#4-one-case-two-possible-subjects). A single common clock error makes one slot sufficient. It leaves the contents of the review open.
+2. [Check how the clock difference was established](05-Mobile/02-Constrained-participation/06-Decision-times-and-clock-uncertainty.md#2-what-time-was-it-on-the-host). Could a reset between readings invalidate that count?
+3. If an earlier change appears later, [recover what was knowable at the time](01-Stratbox/02-Publication-and-vintage-evidence/01-Information-available-at-a-cutoff.md). [Distinguish a revised pairing from a completed review](03-Engine/01-Authority-and-work-lifetime/06-Matching-changes-across-two-feeds.md#6-the-earlier-report-arrives-last) before relying on [the answer to an earlier request](02-Forecast/03-Revision-and-agreement-semantics/01-Scope-of-a-review-decision.md).
