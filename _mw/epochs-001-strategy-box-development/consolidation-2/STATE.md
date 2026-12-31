@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Verify the revised target without Science
-- Subject QI-1 obligations and the controls that fulfill them
-- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
-- Practice Evaluation, Verification & Challenge
+- Stage SYNTHESIS
+- Phase Reconcile the early file format study
+- Subject What support does a successful file operation establish?
+- Work 12, THEMATIC_RESEARCH_SYNTHESIS
+- Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 020.
 
 ## Established
@@ -16,11 +16,11 @@ Verification/EVD-025 and subsequent coverage through SRC-122 account for the res
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-Coverage/ENDO-003 binds the candidate in docs 24fbc2d45cfa5bde20d5119b5f688ee1fa08c695. The eight requirements of DEC-004 and the five existing actions of DEC-005 remain the scope. DEC-089 permits this revision alone.
+DEC-087 with VRF-094 covers the Engine recovery argument. DEC-088 to 090 with VRF-095 and 096 cover the new instruction and revised quarterly lookup in docs 24fbc2d45cfa5bde20d5119b5f688ee1fa08c695. The six-subject Science review remains open.
 
 ## Next action
 
-Verify the updated Stratbox How 04/02 and guide against What 01/01. Derive controls afresh for every requirement and check both directions, release, interruption and bad link substitutions. Compare with 9d7dad5a9730058edea1af555a69e0a8d4c6b211. On admission resume IN-0017 at line 1 under DEC-087.
+Apply DEC-087, DEC-090, SYN-121 §4 and sources/SRC-003. Read IN-0017 blob b54bfcefd0784a5c45366cd8382364193223577d from line 1 through 2699. Keep read, write, transport and semantic claims distinct. Test a counterexample against current owners and existing publication.
 
 ## Open routes
 
