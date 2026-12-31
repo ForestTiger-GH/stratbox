@@ -24,6 +24,7 @@ For a first reading, follow one question across products. For a particular formu
 | A bank comparison | [More lending by most banks?](#the-same-banks-with-new-identifiers) |
 | A measured relationship | [A quarterly share, a seasonal reversal and a peer](#a-quarterly-share-a-seasonal-reversal-and-a-peer) · [A better fit and a larger error](#a-better-fit-and-a-larger-error) |
 | A result to reproduce | [A missing result](#a-table-survives-but-a-required-result-is-missing) · [A repeated month](#the-same-month-reappears-after-a-restart) · [Three unchanged amounts](#three-unchanged-amounts-after-a-replacement) · [A transferred register](#a-register-balances-but-the-notebook-stops) |
+| A forecast chosen by speed | [Two forecasts before the deadline](#two-forecasts-before-the-deadline) |
 | A forecast total to explain | [Four divisions and two totals](#four-divisions-and-two-totals) |
 | A forecast to assess | [An unchanged forecast](#a-revision-leaves-the-forecast-unchanged) · [A changed assessment](#a-correction-changes-the-assessment) · [A second forecast author](#a-second-analyst-prepares-to-issue-a-forecast) · [Feedback after a source returns](#an-earlier-file-returns-before-the-next-forecast) · [A new forecast round](#a-new-forecast-round-and-a-correction) |
 | Work to resume | [A different worker](#a-calculation-moves-to-another-worker) · [An earlier case](#an-analyst-reopens-a-case-before-a-new-release) · [A new participant](#another-participant-takes-over) |
@@ -303,3 +304,11 @@ An analyst can book one review slot. The lending feed changed at 08:00 and 12:00
 ## Four checks before a reader change
 
 A team tests a replacement on a file and a stream, before and after a correction, with and without a restart. Start with [the basis for taking differences](01-Stratbox/01-Economic-measurement/01-Quarterly-flows-from-cumulative-amounts.md). Use a control that can [catch a stale March figure](01-Stratbox/07-Data-roles-and-transformations/02-Testing-a-calculation-against-its-inputs.md). All four comparisons pass. Check [which mistakes can still reverse the sign](06-Plugins/01-Substitutability-and-trust/05-Evidence-for-untested-combinations.md) on the corrected stream after a restart. If a repeat could also trigger delivery, first [resolve the earlier handoff](06-Plugins/02-Provider-guarantees-and-limits/01-Replacement-after-an-interrupted-transfer.md).
+
+## Two forecasts before the deadline
+
+Both forecasting methods average 100 million. Each has a mean absolute error of ten million and both finish within four minutes. The briefing uses the first forecast ready in each month.
+
+1. [Check which event counts](03-Engine/01-Authority-and-work-lifetime/05-Delivery-by-a-deadline.md). A submission can arrive first and become eligible second. Can a display timestamp settle that question?
+2. [Reconstruct the four selections](02-Forecast/01-Assumptions-and-information-sets/05-Selection-by-forecast-arrival-time.md). The editor used B only once. Which record would tell whether the briefing averaged 95, 100 or 105 million?
+3. [Compare time to a usable result and total work](01-Stratbox/05-Reproducibility-and-cost/01-Equivalent-work-and-reuse.md). If a three-minute deadline leaves two cases without both forecasts, [check which cases a score still represents](02-Forecast/01-Assumptions-and-information-sets/03-Rankings-with-missing-forecasts.md).
