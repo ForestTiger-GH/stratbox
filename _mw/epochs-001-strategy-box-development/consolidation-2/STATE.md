@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Recover every possible ordering from the published reports
-- Subject Engine Science 01/07, the Engine lookup and the late correction task
-- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
-- Practice Evaluation, Verification & Challenge
+- Stage CURRENT_STUDY
+- Phase Check what a selection proves about two regions and two dates
+- Subject Current Stratbox, Frank RG observations and the reader of a regional comparison
+- Work 05, CURRENT_STATE_COVERAGE_DISCOVERY
+- Practice Analysis & Modeling
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 035.
 
 ## Established
@@ -16,11 +16,11 @@ Sources/SRC-035 joins 113 issued keys, 112 current representations, seven guides
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-Keep DEC-105 to 132, VRF-114 to 150 and coverage/SRC-151 to 166. Preserve both planned hosts in SYN-137 §2, missing reference in SYN-144 §1 and regional comparison in SYN-145 §2. Use SYN-146 for method limits and SYN-147 §§1,5 for the joint inquiry that a topic matrix can miss. SYN-148, VRF-150 and DEC-132 establish Engine Science 02/08 on conflicting reports of one earlier issue, its Engine lookup and the six-subject task. Verification/EVD-034, SYN-149 and ENDO-059 address the repeat question in SYN-138 §3 and SYN-141 §4. VRF-151 and DEC-133 admit that placement. Coverage/SRC-167 identifies the candidate.
+Keep DEC-105 to 134, VRF-114 to 152 and coverage/SRC-151 to 167. Preserve both planned hosts in SYN-137 §2, missing reference in SYN-144 §1 and regional comparison in SYN-145 §2. Use SYN-146 for method limits and SYN-147 §§1,5 for the joint inquiry that a topic matrix can miss. SYN-148, VRF-150 and DEC-132 establish Engine Science 02/08 on conflicting reports of one earlier issue. SYN-149, VRF-152 and DEC-134 establish 01/07 on counting repeated changes and selecting their reports including a restoration.
 
 ## Next action
 
-Check the printed movements and report assignments by an independent construction. Compare all subsets and an entire missing change. Confirm the direct and integrated routes, preserve the earlier jobs and record the precise reliance decision.
+Take SYN-145 §2, coverage/SRC-162 and EVD-025. Identify current paths to a regional stock or flow and the limits of their evidence. Check for an existing owner before direct mechanism study and any Current How assembly. Return to SYN-144 §1 separately.
 
 ## Open routes
 
