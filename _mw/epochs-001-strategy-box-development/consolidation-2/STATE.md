@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage CURRENT_STUDY
-- Phase Establish evidence for the reference material actually read
-- Subject Stratbox, bank, activity and geography references
-- Work 05, CURRENT_STATE_COVERAGE_DISCOVERY
-- Practice Analysis & Modeling
+- Stage KNOWLEDGE_ARCHITECTURE
+- Phase Check where to explain reference reads
+- Subject Stratbox, current Python access and stored results
+- Work 14, KNOWLEDGE_PRODUCT_ARCHITECTURE_REVIEW
+- Practice Evaluation, Verification & Challenge
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 037.
 
 ## Established
@@ -16,11 +16,11 @@ Sources/SRC-035 joins 113 issued keys, 112 current representations, seven guides
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-Use DEC-105 to 163, VRF-114 to 189, coverage/SRC-151 to 190, coverage/EVD-021 to 023, SYN-137 to 166 and sources/SRC-036,037. SYN-151 §§1–4 retains both host arrangements and SYN-161 §§1–4 preserves the P01 and A01 conditions. Coverage/SRC-168,169,171,173,175,177,178,180,184,187,190 assign 59 of the 197 G025 texts in SRC-036 at 1,2,5,10,11,14,16,17,19,20,23,24,115,119,126,131,143,149,156,158,160,163,171,173,182,183,184,186,187,193–199,201,219–222,224,231–233,240–242,249 and 259–268. Recheck MAC-10 and MAC-12 before using a historical result. Keep 117,167,236,247,248 in separate reading scopes. Verification/EVD-035 to 039, SYN-152,154,157,160,162 and ENDO-061,062,064,066,069 support Science returns for Engine, Plugins, Forecast and Mobile. Synthesis/EVD-043 to 048 with ENDO-063,065,067,068,070 support the current guides to observations, preflight, local forecasts, Windows editing and Unread. DEC-159 and VRF-184,185 resolve the Desktop move. SYN-163 §§1–4 restores historical cases and identifies the earlier refusal behind the three-error count in IN-0099. Verification/EVD-040, SYN-164,165, ENDO-071,072, VRF-186 to 189 and DEC-160 to 163 resolve the Forecast questions on repeated answers and joint coverage. SYN-166 reconciles selection, transfer, checks and input use. Keep the corrections to the two earlier test populations in §3 and the reference return in §4.
+Use DEC-105 to 163, VRF-114 to 189, coverage/SRC-151 to 190, coverage/EVD-021 to 023, SYN-137 to 166 and sources/SRC-036,037. SYN-151 §§1–4 retains both host arrangements and SYN-161 §§1–4 preserves the P01 and A01 conditions. Coverage/SRC-168,169,171,173,175,177,178,180,184,187,190 assign 59 of the 197 G025 texts in SRC-036 at 1,2,5,10,11,14,16,17,19,20,23,24,115,119,126,131,143,149,156,158,160,163,171,173,182,183,184,186,187,193–199,201,219–222,224,231–233,240–242,249 and 259–268. Recheck MAC-10 and MAC-12 before using a historical result. Keep 117,167,236,247,248 in separate reading scopes. Keep the Science and current guide evidence in verification/EVD-035 to 039, synthesis/EVD-043 to 048 and ENDO-061 to 070. DEC-159 and VRF-184,185 resolve the Desktop move. SYN-163 §§1–4 restores historical cases and identifies the earlier refusal behind the three-error count in IN-0099. Verification/EVD-040, SYN-164,165, ENDO-071,072, VRF-186 to 189 and DEC-160 to 163 resolve the Forecast questions on repeated answers and joint coverage. SYN-166 §3 corrects two earlier test populations. Synthesis/EVD-049 establishes all eleven reference assets, the repeated registrations, geography initialization and the two SORS complements. ENDO-073 proposes their reader routes.
 
 ## Next action
 
-Use SYN-166 §4 and coverage/SRC-190. Establish the current difference between a declared family, a verified role, the material used by an analytical reader and the evidence available afterward. Follow actual bank and classification calls, geography, packaged manifests and tests. Check a changed companion, duplicate receipt and failure after reading. Compare the current SORS guide before choosing the reader route.
+Challenge ENDO-073 against synthesis/EVD-049 and actual recipient lookups. Preserve separate operation without an installed reference for a saved-table reader. Check source, lookup and partial proof duties, decide placement, then follow 15,18,19. Return the change of residual perimeter to Science.
 
 ## Open routes
 
