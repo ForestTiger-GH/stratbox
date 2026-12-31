@@ -1,0 +1,35 @@
+# What the workbook writer applies
+
+**A selected preset can contribute to one workbook, be followed by a more specific format in another and play no role in a third.** A separate export can instead change the amount that is written. To interpret a discrepancy, locate the last assignment to the number and the last assignment to its display.
+
+## Discovery and cut
+
+Work 05 under DEC-078, from IN-0031 §§30–37, 50 and 65–67. Search all tracked Python under src for the Excel registry, provider role, preset application and numerical assignments. Reverse from the four public statistical books and the forecast grid. Compare public test assertions and history. The search detects direct names and the referenced callers. An external wrapper or dynamic client can differ. The two questions for Work 06 are the scope of a selected style and where precision changes in these specific writers. Exclude an inventory of all format engines, installations and other exports.
+
+Work 06 at bc88f2c7f5225e7608f105cfc6876fe0ef409900, src 53ae7d23b6baa4c10bbb428af292fb504d8fa623. Paths start at src/stratbox unless noted. The only src delta from S is three methodology files outside these paths. Compare the old observation in coverage/SRC-117 with these owners. This is static source evidence. Tests are read as expectations. No product, writer, embedded example, file opening or live conversion was executed.
+
+## 1. Which default?
+
+At e88fe91ce6354c3b9340e94d32c732bb3c1a2066 in base/styles/excel, registry.py 25–71 caches a registry and updates fonts, named presets and the default in contribution order. main.py 32–60 reads the default through that registry. Two successive assignments to the same normalized name can leave either value under reversed order. The change at a66f0d5562795a5e00844f0aa40c51ba1e223450 replaces that registry mechanism. Retain the older concern as history.
+
+At this cut use core/rendering/excel, tree 2f14c9e98706127650723854825260388092579b. registry.py 11–25 trims and uppercases keys, rejects a collision by cardinality and requires a present nonempty default. api.py 7–42 selects explicit or built-in registry, leaves absent and blank selectors alone, maps DEFAULT, and rejects an unknown nonblank name before applying. A literal preset keyed DEFAULT can therefore be listed yet the selector resolves to another designated key. Use two keys DEFAULT and A with A designated. Listing and resolution answer different questions.
+
+models.py 18–75 freezes the font and block but leaves StyleSpec mutable. A read-only mapping alone cannot prove its contents immutable. core/runtime/providers.py 28–31 supplies the built-in registry on its default path. core/runtime/resolution.py 35–55 and 353–354 checks and copies the preset objects on the adapter path and returns another copy on registry access. A direct registry passed to api.py and a snapshot obtained from that adapter have different isolation evidence. No claim about mutation in a running session.
+
+## 2. What is applied last?
+
+builtin.py 14–68 defines one default with a one-row header, two frozen columns and zero decimals. apply.py 20–82,128–208 gives an explicit nonempty freeze coordinate priority. Block selection at an intersection chooses the first available corner, header or first-columns overlay on the values block. A block format wins before the decimal fallback. That fallback skips header rows and missing values and handles numbers and eligible formula strings. These formatting branches assign properties.
+
+- In core/formats/spreadsheets/xlsx.py 377–502 the frame is written before the preset. The caller can supply metadata separately. A None selector skips the application and a blank selector returns inside it. In either case the separate freeze argument to that call has no effect through this route. Other initial writer properties are open. Filtering and column adjustment have separate paths.
+- For CBR forms, domains/russia/cbr/methods/rendering/products.py 124–133 obtains the active registry. In domains/russia/cbr/products/reporting_forms/output.py 58–118,131–151 both layouts apply the default. For the hierarchical sheets specified numeric areas then get the whole-number pattern, including columns from five and six respectively on the first two named views and the value column on the data sheet. Fixed pane positions and top-level bold also matter. The standard branch has no corresponding numeric rewrite here. A two-decimal preset and a numeric body cell in the affected area distinguish them. This is a later format assignment, with no corresponding overwrite of the amount in that loop.
+- sdk/analytical/forms/appearance.py 8–17 includes the chosen default name, its specification and two package versions or absence in the appearance key. Compare sdk/analytical/forms/banking.py 354–380 and sdk/space/results/reuse.py 49–71. Adding an unrelated preset need not change that term. A changed default specification can change the input to reuse before a layout rewrites one field. The key alone cannot attest to the final display. At repository root tests/integration/standard_routes/test_product_domains.py 175–218 checks two supplied colours on a header and timing of access. That assertion leaves the value area open.
+
+## 3. Display and content
+
+In actions/products, regional_mart/periods/workbooks.py 86–119,129–147 and economic_marts/national.py 184–201,236–253 construct their own formats through excel_layout.py 17–19,54–104. For detail numbers the percent unit selects a one-decimal pattern without percent multiplication. Other units select the integer pattern. The regional writer converts the scale before constructing the row. The write path at excel_layout.py 149–193 skips absent values, handles dates and literal strings, protects large integral values with literal digits on its exact-integer branch and checks the floating conversion before the numeric write. A general style selection has no demonstrated effect in these calls.
+
+In excel_checks.py 106–143,178–201 inspection compares expected projected values and selected numeric formats separately. For a fraction the comparison uses the floating representation at sixteen significant digits. It does not certify every digit of an arbitrary exact source decimal. The actual evidence and unit still matter, as in coverage/EVD-001.
+
+Conversely forecasting/export.py 20–38,60–100 rounds each included value to the requested decimal places with half-up ties before assigning a separate display format. Compare 103–153 and SYN-051. The selected grid, evaluation, trace, basis, checks, optional note and stored receipt have different roles. A stored revision can survive a lower-precision export. More visible decimals in the resulting grid cannot recreate a lost digit. Do not extend the fact to every output of the library.
+
+Return these scoped observations to SYN-117. Keep the existing quarter instructions on their original pairing. No change to public options, historical requirements, implementation or recipient rights. Reopen for any changed writer, ordering, cache basis, provider boundary, numeric conversion, observation or assurance need.
