@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SCIENCE
-- Phase Assemble the example of a repeated answer after reassignment
-- Subject Forecast Science 03/06, grant evidence and expiry of a refusal
-- Work 16, SCIENTIFIC_KNOWLEDGE_CORPUS_ASSEMBLY
-- Practice Knowledge Engineering & Synthesis
+- Stage VERIFICATION
+- Phase Check the timing explanation and both guide entries
+- Subject Forecast Science 03/06, authority and refusal upon repeat
+- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
+- Practice Evaluation, Verification & Challenge
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 037.
 
 ## Established
@@ -16,11 +16,11 @@ Sources/SRC-035 joins 113 issued keys, 112 current representations, seven guides
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-Use DEC-105 to 160, VRF-114 to 186, coverage/SRC-151 to 187, coverage/EVD-021 to 023, SYN-137 to 164 and sources/SRC-036,037. SYN-151 §§1–4 retains both host arrangements and SYN-161 §§1–4 preserves the P01 and A01 conditions. Coverage/SRC-168,169,171,173,175,177,178,180,184,187 assign 53 of the 197 G025 texts in SRC-036 at 1,2,5,10,11,14,16,17,19,20,23,24,115,119,126,131,143,160,163,171,173,183,184,186,187,193,195–199,201,219–222,224,232,233,240–242,249 and 259–268. Recheck MAC-10 and MAC-12 before using a historical result. Keep 117,167,236,247,248 in separate reading scopes. Verification/EVD-035 to 039, SYN-152,154,157,160,162 and ENDO-061,062,064,066,069 support Science returns for Engine, Plugins, Forecast and Mobile. Synthesis/EVD-043 to 048 with ENDO-063,065,067,068,070 support the current guides to observations, preflight, local forecasts, Windows editing and Unread. DEC-159 and VRF-184,185 resolve the Desktop move. SYN-163 §§1–4 restores historical cases and identifies the earlier refusal behind the three-error count in IN-0099. Verification/EVD-040, SYN-164 and ENDO-071 isolate the decision after temporary refusal. Keep the distinct opinion and source question in EVD-040 separate. VRF-186 and DEC-160 admit the placement.
+Use DEC-105 to 160, VRF-114 to 186, coverage/SRC-151 to 188, coverage/EVD-021 to 023, SYN-137 to 164 and sources/SRC-036,037. SYN-151 §§1–4 retains both host arrangements and SYN-161 §§1–4 preserves the P01 and A01 conditions. Coverage/SRC-168,169,171,173,175,177,178,180,184,187 assign 53 of the 197 G025 texts in SRC-036 at 1,2,5,10,11,14,16,17,19,20,23,24,115,119,126,131,143,160,163,171,173,183,184,186,187,193,195–199,201,219–222,224,232,233,240–242,249 and 259–268. Recheck MAC-10 and MAC-12 before using a historical result. Keep 117,167,236,247,248 in separate reading scopes. Verification/EVD-035 to 039, SYN-152,154,157,160,162 and ENDO-061,062,064,066,069 support Science returns for Engine, Plugins, Forecast and Mobile. Synthesis/EVD-043 to 048 with ENDO-063,065,067,068,070 support the current guides to observations, preflight, local forecasts, Windows editing and Unread. DEC-159 and VRF-184,185 resolve the Desktop move. SYN-163 §§1–4 restores historical cases and identifies the earlier refusal behind the three-error count in IN-0099. Verification/EVD-040, SYN-164 and ENDO-071 isolate the decision after temporary refusal. Keep the distinct opinion and source question in EVD-040 separate. VRF-186 and DEC-160 admit the placement. Coverage/SRC-188 binds the repeated answer example and two guide entries.
 
 ## Next action
 
-Use ENDO-071 under VRF-186 and DEC-160. Assemble the article and two guide entries. Preserve Mobile 02/01 §3 and the original rule for each grant. Bind the exact premises and challenge the timing, recovery and direct lookup on the candidate.
+Recover counts and lifetimes independently of SYN-164, using the new Forecast 03/06 article and two guide routes. Check the original premise of Mobile 02/01 and the adverse boundary changes in ENDO-071. Return issues to 16 or the responsible prior owner and decide only the verified scope.
 
 ## Open routes
 
