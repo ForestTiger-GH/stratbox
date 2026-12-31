@@ -1,0 +1,3 @@
+# Use of the common history calculation
+
+Admit Plugins Science 02/07 and the two guide questions at e729f44cbc349ac012306d61e9812bdc04047999 under VRF-169 for a comparison of the two stated retention rules. A matching cursor and an aggregate limit leave open which earlier selections are checkable. Keep the distinction between an overlap, a consecutive tail and specific evidence, including the renewal counterexample. No service guarantee, current product qualification, entitlement to replay or authorization to change storage follows. An altered ordering, lifetime, access condition, example or reader task reopens the relevant evidence and routes. Separate editorial assurance and layer review remain open.
