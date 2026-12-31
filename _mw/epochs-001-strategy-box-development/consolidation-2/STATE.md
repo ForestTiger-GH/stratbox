@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Check the reverse inquiry from the primary workbook
-- Subject Desktop Current How 04/01 §§2 and 6
-- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
-- Practice Evaluation, Verification & Challenge
+- Stage SYNTHESIS
+- Phase Reconstruct delegated and scheduled work
+- Subject What can an approved action establish about a composed plan?
+- Work 12, THEMATIC_RESEARCH_SYNTHESIS
+- Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 021.
 
 ## Established
@@ -16,11 +16,11 @@ Verification/EVD-025 and subsequent coverage through SRC-131 account for the res
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-DEC-097 admits Engine 02/07. Coverage/SRC-131 and SYN-126 account for IN-0015. VRF-104 and DEC-098 admit the prior stop and repeat reading. Coverage/EVD-013 binds docs 1716f45c903f28b45ecccab85448d9bd9405fe11 for the new question.
+DEC-097 admits Engine 02/07. Coverage/SRC-131 and SYN-126 account for IN-0015. VRF-104 to 105 and DEC-098 to 099 admit the extended Desktop inquiry at docs 1716f45c903f28b45ecccab85448d9bd9405fe11 within the recorded scope.
 
 ## Next action
 
-Verify the names in the original manifest and the change of primary designation at constant workbook bytes. Test old and fresh views and a missing record from both directions under 18 and 19. Compare with 09ca6405. Then take the delegated plan question from SYN-126 §5 through IN-0030 and IN-0050.
+Read IN-0030 in sources/SRC-003, blob d4dd84e9a7783548fa8c25b52a752ba835abef59 from line 1. Compare SYN-074, SYN-098, SYN-125 and SYN-126 §4. Test scheduling, duplicate effects and a change of input between two authorized operations. Then compare IN-0050 and existing reader routes under 10.
 
 ## Open routes
 
