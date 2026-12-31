@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage KNOWLEDGE_ARCHITECTURE
-- Phase Review the location and duties of a current SORS guide
+- Stage HOW
+- Phase Assemble the current read-only SORS inspection
 - Subject Stratbox, SYN-001 V, M and E
-- Work 14, KNOWLEDGE_PRODUCT_ARCHITECTURE_REVIEW
-- Practice Evaluation, Verification & Challenge
+- Work 15, CURRENT_HOW_ASSEMBLY_AND_RECONSTRUCTION
+- Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 031.
 
 ## Established
@@ -16,11 +16,11 @@ Verification/EVD-025 and subsequent coverage through SRC-156 account for the res
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-Keep DEC-105 to 125 with VRF-114 to 141. Coverage/SRC-151 to 155 and SYN-136 to 139 distinguish simultaneous visibility, both planned host profiles and the actual Desktop controls, restart evidence and two operation IDs. Retain the corrections in synthesis/EVD-034 to 036. Coverage/SRC-156 and SYN-140 assign IN-0045. Synthesis/EVD-037 follows the local SORS result to its recipient. An execution label may repeat, a reader of one table can receive twelve references and even a point value needs separate interpretation. ENDO-056 proposes a single guide.
+Keep DEC-105 to 125 with VRF-114 to 141. Coverage/SRC-151 to 155 and SYN-136 to 139 distinguish simultaneous visibility, both planned host profiles and the actual Desktop controls, restart evidence and two operation IDs. Retain the corrections in synthesis/EVD-034 to 036. Coverage/SRC-156 and SYN-140 assign IN-0045. Synthesis/EVD-037 follows the local SORS result to its recipient. An execution label may repeat, a reader of one table can receive twelve references and even a point value needs separate interpretation. ENDO-056 passed VRF-142 for this one current guide under DEC-126.
 
 ## Next action
 
-Review ENDO-056 against synthesis/EVD-037, especially the reader and writer boundaries. Return to IN-0040 at 2da168de6f5bd4f3b105f59b8ed194cd31abafc6. Keep SYN-138 §3.
+Use ENDO-056, DEC-126 and synthesis/EVD-037 for Stratbox How 08/02, then 18 and 19. Return to IN-0040 at 2da168de6f5bd4f3b105f59b8ed194cd31abafc6. Keep SYN-138 §3.
 
 ## Open routes
 
