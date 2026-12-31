@@ -79,4 +79,6 @@ The rule therefore admits a witness in all 1,080 matching triples and conceals a
 
 ## Related articles
 
+If a heading combines different activities across the two sheets, [recover the residual category](07-Recovering-a-residual-category.md) before treating the margins as comparable.
+
 See [identification from rounded values](01-Identification-from-rounded-values.md) for a single quantity and [competing allocations](03-Optimal-values-and-competing-allocations.md) for a choice among feasible tables.
