@@ -81,3 +81,5 @@ When a correction is discovered, reopen the claims depending on the affected int
 ## Related reading
 
 [Derive a quarter on a common basis](../01-Economic-measurement/01-Quarterly-flows-from-cumulative-amounts.md) · [Check the evidence received](../06-Release-and-receipt-evidence/01-Verifying-a-delivered-edition.md)
+
+[Replacements in a revision history](07-Replacements-in-a-revision-history.md) asks whether two corrections leave one usable successor.
