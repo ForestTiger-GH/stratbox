@@ -30,6 +30,14 @@ If the snapshot shows an unfinished action, inspect `handle.progress(group_by=No
 
 The handle describes one run. The counters and observer describe the service, which can accept other runs. Each call above reads at its own time. Take another reading if a task changed in between. A fresh box with a new memory store cannot reconstruct this stream after the old session closes.
 
+### When only the run ID remains
+
+If you still have the original open session, try `state = session.status(run_id)` with the known ID. It returns the same kind of snapshot. While the run is available, `session.workload_snapshot(run_id).phase` can show `finishing` even after all commands have settled. From outside the callback, use `session.result(run_id, timeout=1)` for a bounded wait. Inspect the returned result as above.
+
+There are two timing traps. A `run.admitted` fact can become visible just before the run appears in the session lookup. A `run.finished` fact can become visible before the result is ready. The time between these steps has no stated bound here.
+
+A missing key can raise `KeyError`. Check the session and ID and, if admission was still in progress, check again after submission returns. Releasing a result also removes the entry. A handle kept by the original caller can still supply its snapshot. A successful lookup at one instant gives no guarantee that the next lookup will succeed. With only the ID, go to §4 and use that ID directly in the run filter if the history is retained. A missing key alone cannot tell you whether the command ran.
+
 ## 2. Which update went missing?
 
 When a caller supplies `observer=callback` to a plain `StrategyBox`, the service offers journal facts to a queue. One separate thread calls `callback(fact)`. If `status` is `None`, this service has no such dispatcher. The action and journal can still be available.
