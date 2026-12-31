@@ -36,6 +36,8 @@ There are eight assignments using admitted and absent alone. Remove the all-admi
 
 Consider an admitted stock, a blocked flow and absent control totals. The control totals remain unavailable even though they have no block of their own. A policy allowing separate fallback for each unblocked role could recover them. That policy needs evidence that the restriction on the flow permits reading the original and that mixing representations preserves the relevant controls. Partial usefulness of the stock alone supplies no such evidence.
 
+When the original is unavailable and a table may have been partly converted, [identify which monthly amounts survive](09-Recovery-after-a-partial-conversion.md). An independent period total can settle the figures even when the last completed step is unknown.
+
 ## 2. A missing value that can reappear
 
 The first edition of an issue contains X and Y. A later edition contains only X and replaces the whole issue. The later edition wins and Y is absent. A reader who needs just Y can save that absence and its grounds, including the scope of the replacement.

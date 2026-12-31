@@ -96,6 +96,8 @@ Revise March alone to 105 with June still 260 and Q2 falls to 155. A lookup keye
 
 To explain an earlier edition, retain the two selected occurrences, actual covered dates, evidence of comparability and conversion rule. To explain a monthly breakdown, retain the interior positions too. A correction calls for a new comparison with the earlier result still identifiable.
 
+If an interrupted calculation has left cumulative totals and monthly amounts in the same row, [check which intervals can still be recovered](../05-Reproducibility-and-cost/09-Recovery-after-a-partial-conversion.md#3-one-interval-without-the-whole-year) before taking another difference.
+
 ## Related reading
 
 [Identify the issue available at the time](../02-Publication-and-vintage-evidence/01-Information-available-at-a-cutoff.md) · [Check a delivered figure](../06-Release-and-receipt-evidence/01-Verifying-a-delivered-edition.md)
