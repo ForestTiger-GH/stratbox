@@ -2,13 +2,15 @@
 
 For Strategy Box Windows 0.2.1, [follow a local case](04-Local-history-and-restart/01-Current-local-continuity.md) from launch through an offline request to the returned files. The guide identifies the specific core revision used for this example.
 
-In the [Windows forecast editor](03-Editing-and-inspection/01-Current-forecast-editor.md), check [which period is selected](03-Editing-and-inspection/01-Current-forecast-editor.md#2-which-period-is-under-the-cursor) before pasting. If the file contains an earlier amount, [compare the two export buttons](03-Editing-and-inspection/01-Current-forecast-editor.md#4-which-version-will-the-button-use) and [locate the year in the workbook](03-Editing-and-inspection/01-Current-forecast-editor.md#5-what-did-the-workbook-contain).
+## Opening a workspace
 
 If Desktop exits before it opens, check [managed startup refusal](04-Local-history-and-restart/01-Current-local-continuity.md#managed-startup-refusal). The same exit code can also accompany a completed diagnostic.
 
 If a diagnostic passes with a failed check, [compare the two success rules](04-Local-history-and-restart/01-Current-local-continuity.md#when-a-diagnostic-passes-with-failed-checks) before relying on a workspace or repeating the check.
 
-If you see a host name or an online user, [check whether another device can join](04-Local-history-and-restart/01-Current-local-continuity.md#can-another-device-connect-to-this-window). For an unexpected second participant, [compare the two rows after one case](04-Local-history-and-restart/01-Current-local-continuity.md#why-can-one-person-appear-twice) before filtering the history.
+If you see a host name or an online user, [check whether another device can join](04-Local-history-and-restart/01-Current-local-continuity.md#can-another-device-connect-to-this-window). For an unexpected second participant, [compare the two rows after one case](04-Local-history-and-restart/02-Current-local-notices.md#3-why-can-one-person-appear-twice) before filtering the history.
+
+## Selecting and following a case
 
 If you can see an old case, [check which scenario would run now](04-Local-history-and-restart/01-Current-local-continuity.md#before-using-the-run-arrow). The bottom card can name a different task.
 
@@ -16,21 +18,27 @@ If **Cascades** is empty but the arrow is available, [identify the selected task
 
 If the history moved or the progress bar vanished, [find the case after a refresh](04-Local-history-and-restart/01-Current-local-continuity.md#where-did-the-case-go-after-a-refresh). The arrow count can change independently of the result.
 
-If a review looks complete but the result is missing, [distinguish the notice from the run](04-Local-history-and-restart/01-Current-local-continuity.md#a-completed-assignment-beside-a-missing-case) before opening the assignment. For a discrepancy with an export, [compare the two event selections](04-Local-history-and-restart/01-Current-local-continuity.md#why-chat-and-export-differ).
-
-If a notice under **Mine** appears on the left, [check what made it incoming](04-Local-history-and-restart/01-Current-local-continuity.md#why-is-my-own-notice-incoming). Desktop can display a local system notice under your own name.
-
-If the publication monitor looks enabled but no notice arrives, [check the background switch and its history](04-Local-history-and-restart/01-Current-local-continuity.md#is-the-publication-monitor-actually-checking). An old message can survive a restart with all three switches off.
-
 If a warning seems to have disappeared, [check the case and the log preview](04-Local-history-and-restart/01-Current-local-continuity.md#which-log-belongs-to-this-case). The preview can omit the first warning in the file.
 
 If an escrow run stopped, [check how far cancellation reached](04-Local-history-and-restart/01-Current-local-continuity.md#did-the-stop-reach-the-calculation). A workbook can survive without its archive. Before another run, [compare the saved choices and current directory](04-Local-history-and-restart/01-Current-local-continuity.md#what-will-the-next-request-include).
 
-If a workbook remains but the card has gone, [check which record survived](04-Local-history-and-restart/01-Current-local-continuity.md#why-is-the-workbook-listed-without-its-case) before another save. A history export can omit both.
-
 If the session looks resumable after shutdown, [interpret the last activity record](04-Local-history-and-restart/01-Current-local-continuity.md#does-resumable-mean-the-run-will-continue). Selecting the same case again can clear the list of outputs in that record.
 
+## Assignments and notices
+
+If the same case stays in **Unread**, [check the case and event flags](04-Local-history-and-restart/02-Current-local-notices.md#2-why-does-a-case-stay-in-unread). Opening an active assignment can add a notice.
+
+If a review looks complete but the result is missing, [distinguish the notice from the run](04-Local-history-and-restart/02-Current-local-notices.md#1-a-completed-assignment-beside-a-missing-case) before opening the assignment. For a discrepancy with an export, [compare the two event selections](04-Local-history-and-restart/01-Current-local-continuity.md#why-chat-and-export-differ).
+
+If a notice under **Mine** appears on the left, [check what made it incoming](04-Local-history-and-restart/02-Current-local-notices.md#4-why-is-my-own-notice-incoming). Desktop can display a local system notice under your own name.
+
+If the publication monitor looks enabled but no notice arrives, [check the background switch and its history](04-Local-history-and-restart/02-Current-local-notices.md#5-is-the-publication-monitor-actually-checking). An old message can survive a restart with all three switches off.
+
+## Finding a result after a change
+
 If the live view is gone, start with [restart and case identity](04-Local-history-and-restart/01-Current-local-continuity.md#5-restart-and-interrupted-history). If you have a file, check [coverage and handoff](04-Local-history-and-restart/01-Current-local-continuity.md#6-result-coverage-and-file-handoff) before treating it as the result.
+
+If a workbook remains but the card has gone, [check which record survived](04-Local-history-and-restart/01-Current-local-continuity.md#why-is-the-workbook-listed-without-its-case) before another save. A history export can omit both.
 
 After returning to a folder, [check the selected file](04-Local-history-and-restart/01-Current-local-continuity.md#which-file-is-selected-after-a-refresh). Two tables can have the same date and type but cover different subjects.
 
@@ -39,3 +47,7 @@ If a file opens under an unexpected case or you see a folder, [identify the run 
 If a step and a workbook name different operations, [match their history records](04-Local-history-and-restart/01-Current-local-continuity.md#why-do-the-operation-ids-differ). A recovered workbook can carry a new local ID.
 
 If you expected a ZIP but only a workbook opens, [identify the original format and both delivery states](04-Local-history-and-restart/01-Current-local-continuity.md#why-a-workbook-can-open-after-a-zip-request). A change in archive availability can affect the workbook reference.
+
+## Editing and exporting a forecast
+
+In the [Windows forecast editor](03-Editing-and-inspection/01-Current-forecast-editor.md), check [which period is selected](03-Editing-and-inspection/01-Current-forecast-editor.md#2-which-period-is-under-the-cursor) before pasting. If the file contains an earlier amount, [compare the two export buttons](03-Editing-and-inspection/01-Current-forecast-editor.md#4-which-version-will-the-button-use) and [locate the year in the workbook](03-Editing-and-inspection/01-Current-forecast-editor.md#5-what-did-the-workbook-contain).

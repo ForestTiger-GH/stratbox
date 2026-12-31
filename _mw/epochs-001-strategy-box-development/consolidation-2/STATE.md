@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage HOW
-- Phase Transfer four local history questions and explain Unread
-- Subject Desktop How 04/01 and 04/02 with the Desktop subject guide
-- Work 15, CURRENT_HOW_ASSEMBLY_AND_RECONSTRUCTION
-- Practice Knowledge Engineering & Synthesis
+- Stage VERIFICATION
+- Phase Verify all transferred notice questions and local reading evidence
+- Subject Desktop How 04/01 and 04/02 and five subject guide sections
+- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
+- Practice Evaluation, Verification & Challenge
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 037.
 
 ## Established
@@ -16,11 +16,11 @@ Sources/SRC-035 joins 113 issued keys, 112 current representations, seven guides
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-Follow DEC-105 to 157, VRF-114 to 182, coverage/SRC-151 to 185, coverage/EVD-021 to 023, SYN-137 to 162 and sources/SRC-036,037. Use SYN-151 §§1–4 for both host arrangements, limits of platform and application evidence, and SYN-161 §§1–4 for portable meaning, access and the omitted tests in the earlier P01 and A01 transfer. Coverage/SRC-168,169,171,173,175,177,178,180,184 assign 50 of the 197 G025 texts in SRC-036 at 1,2,5,10,11,14,16,17,19,20,23,24,115,119,126,131,143,160,163,171,173,183,184,186,187,193,195–199,201,221,224,232,233,240–242,249 and 259–268. Recheck MAC-10 and MAC-12 before using a historical result. Keep 117,167,236,247 and 248 in separate reading scopes. Verification/EVD-035 to 038, SYN-152,154,157,160 and ENDO-061,062,064,066 support the latest Science returns for Engine, Plugins and Forecast. Synthesis/EVD-043 to 047 with ENDO-063,065,067,068 support the current guides to observations, preflight, local forecasts and the Windows editor. DEC-155 and VRF-179,180 resolve the five editor tasks. Verification/EVD-039, SYN-162 and ENDO-069 pose the conditional inference from overlapping warnings. VRF-181 and DEC-156 resolve the placement. Coverage/SRC-185 binds Mobile Science 02/08. VRF-182 and DEC-157 admit the three-notice inference. Synthesis/EVD-048 resolves the source path for Unread. ENDO-070 maps every affected Desktop section and entry before a proposed move. VRF-183 and DEC-158 resolve the transfer contract.
+Follow DEC-105 to 157, VRF-114 to 182, coverage/SRC-151 to 185, coverage/EVD-021 to 023, SYN-137 to 162 and sources/SRC-036,037. Use SYN-151 §§1–4 for both host arrangements, limits of platform and application evidence, and SYN-161 §§1–4 for portable meaning, access and the omitted tests in the earlier P01 and A01 transfer. Coverage/SRC-168,169,171,173,175,177,178,180,184 assign 50 of the 197 G025 texts in SRC-036 at 1,2,5,10,11,14,16,17,19,20,23,24,115,119,126,131,143,160,163,171,173,183,184,186,187,193,195–199,201,221,224,232,233,240–242,249 and 259–268. Recheck MAC-10 and MAC-12 before using a historical result. Keep 117,167,236,247 and 248 in separate reading scopes. Verification/EVD-035 to 038, SYN-152,154,157,160 and ENDO-061,062,064,066 support the latest Science returns for Engine, Plugins and Forecast. Synthesis/EVD-043 to 047 with ENDO-063,065,067,068 support the current guides to observations, preflight, local forecasts and the Windows editor. DEC-155 and VRF-179,180 resolve the five editor tasks. Verification/EVD-039, SYN-162 and ENDO-069 pose the conditional inference from overlapping warnings. VRF-181 and DEC-156 resolve the placement. Coverage/SRC-185 binds Mobile Science 02/08. VRF-182 and DEC-157 admit the three-notice inference. Synthesis/EVD-048 resolves the source path for Unread. ENDO-070 maps every affected Desktop section and entry before a proposed move. VRF-183 and DEC-158 resolve the transfer contract. Coverage/SRC-186 transfers four questions to Desktop How 04/02 and adds Unread.
 
 ## Next action
 
-Apply DEC-158 and ENDO-070. Check every nonblank line and known route in the old case and Desktop guides. Change all three files together with the transfer accounting. Follow with 18 and 19 on the published candidate.
+Use coverage/SRC-186 to reverse the move on the actual candidate, including the old prose references, controls, counts and the 54 previous links. Apply 19 separately. Then return to G025 collaboration history and recipients.
 
 ## Open routes
 
