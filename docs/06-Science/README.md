@@ -33,7 +33,7 @@ For a first reading, follow one question across products. For a particular formu
 | A possible outage | [Two failed workbooks](#two-failed-workbooks-and-a-shared-warning) |
 | A replacement reader | [Four successful comparisons](#four-checks-before-a-reader-change) |
 | A change during delivery | [Five files and one receipt](#five-files-and-one-receipt) |
-| A lost catalogue | [Three editions after a failure](#three-editions-after-a-failure) |
+| An earlier release to identify | [Three editions after a failure](#three-editions-after-a-failure) · [Five conflicting reports](#five-reports-of-one-issuance) |
 | A change on screen | [Two attempts on the same issue](#two-attempts-on-the-same-june-issue) |
 | A delivery or decision to check | [A lost reply](#a-reply-disappears-during-transfer) · [An unchanged report](#the-report-looks-unchanged) · [Two confirmations and a late review](#two-confirmations-and-a-late-review) · [A reopened delivery report](#a-reopened-delivery-report) · [A short review](#a-short-review-and-a-change-of-recipient) |
 
@@ -331,3 +331,12 @@ A correction changes a lending comparison from 10 million above the benchmark to
 1. [Check which event was confirmed](06-Plugins/02-Provider-guarantees-and-limits/05-Attribution-of-acknowledgements.md#1-what-the-provider-attests). Was it acceptance of a package or a statement about what readers could open?
 2. [Try to collect a mixture across one switch](01-Stratbox/06-Release-and-receipt-evidence/02-Reading-an-edition-during-replacement.md#3-one-switch-and-several-lookups). Which call would have to sample first?
 3. [Reconstruct the five change windows](06-Plugins/02-Provider-guarantees-and-limits/06-Testing-a-single-visible-change.md). Could a single mistaken file history save the claim? Could two clocks? Even with the fewest possible changes, which version of the source note accompanied the revised quarter?
+
+## Five reports of one issuance
+
+The register and the receipt identify edition L. A summary, its download and a printout show 160 million. The analyst wants to quote the quarter. A colleague knows a forecast review used the issued edition and needs its exact name.
+
+1. [Check the cumulative amounts](01-Stratbox/01-Economic-measurement/01-Quarterly-flows-from-cumulative-amounts.md). March and June are 100 and 260 in J, 130 and 290 in K, and 100 and 270 in L. Which editions can produce the same quarterly extract?
+2. A late reply arrives after the analyst changes workspaces. [Check which request it answers](04-Desktop/02-Feedback-and-error-recovery/01-Delayed-feedback-and-local-history.md#1-a-response-after-two-changes-of-focus). If all five reports describe the same issuance, [count the origins that could be wrong](03-Engine/02-Coordination-and-failure-models/08-Reconciling-conflicting-release-records.md). What changes if the receipt repeats the register?
+3. Restore the separate origins and let the two records name J and K. The reader can establish the quarter under the example's assumptions. Can the reader also identify [the subject of the forecast review](02-Forecast/03-Revision-and-agreement-semantics/01-Scope-of-a-review-decision.md#1-the-subject-of-a-decision)?
+4. After the edition is known, [test whether its members survived](06-Plugins/02-Provider-guarantees-and-limits/04-Recovery-after-loss-of-a-store.md). A colleague borrows the device. [What can the new reader see?](05-Mobile/02-Constrained-participation/02-Resuming-a-decision.md#5-a-changed-reader)
