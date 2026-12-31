@@ -325,6 +325,7 @@ The lending and funding checks for a briefing share three units of temporary spa
 1. [Check what must be available together](03-Engine/03-Execution-placement/01-Placement-and-capacity.md#4-capacity-at-a-shared-resource). Can either worker rely on its own check fitting?
 2. [Give each worker only its own input](03-Engine/03-Execution-placement/06-Scheduling-with-separate-information.md). Try to satisfy all four cases with rules chosen in advance. What is the best possible result if the workers may hold a proposal but may never submit incompatible times together?
 3. Before granting a reply, [check what the other worker could infer](05-Mobile/02-Constrained-participation/03-Disclosure-across-separate-views.md). Suppose the reply belongs to an earlier briefing. Which check can fail even with enough space?
+4. Now give one worker both checks, with room for one attempt at each table per six-tick block. The source fails at the same unknown position each time. [Find out why one table can go unread forever](03-Engine/03-Execution-placement/07-Service-during-periodic-outages.md) and how a timely reply changes the best guarantee.
 
 ## Five files and one receipt
 
