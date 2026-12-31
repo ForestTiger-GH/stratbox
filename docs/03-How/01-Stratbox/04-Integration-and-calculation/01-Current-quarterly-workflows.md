@@ -6,7 +6,7 @@ This guide describes the Python interfaces and local files in Stratbox `26.1229.
 
 ## Contents
 
-1. Direct conversion for a single quarter and its missing inputs.
+1. Prepare one quarter, choose the local function or SDK and check missing inputs.
 2. Consecutive rows, fiscal goals and retained results.
 3. Historical selection and the limits of an availability date.
 4. Offline preparation of regional and national workbooks.
@@ -19,9 +19,10 @@ Start with one additive series measured from 1 January. Check that the selected 
 
 This example asks for **one output date**. Both bounds are 30 June. The preceding 31 March remains in the input.
 
+Prepare the following inputs once. Choose section 1.1 for the calculation alone or section 1.2 for an SDK invocation. In a notebook, prepare the inputs and run the chosen section in the same kernel. After a failed call, discard any earlier output variables before reading the result again.
+
 ```python
 from datetime import date
-from stratbox.sdk import StrategyBox
 from stratbox.shared.data.period_conversion import PeriodConversion
 from stratbox.shared.data.timeseries import TimeSeries
 
@@ -33,6 +34,31 @@ series = TimeSeries(
 end = date(2026, 6, 30)
 inputs = {"series": series,
           "conversion": PeriodConversion("quarterly", "difference", first=end, last=end)}
+```
+
+### 1.1. Calculate directly in Python
+
+Use the `inputs` mapping prepared at the start of section 1. In this version the local function returns a converted series and the evidence for each requested period.
+
+```python
+from stratbox.shared.data.period_conversion import convert_series
+
+quarter, periods = convert_series(**inputs)
+detail, = periods
+assessment = quarter.assessment
+```
+
+The comma in `detail, = periods` checks that exactly one period came back. Read the results in section 1.3. If construction or conversion raises an exception, stop and inspect the inputs. This call has no SDK preview, invocation outcome or managed checkpoint. Its result says nothing about the readiness of a workbook writer.
+
+### 1.2. Preview and invoke through the SDK
+
+Use the `inputs` mapping at the start of section 1. You can skip section 1.1. A successful `import stratbox` only loads the package entry. In a fresh interpreter the SDK initializer also imports `ForecastWorkspace` and its modules under `stratbox.forecasting`. This happens even for a quarter that needs no forecast data. Importing `StrategyBox` from `stratbox.sdk.client` still loads the parent package.
+
+If that import fails, read the traceback. In a separate cell or console in the same environment, use `import stratbox` and compare `stratbox.__file__` and `stratbox.__version__` with the intended copy. If the nested modules are missing, restore the complete matching library and retry the import in a fresh process. In a notebook, restart the kernel and prepare the inputs again. Changing the dates cannot repair an import failure. At this point there is no preview for this request.
+
+```python
+from stratbox.sdk import StrategyBox
+
 action = "operation.timeseries.aggregate"
 
 with StrategyBox() as box:
@@ -54,6 +80,10 @@ with StrategyBox() as box:
 ```
 
 A normal admissible preview here has status `conditional`. The SDK always defers `readiness.output_acceptance` until execution. The row calculation in section 2.1 also defers `readiness.operand_closure`. The example allows these specific deferrals and stops for any other pending check or any blocked check, including one on a conditional branch. Truncation makes the report inadmissible. Inspect the checks and diagnostics before changing the request. Invocation still tests the values. Inspect execution diagnostics on failure, since an outer operation can report a less specific error than the converter.
+
+### 1.3. Check the returned quarter
+
+Both routes use the same conversion function. To check the answer independently, go back to the two comparable source amounts. Subtract the March close of 100 million from the June close of 260 million. The result is 160 million. Agreement between the two calls alone would miss a mistake shared by both.
 
 | Read after success | Expected observation |
 | --- | --- |

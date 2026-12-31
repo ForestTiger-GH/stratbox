@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage CURRENT_STUDY
-- Phase Amend the current calculation guide
+- Stage VERIFICATION
+- Phase Review the two entry paths in the current quarterly guide
 - Subject One quarter through the local converter and the SDK
-- Work 15, CURRENT_HOW_ASSEMBLY_AND_RECONSTRUCTION
-- Practice Knowledge Engineering & Synthesis
+- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
+- Practice Evaluation, Verification & Challenge
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and the comparison in sources/SRC-018.
 
 ## Established
@@ -16,11 +16,11 @@ Verification/EVD-025 and subsequent coverage through SRC-119 account for the res
 
 DEC-076 to 080, VRF-079 to 084, coverage/EVD-007 to 008 and SRC-115 to 118 cover the Desktop return, three related Science readings and the workbook and briefing check. At docs 120d88dabd401f7bb4bbad21b80bb2f322fc3db2 there are 123 Science articles and 28 reader tasks.
 
-Coverage/SRC-119 and SYN-119 reconcile IN-0026. Synthesis/EVD-013 establishes the different entry requirements and the common arithmetic owner. The separate package is still a proposal. No article change yet for this result.
+Coverage/SRC-119 and SYN-119 reconcile IN-0026. Synthesis/EVD-013 establishes the different entry requirements and the common arithmetic owner. The Stratbox How 04/01 amendment and three shortcuts in coverage/EVD-009 are prepared. Hold reliance pending separate review.
 
 ## Next action
 
-Use DEC-001, 003 and 080, coverage/EVD-001, verification/VRF-003 and synthesis/EVD-013. Amend the existing Stratbox Current How article at 04/01 and its entry. Expose one local calculation and its limits, import failure before preview, and the distinct evidence after invocation. Keep S and the target procedure separate. Route the exact edition to Works 18 and 19.
+Check the candidate at this change from docs alone, then against DEC-001, 016 and 080, coverage/EVD-001 and 009, verification/VRF-003 and 018, and synthesis/EVD-013. Separate the content verdict from Work 19 sufficiency for seven tasks. On a defect return to 15. Otherwise record the scoped decision and continue the incomplete readings in verification/EVD-025.
 
 ## Open routes
 
