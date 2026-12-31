@@ -8,9 +8,11 @@ This guide covers local foreground work in Strategy Box Windows `0.2.1` at `4348
 
 1. Launch options, managed startup refusal and the workspace that holds the run.
    Compare the two diagnostic commands and their effects.
+   Check what the host name and online label tell you.
 2. An offline workbook request and the points where it can be refused.
    Check the selected task when Cascades is empty.
 3. Case identity, progress and loss of the live view.
+   Interpret two participant rows for a single user.
    Check why a notice under Mine can appear on the incoming side.
    Distinguish a background switch from a publication check.
 4. Cancellation and the effect of closing the window.
@@ -76,6 +78,16 @@ Desktop declares Python 3.11 or later, PySide6 6.6 or later and the core extras 
 Managed startup reads the context again when constructing the application environment. If the selection changed, verify it before any new work. In Settings, open the workspace page. Compare the **workspace root**, schema, data root selector and status. In a managed session a selected data root can override the activation selection. A schema can derive a workspace below a selector. Use the resulting workspace root for every path below. Availability means the directory exists. A schema's writable flag alone gives no evidence that a write will succeed.
 
 The local client uses the SHA-256 digest of the resolved root path string as its workspace identifier. Moving a tree can break the match. Replacing the contents at the same path can preserve it. Check the original data and access separately.
+
+### Can another device connect to this window?
+
+**This Desktop entry runs locally.** Windows 0.2.1 at `4348d8f3` and `152986be` offers no way here to attach a second Windows installation or an Android client to your running case. This remains true when AppDock starts the window. Opening a copy of the workbook elsewhere gives the other reader that copy.
+
+Open the user menu and choose **Node**. Read **Mode**, **Host**, **Node**, **Session** and **Workspace** separately. Desktop can show a host name even in standalone development. It takes the first available name from loaded user state, the activation node, `COMPUTERNAME` and `HOSTNAME`. A dash can mean none supplied a name. The node and session identifiers can come from a different record. The label cannot tell you whether a service is listening there or who can join.
+
+In **Participants** on the left, the current user starts **online**. **Refresh state** in the user menu updates that row's time from the local clock. The time can advance with no contact from another device. [Two rows can even represent one person](#why-can-one-person-appear-twice).
+
+To check an interrupted request, stay with the original workspace and [identify the case and run](#3-case-identity-and-lost-observation). If someone reports a separate shared service, confirm the service, your access and the exact accepted request there before relying on its status. A matching name, recent time or missing participant gives no reason to repeat the calculation.
 
 ## 2. Offline escrow history and early refusal
 
@@ -190,6 +202,19 @@ Two more local indicators can survive differently from the case.
 - **Participants.** Refresh can update the current participant's time locally. A failed case can add to a participant's count. Restart rebuilds the list without counting every saved case again. An online label proves no remote contact or receipt of an assignment.
 
 If the original case or result remains uncertain, follow §5. Check access under §7 before investigating or making any change.
+
+### Why can one person appear twice?
+
+**A standalone run can put the count on a different row from the online label.** Desktop starts a row for the current user even without a user ID. When a case finishes without an author ID, Desktop counts it under a second entry. The panel displays names. The keys below explain how it groups the rows.
+
+| After one case finishes in a fresh window | Online row | Other row |
+| --- | --- | --- |
+| The case has the current user's nonempty ID | Count 1 | None needed |
+| Standalone development with no user ID | `local-user` with no count shown | `unknown` with count 1 and no online label |
+
+The count increases when Desktop handles a finished case, including a failure or cancellation. A refusal before a case is created adds nothing. With no ID, a second finished case raises the second row to 2. A refresh can advance the first row's time while the second keeps the last case time. Restart builds the list afresh. The second row and count can disappear while both case cards remain.
+
+**Check the cards before selecting a participant.** Selection can save an author filter. Neither fallback key matches an absent author ID on a case. With either key in effect even **All** can hide both cards. **Mine** also finds no cases without a current ID. If **All** is unrestricted, check the cards there. If a restriction may remain, have an authorized operator compare `case_id` and `author_id` in a preserved copy of [the original history](#5-restart-and-interrupted-history) in `cases.json`. Use the case status, steps and run ID to check what finished.
 
 ### Why is my own notice incoming?
 
