@@ -1,12 +1,12 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SOURCE_ACCOUNTING
-- Phase Reconstruct the former publication beyond its entry links
-- Subject G025 under verification/EVD-025 section 2
-- Work 09, RESEARCH_CORPUS_CONTENT_ASSEMBLY
+- Stage SYNTHESIS
+- Phase Determine which evidence belongs to which edition
+- Subject G025 publication claims, revisions and earlier authority
+- Work 12, THEMATIC_RESEARCH_SYNTHESIS
 - Practice Knowledge Engineering & Synthesis
-- Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 035.
+- Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 036.
 
 ## Established
 
@@ -16,11 +16,11 @@ Sources/SRC-035 joins 113 issued keys, 112 current representations, seven guides
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-Keep DEC-105 to 134, VRF-114 to 152 and coverage/SRC-151 to 167. Preserve both planned hosts in SYN-137 §2, missing reference in SYN-144 §1 and regional comparison in SYN-145 §2. Use SYN-146 for method limits and SYN-147 §§1,5 for the joint inquiry that a topic matrix can miss. SYN-148, VRF-150 and DEC-132 establish Engine Science 02/08 on conflicting reports of one earlier issue. SYN-149, VRF-152 and DEC-134 establish 01/07 on counting repeated changes and selecting their reports including a restoration. Synthesis/EVD-039, VRF-154,155 and DEC-136 establish Stratbox How 08/03 for regional Frank RG values and retained evidence. Synthesis/EVD-040, VRF-156 and DEC-137 establish the missing-case lookup and its limits in Desktop How 04/01 §5.
+Retain DEC-105 to 137, VRF-114 to 156, coverage/SRC-151 to 167 and coverage/EVD-021. SYN-137 §2 preserves the planned hosts. SYN-146 and 147 distinguish authority and a shared premise from topic coverage. SYN-148,149 establish the inquiries about conflicting and repeated reports in Engine Science. Synthesis/EVD-039 and 040 lead to Stratbox How 08/03 and Desktop How 04/01 §5. Sources/SRC-036 binds all 268 former publication files in G025 and identifies the material missed by the former entry links.
 
 ## Next action
 
-Reconcile docs_old/2.0 with its original move, the partition and the links. Account for the 197 texts separately from 71 other files. Check the former coverage claims, role boundaries and planned hosts against the underlying material.
+Read G025 positions 1 and 2, then 16 and 17 under sources/SRC-036. Confront the stated package counts and verification scope with the actual contents. Return to 259–268 and both planned host arrangements before using any proposed design.
 
 ## Open routes
 
