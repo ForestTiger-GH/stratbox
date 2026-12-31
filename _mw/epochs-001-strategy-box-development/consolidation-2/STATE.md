@@ -2,9 +2,9 @@
 
 - Status ACTIVE
 - Stage VERIFICATION
-- Phase Challenge the unit of work in an ordered watch
-- Subject Which changes must be investigated together?
-- Work 22, SYSTEMATIC_RESEARCH_GAP_DISCOVERY
+- Phase Challenge an explanation of ordered changes
+- Subject Does a known calendar or clock already settle the number of cases?
+- Work 14, KNOWLEDGE_PRODUCT_ARCHITECTURE_REVIEW
 - Practice Evaluation, Verification & Challenge
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 023.
 
@@ -16,11 +16,11 @@ Verification/EVD-025 and subsequent coverage through SRC-134 account for the res
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-DEC-097 to 099 and VRF-103 to 105 retain Engine 02/07 and Desktop recovery. SRC-022 confirms the cut. Coverage/SRC-132 and SYN-127 assign IN-0030. DEC-101 admits the six publisher notice inquiries in How, Stratbox 07/01 at docs 542a8eebe8096a8e35e313936b5930ceb3649dc2. Keep the original issue in VRF-108 and the return in VRF-109 and 110. SRC-023 and coverage/SRC-134 with synthesis/EVD-023 and SYN-128 reconcile IN-0050. The historical omitted overwrite value and the current empty search have different owners.
+DEC-097 to 099 and VRF-103 to 105 retain Engine 02/07 and Desktop recovery. SRC-022 confirms the cut. Coverage/SRC-132 and SYN-127 assign IN-0030. DEC-101 admits the six publisher notice inquiries in How, Stratbox 07/01 at docs 542a8eebe8096a8e35e313936b5930ceb3649dc2. Keep the original issue in VRF-108 and the return in VRF-109 and 110. SRC-023 and coverage/SRC-134 with synthesis/EVD-023 and SYN-128 reconcile IN-0050. The historical omitted overwrite value and the current empty search have different owners. Verification/EVD-027 distinguishes number and identity under a common clock correction.
 
 ## Next action
 
-Test SYN-127 §2 against Engine Science 01/03–05, the other five subjects and existing decisions. Vary reuse, reporting order and the relation between the two clocks. Route a genuine explanatory gap through 13 and 14. Preserve synthesis/EVD-023 §2 for a separate current guide check.
+Check architecture/ENDO-046 against the strongest smaller placements in Engine Science 01/03 and Mobile 02/06. Keep the report and admission distinct. Retain synthesis/EVD-023 §2 for a separate current guide check.
 
 ## Open routes
 
