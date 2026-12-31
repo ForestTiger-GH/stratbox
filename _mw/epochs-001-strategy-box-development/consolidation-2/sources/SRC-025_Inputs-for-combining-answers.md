@@ -1,0 +1,7 @@
+# Inputs for combining several answers
+
+Work 09 for DEC-109 at a35dff7123502cef8ab16b6f20038a4d5f18c6ad. Reconstructed the 40 groups from their 5,661 leaves, the 566 prior identities and the 549 internal comparisons with the two category changes in SRC-007. Retain the external scope of SRC-009. The cumulative 113 research entries in the six intakes of SRC-016 still account for all 112 paths including seven guides, 11,175,730 bytes. The single overlap remains IN-0111 and IN-0112. The latest number in group G016 is 027. Keep the existing late input rule.
+
+The full parent has 6,479 files, 228,895,295 bytes. Compared with SRC-024 the 21 additions and six replacements are local publications and service records. The difference from R27 has 225 additions and 18 replacements including the change in SRC-020. Neither comparison has removals or other affected paths. The working program has 650 files, 6,349,446 bytes. The publication has 150 files, 1,400,426 bytes including 129 Science articles and eight articles in other roles. The two method heads, V and both comparison heads in SRC-024 remain fixed.
+
+IN-0011 still resolves to its initial path and bytes. Use its graph examples as historical proposals. Inspect the active control in the actual collection and the scope using that collection before deciding whether the examples explain the current output. A separately evolving reader or provider requires its own qualification.
