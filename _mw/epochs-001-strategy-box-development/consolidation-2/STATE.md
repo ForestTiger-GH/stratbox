@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SYNTHESIS
-- Phase Determine which evidence belongs to which edition
-- Subject G025 publication claims, revisions and earlier authority
-- Work 12, THEMATIC_RESEARCH_SYNTHESIS
-- Practice Knowledge Engineering & Synthesis
+- Stage CURRENT_STUDY
+- Phase Check which definition a repeated action name selects
+- Subject Stratbox Current How 01/01 and the temporary SDK catalogue
+- Work 05, CURRENT_STATE_COVERAGE_DISCOVERY
+- Practice Analysis & Modeling
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 036.
 
 ## Established
@@ -16,11 +16,11 @@ Sources/SRC-035 joins 113 issued keys, 112 current representations, seven guides
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-Retain DEC-105 to 137, VRF-114 to 156, coverage/SRC-151 to 167 and coverage/EVD-021. SYN-137 §2 preserves the planned hosts. SYN-146 and 147 distinguish authority and a shared premise from topic coverage. SYN-148,149 establish the inquiries about conflicting and repeated reports in Engine Science. Synthesis/EVD-039 and 040 lead to Stratbox How 08/03 and Desktop How 04/01 §5. Sources/SRC-036 binds all 268 former publication files in G025 and identifies the material missed by the former entry links.
+Retain DEC-105 to 137, VRF-114 to 156, coverage/SRC-151 to 167 and coverage/EVD-021. SYN-137 §2 preserves the planned hosts. SYN-146 and 147 distinguish authority and a shared premise from topic coverage. SYN-148,149 establish the inquiries about conflicting and repeated reports in Engine Science. Synthesis/EVD-039 and 040 lead to Stratbox How 08/03 and Desktop How 04/01 §5. Sources/SRC-036 binds all 268 former publication files in G025 and identifies the material missed by the former entry links. Coverage/SRC-168 and SYN-150 bind G025 positions 1,2,16,17,193 and the three G009 reviewer inputs. Compare the changed MAC-10 and MAC-12 before using a historical result.
 
 ## Next action
 
-Read G025 positions 1 and 2, then 16 and 17 under sources/SRC-036. Confront the stated package counts and verification scope with the actual contents. Return to 259–268 and both planned host arrangements before using any proposed design.
+Take SYN-150 §5 and DEC-105. Trace equal and conflicting definitions, separate snapshots and a plan returning after the catalogue changed. Then take the earlier commitments at G025 259–268 including the two planned host arrangements and 196:114.
 
 ## Open routes
 
