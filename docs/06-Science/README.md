@@ -300,6 +300,7 @@ The regional and macroeconomic checks both fail. A third analyst needs only the 
 1. [Establish what each failure identifies](01-Stratbox/05-Reproducibility-and-cost/06-Failures-hidden-by-an-earlier-stop.md). Did the check name the first unavailable input or only report failure for the workbook as a whole?
 2. [Test whether the list must be unavailable](03-Engine/02-Coordination-and-failure-models/07-Inferring-a-shared-outage.md). Compare another attempt with proof that the regional file can be read separately. Can a short briefing be impossible even when each of its two inputs might be available?
 3. Let an alert arrive after access returns. [Check what the recipient may act on now](05-Mobile/02-Constrained-participation/01-Delayed-notices-and-current-permission.md). Before repeating an earlier delivery, [establish which effect remains open](03-Engine/02-Coordination-and-failure-models/02-Transfer-and-notification.md). What evidence would justify holding the separate forecast?
+4. In a separate forecast round the phone shows two warnings and an explicit below-threshold report. [Determine which table is still pending](05-Mobile/02-Constrained-participation/08-Overlapping-status-notices.md). What changes if the first warning was assessed before the other two checks? A pending contribution can have a healthy source and time left before its deadline.
 
 ## Two feeds and one investigation
 

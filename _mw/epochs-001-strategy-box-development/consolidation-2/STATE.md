@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SCIENCE
-- Phase Form the conditional reading of overlapping notices
-- Subject Mobile Science 02/08, contributor status and observation time
-- Work 16, SCIENTIFIC_KNOWLEDGE_CORPUS_ASSEMBLY
-- Practice Knowledge Engineering & Synthesis
+- Stage VERIFICATION
+- Phase Check the timing and disclosure of the three group reports
+- Subject Mobile Science 02/08, its two entries and the wider report family
+- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
+- Practice Evaluation, Verification & Challenge
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 037.
 
 ## Established
@@ -16,11 +16,11 @@ Sources/SRC-035 joins 113 issued keys, 112 current representations, seven guides
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-Follow DEC-105 to 155, VRF-114 to 180, coverage/SRC-151 to 184, coverage/EVD-021 to 023, SYN-137 to 161 and sources/SRC-036,037. Use SYN-151 §§1–4 for both host arrangements, limits of platform and application evidence, and SYN-161 §§1–4 for portable meaning, access and the omitted tests in the earlier P01 and A01 transfer. Coverage/SRC-168,169,171,173,175,177,178,180,184 assign 50 of the 197 G025 texts in SRC-036 at 1,2,5,10,11,14,16,17,19,20,23,24,115,119,126,131,143,160,163,171,173,183,184,186,187,193,195–199,201,221,224,232,233,240–242,249 and 259–268. Recheck MAC-10 and MAC-12 before using a historical result. Keep 117,167,236,247 and 248 in separate reading scopes. Verification/EVD-035 to 038, SYN-152,154,157,160 and ENDO-061,062,064,066 support the latest Science returns for Engine, Plugins and Forecast. Synthesis/EVD-043 to 047 with ENDO-063,065,067,068 support the current guides to observations, preflight, local forecasts and the Windows editor. DEC-155 and VRF-179,180 resolve the five editor tasks. Return the Windows Unread question of SYN-161 §3 to 05 and 06 after the warning challenge. Verification/EVD-039, SYN-162 and ENDO-069 pose the conditional inference from overlapping warnings. VRF-181 and DEC-156 resolve the placement.
+Follow DEC-105 to 155, VRF-114 to 180, coverage/SRC-151 to 184, coverage/EVD-021 to 023, SYN-137 to 161 and sources/SRC-036,037. Use SYN-151 §§1–4 for both host arrangements, limits of platform and application evidence, and SYN-161 §§1–4 for portable meaning, access and the omitted tests in the earlier P01 and A01 transfer. Coverage/SRC-168,169,171,173,175,177,178,180,184 assign 50 of the 197 G025 texts in SRC-036 at 1,2,5,10,11,14,16,17,19,20,23,24,115,119,126,131,143,160,163,171,173,183,184,186,187,193,195–199,201,221,224,232,233,240–242,249 and 259–268. Recheck MAC-10 and MAC-12 before using a historical result. Keep 117,167,236,247 and 248 in separate reading scopes. Verification/EVD-035 to 038, SYN-152,154,157,160 and ENDO-061,062,064,066 support the latest Science returns for Engine, Plugins and Forecast. Synthesis/EVD-043 to 047 with ENDO-063,065,067,068 support the current guides to observations, preflight, local forecasts and the Windows editor. DEC-155 and VRF-179,180 resolve the five editor tasks. Return the Windows Unread question of SYN-161 §3 to 05 and 06 after the warning challenge. Verification/EVD-039, SYN-162 and ENDO-069 pose the conditional inference from overlapping warnings. VRF-181 and DEC-156 resolve the placement. Coverage/SRC-185 binds Mobile Science 02/08.
 
 ## Next action
 
-Apply DEC-156. Form 02/08, its two entries and coverage on the basis of SYN-162. Require Work 18 against the actual candidate, including the timed exception and all weaker pairs. Keep SYN-161 §3 for the Windows return.
+Verify the published Mobile Science 02/08 at its exact revision. Recover the possible sets and exceptions from the article, challenge the general implications and odd family and recheck all routes. Decide on use. Then take the Windows Unread projection to 05 and 06 at SYN-161 §3.
 
 ## Open routes
 
