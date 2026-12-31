@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Recheck the printed comparison and its routes
-- Subject Stratbox Science 06/06 and the June task
-- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
-- Practice Evaluation, Verification & Challenge
+- Stage SYNTHESIS
+- Phase Reconcile the public core boundary
+- Subject Required and optional capabilities of a local reader
+- Work 12, THEMATIC_RESEARCH_SYNTHESIS
+- Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and the comparison in sources/SRC-018.
 
 ## Established
@@ -16,11 +16,11 @@ Verification/EVD-025 and subsequent coverage through SRC-117 account for the res
 
 VRF-079 to 080 and DEC-076 cover the return to the local case at W and V. ENDO-036, SYN-116, coverage/SRC-116, VRF-081 to 082 and DEC-077 to 078 cover three Science readings and the 28th task. There are 122 Science articles at docs 30f5c95ded5840d59dd9655ad3da65821155d0ad.
 
-Coverage/SRC-117 and SYN-117 to 118 account for IN-0031 with the direct writer evidence in synthesis/EVD-012. Architecture/ENDO-037, VRF-083 and DEC-079 authorize the assembly. Coverage/SRC-118 records one new article and two guide changes at docs 120d88dabd401f7bb4bbad21b80bb2f322fc3db2. Candidate only.
+Coverage/SRC-117, SYN-117 to 118 and synthesis/EVD-012 account for IN-0031. ENDO-037, VRF-083 to 084, DEC-079 to 080 and coverage/SRC-118 establish the conditional workbook and briefing reading. There are 123 Science articles and 28 tasks at docs 120d88dabd401f7bb4bbad21b80bb2f322fc3db2.
 
 ## Next action
 
-Rebuild both 100 by 100 sets, change the tie rule and test the output agreement and rejection paths under 18. Check the original June case and the reader with restricted detail. Return defects to 16. After disposition compare the proposed public capability boundary in IN-0026 to the present public core.
+Apply DEC-080 and SYN-001 B. Read IN-0026 via sources/SRC-003 at blob 897b211921a4f7c75b2f1756d21691f8a3505829 from line 1 through the end. Compare to the direct package entry, scoped provider and existing Science evidence. Keep older proposals separate from present behaviour.
 
 ## Open routes
 
