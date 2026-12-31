@@ -1,5 +1,22 @@
-# Research for consolidation
+# Knowledge consolidation priorities
 
-Process RESE-025 (IN-0110) and RESE-026 (IN-0111) on the same basis as the other studies.
+**Science → WHAT → HOW → About → Architecture → LLD**
 
-RESE-026 was corrected **once** after publication. Use the corrected text at `108f92829321a30d940b112afb1d052b3fd4554b`. Methodology filenames now start with the month, then a six-digit ID and a short English title, e.g. `2025-01-000101-R2-model-fit.txt`. If you used the original text, update the source reference and recheck affected conclusions.
+Develop and review each layer across all six subjects before expanding the next.
+This order takes precedence over the per-subject sequence in `PROGRAM.md` §4.
+
+WHAT defines the intended capabilities, outcomes and limits of Strategy Box.
+Every target HOW article must identify the WHAT requirements it explains
+and show how the system fulfills them. Draw on Science, research and existing
+implementations. Resolve missing or conflicting requirements in WHAT first.
+
+Design the WHAT and HOW directory trees independently within each subject.
+Group WHAT by user goals, domain concepts and capabilities. Group HOW by
+workflows and technical mechanisms. Base placement on these relationships
+regardless of when a topic was researched or written.
+
+After reviewing HOW and before starting Architecture, design the structure
+of About and write it from WHAT and HOW around readers' goals and first steps.
+
+Cross-layer checks, revisions and clearly labeled guides to current behavior
+can continue throughout.
