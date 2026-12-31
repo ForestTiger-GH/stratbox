@@ -85,6 +85,7 @@ For each incident covered by a promise, look for a usable history and an attaina
 
 ## Related reading
 
+- [Recovery from separate histories](09-Recovery-from-separate-histories.md) tests whether the separate copies can supply a coherent history in the first place.
 - [Consistent snapshots and replay](04-Consistent-snapshots-and-replay.md)
 - [Recovery after loss of a store](../../06-Plugins/02-Provider-guarantees-and-limits/04-Recovery-after-loss-of-a-store.md)
 - [Compact records and table identity](../../01-Stratbox/07-Data-roles-and-transformations/07-Compact-records-and-table-identity.md)
