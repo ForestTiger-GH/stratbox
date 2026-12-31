@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Challenge Current How on publication and delivery
-- Subject Stratbox, exact edition and recipient evidence
-- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
-- Practice Evaluation, Verification & Challenge
+- Stage SYNTHESIS
+- Phase Check what alternative coverage guarantees across stages
+- Subject Stratbox, release and receipt evidence
+- Work 12, THEMATIC_RESEARCH_SYNTHESIS
+- Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 038.
 
 ## Established
@@ -16,11 +16,11 @@ Sources/SRC-035 joins 113 issued keys, 112 current representations, seven guides
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-Use DEC-105 to 180, VRF-114 to 209, coverage/SRC-151 to 207, coverage/EVD-021 to 023, SYN-137 to 178 and sources/SRC-036 to 038. SYN-151 §§1–4 retains both host arrangements and SYN-161 §§1–4 preserves the P01 and A01 conditions. Coverage/SRC-168,169,171,173,175,177,178,180,184,187,190,192,196,199,200,202,204,206 assign 75 distinct ordinals among the 197 G025 texts in SRC-036 at 1,2,5,10,11,14,16,17,19,20,23,24,35,115,117,119,120,126,131,143,146,148,149,155–160,163,166,171,173,182,183,184,186,187,193–201,207,219–224,228,230–233,240–242,244,245,249 and 259–268. Recheck MAC-10 and MAC-12 before using a historical result. Keep 167,236,247,248 in separate reading scopes. Retain verification/EVD-035 to 040, synthesis/EVD-043 to 052 and ENDO-061 to 080. SYN-163 through 169 retain Forecast agreement, corrected test populations, scenario inclusion and record grades. DEC-166 to 175 cover residuals, allocations, output reuse, shared read limits and competing corrections. EVD-049 to 051 retain reference readers, saved results and recovery. SYN-175,176 and DEC-176,177 cover compatible histories in Engine Science 02/09. At 4b3230de the local recovery guide and task index retain the original procedures. SYN-177, ENDO-079, VRF-206 to 208 and DEC-178,179 establish the bounded reading. EVD-052 checks the edition and delivery predicates, the cut reader at 148.222 and the limits of the post-transfer product comparison. SYN-178 distinguishes delivery membership from the reader's needs. VRF-209 and DEC-180 admit ENDO-080 for assembly of two current procedures. SRC-207 assigns the current candidate at Stratbox How 06/01 and 06/02.
+Use DEC-105 to 181, VRF-114 to 211, coverage/SRC-151 to 207, coverage/EVD-021 to 023, SYN-137 to 178 and sources/SRC-036 to 038. SYN-151 §§1–4 retains both host arrangements and SYN-161 §§1–4 preserves the P01 and A01 conditions. Coverage/SRC-168,169,171,173,175,177,178,180,184,187,190,192,196,199,200,202,204,206 assign 75 distinct ordinals among the 197 G025 texts in SRC-036 at 1,2,5,10,11,14,16,17,19,20,23,24,35,115,117,119,120,126,131,143,146,148,149,155–160,163,166,171,173,182,183,184,186,187,193–201,207,219–224,228,230–233,240–242,244,245,249 and 259–268. Recheck MAC-10 and MAC-12 before using a historical result. Keep 167,236,247,248 in separate reading scopes. Retain verification/EVD-035 to 040, synthesis/EVD-043 to 052 and ENDO-061 to 080. SYN-163 through 169 retain Forecast agreement, corrected test populations, scenario inclusion and record grades. DEC-166 to 175 cover residuals, allocations, output reuse, shared read limits and competing corrections. EVD-049 to 051 retain reference readers, saved results and recovery. SYN-175,176 and DEC-176,177 cover compatible histories in Engine Science 02/09. At 4b3230de the local recovery guide and task index retain the original procedures. SYN-177, ENDO-079, VRF-206 to 208 and DEC-178,179 establish the bounded reading. EVD-052 checks the edition and delivery predicates, the cut reader at 148.222 and the limits of the post-transfer product comparison. SYN-178 distinguishes delivery membership from the reader's needs. VRF-209 and DEC-180 admit ENDO-080 for assembly of two current procedures. At 784e4bb7 SRC-207, VRF-210,211 and DEC-181 cover Stratbox How 06/01 and 06/02, including the limited optional-only deduction.
 
 ## Next action
 
-Check both occupied locations in ENDO-080 and the five changed reader paths. Reconstruct token histories, member and marker outcomes including optional-only, counts, transfer checks and code bindings. Audit sufficiency separately under 19. Retain the Science question in SYN-178 §3.
+Use SYN-178 §3 and Stratbox Science 06/03,05. Check the recipient minimum when each earlier stage may omit a different eligible file. Compare fixed and adaptive assignment of distinct evidence, identify the necessary assumptions and decide which strengthening has an independent reader. Keep current predicates separate.
 
 ## Open routes
 
