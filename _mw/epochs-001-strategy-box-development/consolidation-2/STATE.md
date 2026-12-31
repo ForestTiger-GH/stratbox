@@ -2,8 +2,8 @@
 
 - Status ACTIVE
 - Stage VERIFICATION
-- Phase Check the local Desktop instructions and their coverage
-- Subject Finding the original case after an update
+- Phase Recheck the corrected command reading and its use
+- Subject Desktop case after a refresh, visible counts and hidden number
 - Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
 - Practice Evaluation, Verification & Challenge
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and the comparison in sources/SRC-018.
@@ -16,11 +16,11 @@ Verification/EVD-025 and subsequent coverage through SRC-115 account for the res
 
 DEC-064, 069, 072 and 073 bound the local Desktop guide at W and V. Coverage/SRC-113, VRF-078 and DEC-075 bind 119 Science articles through docs 8fd52725b922caa080e9da962971aeb573adab7a. Coverage/SRC-114 to 115, SYN-114 to 115 and synthesis/EVD-010 distinguish appearance, movement, actual execution and the user's reading position.
 
-Coverage/EVD-007 records the guide and index at docs a350c0023a97ab2a6e1ce96b958ad41994ad3506. Candidate only. The reader can lose the row on a repeated filter click or see a result without any new row.
+VRF-079 found a missing reading cue at e15d1d3b. Synthesis/EVD-011 locates the summary. Coverage/EVD-008 replaces the paragraph of coverage/EVD-007 at docs d8e95c9b6ec345970e6a8c7b48a34586e7f23500. Candidate only.
 
 ## Next action
 
-Use coverage/EVD-007 and synthesis/EVD-008 to 010 to challenge §3 and the direct entry under 18, then audit the local reliance under 19. Return any repair to 15. After disposition compare the distinct uses in SYN-114 and 115 under 13 and 14.
+Reconstruct what the reader can actually find from the command summary under 18, then audit coverage for the analyst under 19. Retain VRF-079. Return defects to 15. Compare the separate uses in SYN-114 and 115 under 13 and 14.
 
 ## Open routes
 
