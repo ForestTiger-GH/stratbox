@@ -286,6 +286,8 @@ In `box.prepare_processing(assessment, requests)`, bind the rendered representat
 
 If the exact edition still qualifies apart from the physical loss, the plan can select `command.artifact.commit` from the exact representation and reuse the edition. Review the location and supply a deliberate `repair_id` before executing. Check the new physical receipt and original expected bytes. The earlier edition keeps its original binding. An inaccessible provider or insufficient evidence calls for further inspection.
 
+[Restore one missing object from exact bytes](../07-Monitoring-and-recovery/04-Current-file-repair.md#4-restore-a-confirmed-object-from-exact-bytes) if the original profile still owns the file operation.
+
 ### Revised measurements or methods
 
 Use `box.products.impact(request)` with a `ProductImpactRequest`. Check `complete` even if the graph cursor is empty. The edition lookup can exhaust its remaining allowance.

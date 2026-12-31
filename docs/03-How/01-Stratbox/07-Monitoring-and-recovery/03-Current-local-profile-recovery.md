@@ -162,6 +162,8 @@ The exporter validates in a temporary directory, renames it and then requests sy
 
 ## 4. Can I recover a missing file from this package?
 
+For one object in a working profile, if you already have the exact bytes independently, [check the original storage effect](04-Current-file-repair.md) before choosing a package repair.
+
 First identify the kind of loss. For a named workbook, use [the delivery effect and its original intent](02-Current-retained-result-checks.md#6-did-the-named-file-reach-its-destination). For a notification, [inspect its subscription](01-Current-publication-notices.md#6-return-after-losing-the-reply). Neither action is repeated by the procedure below.
 
 **Immutable repair writes to the original providers.** Use it only with separate authorization to restore the listed immutable dependencies. The call processes the inventory. It can repair one entry before failing on another. Use a separate persistent repair directory, keep its ledger and supply a stable, explicitly authorized `occurrence_id` for this operation. Use the same verified package as in section 3.

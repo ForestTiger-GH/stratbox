@@ -225,6 +225,8 @@ For a confirmed named copy, compare today's destination and content with the int
 
 For a selected ZIP, also compare its actual members with the requested list. No storage check here establishes that a person received or opened the file.
 
+If the name is missing and a source survives, [make a separately authorised copy](04-Current-file-repair.md#5-make-a-new-copy-under-an-ordinary-name). Keep the earlier receipt.
+
 ## Related reading
 
 - [Verify a CSV and its preservation evidence](../02-Collection-and-decoding/01-Current-DBF-conversions.md#4-check-one-csv-and-its-companion).

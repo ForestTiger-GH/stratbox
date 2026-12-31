@@ -16,6 +16,8 @@
 
 [Check a publication notice](07-Monitoring-and-recovery/01-Current-publication-notices.md) in 26.1229.1437. [Read the dispatch report](07-Monitoring-and-recovery/01-Current-publication-notices.md#4-read-the-dispatch-report), [investigate a blocked queue](07-Monitoring-and-recovery/01-Current-publication-notices.md#5-why-does-the-next-notice-never-appear) or [return after a lost reply](07-Monitoring-and-recovery/01-Current-publication-notices.md#6-return-after-losing-the-reply).
 
+[Recover one file in a working profile](07-Monitoring-and-recovery/04-Current-file-repair.md). [Resolve an uncertain retention](07-Monitoring-and-recovery/04-Current-file-repair.md#3-recover-an-uncertain-retention), [restore a confirmed object](07-Monitoring-and-recovery/04-Current-file-repair.md#4-restore-a-confirmed-object-from-exact-bytes), [make a new named copy](07-Monitoring-and-recovery/04-Current-file-repair.md#5-make-a-new-copy-under-an-ordinary-name) or [check a second loss](07-Monitoring-and-recovery/04-Current-file-repair.md#6-check-a-second-loss-or-a-refusal).
+
 ### Prepare a request and follow its execution
 
 [Find an action in the SDK](01-Discovery-and-preparation/01-Current-action-discovery.md). Diagnose [an empty search](01-Discovery-and-preparation/01-Current-action-discovery.md#2-diagnose-an-empty-filtered-search), [check a register extraction](01-Discovery-and-preparation/01-Current-action-discovery.md#3-check-one-extraction-against-the-intended-source), [recover a missing requirement](01-Discovery-and-preparation/01-Current-action-discovery.md#4-recover-details-missing-from-a-short-description) or [inspect a prepared request](01-Discovery-and-preparation/01-Current-action-discovery.md#5-inspect-a-prepared-request).
