@@ -103,6 +103,8 @@ The startup setting for opening the right panel can be checked while the drawer 
 | Source refresh, `refresh` | Turn it off. | The folder selects offline mode. A saved publication index also selects offline mode and must be an existing `.htm` or `.html` file in the workspace. Clearing both offline fields with refresh off selects update mode. |
 | Output and partial results | Select `XLSX` for `output_format`. Enable `allow_partial` for the comparisons in §6. | A workbook with incomplete coverage may be returned. Clear the partial option if incomplete history must block delivery. |
 
+If you need to change a saved form, [check which fields can be saved together](../03-Editing-and-inspection/02-Current-scenario-forms.md#3-which-edits-survived-a-refusal) before clearing the result directory. A later date edit can disappear with that field still empty.
+
 ### Before using the run arrow
 
 **Check the title at the bottom of the window, even if the correct case is open on the right.** Selecting a case changes the case details, logs and artifact list. The bottom card and **Parameters** still belong to the scenario selected for the next request. You can be looking at an old escrow case with regional books ready to run.

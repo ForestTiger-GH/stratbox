@@ -10,6 +10,12 @@ If a diagnostic passes with a failed check, [compare the two success rules](04-L
 
 If you see a host name or an online user, [check whether another device can join](04-Local-history-and-restart/01-Current-local-continuity.md#can-another-device-connect-to-this-window). For an unexpected second participant, [compare the two rows after one case](04-Local-history-and-restart/02-Current-local-notices.md#3-why-can-one-person-appear-twice) before filtering the history.
 
+## Checking the next form
+
+Before switching tasks, [check which edits can disappear](03-Editing-and-inspection/02-Current-scenario-forms.md#3-which-edits-survived-a-refusal). If Russia reappears after you cleared the territory field, [compare the two regional requests](03-Editing-and-inspection/02-Current-scenario-forms.md#2-why-did-russia-reappear).
+
+If Settings and the open tab disagree, [check which control saved last](03-Editing-and-inspection/02-Current-scenario-forms.md#4-why-does-settings-show-another-tab). To investigate an earlier change, [locate the right preferences file](03-Editing-and-inspection/02-Current-scenario-forms.md#5-which-settings-file-belongs-to-this-window) before reopening Desktop.
+
 ## Selecting and following a case
 
 If you can see an old case, [check which scenario would run now](04-Local-history-and-restart/01-Current-local-continuity.md#before-using-the-run-arrow). The bottom card can name a different task.

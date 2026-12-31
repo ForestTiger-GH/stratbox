@@ -2,6 +2,7 @@
 
 ## Current behavior
 
+- [Windows scenario forms](04-Desktop/03-Editing-and-inspection/02-Current-scenario-forms.md) explain when a selection changes before submission and why a cleared territory can reappear.
 - [The Windows forecast editor](04-Desktop/03-Editing-and-inspection/01-Current-forecast-editor.md) lets you check which document and revision the panel will export and why the yearly columns move.
 - [Saved forecast revisions](02-Forecast/) explain how to inspect a local Python calculation and which details remain in a filtered export.
 - [Frank RG directory archives](01-Stratbox/02-Collection-and-decoding/03-Current-Frank-RG-archives.md) explain how to verify the selected workbooks and check which input files changed.
