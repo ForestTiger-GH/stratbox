@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage KNOWLEDGE_ARCHITECTURE
-- Phase Review a proposed Science addition
-- Subject Which banks grew between two dates?
-- Work 14, KNOWLEDGE_PRODUCT_ARCHITECTURE_REVIEW
-- Practice Evaluation, Verification & Challenge
+- Stage SCIENCE
+- Phase Form the comparison under DEC-082
+- Subject How many banks grew?
+- Work 16, SCIENTIFIC_KNOWLEDGE_CORPUS_ASSEMBLY
+- Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 019.
 
 ## Established
@@ -16,11 +16,11 @@ Verification/EVD-025 and subsequent coverage through SRC-120 account for the res
 
 DEC-076 to 081 cover the Desktop return, three related Science readings, the briefing check and the revised quarterly guide at S. Keep VRF-085 to 087 and synthesis/EVD-014 for the corrected precision premise. At docs 87bf9584344cc42a81ad84c29333c3b4b83bd8af there are 123 Science articles and 28 reader tasks.
 
-Coverage/SRC-120, synthesis/EVD-015 and SYN-120 reconcile IN-0010. The ordered default numbers agree but belong to different kinds of subject. Publication and numerical coverage can differ. ENDO-038 proposes a bounded comparison of complete assignments across dates.
+Coverage/SRC-120, synthesis/EVD-015 and SYN-120 reconcile IN-0010. VRF-088 distinguishes the comparison of individual changes from attribution of a fixed number of replies. DEC-082 admits ENDO-038 for one Science addition.
 
 ## Next action
 
-Under 14 check architecture/ENDO-038 against ENDO-004, verification/ENDO-001, SYN-120 §5, existing Stratbox Science 03/01 to 05 and the task guide. Challenge the need for another article. Separate the verdict from admission. On admission form under 16 and check under 18.
+Use ENDO-038, VRF-088 and DEC-082. Form Stratbox Science 03/06 with both routes, unrestricted bounds and the counterexample with a missing interior count. Record use and exclusions, then challenge the exact candidate under 18.
 
 ## Open routes
 
