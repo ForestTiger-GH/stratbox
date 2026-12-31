@@ -30,4 +30,6 @@ After returning to a folder, [check the selected file](04-Local-history-and-rest
 
 If a file opens under an unexpected case or you see a folder, [identify the run behind the file](04-Local-history-and-restart/01-Current-local-continuity.md#which-run-supplied-the-file). A matching name alone cannot identify the delivery.
 
+If a step and a workbook name different operations, [match their history records](04-Local-history-and-restart/01-Current-local-continuity.md#why-do-the-operation-ids-differ). A recovered workbook can carry a new local ID.
+
 If you expected a ZIP but only a workbook opens, [identify the original format and both delivery states](04-Local-history-and-restart/01-Current-local-continuity.md#why-a-workbook-can-open-after-a-zip-request). A change in archive availability can affect the workbook reference.

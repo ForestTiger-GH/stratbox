@@ -17,6 +17,7 @@ This guide covers local foreground work in Strategy Box Windows `0.2.1` at `4348
 5. Restart, interrupted cases and missing references.
    Interpret a session marked resumable after a clean exit.
 6. Result coverage and verified file opening.
+   Match a step to its workbook when their operation IDs differ.
 7. History limits and loss of access.
 
 ## 1. Launch and workspace identity
@@ -330,6 +331,22 @@ For an analytical delivery Desktop checks the reference on the record it found a
 | A workbook opens | Compare the actual location with the expected run path. Replacement after verification can change what the viewer reads. Opening directly from the workspace browser or using a copied path bypasses the delivery check. A log has a separate opening route and cannot establish delivery. |
 
 If paths coincide, evidence conflicts or you need to establish exactly which bytes were used, preserve the discrepancy. Ask an authorized operator to match the original run under §5, including the delivery name, role, size and digest, against the copy used. Reopening can change recovery state and requires the corresponding permission. Even a match with the current file leaves a previous read unresolved if the original copy or equivalent evidence is missing. Keep that uncertainty with the analysis.
+
+### Why do the operation IDs differ?
+
+**A step and its workbook can have different `operation_id` values.** The step names the Desktop operation. Its analytical file record names the task submitted for execution. For an authorized history check, use a preserved copy of the same history from [the original environment](#5-restart-and-interrupted-history).
+
+| Step event | Analytical file record |
+| --- | --- |
+| `escrow.history.export` | `escrow_history` |
+| `cbr_file_collector.collect` | `cbr_originals` |
+| `regional.mart.build` | `regional_mart` |
+
+1. In `cases.json` identify the original `case_id` and `scenario_id`. In `events.json` look for the matching `step_completed` or `step_failed` row. Read its status and the step itself. Even a cancelled step can have a completion event marked as a warning.
+2. Follow each `artifact_ids` entry to `artifact_id` in `artifacts.json`. Check the case, scenario and operation pair above. The runner sends the file list separately and includes its IDs on the step event. Waiting for an `artifact_created` event or looking only at the case completion can miss the connection.
+3. For an analytical file, compare `delivery.execution` with `execution.execution` in the original case when both are available. Match `workspace_id`, `run_kind`, `action_id`, `run_id` and `output_scope`. Check the name, size, digest, role and primary flag against the run. [Verify the copy being used](#which-run-supplied-the-file). A matching pair of operation names alone could describe many runs.
+
+Suppose the step names record A and the file list is damaged. On restart, a running case with its execution reference can recover a confirmed workbook as record B. The old event can still point to A. If the original link is missing, record that gap separately from what you can establish about the recovered delivery. Leave the historical IDs intact. A finished case with a finished execution normally skips this lookup.
 
 ### Why a workbook can open after a ZIP request
 
