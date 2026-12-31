@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Challenge the scope of a Forecast Science addition
-- Subject Which numerical readings can satisfy two independent totals?
-- Work 14, KNOWLEDGE_PRODUCT_ARCHITECTURE_REVIEW
-- Practice Evaluation, Verification & Challenge
+- Stage SCIENCE
+- Phase Form the joint reading of four forecast contributions
+- Subject Independent totals and the scope of a number convention
+- Work 16, SCIENTIFIC_KNOWLEDGE_CORPUS_ASSEMBLY
+- Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 020.
 
 ## Established
@@ -16,11 +16,11 @@ Verification/EVD-025 and subsequent coverage through SRC-124 account for the res
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-Coverage/SRC-124 assigns IN-0017. Synthesis/EVD-018 and SYN-122 distinguish the capability of a file reader from joint evidence for interpreting a forecast. ENDO-042 proposes a new case. The earlier quarterly revision remains under DEC-090.
+VRF-097 and DEC-091 admit the scope in ENDO-042. The previous edition of docs is 24fbc2d45cfa5bde20d5119b5f688ee1fa08c695. Keep the separate controls, unchanged panel and first-period revision together.
 
 ## Next action
 
-Apply 14 to architecture/ENDO-042, SYN-122 §§3–4, EVD-018 §2 and the existing Desktop 01/04 and Forecast 02/01 and 04/02 readers. Test changing the scope of a convention while keeping the files fixed. Decide separately before 16 and 18.
+Use SYN-122 §3, EVD-018 §2 and VRF-097 to form Forecast Science 02/03 and both guide entries. Test changes to control tolerance, origin and sharing across periods. Verify the result separately under 18.
 
 ## Open routes
 
