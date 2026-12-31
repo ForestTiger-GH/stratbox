@@ -1,12 +1,12 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Verify source issue correspondence and the available inspection routes
-- Subject Which requested issue supplied a returned dataset?
-- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
-- Practice Evaluation, Verification & Challenge
-- Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 025.
+- Stage SYNTHESIS
+- Phase Reconstruct the boundary between interpreting and authorizing an action
+- Subject What can the application delegate and what must it retain?
+- Work 12, THEMATIC_RESEARCH_SYNTHESIS
+- Practice Knowledge Engineering & Synthesis
+- Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 026.
 
 ## Established
 
@@ -16,11 +16,11 @@ Verification/EVD-025 and subsequent coverage through SRC-140 account for the res
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-DEC-101 covers publication inquiries, DEC-103 the two feeds and DEC-105 SDK discovery. DEC-107 covers bounds on evidence for a new reader. DEC-109 admits the six inspections in Stratbox How 05/01. Coverage/SRC-140 and SYN-130 reconcile IN-0011. Synthesis/EVD-028 distinguishes the two source cascade paths and the ordinals of compact values. VRF-122 and 123, DEC-110 and 111 admit Forecast Science 01/05 at coverage/SRC-141 on docs 74e2b102c091bc47872152b109f4a969ad360899. Synthesis/EVD-029 binds inspection of a specific result to the original request. ENDO-051 proposes the six tasks. VRF-124 and DEC-112 admit the inspection boundary only. Stratbox How 05/02 at coverage/SRC-142 is a candidate on docs 737f9ece6053ff87dc862d6bf228341c574ea02a.
+DEC-101 to 109 cover publication checks, two feeds, action discovery, evidence for new readers and work counts. SYN-130 and coverage/SRC-140 reconcile IN-0011. DEC-111 admits Forecast Science 01/05. Synthesis/EVD-028 and 029, ENDO-051, VRF-124 to 126 and DEC-112 to 113 establish the inspection of source issues under Stratbox How 05/02 at coverage/SRC-142. Docs 737f9ece6053ff87dc862d6bf228341c574ea02a contains 130 Science articles and nine others.
 
 ## Next action
 
-Derive the contribution rule from scoped evidence, challenge the six jobs on coverage/SRC-142 by 18 and 19. Diagnose a partial value, missing position, repeated key, missing port and lost result. Retain IN-0023 for full reading.
+Read IN-0023 in G012 from line 1 at the object in sources/SRC-026. Compare SYN-129 and 130, synthesis/EVD-024,028,029 and the current Desktop guide. Account the whole text and use 10 for effects across subjects. Keep target choices separate.
 
 ## Open routes
 

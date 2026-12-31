@@ -1,0 +1,14 @@
+# What if only part of the receipt remains?
+
+**Work 19 · PASS for the six inspections in ENDO-051.** Same author, independent starting records, no independent reader trial. Hold the candidate and source baseline of VRF-125 fixed. Start in the publication without raw studies and then challenge the answers from preparation, scope settlement and release. This is coverage of a reader's task, bounded by the direct local version.
+
+| Record in hand | Reader decision and challenge |
+| --- | --- |
+| A setting for one active member and three explicit requests | From the root recover §1. A single template with an effective window differs from three calls and a collect task. The latter can have optional ordinal 1. Check both references. The no-task empty case skips this inspection. |
+| A new run of the same plan, both returned names | From the action name use §2. An original run mismatch stops the comparison even if plan, intent and catalogue all agree. Losing the original list also limits attribution. |
+| Two datasets and three member records | From the subject link to §3, move the failure to the first position. The first value now belongs to October. Replace it with a partial status and keep three contributing values. October moves back to index 1. An unknown gap or a repeated ordinal cannot be repaired by sorting labels. |
+| Successful outer result and an updated November file | Use §4. A missing analytical month is still missing. A changed input under a fixed issue label requires the separate material comparison. Without valid evidence the edition remains open. |
+| One retained stage, no readable diagnostic and an uncertain effect | The §5 entry gives the child and run checks, omissions, current evidence and route to the effect owner. No permission to repeat the effect. |
+| A wait timeout followed by an empty output view | From How or the direct recovery link read §6. Distinguish an unsettled handle, missing membership, an initial segment, a closed result and a lost session. Preserve metadata, use only independently surviving evidence. |
+
+The concern raised in SYN-130 §3 is bounded by discovery in synthesis/EVD-028, the caller study in EVD-029 and the contribution accounting in coverage/SRC-142. In reverse, the controlled optional integer example, actual two-issue assertion, lost output branch and diagnostic exception each change a reader decision. None supplies evidence of an actual three-issue incident. Checked these paths at the primary locators of VRF-125 as the highest risks to the six jobs. No silent replacement of discovery, work accounting, workbook verification or input assessment. Broader cascade families, target policy, independent editorial assurance and operation in a particular environment remain outside this claim. A new task or changed projection reopens its affected route.
