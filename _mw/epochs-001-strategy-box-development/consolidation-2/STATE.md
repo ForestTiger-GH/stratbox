@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage CURRENT_STUDY
-- Phase Clarify the existing versioned Desktop operator guide
-- Subject A positive diagnostic and a failed check
-- Work 15, CURRENT_HOW_ASSEMBLY_AND_RECONSTRUCTION
-- Practice Knowledge Engineering & Synthesis
+- Stage VERIFICATION
+- Phase Verify the revised Desktop Current How §1
+- Subject When a diagnostic passes with failed checks
+- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
+- Practice Evaluation, Verification & Challenge
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 020.
 
 ## Established
@@ -16,11 +16,11 @@ Verification/EVD-025 and subsequent coverage through SRC-128 account for the res
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-DEC-094 and VRF-100 admit the new vote comparison. Coverage/SRC-128 assigns IN-0019, SYN-124 distinguishes loss of the result from loss of the report. Synthesis/EVD-019 resolves two different success tests in the same Windows implementation at W and V.
+Coverage/EVD-011 binds the revision to synthesis/EVD-019, SYN-124 and the original managed entry conditions. The guide and Desktop index are formed on docs 9fd18774fe0ac66f9b53a6db87894452b1d0e902. Producer checks only.
 
 ## Next action
 
-Use synthesis/EVD-019 §§1–3, ENDO-004, DEC-076 and the original Desktop How 04/01 §1. Give the analyst both paths, effects and a way to interpret conflicting details. Verify with 18 and 19 including early refusal and failed probes. Then read IN-0052 from the start against SYN-098 and 124.
+Compare the revised §1 to both entries and the Windows package at W and V. Recompute the normal return criteria including degraded mode, test incomplete reports and the write probe, then audit authorized use separately under 19. Route defects to 15. Next read IN-0052 from line 1 against SYN-098 and 124.
 
 ## Open routes
 

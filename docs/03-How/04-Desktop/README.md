@@ -4,6 +4,8 @@ For Strategy Box Windows 0.2.1, [follow a local case](04-Local-history-and-resta
 
 If Desktop exits before it opens, check [managed startup refusal](04-Local-history-and-restart/01-Current-local-continuity.md#managed-startup-refusal). The same exit code can also accompany a completed diagnostic.
 
+If a diagnostic passes with a failed check, [compare the two success rules](04-Local-history-and-restart/01-Current-local-continuity.md#when-a-diagnostic-passes-with-failed-checks) before relying on a workspace or repeating the check.
+
 If you can see an old case, [check which scenario would run now](04-Local-history-and-restart/01-Current-local-continuity.md#before-using-the-run-arrow). The bottom card can name a different task.
 
 If the history moved or the progress bar vanished, [find the case after a refresh](04-Local-history-and-restart/01-Current-local-continuity.md#where-did-the-case-go-after-a-refresh). The arrow count can change independently of the result.

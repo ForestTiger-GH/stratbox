@@ -7,6 +7,7 @@ This guide covers local foreground work in Strategy Box Windows `0.2.1` at `4348
 ## Contents
 
 1. Launch options, managed startup refusal and the workspace that holds the run.
+   Compare the two diagnostic commands and their effects.
 2. An offline workbook request and the points where it can be refused.
 3. Case identity, progress and loss of the live view.
 4. Cancellation and the effect of closing the window.
@@ -42,6 +43,25 @@ The last two rows cover every package list allowed by this schema. A change of d
 **Read the message as well as the exit code.** At this early refusal the entry prints an error and exits with `2` before the window opens. Even `--diagnose` produces no application JSON report on that branch. A completed diagnostic with a JSON report and code `2` reached a later check. A managed preflight that reports success in degraded mode can still lack a usable workspace.
 
 Record the entry used, both revisions and the failing field or binding name. Ask the environment owner to confirm a compatible pairing. Keep the supplied context intact. Switching to a development root can lead to different history. This entry refusal starts no new case through that invocation. An earlier request can still need investigation under §5.
+
+### When a diagnostic passes with failed checks
+
+**Read the report for the command you ran.** Both modes can change local files. Startup can create application storage, logs, default settings, the workspace and its `input` and `output` directories. With the supplied workspace profile, the check tries to create and remove a temporary file at an available root. Even a failed check can leave a file behind. For a read-only review, inspect an existing authorized report and the original run evidence.
+
+1. Identify the entry, flags and workspace. With both flags the application chooses `--diagnose`. Only the managed entry performs the binding checks above. Selecting the flag alone does not establish a managed launch.
+2. In the JSON look for `ok`, `message` and `details`. If initialization failed before a report was printed, follow the startup checks above. If `details` contains an error and a log reference without the normal checks, investigate that invocation first. A missing row is no evidence of a pass.
+3. For a complete report compare `details.run_mode`, `details.workspace_root_path`, `details.workspace_status.available` and `details.workspace_diagnostics.items`. Inspect the individual `read_access` and `write_access` rows where present. Read the failure detail. The write check includes removal. A workspace failure can end the checks before either row exists.
+
+| Mode | What determines a positive result on a normal return | What can still be wrong |
+| --- | --- | --- |
+| Ordinary diagnostics with `--no-gui` and no `--diagnose` | The workspace report has no failed item of severity `error` and `details.packages.stratbox` is true. | A missing directory flagged as a warning, another missing package or a failed internal import can accompany exit code 0. |
+| Preflight with `--diagnose` | All six packages are discoverable, the included internal imports pass and the workspace is available or the managed exception below applies. | With the directory available, a failed read or write probe can appear even at exit code 0. Preflight does not require the entire workspace report to pass. |
+
+For the managed exception check `details.degraded_preflight_allowed`. It requires managed mode and an unavailable data selector at the earlier context check. Compare `details.data_root_status.available` with `details.workspace_resolution.selector_status.available` from the later resolution. If the workspace is available by then, the flag can be true even when the message omits degraded mode. If the workspace remains unavailable, a degraded success still leaves the analyst without that workspace.
+
+Inspect `details.packages` for `stratbox`, `pandas`, `openpyxl`, `xlsxwriter`, `requests` and `PySide6`. A package name can be found even if a dependent module fails to load. Check the entries in `details.internal_imports` separately. The adapter check depends on discovery of `stratbox`, and four window and panel checks depend on discovery of `PySide6`. A missing package can take precedence over a failed import in the message.
+
+If an import needed for the request failed, confirm the active installation with the environment owner. If a probe failed, confirm the selected directory and the required access, including removal of a test file. Recheck under the intended entry when authorized. Neither command-line diagnostic creates a scenario case. Repeated checks can name the same operation log, so retain the relevant time and report. Review details for local paths and account information before sharing a permitted excerpt. For a GUI diagnostic started as a scenario, use the case and [its log](#which-log-belongs-to-this-case). For a missing analytical result, return to its original run under §5.
 
 ### Workspace after successful entry
 
