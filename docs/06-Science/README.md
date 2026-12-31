@@ -167,6 +167,7 @@ A search for loans issued to companies returns one monetary series. A second scr
 2. [Identify the borrowers and the interval](01-Stratbox/01-Economic-measurement/04-Selecting-an-economic-series.md). In the example the inclusive amount of 174 answers a different question from the companies-only 160. For the latter, two cumulative amounts starting in January can both disappear from a search restricted to complete intervals within Q2.
 3. [Check the cumulative difference](01-Stratbox/01-Economic-measurement/01-Quarterly-flows-from-cumulative-amounts.md). Under the common basis, 260 less 100 gives 160. Against 150 for the other region the lead is 10. A revision of the March amount can change the conclusion even when June is unchanged.
 4. [Restore the chosen pairs](04-Desktop/01-Analytical-interaction/05-Source-pairs-and-independent-filters.md) before repeating the comparison. A new variant may be useful for exploration. A citation still needs the supporting observations and the statement that was issued.
+5. If the last choice moves to the top of the next search, [test the effect of the starting order](04-Desktop/01-Analytical-interaction/06-Interpreting-ranked-search-results.md#6-would-a-different-starting-order-help). Even with both candidates visible and every requested subject known, six correct choices can become five or seven.
 
 ## The right figures and a late correction
 

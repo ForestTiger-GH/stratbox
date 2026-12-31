@@ -11,6 +11,7 @@ Suppose an analyst is searching for lending indicators. A colleague wants a shor
 3. Check what happens when visibility and page size interact.
 4. Distinguish an empty page from an unsupported search.
 5. Carry a selection across a change of view.
+6. Test a ranking that changes after each choice.
 
 ## 1. One hit or every requested measure?
 
@@ -89,6 +90,43 @@ Suppose the analyst chooses the second item B. A new search moves B to third pla
 A reply from another workspace can also put the right label on the wrong request. Before carrying a choice forward, establish which question, view and permission the response described. A late reply can remain useful as a record of what was returned earlier. It cannot establish current eligibility by itself. A reader entitled to inspect the candidate may still lack permission to retrieve its observations.
 
 For an exact saved choice, compare the selected source and variant with the current definition. For exploration, it can be useful to show the new alternatives. For a citation, the decisive evidence is the original issue and the selected observation behind the words. Moving B back to second place cannot supply that evidence.
+
+## 6. Would a different starting order help?
+
+A colleague sees that a bank was chosen more often than its group and proposes always showing the bank first at the start of a session. **The list itself can help produce that pattern.** Even knowing the right answer on every task can leave the better starting order undecided.
+
+Take eight lookups in a fixed order. The two permitted results are **Bank** for the legal entity alone and **Group** for the consolidated group. Each task specifies which balance to use independently of the search. Both results are visible. The first lookup shows Bank first. Each subsequent lookup puts the last selection first. Score one point for choosing the requested balance and zero otherwise.
+
+| Lookup | Requested | Shown first | Chosen | Points |
+| --- | --- | --- | --- | ---: |
+| 1 | Group | Bank | Bank | 0 |
+| 2 | Bank | Bank | Bank | 1 |
+| 3 | Bank | Bank | Bank | 1 |
+| 4 | Group | Bank | Bank | 0 |
+| 5 | Group | Bank | Group | 1 |
+| 6 | Group | Group | Group | 1 |
+| 7 | Group | Group | Group | 1 |
+| 8 | Bank | Group | Bank | 1 |
+
+Bank was selected five times. Six of eight choices were correct. Suppose that on each task the analyst would choose the same named result in either order or would take whichever comes first. The response can differ between tasks. Keep it fixed for each task when comparing the two starts. Assume the display order is the only way one selection affects the next.
+
+Start with Group instead. The first choice could change to Group. If it does, Group also comes first on the second lookup. **As soon as a choice agrees with the recorded one, all later choices agree.** The next list is then identical and the analyst has the same response to it. On lookup 5 the analyst took Group from second place. Under our assumption this means choosing Group in either order. The two histories must therefore agree by lookup 5.
+
+| Number of initial choices that change | Change in points | New score |
+| ---: | ---: | ---: |
+| 0 | 0 | 6 |
+| 1 | +1 | 7 |
+| 2 | +1 − 1 | 6 |
+| 3 | +1 − 1 − 1 | 5 |
+| 4 | +1 − 1 − 1 + 1 | 6 |
+
+Every row is possible. Take the first item on just that many initial lookups, then insist on the recorded names regardless of order. All five explanations fit the original record. Counting explanations gives no probabilities.
+
+Two extra facts could settle the narrow question of a **strict improvement**. With Group shown first on each of the first two tasks separately, would the analyst choose Group on task 1 and Bank on task 2? Only that pair changes exactly the first choice. If both answers were Group, the score could still fall or stay even. A fall requires a third change followed by agreement on task 4. Repeating an old task can cost time and change the response through learning. A later selection alone cannot establish what the analyst would have done earlier.
+
+Now allow a person to take whichever item is second. On lookups 5 and 8 they could have followed that rule. On every other lookup they could have taken the first. This still gives the recorded history. Reversing the start now reverses **all eight** choices, leaving only two correct. The earlier lower bound of five depended on how the analyst responded to position.
+
+For a real comparison, retain the task, permitted alternatives, order shown and rule that produced it alongside the choice where permitted. Distinguish an explicit instruction about future ordering from a habit inferred under an existing order. Reassess the comparison if the task mix or access changes, if searches can be skipped or if earlier choices leave other traces in memory. A history of selections alone gives no authority to remove an alternative.
 
 ## Related reading
 
