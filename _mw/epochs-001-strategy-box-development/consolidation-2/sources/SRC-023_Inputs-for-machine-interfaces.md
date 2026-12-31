@@ -1,0 +1,5 @@
+# Intake for the machine interface comparison
+
+Work 09 at d3739493fa1f7966377d671cdde8eaff1e1ad979. Repeat the two-way path, type, object and size inventory in SRC-018 through 022. There are 6,435 tracked files, 228,676,813 bytes. Relative to R27, 181 additions, 17 changes including program AGENTS in SRC-020, no withdrawals and no delta outside the two authorized areas. The program has 610 files, 6,189,983 bytes. The docs tree 542a8eebe8096a8e35e313936b5930ceb3649dc2 contains 146 files, 1,341,407 bytes and 127 Science articles.
+
+The 40 initial groups still reconcile. Compare all 566 older entries at the same boundaries as SRC-022. Only the two known classification changes among 549 internal locators. The 113 research entries give 112 live paths, 11,175,730 bytes including the additional series through 027. No delta in Windows V, the method pair or the separate data cut. AppDock at d55b91fc9c66f290a25e7bfad6e48ca1b3b527e4 adds one browser study since SRC-022. No change of the public interface used for comparison. Treat any dependence on a particular future browser workspace separately. Preserve prior evidence at its original cuts.
