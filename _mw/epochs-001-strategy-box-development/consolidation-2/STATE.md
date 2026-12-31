@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage CURRENT_STUDY
-- Phase Compare the escrow receipt with the actual dated obligations
-- Subject Stratbox managed escrow history under DEC-202
-- Work 06, CURRENT_STATE_BOUNDED_STUDY
-- Practice Analysis & Modeling
+- Stage HOW
+- Phase Prepare the current guide for the recipient of an escrow workbook
+- Subject Stratbox Current How 08/04
+- Work 15, CURRENT_HOW_ASSEMBLY_AND_RECONSTRUCTION
+- Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 041.
 
 ## Established
@@ -16,17 +16,19 @@ Sources/SRC-035 joins 113 issued keys, 112 current representations, seven guides
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-Use DEC-105 to 203, VRF-114 to 236, coverage/SRC-151 to 228, SYN-137 to 197 and sources/SRC-036 to 041. Coverage/SRC-168,169,171,173,175,177,178,180,184,187,190,192,196,199,200,202,204,206,209,211,214,216,219,221,222,225,227 assign 104 distinct ordinals among 197 G025 texts in SRC-036 at 1,2,5,10,11,14,16,17,19,20,23,24,35,115,117,119,120,126,131–135,138,143,146,148,149,155–160,163,166,171,173,177,179–184,186,187,190,192–201,207,210–235,240–242,244–246,249,253,256,259–268. Keep 167,236,247,248 in separate reading scopes. Use SYN-192 §§2–4 on MAC-10,12, the incompatible fixture at B and the absent T11,14,18 in the shorter matrix.
+Use DEC-105 to 203, VRF-114 to 236, coverage/SRC-151 to 229, SYN-137 to 197 and sources/SRC-036 to 041. Coverage/SRC-168,169,171,173,175,177,178,180,184,187,190,192,196,199,200,202,204,206,209,211,214,216,219,221,222,225,227,229 assign 105 distinct ordinals among 197 G025 texts in SRC-036 at 1,2,5,10,11,14,16,17,19,20,23,24,28,35,115,117,119,120,126,131–135,138,143,146,148,149,155–160,163,166,171,173,177,179–184,186,187,190,192–201,207,210–235,240–242,244–246,249,253,256,259–268. Keep 167,236,247,248 in separate reading scopes. Use SYN-192 §§2–4 on MAC-10,12, the incompatible fixture at B and the absent T11,14,18 in the shorter matrix.
 
-SYN-151 and 161 retain the two host arrangements and P01, A01 conditions. SYN-163 to 169 retain Forecast agreement, corrected test populations, scenario inclusion and record grades. Preserve coverage/EVD-021 to 023, verification/EVD-035 to 040, synthesis/EVD-043 to 057 and ENDO-061 to 090. For current operations use EVD-049 to 054 and DEC-165,175,179,181,187,194,199. For reports and interrupted writes use SRC-209 to 212 with SYN-180 to 183 and VRF-214 to 218. At d1a64b5e SRC-213, VRF-220 and DEC-189 establish the bounded Engine argument at 03/08.
+SYN-151 and 161 retain the two host arrangements and P01, A01 conditions. SYN-163 to 169 retain Forecast agreement, corrected test populations, scenario inclusion and record grades. Preserve coverage/EVD-021 to 023, verification/EVD-035 to 040, synthesis/EVD-043 to 058 and ENDO-061 to 090. For current operations use EVD-049 to 054 and DEC-165,175,179,181,187,194,199. For reports and interrupted writes use SRC-209 to 212 with SYN-180 to 183 and VRF-214 to 218. At d1a64b5e SRC-213, VRF-220 and DEC-189 establish the bounded Engine argument at 03/08.
 
 Preserve SRC-214 to 224 with SYN-185 to 193. Key returns include the correction at 280ca684 and separate 5, 8, 14, 16 and 37 case populations, the 17 calls and three comparisons versus the earlier 18, the ineffective refresh field in the earlier two-step map, the uncertainty about joint accuracy and the two parameter populations of 96 and 89.
 
-SRC-225 and SYN-194 reconcile 215–217. Preserve 165 keyed rows, 37 additional readings, two separate five-way version comparisons and the fallback question in §4. SYN-195 with architecture/ENDO-089 places the disputed monthly conversion at Stratbox Science 05/09 for review. VRF-233 and DEC-200 admit the assignment for formation at 4158c7a6. SRC-226, VRF-234 and DEC-201 establish the conditional result and countermodels at 0fc42b83. SRC-227 and SYN-196 reconcile 225,227,229. Distinguish the 133 local references and the twelve and four distributed positions. Two uses of 0015.54–58 and the narrower 92–98 within 92–100 are shared evidence. Preserve the reversal of the direction of change under a different account definition. SYN-197 with architecture/ENDO-090 separates the linked change and missing count from the present library reading. VRF-235 and DEC-202 admit formation at bfb64133, conditional on Work 06 for current use. SRC-228, VRF-236 and DEC-203 establish the linked account comparison and regrouped entrances at b0687fdf.
+SRC-225 and SYN-194 reconcile 215–217. Preserve 165 keyed rows, 37 additional readings, both five-way comparisons and the fallback question. SYN-195, architecture/ENDO-089, VRF-233 and DEC-200 admit formation at 4158c7a6. SRC-226, VRF-234 and DEC-201 establish the conditional result on a partially converted row and countermodels at 0fc42b83. SRC-227 and SYN-196 reconcile 225,227,229. Distinguish the 133 local references and the twelve and four distributed positions. Two uses of 0015.54–58 and the narrower 92–98 within 92–100 are shared evidence. SYN-197, architecture/ENDO-090, VRF-235 and DEC-202 at bfb64133 separate the linked account comparison from current use. SRC-228, VRF-236 and DEC-203 establish the comparison and regrouped entrances at b0687fdf.
+
+SRC-229 and synthesis/EVD-058 reconcile 28, the 104-line previous edition and the direct source owners. Use the 84 issue labels and three territorial kinds in §4 to test dated eligibility. Distinguish earlier accumulation, recent monthly releases and regional obligations.
 
 ## Next action
 
-Under ENDO-090 compare G025 28, the 104-line earlier edition and the direct source owners. Trace exact issue selection, dated fields, coverage and the received workbook. Determine what a records-only reader can check. Audit current use separately from Science.
+Apply DEC-202 and ENDO-090 to coverage/SRC-229 and synthesis/EVD-058. Give the reader an existing receipt route and an exact local records request. Check the dated coordinates, two flow bases, limits of strictness, evidence on reuse and different downstream uses. Return to Works 19 and 18 on the written candidate.
 
 ## Open routes
 
