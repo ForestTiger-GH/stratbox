@@ -1,12 +1,12 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SYNTHESIS
-- Phase Check what the earlier host example could establish after a lost reply
-- Subject Engine application authority and the published evidence
-- Work 12, THEMATIC_RESEARCH_SYNTHESIS
-- Practice Knowledge Engineering & Synthesis
-- Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 036.
+- Stage CURRENT_STUDY
+- Phase Establish the source of the host and participant indications
+- Subject Desktop How 04/01 opening and case recovery
+- Work 05, CURRENT_STATE_COVERAGE_DISCOVERY
+- Practice Analysis & Modeling
+- Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 037.
 
 ## Established
 
@@ -16,11 +16,11 @@ Sources/SRC-035 joins 113 issued keys, 112 current representations, seven guides
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-Retain DEC-105 to 140, VRF-114 to 160, coverage/SRC-151 to 170 and coverage/EVD-021 to 022. SYN-137 §2 and 151 §§1–4 preserve the two planned host arrangements and distinguish authority, disconnected clients, local history, current preview jobs and launch evidence. Synthesis/EVD-039 to 041 lead to Stratbox How 08/03 and 01/01 and Desktop How 04/01 §5. Sources/SRC-036 binds 268 former publication files in G025. SRC-168 and 169 under coverage with SYN-150 and 151 account for positions 1,2,5,16,17,23,171,193,196 and 259–268. Recheck MAC-10 and MAC-12 before using a historical result. Verification/EVD-035, SYN-152, ENDO-061 and VRF-159 to 160 establish the conditional finding at Engine Science 01/08 about work completed with no connected clients.
+Retain DEC-105 to 140, VRF-114 to 160, coverage/SRC-151 to 171 and coverage/EVD-021 to 022. SYN-137 §2 and 151 §§1–4 preserve the two planned host arrangements and distinguish authority, disconnected clients, local history, current preview jobs and launch evidence. Synthesis/EVD-039 to 041 lead to Stratbox How 08/03 and 01/01 and Desktop How 04/01 §5. Sources/SRC-036 binds 268 former publication files in G025. SRC-168,169,171 under coverage with SYN-150,151,153 account for positions 1,2,5,16,17,23,171,184,193,196,197,233 and 259–268. Recheck MAC-10 and MAC-12 before using a historical result. Verification/EVD-035, SYN-152, ENDO-061 and VRF-159 to 160 establish the conditional finding at Engine Science 01/08 about work completed with no connected clients. SYN-153 §§2–4 distinguish replay, service and result access. Sources/SRC-037 gives the Windows search set and the comparison delta.
 
 ## Next action
 
-Read G025 184,233,197 with 196 and SYN-151. Compare admission, dispatch, recovery, access to the result and the exact platform evidence. Inspect supporting witnesses at the applicable cut. No execution of the examples.
+Trace Node and Participants from the visible controls to local presence, saved cases, launch context and actual execution at V. Check counts after refresh and restart before 15 and 19. Then challenge the two-record case in SYN-153 §3 under 22 and continue G025 187,199,201.
 
 ## Open routes
 
