@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage HOW
-- Phase Amend the Windows selection inquiry
-- Subject Desktop How 04/01 before submission
-- Work 15, CURRENT_HOW_ASSEMBLY_AND_RECONSTRUCTION
-- Practice Knowledge Engineering & Synthesis
+- Stage VERIFICATION
+- Phase Challenge Desktop foreground selection
+- Subject Empty Cascades, saved configuration and a busy coordinator
+- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
+- Practice Evaluation, Verification & Challenge
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 027.
 
 ## Established
@@ -16,11 +16,11 @@ Verification/EVD-025 and subsequent coverage through SRC-148 account for the res
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-Keep DEC-105 to 114 and VRF-114 to 127 for SDK, forecast and Desktop evidence. SRC-143 to 145 and SYN-131 to 133 reconcile IN-0023,0020,0022 with the planned hosts. DEC-115 and 116 cover the two placements and Engine Science 03/06 at SRC-146 under VRF-130. Coverage/SRC-147 and synthesis/EVD-031 give the new current Plugins 01/01 and its entrances at docs f0d5305c30b2dbd307d6cc4d1895c639c5f2085f. VRF-131 and 132 with DEC-117 admit those six reader tasks. SRC-148 and SYN-134 account for IN-0013. Synthesis/EVD-032 establishes how a retired composite can give way to a different choice before a click.
+Keep DEC-105 to 114 and VRF-114 to 127 for SDK, forecast and Desktop evidence. SRC-143 to 145 and SYN-131 to 133 reconcile IN-0023,0020,0022 with the planned hosts. DEC-115 and 116 cover the two placements and Engine Science 03/06 at SRC-146 under VRF-130. Coverage/SRC-147 and synthesis/EVD-031 give the new current Plugins 01/01 and its entrances at docs f0d5305c30b2dbd307d6cc4d1895c639c5f2085f. VRF-131 and 132 with DEC-117 admit those six reader tasks. SRC-148 and SYN-134 account for IN-0013. Synthesis/EVD-032 establishes how a retired composite can give way to a different choice before a click. Coverage/EVD-015 binds the amendment at docs 8bb3d05b63c9e1ec8b36a9917dfb452d5a364c97.
 
 ## Next action
 
-Use synthesis/EVD-032 with SYN-133 §4, ENDO-004 and DEC-114 for Desktop 04/01 §2. Verify the empty list, alternate choice and busy refusal by 18 and 19. Then read IN-0012 from line 1 under DEC-117.
+Compare the saved composite with every current choice and the two control states under EVD-032. Use 18 then 19 on Desktop 04/01 §2 and its index. Return failures to 15. Then read IN-0012 from line 1 under DEC-117.
 
 ## Open routes
 

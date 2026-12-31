@@ -8,6 +8,8 @@ If a diagnostic passes with a failed check, [compare the two success rules](04-L
 
 If you can see an old case, [check which scenario would run now](04-Local-history-and-restart/01-Current-local-continuity.md#before-using-the-run-arrow). The bottom card can name a different task.
 
+If **Cascades** is empty but the arrow is available, [identify the selected task](04-Local-history-and-restart/01-Current-local-continuity.md#why-is-cascades-empty-with-a-task-ready-to-run). A saved two-step update can leave just the source collector selected.
+
 If the history moved or the progress bar vanished, [find the case after a refresh](04-Local-history-and-restart/01-Current-local-continuity.md#where-did-the-case-go-after-a-refresh). The arrow count can change independently of the result.
 
 If a review looks complete but the result is missing, [distinguish the notice from the run](04-Local-history-and-restart/01-Current-local-continuity.md#a-completed-assignment-beside-a-missing-case) before opening the assignment. For a discrepancy with an export, [compare the two event selections](04-Local-history-and-restart/01-Current-local-continuity.md#why-chat-and-export-differ).

@@ -9,6 +9,7 @@ This guide covers local foreground work in Strategy Box Windows `0.2.1` at `4348
 1. Launch options, managed startup refusal and the workspace that holds the run.
    Compare the two diagnostic commands and their effects.
 2. An offline workbook request and the points where it can be refused.
+   Check the selected task when Cascades is empty.
 3. Case identity, progress and loss of the live view.
    Check why a notice under Mine can appear on the incoming side.
 4. Cancellation and the effect of closing the window.
@@ -92,6 +93,14 @@ The startup setting for opening the right panel can be checked while the drawer 
 
 On startup Desktop tries the saved scenario. If that entry has disappeared it can select the first registered choice instead. In the full catalogue here the choices are source collection, escrow history, regional books and diagnostics. All four have a single step. The **Cascades** panel can be empty.
 
+### Why is Cascades empty with a task ready to run?
+
+The left panel and the bottom card answer different questions. **Cascades** lists composite scenarios. This Windows catalogue supplies none. Switching to **Cascades** leaves the selection on the card in place.
+
+Suppose Desktop reads a saved selection of `scenario.cbr.full_update`. That earlier choice combined collection of Bank of Russia files with preparation of escrow history. Here the identifier is missing from the catalogue. Desktop selects the **source file collector** first and can save that choice before you click the arrow. The collector requests `cbr_originals` alone. Its form can restore values saved for the collector. Settings saved only under the old combined choice do not carry over to that form.
+
+If you need escrow history, open **Scenarios**, choose **escrow account history** and confirm the title on the bottom card. A valid saved escrow selection can already be there, even with the same empty panel. If you need both results, check the evidence for each separately. A saved collector choice neither proves a collection ran nor accounts for the history.
+
 For a new request, choose the intended scenario explicitly. Check its title and every relevant value in **Parameters**, including the advanced fields. The bottom summary keeps at most two comma-separated parts, so a list of dates can crowd out another setting. A valid edit can be remembered before you run anything. If you are looking for an earlier result, leave the arrow alone and continue with §3.
 
 For the new escrow request, use the **→** run control once. Follow the point of refusal before deciding to submit again.
@@ -99,6 +108,8 @@ For the new escrow request, use the **→** run control once. Follow the point o
 - A busy window refuses another scenario. A closing window stops accepting work. A blank required result directory can return you to the parameter form before case creation. Saved preferences alone show no submission.
 - After case creation the worker can reject an unavailable workspace, duplicate workbook dates, a refresh request with offline files, an out-of-range issue or a path outside the root. The case and step can already show a start. Inspect the step message. A specific rejection during request construction or preflight precedes analytical submission. Correct that input before trying again.
 - An admissible analytical preflight confirms the request checks. It reserves no run, verifies no workbook data and guarantees no delivery. A generic failed case or a missing reply leaves the failure point open. Use §§3–5 before any repeat.
+
+The **⋮** button can still open details while the arrow is disabled. The arrow can also look ready again while Desktop is finishing the previous worker thread. If the window asks you to wait for the current scenario, that click stopped before it created a new case. Wait for the worker to finish. If the outcome of an earlier click is unclear, [identify the original attempt](#3-case-identity-and-lost-observation) first.
 
 ### What will the next request include?
 
