@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage KNOWLEDGE_ARCHITECTURE
-- Phase Review the addition to the existing second analyst case
-- Subject Which voting rules force an affirmative outside a shared error?
-- Work 14, KNOWLEDGE_PRODUCT_ARCHITECTURE_REVIEW
-- Practice Evaluation, Verification & Challenge
+- Stage SCIENCE
+- Phase Extend the existing mandate comparison
+- Subject Can every affirmative rely on the same faulty selection?
+- Work 16, SCIENTIFIC_KNOWLEDGE_CORPUS_ASSEMBLY
+- Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 020.
 
 ## Established
@@ -16,11 +16,11 @@ Verification/EVD-025 and subsequent coverage through SRC-126 account for the res
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-SYN-123 and verification/EVD-026 resolve the historical comparison in IN-0018 for this use. Five existing routes answer the joint challenge. The implication of a majority for a known group sharing one faulty selection remains at Forecast 03/03.
+VRF-099 and DEC-093 admit ENDO-043 for formation. Use verification/EVD-026, SYN-123 and SRC-126. Keep the existing reviewed example in DEC-027 tied to its edition.
 
 ## Next action
 
-Test ENDO-043 under 14 against ENDO-014, coverage/SRC-050, verification/VRF-029, DEC-027 and EVD-026. Compare a cross-reference with an extension in place. If admitted, form under 16, check under 18, then resume the incident question at IN-0019 and 0052.
+Amend Forecast 03/03 in place with the bound and its counterexamples under all three tests. Preserve both entries and the former ballot results in coverage/SRC-050. Check the candidate separately under 18, then resume IN-0019 and 0052.
 
 ## Open routes
 
