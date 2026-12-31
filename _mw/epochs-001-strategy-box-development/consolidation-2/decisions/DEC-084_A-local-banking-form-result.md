@@ -1,0 +1,3 @@
+# Scope for checking a saved form
+
+Accept ENDO-039 under DEC-001 for the six jobs in VRF-090. Use one Current How at the proposed Stratbox address. Provide a direct symptom route under local recovery in the root, a current How entry and a direct Stratbox entry. Keep the earlier quarter scope and target links unchanged. Bind the actual notebook revision and the inspected SDK. Explain the cost and failure of obtaining historical bytes separately from checking a receipt. Do not prescribe a live run or a release. Return the resulting text to 18 and all six current tasks to 19. A broader operational claim needs additional evidence.

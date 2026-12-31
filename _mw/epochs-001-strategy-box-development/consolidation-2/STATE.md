@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage KNOWLEDGE_ARCHITECTURE
-- Phase Review a bounded Current How entry
-- Subject Which subjects does the saved form cover?
-- Work 14, KNOWLEDGE_PRODUCT_ARCHITECTURE_REVIEW
-- Practice Evaluation, Verification & Challenge
+- Stage CURRENT_STUDY
+- Phase Form a versioned recipient guide
+- Subject Banking form selections, coverage and reopening
+- Work 15, CURRENT_HOW_ASSEMBLY_AND_RECONSTRUCTION
+- Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 019.
 
 ## Established
@@ -16,11 +16,11 @@ Verification/EVD-025 and subsequent coverage through SRC-120 account for the res
 
 DEC-076 to 083 with VRF-079 to 089 cover Desktop, the related readings, the quarterly correction in synthesis/EVD-014, the briefing check and the bank comparison. Keep the two earlier findings in VRF-085 and 086. The edition at b15dc291dcc6fe7bb8e04b46ddba76765e229fdf has 124 Science articles and 29 tasks.
 
-Synthesis/EVD-016 follows the versioned notebook and SDK through request, form coverage, reuse, reopening and selected bytes. A managed call overrides the archive default. A verified receipt can precede verification of the bytes. ENDO-039 proposes one recipient guide.
+Synthesis/EVD-015 and 016 establish the selector, plan, report and reader paths. VRF-090 and DEC-084 admit ENDO-039 for six bounded reader jobs. The actual notebook source selection differs from the earlier cut.
 
 ## Next action
 
-Apply 14 to architecture/ENDO-039. Compare the earlier quarterly readings, the proposed discovery alternative and the need for one receipt and coverage check, using synthesis/EVD-015 to 016. Decide separately, then use 15 on admission and 18 and 19 for the exact text and local reader jobs.
+Apply 15 to the six jobs in VRF-090. Form Current How 08/01 for Stratbox at the inspected version with three entries, record exact source use and the boundary of the historical read. Under 18 and 19 challenge the fixed edition separately from the formation check.
 
 ## Open routes
 
