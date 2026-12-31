@@ -1,0 +1,14 @@
+# Can a notebook user attribute the saving?
+
+**Work 19 · PASS for the six local inspections of DEC-108.** At 6cab6f74 after VRF-120, use only docs ac71766ab6592c8ba2bfa66d6e2965938a32775d to answer first. Then compare the answers with synthesis/EVD-016,026,027, ENDO-049 and coverage/SRC-139. Same editor with a change of starting point. This is a bounded sufficiency check, not an observed trial with independent users.
+
+| Start without a source tree | What the reader can do |
+| --- | --- |
+| The profile reports seven calls after a one-command request. | From the root route use §§1–2. The service total can include earlier work and another facade. Locate the individual run total before attributing calls. |
+| A later service lookup fails and the action text showed no physical line. | Use the subject route to §2 and the display check in §5. Read the result property or retained handle, where a hit with zero starts remains possible. Stop when only an ID survives outside a managed result. No instruction to reopen closed outputs. |
+| A waiting request failed, with one observed join and zero starts. | Under §3 check whether the invocation was observed. The avoided fraction can be absent or one. Both readings allow failure. Consult the outcome and diagnostics before inferring useful work. |
+| A second attempt is open. The first call is counted on every page. | Under §4 check the attempt and composition, read one total, compare both action revisions, inspect individual records for missing counters. A truncated history cannot identify every contributor. |
+| The analyst sees a saved workbook and no service figures. | Under §5 identify the object. A preview, repeated Results display and reused edition are different reasons for missing detail. A numeric zero has to come from the right record. |
+| A reused workbook is shown with a refusal. | From the subject guide or direct §6 recover both receipts in the original idle space. Inspect the origin and current plan separately. Missing producer evidence limits attribution. Use 08/01 for separate file verification. |
+
+Backward check. Each guide entry has a consumer in the table. Implicit preparation, input failure, invocation failure, closure, retry, changing page, omitted output and overwritten interpretation all have a distinguishing case. The archived example and deliberately inconsistent display fixture do not supply user prerequisites. The labels can conflict with the scope of access data, and the guide preserves the uncertainty. The read-only path does not repair the catalogue or recover lost evidence. The decision concerns inspection only. No timing guarantee, retry permission, bank coverage conclusion, aggregate task completeness or product change. Bring changes in receipt attribution, timing boundaries, membership, notebook workflow or actual supported versions back to 06 and 15.
