@@ -1,0 +1,18 @@
+# Accuracy among the suggestions used without review
+
+Work 16 under DEC-197 and ENDO-088 at eb74e8f96fc2a32dfc0bd59241d96e37457338b9. Use the Science assignment only. Retain the research census in sources/SRC-035 and G025 coordinates in sources/SRC-036. Coverage/SRC-221,222 and SYN-191 to 193 provide lineage, adverse comparisons and scope. Desktop Science 01/09 owns the derived answer. The score bands, values, decisions and costs are invented. The selection example in SB-SRC-0041.625–637 and evaluation proposal in SB-SRC-0559.1041–1052 are motivation only. No proposal count or historical score is treated as an observation of effectiveness.
+
+| Lines | Material disposition and direct support | Limit or consumer |
+| --- | --- | --- |
+| 1–15 | SYN-193. Separate an accurate choice of each component from correct use of their combination on a restricted group. | Extend the ranking question in Desktop 01/06 after suggestions have already been chosen. Hold order fixed. |
+| 16–28 | Independently specified purpose, values, access, single intended pair per task for scoring and complete judgements. Two cells with 120. | Apply Stratbox 01/02,04 and Desktop 01/02. Equal amounts and correct field types can conceal two wrong choices. |
+| 29–57 | Supply all three two-way tables, recover the only two group allocations, prove both by direct row totals and compare the rates. | Match the narrower meaning of each displayed score. An expected count under independence need not be an observed count. Distinct from unexercised settings in Plugins 01/05. |
+| 58–72 | Derive the cost of each review subset directly from the counts. Compare both locations, the minimum worst cost and additive penalties. | Compare with Forecast 01/05 on selection effects. No behavioral prediction, price of harm or permission follows. |
+| 73–95 | Reconstruct the four cells in each group and constrain the overlap by its complement. Demonstrate impossibility and a forced result. | Sharp only with all admissible pairings. A different goal or more than two criteria can invalidate this count. |
+| 96–101 | Ask for the group of the single double error. Distinguish sufficient aggregate evidence from a check of one arbitrary success. | A narrower inquiry still needs permission. The aggregate can be revealing. |
+| 102–110 | Change the denominator with correct refusals, lose a judgement and change the default issue. Follow a correction into a different request. | Desktop 02/05 and Engine 01/02. Compare supplied versus effective options in EVD-056 §1. Live use and prior effects stay with their respective owners. |
+| 111–117 | Five internal exits to the exact neighboring arguments. | All grounds, costs and counterexamples for this comparison remain local. |
+
+From the proposed four counts the higher group has one or two errors and the lower two or one. Reconstructing the columns returns 25,1,1,1. The four cost pairs are 28/28, 22/32, 36/26, 30/30. The lowest value in one column is not lowest in the other. The question is unrelated to the historical number of call expressions. A model evaluation, required policy, transport rules, operating evidence and release assurance remain open. No target obligation is inferred.
+
+Add the study question at the Desktop Science index and one lookup from 01/06. Keep both prior routes to section 6 there. The proposed graph has 192 documents, 1,154 internal links, 844 directed pairs and 307 fragments. No unresolved target, lost path, repeated heading or inconsistent table width. Removing Science leaves all other pages accessible. Verify the exact text through allocations of individual tasks and an independent count of possible error overlaps before admission.

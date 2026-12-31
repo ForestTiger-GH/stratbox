@@ -134,3 +134,4 @@ For a real comparison, retain the task, permitted alternatives, order shown and 
 - [Source pairs and independent filters](05-Source-pairs-and-independent-filters.md)
 - [Selection and the scope of a preview](01-Selection-and-preview-scope.md)
 - [Coverage of a bounded result view](../02-Feedback-and-error-recovery/02-Coverage-of-a-bounded-view.md)
+- [Accuracy of suggested actions](09-Accuracy-of-suggested-actions.md) compares complete requests when the measure and the issue can each be wrong.
