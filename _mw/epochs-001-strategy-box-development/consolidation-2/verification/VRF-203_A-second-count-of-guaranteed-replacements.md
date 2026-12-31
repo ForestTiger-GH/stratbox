@@ -1,0 +1,23 @@
+# A second count of guaranteed replacements
+
+**Work 18. PASS for the conditional Science result.** At c4887a67506332f933371a1119a32cc9637620f5 verify Stratbox Science 02/07 blob 8a7f2934381317a6badce6242878d97b3c84aefa, the revised cutoff and subject routes and coverage/SRC-201. Use DEC-174, ENDO-077, SYN-174 and its original distinctions in SRC-199,200. Same editor using a different counting argument and separate lookup tasks. No independent editorial assurance, operational trace or assessment of actual archive frequencies.
+
+## 1. Count before assigning assessments
+
+For any group of possible histories on n calculations, fix a start. Form P by union of their sets of ends in the start's family. Form F by intersection of their sets of forward-reachable ends excluding the start. If one replacement is to work throughout, choose it in F, require it current and every other member of P known unsuitable. All ratings outside P are free. Conversely each such assignment works, and different choices in F cannot generate the same assignment. The count is the size of F multiplied by three to the power n minus the size of P, with the entire difference in the exponent.
+
+Use a separate calculation. Build each closed ordered graph by joining the endpoint components of each arrow. Process positions from last to first to find the ends of directed paths. Store both sets for each start. For an optional link split into two subproblems, one requiring the link and one omitting it. Combine the two previously obtained P sets by union and F sets by intersection. Use the same combination just for the lower and upper histories to count apparent agreements. Neither calculation removes the outgoing links of a possible rival or loops over individual status assignments.
+
+With n from one through five this recovers all entries in §5. Across 71,982,975 rated starts, 6,217,782 yield the same distinct choice at both extremes, 5,107,920 sustain it and 1,109,862 do not. For n equal to three there is only one possible arrangement of the ambiguous three-link example in forward order. The start can have any of three ratings. The guaranteed target must be current. The possible second end can be current or unresolved. This accounts for all six false agreements.
+
+## 2. Challenge the proof and both decisions
+
+Read from a proposed 105 with no access to the prior studies. For the history with A to B established and A to C and C to B optional, only the branch with A to C alone defeats B under the given current assessments. If the two optional links must travel together, the same test can reject a guaranteed choice. Restrict its necessity accordingly. A rival that can join the family only by using one of its own outgoing links is harmless as a terminal. Removing only its incoming links would instead hide the actual rival in the example. The lower path is necessary even if all ends but one are stale. With only A to B and A to C, starting from C cannot lead forward to B.
+
+For the convergence test, compare the number of ends in each connected component against intersections of the forward sets, including the child itself, for every pair of children of every parent. Across n from one through six the closed graph counts are 1,2,8,64,1,024 and 32,768. The numbers satisfying the test throughout are 1,2,7,43,506 and 12,691. No disagreement. A cycle without an exit and a family with a stale terminal show why the premises matter. The general claims use the induction and the counterexample construction in §§3–4.
+
+## 3. Consumer and publication limits
+
+Work back from the corrected figure to its definition, scope, qualification, horizon, direction and competing branches. Keep the distinction between the bounded set of possible histories and an unanswered service lookup. Work forward from the predecessor consumed by the report. The resulting 115 is conditional arithmetic only. All seven transfers in coverage/SRC-201 preserve the necessary grounds. No positive service response, recorded authorization or automatic change follows. The single revision, delivery order, subset and review owners remain distinct.
+
+The entries match the two intended jobs without the archives. All old lines and the 84 affected references survive, with five added. In the exact 179-page publication view there are 1,786,566 bytes, 1,039 resolved references, 764 ordered pairs, 250 fragment references and 144 Science articles. No duplicate heading address, inconsistent table, broken or unreachable route. All Science pages have a Science-only route and hiding Science leaves the rest reachable. Reopen for changed link meaning, terminal evidence, dependencies between links, an altered upper population, new use or lost route. No blocking defect within scope.
