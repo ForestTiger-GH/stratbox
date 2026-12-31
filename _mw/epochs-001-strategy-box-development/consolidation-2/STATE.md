@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SCIENCE
-- Phase Select packages for earlier issues and joint readings
-- Subject Stratbox, publication and vintage evidence 02/08
-- Work 16, SCIENTIFIC_KNOWLEDGE_CORPUS_ASSEMBLY
-- Practice Knowledge Engineering & Synthesis
+- Stage VERIFICATION
+- Phase Check minimum archive sets under losses and returning issues
+- Subject Stratbox Science 02/08, return to Current How 02/03
+- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
+- Practice Evaluation, Verification & Challenge
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 040.
 
 ## Established
@@ -16,15 +16,15 @@ Sources/SRC-035 joins 113 issued keys, 112 current representations, seven guides
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-Use DEC-105 to 192, VRF-114 to 223, coverage/SRC-151 to 216, SYN-137 to 188 and sources/SRC-036 to 040. Coverage/SRC-168,169,171,173,175,177,178,180,184,187,190,192,196,199,200,202,204,206,209,211,214,216 assign 93 distinct ordinals among 197 G025 texts in SRC-036 at 1,2,5,10,11,14,16,17,19,20,23,24,35,115,117,119,120,126,131–135,138,143,146,148,149,155–160,163,166,171,173,177,179,182–184,186,187,190,192–201,207,210–212,219–224,226,228,230–235,240–242,244–246,249,253,256,259–268. Keep 167,236,247,248 in separate reading scopes. Recheck MAC-10 and MAC-12 by edition.
+Use DEC-105 to 192, VRF-114 to 223, coverage/SRC-151 to 217, SYN-137 to 188 and sources/SRC-036 to 040. Coverage/SRC-168,169,171,173,175,177,178,180,184,187,190,192,196,199,200,202,204,206,209,211,214,216 assign 93 distinct ordinals among 197 G025 texts in SRC-036 at 1,2,5,10,11,14,16,17,19,20,23,24,35,115,117,119,120,126,131–135,138,143,146,148,149,155–160,163,166,171,173,177,179,182–184,186,187,190,192–201,207,210–212,219–224,226,228,230–235,240–242,244–246,249,253,256,259–268. Keep 167,236,247,248 in separate reading scopes. Recheck MAC-10 and MAC-12 by edition.
 
 SYN-151 and 161 retain the two host arrangements and P01, A01 conditions. SYN-163 to 169 retain Forecast agreement, corrected test populations, scenario inclusion and record grades. Preserve coverage/EVD-021 to 023, verification/EVD-035 to 040, synthesis/EVD-043 to 054 and ENDO-061 to 086. For current operations use EVD-049 to 054 and DEC-165,175,179,181,187. For reports and interrupted writes use SRC-209 to 212 with SYN-180 to 183 and VRF-214 to 218. At d1a64b5e SRC-213, VRF-220 and DEC-189 establish the bounded Engine argument at 03/08.
 
-SRC-214 and SYN-185 reconcile five early readings, the original references at 246.3, the older and current Windows paths and all 55 uses of 53 proposed checks. SYN-186, ENDO-085, SRC-215, VRF-221,222 and DEC-190,191 establish Mobile Science 01/04 at 34150af5 for the final display after overlapping corrections. SRC-040, coverage/SRC-216, SYN-187 and EVD-054 compare the four earlier changes and seven G025 texts with their distinct implementations. Keep the 5, 8, 14, 16 and 37 case populations separate. SYN-188 and ENDO-086 assign two separate inquiries on current delivery and recovering earlier issues. VRF-223 and DEC-192 admit both assignments for formation.
+SRC-214 and SYN-185 reconcile five early readings, the original references at 246.3, the older and current Windows paths and all 55 uses of 53 proposed checks. SYN-186, ENDO-085, SRC-215, VRF-221,222 and DEC-190,191 establish Mobile Science 01/04 at 34150af5 for the final display after overlapping corrections. SRC-040, coverage/SRC-216, SYN-187 and EVD-054 compare the four earlier changes and seven G025 texts with their distinct implementations. Keep the 5, 8, 14, 16 and 37 case populations separate. SYN-188 and ENDO-086 assign two separate inquiries on current delivery and recovering earlier issues. VRF-223 and DEC-192 admit both assignments for formation. SRC-217 maps Stratbox Science 02/08 and its two entrances for verification.
 
 ## Next action
 
-Use ENDO-086, SYN-188 §2 and VRF-223. Form, then check under Work 18, the minimum for continuous appearance intervals, joint readings, loss and breaks in eligibility. Return to Work 15 for Stratbox Current How 02/03 using EVD-054.
+Check SRC-217 at the issued files against separate loss and cost models, including a hole in the appearances. Return defects to 16. After disposition, use EVD-054 and ENDO-086 for the current directory task under 15.
 
 ## Open routes
 

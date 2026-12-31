@@ -60,3 +60,5 @@ If the file can disappear, return or vary by access channel, those endpoints nee
 ## Related reading
 
 [Revisions in narrow histories](04-Revisions-in-narrow-histories.md) changes which competitors survive. [Information available at a cutoff](01-Information-available-at-a-cutoff.md) examines the evidence for using a particular issue.
+
+[Recovering earlier issues from archives](08-Recovering-earlier-issues-from-archives.md) asks which saved packages suffice if the same issue disappears and returns.
