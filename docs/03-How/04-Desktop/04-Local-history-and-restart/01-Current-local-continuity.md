@@ -12,6 +12,7 @@ This guide covers local foreground work in Strategy Box Windows `0.2.1` at `4348
    Check the selected task when Cascades is empty.
 3. Case identity, progress and loss of the live view.
    Check why a notice under Mine can appear on the incoming side.
+   Distinguish a background switch from a publication check.
 4. Cancellation and the effect of closing the window.
 5. Restart, interrupted cases and missing references.
    Interpret a session marked resumable after a clean exit.
@@ -183,7 +184,7 @@ Desktop keeps the last **100 events** by recorded creation time for this view, t
 
 Two more local indicators can survive differently from the case.
 
-- **Background.** Enabling an item can put it on the strip and save a notice while the process remains idle. Check the last and next run fields. The switch alone schedules no work here. All three switches start disabled when the local stores are rebuilt, even if a notice about enabling one survives.
+- **Background.** [Check what enabled means](#is-the-publication-monitor-actually-checking) before interpreting the button or a saved notice as evidence of a publication check.
 - **Participants.** Refresh can update the current participant's time locally. A failed case can add to a participant's count. Restart rebuilds the list without counting every saved case again. An online label proves no remote contact or receipt of an assignment.
 
 If the original case or result remains uncertain, follow §5. Check access under §7 before investigating or making any change.
@@ -204,6 +205,23 @@ With no current user ID, **Mine** can show notices with no author but no cases. 
 A badge describes a display rule. For example, a saved notice with actor kind `ai` and no author label can show **AI** beside *System*. This version can read that category. The scenario launch described here takes its choice and fields from the form. It supplies no evidence of an assistant call, contact with another computer or a decision by someone else.
 
 For a read-only inquiry, use a permitted copy of `events.json` in the [original history directory](#5-restart-and-interrupted-history). Compare the time, body and type of notice. If you can identify one event, check `event_id`, `kind`, `actor_kind`, `author_id`, `author_label` and any `case_id`. An unknown actor kind can be displayed as a system event after loading. The displayed minute and name alone can match several events. A generic prompt can also fill an empty view without an event. If the link to a case is missing or ambiguous, leave it unresolved. Use the case's own status and run evidence for the calculation.
+
+### Is the publication monitor actually checking?
+
+**In this version, switching on the Bank of Russia publication monitor changes a local setting and creates a notice. The switch does not check the publisher or schedule a check.** The workspace consistency and cache refresh switches use the same path.
+
+Open **Background** on the left. Read the status and the last and next check fields together. Avoid toggling the box as a test. That action changes the evidence.
+
+| What you see | What explains it |
+| --- | --- |
+| Enabled, never run, no next check | Turning the switch on sets the process to idle. The tooltip can report that it was enabled. Neither time is set by the switch. |
+| A button above the chat, even under **Running** | The strip lists enabled processes independently of the chat filter. Clicking a button opens the common Background panel. |
+| An incoming notice under **Mine** but none under **Running** | The switch creates an informational notice without an author ID. The notice can drop out of the [recent event selection](#a-completed-assignment-beside-a-missing-case). |
+| An earlier notice says enabled, but the box is clear | Desktop rebuilds the local stores with all three switches off. Saved events can return. Even the choice of panel can be remembered separately. |
+
+For a specific notice, use the [event check](#why-is-my-own-notice-incoming). Look for `kind` equal to `background_notice` and `process_id` inside `meta`. For the Bank of Russia switch the identifier is `monitor_cbr_publications`. For an intact event, the time records the change to the setting. If a date was unreadable, loading the event can substitute the current time. Silence afterward leaves any new publication unconfirmed.
+
+If a separate process was supposed to check the source, ask for its feed, last attempted observation and result. For an existing Stratbox `26.1229.1437` SDK subscription, [inspect the original profile and route](../../01-Stratbox/07-Monitoring-and-recovery/01-Current-publication-notices.md#1-find-the-affected-subscription). That is a separate version and caller. A Desktop switch creates no such subscription.
 
 ### Which log belongs to this case?
 

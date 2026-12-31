@@ -16,6 +16,8 @@ If a review looks complete but the result is missing, [distinguish the notice fr
 
 If a notice under **Mine** appears on the left, [check what made it incoming](04-Local-history-and-restart/01-Current-local-continuity.md#why-is-my-own-notice-incoming). Desktop can display a local system notice under your own name.
 
+If the publication monitor looks enabled but no notice arrives, [check the background switch and its history](04-Local-history-and-restart/01-Current-local-continuity.md#is-the-publication-monitor-actually-checking). An old message can survive a restart with all three switches off.
+
 If a warning seems to have disappeared, [check the case and the log preview](04-Local-history-and-restart/01-Current-local-continuity.md#which-log-belongs-to-this-case). The preview can omit the first warning in the file.
 
 If an escrow run stopped, [check how far cancellation reached](04-Local-history-and-restart/01-Current-local-continuity.md#did-the-stop-reach-the-calculation). A workbook can survive without its archive. Before another run, [compare the saved choices and current directory](04-Local-history-and-restart/01-Current-local-continuity.md#what-will-the-next-request-include).
