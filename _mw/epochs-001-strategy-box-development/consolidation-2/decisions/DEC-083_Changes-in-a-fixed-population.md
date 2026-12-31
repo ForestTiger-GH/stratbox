@@ -1,0 +1,5 @@
+# Changes in a fixed population
+
+Admit Stratbox Science 03/06 and its subject and task entries at the edition examined in VRF-089. Use the restrictions to decide which changes can be established, including a count with no unique identity. Keep both the unrestricted limits and the explicit warning about gaps under restrictions. Preserve the evidence, review limits and selective return conditions of VRF-089. No assertion about real institutions or a default comparison policy.
+
+Continue from EVD-015 under the Current How arrangement in ENDO-004. Follow the selector and the caller that actually prepares a banking forms request. Can a reader tell which subject was requested, whether a previous selection can still be used and why a form can have no numerical result? Test a changed override, a changed label, a reused run and a closed calendar with an absent subject. Check placement before an additional use guide. This observation can inform the ongoing Science comparison without extending the target procedure.
