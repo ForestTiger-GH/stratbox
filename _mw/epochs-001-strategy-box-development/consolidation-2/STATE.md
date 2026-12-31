@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Challenge the ownership of a timed readback
-- Subject Plugins Science 02/06 versus existing delivery and observation questions
-- Work 14, KNOWLEDGE_PRODUCT_ARCHITECTURE_REVIEW
-- Practice Evaluation, Verification & Challenge
+- Stage SCIENCE
+- Phase Reconstruct the fewest visible changes
+- Subject Plugins Science 02/06 and task and subject routes
+- Work 16, SCIENTIFIC_KNOWLEDGE_CORPUS_ASSEMBLY
+- Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 029.
 
 ## Established
@@ -16,11 +16,11 @@ Verification/EVD-025 and subsequent coverage through SRC-151 account for the res
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-Keep DEC-105 to 117 and VRF-114 to 132 on SDK, Forecast, Desktop, Engine and Plugins. SYN-131 to 133 preserve host alternatives, roles and request continuity. Coverage/SRC-148 to 150, SYN-134 and 135, DEC-118 to 120 and VRF-133 to 136 cover selection and saved technical issues. Coverage/SRC-151 and SYN-136 assign IN-0014, including exclusions, and separate a batch acknowledgement from evidence of simultaneous visibility. Verification/EVD-031 isolates the inverse question. ENDO-055 proposes placement.
+Keep DEC-105 to 117 and VRF-114 to 132 on SDK, Forecast, Desktop, Engine and Plugins. SYN-131 to 133 preserve host alternatives, roles and request continuity. Coverage/SRC-148 to 150, SYN-134 and 135, DEC-118 to 120 and VRF-133 to 136 cover selection and saved technical issues. Coverage/SRC-151 and SYN-136 assign IN-0014, including exclusions, and separate a batch acknowledgement from evidence of simultaneous visibility. Verification/EVD-031, ENDO-055, VRF-137 and DEC-121 establish the scope of Plugins Science 02/06.
 
 ## Next action
 
-Review ENDO-055 against verification/EVD-031, Stratbox Science 06/02 and Plugins 02/01,01/03. If admitted assemble under 16 and verify under 18. Resume IN-0054 after the decision.
+Assemble the conditional reading in ENDO-055 and DEC-121 from verification/EVD-031 and SYN-136. Include impossible individual histories, alternate explanations and a reader case. Verify separately under 18. Return to IN-0054.
 
 ## Open routes
 
