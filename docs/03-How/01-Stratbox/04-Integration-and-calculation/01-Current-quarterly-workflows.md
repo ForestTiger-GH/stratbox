@@ -93,7 +93,12 @@ Both routes use the same conversion function. To check the answer independently,
 
 Use integers, finite `Decimal` amounts or `None`. A missing March close, including an explicit `None`, leaves the June result `None` with 31 March in `detail.missing`. A March zero gives 260. Missing operands can change a complete, conditional or unknown assessment to partial. Inspect findings and qualifications even when the value is present. If both bounds are omitted the input extremes delimit the search. An absent last close can remove the expected quarter from that search entirely. If June is revised, reassess both the quarter ending in June and the one using June as its opening comparator.
 
-Use monthly or quarterly inputs for quarterly output. A monthly label such as `2026-06` asserts month end. An explicit 29 June, two labels normalizing to the same date, or an invalid numeric value can produce `timeseries.invalid_periods`. Empty history or no selected endpoint can give `timeseries.insufficient_history`. Invalid bound dates can fail at construction. A stock requires an ending balance under `end`. Applying `difference` to it gives `timeseries.semantics_required`. For already separated monthly flows use `flow` with `sum`, supplying every month. Correct the data or rule and preview again. Never fill gaps merely to make a run succeed.
+Use monthly or quarterly inputs for quarterly output. A monthly label such as `2026-06` asserts month end. An explicit 29 June, two labels normalizing to the same date, or an invalid numeric value can produce `timeseries.invalid_periods`. Empty history or no selected endpoint can give `timeseries.insufficient_history`. Invalid bound dates can fail at construction. A stock requires an ending balance under `end`. Applying `difference` to it gives `timeseries.semantics_required`. For already separated monthly flows use `flow` with `sum`, supplying every month. Never fill gaps merely to make a run succeed.
+
+After an error, check the source before rebuilding the inputs. For example, if the only observation is for 29 June, leave the quarter unresolved until a comparable June close is available. Changing the label to June would assert a day you did not observe.
+
+- For the direct calculation, rebuild the inputs in section 1 and call `convert_series` again. Read the new pair only after the call succeeds.
+- For an SDK calculation, rebuild the inputs and obtain a new preview in section 1.2. Check it before invoking the operation again.
 
 ## 2. Consecutive rows and fiscal results
 
