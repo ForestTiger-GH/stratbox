@@ -1,0 +1,15 @@
+# Which owner can account for the second investigation?
+
+**Work 14 · PASS for a bounded Engine Science treatment.** At 7d6db49a31220f6217d5b7958a82e7b83927389f test ENDO-046 4492a3cdfab0a105112ddaa0c720a429cde0227f with verification/EVD-027 de9320425d254750775f71ab6fd050feb936610d. Use docs 542a8eebe8096a8e35e313936b5930ceb3649dc2, ENDO-004, verification/ENDO-001, DEC-088, SRC-023 and the sequence in IN-0030 440–446. Same editor with a distinct reader challenge. Stop at placement. No verification of the eventual article.
+
+## Remove calendar and measurement error
+
+Suppose a rule has no scheduled visits. All data arrive on time. One change at 10:00 is followed by two distinct changes at 11:00. Counting each right-hand occurrence can require two investigations. Counting disjoint pairs permits at most one. Merging simultaneous events would hide the difference. A second first-side occurrence at the same time as the first raises the possible disjoint count to two and the number of eligible pairs to four. A repeated report of the original occurrence leaves the former bound unchanged. A reader needs both a rule of identity and a rule of consumption.
+
+Engine 01/03 already protects identities for nominal checks, but all four changes can fall between two successful checks. Appending one sentence about identifying occasions would leave the consumption problem open. A substantial addition would make an unrelated calendar reader maintain a second argument about maximization. Mobile 02/06 supplies a timing model. A perfect clock in this example leaves the conflict intact, even with no mobile participant. Plugins 02/05 requires complete assignment under its initial assumptions. One occurrence on the left and two on the right would fail that condition while being quite admissible here.
+
+## Change the bound and trace back
+
+Keep both sides fixed with a simultaneous first pair and a second pair exactly at the expiry limit. Grant a single uncertain clock adjustment. Changing strictness at either end can alter which work is due without changing any clock evidence. Compare all jointly feasible timings before relying on a number or binding a particular issue. If eligibility requires equal reporting periods, repeat with one incompatible predecessor. A procedure that counts correctly at one width can then select the wrong earlier edition.
+
+One owner in Engine with the two proposed entrances is proportionate. The watch reader must be able to choose a reading of the promise and audit a late correction. A reader arriving directly must be able to reproduce the deduction, identify the clock sign, challenge a boundary, and distinguish retrospective evidence from newly authorized work. Preserve the adjacent pages and direct return to them. Test without the research text. A different monitoring policy can change applicability without changing the conditional proof. Reopen placement if a new claim concerns the service actually delivered, clock estimation itself or authority over a provider's receipts.
