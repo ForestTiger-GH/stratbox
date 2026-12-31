@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Verify the fixed Plugins Science article after formation
-- Subject An untested combination and the sign of a quarterly comparison
-- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
-- Practice Evaluation, Verification & Challenge
+- Stage CURRENT_STUDY
+- Phase Reconcile the current records of saved work
+- Subject Which run did a reuse counter measure?
+- Work 05, CURRENT_STATE_COVERAGE_DISCOVERY
+- Practice Analysis & Modeling
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 024.
 
 ## Established
@@ -16,11 +16,11 @@ Verification/EVD-025 and subsequent coverage through SRC-137 account for the res
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-DEC-101 covers six publication inquiries, DEC-103 the two feeds and DEC-105 the 192 standard and three temporary actions. At SRC-024, docs a8dd359c24c4255cd943ec8bd7a579b37e70102b with 128 Science articles, coverage/SRC-137 and SYN-129 assign IN-0021. Synthesis/EVD-026 separates reuse of a procedure, a live observation and a completed result. Keep the current guide question open. VRF-117 and DEC-106 admit ENDO-048. Coverage/SRC-138 binds the new Plugins Science 01/05 and two guides at docs db5dd18fa562c6cb52a28e49d29bf9ed7eaa1cf0, pending verification.
+DEC-101 covers six publication inquiries, DEC-103 the two feeds and DEC-105 the 192 standard and three temporary actions. At SRC-024, docs a8dd359c24c4255cd943ec8bd7a579b37e70102b with 128 Science articles, coverage/SRC-137 and SYN-129 assign IN-0021. Synthesis/EVD-026 separates reuse of a procedure, a live observation and a completed result. ENDO-048, verification/EVD-028, VRF-117 and 118 and DEC-106 and 107 admit Plugins Science 01/05 at coverage/SRC-138, docs db5dd18fa562c6cb52a28e49d29bf9ed7eaa1cf0 with 129 Science articles.
 
 ## Next action
 
-Reconstruct what each suite can establish independently. Challenge additive and pair terms, the signs, tolerance equality, data control and safe direct comparison. Check the two entries and all previous routes against 00607cf9. Return defects to 16. Keep admission separate.
+Follow DEC-107 from sdk/notebook_output.py, sdk/formatting.py and sdk/space/results/reuse.py to core/execution/state and back. Use synthesis/EVD-016 and 026, verify the limits of the visible claims under 06 and test whether a guide needs another route. Keep IN-0011 and 0023 among the remaining whole readings.
 
 ## Open routes
 
