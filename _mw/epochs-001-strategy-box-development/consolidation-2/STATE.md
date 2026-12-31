@@ -2,9 +2,9 @@
 
 - Status ACTIVE
 - Stage VERIFICATION
-- Phase Challenge the scope of the evidence for a compatible provider
-- Subject Can passing every pair of settings support a new combination?
-- Work 22, SYSTEMATIC_RESEARCH_GAP_DISCOVERY
+- Phase Review the proposed Science owner of a claim from partial tests
+- Subject Does a consumer need a separate derivation after changing a reader?
+- Work 14, KNOWLEDGE_PRODUCT_ARCHITECTURE_REVIEW
 - Practice Evaluation, Verification & Challenge
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 024.
 
@@ -16,11 +16,11 @@ Verification/EVD-025 and subsequent coverage through SRC-137 account for the res
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-DEC-101 covers six publication inquiries, DEC-103 the two feeds and DEC-105 the 192 standard and three temporary actions. At SRC-024, docs a8dd359c24c4255cd943ec8bd7a579b37e70102b with 128 Science articles, coverage/SRC-137 and SYN-129 assign IN-0021. Synthesis/EVD-026 separates reuse of a procedure, a live observation and a completed result. Keep the current guide question open.
+DEC-101 covers six publication inquiries, DEC-103 the two feeds and DEC-105 the 192 standard and three temporary actions. At SRC-024, docs a8dd359c24c4255cd943ec8bd7a579b37e70102b with 128 Science articles, coverage/SRC-137 and SYN-129 assign IN-0021. Synthesis/EVD-026 separates reuse of a procedure, a live observation and a completed result. Keep the current guide question open. Verification/EVD-028 and ENDO-048 propose Plugins Science 01/05.
 
 ## Next action
 
-Compare SYN-129 §4 with Plugins Science 01/01 and 01/04, Stratbox Science 07/02 and 07/08 and verification/EVD-025. Test evidence for an unobserved combination separately from joint permission. If the reader needs a new explanation return to 13 and 14 before forming it.
+Challenge ENDO-048 against extending 01/01 and the different problem of Stratbox 07/08. Hold the list of tests and grants fixed. Check changes of error assumptions and the price of testing the intended case. Record verdict and admission separately.
 
 ## Open routes
 
