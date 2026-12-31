@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Challenge the minimum and the evidence for grouping
-- Subject Plugins Science 02/06 and Five files and one receipt
-- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
-- Practice Evaluation, Verification & Challenge
+- Stage SYNTHESIS
+- Phase Reconcile the responsibility boundaries in the integration study
+- Subject G014 IN-0054 and the continuing host question
+- Work 12, THEMATIC_RESEARCH_SYNTHESIS
+- Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 029.
 
 ## Established
@@ -16,11 +16,11 @@ Verification/EVD-025 and subsequent coverage through SRC-151 account for the res
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-Keep DEC-105 to 117 and VRF-114 to 132 on SDK, Forecast, Desktop, Engine and Plugins. SYN-131 to 133 preserve host alternatives, roles and request continuity. Coverage/SRC-148 to 150, SYN-134 and 135, DEC-118 to 120 and VRF-133 to 136 cover selection and saved technical issues. Coverage/SRC-151 and SYN-136 assign IN-0014, including exclusions, and separate a batch acknowledgement from evidence of simultaneous visibility. Verification/EVD-031, ENDO-055, VRF-137 and DEC-121 establish the scope of Plugins Science 02/06. Coverage/SRC-152 binds the new reading.
+Keep DEC-105 to 117 and VRF-114 to 132 on SDK, Forecast, Desktop, Engine and Plugins. SYN-131 to 133 preserve host alternatives, roles and request continuity. Coverage/SRC-148 to 150, SYN-134 and 135, DEC-118 to 120 and VRF-133 to 136 cover selection and saved technical issues. Coverage/SRC-151 and SYN-136 assign IN-0014, including exclusions, and separate a batch acknowledgement from evidence of simultaneous visibility. Verification/EVD-031, ENDO-055 and DEC-121 led to Plugins Science 02/06. Coverage/SRC-152 passed VRF-138 under DEC-122.
 
 ## Next action
 
-Independently check the SRC-152 edition using feasible samples, partitions and the faulty-history challenge. Compare separate clock shifts and the single-clock restriction. Recheck the bounded omission, then decide under 04. Return to IN-0054.
+Read IN-0054 from line 1 at bc8ed2e00a554b36bf624a4f0f8b4ac8b3501af6 under sources/SRC-003 and 029. Reconcile integration boundaries with SYN-097, SYN-131 to 136, direct evidence and later owner choices. Then examine IN-0042.
 
 ## Open routes
 
