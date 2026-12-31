@@ -2,6 +2,8 @@
 
 ## Current library
 
+[Read the work counts](05-Execution-and-evidence/01-Current-work-accounting.md) in the SDK and notebooks. Inspect [an action after closure](05-Execution-and-evidence/01-Current-work-accounting.md#2-read-one-action), [an avoided call after failure](05-Execution-and-evidence/01-Current-work-accounting.md#3-why-was-a-call-counted-as-avoided), [a retry in a group](05-Execution-and-evidence/01-Current-work-accounting.md#4-check-pages-and-earlier-attempts) or [a reused workbook](05-Execution-and-evidence/01-Current-work-accounting.md#6-which-run-produced-this-workbook).
+
 [Find an action in the SDK](01-Discovery-and-preparation/01-Current-action-discovery.md). Diagnose [an empty search](01-Discovery-and-preparation/01-Current-action-discovery.md#2-diagnose-an-empty-filtered-search), [check a register extraction](01-Discovery-and-preparation/01-Current-action-discovery.md#3-check-one-extraction-against-the-intended-source), [recover a missing requirement](01-Discovery-and-preparation/01-Current-action-discovery.md#4-recover-details-missing-from-a-short-description) or [inspect a prepared request](01-Discovery-and-preparation/01-Current-action-discovery.md#5-inspect-a-prepared-request).
 
 [Check a publication notice](07-Monitoring-and-recovery/01-Current-publication-notices.md) in 26.1229.1437. [Read the dispatch report](07-Monitoring-and-recovery/01-Current-publication-notices.md#4-read-the-dispatch-report), [investigate a blocked queue](07-Monitoring-and-recovery/01-Current-publication-notices.md#5-why-does-the-next-notice-never-appear) or [return after a lost reply](07-Monitoring-and-recovery/01-Current-publication-notices.md#6-return-after-losing-the-reply).

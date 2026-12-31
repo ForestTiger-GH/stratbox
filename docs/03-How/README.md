@@ -2,6 +2,7 @@
 
 ## Current behavior
 
+- [SDK and notebook work counts](01-Stratbox/05-Execution-and-evidence/01-Current-work-accounting.md) explain an avoided call after failure and how to inspect a run after closing its result.
 - [Action discovery in the local SDK](01-Stratbox/01-Discovery-and-preparation/01-Current-action-discovery.md) explains why an operation disappears and which checks remain after a plan is prepared.
 - [Stratbox calculations and workbooks](01-Stratbox/) cover direct library use and local files in 26.1229.1437.
 - [Publication notices](01-Stratbox/07-Monitoring-and-recovery/01-Current-publication-notices.md) explain how a failed check can leave a valid date and how to read a pending delivery in the local SDK.
