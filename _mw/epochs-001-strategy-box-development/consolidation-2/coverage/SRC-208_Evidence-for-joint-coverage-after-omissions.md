@@ -1,0 +1,16 @@
+# Evidence for joint coverage after omissions
+
+Work 16 under DEC-182 and ENDO-081 at 1692a9d00ae9b2ddc92053604e175c15de8f9847. Use SYN-179 and the existing intake in sources/SRC-035 for IN-0089 c4cc3808ab3dd5eca433524b14207199e1b82791. Bind the independent recipient comparison, permitted loss and origin constraints only. Stratbox Science 06/07 supplies the complete finite argument. No counts estimate reliability. Historical product controls motivate the question but do not validate the mathematical answer.
+
+| Article lines | Material role and direct grounds | Challenge and remaining owner |
+| --- | --- | --- |
+| 1–42 | IN-0089:157–177,420–424,737–749 motivate declaring the reader's obligations before counting. Take six invented identified records with fixed eligibility and three expressly permitted omissions. | Vary the shared credit rule. Preserve unknown, open and stricter selection in §6. No assertion about actual origin independence. |
+| 43–57 | Count the three independent first-pair choices and thirteen remaining histories. Remove duplicate final sets and identify both orders of the shared loss. | Enumerate with explicit stages and compare the set of losses. A probability needs a distribution. |
+| 58–75 | Derive seven exact minima over the two-stage choices. Compare the union shortage to the row-by-row measurements of 06/03 §4. | Single-check and total tests pass despite a short pair. Test different minimising histories. |
+| 76–107 | Direct two-way matching argument under single use, freely skippable loss allowances and no further interaction. Reachability proves the assignment criterion. Universal auxiliary records establish the exact deficiency. | Compare to explicit partial assignments. Include empty eligible lists, unused losses, overlaps, search cost and changed order of choice. |
+| 108–137 | Derive the three minima for adaptive assignment, a fixed choice and tolerance of a further arbitrary loss. | Protect only one stage, one irrelevant file, all three choices in advance or a wrong pair at the strongest level. Test all protection sets. |
+| 138–156 | IN-0089:562–586,751–779 motivate the limits of receipt, binding and actual use. Distinguish shared origins, bundles, new uses and unknown effects. | Keep eligibility, delivery evidence and requests for several inputs with their own owners. The common contract is a proposal. |
+
+At this cut the supporting topic boundaries are 06/03 efa66a8d1f355c41941240b269361898a2dfdab9, 06/05 aebd099e94a0f811ae6e8251443e2df27d23a8c3, 08/03 e58a72d407138dc64dcc6f596b8a66c94c49645c and 08/04 491ee95aa1963c74874075ca3eb0c8f153a41745. Preserve their existing scope. Add two forward routes from the first pair and one from the reader index. EVD-052 and the related cases in SYN-178 are dependent examples. The configured delivery check is a different consumer in Current How. No scientific inference needs either that implementation or a historical article.
+
+Formation review found all 1,091 routes including 281 fragments resolving across 184 pages with 146 Science articles. Check the occupied publication again under 18. Reopen for changed loss semantics, eligibility, timing of assignment, new evidence or a contradictory example. No product decision.

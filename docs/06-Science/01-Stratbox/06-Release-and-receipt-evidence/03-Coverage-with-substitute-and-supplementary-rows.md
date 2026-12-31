@@ -71,3 +71,5 @@ A catalogue might list only series with at least one numeric value. Give each of
 Discovery is useful for describing what can be browsed. A standing return needs its own expected membership and applicable dates, including how to handle a period before a series starts. Agreement between two views derived from the same surviving catalogue cannot reveal the lost row. To localize the loss, compare the expected list with the selected positions before formatting and then with the positions the recipient can recover.
 
 For the remaining distinction between a complete calculation and a usable delivered copy, see [Verifying a delivered edition](01-Verifying-a-delivered-edition.md).
+
+For evidence that can disappear during preparation and again in transfer, [test the least supply for each group of checks](07-Coverage-after-successive-omissions.md#3-which-group-of-checks-is-short).

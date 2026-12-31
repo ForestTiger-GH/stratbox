@@ -82,3 +82,5 @@ To assess the reader's calculation, establish which members the reader actually 
 ## Related reading
 
 [Verifying a delivered edition](01-Verifying-a-delivered-edition.md) follows the content to a recipient. [Attribution of acknowledgements](../../06-Plugins/02-Provider-guarantees-and-limits/05-Attribution-of-acknowledgements.md) tests whether the replies can be assigned to these transfers in the first place.
+
+[Coverage after successive omissions](07-Coverage-after-successive-omissions.md) tests what the reader can still verify when more than one stage permits a loss.
