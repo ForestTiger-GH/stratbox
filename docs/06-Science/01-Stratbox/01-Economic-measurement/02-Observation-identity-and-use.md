@@ -88,3 +88,4 @@ Compatibility depends on the operation. Two stocks may support a trend yet overl
 
 - [Quarterly flows from cumulative amounts](01-Quarterly-flows-from-cumulative-amounts.md)
 - [Information available at a cutoff](../02-Publication-and-vintage-evidence/01-Information-available-at-a-cutoff.md)
+- [Compare account counts across a change of definition](../03-Comparability-and-geography/07-Account-counts-across-a-definition-change.md)
