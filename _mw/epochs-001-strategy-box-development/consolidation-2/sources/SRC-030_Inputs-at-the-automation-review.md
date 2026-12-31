@@ -1,0 +1,5 @@
+# Inputs at the return to automation
+
+Work 09 at 53405d4d762641970b027926e202f67f680b9db6. Compare every leaf by name, mode, kind, object and length in both directions. From SRC-029 there are 20 additions, five changes and no removals. All are program records or publication. Total 6,564 files and 229,374,108 bytes. Program 728 files and 6,740,440 bytes. Publication 157 files and 1,488,245 bytes. Against R27 there are 310 additions and 18 changes including the precedence instruction. No deletion, move or change outside those areas.
+
+Reconciled the 40 original groups and their 5,661 leaves, 566 predecessor keys and 549 internal comparisons with the same two known differences. Match 113 intake keys, retaining the replacement at IN-0112. All 112 live research entries, 11,175,730 bytes, unchanged including seven navigation files and G016 through 027. Windows V, both methods and comparison heads from SRC-024 unchanged. No newer input changes the activation or background comparison. Recheck on material transitions and apply SRC-025 for a late input.
