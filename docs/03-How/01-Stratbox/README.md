@@ -2,6 +2,12 @@
 
 ## Current library
 
+### Publish an edition or check a delivery
+
+[Build a selected table](06-Edition-and-delivery/01-Current-product-editions.md#2-build-one-selected-table) in 26.1229.1437. [Choose a product](06-Edition-and-delivery/01-Current-product-editions.md), [replace or withdraw a publication](06-Edition-and-delivery/01-Current-product-editions.md#3-publish-replace-or-withdraw), [check a transition after a lost reply](06-Edition-and-delivery/01-Current-product-editions.md#4-did-the-publication-commit) or [decide whether the edition is usable](06-Edition-and-delivery/01-Current-product-editions.md#5-is-that-edition-usable-now).
+
+[Check a delivery by ID](06-Edition-and-delivery/02-Current-product-delivery.md#1-what-was-recorded). [Prepare a file delivery](06-Edition-and-delivery/02-Current-product-delivery.md#3-prepare-and-run-one-delivery), [explain a missing file despite confirmation](06-Edition-and-delivery/02-Current-product-delivery.md#can-a-confirmed-delivery-leave-a-file-missing), [recover a lost reply](06-Edition-and-delivery/02-Current-product-delivery.md#5-what-can-i-do-after-losing-the-reply) or [deliver a correction](06-Edition-and-delivery/02-Current-product-delivery.md#6-corrections-and-historical-copies).
+
 ### Check the profile, saved results and notices
 
 [Recover a local profile](07-Monitoring-and-recovery/03-Current-local-profile-recovery.md) in 26.1229.1437. [Identify the writer after an interruption](07-Monitoring-and-recovery/03-Current-local-profile-recovery.md#6-which-directory-can-i-use-after-an-interruption), [read a maintenance report](07-Monitoring-and-recovery/03-Current-local-profile-recovery.md#what-can-remain-after-a-successful-pass), [verify a backup without a transfer](07-Monitoring-and-recovery/03-Current-local-profile-recovery.md#3-how-do-i-check-a-backup-without-moving-the-writer) or [repair an immutable file](07-Monitoring-and-recovery/03-Current-local-profile-recovery.md#4-can-i-recover-a-missing-file-from-this-package).

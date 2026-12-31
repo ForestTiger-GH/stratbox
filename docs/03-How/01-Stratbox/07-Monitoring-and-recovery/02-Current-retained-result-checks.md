@@ -231,3 +231,4 @@ For a selected ZIP, also compare its actual members with the requested list. No 
 - [Inspect an action's work counts](../05-Execution-and-evidence/01-Current-work-accounting.md#2-read-one-action).
 - [Read the retained journal](../05-Execution-and-evidence/03-Current-execution-observations.md#4-how-far-back-should-i-read).
 - [Identify the writer after an interrupted profile transfer](03-Current-local-profile-recovery.md#6-which-directory-can-i-use-after-an-interruption).
+- [Inspect an edition delivery by ID](../06-Edition-and-delivery/02-Current-product-delivery.md#1-what-was-recorded).

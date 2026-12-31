@@ -1,0 +1,17 @@
+# Which question does the product identifier answer?
+
+Work 15 at 3d8095f44eb1e548c54b83b4bd155ffb3a18c1e5 under DEC-180 and ENDO-080. Use EVD-052, SYN-178 and the full 37 intervals of 148 in coverage/SRC-206. A and B here designate the two Stratbox How articles in 06 on current editions and delivery, respectively, in 26.1229.1437. The versioned SDK procedure is based on the present Python owners. The archival guide retains its historical function. No executable example, external integration, observed deployment or target promise is commissioned.
+
+| Original lines | Reading route | Transfer and challenge |
+| --- | --- | --- |
+| 1–79 | A §§1–2 and B §2 | Choose one-shot or managed work. Resolve the slot and competent profiles. Contrast an authored selected example with a one-of-two monthly declaration and a recipient requiring one specific format. |
+| 80–160 | A §§1–3 and B §§1–3 | Follow acceptance, immutable bytes and independent qualification. Replace the external example command by local steps under an already open profile. Keep operations, individual binding, partial member, repeated state comparison and cascade boundaries. Use keys 0,3,31,37,51,62,90,94,95,98–100,103. |
+| 161–200 | A §§3–4 | Prepare and retain the body before publication. Test the complete token on a sequence ending in the empty state. Distinguish the historical receipt and settlement. Include the transfer limit in EVD-052 §6. |
+| 201–260 | B §§1–6 | Repair 222 with keys 0.147,73,74. Replace unconditional receipt reference language. Distinguish fresh path from conditional replacement. Add the no-positive-obligation case and lost marker. Use 33,52,64,69,91,93,96,105.52–165,107.131–161,108,114. |
+| 261–296 | A §§1,4–6 and B §§1,3 | Distinguish offsets, fixed-horizon history, projection, file check, decision limit and effect. Include keys 49,50,61,65,67,92 and the different meanings of delivery ID in 60.211–253,287–332. |
+| 297–353 | A §6 and B §6 | Preserve the two-decision transformation and input dependencies, exact repair and correction evidence. Avoid relying on mutable indexes for a new plan. Check 0.42–74 and 28.31–70,85–116,167–202. The various processing recipes and graph traversal internals are outside this operator task. |
+| 354–386 | A §§2,4,5 and B §5 with 07/03 | Preserve the specific surviving-history limitation, used codec and scientific eligibility. Keep the receipt joins and callback limits in EVD-052 §6. Root lifetime, projection and writer procedure retain the previous owner. Detailed method claim admission is a separate producer task. |
+| 387–418 | A §§2,5 and 07/01 | Use the actual allowance per declaration and distinguish the consumer budget. Preserve dispatch and deduplication at the notification owner. Publication has no need of an acknowledgement from the channel. |
+| 419–438 | A §§1–3 and related routes in A and B | Resolve current operations, product and profile IDs, catalogue and one-shot entrances. Leave historical spellings and old plans with the historical treatment. Keep prior routes and the exact recovery and notification owners. |
+
+Preserve all earlier index entries and the target section. Added ten direct entrances from the task index and two from related local guides. Check both procedures from their original identifiers, failed returns, authorised mutations and later observations. Require 18 and 19 on the actual candidate. Keep the more general loss question in SYN-178 §3 open for Science.

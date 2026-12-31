@@ -266,3 +266,4 @@ If you need an SDK session before cleanup, use `StrategyBox(providers=owners, st
 - [Inspect an affected subscription](01-Current-publication-notices.md).
 - [Read a retained journal interval](../05-Execution-and-evidence/03-Current-execution-observations.md#4-how-far-back-should-i-read).
 - [Check the operations available from a provider](../../06-Plugins/01-Discovery-and-activation/02-Current-provider-operation-checks.md).
+- [Check a publication after backup](../06-Edition-and-delivery/01-Current-product-editions.md#4-did-the-publication-commit).
