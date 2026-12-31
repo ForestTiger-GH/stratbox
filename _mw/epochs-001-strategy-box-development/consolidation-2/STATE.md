@@ -1,10 +1,10 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SCIENCE
-- Phase Challenge the evidence for work completed during a loss of contact
-- Subject Engine work lifetime and the Desktop and Mobile observers
-- Work 22, SYSTEMATIC_RESEARCH_GAP_DISCOVERY
+- Stage KNOWLEDGE_ARCHITECTURE
+- Phase Review the explanation of completion timing and its two lookups
+- Subject Engine Science, authority and work lifetime
+- Work 14, KNOWLEDGE_PRODUCT_ARCHITECTURE_REVIEW
 - Practice Evaluation, Verification & Challenge
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 036.
 
@@ -16,11 +16,11 @@ Sources/SRC-035 joins 113 issued keys, 112 current representations, seven guides
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-Retain DEC-105 to 138, VRF-114 to 158, coverage/SRC-151 to 169 and coverage/EVD-021 to 022. SYN-137 §2 and 151 §§1–4 preserve the two planned host arrangements and distinguish authority, disconnected clients, local history, current preview jobs and launch evidence. Synthesis/EVD-039 to 041 lead to Stratbox How 08/03 and 01/01 and Desktop How 04/01 §5. Sources/SRC-036 binds 268 former publication files in G025. SRC-168 and 169 under coverage with SYN-150 and 151 account for positions 1,2,5,16,17,23,171,193,196 and 259–268. Recheck MAC-10 and MAC-12 before using a historical result.
+Retain DEC-105 to 138, VRF-114 to 158, coverage/SRC-151 to 169 and coverage/EVD-021 to 022. SYN-137 §2 and 151 §§1–4 preserve the two planned host arrangements and distinguish authority, disconnected clients, local history, current preview jobs and launch evidence. Synthesis/EVD-039 to 041 lead to Stratbox How 08/03 and 01/01 and Desktop How 04/01 §5. Sources/SRC-036 binds 268 former publication files in G025. SRC-168 and 169 under coverage with SYN-150 and 151 account for positions 1,2,5,16,17,23,171,193,196 and 259–268. Recheck MAC-10 and MAC-12 before using a historical result. Verification/EVD-035, SYN-152 and architecture/ENDO-061 propose one Science inquiry about evidence of completions when all clients are absent.
 
 ## Next action
 
-Take SYN-151 §5 to 22. Check if existing Science can establish a completion with no client attached. Distinguish progress, cancellation, dispatch and host survival. Then return to G025 184,233,197 and the companion platform witnesses.
+Compare ENDO-061 with the established owners and test a change in timing or access. Decide placement before any 16 assembly. Verify the exact text. Then return to G025 184,233,197 and the companion platform witnesses.
 
 ## Open routes
 
