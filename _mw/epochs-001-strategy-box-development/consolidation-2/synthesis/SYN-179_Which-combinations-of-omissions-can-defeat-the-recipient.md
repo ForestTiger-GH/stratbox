@@ -1,0 +1,21 @@
+# Which combinations of omissions can defeat the recipient?
+
+Work 12 on SYN-001 E. Cut ab1b8224543f618942959db7f66b1a4e03662e4b. Resolve the residual in SYN-178 §3. Use the existing input accounting in sources/SRC-035 and IN-0089 c4cc3808ab3dd5eca433524b14207199e1b82791 at 157–177,420–424,562–586,737–779. Preserve independent expectation, possible substitution, minimum specificity, honest coverage limits, identifiable transfer and permitted use. Preserve the last passage as a proposal. Treat the repeated examples at 168,578 and SRC-206 keys 59,13 as related evidence. No additional product behavior or measured rate follows.
+
+## 1. What is missing from the individual verdicts?
+
+At Stratbox Science 06/03 §§1,4,5 an eligible candidate can meet one of two requirements. At 06/05 §§1–3 the sender's success can stand while a particular optional copy is missing. At 08/03 §§1,2 and 08/04 §§1,4 a feasible combination depends on joint conditions, grouping and the intended use. The recipient needs a statement quantified over the allowed omissions across all stages. The intended question has the order “for each admitted history, is there an assignment?” Reserving a particular file per check before the history is known changes the question.
+
+A bounded composition of those comparisons suffices. Require a finite roster of eligible distinct records, one credit per record, persistent losses, and independently exercisable opportunities to omit at most one member of a specified list. For a fixed group of reader checks, determine the union of eligible records. Count how many of those records can be assigned injectively to opportunities to omit them. The remainder is the least that can survive for this group. Match the reader checks against surviving records in the opposite direction. A shared physical source or a multi-record outage can defeat the one-to-one assumptions. An observation that never established a loss cannot establish which history occurred.
+
+## 2. A counterexample and its repair
+
+Use six hypothetical independent sources a through f. Reader tasks U,V,W can use abc, abd and ef respectively. At preparation allow at most one omission from ab and one from cdef. At transfer allow at most one remaining omission from cd. The per-task minima are all one. The total minimum is three. For UV the eligible union is abcd. Three omissions are possible. Removing acd or bcd leaves only one usable source between the two. The other two survivors concern W. A distinct assignment for each of the three tasks is then impossible.
+
+There are 30 different omitted sets and 39 ordered choices including abstentions. Two sets defeat the review, each with two histories. Requiring c at both stages permits c for U and at least one of a and b for V. Requiring c at only one stage allows the other to drop it. With c alone protected no predetermined choice for W survives. With one further arbitrary loss after both stages the minimum number of protected sources at the original stages changes. Derive the exact bound before relying on redundancy.
+
+## 3. Work 10 cross-theme result
+
+Use E, O and M only for the recipient test. The unit is a distinct source accepted for a check. Two formats or two deliveries cannot confer independence. Separate a known result from a bound over possible results, preserve the cutoff and role requirements, and calculate the least supply separately over each subset of checks. Maxima of loss can occur under different histories. A universal guarantee permits testing each subset against its own worst loss without assuming those losses coincide. A missing guarantee is an existence finding about a bad history. It cannot identify the realised one.
+
+This arithmetic extends the distinct-use comparison inside the two existing questions. It is not a claim about the configured SDK, where the delivery declaration itself requires exact bindings for all requested keys. Preserve the finite proof and constructive example in Science with no dependency on that API. Keep authority, deployment, actual probabilities, source qualification and choice of protection policy outside. Reopen for reuse, shared origin, conditional allowances, additions, atomic groups, unknown rosters or a requirement to choose before observing losses.
