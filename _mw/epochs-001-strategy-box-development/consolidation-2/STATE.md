@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Verify and audit the current SORS recipient guide
-- Subject Stratbox, SYN-001 V, M and E
-- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
-- Practice Evaluation, Verification & Challenge
+- Stage SYNTHESIS
+- Phase Reconcile the transition from requested work to observed execution
+- Subject Stratbox and Engine, SYN-001 O, H and E
+- Work 12, THEMATIC_RESEARCH_SYNTHESIS
+- Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 031.
 
 ## Established
@@ -16,11 +16,11 @@ Verification/EVD-025 and subsequent coverage through SRC-157 account for the res
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-Keep DEC-105 to 125 with VRF-114 to 141. Coverage/SRC-151 to 155 and SYN-136 to 139 distinguish simultaneous visibility, both planned host profiles and the actual Desktop controls, restart evidence and two operation IDs. Retain the corrections in synthesis/EVD-034 to 036. Coverage/SRC-156 and SYN-140 assign IN-0045. Synthesis/EVD-037 follows the local SORS result to its recipient. An execution label may repeat, a reader of one table can receive twelve references and even a point value needs separate interpretation. ENDO-056 passed VRF-142 for this one current guide under DEC-126. Coverage/SRC-157 identifies the candidate and all three entry points.
+Keep DEC-105 to 127 with VRF-114 to 144. Coverage/SRC-151 to 155 and SYN-136 to 139 preserve simultaneous visibility, both planned host profiles, actual Desktop controls, restart evidence and two operation IDs. Retain the corrections in synthesis/EVD-034 to 036. Coverage/SRC-156 and SYN-140 assign IN-0045. The SORS recipient checks from synthesis/EVD-037 and ENDO-056 are admitted for the guide in coverage/SRC-157. Execution labels and result editions can differ. The evidence behind a fractional point requires separate interpretation.
 
 ## Next action
 
-Use 18 and 19 on the same edition for ENDO-056 duties, including the branch assigning a fractional point. Return to IN-0040 at 2da168de6f5bd4f3b105f59b8ed194cd31abafc6. Keep SYN-138 §3.
+Return to IN-0040 at 2da168de6f5bd4f3b105f59b8ed194cd31abafc6. Keep SYN-138 §3. Check dispositions against SYN-074,130,138 to 140 and the current guides. Reconcile cross-subject consequences under 10.
 
 ## Open routes
 
