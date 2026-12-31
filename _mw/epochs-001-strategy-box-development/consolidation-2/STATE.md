@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Check the candidate Current How and six local jobs
-- Subject Inspect a saved banking form and its selected bytes
-- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
-- Practice Evaluation, Verification & Challenge
+- Stage SYNTHESIS
+- Phase Reconcile earlier file and artifact decisions
+- Subject What evidence survives outside a working directory?
+- Work 12, THEMATIC_RESEARCH_SYNTHESIS
+- Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 019.
 
 ## Established
@@ -16,11 +16,11 @@ Verification/EVD-025 and subsequent coverage through SRC-120 account for the res
 
 DEC-076 to 083 with VRF-079 to 089 cover Desktop, the related readings, the quarterly correction in synthesis/EVD-014, the briefing check and the bank comparison. Keep the two earlier findings in VRF-085 and 086. The edition at b15dc291dcc6fe7bb8e04b46ddba76765e229fdf has 124 Science articles and 29 tasks.
 
-VRF-090 and DEC-084 admit the scope in ENDO-039. Work 15 formed Stratbox Current How 08/01 with three reader entries at docs 5b37121599e4706185b185a962ddaed05c0cc9e9. Coverage/EVD-010 identifies the exact edition and producer comparisons.
+DEC-084 and 085, VRF-090 to 092 and coverage/EVD-010 establish the current form guide for six local jobs. At docs 5b37121599e4706185b185a962ddaed05c0cc9e9 there are 129 articles including 124 Science, 13 guides and 29 Science tasks. Keep the receipt and member checks separate.
 
 ## Next action
 
-Start from the symptoms and inspect Stratbox Current How 08/01 under 18, then audit the six jobs under 19. Recheck the version, examples, outcome and receipt guards independently against the owners in synthesis/EVD-015 and 016. Return defects to 15 and recheck all affected consumers before a separate admission.
+Apply DEC-085 and SYN-001 V and E. Use sources/SRC-003 to read IN-0016 blob 12c68fd388cabd4b5c3b9e228491201d2160a8b3 from line 1 through the end. Contrast the complete argument with SYN-105 and synthesis/EVD-016. Separate proposals, historical observations, present owners and missing evidence for a new reader.
 
 ## Open routes
 
