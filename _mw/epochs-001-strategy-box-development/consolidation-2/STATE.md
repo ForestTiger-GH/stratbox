@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage CURRENT_STUDY
-- Phase Complete the reverse inquiry from the primary workbook
+- Stage VERIFICATION
+- Phase Check the reverse inquiry from the primary workbook
 - Subject Desktop Current How 04/01 §§2 and 6
-- Work 15, CURRENT_HOW_ASSEMBLY_AND_RECONSTRUCTION
-- Practice Knowledge Engineering & Synthesis
+- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
+- Practice Evaluation, Verification & Challenge
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 021.
 
 ## Established
@@ -16,11 +16,11 @@ Verification/EVD-025 and subsequent coverage through SRC-131 account for the res
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-DEC-097 admits Engine 02/07. Coverage/SRC-131 and SYN-126 account for IN-0015. VRF-104 and DEC-098 admit the stop and repeat reading at docs 01e439d9fcb1c3944ad2f05c58325f882f861d76. The primary file raises another question.
+DEC-097 admits Engine 02/07. Coverage/SRC-131 and SYN-126 account for IN-0015. VRF-104 and DEC-098 admit the prior stop and repeat reading. Coverage/EVD-013 binds docs 1716f45c903f28b45ecccab85448d9bd9405fe11 for the new question.
 
 ## Next action
 
-Use the final section of VRF-104, VRF-072 and synthesis/EVD-020. At the same versions distinguish primary at result projection, the original output request, and the later stored choice. Verify under 18 and 19. Continue the machine composition question in SYN-126 §5.
+Verify the names in the original manifest and the change of primary designation at constant workbook bytes. Test old and fresh views and a missing record from both directions under 18 and 19. Compare with 09ca6405. Then take the delegated plan question from SYN-126 §5 through IN-0030 and IN-0050.
 
 ## Open routes
 

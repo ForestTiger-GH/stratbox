@@ -113,6 +113,8 @@ Check both output controls even when you intend to change just one. For this loc
 | ZIP with originals cleared | Look for the separate workbook and the archive. Check the workbook and `escrow-report.json` inside the archive. |
 | ZIP with originals selected | Also compare the files under `sources/` in the archive with the requested issues. If a source is missing, check coverage and the partial result setting. |
 
+[Check the original output format](#why-a-workbook-can-open-after-a-zip-request) if only a workbook appears.
+
 Desktop can receive a workbook even if the later archive step fails. A partial archive can have a name ending in `_PARTIAL.zip`. [Verify each delivery](#6-result-coverage-and-file-handoff) and inspect the actual members before sharing. Permission to send a calculated workbook may cover neither the underlying files nor the report.
 
 ## 3. Case identity and lost observation
@@ -263,6 +265,17 @@ For an analytical delivery Desktop checks the reference on the record it found a
 | A workbook opens | Compare the actual location with the expected run path. Replacement after verification can change what the viewer reads. Opening directly from the workspace browser or using a copied path bypasses the delivery check. A log has a separate opening route and cannot establish delivery. |
 
 If paths coincide, evidence conflicts or you need to establish exactly which bytes were used, preserve the discrepancy. Ask an authorized operator to match the original run under §5, including the delivery name, role, size and digest, against the copy used. Reopening can change recovery state and requires the corresponding permission. Even a match with the current file leaves a previous read unresolved if the original copy or equivalent evidence is missing. Keep that uncertainty with the analysis.
+
+### Why a workbook can open after a ZIP request
+
+A workbook can be the primary file in two different situations. If the run requested XLSX, the workbook itself is the result. If it requested ZIP, the archive is primary when available. When Desktop receives a result with only the separate workbook available, that workbook can be primary instead. The file opened by **Open first artifact** cannot tell you which request was made.
+
+1. Return to [the original case fields](#what-will-the-next-request-include). Check `output_format` and `include_originals_in_zip` together. The original form describes a choice even if submission failed.
+2. With permission to inspect the original output, locate `manifest.json` in `exports/escrow_history/<run_id>/` for this example. Keep the report within its permitted audience. It can contain local paths. Match `task.name` to `escrow_history` and `task.run_id` to the exact run. Read `request.parameters.output_format` for the submitted choice.
+3. Compare `products` by `product_key`, especially `workbook` and `archive`. Check the recorded names, roles and delivery states. A workbook produced for ZIP has role `workbook`. A standalone workbook has role `result`. The archive, when requested, has role `result`.
+4. If the manifest is missing, untrusted or conflicts with the case, use [the operator inquiry](#5-restart-and-interrupted-history). If you have only a detached copy, keep the request and original delivery unresolved until they can be matched. A previously confirmed archive can disappear later.
+
+**An unchanged workbook can also fail to open after restart.** Suppose both files were available when Desktop saved the records. The workbook reference then says it was secondary. If only the workbook is available when a fresh client checks the run, its new reference can say primary. Desktop compares the whole reference before opening the file. The old one can fail that comparison even if the workbook bytes still match. Check the original run and both files. Avoid changing the history to make the references agree.
 
 ### Which file is selected after a refresh?
 
