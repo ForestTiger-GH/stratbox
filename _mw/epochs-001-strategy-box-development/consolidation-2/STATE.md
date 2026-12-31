@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Challenge the amended Science comparison
-- Subject Coverage of the decisive votes by a single mistake
-- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
-- Practice Evaluation, Verification & Challenge
+- Stage SYNTHESIS
+- Phase Reconstruct the evidence that survives a failure
+- Subject Which result, trace or warning can a second participant rely on?
+- Work 12, THEMATIC_RESEARCH_SYNTHESIS
+- Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 020.
 
 ## Established
@@ -16,11 +16,11 @@ Verification/EVD-025 and subsequent coverage through SRC-127 account for the res
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-DEC-093 admits the placement in ENDO-043. Coverage/SRC-127 maps the revised Forecast 03/03 §4.1 and two entries to EVD-026, SRC-050, SYN-123 and SRC-126. Formation and producer checks only.
+DEC-094 and VRF-100 admit the new comparison in Forecast 03/03 §4.1 in the scope of SRC-127. The previous ballot counts survive. SYN-123, verification/EVD-026 and DEC-094 route the failure question to IN-0019 and 0052.
 
 ## Next action
 
-Read the two entry paths and amended section on docs 4c77a9bc22dbd1082df894c38ab5ca33bdc22cf5. Derive the group bound by a different count, challenge the assumptions and preserve the original results in VRF-029. Return any defect to 16. After review resume IN-0019 and 0052.
+Read IN-0019 in sources/SRC-003 from line 1 at c4ec86841e2a92299adbefeb6a6a387b7106f587. Compare SYN-098, 116 and 123, the actual owners at T and V and the later IN-0052. Preserve partial, missing and restricted observations. Check changes before relying on any prior diagnosis.
 
 ## Open routes
 
