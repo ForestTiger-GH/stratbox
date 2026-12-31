@@ -99,6 +99,22 @@ For the new escrow request, use the **→** run control once. Follow the point o
 - After case creation the worker can reject an unavailable workspace, duplicate workbook dates, a refresh request with offline files, an out-of-range issue or a path outside the root. The case and step can already show a start. Inspect the step message. A specific rejection during request construction or preflight precedes analytical submission. Correct that input before trying again.
 - An admissible analytical preflight confirms the request checks. It reserves no run, verifies no workbook data and guarantees no delivery. A generic failed case or a missing reply leaves the failure point open. Use §§3–5 before any repeat.
 
+### What will the next request include?
+
+For the June example, keep three records apart. **Parameters** shows the values for the next request. The **Case** summary describes a previous attempt and omits empty and false values. The actual request depends on what Desktop found when it read the folder. To check a disputed option, an authorized operator can inspect the original case's `params` in a preserved copy of `cases.json` in the [history directory](#5-restart-and-interrupted-history). Match the case ID and scenario, then look for the actual field, such as `allow_partial`. An explicit false differs from a missing field. Neither the saved form nor that dictionary proves which input bytes the worker read.
+
+Suppose the first folder contained only `escrow_01062026.xlsx`. If it now also contains `copy_2026-06-01.xlsx`, a new request using this folder will find the same date twice. Check the directory before trying again. Replacing the first file under the old name can instead change the calculation without producing a duplicate. To reproduce the earlier result, establish the original edition and file contents first.
+
+Check both output controls even when you intend to change just one. For this local escrow task the catalogue default is ZIP with originals selected. Earlier choices can restore different values.
+
+| Current choice | What to check after the run |
+| --- | --- |
+| XLSX | Look for the workbook. The option to include originals in ZIP has no effect on this output. |
+| ZIP with originals cleared | Look for the separate workbook and the archive. Check the workbook and `escrow-report.json` inside the archive. |
+| ZIP with originals selected | Also compare the files under `sources/` in the archive with the requested issues. If a source is missing, check coverage and the partial result setting. |
+
+Desktop can receive a workbook even if the later archive step fails. A partial archive can have a name ending in `_PARTIAL.zip`. [Verify each delivery](#6-result-coverage-and-file-handoff) and inspect the actual members before sharing. Permission to send a calculated workbook may cover neither the underlying files nor the report.
+
 ## 3. Case identity and lost observation
 
 If you still see the case, take note of its details before starting a search. A filter click can move you away from it.
@@ -178,6 +194,19 @@ For a deliberate stop, select the running case and use its cancellation control.
 The worker can stop before the step or after preflight and before submission. After submission it forwards a pending request once in the polling loop and keeps looking for a result. The handle can already be finished. Wait for the final outcome. A cancelled run can retain confirmed files. Check those files before interpreting the effect or starting a replacement.
 
 **Closing a busy window requests cancellation too.** The window stops accepting work, defers close while the worker is busy and tries again when idle. This can act before a case cancellation button appears. Client shutdown requests cancellation of remaining active handles and waits for their results. Normal close saves local history. There is no fixed time bound here. Forced termination can bypass both the wait and the save. Treat the next launch as recovery.
+
+### Did the stop reach the calculation?
+
+A click sets a request for the matching worker. The button reflects the last view received. It can still look active after the calculation has stopped accepting cancellation and before its final result reaches the window. A second click cannot extend that interval.
+
+| What you can see | How to check it |
+| --- | --- |
+| Cancelled case, step still pending | The worker can see the stop before entering the step. Look for the step start and a run ID. A missing reference in an interrupted history alone cannot prove this sequence. |
+| Cancelled step with no run ID | The request can arrive after a successful preliminary check and before analytical submission. A refusal of the input can instead take effect before the worker checks the stop. Read the step message. |
+| Running diagnostic with no cancellation button | The service step has no analytical execution view. Once it has entered the diagnostic, closing can leave the window waiting for that call to return. |
+| Request shown or button still enabled after a click | Keep the original case selected. A forwarded request can arrive too late even while the worker is waiting for its answer. Check the final execution outcome, then each delivery. |
+
+For a ZIP request, a confirmed workbook can survive cancellation. Check the workbook and archive separately using [the output choices](#what-will-the-next-request-include). If the archive's status is unknown, preserve that uncertainty even if the case says cancelled. [Recover the original run](#5-restart-and-interrupted-history) before starting a replacement.
 
 ## 5. Restart and interrupted history
 

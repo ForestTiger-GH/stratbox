@@ -14,6 +14,8 @@ If a review looks complete but the result is missing, [distinguish the notice fr
 
 If a warning seems to have disappeared, [check the case and the log preview](04-Local-history-and-restart/01-Current-local-continuity.md#which-log-belongs-to-this-case). The preview can omit the first warning in the file.
 
+If an escrow run stopped, [check how far cancellation reached](04-Local-history-and-restart/01-Current-local-continuity.md#did-the-stop-reach-the-calculation). A workbook can survive without its archive. Before another run, [compare the saved choices and current directory](04-Local-history-and-restart/01-Current-local-continuity.md#what-will-the-next-request-include).
+
 If the live view is gone, start with [restart and case identity](04-Local-history-and-restart/01-Current-local-continuity.md#5-restart-and-interrupted-history). If you have a file, check [coverage and handoff](04-Local-history-and-restart/01-Current-local-continuity.md#6-result-coverage-and-file-handoff) before treating it as the result.
 
 After returning to a folder, [check the selected file](04-Local-history-and-restart/01-Current-local-continuity.md#which-file-is-selected-after-a-refresh). Two tables can have the same date and type but cover different subjects.

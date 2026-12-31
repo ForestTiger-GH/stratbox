@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage CURRENT_STUDY
-- Phase Clarify cancellation timing and archive contents
-- Subject Desktop Current How 04/01 §§2 and 4 for the local foreground pairing
-- Work 15, CURRENT_HOW_ASSEMBLY_AND_RECONSTRUCTION
-- Practice Knowledge Engineering & Synthesis
+- Stage VERIFICATION
+- Phase Check the local stop and repeat guide
+- Subject Desktop Current How 04/01 §§2 and 4 and its index
+- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
+- Practice Evaluation, Verification & Challenge
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 021.
 
 ## Established
@@ -16,11 +16,11 @@ Verification/EVD-025 and subsequent coverage through SRC-131 account for the res
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-Preserve DEC-094 to 097. Coverage/SRC-131, SYN-126 and synthesis/EVD-020 assign IN-0015, update the historical comparison and separate the pinned Desktop behavior from individual goal withdrawal at T.
+DEC-097 admits Engine 02/07. Coverage/SRC-131, SYN-126 and synthesis/EVD-020 assign IN-0015. Coverage/EVD-012 binds changes to the Desktop guide at docs 01e439d9fcb1c3944ad2f05c58325f882f861d76. Producer checks only.
 
 ## Next action
 
-Under ENDO-002 §3, ENDO-004 and DEC-088, revise the existing guide at blob 5d9b626bad02faf0863c56009d03d1e26b3b8ad5. Check what is saved in a case, what another ZIP can contain and the gap between closing cancellation admission and receiving the result. Verify both the text and reader job under 18 and 19. Keep the composition question in SYN-126 §5.
+Derive the results from the worker and the destination separately. Recheck filename recognition, archive obligations and the late cancellation decision at W with e16defe2. Compare 00c6b9d7. Under 19 audit the reader task and decide separately. Continue the machine composition question in SYN-126 §5.
 
 ## Open routes
 
