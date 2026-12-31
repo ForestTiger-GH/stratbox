@@ -32,6 +32,7 @@ For a first reading, follow one question across products. For a particular formu
 | Two changing sources | [One investigation](#two-feeds-and-one-investigation) |
 | A possible outage | [Two failed workbooks](#two-failed-workbooks-and-a-shared-warning) |
 | A replacement reader | [Four successful comparisons](#four-checks-before-a-reader-change) |
+| A change during delivery | [Five files and one receipt](#five-files-and-one-receipt) |
 | A lost catalogue | [Three editions after a failure](#three-editions-after-a-failure) |
 | A change on screen | [Two attempts on the same issue](#two-attempts-on-the-same-june-issue) |
 | A delivery or decision to check | [A lost reply](#a-reply-disappears-during-transfer) · [An unchanged report](#the-report-looks-unchanged) · [Two confirmations and a late review](#two-confirmations-and-a-late-review) · [A reopened delivery report](#a-reopened-delivery-report) · [A short review](#a-short-review-and-a-change-of-recipient) |
@@ -321,3 +322,11 @@ The lending and funding checks for a briefing share three units of temporary spa
 1. [Check what must be available together](03-Engine/03-Execution-placement/01-Placement-and-capacity.md#4-capacity-at-a-shared-resource). Can either worker rely on its own check fitting?
 2. [Give each worker only its own input](03-Engine/03-Execution-placement/06-Scheduling-with-separate-information.md). Try to satisfy all four cases with rules chosen in advance. What is the best possible result if the workers may hold a proposal but may never submit incompatible times together?
 3. Before granting a reply, [check what the other worker could infer](05-Mobile/02-Constrained-participation/03-Disclosure-across-separate-views.md). Suppose the reply belongs to an earlier briefing. Which check can fail even with enough space?
+
+## Five files and one receipt
+
+A correction changes a lending comparison from 10 million above the benchmark to 20 million below it. The recipient confirms all five files, including the revised briefing and its source note. A reader reports seeing the new March total and the old sentence.
+
+1. [Check which event was confirmed](06-Plugins/02-Provider-guarantees-and-limits/05-Attribution-of-acknowledgements.md#1-what-the-provider-attests). Was it acceptance of a package or a statement about what readers could open?
+2. [Try to collect a mixture across one switch](01-Stratbox/06-Release-and-receipt-evidence/02-Reading-an-edition-during-replacement.md#3-one-switch-and-several-lookups). Which call would have to sample first?
+3. [Reconstruct the five change windows](06-Plugins/02-Provider-guarantees-and-limits/06-Testing-a-single-visible-change.md). Could a single mistaken file history save the claim? Could two clocks? Even with the fewest possible changes, which version of the source note accompanied the revised quarter?
