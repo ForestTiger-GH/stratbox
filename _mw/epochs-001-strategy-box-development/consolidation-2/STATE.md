@@ -1,10 +1,10 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SYNTHESIS
-- Phase Reconcile the cross-product claims about work and results
-- Subject G014 IN-0056, SYN-001 E and O
-- Work 12, THEMATIC_RESEARCH_SYNTHESIS
+- Stage HOW
+- Phase Join a step event to a delivered file after interruption
+- Subject Desktop How 04/01, SYN-001 E and U
+- Work 15, CURRENT_HOW_ASSEMBLY_AND_RECONSTRUCTION
 - Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 030.
 
@@ -12,15 +12,15 @@
 
 Apply program AGENTS at a3147401 and DEC-088. Review Science, What, How, About, Architecture and LLD in that order across all six subjects. Keep target How tied to reviewed What. DEC-035 to 040, VRF-039 to 042 and coverage/SRC-074 resolve the Engine return, five retained-input questions, QI-1 and IN-0062. Preserve coverage/ENDO-002, DEC-043 and 045 on compact records and harmonisation, and the corrected IN-0112 in place of IN-0111.
 
-Verification/EVD-025 and subsequent coverage through SRC-154 account for the research population at R27, including 017 to 027 in the additional series. 96 of 105 substantive research texts have whole-text assignments through coverage/SRC-154. The remaining 9 and preservation of the extracted claims are separate obligations.
+Verification/EVD-025 and subsequent coverage through SRC-155 account for the research population at R27, including 017 to 027 in the additional series. 97 of 105 substantive research texts have whole-text assignments through coverage/SRC-155. The remaining 8 and preservation of the extracted claims are separate obligations.
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-Keep DEC-105 to 120 and VRF-114 to 136. Coverage/SRC-151 and SYN-136 assign IN-0014, including exclusions, and separate a batch acknowledgement from evidence of simultaneous visibility. Verification/EVD-031, ENDO-055 and DEC-121 led to Plugins Science 02/06. Coverage/SRC-152 passed VRF-138 under DEC-122. Coverage/SRC-153 and SYN-137 reconcile IN-0054 with both planned host profiles and the actual managed entry. Synthesis/EVD-034 and coverage/EVD-016 distinguish last activity from a saved execution in Desktop How 04/01. VRF-139 passed under DEC-123. Coverage/SRC-154 and SYN-138 assign IN-0042 and its four registers. Synthesis/EVD-035 and coverage/EVD-017 trace three Windows switches independently of an SDK subscription. VRF-140 passed under DEC-124.
+Keep DEC-105 to 124 and VRF-114 to 140. Coverage/SRC-151 to 154 and SYN-136 to 138 distinguish simultaneous visibility, both planned host profiles and the actual Desktop restart and background controls. Coverage/SRC-155 and SYN-139 assign IN-0056 and reconcile the seven registers across affected subjects. Synthesis/EVD-036 corrects a purported event even at the historical cut and locates two different operation identifiers on a single escrow delivery.
 
 ## Next action
 
-Read IN-0056 at 2ceacde7d706a05251d5d1356002768f11038afb from line 1 in sources/SRC-003. Compare actual receipt owners and claim boundaries with SYN-074,097,125–130,136–138. Carry the repeated-change issue in SYN-138 §3. Next examine IN-0045.
+Read synthesis/EVD-036 and DEC-099,123,124. Extend the existing operator inquiry for the versioned escrow example. Distinguish the old local identifier and the analytical delivery. Check the exact edition under 18 and 19. Return to IN-0045 at ffe6e24dfa3e542f278b7afa3dbeff09b637b935 and SYN-138 §3.
 
 ## Open routes
 
