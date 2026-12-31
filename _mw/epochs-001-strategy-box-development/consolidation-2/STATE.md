@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage KNOWLEDGE_ARCHITECTURE
-- Phase Review the Science placement for a changing view
-- Subject Selection, reading position and measured progress
-- Work 14, KNOWLEDGE_PRODUCT_ARCHITECTURE_REVIEW
-- Practice Evaluation, Verification & Challenge
+- Stage SCIENCE
+- Phase Form the three explanations and the connected case
+- Subject Desktop selection, position after refresh and progress
+- Work 16, SCIENTIFIC_KNOWLEDGE_CORPUS_ASSEMBLY
+- Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and the comparison in sources/SRC-018.
 
 ## Established
@@ -16,11 +16,11 @@ Verification/EVD-025 and subsequent coverage through SRC-115 account for the res
 
 DEC-064, 069, 072 and 073 bound the local Desktop guide at W and V. Coverage/SRC-113, VRF-078 and DEC-075 bind 119 Science articles through docs 8fd52725b922caa080e9da962971aeb573adab7a. Coverage/SRC-114 to 115, SYN-114 to 115 and synthesis/EVD-010 distinguish appearance, movement, actual execution and the user's reading position.
 
-VRF-079 remains the failed reading. VRF-080 and DEC-076 cover the correction at docs d8e95c9b6ec345970e6a8c7b48a34586e7f23500. SYN-116 reconciles three different questions. Architecture/ENDO-036 is a proposal only.
+VRF-079 remains the failed reading. VRF-080 and DEC-076 cover the correction at docs d8e95c9b6ec345970e6a8c7b48a34586e7f23500. SYN-116 reconciles the three uses. VRF-081 and DEC-077 admit architecture/ENDO-036 only for the specified assembly.
 
 ## Next action
 
-Challenge architecture/ENDO-036 against current Desktop Science 01 and 02, its two guides, the single-article alternative and the tests in SYN-116. Return any placement defect to 13. After scoped acceptance form the affected Science under 16 and verify under 18.
+Form the three Desktop articles and both guide additions at the paths in architecture/ENDO-036. Use SYN-114 to 116, coverage/SRC-114 to 115 and the reading boundary of synthesis/EVD-010 to 011. Record transfer and producer checks then rederive under 18 on the fixed candidate.
 
 ## Open routes
 

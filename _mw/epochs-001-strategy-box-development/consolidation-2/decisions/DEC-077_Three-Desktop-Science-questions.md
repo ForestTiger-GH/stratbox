@@ -1,0 +1,3 @@
+# Three Desktop Science questions
+
+Accept the precise architecture proposal reviewed in VRF-081 for formation under 16. The three independent changes there justify separate direct lookups in two existing groups. Use one task to test their conjunction. The current guide remains the owner of the actual control path, including the repair in DEC-076. Require local premises, alternatives, a static reading and cross-subject limits in Science. Verify the resulting edition separately under 18, including the repeated quarter and both guides. No wider layer transition. Reopen on the conditions in VRF-081.
