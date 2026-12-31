@@ -21,6 +21,7 @@ For a first reading, follow one question across products. For a particular formu
 | --- | --- |
 | A number to interpret | [A charge on incorrect amounts](#a-recipient-can-explain-a-charge-but-still-has-a-wrong-amount) · [A displayed zero](#a-zero-after-a-refresh) · [A missing national series](#the-national-book-is-larger-but-a-series-is-missing) · [One lending result](#one-search-result-and-an-empty-quarter) · [A revised briefing](#one-briefing-and-three-checks) |
 | A revision to explain | [The first affected edition](#the-right-figures-and-a-late-correction) · [A misplaced explanation](#the-right-sentence-beside-the-wrong-figure) · [A different leader](#a-new-leader-with-unchanged-amounts) |
+| A bank comparison | [More lending by most banks?](#the-same-banks-with-new-identifiers) |
 | A measured relationship | [A quarterly share, a seasonal reversal and a peer](#a-quarterly-share-a-seasonal-reversal-and-a-peer) · [A better fit and a larger error](#a-better-fit-and-a-larger-error) |
 | A result to reproduce | [A missing result](#a-table-survives-but-a-required-result-is-missing) · [A repeated month](#the-same-month-reappears-after-a-restart) · [Three unchanged amounts](#three-unchanged-amounts-after-a-replacement) · [A transferred register](#a-register-balances-but-the-notebook-stops) |
 | A forecast to assess | [An unchanged forecast](#a-revision-leaves-the-forecast-unchanged) · [A changed assessment](#a-correction-changes-the-assessment) · [A second forecast author](#a-second-analyst-prepares-to-issue-a-forecast) · [Feedback after a source returns](#an-earlier-file-returns-before-the-next-forecast) · [A new forecast round](#a-new-forecast-round-and-a-correction) |
@@ -234,6 +235,14 @@ An analyst quotes a 5% fall in monthly expenditure. It is the highest of two eli
 1. [Reconstruct the monthly amounts](01-Stratbox/01-Economic-measurement/07-Monthly-growth-from-three-cumulative-totals.md) from 100, 140 and 178. Change only October. Then restore the original amounts and [check which of the six lines qualify](01-Stratbox/08-Goals-and-result-evidence/06-One-figure-and-a-table-of-changes.md). A new rate of +30% can displace the leader without changing a single input amount.
 2. If the first analyst and the table disagree by one last digit, [inspect the two rounding steps](01-Stratbox/05-Reproducibility-and-cost/07-Rounding-a-rate-twice.md). If the numbers agree but a note has disappeared, [trace the qualification to the issue and column](01-Stratbox/07-Data-roles-and-transformations/07-Compact-records-and-table-identity.md#a-missing-note-on-one-period).
 3. Before correcting an earlier briefing, check [which period the analyst selected](04-Desktop/01-Analytical-interaction/01-Selection-and-preview-scope.md) and [what the forecast actually used](02-Forecast/01-Assumptions-and-information-sets/01-Forecast-claims-and-revisions.md). If a response was lost, distinguish [the transfer from its notice](03-Engine/02-Coordination-and-failure-models/02-Transfer-and-notification.md). Match [the reply to its request](06-Plugins/02-Provider-guarantees-and-limits/05-Attribution-of-acknowledgements.md) and [check the recipient's current permission](05-Mobile/02-Constrained-participation/01-Delayed-notices-and-current-permission.md).
+
+## The same banks with new identifiers
+
+Three individual banks held loans of 210 million in total at the first close and 245 million at the second. An analyst attributes the increase to growth at most of the banks. A later correction changes only the links between the two lists.
+
+1. [Check what each row measures](01-Stratbox/01-Economic-measurement/02-Observation-identity-and-use.md). Would the same registration number on a consolidated report identify an eligible replacement?
+2. [Reconstruct the possible changes](01-Stratbox/03-Comparability-and-geography/06-Bank-identity-and-growth.md). Decide whether most banks grew. Does a statement about the first two banks together survive the correction?
+3. [Find the sentences that need another review](01-Stratbox/02-Publication-and-vintage-evidence/06-Attributing-a-review-to-a-revision.md). For an earlier forecast, [recover the subject and information available at the time](02-Forecast/01-Assumptions-and-information-sets/01-Forecast-claims-and-revisions.md) before comparing the outcome.
 
 ## A short review and a change of recipient
 
