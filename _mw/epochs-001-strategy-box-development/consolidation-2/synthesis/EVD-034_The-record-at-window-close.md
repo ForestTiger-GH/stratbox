@@ -1,0 +1,29 @@
+# Which state did the next window recover?
+
+## Work 05 · Scope
+
+For the local restart reader, SYN-137 §5 and DEC-118. Desktop How 04/01 §§1–5 at ac85e0a9 cover managed refusal, selection, history and lookup. SYN-043 §2 and synthesis/EVD-002 already distinguish the heartbeat and the two uses of active_job. The missing distinction is between a clean shutdown marked resumable, a remembered output, a remembered scenario and the actual restart operation. It changes the decision to repeat a file-producing request.
+
+At Windows V 152986be30a2e0afdf4ad2732f2b3705bcb81e36 use src/stratbox_windows tree 61dd6881f43856ed5645aa0489ee505fa82afffc, Q for presentation/qt_desktop, M for Q/shell/main_window.py and R for runtime/session_runtime.py. Trace every direct call to surface_state and every read or write of runtime_state, last_case_id, last_case_status, resumable, clean_shutdown and active_job. Reverse from the title of the startup notice and from the case lookup. Test references in tests/conftest.py 73 and tests/unit/test_paths.py 38 concern location only. The named handlers converge on one application writer. Static references cannot establish external writers, concurrent observations, installation, event timing or every dynamic call. No need to reopen host design or platform internals.
+
+## Work 06 · Foreground projection at V
+
+Suppose an accepted activation reaches the GUI, the relevant reads and writes succeed in order, and nobody else modifies its runtime record. Exclude the refused pairing of EVD-005. adapters/appdock/runtime_contracts.py 225–250,524–569 accepts an optional runtime_state_ref in the references. runtime/context.py 78–86,110–164,183–211 takes a snapshot from the session client when enabled. R 465–518 reads the session, user, active projection, health and runtime files separately. No session client is created outside activation. With just a session reference the client can be enabled yet R 537–541 saves no runtime file. An absent record can give no state. A malformed object or unsupported major can fail before the window, R 39–81,425–452. Existing history is a separate input.
+
+R 15–36,84–99,301–313,384–452,520–554. Each update reloads or creates a record. The update merges nested fields, then named extension arguments, then remaining arguments. Both update times are sampled at second precision. Equal times do not order writes. The runtime file uses a direct text write at 51–53. Do not infer the replacement rules of the five history files. adapters/appdock/surface_state.py 18–70 supplies explicit defaults even for omitted arguments to update_runtime. Marking running or ended takes a different path.
+
+| Event at M | Selected object and active_job | Case, title and output evidence |
+| --- | --- | --- |
+| 100–126, initial or later scenario | Scenario and empty | Scenario title set, case fields cleared, last outputs empty. Up to twelve recent paths come from the artifact store. |
+| 128–141, inspect a case | Chosen case and current coordinator case if any | Chosen case ID and status. Scenario title cleared, last outputs empty. Active and chosen cases may differ. |
+| 167–188, before submit | Scenario twice | Scenario supplied, no case or last outputs yet. The coordinator can still refuse. |
+| 188–200, after return | Returned case twice | Scenario and case status at the call. Last outputs and recent paths default empty. |
+| 202–220 and 242–256, updates and finish | Finish selects the case and clears activity | Intermediate handlers do not emit this surface update. Finish sends the case status, outputs and the first twelve stored paths at most. |
+
+Q/scenario_coordinator.py 57–76,94–126,140–150 assigns the case before starting the worker and clears the active case before emitting the finish signal. Thread cleanup has its own signal. A recorded job can precede any acceptance. Choosing a different scenario can clear an active indication without requesting cancellation. M 42–73 connects these paths, including selection via case and assignment. After a successful finish, selecting the same case can remove the output list from this record while retaining the same selected case and status. For a case with outputs compare the two adjacent writes. Neither this update nor the scenario change instructs the file owner to delete the result.
+
+Q/main.py 9–47, adapters/appdock/surface_state.py 18–24 and R 543–554. After window construction and show, marking running requests resumable true. After ordinary event loop return, worker shutdown and client close, the normal end requests clean_shutdown true and state_kind shutdown, changes the view to closed, refreshes the heartbeat and leaves resumable intact. That branch makes no comparison with zero or with the case result. The guarded exception paths attempt an unclean mark. An earlier startup failure, severe interruption or failed write need not produce either record. No assertion about a particular exit code or successful final persistence.
+
+M 19–30,75–105 and runtime/context.py 78–86,132–142. Before applying the saved scenario choice, the window uses the snapshot's scenario title, else operation title, else generic text for a readiness notice **only if** the event store is empty. A previous notice can survive without a new one. The snapshot can also affect the workspace selector. The choice itself follows EVD-032 §2. The startup path through runtime/bootstrap.py 114–174 and application/history/persistence.py 32–120 in EVD-002 uses the saved cases and execution references. No path here uses resumable to resume work. A title can be present without an execution and a real delivery can lack a retained title.
+
+For 15 preserve §1's managed caveat, use the field comparison in §5 and route mismatched delivery to §§3 and 6. Reopen for different activation, writer, merge defaults, exit handling, startup selection, recovery or a new observer. No installation or platform compliance claim.
