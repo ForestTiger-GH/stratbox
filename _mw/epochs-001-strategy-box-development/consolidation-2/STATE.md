@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SYNTHESIS
-- Phase Check what a successful provider binding and a favourable reply establish
-- Subject Plugins, qualification and false success
-- Work 12, THEMATIC_RESEARCH_SYNTHESIS
-- Practice Knowledge Engineering & Synthesis
+- Stage CURRENT_STUDY
+- Phase Trace the preflight of one unchanged request across service attachment
+- Subject Plugins and Stratbox, selected role versus requested operation
+- Work 05, CURRENT_STATE_COVERAGE_DISCOVERY
+- Practice Analysis & Modeling
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 037.
 
 ## Established
@@ -16,11 +16,11 @@ Sources/SRC-035 joins 113 issued keys, 112 current representations, seven guides
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-Retain DEC-105 to 147, VRF-114 to 169, coverage/SRC-151 to 176 and coverage/EVD-021 to 023. SYN-137 §2 and 151 §§1–4 distinguish both planned host arrangements from local history, current preview jobs and launch evidence. Synthesis/EVD-039 to 042 lead to Stratbox How 08/03 and 01/01 and Desktop How 04/01. Sources/SRC-036 binds 268 former publication files in G025. SRC-168,169,171,173,175 under coverage with SYN-150,151,153,155,156 account for 38 of the 197 texts at positions 1,2,5,10,11,14,16,17,19,23,24,115,126,143,160,163,171,173,184,186,187,193,196–199,201,233 and 259–268. Recheck MAC-10 and MAC-12 before using a historical result. Verification/EVD-035 and 036, SYN-152 to 154, ENDO-061 and 062, VRF-159,160,162,163 establish the Engine Science returns 01/08 and 03/07. Sources/SRC-037 gives the comparison delta. SYN-155, synthesis/EVD-043 and 044, ENDO-063 and VRF-164 to 167 resolve Stratbox How 05/03. G025 117 remains partial. SYN-156 distinguishes accepted evidence, retained subscription positions, channel confirmation, removal and restore overlap. Verification/EVD-037 and SYN-157 compare the replay evidence kept under two removal rules. ENDO-064, SRC-176 under coverage, VRF-168,169 and DEC-146,147 resolve Plugins Science 02/07.
+Retain DEC-105 to 147, VRF-114 to 169, coverage/SRC-151 to 177 and coverage/EVD-021 to 023. SYN-137 §2 and 151 §§1–4 distinguish both planned host arrangements from local history, current preview jobs and launch evidence. Synthesis/EVD-039 to 042 lead to Stratbox How 08/03 and 01/01 and Desktop How 04/01. Sources/SRC-036 binds 268 former publication files in G025. SRC-168,169,171,173,175,177 under coverage with SYN-150,151,153,155,156,158 account for 44 of the 197 texts at positions 1,2,5,10,11,14,16,17,19,20,23,24,115,126,143,160,163,171,173,183,184,186,187,193,195–199,201,233,240–242 and 259–268. Recheck MAC-10 and MAC-12 before using a historical result. Verification/EVD-035 and 036, SYN-152 to 154, ENDO-061 and 062, VRF-159,160,162,163 establish the Engine Science returns 01/08 and 03/07. Sources/SRC-037 gives the comparison delta. SYN-155, synthesis/EVD-043 and 044, ENDO-063 and VRF-164 to 167 resolve Stratbox How 05/03. G025 117 remains partial. SYN-156 distinguishes accepted evidence, retained subscription positions, channel confirmation, removal and restore overlap. Verification/EVD-037 and SYN-157 compare the replay evidence kept under two removal rules. ENDO-064, SRC-176 under coverage, VRF-168,169 and DEC-146,147 resolve Plugins Science 02/07. SYN-158 §§3–5 separate a resolved role, an offered operation, a preflight verdict and resource lifetime.
 
 ## Next action
 
-Take G025 183,195,240–242 under sources/SRC-036. Compare their complete arguments and adverse cases with direct public owners and the scope of DEC-117. Preserve distinctions among discovery, choice, operational readiness and evidence of an effect. Route uncovered questions through post-theme 10 and the applicable review.
+Use SYN-158 §4, G025 20,119 and DEC-117,138 to delimit current reporting paths. Check the same plan before and after the session exists, including absent, lazy, optional and fixed offers. Establish direct evidence under 06 before any guide change.
 
 ## Open routes
 
