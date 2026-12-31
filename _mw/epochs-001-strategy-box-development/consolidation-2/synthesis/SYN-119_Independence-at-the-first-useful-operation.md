@@ -1,0 +1,43 @@
+# Independence at the first useful operation
+
+**A requirement can disappear from the arithmetic and survive in the entry that exposes it.** Specify the operation, the point of observation and which code, services and retained state are available before comparing two ways to supply a capability.
+
+## 1. Calling the library
+
+Work 12. For SYN-001 B and DEC-080 reconcile the whole assignment in coverage/SRC-119 with synthesis/EVD-013, SYN-014 K8 and L1 and SYN-024 §5 at their stated cuts. The user of the versioned quarterly example needs to tell a blocked import from an inadmissible quarter. Include an observation if it changes the first usable result or the evidence needed for it. Scope ends before assigning implementation units. Compare older interventions only where the changed precondition is explicit.
+
+Take comparable March and June closes of 100 and 260. Hold calendar, unit, request and local interpreter assumptions fixed. The following claims have different witnesses.
+
+| Promise | Required witness | What could defeat it |
+| --- | --- | --- |
+| Identify a library | Resolve its origin and version | A second copy can export the same version. |
+| Calculate a local increment | Obtain 160 with the dates 30 June and 31 March, unit and assessment | A shortened interval or wrong measure defeats the calculation. |
+| Invoke through the supplied SDK | Complete the entry, preview and invocation and read the named outputs | A missing nested Forecast definition can block the entry before any numerical check. |
+| Turn the result into a particular deliverable | Meet the additional data, renderer, presentation and destination obligations | A required resource can be present in a listing and unusable when selected. |
+| Answer another reader after a disconnect | Resolve the accepted subject, authority and retained result | Local arithmetic leaves no such commitment by itself. |
+
+The older domain-only proposal defends a direct caller well. A single bundled installation is also credible. It simplifies selection of compatible definitions and can satisfy the caller while making independent omission impossible. A small dependency count cannot settle the trade. In EVD-013 one SDK import site sits on the path into the whole facade. A fresh process with that dependency missing separates the two promises. The extraction trial in SYN-014 changed the initializer and the client assumptions. Success there cannot clear today's entry. Nor does an eager dependency on definitions mean a forecast file, scenario or actuals must be supplied to calculate a quarter.
+
+A new distribution allowing the same stable caller to obtain the same qualified result with independently absent Forecast, and a separately bound Forecast consumer opening a saved assertion, would change the comparison. Verify each direction separately, including failure and version disagreement. Retain the candidate separate name and limits in SYN-086. No conclusion on installed combinations follows from the static paths.
+
+## 2. Which core answers after an interruption?
+
+Read the old runtime proposal as a list of questions for Engine. In a single-process alternative the same application can own both a task and the user's view. That costs less coordination and may suffice for a local session ending with that process. Now allow the user to close the view while another reader still expects a result. Being able to repeat the calculation cannot answer whether the first submission was accepted. An execution library can know the command graph, checks, checkpoint and returned object. The application answering a later observer needs the accepted request, rights, job state, decisions and result association across that interruption. Installation and process health at the platform boundary establish neither. A local host that retains this evidence could still qualify. This reasoning requires no particular transport.
+
+Contrast SYN-071 and the local continuity observations in EVD-002 and EVD-010. A case, scenario definition, actual run, output and reader's selected row have different lifetimes. Presence, logs, assignments, notifications and an offered action can each lag behind the job. A reader seeing cancel at 62 percent can submit after completion, lose the reply or lack permission by then. Resolve the action against the same attempt and current authority. The card alone establishes none of the three outcomes. Moving a whole application or runtime directory would also move work whose true boundary might be a local view or technical execution.
+
+One common client implementation can centralize interpretation of such outcomes. It also brings a lifetime, release schedule and dependency set into every client. Compare separate bindings against the same conditions for subject, action, omission, refusal and late response. Repeated divergent interpretation in clients that can actually share a runtime would strengthen the case for common code. This comparison preserves the old option to defer that choice.
+
+## 3. What can change on the way to a reader?
+
+Work 10, post-theme reconciliation. Freeze §§1–2, SYN-005 §§1–2, SYN-110 §§1 and 4–5, SYN-116, SYN-117 §§1–4, SYN-118 and EVD-010 to 013 at the cuts of coverage/SRC-119 and this contribution. Compare the same action and the same recipient across B, H, U and E. A changed decision, permission or material observation breaks equivalence. The following three probes delimit transfer.
+
+1. **A state survives a missed transition.** Keep the case identifier, actor, time, status, unit of progress, result and current action visible or retrievable. Remove the animation, swap the palette and return from a stale notification. A user who missed the change still needs to distinguish an active request from a confirmed outcome. A read marker establishes neither approval nor completion. Shared names for colours, type, icons, spacing, duration and easing can make native controls easier to compare. They cannot restore a lost distinction. Compare a keyboard return after filtering, a restored browser view and an interrupted mobile action. Only the Windows findings in the named observations are evidence of an implementation.
+2. **A display choice survives export only under a stated rule.** A proposal to project a screen theme into an artifact and a proposal to choose a report style independently can agree if projection is an explicit input to a resolved report choice. With the report choice and content fixed, switching a window from light to dark must leave the required report observations intact for that claim to hold. A live link can be useful for previews. It imposes a different reproduction obligation on an issued report. A colour change that removes the only indication of forecast status changes meaning. Decimal precision and attribution need their own treatment. A direct caller without a window can still state the report choice. EVD-012 shows why one offered registry cannot predict every writer.
+3. **A service is resolved for a purpose.** Removing an unused optional offer can leave a numerical task intact. Disabling a required role, a failing common factory and a rejected style after selection have different scopes in EVD-013. A second supplier able to render a new file does not establish who wrote a prior file or whether it reached a reader. Apply the original effect test in SYN-005 without retrying that write.
+
+## 4. What to carry forward
+
+Historical proposals share a Windows precedent and a decomposition. A translated name, directory map or repeated rationale adds no independent support. No performance, accessibility, deployment or platform parity measurement follows. Cross-platform evidence would have to preserve the same observable action and result under native recovery conditions. This condition excludes accepting a common screenshot as a test.
+
+Plugins Science 01/02 §§1–2 already gives the directional removal test including a warm process and the joint task. The established Desktop, Engine and briefing readings under DEC-078 and DEC-080 cover progress and issued values. Keep those conclusions. No additional Science article follows merely from historical names or another rendering of a scalar. The current reader still lacks a separate route to the numerical function and the precise reach of the SDK import. Return that gap alone to the versioned Stratbox guide under DEC-001 and DEC-003. Retain common meaning, optional report projection and the narrower package question for the later joint obligation check. Reopen for changed owners or evidence in EVD-013, an additional first operation, a different required client, or a contrary example affecting these conclusions.
