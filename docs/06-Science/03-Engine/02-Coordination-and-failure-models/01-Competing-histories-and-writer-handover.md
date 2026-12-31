@@ -57,3 +57,7 @@ The count assumes a single shared position, complete inquiry after closure and n
 A credible handover therefore depends on evidence of the original scope, outstanding attempts, the accepted history through the transfer and effective exclusion of conflicting older writes. A verified backup can preserve the record through its capture time without supplying any of the later evidence. If the former owner cannot be reached, silence alone cannot establish that it has stopped. Historical reading under permission can remain useful while the right to make the next exclusive change remains unresolved.
 
 A supervised writer may provide the required order with modest infrastructure and long interruptions during absence. A continuously available service can shorten those waits at the cost of operating, protecting and recovering it. Neither arrangement proves the premises by its name. The six-event comparison establishes a distinction between checks, leaving the choice and reliability of any actual arrangement open.
+
+## Related reading
+
+[Determine how many publications must have followed withdrawal](../01-Authority-and-work-lifetime/09-Publication-after-withdrawal.md)

@@ -57,3 +57,7 @@ A positive inquiry settles only the event the evidence covers. Suppose an earlie
 For a **negative** conclusion, ask whether the inquiry covers the right history, the full interval and the relevant effects. A restored copy can omit the end of the history. A complete answer through noon can still precede a delayed request that takes effect at 12:01. Ruling out later execution of the old request requires a further basis before a repeat can be considered safe.
 
 Preserving records and supporting inquiry costs storage and operating effort. If that evidence has expired, a verified historical result may still be useful while the fate of the attempted delivery remains unresolved.
+
+## Related reading
+
+[Check whether several publications could all have preceded withdrawal](09-Publication-after-withdrawal.md)
