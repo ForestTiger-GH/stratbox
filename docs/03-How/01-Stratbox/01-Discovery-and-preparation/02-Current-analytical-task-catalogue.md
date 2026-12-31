@@ -86,6 +86,8 @@ Expect `{'output_format': 'xlsx'}` and `True` for the first pair of prints. The 
 
 The extra plan retains `include_originals_in_zip=True` alongside the fixed format. Expect `False` for the last comparison. The additional argument changes the input to the digest. The workbook route has no ZIP to receive the originals. Keep the requested choices if you need to explain substitutions later.
 
+For an existing result, [check the dated escrow measures and the selected territories](../08-Recipient-verification/04-Current-escrow-history.md). A ten-sheet workbook can satisfy different numbers of obligations on different dates.
+
 ### Where a choice can fail
 
 | Request on the same task | What to expect | Next check |
