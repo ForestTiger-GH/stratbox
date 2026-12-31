@@ -57,6 +57,24 @@ If all crossings are allowed, overlap suffices for these margins alone. Choose a
 
 Other published totals, indivisible contracts, a prohibited crossing, a signed adjustment or a different rounding convention can change the result. A failed test challenges the joint assumptions. It does not locate the faulty line. A successful test leaves the membership question open.
 
+### When a numerical check misses a possible total
+
+A reviewer might try integer multiples of 1/m to check the arithmetic. For these **eight and nine lines**, every integer m of **17 or more** preserves the answer for every pair of lists. Every smaller positive m misses some compatible lists. This bound concerns an artificial search for a witness under the same rounding rule. Actual amounts confined to particular denominations have their own model.
+
+Keep the national list totaling 80. Take two district zeros, five 14s and one 17, totaling 87. The hidden sums overlap from 84 through values strictly below 84.5.
+
+- In fifteenths, each positive district figure can be reduced by 7/15 and each national figure increased by 7/15. Both sides reach 84.2.
+- In sixteenths, the district minimum is 84. The national maximum is 80 + 9 × 7/16 = 83.9375. An extra subdivision has lost the witness. The new grid leaves out most of the old one.
+
+To see the exact limit, work in ticks of 1/m. Each line allows consecutive integers. Every integer between the smallest and largest possible sum is attainable by increasing one entry at a time. If the two lists have a common tick sum, it can also be allocated to unrestricted crossings. Fill one row and one column at a time with the smaller of their remaining totals. At least one of the two is exhausted at each step.
+
+Whenever the continuous test passes, either lower endpoint is at least half a unit below the opposite upper limit. This follows because all endpoints are integers or half-integers and the overlap is strict. Check both directions after moving to ticks.
+
+- **Even m.** The lower endpoints are available. Each upper limit loses 1/m per line because the limit itself is excluded. The largest possible loss on one side is 9/m, at most half a unit from m = 18 onward.
+- **Odd m.** The lower endpoint rises by 1/(2m) per positive line. The upper limit falls by 1/(2m) per line, including zeros. The total loss across the two ends being compared is at most 17/(2m), at most half a unit from m = 17 onward.
+
+Equality after these adjustments is allowed because both adjusted endpoints are attainable. For necessity return to eight 11s against the national 80. The available margin is exactly half a unit, all entries are positive and the excluded upper limit belongs to the nine national lines. Both loss bounds are attained here. Every smaller grid size fails this example. A grid witness always supplies a continuous witness. The possible error runs in the other direction.
+
 ## 3. Six questions about a proposed list
 
 Suppose the district definition has been separated from the figures. Reliable information says the remainder covers sixteen classes in whole sections. A colleague proposes N, O, Q, S, T and U. You can ask whether one specified class belongs to the remainder. Each answer concerns a single unchanged district definition. A trusted complete list would settle the question directly.
