@@ -2,6 +2,8 @@
 
 ## Current library
 
+[Find an action in the SDK](01-Discovery-and-preparation/01-Current-action-discovery.md). Diagnose [an empty search](01-Discovery-and-preparation/01-Current-action-discovery.md#2-diagnose-an-empty-filtered-search), [check a register extraction](01-Discovery-and-preparation/01-Current-action-discovery.md#3-check-one-extraction-against-the-intended-source), [recover a missing requirement](01-Discovery-and-preparation/01-Current-action-discovery.md#4-recover-details-missing-from-a-short-description) or [inspect a prepared request](01-Discovery-and-preparation/01-Current-action-discovery.md#5-inspect-a-prepared-request).
+
 [Check a publication notice](07-Monitoring-and-recovery/01-Current-publication-notices.md) in 26.1229.1437. [Read the dispatch report](07-Monitoring-and-recovery/01-Current-publication-notices.md#4-read-the-dispatch-report), [investigate a blocked queue](07-Monitoring-and-recovery/01-Current-publication-notices.md#5-why-does-the-next-notice-never-appear) or [return after a lost reply](07-Monitoring-and-recovery/01-Current-publication-notices.md#6-return-after-losing-the-reply).
 
 [Open a saved banking form result](08-Recipient-verification/01-Current-banking-form-results.md) to compare the requested and observed subjects. [Diagnose a missing date](08-Recipient-verification/01-Current-banking-form-results.md#3-why-is-a-date-missing-from-the-workbook), [verify an earlier workbook](08-Recipient-verification/01-Current-banking-form-results.md#4-verify-the-selected-workbook) or [return to the notebook](08-Recipient-verification/01-Current-banking-form-results.md#6-return-to-the-notebook).

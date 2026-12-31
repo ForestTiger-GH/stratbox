@@ -6,6 +6,8 @@ Start with the [scientific foundations](06-Science/). Follow a reported amount i
 
 ## Recovering local work
 
+[Find a missing SDK action](03-How/01-Stratbox/01-Discovery-and-preparation/01-Current-action-discovery.md). Check the catalogue, selected source and outstanding conditions before submitting a request.
+
 [Investigate a missing publisher notice](03-How/01-Stratbox/07-Monitoring-and-recovery/01-Current-publication-notices.md). Check the last accepted date, the subscription and the queue before another dispatch.
 
 [Check a saved banking form](03-How/01-Stratbox/08-Recipient-verification/01-Current-banking-form-results.md). Identify the requested banks and groups, investigate a missing date and verify an older workbook after replacement.

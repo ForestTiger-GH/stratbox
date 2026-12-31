@@ -2,6 +2,7 @@
 
 ## Current behavior
 
+- [Action discovery in the local SDK](01-Stratbox/01-Discovery-and-preparation/01-Current-action-discovery.md) explains why an operation disappears and which checks remain after a plan is prepared.
 - [Stratbox calculations and workbooks](01-Stratbox/) cover direct library use and local files in 26.1229.1437.
 - [Publication notices](01-Stratbox/07-Monitoring-and-recovery/01-Current-publication-notices.md) explain how a failed check can leave a valid date and how to read a pending delivery in the local SDK.
 - [Banking form results](01-Stratbox/08-Recipient-verification/01-Current-banking-form-results.md) cover the local SDK and notebook, including the difference between complete publications and missing observations.
