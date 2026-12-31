@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SYNTHESIS
-- Phase Resolve the evidence for authority and visible outcomes
-- Subject Engine and clients, G025 host comparisons
-- Work 12, THEMATIC_RESEARCH_SYNTHESIS
-- Practice Knowledge Engineering & Synthesis
+- Stage CURRENT_STUDY
+- Phase Map what an SDK user can establish when a callback is lost
+- Subject Stratbox execution, optional observation and shared workers
+- Work 05, CURRENT_STATE_COVERAGE_DISCOVERY
+- Practice Analysis & Modeling
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 037.
 
 ## Established
@@ -16,11 +16,11 @@ Sources/SRC-035 joins 113 issued keys, 112 current representations, seven guides
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-Retain DEC-105 to 143, VRF-114 to 163, coverage/SRC-151 to 172 and coverage/EVD-021 to 023. SYN-137 §2 and 151 §§1–4 preserve the two planned host arrangements and distinguish authority, disconnected clients, local history, current preview jobs and launch evidence. Synthesis/EVD-039 to 041 lead to Stratbox How 08/03 and 01/01 and Desktop How 04/01 §5. Sources/SRC-036 binds 268 former publication files in G025. SRC-168,169,171 under coverage with SYN-150,151,153 account for positions 1,2,5,16,17,23,171,184,193,196,197,233 and 259–268. Recheck MAC-10 and MAC-12 before using a historical result. Verification/EVD-035, SYN-152, ENDO-061 and VRF-159 to 160 establish the conditional finding at Engine Science 01/08 about work completed with no connected clients. SYN-153 §§2–4 distinguish replay, service and result access. Sources/SRC-037 gives the Windows search set and the comparison delta. Synthesis/EVD-042 and VRF-161 settle the two local Desktop readings at 04/01 §§1,3. Verification/EVD-036, SYN-154, ENDO-062, VRF-162 to 163 and DEC-142 to 143 establish Engine Science 03/07 about the timing of successful observations.
+Retain DEC-105 to 143, VRF-114 to 163, coverage/SRC-151 to 173 and coverage/EVD-021 to 023. SYN-137 §2 and 151 §§1–4 preserve the two planned host arrangements and distinguish authority, disconnected clients, local history, current preview jobs and launch evidence. Synthesis/EVD-039 to 041 lead to Stratbox How 08/03 and 01/01 and Desktop How 04/01 §5. Sources/SRC-036 binds 268 former publication files in G025. SRC-168,169,171,173 under coverage with SYN-150,151,153,155 account for 30 of the 197 texts at positions 1,2,5,11,16,17,23,24,171,173,184,186,187,193,196–199,201,233 and 259–268. Recheck MAC-10 and MAC-12 before using a historical result. Verification/EVD-035, SYN-152, ENDO-061 and VRF-159 to 160 establish the conditional finding at Engine Science 01/08 about work completed with no connected clients. SYN-153 §§2–4 distinguish replay, service and result access. Sources/SRC-037 gives the Windows search set and the comparison delta. Synthesis/EVD-042 and VRF-161 settle the two local Desktop readings at 04/01 §§1,3. Verification/EVD-036, SYN-154, ENDO-062, VRF-162 to 163 and DEC-142 to 143 establish Engine Science 03/07 about the timing of successful observations. SYN-155 distinguishes authorization, actual effects, optional evidence and platform problem receipts. Its §5 opens the observer return.
 
 ## Next action
 
-Read positions 187,199,201 in sources/SRC-036. Compare SYN-153 and the underlying earlier assertions to distinguish permission, refusal, an uncertain effect and permitted explanations. Then check current resource accounting under verification/EVD-036.
+Use SYN-155 §5 and verification/EVD-036. Inspect the SDK session, observer_status, journal and scheduling owners at 05ed7ed3. Test an early delayed callback, later overflow, diagnosis eviction and a task with a waiting ticket. Separate actual support from timing promises.
 
 ## Open routes
 
