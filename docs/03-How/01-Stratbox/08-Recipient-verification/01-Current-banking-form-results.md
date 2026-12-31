@@ -132,6 +132,68 @@ with DataSpace.read_only(root) as reader:
 
 Check the size from section 1 before loading a large file into memory. The read checks the byte count and digest for that reference. A historical read can use the retained object. A present but changed file can fail verification. Preserve the reference and investigate missing or conflicting material. A similarly named workbook from another run is a different candidate. This check covers one member. Inspect each additional member required for the intended comparison. Even an intact workbook cannot supply an observation excluded from the history.
 
+### Which source field explains a blank in form 802?
+
+For form 802, `REGN` in the workbook identifies a **banking group**. The amount is a stock on the exact reporting date. Two such stocks cannot tell you gross lending during the quarter. Follow these steps for total assets of group 7 on 1 April 2026. Substitute the actual selection and day throughout.
+
+1. Repeat sections 1–4 with `code = "802"`. Check the group in `subjects`, the day in `included_issues`, the issue status and `absent_subjects`. If the group is absent, investigate that gap first. Use the verified workbook from this run.
+2. Open the **third sheet**. In columns A–F match form `802`, date `01.04.2026`, `REGN` of `7`, the saved group label, `IndicatorId` of `f802.14` and code `14`. In columns L–N check `Measure` of `total`, the amount and `thousand_rub`. Expect one row. The first two sheets omit the indicator ID. The 86 indicators have only 74 distinct names. For example, `f802.4.3` and `f802.5.4` share a name.
+3. For the source of the amount, check the selected **observation table**. The model reads `VSEGO` at `STR` equal to `14` for the group in `REGN_GKO`. With a total of 100 and an optional `KORR_P` of 20, use 100 thousand RUB. The adjustment is a separate field. A blank model amount can mean that the field was blank or that the group supplied other codes only.
+
+Here is a read-only check for the example. It uses the SDK helper in this version. Set `day` and `group` to the exact strings from the saved issue and selection. Check the printed size and row count before proceeding. The entire table must fit in memory along with the decoded rows. A row limit can reject a large table but cannot cap the bytes read.
+
+```python
+day, group = "2026-04-01", "7"
+namespace = "cbr.banking_group.registration"
+target = "cbr.reporting_forms.f802"
+if code != "802" or form is None or day not in form["included_issues"]:
+    raise ValueError("Check the saved form and issue.")
+issue = form["issues"][day]
+if (issue["status"] != "processed" or
+        (namespace, group) in map(tuple, issue["absent_subjects"]) or
+        not any((ns, key) == (namespace, group) for ns, key, label in form["subjects"])):
+    raise ValueError("Check group coverage before inspecting a field.")
+tables = [r for r in saved.records_refs
+          if r.member == "form-observations/part-0001.csv"
+          and r.metadata["target"] == target and r.metadata["issue"] == day]
+if len(tables) != 1:
+    raise ValueError("Expected one source table for this form and date.")
+ref = tables[0]
+meta = ref.metadata
+if (meta["schema"] != "source-observations.v1" or
+        meta["writer"] != "observations.csv.2" or
+        meta["source_sha256"] != issue["sha256"] or
+        (namespace, group) not in map(tuple, meta["subjects"])):
+    raise ValueError("Check the source edition, profile and selection.")
+print(ref.key, ref.size, meta["row_count"])
+```
+
+For this example the whole member must exist and pass verification. If the size is suitable, reopen the same run and use its selected reference. This example allows up to 100,000 rows. Choose a lower limit if needed. Even a small requested page would require checking the last row.
+
+```python
+from stratbox.sdk.space.acquisition.records import read_records
+
+with DataSpace.read_only(root) as reader:
+    current = reader.open_result(task, run_id)
+    if current.snapshot_id != saved.snapshot_id:
+        raise ValueError("The selection changed.")
+    chosen, = (r for r in current.records_refs if r.key == ref.key)
+    rows = read_records(reader, chosen, use="source", max_rows=100_000)
+
+group_rows = [r for r in rows if r["subject_namespace"] == namespace
+              and r["subject"] == group and r["reporting_date"] == day]
+hits = [r for r in group_rows if r["source_dataset"] == "main"
+        and r["source_code"] == "14" and r["measure"] == "total"]
+print(len(group_rows), len(hits))
+for row in hits:
+    print(row["value_status"], row["raw_token"], row["value"],
+          row["unit"], row["scale"], row["evidence_ref"])
+```
+
+Stop on any read error, unexpected profile or conflicting match. For one hit, check `RUB` and scale `1000`. Confirm `measure_kind` is `stock`, `period_kind` is `as_of`, `period` equals `day` and `perimeter` is `consolidated_group`. A `reported` zero is an observed zero. The statuses `blank`, `dash` and `missing` preserve distinct source tokens. If there are group rows but no hit, this table lacks the exact input. Keep codes as text. If even the group rows are absent despite the saved coverage, resolve the discrepancy before using the amount. Investigate any disagreement with the workbook, including display precision.
+
+The source `evidence_ref` identifies the table material, record and field. Its digest can differ from the digest of the enclosing archive. You still need that material to inspect the physical field. A saved `form-model/part-0001.csv` contains calculated rows. Saving these is optional with `save_models=True` and off by default. Where present, compare the model reference's digest with the issue's `model_table_sha256`, its metadata `operand_identity` with `meta["dataset_identity"]` and `operand_sha256` with `ref.sha256`. A model row alone cannot recover the source token.
+
 ## 5. Review a new request
 
 Use a separate session after the reader closes. The example assumes an existing writable local space with the necessary inputs and dependencies. It uses the proposed options from section 2. The normal session takes the writer role even when offline. This example stops at review.
