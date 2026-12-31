@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Check the joint reading of a revised forecast
-- Subject Who accounts for the increase when a division changes its convention?
-- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
-- Practice Evaluation, Verification & Challenge
+- Stage SYNTHESIS
+- Phase Reconcile the early product decomposition
+- Subject Which meanings and decisions still require owners?
+- Work 12, THEMATIC_RESEARCH_SYNTHESIS
+- Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 020.
 
 ## Established
@@ -16,11 +16,11 @@ Verification/EVD-025 and subsequent coverage through SRC-124 account for the res
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-Coverage/SRC-125 records the Forecast Science 02/03 candidate and both entries at docs a1533523481f5329930eb5e88237c0aa585ed287. The candidate contains 126 Science articles and 31 tasks. DEC-091 only admits the scope.
+DEC-087 to 092 and VRF-094 to 098 cover release recovery, the quarterly lookup and Forecast Science 02/03. At docs a1533523481f5329930eb5e88237c0aa585ed287 there are 126 Science articles, 31 Science tasks, five other articles and 13 guides. Inputs compared in SRC-020 and VRF-098.
 
 ## Next action
 
-Read the two tables from the edition itself. Derive the permitted pairs by a different method, including zero, one and unrestricted switches and the tolerance boundary. Check the reviewer task and both directions in SRC-125. Compare the edition with 7d52319c5c6e8477a0af49a461d7ece4ff0d38f6. Return a failure to 16.
+Use DEC-092 and sources/SRC-003 to read IN-0018 blob 8eafe0b9c74582d721ce24cdd67d010e6975cda5 from line 1 through 2984. Compare the historical model to DEC-088, ENDO-001 to 004, SYN-001 and verification/EVD-025. Keep operating rules and knowledge ownership separate. Preserve the return to actual missing reader tasks.
 
 ## Open routes
 
