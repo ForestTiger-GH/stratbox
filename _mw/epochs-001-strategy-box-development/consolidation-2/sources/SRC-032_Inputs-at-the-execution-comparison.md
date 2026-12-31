@@ -1,0 +1,5 @@
+# Inputs at the return to application execution
+
+Work 09 at 2593a33f373a51f26bf6c3573095d138bddc3ba5. All 6,589 files, 229,540,578 bytes. Compare paths, kind, mode, object and size in both directions. From SRC-031 twelve additions, four changed entries and no removal. The additions include Stratbox How 08/02. Its three navigation entries and the checkpoint changed. The other additions are program records. Publication 158 files, 1,508,123 bytes. Program 752 files, 6,887,032 bytes. Against R27 the 335 new files and 18 changes include the precedence change at a3147401. No other changes outside the authorized paths.
+
+Recheck all forty initial groups with 5,661 leaves, all 566 predecessor keys and 549 internal comparisons with the two previously classified differences. Match 113 intake keys to the same 112 live research entries including seven navigation files and G016 through 027. Keep IN-0112 as the replacement. Research, package and tests trees match SRC-031. Windows V, both methods and the comparison heads of SRC-024 unchanged. Recheck on material transitions, including the research tree under existing names. Apply SRC-025 if any relevant change arrives.
