@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Review the proposed Science owner of a claim from partial tests
-- Subject Does a consumer need a separate derivation after changing a reader?
-- Work 14, KNOWLEDGE_PRODUCT_ARCHITECTURE_REVIEW
-- Practice Evaluation, Verification & Challenge
+- Stage SCIENCE
+- Phase Form the conditional deduction for replacement readers
+- Subject Evidence for one untested combination of three settings
+- Work 16, SCIENTIFIC_KNOWLEDGE_CORPUS_ASSEMBLY
+- Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 024.
 
 ## Established
@@ -16,11 +16,11 @@ Verification/EVD-025 and subsequent coverage through SRC-137 account for the res
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-DEC-101 covers six publication inquiries, DEC-103 the two feeds and DEC-105 the 192 standard and three temporary actions. At SRC-024, docs a8dd359c24c4255cd943ec8bd7a579b37e70102b with 128 Science articles, coverage/SRC-137 and SYN-129 assign IN-0021. Synthesis/EVD-026 separates reuse of a procedure, a live observation and a completed result. Keep the current guide question open. Verification/EVD-028 and ENDO-048 propose Plugins Science 01/05.
+DEC-101 covers six publication inquiries, DEC-103 the two feeds and DEC-105 the 192 standard and three temporary actions. At SRC-024, docs a8dd359c24c4255cd943ec8bd7a579b37e70102b with 128 Science articles, coverage/SRC-137 and SYN-129 assign IN-0021. Synthesis/EVD-026 separates reuse of a procedure, a live observation and a completed result. Keep the current guide question open. VRF-117 and DEC-106 admit ENDO-048 for a Plugins Science article.
 
 ## Next action
 
-Challenge ENDO-048 against extending 01/01 and the different problem of Stratbox 07/08. Hold the list of tests and grants fixed. Check changes of error assumptions and the price of testing the intended case. Record verdict and admission separately.
+Use verification/EVD-028, SYN-129 §4, ENDO-048 and VRF-117. Compare an unavoidable failure with numerical cancellation, exact with bounded comparisons and direct with indirect checks. Preserve the existing quarterly and compatibility owners and send the fixed edition to 18.
 
 ## Open routes
 
