@@ -2,6 +2,8 @@
 
 For Strategy Box Windows 0.2.1, [follow a local case](04-Local-history-and-restart/01-Current-local-continuity.md) from launch through an offline request to the returned files. The guide identifies the specific core revision used for this example.
 
+In the [Windows forecast editor](03-Editing-and-inspection/01-Current-forecast-editor.md), check [which period is selected](03-Editing-and-inspection/01-Current-forecast-editor.md#2-which-period-is-under-the-cursor) before pasting. If the file contains an earlier amount, [compare the two export buttons](03-Editing-and-inspection/01-Current-forecast-editor.md#4-which-version-will-the-button-use) and [locate the year in the workbook](03-Editing-and-inspection/01-Current-forecast-editor.md#5-what-did-the-workbook-contain).
+
 If Desktop exits before it opens, check [managed startup refusal](04-Local-history-and-restart/01-Current-local-continuity.md#managed-startup-refusal). The same exit code can also accompany a completed diagnostic.
 
 If a diagnostic passes with a failed check, [compare the two success rules](04-Local-history-and-restart/01-Current-local-continuity.md#when-a-diagnostic-passes-with-failed-checks) before relying on a workspace or repeating the check.

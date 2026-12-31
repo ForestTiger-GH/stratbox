@@ -2,6 +2,7 @@
 
 ## Current behavior
 
+- [The Windows forecast editor](04-Desktop/03-Editing-and-inspection/01-Current-forecast-editor.md) lets you check which document and revision the panel will export and why the yearly columns move.
 - [Saved forecast revisions](02-Forecast/) explain how to inspect a local Python calculation and which details remain in a filtered export.
 - [Frank RG regional observations](01-Stratbox/08-Recipient-verification/03-Current-Frank-RG-observations.md) show how to check the individual dates and recover a retained table from a named request.
 - [Regional credit records](01-Stratbox/08-Recipient-verification/02-Current-SORS-records.md) explain which SORS tables a local read checks and why the same execution label can lead to different editions.

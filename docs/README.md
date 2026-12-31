@@ -6,6 +6,8 @@ Start with the [scientific foundations](06-Science/). Follow a reported amount i
 
 ## Recovering local work
 
+[Check the forecast selected in Windows](03-How/04-Desktop/03-Editing-and-inspection/01-Current-forecast-editor.md). The draft can show 115 while the selected revision still exports 110. Both buttons can replace an existing file.
+
 [Check a local forecast workbook](03-How/02-Forecast/02-Calculation-and-revision/01-Current-local-forecast-revisions.md). A sealed export can show an earlier draft counter and include checks for a scenario missing from the main table.
 
 [Check a Frank RG regional comparison](03-How/01-Stratbox/08-Recipient-verification/03-Current-Frank-RG-observations.md). Both dates and both regions can appear in the result while neither region has two balances.
