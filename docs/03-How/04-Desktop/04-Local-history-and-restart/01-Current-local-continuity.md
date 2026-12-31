@@ -15,6 +15,7 @@ This guide covers local foreground work in Strategy Box Windows `0.2.1` at `4348
    Distinguish a background switch from a publication check.
 4. Cancellation and the effect of closing the window.
 5. Restart, interrupted cases and missing references.
+   Trace a workbook that remains after the case disappears.
    Interpret a session marked resumable after a clean exit.
 6. Result coverage and verified file opening.
    Match a step to its workbook when their operation IDs differ.
@@ -278,6 +279,26 @@ For an operator with access to the original analytical workspace, the core looku
 Desktop stores its five history files under `runtime/history` in the managed application storage area, or under `.stratbox_windows/system/runtime/history` relative to the standalone development root. This location is separate from the analytical profile used for core lookup. Check the original storage selection if the history looks empty.
 
 The five history files are replaced separately. A damaged list can appear empty, a malformed row can be skipped and a missing case ID can be regenerated. A missing case, event or assignment therefore cannot rule out a core run. No single save covers both histories.
+
+### Why is the workbook listed without its case?
+
+**The workbook record can survive even if Desktop skipped the case.** If the missing entry matters, ask an authorized operator to preserve the original history before another save. Even opening a review assignment or closing an idle window can save the lists. The next successful replacement of `cases.json` writes the cases that remain in memory. An omitted entry can disappear from that file too.
+
+In a preserved copy, look for the original `case_id` in `cases.json`. Suppose the case has status `warning` and an interrupted step. Check its `execution` field.
+
+| What was saved | What can happen on startup |
+| --- | --- |
+| A valid execution view with phase `interrupted` | Desktop checks this case. With the workspace and client available it can look up the run. A finished view on the same warning would skip that check. |
+| No field, `null` or a list | The warning survives without the execution view. The interrupted step alone does not trigger a lookup. |
+| An object with an absent or unsupported `schema` | Desktop skips this case. Other cases in the same list can survive. This reader expects `stratbox-windows.execution/1`. Missing required fields inside that version can also prevent loading. |
+
+If the same case ID appears twice, the last entry that can be decoded wins, even if its creation time is earlier. Treat conflicting references as unresolved. A missing ID can be replaced during loading, leaving earlier references under the old identity.
+
+1. In the drawer, check whether **Artifacts** shows all records or only those for a selected case. The unfiltered list can still include the workbook. Selecting a missing case can leave a previous filter in place.
+2. In `artifacts.json`, check the local case and scenario IDs. Follow [the step and file identifiers](#why-do-the-operation-ids-differ) where available. A saved analytical delivery can still carry `delivery.execution` with the workspace, kind, task, run and output scope. Use it as a lead for [the original delivery check](#which-run-supplied-the-file). A matching file alone cannot restore the card or establish what the user saw.
+3. For [a history export](#7-history-access-and-revoked-observation), consider a reader allowed to see only this case. If the case was skipped, even the first page can say `total_cases=0` and omit both the event and the workbook. If the warning survived without a view, the export can include the workbook with no run ID on the case. The exported file entry itself omits the run reference.
+
+Keep a missing case separate from an unverified file. If the original run cannot be identified, leave the outcome open and refer it for authorized review before repeating the request.
 
 ### Does resumable mean the run will continue?
 

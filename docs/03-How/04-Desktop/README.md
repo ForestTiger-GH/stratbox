@@ -22,6 +22,8 @@ If a warning seems to have disappeared, [check the case and the log preview](04-
 
 If an escrow run stopped, [check how far cancellation reached](04-Local-history-and-restart/01-Current-local-continuity.md#did-the-stop-reach-the-calculation). A workbook can survive without its archive. Before another run, [compare the saved choices and current directory](04-Local-history-and-restart/01-Current-local-continuity.md#what-will-the-next-request-include).
 
+If a workbook remains but the card has gone, [check which record survived](04-Local-history-and-restart/01-Current-local-continuity.md#why-is-the-workbook-listed-without-its-case) before another save. A history export can omit both.
+
 If the session looks resumable after shutdown, [interpret the last activity record](04-Local-history-and-restart/01-Current-local-continuity.md#does-resumable-mean-the-run-will-continue). Selecting the same case again can clear the list of outputs in that record.
 
 If the live view is gone, start with [restart and case identity](04-Local-history-and-restart/01-Current-local-continuity.md#5-restart-and-interrupted-history). If you have a file, check [coverage and handoff](04-Local-history-and-restart/01-Current-local-continuity.md#6-result-coverage-and-file-handoff) before treating it as the result.
