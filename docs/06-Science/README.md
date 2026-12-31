@@ -90,6 +90,8 @@ An analyst knows that two cells add to 5.6. The [intersecting totals](01-Stratbo
 3. A participant sees the original assessment at position one and a comment at three. The correction at two may still be missing. [Combine the observations on two devices](05-Mobile/01-Intermittent-connectivity/02-Reading-progress-across-devices.md) before drawing a conclusion about exposure.
 4. A provider [validates the retained representation](06-Plugins/02-Provider-guarantees-and-limits/02-Conditional-validation-of-a-retained-source.md). The only copy then disappears before the participant can read it. The earlier calculation and the response can both be genuine. A fresh check of the underlying material still lacks its input.
 
+In a separate assessment, a balance rises from 100 million to 120 million in two years. The forecast of 11% each year beats 9% under either of two reported balances at the intermediate date. [Could a third estimate reverse the ranking?](02-Forecast/01-Assumptions-and-information-sets/06-Annual-growth-after-a-balance-revision.md) Check the annual losses and then compare the two-year predictions.
+
 ## The report looks unchanged
 
 A returning analyst sees day D, an index of 99.2, a total of 160 and an earlier notice that a watch was enabled. Hold all four visible facts fixed.
