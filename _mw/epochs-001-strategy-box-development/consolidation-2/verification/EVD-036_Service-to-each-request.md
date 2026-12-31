@@ -1,0 +1,24 @@
+# Which eligible request actually received service?
+
+Work 22 at ff8e2c68112cd41170f2a220bf3a9c7bc20193e9. Autonomous challenge under DEC-141, SYN-001 and the assembly contract. Progress messages permitted. No expert query, external trial or wait. Test the analyst's inference from regular work on a shared service to a bound on the next observation of each series. Compare the operator's possible explanations with no new permissions. Stop after searching the editions below, testing individual service, eligibility, timing, interruption, recovery information, changing membership and downstream delivery, and routing every material signal in this inquiry. No claim about all conceivable explanations.
+
+## 1. Locate the strongest earlier answers
+
+Use sources/SRC-035 to 037. On the full text of each of 162 publications, 197 G025 Markdown files and the 103 records SYN-115 to 152 and DEC-076 to 140, test the following expression case insensitively with lines kept separate.
+
+```text
+\bstarv\w*|\bfair(?:ness|ly)?\b|overtak|bounded wait|service opportunit|never (?:start|get|reach|receiv)|permanent (?:delay|postponement)|\bround[- ]robin|unbounded (?:wait|delay)|wait (?:indefinitely|forever)|priority queue|queue.*(?:delay|priority|^.*retri)|oldest (?:job|eligible|pending)
+```
+
+This locates 11 publications including ten of 135 Science articles, G025 positions 114,117,151,163,167,178,182,196,206,211,214,218,220,232,239,249,252,257 and SYN-125,127,141,144. The recent decision and synthesis providing the question are direct inputs. A lexical hit on a missing start, an older trigger, an overtaken conclusion or competition between unrelated workloads need not bear on repeated attempts. Conversely the nearest article about a missed revision can matter without any hit. Follow these semantic routes regardless of the vocabulary.
+
+- In SYN-153 §3 one of two eligible dispatches can always be chosen first. In SYN-141 §3 the needed pair of resources never becomes free together. Give both requests the resources separately, fix two distinct obligations and grant each an actual attempt in every accounting period. Both earlier explanations have now been removed.
+- G025 117:21–22,167:70,196:222 distinguish waiting tickets, an immediate local refusal and unresolved host fairness. In 214:139–146 and 239:166 a recurring observer can compete with other work. In 257:55–69,107–131,180 review scope, queue alternatives, expiring freshness and unresolved load and quota choices. Compare the earlier and later arguments in SYN-154. Historical vocabulary cannot measure the next eligible read in the current package. Return the actual waiting ticket and resource rule to 06. No new complete reading claim for the other G025 sources.
+- Engine Science 03/01,04 allow an item to lack room. Even a group that fits can fail to make durable progress. The fixed-order pass proof assumes no failures. In 03/06 the workers have separate information about their proposals. Give a single planner all proposals and capacity to settle the schedule and withhold only the future outage. In 02/07 a shared outage explains groups of failed dependencies. Vary when the same outage falls relative to successive uses.
+- Engine 01/03 counts due checks. Hold those and the actual attempts fixed. In 01/04 a failed visit can lengthen the gap between reliable observations within a finite horizon. Remove the known good endpoints and repeat a loss at the same relative time. In 01/05 an observation, an effect and its proof can each meet different deadlines. Ask first about the observation. In 01/08 work can continue without contact. Grant a continuously connected client and the timing problem remains.
+
+## 2. Scope of the surviving question
+
+Match the two plans on the number, absolute times and cost of attempts and even the number of successes per period. Only the name receiving each opportunity changes. Repeating one outage can prevent all observations of a single series. A reliable return can affect the next schedule. A missing reply, different quota definition or shifting outage can undo the improvement. With no constraints on new arrivals, available time or other failures, even the first opportunity has no general finite bound.
+
+This is a missing comparison across the existing resource, observation and timing arguments. Return the bounded deduction to 10 and placement to 13. No new empirical topic needed for this comparison. Actual latency, reliability of diagnosis, feedback delay, installation policy, permissible disclosure and tolerance of a missed revision remain separate evidence or owner questions. Resolve any later request for an operating threshold there before using it. No specialist premise outstanding for the finite arithmetic. Reopen for a prior equivalent answer, changed evidence, consumer, schedule or failure boundary.
