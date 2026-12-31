@@ -1,0 +1,19 @@
+# Which completed observations can reduce the next allowance?
+
+Work 10, post-theme reconciliation at 3c5ef8b8e68470c20a4aab0422cc0356ddc4f8f4. Use SYN-001 H,O,V with E,U,B. Scope is SYN-189 and EVD-055 on an uncertain repeat, SYN-187,188 on whole deliveries over time and SYN-184 on the cost of unresolved responses. The publication comparisons in ENDO-087 identify prior derivations. The old studies, their later quotations and the illustrative trigger are related evidence. The Windows path supplies a control case with no observation at all. The new comparison is deduction on invented inputs.
+
+## 1. Which earlier event can count?
+
+An operator wants to satisfy two checks of each source, one by a review time and one at or after it. Use a completed read at the shared boundary for both only if both purposes accept that very event. A snapshot from a retained package may support a historical calculation, yet fail to show any check at the time owed. An admitted job may explain why a new check would be redundant, yet establish no completed observation. A notice can appear despite the absence of both. If a repeat risks a second release or other protected change, accounting for the old effect comes first. The comparison below instead uses repeatable observations with independent authority.
+
+Assume that two earlier checks are known to have succeeded for different sources. The missing information is the pair of names. A reliable report of two reservations, two jobs still running, two successful checks of the same source, or two notices would not support that premise. Nor would complementary check results tied to editions the two consumers cannot use. In those cases return to the original evidence. Counting two missing replies as two interchangeable completed checks is unsafe in both directions.
+
+## 2. Why cost changes before an answer expires
+
+An archive inquiry can choose a package containing several necessary members. The earlier preservation calculation assumes those packages are already available. Two requests for the same check in different orders can sometimes share an event. The order calculation leaves the capacity at a specified instant open. Here the permission to share is local to one time. The only reader can use that time for just one source. Even an unambiguous late reply can no longer change which checks were made in earlier turns.
+
+Consider four sources and seven remaining opportunities. The first duty includes earlier qualifying reads and turns 1–4. The second includes turns 4–7. If any two sources may already have the first duty satisfied, an answer before turn 3 leaves two early opportunities and one of them can serve both duties. Five more reads suffice. If the names arrive only before turn 4, every choice of just two sources in the first three turns could duplicate the two completed checks. Three distinct early reads and all four later reads are then necessary in the worst case. The total is seven. If the possible prior pairs are two disjoint pairs, taking one from each early leaves one unresolved name in either history. Six suffice.
+
+Test whether these bounds are sharp, which partial evidence really helps, and whether waiting even one more turn can lose every saving across other sizes. Compare a delayed exact answer with a known count, a smaller set of alternatives, prior acceptance alone and two genuinely distinct observations at the boundary. Treat the budget as a guarantee over all compatible histories under one choice before the names arrive. Solving each history after seeing it gives a lower bound. It can miss the cost of deciding first.
+
+Return to the evidence owners on changes in reader capacity, time boundaries, reported population, release rights, expiry or cost of inquiry, input edition, sequence of arrivals or permitted reuse. No physical service, scheduler preference, retry promise or authorization follows.
