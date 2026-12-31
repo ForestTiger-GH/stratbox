@@ -16,6 +16,8 @@ Start with the [scientific foundations](06-Science/). Follow a reported amount i
 
 [Find the missing month in a source cascade](03-How/01-Stratbox/05-Execution-and-evidence/02-Current-source-cascade-results.md). Two datasets can answer three requests when an optional issue fails.
 
+[Investigate a quiet progress display](03-How/01-Stratbox/05-Execution-and-evidence/03-Current-execution-observations.md). Check a local action, look for a missed update in the journal or explain why a free worker stays idle.
+
 [Read the work counts for a run](03-How/01-Stratbox/05-Execution-and-evidence/01-Current-work-accounting.md). Trace an apparent saving to a shared call, a completed result or a saved workbook.
 
 [Find a missing SDK action](03-How/01-Stratbox/01-Discovery-and-preparation/01-Current-action-discovery.md). Check the catalogue, selected source and outstanding conditions before submitting a request.
