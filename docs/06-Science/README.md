@@ -230,6 +230,7 @@ After a restart the desktop shows four jobs ended out of six and three timely de
 1. [Check which local files survived](04-Desktop/02-Feedback-and-error-recovery/06-Interrupted-saves-of-local-history.md). Even matching labels at the ends of the save can conceal a replacement in the middle. If every label matches, [check the original capture](03-Engine/02-Coordination-and-failure-models/04-Consistent-snapshots-and-replay.md) as well.
 2. [Reconstruct the reporting population](03-Engine/01-Authority-and-work-lifetime/05-Delivery-by-a-deadline.md). With the same six orders and cutoff, at least one order must qualify on both counts. Replace one member in the second population. Now the two positive lists can be disjoint.
 3. Return to the six orders in the delivery example. At 10:15 recover a receipt for C proving acceptance at 09:59. Which conclusion about the 10:00 deadline changes? Before sending anything again, [identify the effect still in doubt](03-Engine/02-Coordination-and-failure-models/02-Transfer-and-notification.md).
+4. An operator asks why a correction produced no alert. Two providers agree on how far each subscription progressed and each retains five decisions. [Which exclusions can both still check?](06-Plugins/02-Provider-guarantees-and-limits/07-Replay-evidence-under-a-shared-limit.md) Try a refresh that adds no decision.
 
 ## A better fit and a larger error
 
