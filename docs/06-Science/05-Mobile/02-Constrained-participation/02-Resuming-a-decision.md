@@ -71,3 +71,4 @@ Under uncertain current authority, an independently permitted historical lookup 
 - [Delayed notices and current permission](01-Delayed-notices-and-current-permission.md)
 - [The scope of a review decision](../../02-Forecast/03-Revision-and-agreement-semantics/01-Scope-of-a-review-decision.md)
 - [Coverage of a bounded result view](../../04-Desktop/02-Feedback-and-error-recovery/02-Coverage-of-a-bounded-view.md)
+- [Reading figures and their qualifications together](../../04-Desktop/01-Analytical-interaction/10-Reading-figures-and-their-qualifications-together.md) shows how three matching pairs from different editions can reverse a result.

@@ -84,3 +84,4 @@ A recovered note about the first edition still qualifies attempt 17. Attempt 18 
 - [Delayed feedback and local history](01-Delayed-feedback-and-local-history.md) follows an answer after two changes of focus.
 - [Coverage of a bounded view](02-Coverage-of-a-bounded-view.md) examines a missing entry even when a page appears complete.
 - [What a progress indicator measures](08-What-a-progress-indicator-measures.md) tests the other attempt's claim about completion.
+- [Reading figures and their qualifications together](../01-Analytical-interaction/10-Reading-figures-and-their-qualifications-together.md) finds every position that shows the complete comparison.
