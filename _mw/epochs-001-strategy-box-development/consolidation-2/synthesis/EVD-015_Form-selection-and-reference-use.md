@@ -1,0 +1,39 @@
+# What the form caller actually selects
+
+For SYN-120 under DEC-081. Work 05 located the historical package census, reference registries, domain helper, catalogue task, form-specific selector, numerical request, workbook and notebook feedback. Work 06 follows one operation from its options to a possible missing value. Use H0 e968853572676d8e5d963607d1f0cb50ff8f20b7 from IN-0010 and the cut in sources/SRC-019. Resolve current package paths below under `src/stratbox/`. Reference tree a0a8c63f1177d409f913414d906536b955f68a1e and SDK analytical forms tree fcb23cee2dbb80ed76ec90842d80bf2ce9466924 match S. Path counts, parsing declarations as data and following branches are static observations. No installation, execution, publisher query or real subject assignment.
+
+## 1. Which inventory survives?
+
+At H0 split recursive regular file entries by top level. Of 285, source accounts for 212, tests 28, documentation 18, examples 13, work 8, scripts 2 and root files 4. In the source package count Python files in base, common, text, registries and macrobanks. The counts are 42, 3, 2, 4 and 126. The last group occupies 898,784 bytes. Its restoration subtree accounts for 54 files and 470,473 bytes. The other five named subtrees in IN-0010 lines 122–136 account for 71 files together. The package initializer supplies the remainder.
+
+In the 28 test files count function definitions with a name beginning with `test_`, including nested definitions. Partition by path. Restoration has 76, reporting forms 31, industries 22, and imports, examples and runtime one each. In the old collector and delivered-report registries, count constructor expressions for `CbrFileRegistryItem` and `FrgFamilyRule` under `macrobanks/cbr_file_collector` and `macrobanks/frg`. There are 41 and 14. These counts cannot establish how many sources responded, which layouts were usable or which tests passed.
+
+The old `macrobanks/cbr_forms/models/form802.csv` and current `domains/russia/cbr/calculations/reporting_forms/models/form802.csv` have identical blob c41d8c032b5ab6320510f534617d579cee320896. With the header excluded, all 86 rows have dataset `main` and all 86 IDs are distinct. A current subject selector still needs separate evidence. Old absence claims also expire. Compare today's `tests/unit/macrobanks/` files for industries 0104a issuance and 0105a debt, escrow operations and CBR publications, plus `tests/domains_target/frank_rg/test_captioned_matrices.py` and `domains/russia/frank_rg/README.md` 1–12. They supply additional cases and an explicit limit on interpreted layouts. Test presence alone proves no published number. Compare root `pyproject.toml` 5–33 and 37–54 at the later cut. The declarations include Python from 3.11, empty base dependencies, optional groups and a licence reference. A historical list of omissions cannot describe that edition.
+
+## 2. Which list is consulted?
+
+Compare all non-Markdown payloads of H0 `registries/_resources/` to current `shared/reference/` by Git blob and length. All seven have matches. For each of banks, okved2 and geography compare the entire resource directory apart from its manifest with that manifest. Recalculate lengths and SHA-256 on raw bytes. The respective 4, 3 and 4 required assets have distinct roles within their bundle and sum to 144,959, 267,352 and 149,766 bytes. No extra payload. Each bundle has null publication and applicability dates in the top-level declaration. This corroborates the byte comparison in SYN-042 §3. It cannot date a legal population. The auxiliary parsing counterexample there remains open.
+
+Read `shared/reference/banks/registry.py` 24–128 and 141–174 with `names.py` 117–144. Official lookup, alias recognition, enabled membership and historical rank answer distinct questions. An exact alias outcome requires a known term and can mean unchanged spelling. It is insufficient to identify a registration. The legacy profile helper in `domains/russia/cbr/calculations/reporting_forms/banks.py` 23–96 is a plausible alternative place to look. Follow the actual SDK entry before substituting its profile.
+
+At `sdk/analytical/catalog.py` 232–249 the task accepts banks, groups and form overrides. In `sdk/analytical/forms/selection.py` 9–60 compare the literal tuple DEFAULT_GROUP_IDS with the registration strings in `shared/reference/banks/_resources/selections/cbr_legacy.csv` blob 8b0801be555d73ca67b1321d798cd52d64b2f535, decoded as UTF-8 with optional signature and sorted by integer sort rank. The ranks are 1 to 15. Both sequences match in every position and have 15 distinct numbers. The bank list has 15 distinct labels. Intersect the two number sets and obtain 15. Intersect pairs of namespace and number and obtain zero. Neither calculation says which banks belong to which group.
+
+When banks are omitted the selector opens the CSV directly before resolving each form. No call to the manifest verifier occurs in that read. A missing CSV can therefore obstruct even the selection of only form 802 with an explicit group or an override. The unused bank questions and the physical prerequisite diverge. This does not establish whether an earlier caller verified the package.
+
+## 3. When can identical counts conceal a different request?
+
+Use `sdk/analytical/forms/banking.py` 75–82 and 447–503 and the selector above. Assume valid, nonempty lists when supplied and readable defaults. Without an override the possible selections are as follows.
+
+| Form | Neither list supplied | Banks only | Groups only | Both |
+| --- | --- | --- | --- | --- |
+| 101, 102, 123, 135 | Default banks | Given banks | Default banks | Given banks |
+| 802 | Default groups | Default groups | Given groups | Given groups |
+| 805 | Default groups | Given banks | Given groups | Given groups then given banks |
+
+A non-null override replaces the choice for that form. Unknown form keys are rejected. An empty resulting selection fails. For an ordinary triple, positive ASCII decimal text such as `007` becomes `7`. A prebuilt choice must already carry canonical digits. Within a form, repeated scoped keys or repeated presentation labels fail. A bank and group can share the same digits if both are admitted and their labels differ. These tests establish distinct choices, not a relationship.
+
+At `sdk/notebook_tasks.py` 181–189 for a new banking request the printed selection summary counts rows by namespace per form before preparation. The selector itself returns ordered triples of namespace, number and label. Replacing bank 7 by bank 8 under the same form leaves the printed count unchanged. Compare the selected triples to detect that change. Changing only order or label can change the product even though it preserves the numerical request. In banking 182–220, 254–298, 354–368 the numerical basis uses sorted scoped choices with labels removed. The workbook parameters again include the original choices.
+
+Finally trace banking 50–55, 267–281 and 308–399. Assume a closed, nonempty expected calendar, each issue processed, each valid source table lacking every requested subject, no retained model and no other failure. The empty selection marker survives for the issue. The form has complete publication coverage, no included model, `no_selected_observations` and unavailable numerical coverage. Partial absence with a successful workbook can instead leave numerical coverage partial. Compare assertions at `tests/integration/space/test_banking_forms_reuse.py` 236–244 and 377–419. These paths make the error in using publication coverage as a denominator observable without attributing a zero to any subject.
+
+Recheck an altered caller, resource access, validation order, basis, calendar or report status at its own owner. This study stops before proving issuer identity across dates or qualifying a released workbook. Those are different tests.
