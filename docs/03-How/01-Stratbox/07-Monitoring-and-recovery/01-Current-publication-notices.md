@@ -29,7 +29,7 @@ if feed in available:
         print(sub, entry["start"], entry["checkpoint"], entry["pending_count"])
 ```
 
-These calls request no new publisher observation or dispatch. Inspect the entries only within the authorized audience. The compact row can show the last accepted day and current status. With no saved row the status is `waiting`. The details supply operational evidence. Match the subscription identifier to the original report and check its `route`. The starting position, preparation checkpoint and number of pending items answer different questions. Separate reads can describe different moments.
+These calls request no new publisher observation or dispatch. Inspect the entries only within the authorized audience. The compact row can show the last accepted day and current status. With no saved row the status is `waiting`. The details supply operational evidence. Match the subscription identifier to the original report and check its `route`. For the identifiers behind a count, use the local queue check in section 5. The starting position, preparation checkpoint and number of pending items answer different questions. Separate reads can describe different moments.
 
 Groups follow the declaring publisher domain. With the standard catalogue, `russia` includes the forecast index, the DOM.RF archive and the Moscow Exchange trading results. The `world` group includes the J.P. Morgan research index. Confirm membership in the active catalogue. A valid group with no active feeds returns an empty selection. A misspelled group such as `WORLD` is invalid. Asking for an individual status outside the selected group fails. Omitting the group can include additional ungrouped publishers.
 
@@ -100,6 +100,28 @@ With delivery enabled, the dispatcher takes one page of pending items ordered by
 Now follow just one subscription. X and Y are pending, in that order. X has a retained rejection. With `max_deliveries=1`, a pass can report X rejected and leave both items pending. The next pass starts with X again. As long as that state persists, Y never enters the selected page. The same issue arises if an unresolved X repeatedly returns `unknown`. Clearing one item in a pass does not refill the page in that pass.
 
 Compare the identifiers across reports, the pending count and the original limit. A repeated X alone cannot prove why Y was missing. Confirm Y was actually prepared if that conclusion matters. A larger limit could reach Y and other items on every selected route. It cannot settle X. Review the rejection and whether later deliveries may proceed independently before changing the scope.
+
+### Is the expected item in this queue?
+
+Two pending items could be X and Y or X and a different message. The count in section 1 cannot decide. For this local profile version, an operator with permission to inspect the underlying queue can use its state provider. These reads load message contents into memory. The example returns only the journal positions and identifiers. Keep those within the authorized audience too. If access is limited to the status panel, stop at the count.
+
+```python
+def pending_notice_keys(profile, feed, subscription_id, *, after=0, after_id=None):
+    info = profile.box.publications.details(feed)
+    if subscription_id not in info.get("subscriptions", {}):
+        raise ValueError("Check the original feed and subscription")
+    state = profile.providers["notification_state"]
+    items = state.pending(
+        subscription_id, after_sequence=after, after_intent=after_id, limit=20
+    )
+    return tuple((item["payload"]["fact_sequence"], item["id"]) for item in items)
+```
+
+Pass the exact `subscription_id` from the matched report. For example, `pending_notice_keys(profile, feed, subscription_id)` returns up to 20 pairs from the start. With X at position 42, Y at 43 and a delivery limit of one, the inspection can show both even when delivery has only considered X. This inspection limit is independent of the delivery limit. Continue after a nonempty page by passing its last pair as `after` and `after_id`. Using only the last position can skip other identifiers at that position.
+
+If the journal position of the original change was 43, start with `after=42` and compare against 43 in the same journal. A later position is a different fact. If you already know the expected item identifier, first confirm the feed and subscription as above. Then `profile.providers["notification_state"].intent(subscription_id, item_id) is not None` checks that exact pending item directly. Neither read dispatches or acknowledges a notice.
+
+A missing item on one page may lie outside its range. Absence from the current queue leaves several possibilities, including an earlier acknowledgement or no preparation. Pages are separate reads. If the queue changes between them, they cannot establish a single historical order. A missing provider or failed read also leaves the question open.
 
 ## 6. Return after losing the reply
 
