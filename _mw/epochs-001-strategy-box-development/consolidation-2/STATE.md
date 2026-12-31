@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Check the actual Forecast Science comparison and both reading routes
-- Subject Forecast, two annual errors with a common outcome history
-- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
-- Practice Evaluation, Verification & Challenge
+- Stage CURRENT_STUDY
+- Phase Bind a reader to the local seal, historical selection and workbook
+- Subject Forecast, local revision and scope of an export
+- Work 05, CURRENT_STATE_COVERAGE_DISCOVERY
+- Practice Analysis & Modeling
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 037.
 
 ## Established
@@ -16,11 +16,11 @@ Sources/SRC-035 joins 113 issued keys, 112 current representations, seven guides
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-Retain DEC-105 to 149, VRF-114 to 172, coverage/SRC-151 to 180 and coverage/EVD-021 to 023. SYN-137 §2 and 151 §§1–4 distinguish both planned host arrangements from local history, current preview jobs and launch evidence. Synthesis/EVD-039 to 042 lead to Stratbox How 08/03 and 01/01 and Desktop How 04/01. Sources/SRC-036 binds 268 former publication files in G025. Coverage/SRC-168,169,171,173,175,177,178,180 with SYN-150,151,153,155,156,158,159 and synthesis/EVD-045 account for 48 of the 197 texts at positions 1,2,5,10,11,14,16,17,19,20,23,24,115,119,126,131,143,160,163,171,173,183,184,186,187,193,195–199,201,224,232,233,240–242 and 259–268. Recheck MAC-10 and MAC-12 before using a historical result. Verification/EVD-035 and 036, SYN-152 to 154, ENDO-061 and 062, VRF-159,160,162,163 establish the Engine Science returns 01/08 and 03/07. Sources/SRC-037 gives the comparison delta. SYN-155, synthesis/EVD-043 and 044, ENDO-063 and VRF-164 to 167 resolve Stratbox How 05/03. G025 117 remains partial. SYN-156 distinguishes accepted evidence, retained subscription positions, channel confirmation, removal and restore overlap. Verification/EVD-037 and SYN-157 compare the replay evidence kept under two removal rules. ENDO-064, SRC-176 under coverage, VRF-168,169 and DEC-146,147 resolve Plugins Science 02/07. SYN-158 §§3–5 separate a resolved role, an offered operation, a preflight verdict and resource lifetime. Synthesis/EVD-045 and ENDO-065 address a changed preflight. VRF-170 to 172, DEC-148,149 and coverage/SRC-179 resolve Plugins How 01/02. SYN-159 joins the retained local calculation to separate source, outcome and approval evidence. Use §3 for the exact crosswalk of the original 18 challenges, including T08 and T10. Verification/EVD-038 and SYN-160 examine shared growth denominators. ENDO-066 proposes the reader route. VRF-173 and DEC-150 resolve placement. Coverage/SRC-181 binds the new Forecast Science 01/06.
+Retain DEC-105 to 151, VRF-114 to 174, coverage/SRC-151 to 181 and coverage/EVD-021 to 023. SYN-137 §2 and 151 §§1–4 distinguish both planned host arrangements from local history, current preview jobs and launch evidence. Synthesis/EVD-039 to 042 lead to Stratbox How 08/03 and 01/01 and Desktop How 04/01. Sources/SRC-036 binds 268 former publication files in G025. Coverage/SRC-168,169,171,173,175,177,178,180 with SYN-150,151,153,155,156,158,159 and synthesis/EVD-045 account for 48 of the 197 texts at positions 1,2,5,10,11,14,16,17,19,20,23,24,115,119,126,131,143,160,163,171,173,183,184,186,187,193,195–199,201,224,232,233,240–242 and 259–268. Recheck MAC-10 and MAC-12 before using a historical result. Verification/EVD-035 and 036, SYN-152 to 154, ENDO-061 and 062, VRF-159,160,162,163 establish the Engine Science returns 01/08 and 03/07. Sources/SRC-037 gives the comparison delta. SYN-155, synthesis/EVD-043 and 044, ENDO-063 and VRF-164 to 167 resolve Stratbox How 05/03. G025 117 remains partial. SYN-156 distinguishes accepted evidence, retained subscription positions, channel confirmation, removal and restore overlap. Verification/EVD-037 and SYN-157 compare the replay evidence kept under two removal rules. ENDO-064, SRC-176 under coverage, VRF-168,169 and DEC-146,147 resolve Plugins Science 02/07. SYN-158 §§3–5 separate a resolved role, an offered operation, a preflight verdict and resource lifetime. Synthesis/EVD-045 and ENDO-065 address a changed preflight. VRF-170 to 172, DEC-148,149 and coverage/SRC-179 resolve Plugins How 01/02. SYN-159 joins the retained local calculation to separate source, outcome and approval evidence. Use §3 for the exact crosswalk of the original 18 challenges, including T08 and T10. Verification/EVD-038 and SYN-160 examine shared growth denominators. ENDO-066 proposes the reader route. VRF-173 and DEC-150 resolve placement. Coverage/SRC-181 binds the new Forecast Science 01/06. VRF-174 and DEC-151 admit the conditional comparison.
 
 ## Next action
 
-Reconstruct the rankings in Forecast Science 01/06 from the issued paths and from the two compatible factors. Check the tails, boundaries, weights, cumulative prediction and choice of release. Decide limited reliance before returning to SYN-159 §§2,4.
+Return to SYN-159 §§2,4. Reconstruct the surviving facts, the draft version after sealing identical content again and which workbook fields escape the chosen projection. Compare actual SDK and store checks under 06 and test whether a current guide can safely resolve these questions.
 
 ## Open routes
 
