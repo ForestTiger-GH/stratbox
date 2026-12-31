@@ -124,7 +124,16 @@ Check each returned interval, `value_basis="period_flow"`, `value_status="derive
 | `calculation.semantic_mismatch` or `calculation.applicability_unproven` | Check the reported status first. A status of `missing` can trigger a semantic mismatch before the numeric check. Resolve conflicting definitions or missing evidence. The scientific fiscal profile requires a pass or conditional assessment. |
 | A plausible calendar end despite a short source period | Check original dates. This row path extracts year and month and writes the calendar close. A 29 June end can become 30 June. Recheck notes about changed populations that never entered the structured fields. |
 
-The row subtraction uses the active decimal context. For precision-sensitive comparisons retain that context and the exact operands. The direct converter instead sets local precision to at least 28 digits, expands it for aligned operands and rejects an aligned span above 100,000.
+#### How many digits does each calculation use?
+
+Both calculations set their own working precision. For the checks below use `Decimal` from Python’s `decimal` module. Keep the original decimal representations and the arithmetic settings in effect at the call. Other controls, including exponent limits and traps, can still matter. Working precision tells you nothing about rounding by the publisher.
+
+| Route | How to check the limit for finite integers and decimals |
+| --- | --- |
+| Row calculation | Inspect every input row with a value other than `None`, even in another group. This check precedes the status checks in the row calculation. From `Decimal(value).as_tuple()` take the length of `digits` plus the absolute value of `exponent`. Multiply the sum by three and add 40. The largest result, with a minimum of 80, is the working precision. Above 100,000 the calculation can stop with `calculation.precision_limit` before grouping. |
+| Calendar conversion in section 1 | For multiple operands at one endpoint, subtract the smallest decimal exponent from the largest adjusted exponent. Use `Decimal(value).adjusted()` for the adjusted exponent and `Decimal(value).as_tuple().exponent` for the exponent. A span above 100,000 fails. Otherwise the working precision is the larger of 28 and the span plus four. A single operand needs no subtraction or sum. |
+
+For example, with ordinary exponent limits, quarterly cumulative amounts of 100 and 267 give 167 by either route. Subtracting them separately in a notebook at two significant digits with rounding to nearest gives 170. Check the original amounts before tracing a discrepancy to the source. If a limit intervenes, identify the affected operands and preserve their reported precision. Silently rounding the input changes the question.
 
 ### 2.2. Retained fiscal increments
 

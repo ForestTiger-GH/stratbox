@@ -1,0 +1,15 @@
+# Which precision applies to a row?
+
+## Work 18 · Recheck of the return path
+
+**PASS for corrected §1 under the scope of VRF-085. FAIL for the precision comparison with §2.1.** At 4cf14513e5acf46f790c7ad745dec947c4212f10 the docs tree is 60dcc72519b7be85ff5eb051f50478c35712fdec, the article is d6d76461693de60667f7c3cff6ebdd5e4b3b1ff7 and coverage/EVD-009 is 11327c9b313cbd83ca0031e121d3c31e8c79aafd. Compare DEC-001, 016 and VRF-085 at the same S. The editor inspected the committed revision without changing it. The procedure can challenge control flow, static Python and arithmetic. It provides no independent editorial or runtime assurance.
+
+From the two shortcuts, a user with only a 29 June observation stops. The month label would invent a close. After obtaining an eligible replacement the direct path rebuilds the inputs and obtains the two return values. The SDK path requires a fresh preview and interaction through the named operation. Confirmed the precise location of the rejected date guard, the unchanged five Python blocks, 108 preview combinations per action, 649 links and direct entries. The old-line comparison flags the intended article. Relative to DEC-016 the changed contents item, moved SDK import and replaced recovery sentence explain the lost ordering. Sections 2–6 are byte-identical. Earlier failure VRF-085 has a bounded remedy.
+
+## Work 19 · Does unchanged mean sufficient?
+
+**FAIL for reliance on the row precision description.** In the seven-task audit the numerical distinction is material when an analyst compares a direct quarter with the sum of its months. For a test with exact inputs use consecutive quarterly closes 100 and 267 and ordinary exponent limits. At two significant figures with ties to even, naive subtraction gives 170. In the bound handler the precision for this input is 80. The difference is 167. The 100 and 260 example cannot catch the error because 160 has only two significant figures.
+
+The older source explanation in coverage/SRC-005 line 67 explicitly assigns ambient precision to the subtraction. Section 2.1 of the guide contrasts an active context with the converter's local precision. Following the command back from its registered binding reaches a later reassignment at shared/data/datasets/calculations.py 489 and a decisive context change at 480–483 outside the lines examined for the earlier conclusion. The issue is in the interpretation at S itself. Unchanged bytes cannot justify reusing an incomplete comparison.
+
+Retain the other six consumer paths for a final joined review. Hold the amended guide and withdraw use of that premise under the earlier admission. Return the actual precision choice to 06, the corrected instructions and scope to 15. Check the impact on the historical comparison, the downstream rationale for QI-1 and other arithmetic readers before a new 18 and 19. Require evidence distinguishing a modified precision from a fully independent context. Keep the historical statements at their original revisions.

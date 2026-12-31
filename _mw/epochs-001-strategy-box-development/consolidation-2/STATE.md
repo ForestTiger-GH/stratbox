@@ -2,8 +2,8 @@
 
 - Status ACTIVE
 - Stage VERIFICATION
-- Phase Recheck recovery on both calculation paths
-- Subject One quarter through the local converter and the SDK
+- Phase Recheck precision at the bound quarterly call
+- Subject Direct conversion, SDK use and the row calculation at S
 - Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
 - Practice Evaluation, Verification & Challenge
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and the comparison in sources/SRC-018.
@@ -16,11 +16,11 @@ Verification/EVD-025 and subsequent coverage through SRC-119 account for the res
 
 DEC-076 to 080, VRF-079 to 084, coverage/EVD-007 to 008 and SRC-115 to 118 cover the Desktop return, three related Science readings and the workbook and briefing check. At docs 120d88dabd401f7bb4bbad21b80bb2f322fc3db2 there are 123 Science articles and 28 reader tasks.
 
-Coverage/SRC-119 and SYN-119 reconcile IN-0026. Synthesis/EVD-013 and coverage/EVD-009 support the amended guide. VRF-085 rejected the first recovery instruction at 209ea0fa. Work 15 has corrected §1.3 on the current change. No admission for that amendment yet.
+Coverage/SRC-119 and SYN-119 reconcile IN-0026. VRF-085 and 086 found separate recovery and precision defects. The recovery instruction passed the recheck. For row precision use synthesis/EVD-014 in place of the final claim of coverage/SRC-005 line 67. Work 15 revised §2.1 with coverage/EVD-009. The amended edition awaits review.
 
 ## Next action
 
-Test recovery at the updated Stratbox How 04/01 and both index entries with a shortened June and no fresh source. Use VRF-085, DEC-001 and 016, VRF-003 and 018, coverage/EVD-001 and 009, and synthesis/EVD-013. Separate Work 19 for the seven tasks and controller admission. Continue the B readings after the check.
+Compare the revised Stratbox How 04/01 and both index entries with VRF-085 and 086, DEC-001 and 016, coverage/EVD-001 and 009, and synthesis/EVD-013 to 014. Start at the exported operation, challenge both precision guard endpoints and inherited context, then check all seven tasks under 19. Admit only the exact checked scope. Continue B with IN-0010.
 
 ## Open routes
 
