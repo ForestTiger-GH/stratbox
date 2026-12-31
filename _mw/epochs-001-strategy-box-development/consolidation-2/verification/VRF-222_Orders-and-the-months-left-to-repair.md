@@ -1,0 +1,28 @@
+# Which combinations of corrections can a returning reviewer trust?
+
+Work 18. **PASS for the bounded Mobile Science question** under DEC-190 at 34150af5d2e5f9e05805eb3caa4ca5819a4eae33. Verify 01/04 5c2cd4519e314b3de90aa1e47d07407909b91616 with 01/03 3efd0465632d4827fb54835e446504753a5109fb and subject index 4a24f5e45b67a9a81578e6343692227f66726a1e. Coverage/SRC-215 37c11b96383ed1845bf8a0d683ce58b22bfdb217, SYN-186 and ENDO-085 bind the claim. Same editor using finite order analysis and a separate forward representation. No independent reviewer or device trial.
+
+## 1. Read the issued tables without history
+
+The direct route is Mobile task 12. The comparison at the end of 01/03 also works from the saved copy task. Reconstruct the answer by asking which old number has to survive in the last pair. With P it is January, with Q February, with R March. Holding the last message fixed and reversing the first two changes exactly one other month. Both choices of the other month are visible in the six rows. For example, with Q last the final March is 106 and the final February 100. January is 96 after P R and 90 after R P, giving 302 or 296. This also distinguishes a latest arrival from a latest monthly issue.
+
+Read the assignments from the three published message rows, apply each permutation and compare all columns including the discrepancy sets. All six agree. Replacing the corrected January with 94 yields two possible errors of one month each at total 300, and two different pairs at 304. March is wrong in both pairs, with the other error changing between January and February. Omitting any of the three replacements loses the one-request guarantee at 304. If the requirement concerns only the quarter, no update to that number is necessary in these two cases. The task explicitly names the monthly values.
+
+With S and all 24 orders, only R Q P S succeeds. P before S leaves that order among twelve. P before Q excludes it. P before Q before S allows four orders with January correct and February wrong in every one. Two give 302 and two give 306. This is a transitive constraint on January through a packet that leaves January alone.
+
+## 2. Compare the tests against every order on small tables
+
+Represent each month by one bit indicating error relative to a fixed target. Enumerate all eight starting masks. Let each message leave, fix or break each of three entries independently. Use all 27 cubed ordered triples of such messages including identical and empty ones. From the 64 possible subsets of the six directed pairs keep the 19 irreflexive transitive relations. Include each already implied edge. Filter the six permutations directly by the required pairs. There are 42 relation and permutation pairs in total.
+
+- Forward calculation. For each admitted permutation erase the mask positions set by the next message and insert its wrong positions. Test for at least one final zero. Take the union of every final mask to recover exactly which months might be wrong.
+- Article test. Work backward with the first eligible remaining label in the original numbering. Check the untouched part at the end. Separately take the wrong writes that have no required later writer of the same entry, plus initially wrong positions that nobody writes. Compare the entire union, including the case of no possible error.
+
+The comparison covers 2,991,816 instances and 6,613,488 individual forward applications of complete orders. Of these instances 237,285 succeed universally, 294,144 succeed only sometimes and 2,460,387 never succeed. Both tests agree throughout. There are 55,963 instances where the backward placement finishes but the starting state on untouched entries defeats it. Suppressing that last check loses those cases.
+
+The general reason for arbitrary tie choice is that moving a qualifying message to the front of the settled suffix leaves every earlier unmasked writer of a different entry in the same relative order. No unsettled successor is crossed. Conversely the actual last remaining message in a successful order must meet the criterion. For the universal test each writer without a later required writer has a witness order by the no-cycle argument in §3. Multiple such witnesses need not coincide. No independence of monthly errors is assumed.
+
+## 3. Conditions that change the answer
+
+Split each packet into individual writes. Of the 720 orders of six distinct writes, precisely 90 give all three desired amounts by choosing the correct relative order in each of three disjoint pairs. Direct comparison agrees. Even if each sender's old write precedes its own corrected write, 48 of the 90 permitted orders succeed. This is outside the article's whole-message assumption. Interpreting each intact packet as a single-time reading of the same permanent correction history is inconsistent by §5. A changed scope, unfinished arrivals, a relative increment or an inaccessible month requires another inquiry.
+
+All eight intervals in SRC-215 cover lines 1–120 once. Reverse comparison with SRC-214, SYN-185 §§3–5 and SYN-186 §§1–4 keeps the distinction between delivered, displayed, acknowledged, authorized and effective. No source-specific claim is needed for either computation. The existing base and index survive as exact prefixes. Re-read all three issued files. Within the 188 publication files check 1,126 links, 822 ordered file pairs, 299 fragments, tables and connected paths from both main entrances. No missing destinations, duplicate heading identifiers or lost pages. The ordinary routes outside Science also survive hiding Science. Reopen for changed rules, grouping, evidence, actual case dependence or reading paths. No verdict on a channel, the whole Science role or current correction policy.
