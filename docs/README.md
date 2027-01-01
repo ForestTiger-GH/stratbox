@@ -8,6 +8,10 @@ Start with the [scientific foundations](06-Science/). Follow a reported amount i
 
 Start with [the proposed product obligations](02-What/) to compare an independent notebook calculation, a forecast without a database and work accepted by a host. Follow a Windows request onto a phone or find out what a replacement service can establish after a lost reply. These are target definitions. For existing behavior use the versioned guides below.
 
+## Was a seasonal estimate actually calculated?
+
+[Inspect the submitted series and returned diagnostics](03-How/01-Stratbox/04-Integration-and-calculation/03-Current-seasonal-adjustment.md). Find out why a checked result can contain unchanged numbers and which request can return an estimate without saving it.
+
 ## Recovering local work
 
 Before starting again, [check which dataset a refresh saves](03-How/01-Stratbox/01-Discovery-and-preparation/03-Current-series-refresh-writes.md), [whether a managed review can be submitted](03-How/01-Stratbox/01-Discovery-and-preparation/04-Current-review-and-submission.md) or [which notebook step can repeat a transfer](03-How/01-Stratbox/05-Execution-and-evidence/04-Current-notebook-steps.md).

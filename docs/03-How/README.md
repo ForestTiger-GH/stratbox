@@ -2,6 +2,7 @@
 
 ## Current behavior
 
+- [Seasonal adjustment in the Python SDK](01-Stratbox/04-Integration-and-calculation/03-Current-seasonal-adjustment.md) distinguishes an estimate from a check of existing diagnostics and explains the limits of table retention.
 - [Direct series refresh](01-Stratbox/01-Discovery-and-preparation/03-Current-series-refresh-writes.md) identifies the dataset sent to each writer. [Managed submission](01-Stratbox/01-Discovery-and-preparation/04-Current-review-and-submission.md) explains which reviewed choices can change.
 - [Trial notebook steps](01-Stratbox/05-Execution-and-evidence/04-Current-notebook-steps.md) distinguish manual intake, calculation and receiving files.
 - [A managed source batch](01-Stratbox/07-Monitoring-and-recovery/05-Current-source-batch-recovery.md) can have gaps in its child receipts. [A standalone workspace](01-Stratbox/07-Monitoring-and-recovery/06-Current-workspace-result-recovery.md) can recover a workbook while losing the timing details.

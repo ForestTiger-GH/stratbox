@@ -60,6 +60,10 @@ If a plan fails after a catalogue change, [compare the two definitions](01-Disco
 
 [Reopen an escrow history](08-Recipient-verification/04-Current-escrow-history.md). [Check the release month](08-Recipient-verification/04-Current-escrow-history.md#which-month-do-the-releases-cover), [trace a blank to the debt and contract rows](08-Recipient-verification/04-Current-escrow-history.md#which-observation-explains-this-cell), [check a strict result](08-Recipient-verification/04-Current-escrow-history.md#5-check-the-evidence-for-a-strict-result), [run from local records](08-Recipient-verification/04-Current-escrow-history.md#6-build-a-history-from-retained-tables) or [compare a correction with regional data](08-Recipient-verification/04-Current-escrow-history.md#7-follow-a-correction-into-other-calculations).
 
+### Check a seasonal estimate
+
+[Identify the source basis and actual provider](04-Integration-and-calculation/03-Current-seasonal-adjustment.md). Check the submitted dates, a single adjustment, table outcomes or a failed attempt to retain the result in Stratbox 26.1229.1437.
+
 ### Calculate quarterly amounts
 
 For a single quarter, [prepare both closing amounts](04-Integration-and-calculation/01-Current-quarterly-workflows.md#1-direct-quarterly-conversion). Choose the [local Python function](04-Integration-and-calculation/01-Current-quarterly-workflows.md#11-calculate-directly-in-python) or [SDK preview and invocation](04-Integration-and-calculation/01-Current-quarterly-workflows.md#12-preview-and-invoke-through-the-sdk). The SDK section also explains why an import can mention Forecast before a statistical calculation starts.
