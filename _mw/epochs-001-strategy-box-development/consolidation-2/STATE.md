@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SYNTHESIS
-- Phase Determine what must travel with a statistical selection
-- Subject Stratbox evidence for direct calculation, Universe and wiki
-- Work 12, THEMATIC_RESEARCH_SYNTHESIS
-- Practice Knowledge Engineering & Synthesis
+- Stage CURRENT_STUDY
+- Phase Identify the active owners of panel selection, retention and delivery
+- Subject Managed register group with a regional view at G025 144.98–138
+- Work 05, CURRENT_STATE_COVERAGE_DISCOVERY
+- Practice Analysis & Modeling
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 044.
 
 ## Established
@@ -18,15 +18,17 @@ Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly preci
 
 At R28 add sources/SRC-043 and 044, coverage/SRC-243, SYN-207 and synthesis/EVD-060 to the earlier count. Use verification/EVD-042 §1 for the current population and §2 for article and review routes. VRF-249 and DEC-215 admit Science at 6b7da073 for six-subject commitment definition and challenge. Keep the conditions and same-author limits.
 
-Architecture/ENDO-095 refines the What contract across all subjects. VRF-250 and DEC-216 admit it at 8bd0828a. Retain SYN-151,161,163–169,192,201–211 for hosts, Forecast, report checks, client work, authority, history and omissions. Recover the earlier local readings via coverage/SRC-168 to 247, verification/EVD-035 to 042 and synthesis/EVD-043 to 060. SRC-246,247 account for old test claims and Science. Of 197 G025 texts in sources/SRC-036, 126 have primary assignments as of SRC-247. Keep 167 in its separate scope. EVD-041 §4 assigns the remaining source and behavior comparisons before joint What acceptance.
+Architecture/ENDO-095 refines the What contract across all subjects. VRF-250 and DEC-216 admit it at 8bd0828a. Retain SYN-151,161,163–169,192,201–211 for hosts, Forecast, report checks, client work, authority, history and omissions. Recover the earlier local readings via coverage/SRC-168 to 247, verification/EVD-035 to 042 and synthesis/EVD-043 to 060. SRC-246,247 account for old test claims and Science. Of 197 G025 texts in sources/SRC-036, 131 have primary assignments through SRC-248. Keep 167 in its separate scope. EVD-041 §4 assigns the remaining source and behavior comparisons before joint What acceptance.
 
 Coverage/ENDO-004 §§1–3 recovers the first commitment population, including the seven host outcomes and the later research through IN-0114. Its §4 bounds the first joint offer under DEC-216. Keep DEC-090 in force for the earlier quarter procedure.
 
 Coverage/ENDO-005, VRF-251 and DEC-217 establish the forty new requirements at 444633c1 across six subjects for the bounded use of coverage/ENDO-004 §4. QI-1 remains unchanged. No general What handoff.
 
+SRC-248 adds G025 122,137,139,144,165. SYN-212 and 213 establish the surviving basis and scope problem. In 144.100–135 the printed request retains the panel while the subsequent wording calls it transient. Hold the disputed current reading.
+
 ## Next action
 
-Use DEC-217. Read the G025 texts 122,137,139,144,165 in sources/SRC-036. Compare older position, selection and failure claims with the permitted routes and current owners. Preserve exact ranges and conflicting claims, then reconcile under 10.
+Bind the actual request path, publication, retained group and temporary delivery at the unchanged core. Determine whether the cited example reaches each outcome and what can be recovered after exit under 06. Then use ENDO-095 and ENDO-004 to define the statistical selection and harmonisation obligations.
 
 ## Open routes
 
