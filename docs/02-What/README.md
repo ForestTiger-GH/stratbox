@@ -65,6 +65,10 @@ A [remembered month](04-Desktop/01-Local-and-connected-workspaces/03-Personal-se
 
 [Find the analytical action](01-Stratbox/03-Operation-contracts/06-Finding-an-analytical-action.md), [check a change after review](01-Stratbox/03-Operation-contracts/10-Review-before-authorizing-work.md) or [explain the cost](01-Stratbox/03-Operation-contracts/12-Work-limits-and-cost.md). If a notebook closed during a write, [establish the effect before a repeat](01-Stratbox/03-Operation-contracts/14-Writes-and-repeated-attempts.md) and [see what another reader can recover](01-Stratbox/03-Operation-contracts/15-Notebook-work-and-handover.md#3-what-survived-the-interruption).
 
+## Does this indicator really lead the other one?
+
+Check [shared inputs](01-Stratbox/01-Statistical-objects/45-Shared-inputs-and-mechanical-association.md), [when each release was available](01-Stratbox/01-Statistical-objects/48-Lead-lag-and-release-time.md) and [whether the chosen pair survived a later comparison](01-Stratbox/03-Operation-contracts/26-Confirming-a-selected-relationship.md). Ask [what it added to prediction](01-Stratbox/01-Statistical-objects/50-Predictive-value-against-a-baseline.md) before [quoting the result](01-Stratbox/05-Product-and-release-obligations/23-Quoting-a-statistical-relationship.md).
+
 ## Did October really improve?
 
 Distinguish [reported growth and seasonal estimates](01-Stratbox/01-Statistical-objects/38-Observed-and-adjusted-movements.md). Check [which calendar explains the movement](01-Stratbox/01-Statistical-objects/40-Calendar-exposure-and-seasonal-effects.md), [what the reviewer accepted](01-Stratbox/05-Product-and-release-obligations/20-Statistical-review-of-an-adjustment.md) and [why two later fits changed the sign twice](01-Stratbox/04-Data-identity-and-reuse/24-Refitting-and-reusing-seasonal-estimates.md). Use [the release terms](01-Stratbox/05-Product-and-release-obligations/21-Issuing-an-adjusted-series.md) to decide what may appear in a briefing.
