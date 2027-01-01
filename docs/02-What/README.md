@@ -21,6 +21,10 @@ Choose [the configured site](03-Engine/01-Execution-profiles/03-Web-access-and-c
 
 Check [what the host accepted](03-Engine/03-Case-and-job-outcomes/03-Acceptance-and-repeat-submissions.md), [what a returning client can establish](03-Engine/04-Continuity-and-retention/03-Status-after-disconnection.md) and [whether a replacement can act](03-Engine/04-Continuity-and-retention/05-Transfer-of-authority-and-outstanding-effects.md#3-the-next-write). For an interrupted watch distinguish [a missed check](03-Engine/03-Case-and-job-outcomes/07-Missed-checks-and-coverage.md) from [an inactive or uncertain service](03-Engine/03-Case-and-job-outcomes/11-Background-activity-and-attention.md#2-what-is-live).
 
+## What can I take from this view?
+
+Check [the basis of a number](04-Desktop/03-Result-and-draft-visibility/01-Reading-a-number-and-its-basis.md) and [which observations reached the chart](04-Desktop/03-Result-and-draft-visibility/03-Charts-and-underlying-tables.md). When an assignment looks complete but a file is missing, compare [what the reviewer decided](04-Desktop/03-Result-and-draft-visibility/07-Review-assignments-and-personal-notices.md) with [what was delivered](04-Desktop/03-Result-and-draft-visibility/11-Finding-and-opening-a-delivery.md). A [printed copy](04-Desktop/03-Result-and-draft-visibility/12-Export-print-and-handover.md) can carry less evidence than the open view.
+
 ## Which value will Windows use?
 
 A [remembered month](04-Desktop/01-Local-and-connected-workspaces/03-Personal-settings-and-effective-choices.md) can describe a reading position, a default, a draft or an old answer. Check [the pending command](04-Desktop/02-Interactive-operations/02-Selection-and-command-scope.md) and [the range being pasted](04-Desktop/02-Interactive-operations/04-Editing-and-pasting-tables.md) before [confirming the terms](04-Desktop/02-Interactive-operations/05-Review-and-confirmation.md). If the figure changes from 500 to 501 and back, a [late reply](04-Desktop/02-Interactive-operations/08-Submission-and-late-replies.md) can still concern a different edition.

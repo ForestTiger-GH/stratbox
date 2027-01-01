@@ -25,3 +25,24 @@
 - [Compare a suggestion with direct work](02-Interactive-operations/06-Assisted-and-manual-work.md) before sending context to an assistant or acting on its answer.
 - [Keep keyboard control and visible feedback](02-Interactive-operations/07-Keyboard-access-and-visual-feedback.md) when a notice arrives over the active edit or the layout changes.
 - [Match a late reply to its request](02-Interactive-operations/08-Submission-and-late-replies.md) even when two drafts show the same amount. Check the original submission before ordering another.
+
+## From a figure to a conclusion
+
+- [Read a selected number](03-Result-and-draft-visibility/01-Reading-a-number-and-its-basis.md) with its unit, source date, availability, calculation and conditions for quotation.
+- [Compare the populations](03-Result-and-draft-visibility/02-Comparisons-across-views.md) if the total rose while continuing members lost ground.
+- [Recover the chart observations](03-Result-and-draft-visibility/03-Charts-and-underlying-tables.md) when two series have the same endpoints and extremes but different trends.
+
+## What still needs attention?
+
+- [Interpret progress](03-Result-and-draft-visibility/04-Work-in-progress-and-remaining-time.md) when half the commands have ended but the delivery time is unclear.
+- [Count active work across conversations](03-Result-and-draft-visibility/05-Activity-and-attention-across-chats.md) with a shared source visit, two watches and a missing update.
+- [Locate a failure](03-Result-and-draft-visibility/06-Failures-and-requests-for-help.md) before requesting help, disclosing a log or repeating an action.
+- [Check a review notice](03-Result-and-draft-visibility/07-Review-assignments-and-personal-notices.md) for the actual assignee, subject and judgment.
+
+## Returning and handing over
+
+- [Recover a reading position](03-Result-and-draft-visibility/08-History-and-reading-position.md) and check what a changing page could have missed.
+- [Compare surviving drafts](03-Result-and-draft-visibility/09-Recovering-an-unfinished-draft.md) when the submitted amount, personal save and last visible edit differ.
+- [Return to the responsible application](03-Result-and-draft-visibility/10-Interrupted-work-and-return-to-a-host.md) if the client's failure leaves a host result unresolved.
+- [Identify the file being opened](03-Result-and-draft-visibility/11-Finding-and-opening-a-delivery.md) when another delivery has the same name or part of a set is missing.
+- [Check a copy before handover](03-Result-and-draft-visibility/12-Export-print-and-handover.md) for hidden data, printed rounding, missing qualifications and actual receipt.
