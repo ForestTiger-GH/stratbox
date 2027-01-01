@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage WHAT
-- Phase Ten presentation definitions proposed under DEC-296
-- Subject Report choices, joint conditions and effective copies
-- Work 17, TARGET_WHAT_ASSEMBLY
-- Practice Systems Engineering & Design
+- Stage VERIFICATION
+- Phase Presentation proposals checked at ba00fb96 under DEC-297
+- Subject Report obligations and older comparisons
+- Work 04, WORK_STATE_RECONCILIATION_AND_ROUTING
+- Practice Engineering Planning & Work Coordination
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 046.
 
 ## Established
@@ -24,11 +24,11 @@ For G025 use sources/SRC-045, coverage/SRC-175,269–272 and SYN-244,247–251 u
 
 For analytical definitions use coverage/SRC-273–274, synthesis/EVD-076–077, SYN-252–257 and coverage/ENDO-033–037. Use d8a5fa78,4513fd2c,994844bc,fba91adb,b26e13b9 within VRF-286–289,292 and DEC-268–274,277–279. Coverage/ENDO-038 binds fourteen fit and prediction definitions under DEC-280. Their 112 provisions bring the total to 2,557 within VRF-293 and DEC-281 at eaaa3ef3. SYN-258 and DEC-282 bind six-subject presentation decisions and return the Windows lookup in ZM-05 for revision. Coverage/ENDO-039 binds fifteen further definitions and the separate DW and KT routes in ZM-05. VRF-294 and DEC-283 admit the changes at f87e3bf8 for further comparison. Total 2,677 provisions.
 
-SYN-259 and DEC-284 allocate discovery, selection and reliance across six subjects. Coverage/ENDO-040 adds thirteen definitions with 104 provisions. VRF-295 and DEC-285 admit these proposals at b9e938b0. Total 2,781 provisions. SYN-260 and DEC-286 allocate the missing distinctions for release changes and editorial review. Coverage/ENDO-041 adds 120 provisions across fifteen definitions. VRF-296 and DEC-287 admit the proposals at 8a66efbc. Total 2,901 provisions. Sources/SRC-046 and DEC-288 bind the 2,483 historical carriers for new comparison. SYN-261 and DEC-289 allocate the historical challenges. Thematic extraction remains open. Coverage/SRC-275, SYN-262 and DEC-290 resolve attribution of the 325 empty logs. Preserve interrupted work, divergent builds and technical preparation before refusal. Coverage/SRC-276, SYN-263 and DEC-291 reconcile the 47 XML suites. Keep the G020 collection gap, seven optional cases and changed predicates. Coverage/SRC-277, SYN-264 and DEC-292 reconcile G010 routes, tests and open promises, including the interrupted parallel run. Coverage/SRC-278, SYN-265 and DEC-293 reconcile earlier gates and ten questions. Coverage/SRC-279, SYN-266 and DEC-294 reconcile the remaining continuation at 8, the 85 local commits and the two host arrangements. Preserve acceptance without dispatch. Coverage/SRC-280, SYN-267 and DEC-295 bind 7,409 records. Retain 141 and 73 residual positions under different selectors. Interpretations and other uses remain open. SYN-268–269 and DEC-296 assign the joint report question and six related reader roles. Coverage/ENDO-042 adds 80 provisions across ten report definitions for review. Proposed total 2,981.
+SYN-259 and DEC-284 allocate discovery, selection and reliance across six subjects. Coverage/ENDO-040 adds thirteen definitions with 104 provisions. VRF-295 and DEC-285 admit these proposals at b9e938b0. Total 2,781 provisions. SYN-260 and DEC-286 allocate the missing distinctions for release changes and editorial review. Coverage/ENDO-041 adds 120 provisions across fifteen definitions. VRF-296 and DEC-287 admit the proposals at 8a66efbc. Total 2,901 provisions. Sources/SRC-046 and DEC-288 bind the 2,483 historical carriers for new comparison. SYN-261 and DEC-289 allocate the historical challenges. Thematic extraction remains open. Coverage/SRC-275, SYN-262 and DEC-290 resolve attribution of the 325 empty logs. Preserve interrupted work, divergent builds and technical preparation before refusal. Coverage/SRC-276, SYN-263 and DEC-291 reconcile the 47 XML suites. Keep the G020 collection gap, seven optional cases and changed predicates. Coverage/SRC-277, SYN-264 and DEC-292 reconcile G010 routes, tests and open promises, including the interrupted parallel run. Coverage/SRC-278, SYN-265 and DEC-293 reconcile earlier gates and ten questions. Coverage/SRC-279, SYN-266 and DEC-294 reconcile the remaining continuation at 8, the 85 local commits and the two host arrangements. Preserve acceptance without dispatch. Coverage/SRC-280, SYN-267 and DEC-295 bind 7,409 records. Retain 141 and 73 residual positions under different selectors. Interpretations and other uses remain open. SYN-268–269 and DEC-296 assign the joint report question and six related reader roles. Coverage/ENDO-042 adds 80 provisions across ten report definitions under VRF-297 and DEC-297 at ba00fb96. Total 2,981.
 
 ## Next action
 
-Under 18 read the ten definitions and seven guide additions in coverage/ENDO-042 at the actual publication cut. Reconstruct the joint case, permission, recovery and numerical boundaries. Return under 04 to DEC-295 and SYN-261.
+Under 12 begin G009 132–154 and 156 at sources/SRC-046. Compare historical meanings, quality and decision scope as specified by DEC-297, then return to 04 and SYN-261.
 
 ## Open routes
 
