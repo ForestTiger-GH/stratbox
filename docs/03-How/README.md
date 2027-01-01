@@ -49,3 +49,5 @@ For Engine, [choose the application lifetime](03-Engine/01-Host-startup-and-atta
 After an interruption, [compare whole recovery options](03-Engine/04-Outcome-recovery/03-Restoring-and-transferring-authority.md) and [check what the surviving copies can establish](06-Plugins/03-Replacement-and-cleanup/02-Recovering-decisions-and-material.md). A restored file can still lack its decision history.
 
 If a calculation is waiting, [check the promised capacity](03-Engine/03-Submission-and-supervision/02-Dispatching-and-rescheduling-work.md) and [locate the outstanding question](03-Engine/03-Submission-and-supervision/03-Resolving-an-open-input.md). A [stop can leave usable outputs and uncertain effects](03-Engine/03-Submission-and-supervision/04-Withdrawing-work-and-settling-results.md).
+
+For recurring work [establish which visits the host owes](03-Engine/03-Submission-and-supervision/06-Establishing-and-moving-a-watch.md), then [compare the required decision time with the successful observations](03-Engine/03-Submission-and-supervision/07-Checking-observation-deadlines.md).
