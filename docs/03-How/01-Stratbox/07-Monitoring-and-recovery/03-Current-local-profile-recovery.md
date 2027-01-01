@@ -53,6 +53,8 @@ Use `profile.box` for ordinary SDK work. Accessing `profile.box.session` can sta
 
 ## 2. Why is new work blocked?
 
+For a recorded source-state exercise, [distinguish the limit on one row from the cost of the whole group](../05-Execution-and-evidence/09-Current-resource-reports.md#4-which-limit-did-the-index-hit).
+
 Start with `usage = profile.usage()`. Observe progress before choosing a change. Reading usage does not itself switch pressure on or off.
 
 | Inspect | Interpretation |

@@ -4,6 +4,8 @@
 
 This is a guide to existing reports produced by Stratbox `26.1229.1437` tools at `9340d34e`. Use the original report, available child records and permitted run evidence. An earlier writer can use the same schema with different checks. If its version is unknown, restrict your conclusion to the observations you can recover.
 
+For an extraction with independent short jobs or a ZIP transfer, [identify the sampled interval and the owner of each counter](09-Current-resource-reports.md).
+
 ## Contents
 
 1. Locate the start and end of a measurement.
