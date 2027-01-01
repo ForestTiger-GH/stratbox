@@ -1,12 +1,12 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase VRF-296 verified the release and review decisions within DEC-287
-- Subject Prior challenge membership against existing source groups
+- Stage SOURCE_ACCOUNTING
+- Phase Recovered exact group membership and bundle lineage under DEC-288
+- Subject G009–010 and G019–021, former census and release challenges
 - Work 04, WORK_STATE_RECONCILIATION_AND_ROUTING
 - Practice Engineering Planning & Work Coordination
-- Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 045.
+- Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 046.
 
 ## Established
 
@@ -24,11 +24,11 @@ For G025 use sources/SRC-045, coverage/SRC-175,269–272 and SYN-244,247–251 u
 
 For analytical definitions use coverage/SRC-273–274, synthesis/EVD-076–077, SYN-252–257 and coverage/ENDO-033–037. Use d8a5fa78,4513fd2c,994844bc,fba91adb,b26e13b9 within VRF-286–289,292 and DEC-268–274,277–279. Coverage/ENDO-038 binds fourteen fit and prediction definitions under DEC-280. Their 112 provisions bring the total to 2,557 within VRF-293 and DEC-281 at eaaa3ef3. SYN-258 and DEC-282 bind six-subject presentation decisions and return the Windows lookup in ZM-05 for revision. Coverage/ENDO-039 binds fifteen further definitions and the separate DW and KT routes in ZM-05. VRF-294 and DEC-283 admit the changes at f87e3bf8 for further comparison. Total 2,677 provisions.
 
-SYN-259 and DEC-284 allocate discovery, selection and reliance across six subjects. Coverage/ENDO-040 adds thirteen definitions with 104 provisions. VRF-295 and DEC-285 admit these proposals at b9e938b0. Total 2,781 provisions. SYN-260 and DEC-286 allocate the missing distinctions for release changes and editorial review. Coverage/ENDO-041 adds 120 provisions across fifteen definitions. VRF-296 and DEC-287 admit the proposals at 8a66efbc. Total 2,901 provisions.
+SYN-259 and DEC-284 allocate discovery, selection and reliance across six subjects. Coverage/ENDO-040 adds thirteen definitions with 104 provisions. VRF-295 and DEC-285 admit these proposals at b9e938b0. Total 2,781 provisions. SYN-260 and DEC-286 allocate the missing distinctions for release changes and editorial review. Coverage/ENDO-041 adds 120 provisions across fifteen definitions. VRF-296 and DEC-287 admit the proposals at 8a66efbc. Total 2,901 provisions. Sources/SRC-046 and DEC-288 bind the 2,483 historical carriers for new comparison. Membership only.
 
 ## Next action
 
-Under 09 recover the five historical group populations as specified in DEC-287, then reconcile under 04. Begin with sources/SRC-001,005 and subsequent changes, SYN-251 §4 and verification/EVD-041 §4.
+Under 11 extend SYN-001 for the five groups in sources/SRC-046 as assigned by DEC-288. Compare acceptance, unresolved questions and historical support by use. Return through 04 before 12 and 10.
 
 ## Open routes
 
