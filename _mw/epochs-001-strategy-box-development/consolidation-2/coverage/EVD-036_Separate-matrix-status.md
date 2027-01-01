@@ -1,0 +1,3 @@
+# Separate the final status from the measured ratio
+
+Work 15 at 7fadc893 under DEC-355. Return from VRF-319 §1. Keep the consumer, seven schemas, editions and route of coverage/EVD-035. Insert one status check in §5 of How 05/08 following the ratio condition. Bind the selected population, zero exits, asymmetric outcomes and executable comparison to G028 10.668–722, the narrower ratio to 613–649 and the limit of before-run capture to SRC-306 §2. Preserve the independent semantic check as item six. Remove a repeated introductory phrase in §6. The earlier §6 moves down one line. Titles and links unchanged. No operational acceptance. Test warmup, recorded identity, exit, outcome and missing side independently.

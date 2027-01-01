@@ -2,8 +2,8 @@
 
 - Status ACTIVE
 - Stage HOW
-- Phase Current timing reports under DEC-354
-- Subject Reference, timing population and supported cost claim
+- Phase Separate state verdicts under DEC-355
+- Subject Whole matrix and measured pair
 - Work 15, CURRENT_HOW_ASSEMBLY_AND_RECONSTRUCTION
 - Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, R29 in SRC-047 and 048, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 048.
@@ -26,11 +26,11 @@ For versioned guides retain verification/EVD-043–054, VRF-308–310,314 and DE
 
 Coverage/SRC-300–302 and SYN-295–296 under DEC-344–347 distinguish the 72 historical samples, 33 cost coordinates, ten open historical requirements, missed actions and changes made during inspection. VRF-315–316 support admission of Science 05/10 at da9ca2f7 for service comparisons under DEC-347. Coverage/ENDO-050 and VRF-317 under DEC-348 admit WC-09–11 at 4f3e4940. What now has 3,296 positions.
 
-Coverage/SRC-303 and SYN-297 under DEC-349 distinguish the two preparation measurements, plan projection and missing reference check on handoff. Coverage/SRC-304 and SYN-298 under DEC-350 separate family coverage, timing, allocation and archive equality. Coverage/EVD-034, VRF-318 and verification/EVD-055 under DEC-351 admit How 05/07 at 0b9be6f2 for reading existing comparisons. SRC-305 and SYN-299 under DEC-352 distinguish G028 2–4, reference changes and three different percentile conventions. SRC-306 and SYN-300 under DEC-353 recover 456 state-matrix memberships, including G019 182, and distinguish controlled refusals from lost performance evidence. Coverage/SRC-307 and SYN-301 under DEC-354 recover the two assessment differences for all 120 port positions and track the five later open findings. Coverage/EVD-035 forms Stratbox How 05/08 for the actual timing populations.
+Coverage/SRC-303 and SYN-297 under DEC-349 distinguish the two preparation measurements, plan projection and missing reference check on handoff. Coverage/SRC-304 and SYN-298 under DEC-350 separate family coverage, timing, allocation and archive equality. Coverage/EVD-034, VRF-318 and verification/EVD-055 under DEC-351 admit How 05/07 at 0b9be6f2 for reading existing comparisons. SRC-305 and SYN-299 under DEC-352 distinguish G028 2–4, reference changes and three different percentile conventions. SRC-306 and SYN-300 under DEC-353 recover 456 state-matrix memberships, including G019 182, and distinguish controlled refusals from lost performance evidence. Coverage/SRC-307 and SYN-301 under DEC-354 recover the two assessment differences for all 120 port positions and track the five later open findings. Coverage/EVD-035 forms Stratbox How 05/08 for the actual timing populations. VRF-319 fails the status explanation at 7fadc893. DEC-355 and coverage/EVD-036 return it to 15 and supply the correction.
 
 ## Next action
 
-Use 18 and 19 on Stratbox How 05/08, 05/07 and the subject entry under coverage/EVD-035 and DEC-354. Resume DEC-327 at G026.
+Repeat 18 and perform 19 on How 05/08 under coverage/EVD-035–036 and VRF-319. Recheck the two entry paths. Resume DEC-327 at G026.
 
 ## Open routes
 
