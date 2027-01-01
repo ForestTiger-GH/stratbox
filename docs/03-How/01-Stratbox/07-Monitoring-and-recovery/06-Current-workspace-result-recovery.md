@@ -4,6 +4,8 @@
 
 This guide is for the current standalone `AnalyticalWorkspace` in Stratbox `26.1229.1437`. For a managed `DataSpace` see [source batch recovery](05-Current-source-batch-recovery.md), [a saved regional edition](../06-Edition-and-delivery/04-Current-regional-period-books.md#4-reopen-the-exact-result) or [a notebook handoff](../05-Execution-and-evidence/04-Current-notebook-steps.md#5-recover-the-same-run-after-a-failed-handoff). Those callers have their own recovery rules.
 
+For a managed shared directory, [identify the publication attempt](../06-Edition-and-delivery/05-Current-shared-publication.md#2-recover-the-selected-files-and-the-attempt) before considering another transfer.
+
 ## Contents
 
 1. Decide whether to open the result at all.

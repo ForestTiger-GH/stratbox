@@ -80,4 +80,6 @@ For a lost browser offer use the saved-result route in §3 with the original roo
 
 For a shared publication, compare the report's run ID, `confirmed` and `total`, any uncertain or pending files, release evidence and the expected primary paths. `PUBLICATION_UNCONFIRMED` can coexist with confirmed individual files. Preserve them and resolve any uncertainty with the destination owner. A later successful summary alone cannot prove the whole release.
 
+If every selected file is confirmed but the release is missing, [inspect the manifest and the actual paths](../06-Edition-and-delivery/05-Current-shared-publication.md#4-inspect-the-release-as-a-recipient) before another send. A partial computation can transfer source files without sealing a release.
+
 Only to publish that saved run again with authority, use the exact ID and `RESUME_PUBLICATION=True` with a shared destination, preview off and a fresh review. This can write to the destination. It is a different action from reopening to inspect files, downloading another copy or [resuming a managed batch](../07-Monitoring-and-recovery/05-Current-source-batch-recovery.md).

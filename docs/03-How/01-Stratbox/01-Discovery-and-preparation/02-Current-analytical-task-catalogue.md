@@ -34,6 +34,22 @@ Expect `8 8`. The function returns a tuple of dictionaries in one call. It does 
 
 Use `tasks.get("escrow_history")` for an exact name. A missing key after a successful call means this task list has no such spelling. For example, `scenario.regional_mart.pilot` is an **action** associated with a task. Find the task under `regional_mart`. To inspect an action itself, use [action discovery](01-Current-action-discovery.md). Its 192 standard definitions have four kinds. Passing `kind="analytical_task"` to `StrategyBox.discover` fails with `sdk.kind_invalid`.
 
+### Why seven example roles can lead to eight functions
+
+In the source example `notebook_tasks.py`, `task_request` builds one primitive request. It returns before preparation and execution. Caller parameters override matching defaults. Only `target=None` keeps the listed target. Read the actual request before attributing a result. The example helpers are source routes. Check [which copy you have](05-Current-library-copy.md) before assuming they are installed.
+
+| Example role | Primitive action and default target, if present | Function to look for in the task examples |
+| --- | --- | --- |
+| `frank_rg` | `scenario.series.refresh` for `frg.express.portfolios` | `preview_frank_directory` then `apply_frank_directory` |
+| `banking_forms` | `scenario.series.refresh` for `cbr.reporting_forms.f101` | `export_banking_forms` |
+| `cbr_originals` | `scenario.archive.originals` | `archive_original_sources` |
+| `dbf_csv` | `operation.dbf.export_csv` | `export_dbf_batch` |
+| `kep2` | `scenario.kep2.render` for `rosstat.kep2.monthly` | `run_kep2_task` |
+| `industry_apk` | `scenario.analysis.prepare` for `cbr.corporate_lending.debt_apk` | `export_industry_histories` |
+| `escrow_history` | `operation.observations.history` for `cbr.project_finance.escrow` | `export_escrow_history` |
+
+Two roles share a refresh action, leaving six distinct actions. The directory route has two functions, bringing the function count to eight. The SDK's eighth **task** is `regional_mart`, with no role in this map. One successful refresh of form 101 cannot confirm a request for forms 101 and 102. For a managed task also check the [output role and directory permission](../06-Edition-and-delivery/05-Current-shared-publication.md#1-check-what-the-sender-could-publish).
+
 ## 2. Read the eight entries and choose a set of parameters
 
 The output column is a classification. The coverage column tells you which population to investigate in a result. Neither reports which files you already have.
