@@ -2,10 +2,10 @@
 
 - Status ACTIVE
 - Stage HOW
-- Phase Historical review admitted under DEC-416
-- Subject Replacing a calculation, issue or recipient statement
-- Work 04, WORK_STATE_RECONCILIATION_AND_ROUTING
-- Practice Engineering Planning & Work Coordination
+- Phase Replacement under DEC-416
+- Subject Successor calculations, book sets, quotations and recipients
+- Work 24, TARGET_HOW_FORMATION
+- Practice Systems Engineering & Design
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, R29 in SRC-047 and 048, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 049.
 
 ## Established
@@ -26,11 +26,11 @@ Sources/SRC-049, coverage/SRC-337–348 and SYN-320–325 under DEC-390–399 re
 
 Coverage/EVD-055 and SYN-326 under DEC-400 bind all 415 What families, eleven amended bodies and 3,304 positions at 968b405d. Keep the retained corrections, exclusions and open source uses. Synthesis/EVD-085 and SYN-327 under DEC-401 compare 485 cross-product links and isolate the question at AL-08. Retain PD for evidence of placement. Coverage/ENDO-052 at 2ccfd09e and VRF-340 under DEC-402 establish AL-2 and all 27 routes for the combined comparison. Keep the adverse case in synthesis/EVD-085 section 3. VRF-341 and verification/EVD-075 under DEC-403 admit the combined What at 2ccfd09e for target procedure design and challenge. No whole How admission. Architecture/ENDO-100 at 253b0957 admitted under VRF-342 and DEC-404 governs the six procedure subjects. The applicable quarter lookup is coverage/ENDO-003 at e584d8d1 under VRF-096 and DEC-090.
 
-For Target How use the applicable coverage, review and decision together. ENDO-053 through 058 in coverage correspond in order to VRF-343 through 348 and DEC-405 through 410. Use aa46d88f for request preparation and admission, 8cbf4c44 for inquiry, 33a94e72 for Forecast entry, 1918d04a for the clients, 4d5d40f9 for continuing a question and 87dfd59d for host and session controls. Retain the challenges in VRF-346 §3,347 §§1–2 and 348. Coverage/ENDO-059 under VRF-349 and DEC-411 admits recovery and provider succession at cf555a4e. Coverage/ENDO-060 under VRF-350 and DEC-412 admits dispatch and completion at 90197a64. Coverage/ENDO-061 under VRF-351 and DEC-413 admits recurring work and deadline checks at a059444a. Coverage/ENDO-062 under VRF-352 and DEC-414 admits the four publisher procedures at 0367852a. Coverage/ENDO-063 under VRF-353 and DEC-415 admits search and saved selection at fbaa5927. Coverage/ENDO-064 under VRF-354 and DEC-416 admits historical selection and review at 75872f79. Forty-one target procedures. No joint verdict.
+For Target How use the applicable coverage, review and decision together. ENDO-053 through 058 in coverage correspond in order to VRF-343 through 348 and DEC-405 through 410. Use aa46d88f for request preparation and admission, 8cbf4c44 for inquiry, 33a94e72 for Forecast entry, 1918d04a for the clients, 4d5d40f9 for continuing a question and 87dfd59d for host and session controls. Retain the challenges in VRF-346 §3,347 §§1–2 and 348. Coverage/ENDO-059 under VRF-349 and DEC-411 admits recovery and provider succession at cf555a4e. Coverage/ENDO-060 under VRF-350 and DEC-412 admits dispatch and completion at 90197a64. Coverage/ENDO-061 under VRF-351 and DEC-413 admits recurring work and deadline checks at a059444a. Coverage/ENDO-062 under VRF-352 and DEC-414 admits the four publisher procedures at 0367852a. Coverage/ENDO-063 under VRF-353 and DEC-415 admits search and saved selection at fbaa5927. Coverage/ENDO-064 under VRF-354 and DEC-416 admits historical selection and review at 75872f79. Forty-one target procedures. No joint verdict. Coverage/ENDO-065 proposes five procedures for replacement and receipt. Review pending.
 
 ## Next action
 
-Use 24 under DEC-416 for XS, XN, EC, QJ and QS. Check a lost reply and a reopened workbook against the actual recipient baseline. Then 18 and 04.
+Use 18 on coverage/ENDO-065. Challenge branch scope and direction, missing histories, concurrent readers, a lost reply and a restored claim. Then 04.
 
 ## Open routes
 
