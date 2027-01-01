@@ -1,0 +1,7 @@
+# Population evidence and supplied reports
+
+Work 04 under DEC-238. Retain the eleven proposed Rosstat definitions at 186276e0d86a53bd019eab18557be1ebb9299f3a within VRF-263 for internal commitment use. Require agreement on asset, measure, period, dated roster, coverage and use. Keep the two cutoff tests order independent, a known unusable preferred issue visible and operational selection separately available. Preserve the conditional limits on aggregate indices and inferred populations. Joint What and the complete integrated books remain open.
+
+Continue the supplied-report question in PC-04 under 12 on SYN-001 V with E, M and H. Use coverage/SRC-024,216 and SYN-023,047,058,068,069,094,145,187,196,215 with their direct inputs, the two versioned Frank RG guides and applicable review results. Reuse earlier G025 primary assignments for 132–135,177,190 and 226. Compare the present recognition, reported measures, regional observation, source protection, archive, delivery and confirmation owners. Distinguish an authorized local or delivered report from general collection, the latest selected issue from full retention, and a place on a sheet from a usable comparison.
+
+Under 10 challenge calendar, scope, units, competing versions, partial coverage, archive membership and safe source custody. Return to 04 before 17. Preserve current guides at their own cuts unless a failure of a specified reading is established.
