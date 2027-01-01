@@ -13,6 +13,17 @@ Use [Quarterly increment](01-Statistical-objects/01-Quarterly-increment.md) to d
 | Why was an old notice delivered during an outage? | [The notice definition](02-Publisher-coverage/03-Date-watches-and-release-notices.md) follows the event to each subscription. |
 | May I use a figure from a revised layout? | [Qualifying a source table](02-Publisher-coverage/04-Qualifying-a-source-table.md) tests the reading, controls and admissible uses. |
 
+## Rosstat indicators and population
+
+| Reader's question | Definition |
+| --- | --- |
+| Can I quote a number in a national report? | [Five publications and the evidence for a cell](02-Publisher-coverage/19-Rosstat-publications-and-document-evidence.md#4-a-number-in-the-national-report) distinguish document access from a statistical reading. |
+| Is the number a quarter, December or a full year? | [Short-term economic indicators](02-Publisher-coverage/20-Short-term-economic-indicators.md#3-calendar-and-repeated-years) identify the national levels and indices. Check [the monthly offer and contributions to other books](05-Product-and-release-obligations/06-Economic-indicator-tables.md) for the periods due. |
+| Why are there two indices of 99.2? | [Regional industrial production](02-Publisher-coverage/21-Regional-industrial-production.md#2-three-questions) separates the comparison periods. [Index growth and aggregation](01-Statistical-objects/16-Index-growth-and-period-comparisons.md#4-a-longer-interval) explain what the values support. |
+| Which January count was available in May? | [Population bulletins and estimates](02-Publisher-coverage/22-Population-bulletins-and-January-estimates.md#3-reference-editions) identify the source tables. [Selection at a cutoff](04-Data-identity-and-reuse/10-Population-editions-at-a-cutoff.md#2-two-clocks) settles precedence and competing revisions. |
+| Can I match two places with the same name? | [Municipalities and localities](02-Publisher-coverage/23-Municipalities-and-localities.md#3-same-name-same-statement) separate a row in one edition from an enduring identity. [Compact population tables](04-Data-identity-and-reuse/11-Compact-population-tables.md#1-collection-and-filenames) describe seven portable forms and their limits. |
+| What changes if the total stays the same? | [Counts, means and estimates](01-Statistical-objects/17-Population-counts-means-and-estimates.md) define the inputs. [Population coverage and corrections](05-Product-and-release-obligations/07-Population-coverage-and-corrections.md#4-a-change-beneath-an-equal-total) trace the effect on books, rates and decisions. |
+
 ## Budget execution and the National Wealth Fund
 
 | Reader's question | Definition |
