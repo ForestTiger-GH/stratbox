@@ -51,3 +51,7 @@ Identify [the level of evidence behind a description or availability claim](01-P
 ## The latest date looks unchanged
 
 Check [the exact representation and interval the observer examined](01-Provider-capabilities/10-Evidence-of-a-changed-source.md). A successful listing and a failed document read can coexist. Only adequate evidence about that document renews the content comparison.
+
+## A resource disappeared between selection and issue
+
+Identify [the actual contribution and supported combinations](01-Provider-capabilities/11-Supplying-report-styles-and-resources.md). Check [the replacement against the intended reading](02-Compatibility-and-permissions/09-Checking-a-replacement-treatment.md) before relying on an apparently successful conversion.

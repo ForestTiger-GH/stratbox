@@ -58,3 +58,7 @@ Review [the original question, visible context and preferred ordering](02-Intera
 ## The original number has returned
 
 On [return to a correction](03-Result-and-draft-visibility/14-Returning-to-a-correction.md), distinguish a restored draft, an intervening issue and the decision still owed to each reader. Verify what continued while the window was closed.
+
+## The saved style is unavailable
+
+Distinguish [a temporary preview from a new default](01-Local-and-connected-workspaces/06-Choosing-and-restoring-a-report-style.md). Check [whether a change to the window preserves focus and meaning](01-Local-and-connected-workspaces/07-Reading-after-an-appearance-change.md) even if the report itself stays unchanged.

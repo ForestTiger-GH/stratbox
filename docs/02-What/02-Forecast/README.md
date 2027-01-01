@@ -68,3 +68,7 @@ If the author finds a new quarterly amount, [distinguish a citation, proposed en
 ## What happens if the outcome changes twice?
 
 Compare [a fixed first-release score with one that follows revisions](02-Facts-and-calculations/29-When-a-revised-outcome-needs-review.md). A later outcome can restore the original error without cancelling a review of an intervening statement.
+
+## The assumption moved to a different page
+
+Determine [what the reviewers actually approved](04-Revision-continuity/16-Which-presentation-was-approved.md) before relying on an unchanged amount, a reformatted table or a recipient copy with restricted detail removed.

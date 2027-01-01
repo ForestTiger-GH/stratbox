@@ -40,3 +40,7 @@ Check [whether the list and the member description are complete](01-Remote-capab
 ## A notice refers to a figure that has changed again
 
 Open [the actual event and the latest permitted disposition](03-Notification-disclosure/04-A-correction-after-an-earlier-notice.md). A grouped warning can describe several changes while leaving an earlier reader's copy unresolved.
+
+## The phone shows only part of the issue
+
+Use [the scope of the preview](01-Remote-capabilities/10-Reviewing-a-partial-preview.md) to decide which assigned question can be answered, what must wait and how a later reader can continue the review.

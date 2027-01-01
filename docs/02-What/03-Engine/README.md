@@ -52,3 +52,7 @@ Check [what the permitted list, order, counts and continuation can reveal](02-Pa
 ## The source changed between visits
 
 Check [which corrections could be detected and qualified in time](03-Case-and-job-outcomes/13-Detection-and-qualification-deadlines.md) and [what the service owes after a missed visit](03-Case-and-job-outcomes/14-The-duty-after-a-missed-visit.md). A recovered copy can answer the historical question while leaving the deadline missed.
+
+## The calculation finished but a required font disappeared
+
+Establish [who can resolve the missing resource](03-Case-and-job-outcomes/15-A-report-waiting-for-a-resource.md), what may continue and what remains due when the deadline passes or the client leaves.
