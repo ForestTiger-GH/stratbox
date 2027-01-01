@@ -1,0 +1,5 @@
+# Return the original mailing inquiry to Forecast
+
+Work 04 under DEC-323 at c006a63a. Preserve synthesis/EVD-082 and SYN-286 for the unlinked round, revised terms, package boundary and adverse delivery histories. Retain DEC-264 and VRF-283 for the earlier bounded review. Adopt the negative joint use in VRF-305. Hold only the affected reliance. Continue directly under 17 within docs/02-What/02-Forecast/04-Revision-continuity/10-Reconciling-an-interrupted-mailing.md.
+
+Use architecture/ENDO-095, coverage/ENDO-032 and the cited authority and evidence. Keep the existing question, eight keys, links into the article and example. Revise MB-03,04,06 where needed. Distinguish uncertainty about each original effect, proof of at least one acceptance and an actual additional authorized order. Preserve the stronger protection already applicable across participants. Identify the changed definition edition without issuing new keys. Recheck under 18 and settle through 04. Return to verification/ENDO-001 §2, including shared work, seasonal comparison, publication, service substitution and the remaining source challenges.
