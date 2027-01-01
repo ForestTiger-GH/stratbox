@@ -1,0 +1,17 @@
+# Which observed writers could defeat the new instructions?
+
+**Work 19 — PASS at 7ca0054b23aaaea5a3da6bbab6f4453d7904e5d5** for coverage of the specific Desktop failure question in DEC-310. A person preparing a second inquiry must be able to keep preferences and case evidence separate across startup, a second action and exit. The audit uses direct source and guide reading by the same editor with Python control-flow and Qt signal tracing. The different method reduces search omissions but cannot remove common interpretation risk. No live execution, failure injection, independent adjudication or judgement of unrelated tasks.
+
+## 1. Reconstruct the observed boundaries
+
+Check W and V separately as fixed in coverage/SRC-267. At each cut, parse all 164 Python texts as syntax without importing them. Locate the preference receivers, configuration entry and exit, history writers, size requests and argument names. Check the actual object creation and signal connections from source rather than relying on call counts. The following results match the five expected routes in coverage/SRC-287.
+
+- Eleven direct preference saves and one scenario dictionary save. The only dimensions argument pair is at M 344. Of eight resize calls the main request uses Q/main.py 31. Component geometry alone cannot establish preference storage. S/right_drawer.py 72,84–98,110–115 confirms the actual panel and distinct tab emission condition.
+- One configuration load, two references calling the configuration writer, one for missing defaults and the other through the preference service. Of nine direct text writes six belong to tests. The diagnostics probe and R/session_runtime.py 51–53 have different roles. Neither supplies the intended configuration persistence route. The remaining call in R/config.py 108 uses the entire in-memory object. This audit assumes distinct intended locations and cannot rule out interference or storage aliases.
+- Two calls to history save and five individual list calls. Inspect M 67–73,167–200,281–306,332–352 with Q/scenario_coordinator.py 57–60,78–92,140–150 and A/history/persistence.py 32–69,122–143. A separate update can precede a failed close. A busy first close cannot establish the later write. Each list has a separate replacement boundary.
+
+## 2. Reverse from the user choices
+
+EVD-078 §1 reaches 03/02 §5 via configuration loading, startup mode and scenario selection before the display request. A valid file alone cannot prove successful launch. §2 reaches the original setting, other filter and full write through Q/dialogs/settings_dialog.py 64–67, S/top_bar.py 41–46,72–83, S/body.py 78 and R/user_preferences.py 52–74. The earlier failed request in EVD-059 §4 is still distinguishable. §3 reaches 03/02 §5 and 04/01 §§3–5 through the order above. Each new passage and the entrances in coverage/EVD-028 have an observed owner and a reader test in VRF-301. All added instructions were inspected. No new storage or recovery feature is implied.
+
+The older H01 direct call was insufficient for timing in the GUI. A failed signal handler may also terminate further interaction. The second action is conditioned on a usable window. A write exception or clean shutdown label does not determine the final state of the process or durable storage. These unknowns leave the preservation and separate inquiry advice intact. Reopen for a new direct writer, reset, change to error handling, startup or case persistence, or a claim requiring installed behavior. Admission remains with 04.
