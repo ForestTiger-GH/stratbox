@@ -141,3 +141,9 @@ If a notebook subtraction differs from the calculated flow, [check the working p
 [Choose the governing issue at a cutoff](01-Discovery-and-preparation/15-Selecting-an-issue-at-a-cutoff.md) and [explain a revised quarter](04-Integration-and-calculation/06-Explaining-a-revised-quarter.md). [Find the uses that depend on the correction](07-Monitoring-and-recovery/11-Finding-the-uses-of-a-correction.md) and [test a selective review against the full history](07-Monitoring-and-recovery/12-Replaying-a-history-of-corrections.md).
 
 [Resolve competing replacements for a calculation](07-Monitoring-and-recovery/13-Resolving-competing-calculations.md). [Quote a comparison from an actual release](06-Edition-and-delivery/07-Quoting-a-comparison-from-a-release.md), [replace a coherent group of books](06-Edition-and-delivery/08-Replacing-an-economic-book-set.md) and [check an older workbook against the new one](08-Recipient-verification/08-Checking-a-replaced-workbook.md). [Correct the statement each reader received](06-Edition-and-delivery/09-Correcting-an-issued-statement.md).
+
+### Work from a source to an integrated edition
+
+[Choose the statistical route](01-Discovery-and-preparation/16-Choosing-a-statistical-route.md) and [prepare compact records](03-Interpretation-and-alignment/02-Preparing-compact-records.md). [Resolve a territory and its reporting perimeter](03-Interpretation-and-alignment/03-Resolving-territories-and-reporting-rows.md) before [matching observations across sources](03-Interpretation-and-alignment/04-Matching-statistical-operands.md).
+
+[Admit a Universe edition](04-Integration-and-calculation/07-Admitting-a-Universe-edition.md), [check a reading across engines](04-Integration-and-calculation/08-Reading-one-Universe-edition-across-engines.md) and [recover a shared publication decision](06-Edition-and-delivery/10-Publishing-and-recovering-a-Universe-edition.md). A direct report from qualified records can bypass integration.
