@@ -2,11 +2,11 @@
 
 - Status ACTIVE
 - Stage SYNTHESIS
-- Phase Reconcile the scope of the product and its participants
-- Subject G025 Science 205 and 206, application and host boundaries
+- Phase Separate logical owners from the cost of deployment
+- Subject G025 Science 208 and 209, application and host obligations
 - Work 12, THEMATIC_RESEARCH_SYNTHESIS
 - Practice Knowledge Engineering & Synthesis
-- Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 041.
+- Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 042.
 
 ## Established
 
@@ -16,7 +16,7 @@ Sources/SRC-035 joins 113 issued keys, 112 current representations, seven guides
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-Use DEC-105 to 209, VRF-114 to 244, coverage/SRC-151 to 239, SYN-137 to 204 and sources/SRC-036 to 041. Coverage/SRC-168,169,171,173,175,177,178,180,184,187,190,192,196,199,200,202,204,206,209,211,214,216,219,221,222,225,227,229,231,232,234,235,236 assign 116 distinct ordinals among 197 G025 texts in SRC-036 at 1,2,5,10,11,14,16,17,19,20,23,24,28,35,115,117,119,120,126,131–135,138,143,146,148,149,155–160,163,166,171,173,177,179–184,186,187,190,192–201,203,204,207,210–235,238–242,244–253,256–268. Keep 167,236 in separate reading scopes. Use SYN-192 §§2–4 on MAC-10,12, the incompatible fixture at B and the absent T11,14,18 in the shorter matrix.
+Use DEC-105 to 209, VRF-114 to 244, coverage/SRC-151 to 240, SYN-137 to 205 and sources/SRC-036 to 042. Coverage/SRC-168,169,171,173,175,177,178,180,184,187,190,192,196,199,200,202,204,206,209,211,214,216,219,221,222,225,227,229,231,232,234,235,236,240 assign 118 distinct ordinals among 197 G025 texts in SRC-036 at 1,2,5,10,11,14,16,17,19,20,23,24,28,35,115,117,119,120,126,131–135,138,143,146,148,149,155–160,163,166,171,173,177,179–184,186,187,190,192–201,203–207,210–235,238–242,244–253,256–268. Keep 167,236 in separate reading scopes. Use SYN-192 §§2–4 on MAC-10,12, the incompatible fixture at B and the absent T11,14,18 in the shorter matrix.
 
 SYN-151 and 161 retain the two host arrangements and P01, A01 conditions. SYN-163 to 169 retain Forecast agreement, corrected test populations, scenario inclusion and record grades. Preserve coverage/EVD-021 to 023, verification/EVD-035 to 040, synthesis/EVD-043 to 059 and ENDO-061 to 092. For current operations use EVD-049 to 054 and DEC-165,175,179,181,187,194,199. For reports and interrupted writes use SRC-209 to 212 with SYN-180 to 183 and VRF-214 to 218. At d1a64b5e SRC-213, VRF-220 and DEC-189 establish the bounded Engine argument at 03/08.
 
@@ -26,9 +26,11 @@ SRC-234 to 236 and SYN-201 to 203 reconcile 203,204,248,250,251,247,252. Preserv
 
 SRC-238 and synthesis/EVD-059 trace the GUI, implicit saves, refusal and a changed territory across two collections. Keep the 35 matched Windows objects and the specified earlier core. An empty field and one comma can give the same first request and different settings after selection. SRC-239 maps Desktop Current How 03/02 and its six entry links. VRF-243,244 and DEC-209 admit this local reading at deb8c3a0.
 
+SRC-042 at 89087c44 binds the input delta and eleven repeated witnesses. SRC-240 and SYN-205 reconcile 205,206. Agreement after two requests can conceal incompatible final decisions. Preserve the two arrangements and distinguish a lost connecting client from a stopped host and a retained outcome from ongoing computation.
+
 ## Next action
 
-Apply DEC-209 to G025 205,206. Reconstruct the stated alternatives and original evidence. Check the historical Windows and repository boundaries against SYN-151 and the direct owners. Retain the issue of ownership for 208,209.
+Use DEC-209 and SYN-205 for 208,209. Compare the direct owner and profile evidence. Try two separately valid changes against one common condition. Preserve the cost and scope of each feasible alternative before returning to 236,237.
 
 ## Open routes
 
