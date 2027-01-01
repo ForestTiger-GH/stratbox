@@ -1,0 +1,29 @@
+# Which words survive a revision of group rates?
+
+**Work 18 — PASS on 994844bc85ef799b86df6cd1f19a8a57a2e7a985** for the fifteen definitions, the two guides and the single link refinement in coverage/ENDO-035. Same editor using direct fresh reads of all 290 What files and the edition entry. Objects and contents agree. This checks proposed obligations and their contrasts. No independent reader, endorsement, running application, actual issuance or access trial.
+
+## 1. Find the limiting evidence
+
+In a reading model without Science, current guides or work files, start at the headline about the portfolio, then at the author's example and finally at the comparison review. Use direct search by subject and provision as well as both guides. At XR-06 compare with the earlier article byte for byte after substituting just the linked phrase and its destination. Exact match. Reach QC-07 and find the forecast of 150 held fixed. Verify the direction in DE-01–04. An amended comparator of 130 changes the error from −10 to +20. The right to adopt an altered forecast is a separate question.
+
+Compare 01–04 and 05–08 of every family with the separate assignments in coverage/ENDO-035 §2. Recover the remaining roles from its §3 and the owner limits in SYN-254. Tests below use different starts for one result and its contrary evidence.
+
+| Owners | Test and consequence |
+| --- | --- |
+| YA, YB, YC | Extract 100,260 and 90,240 from the two table rows. Subtract within each before comparing. The four dates require the intended full quarter. A repeated peer defeats the role even at correct cardinality. A duplicate denominator can double the implied numerator. A decimal constant multiplied by 100 retains the original significant digits. Neither exact arithmetic nor an executable formula rescues an unsupported population. |
+| YE, YF | The monthly ratios 1/2,4/8,9/90 and 2/2,3/8,9/90 give means 11/30 and 59/120 while both totals give 14/100. Holding debt at 120 and changing residents gives 60,000 then 62,500. With both changing the intermediate amounts are 63,000 or 62,500 and the final amount 65,625. Distinguish the dated benchmark from ND. In the time example the rates give 360 percent-days or 12%, while activity rates on 200 and 210 both give 10 per day. |
+| YG, YQ | From the two exposure rows recover 4.6,8.4 with crossed means 3.6,9.4. Enumerate the 256 integer rate pairs. Only (3,9) and (12,8) fit the later mean at the given weights. The symmetric rate effects are −1 and +3. The direction or the truth of the sentence selects one. Among 1,001 allocations by thousandths only 100 for A fits the first pair and 8.4. A changed rounding assumption invalidates this exact inference. |
+| YH, YI | Enumerate both later values from zero through 80 against 60 and 40. In 61 of 6,561 pairs the denominator for net shares vanishes. All 6,500 remaining pairs reconcile as signed shares. At 66 and 33 the signs reverse relative to the amount contributions. Evaluate the four rounding intervals separately as below. |
+| YJ, YK | For 1.12 with price factors 1.06 through 1.04 the limiting rates round to 5.66% and 7.69%. The central factor gives 20/3% with an interaction of 1/3 point. For amounts 10 to 12 at rates 5 to 6 the amount and rate effects at initial bases sum to 20 with interaction 2. All four loan rows yield 12. None identifies unique gross activity. |
+| YM, YN | The two middle positions occupy rank 2 under the chosen rule, with empirical percentile 75 or 25 under strict-below. A missing transition prevents a five-point streak. Read 100,102,112,115 as a chain of three changes. A shared overlap anywhere from 108 through 114 couples the last two effects to 13. The separately possible maxima cannot coexist. |
+| YO, YP | Ten choices for the first singleton and nine for the second give 90 source placements. A correct set of file names cannot prove the binding. Independently change a parameter, member, release, method, access and the text. Recheck the still unissued variant against A1–4, P1–7 and Z9–12 in IN-0105. The calculator cannot thereby endorse a rule, establish shared authority or replace a quotation. |
+
+## 2. Boundary challenges
+
+For two groups use earlier and later first-group weights from one to nine tenths, both independent pairs of rates from 3,4,8,9,10 percent. Evaluate both orders in integer tenths of a point. Of 50,625 pairs, 40,320 have different allocations and 142 give two strict declines and an increasing mean. These counts challenge an order-independent answer. No population inference. With final weights 0.08,0.72,0.20 and rates 3,9,6 the mean is 7.92. A missing old entrant rate z contributes through the crossed term, giving the symmetric rate component −0.3 − 0.1z. For z at 4 and 10 the corresponding mix effects are 4.02 and 4.62.
+
+Take every cent value within five cents of 310,330,450 cents respectively. Round to tenths, retain the original printed components, add actual cents and round once. For totals 10.7 through 11.1 the frequencies are 0,220,660,120,0 under positive halves up and 0,120,489,120,0 with ties to even. Changing ties to odd gives 1,219,891,219,1. The proof in YI-06 covers the continuous boundary as well. This is a hypothetical illustration of dependence on the rule. No publisher error asserted.
+
+## 3. Integrity
+
+Resolve 2,245 unique keys in 283 definitions, 1,163 sections, 252 tables, 1,948 What links and 1,244 explicit linked provision references at their destinations. Across the edition all 496 files are reachable, 331 without Science. Check 3,257 links and 526 fragments at exact case. No duplicate body, case collapse or outside prerequisite. Reopen for changed role, selection, authority, analytical convention, exposure, disclosure or contrary evidence. Preserve specialist, source and full-layer limits in DEC-271–272.
