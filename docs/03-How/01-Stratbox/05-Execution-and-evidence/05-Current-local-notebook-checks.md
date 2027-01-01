@@ -4,6 +4,8 @@
 
 This current guide covers the six notebooks in `examples/notebooks/checks` at `9340d34e` with requested source `e082529b`, Stratbox `26.1229.1437`. It describes the supplied cells in order, with Python assertions enabled. It cannot establish that a given run completed. If the file instead belongs to the eight analytical clients, follow the [trial notebook steps](04-Current-notebook-steps.md).
 
+The [trial and qualification checks](../01-Discovery-and-preparation/06-Current-notebook-copies.md#3-read-the-preview-and-execution-evidence) concern eight analytical clients. Their execution counts do not cover the six examples below.
+
 ## Contents
 
 1. Recognize the example before repeating a cell.

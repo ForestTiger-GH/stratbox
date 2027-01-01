@@ -54,6 +54,8 @@ An implementation identity uses the package version and selected names and bytes
 
 A successful archive comparison means the checked members agreed with the chosen reference folder within that inspection's scope. Check which source supplied the expected list. An earlier folder and an earlier archive can agree perfectly while both lack the later statements. A report that checks only metadata or compatibility answers a narrower question. The Python floor of 3.11 and a successful base import cannot establish availability of the optional readers required for a task.
 
+When the evidence concerns a notebook, [match its bytes to the reported client](06-Current-notebook-copies.md) before relying on the library comparison. The source archive and qualified archive have different layouts.
+
 ## 4. Recover after a change
 
 A hosted startup can compare the saved revision and the extracted project with the earlier observation. That check can detect a change since extraction. It cannot prove a file was present on first receipt. On an ordinary source launch without a verified Git binding, the client can also compare the selected package folders and project declaration again before review, execution or presentation. Editing a statement can stop that step even when the implementation identity agrees. A verified Git session checks its selected commits and working files separately.

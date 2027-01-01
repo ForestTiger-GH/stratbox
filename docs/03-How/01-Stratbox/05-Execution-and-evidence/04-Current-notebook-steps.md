@@ -4,6 +4,8 @@
 
 This guide covers the eight trial notebooks with template revision `e082529b` in the `26.1229.1437` source edition, also distributed together as `Stratbox_Notebooks_26.1223.zip`. Count the six **code** cells, ignoring explanatory text. Check the actual task, settings, loaded library and root in your copy. A matching filename alone cannot identify them.
 
+If a forwarded notebook has another name or an accompanying release report, [identify the client and the tested mode](../01-Discovery-and-preparation/06-Current-notebook-copies.md). For regional work [check which step requested replay](../01-Discovery-and-preparation/06-Current-notebook-copies.md#4-explain-a-second-regional-result).
+
 For a numbered notebook in the separate checks folder, [read the local example instructions](05-Current-local-notebook-checks.md) before repeating a step. The final cell may write an archive.
 
 For `industry_apk`, [compare the two trial dates with the four-book example](../04-Integration-and-calculation/04-Current-industry-histories.md#1-which-selection-are-you-using) before substituting local originals.
