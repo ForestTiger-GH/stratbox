@@ -13,6 +13,16 @@ Use [Quarterly increment](01-Statistical-objects/01-Quarterly-increment.md) to d
 | Why was an old notice delivered during an outage? | [The notice definition](02-Publisher-coverage/03-Date-watches-and-release-notices.md) follows the event to each subscription. |
 | May I use a figure from a revised layout? | [Qualifying a source table](02-Publisher-coverage/04-Qualifying-a-source-table.md) tests the reading, controls and admissible uses. |
 
+## Credit, funding and other Bank of Russia tables
+
+| Reader's question | Definition |
+| --- | --- |
+| Is the portfolio already inclusive of purchased claims? | Find the [lending or funding publication and role](02-Publisher-coverage/06-Bank-of-Russia-lending-and-funding.md) before interpreting its amount. |
+| Which of two overlapping debt tables supports a citation? | Check [maturity and revision selection](02-Publisher-coverage/07-Rolling-statistical-tables.md#3-overlapping-debt-ranges) in the rolling publication. |
+| Can a missing November hide behind a correct quarter? | Compare [monthly disbursements](01-Statistical-objects/03-Loan-disbursements-across-periods.md) with a difference of two cumulative amounts. |
+| What does zero mean for a loan portfolio? | Test the [overdue share and currency residual](01-Statistical-objects/04-Overdue-shares-and-currency-checks.md) separately. |
+| Can I still calculate APK without agriculture? | Distinguish the [arithmetic sum and regional breakdown](01-Statistical-objects/05-Industry-loan-aggregates.md#2-three-supported-claims). |
+
 ## Comparing office networks
 
 Start with [the two Bank of Russia office tables](02-Publisher-coverage/05-Bank-of-Russia-office-counts.md) to identify a count or review an assertion about mobile offices. Check [the territory and its perimeter](04-Data-identity-and-reuse/06-Territorial-identity-and-reporting-perimeters.md) before combining regions. Use [network change and January density](01-Statistical-objects/02-Office-network-change-and-density.md) for a comparison across dates or a rate per resident.
