@@ -120,6 +120,8 @@ For the encoded dataset above, inspect the linked reference, read it with `comma
 
 ## 3. Does this output meet the new request?
 
+If the question is which accepted calculation replaces this one, [check the exact result and its alternatives](../05-Execution-and-evidence/10-Current-result-replacement.md#4-what-replaces-this-particular-result).
+
 Compute the desired work from the actual inputs. For example, take the dataset you want to validate and the selected series target. Use the intended settings and parameters. The direct command helper prepares work for comparison. An operation with intermediate values needs the corresponding concrete command inputs.
 
 ```python

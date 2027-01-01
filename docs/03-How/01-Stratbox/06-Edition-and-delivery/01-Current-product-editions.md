@@ -4,6 +4,8 @@
 
 This guide covers the Python SDK in Stratbox 26.1229.1437. It describes the local implementation and uses invented values. It assumes an open, authorised `LocalProfile` called `local` with the intended catalogue, evidence store and file provider. Use `box = local.box`. If a transfer may have begun, [identify the writer first](../07-Monitoring-and-recovery/03-Current-local-profile-recovery.md#6-which-directory-can-i-use-after-an-interruption).
 
+For a correction to an accepted dataset, [check the scientific result separately](../05-Execution-and-evidence/10-Current-result-replacement.md).
+
 If you lost the publication reply, start with [the transition ID](#4-did-the-publication-commit). For an existing file request, start with [the delivery ID](02-Current-product-delivery.md#1-what-was-recorded).
 
 ## Contents

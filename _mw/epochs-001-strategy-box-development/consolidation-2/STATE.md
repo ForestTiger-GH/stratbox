@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Exact replacement under DEC-386
-- Subject Fitness of an accepted replacement in the general and narrower uses
-- Work 04, WORK_STATE_RECONCILIATION_AND_ROUTING
-- Practice Engineering Planning & Work Coordination
+- Stage HOW
+- Phase Result replacement under DEC-386
+- Subject Current SDK use, commitment, historical reliance and bounded impact
+- Work 15, CURRENT_HOW_ASSEMBLY_AND_RECONSTRUCTION
+- Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, R29 in SRC-047 and 048, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 048.
 
 ## Established
@@ -28,11 +28,11 @@ Coverage/SRC-300–302 and SYN-295–296 under DEC-344–347 distinguish the 72 
 
 Coverage/SRC-303–307, SYN-297–301 and coverage/EVD-034–036 under DEC-349–356 distinguish performance populations, all 456 state memberships and the 120 port positions. VRF-318 admits the bounded use of How 05/07 at 0b9be6f2 through DEC-351. Retain the failure of VRF-319 at 7fadc893 and correction under DEC-355. VRF-320 and verification/EVD-056 support How 05/08 at 7d7a4318 under DEC-356.
 
-Coverage/SRC-308–318 and SYN-302–310 under DEC-357–373 distinguish SDK calls, managed tasks, shared publication, launch settings, spreadsheet and SORS entrances, Frank removal, ZIP populations, 48 examples, clients and applied resources. Use coverage/EVD-037–044, verification/EVD-057–064 and VRF-321–328 at 85cbb967, fa0b37bc, 15f16d38, 910bf47e, 051a04c9, 65c16474, f2798521 and 4197956f for bounded reader decisions. Preserve the order counterexample for individual solve flags and the 2,025 interval cases. Coverage/SRC-319–323 and SYN-311–312 under DEC-374–377 bind 109 sources, 95 test IDs, separate installation and exchange state checks. Coverage/EVD-045–046, VRF-329–330 and verification/EVD-065–066 support How 01/07–08 at 739ff60d and 07/07 at b8cc3947 after 4,000 projections and 4,096 saved sets. Coverage/SRC-324–327, SYN-313–314 and coverage/EVD-047–048 under DEC-378–381 distinguish writer transfer, detached values and five resource reports. VRF-331–332 and verification/EVD-067–068 support 07/08 at 352bd7ea and 05/09 at 548f66b4. Coverage/SRC-328–329 and SYN-315 under DEC-382 identify the twenty lost gate relations, separate inventories and the 265 witnesses sufficient to meet 297 historical selectors. Coverage/SRC-330–331 and SYN-316 under DEC-383 reconcile G019 stored and original references, 2,850 cases, 67 steps, the two nonreciprocal stage maps, Q11 and the four 10,000-member cases. Coverage/SRC-332–333 and SYN-317 under DEC-384 reconcile the withdrawn DL-Q42 pass, eight required cases, five cost questions, four migrations and 159 later decisions. Coverage/SRC-334 and SYN-318 under DEC-385 distinguish result replacement, recorded impact and shared editions. Coverage/ENDO-051, VRF-333 and DEC-386 admit XS-01–08 in Stratbox What 04/35 at 2db54dc9 after 175,932 comparisons, bringing the edition to 3,304 What positions.
+Coverage/SRC-308–318 and SYN-302–310 under DEC-357–373 distinguish SDK calls, managed tasks, shared publication, launch settings, spreadsheet and SORS entrances, Frank removal, ZIP populations, 48 examples, clients and applied resources. Use coverage/EVD-037–044, verification/EVD-057–064 and VRF-321–328 at 85cbb967, fa0b37bc, 15f16d38, 910bf47e, 051a04c9, 65c16474, f2798521 and 4197956f for bounded reader decisions. Preserve the order counterexample for individual solve flags and the 2,025 interval cases. Coverage/SRC-319–323 and SYN-311–312 under DEC-374–377 bind 109 sources, 95 test IDs, separate installation and exchange state checks. Coverage/EVD-045–046, VRF-329–330 and verification/EVD-065–066 support How 01/07–08 at 739ff60d and 07/07 at b8cc3947 after 4,000 projections and 4,096 saved sets. Coverage/SRC-324–327, SYN-313–314 and coverage/EVD-047–048 under DEC-378–381 distinguish writer transfer, detached values and five resource reports. VRF-331–332 and verification/EVD-067–068 support 07/08 at 352bd7ea and 05/09 at 548f66b4. Coverage/SRC-328–329 and SYN-315 under DEC-382 identify the twenty lost gate relations, separate inventories and the 265 witnesses sufficient to meet 297 historical selectors. Coverage/SRC-330–331 and SYN-316 under DEC-383 reconcile G019 stored and original references, 2,850 cases, 67 steps, the two nonreciprocal stage maps, Q11 and the four 10,000-member cases. Coverage/SRC-332–333 and SYN-317 under DEC-384 reconcile the withdrawn DL-Q42 pass, eight required cases, five cost questions, four migrations and 159 later decisions. Coverage/SRC-334 and SYN-318 under DEC-385 distinguish result replacement, recorded impact and shared editions. Coverage/ENDO-051, VRF-333 and DEC-386 admit XS-01–08 in Stratbox What 04/35 at 2db54dc9 after 175,932 comparisons, bringing the edition to 3,304 What positions. Coverage/EVD-049 forms the current Stratbox How 05/10 replacement and impact route.
 
 ## Next action
 
-Use 15 for Stratbox How 05/10 per DEC-386 and SRC-334, then 18 and 19. Keep G028 53–59, G040 49–50 and joint What.
+Use 18 and 19 on coverage/EVD-049 per DEC-386. Continue G028 53–59 and G040 49–50 and preserve the return under DEC-327.
 
 ## Open routes
 
