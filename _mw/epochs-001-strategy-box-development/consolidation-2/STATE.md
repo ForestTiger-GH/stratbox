@@ -1,9 +1,9 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Paired comparison accepted within DEC-327
-- Subject Source inclusion, availability and consumer claims
+- Stage SYNTHESIS
+- Phase Source and distribution comparison under DEC-328
+- Subject What travels with the imported library
 - Work 04, WORK_STATE_RECONCILIATION_AND_ROUTING
 - Practice Engineering Planning & Work Coordination
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 046.
@@ -24,11 +24,11 @@ For G025 keep sources/SRC-045, coverage/SRC-175,269–272 and SYN-244,247–251 
 
 Coverage/ENDO-042–046 and VRF-297–300,302 add report treatment, file return, independent repetition, bounded assistance and restoration. For joint cases use synthesis/EVD-080–083, SYN-284–287 and DEC-321–327. Coverage/ENDO-047 and VRF-304 add HC, HN and HF. Preserve VRF-305 and the MB-2 repair at 3d87405d under coverage/ENDO-048 and VRF-306.
 
-VRF-307 and DEC-327 accept only the selected reader comparisons at 457b79e8. All 3,277 positions reconcile. Tests include the quarterly correction, fourteen challenges and fifteen subject pairs. No full What admission.
+VRF-307 and DEC-327 accept only the selected reader comparisons at 457b79e8. All 3,277 positions reconcile. Tests include the quarterly correction, fourteen challenges and fifteen subject pairs. No full What admission. Coverage/SRC-293, SYN-288 and DEC-328 distinguish two source trees under 26.1229.1437, the archive expectation and the actual scope of the session guards.
 
 ## Next action
 
-Under 09 and 05–06 compare G001–008,027 and actual package owners. Start with a checkout versus a delivered package. Apply DEC-327 and verification/EVD-041 §4.
+Use 15 under DEC-328 for Stratbox Current How 01, the notebook path and subject entry. Then use 18 and 19 on that publication before returning to DEC-327.
 
 ## Open routes
 
