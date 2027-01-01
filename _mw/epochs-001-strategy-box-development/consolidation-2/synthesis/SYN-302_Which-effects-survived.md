@@ -1,0 +1,17 @@
+# Which state survived an empty console?
+
+Work 12 then 10 under DEC-356. Reconcile the examples of SRC-308 with Stratbox How 01/01,03,05, 05/02–03, 06/01–02 and 07/02–04. The operator has either the original run evidence or a file and an alleged reference. No new access, write, data retrieval or authority presumed.
+
+## 1. Three incompatible interpretations of silence
+
+In the action example a process can have an active worker when the display interval expires. A single remaining wait with zero seconds can either return a finished result or raise. Context exit can still wait. No JSON by sixty seconds cannot imply absence of work or cancellation. A correct count of rows cannot recover the request order of a wider cascade. Use the existing handle and ordered member routes. A successful demonstration of an intentional negative command can itself exit successfully. Use each result and selected error meaning. Keep the module binding visible before importing anything.
+
+In the storage example the first command can leave bytes on disk despite failure of the next. With assertions disabled even a returned unsuccessful read need not prevent printing the earlier reference. Suppose readers A and B have identical bytes, identical location and identical scope. A has a matching confirmed receipt in the same service. B has just reopened a box with the same file provider and no receipt source. B cannot meet the confirmed reference test. A can still fail a later byte check. Changing the bytes after confirmation reverses physical availability without reversing historical confirmation. Do not repair by fabricating an effect or substituting a bare filename. Use How 07/02 for original identity and availability, 07/03 for a continuing profile and 07/04 only after identifying the original effect.
+
+In the product example separate four decisions. A sealed edition can precede publication, a changed slot can precede registration for delivery, a named table can precede a marker and a confirmed delivery can precede a failed representation change. The final print follows them all. The ID is created inside the call. If its reply is lost, reconstruct the candidate through slot history, then transition detail, exact edition, delivery list and original effects. A fresh call generates a different ID and can replace a current publication. Current alone may already identify another edition. Confirmed CSV with a new JSON edition does not deliver JSON. Keep the existing 06/01–02 route.
+
+## 2. Transfer and limits
+
+A calendar, two selected issues and an accepted encoding answer three questions. Counting an unknown due boundary as late or treating closure of a calendar as closure of observed files can manufacture missing publications. Preserve the observed and required membership split in current and intended coverage. No new general calculus.
+
+The implementation does not require a separate handbook for each example. Put the additional reading decisions where the consumer has evidence. Add a focused passage for the absent receipt to 07/02, lost summary to 06/01 and the shared wait to 05/03. A guide to the actual examples can also connect the missing top-level method binding and unproved assertion to the existing current entrances if they lack them. Preserve the separate duties of number, source, effect, verification and authority. Reopen for a persistent default state owner, different command, automatic repeat, changed method lookup, changed clock or a different delivery obligation.
