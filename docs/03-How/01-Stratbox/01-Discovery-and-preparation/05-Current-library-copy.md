@@ -58,6 +58,21 @@ For the later source, the 1,979 expected package members include 1,951 Python fi
 
 When the evidence concerns a notebook, [match its bytes to the reported client](06-Current-notebook-copies.md) before relying on the library comparison. The source archive and qualified archive have different layouts.
 
+### What did the installed checks try?
+
+When reading a full release report, separate the original client checks from later checks after the test dependencies were added. Compare `installed_contract_smoke` with `sdist_installed_contract_smoke` for the two installations. The lighter path can reuse the current interpreter. Check the actual environment and stage results.
+
+| Evidence | What a successful check can support | What remains open |
+| --- | --- | --- |
+| `locators` and `resolved_locators` | Distinct method locations resolved and accepted the tested positional argument count. | A location can serve several bindings. Resolving a method supplies no result for your arguments. |
+| `analytical_tasks` | The eight task entrances resolved to their declared modules. | Which tasks actually ran and which outputs were reopened. |
+| `routes` | The controlled examples checked an exact decimal, a DBF export with a deleted row still identified in the evidence and retention of CSV input identity. | The interpretation of your file and whether the marked row belongs in your calculation. |
+| `portable_and_carrier_matrix` | The selected type checks and eighteen comparisons across XLSX, CSV, JSON, DBF, DOCX and ZIP, each in memory, staged and retained. | Other type combinations and the separate failure case of an unavailable store. |
+| `operating_profile` | One session, an unresolved effect preserved on restoration and refusal of a new unqualified write. | The actual external outcome. [Inspect recovery evidence](../07-Monitoring-and-recovery/03-Current-local-profile-recovery.md) before considering another attempt. |
+| `native_payloads` | Five checks of the selected scientific representations, including reopening both forms of the view. | Other values and the separate large-payload limit check. |
+
+The provider comparison appears once as `provider_matrix`, for the wheel installation. With no example provider, automatic choice expects a direct route and a required routed choice expects `provider.missing`. For the required routed choice, one example provider supplies a routed selection and two give `provider.binding_conflict`. The examples stop at selection. Check [the requested operation](../../06-Plugins/01-Discovery-and-activation/02-Current-provider-operation-checks.md) separately.
+
 ## 4. Recover after a change
 
 A hosted startup can compare the saved revision and the extracted project with the earlier observation. That check can detect a change since extraction. It cannot prove a file was present on first receipt. On an ordinary source launch without a verified Git binding, the client can also compare the selected package folders and project declaration again before review, execution or presentation. Editing a statement can stop that step even when the implementation identity agrees. A verified Git session checks its selected commits and working files separately.

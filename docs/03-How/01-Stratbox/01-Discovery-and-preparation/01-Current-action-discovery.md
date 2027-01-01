@@ -4,6 +4,8 @@
 
 This guide describes the local Python SDK in Stratbox `26.1229.1437` at revision `8dd5bc5f`. It follows the published definitions and control flow. The examples stop before submission. The counts apply to the unmodified standard catalogue at this revision. An installed copy, a supplied catalogue or a temporary extension can give a different population.
 
+For a publisher name or source ID, [use the source catalogue](07-Current-publisher-sources.md). It distinguishes series and publication feeds.
+
 If you have a task name such as `escrow_history`, [look it up in the analytical task catalogue](02-Current-analytical-task-catalogue.md). Its standalone and managed options follow separate rules.
 
 ## Contents

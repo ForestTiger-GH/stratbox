@@ -30,6 +30,8 @@
 
 ### Prepare a request and follow its execution
 
+[Look up a publisher source](01-Discovery-and-preparation/07-Current-publisher-sources.md), [find its exact ID by subject](01-Discovery-and-preparation/08-Current-source-identifiers.md) or [recover a selection that looks empty](01-Discovery-and-preparation/07-Current-publisher-sources.md#3-which-selection-will-i-keep). To interpret a release report [check what the installation exercised](01-Discovery-and-preparation/05-Current-library-copy.md#what-did-the-installed-checks-try).
+
 [Identify the library behind a result](01-Discovery-and-preparation/05-Current-library-copy.md) before relying on a version match. [Check which files should be present](01-Discovery-and-preparation/05-Current-library-copy.md#2-check-the-expected-files) or [recover after a source change](01-Discovery-and-preparation/05-Current-library-copy.md#4-recover-after-a-change).
 
 [Check a direct series refresh](01-Discovery-and-preparation/03-Current-series-refresh-writes.md) before supplying a destination. Compare [what each writer receives](01-Discovery-and-preparation/03-Current-series-refresh-writes.md#2-choose-the-destinations-and-returned-references) with the dataset returned to you. For a managed request, [choose between a plan and a review](01-Discovery-and-preparation/04-Current-review-and-submission.md) and [check the cost of discovery](01-Discovery-and-preparation/04-Current-review-and-submission.md#3-identify-access-during-discovery-and-the-life-of-an-observation).

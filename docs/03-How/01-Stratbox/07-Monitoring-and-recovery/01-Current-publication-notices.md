@@ -4,6 +4,8 @@
 
 This guide covers the Python SDK with an existing local profile. It explains date checks and the notification queue, including what can happen after restart. Each call does a finite amount of work. A separate caller decides when to repeat it. The examples describe the inspected implementation and illustrate possible results. They make no claim about a live publisher or a particular channel.
 
+If the missing name came from a catalogue, [identify the four monitoring feeds](../01-Discovery-and-preparation/08-Current-source-identifiers.md#7-monitoring-and-readable-releases). Seven other feeds in this edition serve data requests.
+
 ## Contents
 
 1. Find the affected feed and subscription without checking the publisher.

@@ -4,6 +4,8 @@
 
 This guide covers a direct `StrategyBox` call to `scenario.series.refresh` in Stratbox `26.1229.1437`. For a managed data space, [check the prepared task and its review](04-Current-review-and-submission.md) instead. Managed actions can compute their own addresses.
 
+Before choosing the target, [look up its exact identifier](08-Current-source-identifiers.md) and [check the supported actions](07-Current-publisher-sources.md#4-can-the-selected-source-perform-the-operation).
+
 ## Contents
 
 1. Identify the dataset at each step.
