@@ -2,7 +2,7 @@
 
 - Status ACTIVE
 - Stage SYNTHESIS
-- Phase A host undertaking and the local execution boundary
+- Phase Acceptance, step association and effect evidence
 - Subject Engine with Stratbox and client participants
 - Work 12, THEMATIC_RESEARCH_SYNTHESIS
 - Practice Knowledge Engineering & Synthesis
@@ -18,7 +18,7 @@ Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly preci
 
 At R28 add sources/SRC-043 and 044, coverage/SRC-243, SYN-207 and synthesis/EVD-060 to the earlier count. Use verification/EVD-042 §§1–2 for the current population and routes. VRF-249 and DEC-215 admit Science at 6b7da073 for six-subject commitment definition and challenge. Keep conditions and same-author limits.
 
-For What use architecture/ENDO-095, VRF-250, DEC-216, coverage/ENDO-004 and the changes through DEC-245. Keep SYN-151,161,163–169,192,201–211 for the cross-subject duties and evidence limits. Use coverage/SRC-168–247, synthesis/EVD-043–060 and verification/EVD-035–042 for earlier comparison and local readings. EVD-041 §4 assigns outstanding work before joint What. Of 197 G025 texts in sources/SRC-036, 182 have primary assignments through coverage/SRC-264. Keep 167 in its separate scope.
+For What use architecture/ENDO-095, VRF-250, DEC-216, coverage/ENDO-004 and the changes through DEC-245. Keep SYN-151,161,163–169,192,201–211 for the cross-subject duties and evidence limits. Use coverage/SRC-168–247, synthesis/EVD-043–060 and verification/EVD-035–042 for earlier comparison and local readings. EVD-041 §4 assigns outstanding work before joint What. Of 197 G025 texts in sources/SRC-036, 189 have primary assignments through coverage/SRC-265. Keep 167 in its separate scope.
 
 Coverage/ENDO-005–017 bind the first 556 obligations including QI-1. Retain DEC-090,217–241 with VRF-251–264 and SYN-212–234. Use 444633c1 for the six boundaries, cef5055e for the corrected SP-2 after VRF-252, b04ae86b for common publishers, 45096fc2 for offices, 569ce56a for financial tables, f1496c7e for banking forms, cd1c5fda for escrow, 896631e9 for SORS, 85ef69ed for registers, a129414a for fiscal, 186276e0 for Rosstat and 68f84583 for supplied reports. Keep the 144.135 conflict fixed for the register reader only in Current How 06/03 at fa17e4be under VRF-254, verification/EVD-043 and DEC-221.
 
@@ -26,11 +26,11 @@ SYN-235,236, coverage/SRC-258,259 and synthesis/EVD-064–068 establish the thre
 
 Coverage/ENDO-018 binds EQ, PM, RG, GC, MK, CT, WR, VE and EC under DEC-243. Nine proposed definitions add 73 obligations for 629 total. Preserve the fixed 118 national row identities, separate required and conditional extensions, source dates, 103 reporting rows, 947,337 regional and 13,100 national obligations in the defined example, plus disclosure, partial and handoff limits. Use the verified publication at 76ca4465 within VRF-266 and DEC-244. It does not settle the work a caller authorized or joint What.
 
-Under DEC-244, SYN-237–240 with coverage/SRC-260–263 and synthesis/EVD-069–072 cover the direct, managed, capacity and notebook questions. SRC-263 keys 226–252 are in EVD-071. Carry the request, exact review, eligible alternative, actual consumption, completion and effect distinctions to 17 under DEC-245. Preserve the unresolved versioned inquiries and prior narrow guides. Coverage/ENDO-019 binds the eleven proposed homes, choices and challenge pairs. Eleven proposed definitions SI, OP, GP, CH, RV, JR, RE, WC, ST, OF and HO add 88 obligations for 717 total. Use dc468097 within VRF-267 and DEC-246. A surviving value is distinct from a settled write. Preserve the host questions and the separate versioned inquiries. Coverage/SRC-264 and SYN-241 distinguish an accepted group, reporting, registration, subscription and the application's obligation under DEC-246.
+Under DEC-244, SYN-237–240 with coverage/SRC-260–263 and synthesis/EVD-069–072 cover the direct, managed, capacity and notebook questions. SRC-263 keys 226–252 are in EVD-071. Carry the request, exact review, eligible alternative, actual consumption, completion and effect distinctions to 17 under DEC-245. Preserve the unresolved versioned inquiries and prior narrow guides. Coverage/ENDO-019 binds the eleven proposed homes, choices and challenge pairs. Eleven proposed definitions SI, OP, GP, CH, RV, JR, RE, WC, ST, OF and HO add 88 obligations for 717 total. Use dc468097 within VRF-267 and DEC-246. A surviving value is distinct from a settled write. Preserve the host questions and the separate versioned inquiries. Coverage/SRC-264 and SYN-241 distinguish an accepted group, reporting, registration, subscription and the application's obligation under DEC-246. Use coverage/SRC-265 and SYN-242 for the difference between accepted work, ordered step identity, settlement and the rights of a returning caller.
 
 ## Next action
 
-Continue DEC-246 with 188,189,191 and 175,176,178,185 in sources/SRC-036. Use them only as historical evidence of ownership and failure claims under H. Reconcile under 10. Separate the other eight G025 texts and machine evidence.
+Use 10 under DEC-246 for SYN-241–242 with the assigned earlier evidence and the six boundaries. Reconcile hosted and direct cases, client return and permitted effects before 04. Keep 167 and the seven qualification texts with machine evidence distinct.
 
 ## Open routes
 
