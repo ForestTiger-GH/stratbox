@@ -1,0 +1,16 @@
+# Which Desktop checks can write to a workspace?
+
+Work 05 under DEC-316, a887b1d3. The operator wants the meaning of Source commit, the cost of obtaining it and the significance of two different reports for one window. Use W and V in coverage/SRC-267 separately. Start at the user menu and both Settings copies, and in reverse at the clipboard, displayed version, workspace probes and JSON report. Use the paths at G009 159 from sources/SRC-046 as stable names only. Compare the actual Git objects and source bodies at W and V by path. All 33 selected pairs match each other. Nineteen have the older object as well. This does not make the older entry or completion path identical.
+
+| Paths by historical position | Material question and exact inspection | Evidence to carry |
+| --- | --- | --- |
+| 347,352,357,361,362,527,531 | Manifest, separate connector checker, application main 45–91, entry 18–59, context 497–569,600–618, fixture and repository assertions | Keep SRC-290 and EVD-005. A declaration check, handoff and a completed JSON response remain distinct. |
+| 458,518,477,478,480,483 | GUI 17–31, service construction 107–111,114–174, body 60, center 29–30, main window 18–48,298–327, top bar 50–70,85–107 | Trace the displayed menu to its actual dialog, not a similarly named operation. Compare the refresh signal. |
+| 418,452,454,425,365 | Presence 82–86, dialog 6–16, Settings 18–22,72–115, system commands 7–46, platform 28–31 | A read-only viewer receives newly built text. Copying a path and copying diagnostics use different evidence and operations. |
+| 515,426,427,434,435,436 | Standard profile, workspace exports, diagnostic checks 11–122, model 18–36,113–142, registry and resolution 19–126 | Separate creation options from the write check. Inspect early returns, listing failure, missing child, cleanup failure and the branch for a read-only schema. |
+| 520,523,524,526 | Context 72–164,177–211, paths 53–54,196–226, snapshot 456–516 and all version fields | Keep the three roots, session selection, time of the snapshot and loss of all partial Git information on exception. |
+| 401,404,405,407,414 | Registry 53–63, request and result 22–59, mapping 7–11, runner 36–137, handler 25–139 | Distinguish the two command-line reports, reuse of context version and an exception response with restricted detail. |
+
+The decisive shared bodies are 425 ce8d0688c8, 427 65c567cf02, 454 0c8dca974f, 515 4088d0681b, 523 843aabc6aa and 526 77f9134941. The window 480 19328fdbc1, context 520 746d097b3c and operation 414 95f887263e differ from the earlier A. Keep G009 180.151–158 as a historical stimulus. Its temporary-directory assertion covers only one failure cause. The other paths below the guide's usage boundary are outside this population.
+
+The two visible commands converge on one text builder. The CLI handler has different result formation and shares the workspace checks. A text copy is enough to change a decision to gather evidence, without assuming that any actual copy succeeded. This closes discovery for these actions. Use synthesis/EVD-079 to test the claim. Reopen for another signal binding, context refresh, report surface, different default profile, changed writer or another edition.
