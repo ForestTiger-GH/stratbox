@@ -37,6 +37,8 @@ Groups follow the declaring publisher domain. With the standard catalogue, `russ
 
 If the feed is absent, check the selected profile, catalogue and group. If the subscription is absent, check the original identifier, route and registration outcome. An empty selection says nothing about another profile or an earlier delivery. Stop if you cannot establish which one you are reading.
 
+For a Moscow Exchange issue, [inspect the listing and the saved document](07-Current-exchange-reports.md) before concluding that a notice was due. A historical pass can finish an outstanding job silently.
+
 ## 2. Did the publisher date change?
 
 For a date-only feed, `api.preview(feed)` can obtain a fresh index. It can also use an index supplied through `index=` and an optional `baseline=`. This checks the listing without advancing the watch. A preview is unnecessary for reading the saved status. A separate `api.watch(feed)` obtains its own observation and can change the stored state. It does not arrange subsequent checks.

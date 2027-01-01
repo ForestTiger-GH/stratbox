@@ -6,6 +6,8 @@ This guide is for the current standalone `AnalyticalWorkspace` in Stratbox `26.1
 
 For a managed shared directory, [identify the publication attempt](../06-Edition-and-delivery/05-Current-shared-publication.md#2-recover-the-selected-files-and-the-attempt) before considering another transfer.
 
+For an exchange release, [inspect the saved key before calling the publication audit](07-Current-exchange-reports.md#1-was-the-file-there). The audit can restore a missing file.
+
 ## Contents
 
 1. Decide whether to open the result at all.

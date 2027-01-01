@@ -178,4 +178,6 @@ These are the four [monitored feeds](../07-Monitoring-and-recovery/01-Current-pu
 | `moex.trading_results` | feed | Moscow Exchange monthly trading results, readable release |
 | `jpmorgan.global_research` | feed | J.P. Morgan Global Research, latest observed day |
 
+For the exchange, [check the job, report and separate copy](../07-Monitoring-and-recovery/07-Current-exchange-reports.md). Use the publication date and the reporting month independently.
+
 A newer observed date gives a reason to inspect the publication. It supplies no forecast figures. The exchange feed can yield a verified readable document. Keep reporting month, publication day and news ID separate.
