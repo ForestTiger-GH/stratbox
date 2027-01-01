@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase What review of territory, office and density
-- Subject Stratbox 04, 02 and 01 with the prior definition owners
-- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
-- Practice Evaluation, Verification & Challenge
+- Stage SYNTHESIS
+- Phase Bank of Russia lending, funding and statistical tables
+- Subject Stratbox 02 source roles and 01 amounts across periods
+- Work 12, THEMATIC_RESEARCH_SYNTHESIS
+- Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 044.
 
 ## Established
@@ -28,11 +28,11 @@ Coverage/SRC-248–250, synthesis/EVD-061–063, VRF-254 and verification/EVD-04
 
 Coverage/SRC-251, SYN-215,216, DEC-222, coverage/ENDO-008, VRF-255 and DEC-223 support the 32 obligations in PC-1, OG-1, WN-1 and SQ-1 at b04ae86b.
 
-SRC-252 and SYN-217,218 compare bank and territorial counts, dated rules, geography, statement of prevalence and January denominators. DEC-224 and coverage/ENDO-009 offer TP-1, BO-1 and ND-1 for verification.
+SRC-252 and SYN-217,218 compare bank and territorial counts, dated rules, geography, statement of prevalence and January denominators. DEC-224,225, coverage/ENDO-009 and VRF-256 admit TP-1, BO-1 and ND-1 at 45096fc2 for this What use.
 
 ## Next action
 
-Under DEC-224 rederive the eligible dates, partitions, occurrence, institutional evidence, January components and rounding. Review the three-definition offer and earlier uses at its exact revision, then 04.
+Under DEC-225 compare G025 26,31,32,36,37, the issuance direction, actual declaration owners and the prior readings. Test dated flows, debts, coverage and product scope under 10, then 04.
 
 ## Open routes
 
