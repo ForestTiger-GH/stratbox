@@ -1,6 +1,6 @@
 # Target obligations
 
-Use these definitions to judge a proposed outcome. They distinguish required product boundaries from proposed choices. The definitions cover six products working together, selection and reuse of statistical evidence and a detailed quarterly calculation. Support in an installed release requires separate evidence.
+Use these definitions to judge a proposed outcome. They distinguish required product boundaries from proposed choices. The definitions cover six products working together, publisher monitoring, selection and reuse of statistical evidence and a detailed quarterly calculation. Support in an installed release requires separate evidence.
 
 ## Choose a question
 
@@ -12,6 +12,10 @@ Use these definitions to judge a proposed outcome. They distinguish required pro
 | Will the next command affect the selected case or the draft I edited? | [Desktop](04-Desktop/) covers Windows choices, confirmation, client exit and local evidence. |
 | Can I decide on a phone when a note is missing? | [Mobile](05-Mobile/) covers remote review, stale notices and the limits of a short view. |
 | Can another provider finish a delivery whose reply was lost? | [Plugins](06-Plugins/) covers optional services, grants, uncertain effects and custody. |
+
+## A report appeared today
+
+Check the [publisher and available result](01-Stratbox/02-Publisher-coverage/01-Publishers-and-source-capabilities.md) and [what the notice means](01-Stratbox/02-Publisher-coverage/03-Date-watches-and-release-notices.md). To decide whether a figure was usable by noon, check [the observation times](01-Stratbox/02-Publisher-coverage/02-Publication-calendars-and-observation-gaps.md#3-what-happened-by-noon) and [the source table](01-Stratbox/02-Publisher-coverage/04-Qualifying-a-source-table.md).
 
 ## Which data can I reuse?
 

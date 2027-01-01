@@ -4,6 +4,15 @@ Start with [analytical requests and result scope](03-Operation-contracts/01-Anal
 
 Use [Quarterly increment](01-Statistical-objects/01-Quarterly-increment.md) to decide whether two published totals support a single period amount. For a missing or disputed answer start with [outcomes and exclusions](01-Statistical-objects/01-Quarterly-increment.md#3-outcomes-and-exclusions).
 
+## From a publisher to a figure
+
+| Reader's question | Definition |
+| --- | --- |
+| Is a study of Russia in the Russian publisher group? | [Publisher scope](02-Publisher-coverage/01-Publishers-and-source-capabilities.md) distinguishes nine domains, including the four monitoring offers. |
+| Was the report late, or did we miss a visit? | [Calendar coverage](02-Publisher-coverage/02-Publication-calendars-and-observation-gaps.md) separates the expected issue, the check and the decision deadline. |
+| Why was an old notice delivered during an outage? | [The notice definition](02-Publisher-coverage/03-Date-watches-and-release-notices.md) follows the event to each subscription. |
+| May I use a figure from a revised layout? | [Qualifying a source table](02-Publisher-coverage/04-Qualifying-a-source-table.md) tests the reading, controls and admissible uses. |
+
 ## Selecting and reusing data
 
 | Reader's question | Definition |
