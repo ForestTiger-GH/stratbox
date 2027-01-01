@@ -132,6 +132,12 @@ Multiply each reported value by its own scale, using adequate decimal precision,
 
 For regional issuance, read **both** `period_start` and `period_end`. The selection uses the end. A May 1–31 flow and a January 1–May 31 flow can both match May 31. They can coexist as distinct intervals. Adding them would count May twice if the year-to-date amount already includes May on the same basis. Check the measure, population, unit, dimensions and interpretation before comparing or combining periods. The domain's native alignment can preserve these rows without establishing equivalence to another publisher.
 
+### What does a successful cell example establish?
+
+The separate source example `frg_portable_route.py` supplies an exact rule for cell B2 of an invented portfolio workbook. Its issue is 1 May 2026. Its monthly stock is dated 30 April. A text amount passes through physical workbook and dataset encoding and decoding. With assertions enabled the example checks the first restored row's `raw_token`. It reports the size of the rendered JSON without reading the amount back from that product.
+
+For an actual comparison check the exact workbook identity, rule, coordinates, period, amount, unit and scale. Do not reuse the rule for an unreviewed delivery just because its filename matches. If the amount belongs to a competing revision, [check which files the directory review covers](../02-Collection-and-decoding/03-Current-Frank-RG-archives.md#can-a-different-revision-of-the-same-issue-be-removed).
+
 ## 5. Why did the selection fail?
 
 Locate the stage first. For an existing request inspect `item.diagnostics` and, when present, `run.manifest["step_failures"]`. A failure propagated to another goal can point back to the original producer. If the failure arose before a run, start from the rejected arguments or review.

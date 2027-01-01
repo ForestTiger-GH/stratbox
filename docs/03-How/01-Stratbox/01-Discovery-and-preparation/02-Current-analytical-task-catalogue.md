@@ -50,6 +50,8 @@ In the source example `notebook_tasks.py`, `task_request` builds one primitive r
 
 Two roles share a refresh action, leaving six distinct actions. The directory route has two functions, bringing the function count to eight. The SDK's eighth **task** is `regional_mart`, with no role in this map. One successful refresh of form 101 cannot confirm a request for forms 101 and 102. For a managed task also check the [output role and directory permission](../06-Edition-and-delivery/05-Current-shared-publication.md#1-check-what-the-sender-could-publish).
 
+For the two Frank RG functions, [inspect the proposed file changes](../02-Collection-and-decoding/03-Current-Frank-RG-archives.md#can-a-different-revision-of-the-same-issue-be-removed) before relying on a choice of report. The example helper can propose a move with its default options.
+
 ## 2. Read the eight entries and choose a set of parameters
 
 The output column is a classification. The coverage column tells you which population to investigate in a result. Neither reports which files you already have.

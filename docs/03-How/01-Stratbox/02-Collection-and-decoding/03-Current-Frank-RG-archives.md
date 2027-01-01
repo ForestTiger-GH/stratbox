@@ -184,6 +184,32 @@ Read `cleanup_mode`, `planned_actions`, `maintenance_conflicts` and `confirmatio
 
 An already canonical winner needs no move or copy. A different winner with an occupied destination can leave a maintenance conflict. In copy mode other eligible actions can still proceed. A strict incomplete request can show `ready` for planned copies even though the archive failed and those copies never began. Inspect the products and action report.
 
+### Can a different revision of the same issue be removed?
+
+**Yes. Check the caller and every proposed action before agreeing to any change.** A preferred file can leave a different version of the very same issue on a deletion list. If the review covers only a winner or the latest ZIP, stop there. Establish permission for the individual changes and recoverability of the versions that must survive.
+
+The source examples in this library edition have distinct rules. Identify which one produced your evidence.
+
+| Evidence | What it covers |
+| --- | --- |
+| Output from `frg_scan_example.py` | Name-based candidates and selection status. A locator cannot settle a same-issue content conflict or establish an [economic observation](../08-Recipient-verification/03-Current-Frank-RG-observations.md#4-value-scale-and-interval). |
+| Digest printed by `frg_cleanup_example.py` | The resolved root and the normalized actions requested by the caller. The script prints a plan even when a supplied digest will request application. It contains no automatic report selection or mandatory archive step. |
+| `FrankDirectoryPlan` from `preview_frank_directory` | A read of recognized candidates grouped by family and issue, with proposed actions and a preservation set. The example defaults to a limit of 200 and permits 1 through 1,000. Preview itself makes no changes. |
+| A `frank_rg` selection report | The standalone analytical task in this guide. Start with §3 for newest candidates and continue below for removal review. Its default is `archive_only`. |
+
+For the directory helper, suppose C has the canonical name and P has a supplier name. They are the only two candidates for the same family and issue. Their bytes differ.
+
+- With no preferred path, the conflict prevents application. A preference must identify one observed path in that exact group.
+- Prefer C and inspect the plan with `delete_others=True`. C needs no move. P can be selected for deletion even though its bytes differ from C. With `archive_latest=False`, the preservation set in this case contains P alone.
+- Prefer P. The occupied destination C blocks replacement without explicit permission in the plan. With `replace_existing=True`, inspect a conditional copy over C and a deletion of P dependent on that copy. The dependent deletion is present even with `delete_others=False`. The preservation set contains both versions.
+- If C was absent and P was the only candidate, the helper can propose a move even with the default flags. This differs from the analytical task's archive-only default.
+
+The helper considers conflicts in older issue groups too. Add a later uncontested issue while leaving C and P unresolved. The helper can still block application. For the standalone task, inspect the different older-file rule below.
+
+Keep the reviewed plan, root, source identities and intended archive destination. The helper takes the archive destination separately at application. It checks the reviewed digest and rejects outstanding conflicts. When preservation is required it first archives reviewed materials, checks completeness and confirmation and requires preservation of the action sources. A preservation archive can exist even if no action follows. Verify its exact members and bytes against the proposed changes. Check current file identities again.
+
+A failed or uncertain copy blocks its dependent deletion. An unrelated action can still succeed. Preserve the command evidence if available even when the helper raised. Inspect each receipt, dependency, destination and current source. A missing source alone cannot prove which move or removal happened. Keep an unresolved transition open pending evidence from the original owner. Never transfer confirmation between the three plans.
+
 ### Before confirming removal
 
 For a review, use a separate authorized run with `cleanup_mode="rename_remove_old"` and omit `confirmation`. This still writes state, reports and potentially a ZIP. With proposed changes expect `awaiting_confirmation`. A blocked plan or `no_changes` needs no confirmation. An empty plan can reflect a conflict.
