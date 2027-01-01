@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage KNOWLEDGE_ARCHITECTURE
-- Phase Challenge the target definition routes and change boundaries
-- Subject What assembly contract in architecture/ENDO-095
-- Work 14, KNOWLEDGE_PRODUCT_ARCHITECTURE_REVIEW
-- Practice Evaluation, Verification & Challenge
+- Stage WHAT
+- Phase Determine the commitment population and first cross-product offer
+- Subject Six target subjects under ENDO-095
+- Work 17, TARGET_WHAT_ASSEMBLY
+- Practice Systems Engineering & Design
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 044.
 
 ## Established
@@ -18,11 +18,11 @@ Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly preci
 
 At R28 add sources/SRC-043 and 044, coverage/SRC-243, SYN-207 and synthesis/EVD-060 to the earlier count. Use verification/EVD-042 §1 for the current population and §2 for article and review routes. VRF-249 and DEC-215 admit Science at 6b7da073 for six-subject commitment definition and challenge. Keep the conditions and same-author limits.
 
-Architecture/ENDO-095 refines the What contract across all subjects. Retain SYN-151,161,163–169,192,201–211 for hosts, Forecast, report checks, client work, authority, history and omissions. Recover the earlier local readings via coverage/SRC-168 to 247, verification/EVD-035 to 042 and synthesis/EVD-043 to 060. SRC-246,247 account for old test claims and Science. Of 197 G025 texts in sources/SRC-036, 126 have primary assignments as of SRC-247. Keep 167 in its separate scope. EVD-041 §4 assigns the remaining source and behavior comparisons before joint What acceptance.
+Architecture/ENDO-095 refines the What contract across all subjects. VRF-250 and DEC-216 admit it at 8bd0828a. Retain SYN-151,161,163–169,192,201–211 for hosts, Forecast, report checks, client work, authority, history and omissions. Recover the earlier local readings via coverage/SRC-168 to 247, verification/EVD-035 to 042 and synthesis/EVD-043 to 060. SRC-246,247 account for old test claims and Science. Of 197 G025 texts in sources/SRC-036, 126 have primary assignments as of SRC-247. Keep 167 in its separate scope. EVD-041 §4 assigns the remaining source and behavior comparisons before joint What acceptance.
 
 ## Next action
 
-Test ENDO-095 against actual entries, ENDO-001 to 004, verification/ENDO-001, the six disputed outcomes and an adverse revision. Determine the exact reliance permitted and return for decision before Work 17.
+Bind G025 259–268, the decisions and study routes in ENDO-095 §3. Derive and challenge the commitment census, with source status, both ends of each exchange and residual questions. Use DEC-216 for the first bounded selection.
 
 ## Open routes
 
