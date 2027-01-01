@@ -1,0 +1,5 @@
+# Publisher obligations and the first domain comparison
+
+Work 04 under DEC-222. Accept PC-1, OG-1, WN-1 and SQ-1 at b04ae86b843a15c27198d7ff0d01d96dc2fdb4cc for further What formation and challenge within VRF-255. Preserve the earlier cuts, same-author limits, the narrower Current How and the residual work of coverage/ENDO-004 §2 and 008 §3. No new empirical qualification or general What admission.
+
+Take the first specific Bank of Russia question from PC-04 and DEC-043. Under 12 bind SYN-001 M and V, G025 25,27,34,136 at sources/SRC-036 and the corresponding direct series, observation, geography and method declarations. Compare SYN-040,046,057,060,078,079,092,093,120,215,216. For bank-by-territory and territorial totals ask which population, dates, types and movement are identifiable, when a method note applies and when a density or change is supportable. Keep separate the other books, forms, economic series, population reconstruction and operating claims. Reconcile under 10 against CR-1, IS-1, PC-1 and SQ-1. Return to 04 for appropriate What placement under ENDO-095. Route missing explanation or evidence to its owner before any new reliance.

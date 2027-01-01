@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase What review of the publisher offer
-- Subject Stratbox 02 and its borrowers
-- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
-- Practice Evaluation, Verification & Challenge
+- Stage SYNTHESIS
+- Phase Bank offices and territorial scope
+- Subject Stratbox 02 service network, dated comparisons and geographic meaning
+- Work 12, THEMATIC_RESEARCH_SYNTHESIS
+- Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 044.
 
 ## Established
@@ -26,11 +26,11 @@ SYN-212–214, DEC-218–220 and coverage/ENDO-006,007 add 42 selection obligati
 
 Coverage/SRC-248–250, synthesis/EVD-061–063, VRF-254 and verification/EVD-043 resolve the G025 144.135 dispute. DEC-221 accepts the versioned Current How 06/03 inquiry at fa17e4be.
 
-Coverage/SRC-251 and SYN-215 distinguish the declared publisher, date watch, release collection and numerical question under DEC-221. SYN-216 and DEC-222 separate issuer group, visit, event and admissible use. Coverage/ENDO-008 offers 32 publisher obligations in four articles. Verify the exact offer before relying on them.
+Coverage/SRC-251 and SYN-215 distinguish the declared publisher, date watch, release collection and numerical question under DEC-221. SYN-216 and DEC-222 separate issuer group, visit, event and admissible use. Coverage/ENDO-008, VRF-255 and DEC-223 support the 32 obligations in PC-1, OG-1, WN-1 and SQ-1 at b04ae86b.
 
 ## Next action
 
-Reconstruct DEC-222 from the nine declarations, issuer and subscriber questions and original controls. Challenge PC-1, OG-1, WN-1 and SQ-1 against changed terms, mixed histories and independent numerical inputs, then 04.
+Under DEC-223 compare G025 25,27,34,136 with the direct owners, DEC-043 and the earlier semantic assignments. Under 10 test which same-day total, change and related interpretation survive a different scope. Then 04.
 
 ## Open routes
 
