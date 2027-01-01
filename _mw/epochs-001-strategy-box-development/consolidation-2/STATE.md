@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Android comparison complete
-- Subject Android participation and optional services
-- Work 04, WORK_STATE_RECONCILIATION_AND_ROUTING
-- Practice Engineering Planning & Work Coordination
+- Stage WHAT
+- Phase Capability and selection proposal
+- Subject Public offers and effective use
+- Work 17, TARGET_WHAT_ASSEMBLY
+- Practice Systems Engineering & Design
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 044.
 
 ## Established
@@ -28,11 +28,11 @@ Coverage/ENDO-018 binds EQ, PM, RG, GC, MK, CT, WR, VE and EC under DEC-243. Nin
 
 For the analytical commitments use DEC-244–246, SYN-237–240, coverage/SRC-260–263 plus keys 226–252 in synthesis/EVD-071 and the direct readings in EVD-069–072. Preserve the unresolved versioned inquiries in DEC-245. Coverage/ENDO-019 binds the eleven additional families in dc468097 under VRF-267 for 717 total.
 
-For Engine use DEC-246–248, coverage/SRC-264–265 and SYN-241–243 for work, acceptance, origin and audience. Coverage/ENDO-020 binds the ten proposed families at fe4cbcf7 under VRF-268 for 797 total. Use coverage/ENDO-021 for requests, execution, activity and recovery, preserving the direct user and both host arrangements. Fourteen proposed definitions add 112 obligations for 909 total. Keep the cross-profile test of two users, one watch and an interrupted effect. Use 017faae9 within VRF-269 and DEC-249. Coverage/SRC-267 maps changed Windows owners across A, W and V. Use synthesis/EVD-073–074 for changed reachability and a failed case retaining a running step and starting view. SYN-245 and DEC-250 route the inquiry to coverage/EVD-024 and Desktop Current How 04/01 §5 with the original finished-failure control. Use a3f6ec58 within VRF-270, verification/EVD-045 and DEC-251. Coverage/ENDO-022 binds twelve proposed Desktop definitions with 96 new obligations for 1,005 total. Use 45806b94 within VRF-271 and DEC-252. Coverage/ENDO-023 binds twelve further Windows definitions on evidence, activity, copies and recovery. Their 96 obligations bring the proposal to 1,101. Use 133e8a4e within VRF-272 and DEC-253. Coverage/ENDO-024 binds fourteen proposed Android definitions with 112 obligations for 1,213. Use b2edb5ff within VRF-273 and DEC-254.
+For Engine use DEC-246–248, coverage/SRC-264–265 and SYN-241–243 for work, acceptance, origin and audience. Coverage/ENDO-020 binds the ten proposed families at fe4cbcf7 under VRF-268 for 797 total. Use coverage/ENDO-021 for requests, execution, activity and recovery, preserving the direct user and both host arrangements. Fourteen proposed definitions add 112 obligations for 909 total. Keep the cross-profile test of two users, one watch and an interrupted effect. Use 017faae9 within VRF-269 and DEC-249. Coverage/SRC-267 maps changed Windows owners across A, W and V. Use synthesis/EVD-073–074 for changed reachability and a failed case retaining a running step and starting view. SYN-245 and DEC-250 route the inquiry to coverage/EVD-024 and Desktop Current How 04/01 §5 with the original finished-failure control. Use a3f6ec58 within VRF-270, verification/EVD-045 and DEC-251. Coverage/ENDO-022 binds twelve proposed Desktop definitions with 96 new obligations for 1,005 total. Use 45806b94 within VRF-271 and DEC-252. Coverage/ENDO-023 binds twelve further Windows definitions on evidence, activity, copies and recovery. Their 96 obligations bring the proposal to 1,101. Use 133e8a4e within VRF-272 and DEC-253. Coverage/ENDO-024 binds fourteen proposed Android definitions with 112 obligations for 1,213. Use b2edb5ff within VRF-273 and DEC-254. Coverage/ENDO-025 binds thirteen proposed public capability and selection definitions. Their 104 obligations bring the proposal to 1,317 pending review.
 
 ## Next action
 
-Use 17 on the thirteen public capability and selection questions in DEC-254. Preserve PS and the residual resource obligations. Return to 18 then 04.
+Use 18 on coverage/ENDO-025 and the thirteen articles in DEC-254. Reverse from a mixed delivery, a lost return and an omitted combination. Return to 04 for the resource and continuity duties.
 
 ## Open routes
 

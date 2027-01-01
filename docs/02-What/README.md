@@ -13,6 +13,10 @@ Use these definitions to judge a proposed outcome. They distinguish required pro
 | Can I decide on a phone when a note is missing? | [Mobile](05-Mobile/) covers remote review, stale notices and the limits of a short view. |
 | Can another provider finish a delivery whose reply was lost? | [Plugins](06-Plugins/) covers optional services, grants, uncertain effects and custody. |
 
+## Can another service take over?
+
+Start with [the actual selection](06-Plugins/02-Compatibility-and-permissions/01-Discovering-and-selecting-an-offer.md) and [what the check covered](06-Plugins/02-Compatibility-and-permissions/04-Determining-readiness.md). A ready service can lack [a jointly authorized route](06-Plugins/02-Compatibility-and-permissions/05-Rights-at-the-time-of-use.md). After an interruption, distinguish [the promised delivery](06-Plugins/01-Provider-capabilities/07-Delivering-one-or-several-members.md) from [the work a successor can still undertake](06-Plugins/02-Compatibility-and-permissions/06-Changing-the-provider.md).
+
 ## Which host has my work?
 
 Choose [the configured site](03-Engine/01-Execution-profiles/03-Web-access-and-connected-clients.md) or [the second Windows installation](03-Engine/01-Execution-profiles/04-Windows-host-and-client-installations.md). When an answer arrives late, identify [its original request](03-Engine/03-Case-and-job-outcomes/01-Chats-cases-and-request-origins.md#4-competing-actions), check [which chat may receive it after a move](03-Engine/03-Case-and-job-outcomes/02-Watch-transfer-and-chat-closure.md#2-the-report-arrives-later) and recover [the entries you missed](03-Engine/04-Continuity-and-retention/01-Reading-history-and-returning-to-work.md#2-discontinuous-visits).
