@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Banking forms and workbook evidence
-- Subject Stratbox 01, 02, 04 and 05
-- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
-- Practice Evaluation, Verification & Challenge
+- Stage SYNTHESIS
+- Phase Project finance survey and escrow
+- Subject Stratbox 01, 02 and 05
+- Work 12, THEMATIC_RESEARCH_SYNTHESIS
+- Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 044.
 
 ## Established
@@ -26,11 +26,11 @@ SYN-212–214, DEC-218–220 and coverage/ENDO-006,007 add 42 selection obligati
 
 SRC-253 and SYN-219 compare the lending, funding and survey roles, loan methodology and measurement controls at 3a663493. SYN-220 tests the complete monthly path and the implied forestry balance. DEC-226 and coverage/ENDO-010 bind LF-1, RS-1, LD-1, OC-1 and IG-1. VRF-257 and DEC-227 accept their bounded What use at 569ce56a.
 
-SRC-254 and SYN-221 map G025 29,30,33 and 123 to the six reviewed model resources, limited pairs, technical replay and saved form. Preserve DEC-085,120,128. SYN-222 separates three coverage claims. DEC-228 and coverage/ENDO-011 bind BF-1, DP-1, AB-1, BM-1, RI-1 and BW-1 for verification.
+SRC-254 and SYN-221 map G025 29,30,33 and 123 to the six reviewed model resources, limited pairs, technical replay and saved form. Preserve DEC-085,120,128. SYN-222 separates three coverage claims. DEC-228 and coverage/ENDO-011 bind BF-1, DP-1, AB-1, BM-1, RI-1 and BW-1 admitted within VRF-258 and DEC-229 at f1496c7e.
 
 ## Next action
 
-Check all positions and the six articles of DEC-228 against the actual declarations and independent reader cases. Return to 04.
+Compare the escrow scopes and source chronology under DEC-229. Test complete versus requested history under 10 then 04.
 
 ## Open routes
 
