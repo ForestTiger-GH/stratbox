@@ -2,9 +2,9 @@
 
 - Status ACTIVE
 - Stage SYNTHESIS
-- Phase Reconstructed regional credit
-- Subject Stratbox 01, 02 and 05
-- Work 12, THEMATIC_RESEARCH_SYNTHESIS
+- Phase Coupled credit and alternative mappings
+- Subject Stratbox 01, 02, 03 and 05
+- Work 10, RESEARCH_CORPUS_SYNTHESIS
 - Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 044.
 
@@ -26,9 +26,11 @@ SYN-212–222 and coverage/SRC-248–254 hold the comparisons. On the G025 144.1
 
 SYN-223 connects coverage/SRC-229, synthesis/EVD-058, DEC-204 and SYN-196,197 to the three escrow uses. Preserve the unresolved kind on an absent observation and the separate period for each release. SYN-224 tests 875 issue selections and 900 one-issue changes. Use DEC-230 for placement. Coverage/ENDO-012 binds HP-1, ER-1 and HW-1 at cd1c5fda within VRF-259 and DEC-231.
 
+SYN-225 compares the SORS evidence under DEC-231, including 3,716 bindings and 3,698 distinct quantities. Carry the difference between individual bounds and joint feasibility to 10.
+
 ## Next action
 
-Compare the SORS evidence and its limits under DEC-231 against the source definitions, choices, recipient and reversals. Then 10 and 04.
+Test the missing joint condition and repeated evidence under SYN-225 §4. Reconcile with earlier statistical, selection and receipt duties, then 04.
 
 ## Open routes
 
