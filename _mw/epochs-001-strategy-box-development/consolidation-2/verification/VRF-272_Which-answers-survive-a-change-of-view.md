@@ -1,0 +1,24 @@
+# Which answers survive a change of view?
+
+**Work 18 — PASS on 133e8a4e10fef317ab48590c9a39510544aae349** for the twelve proposed definitions under DEC-252. Scope is continued product comparison and commitment assembly. Same editor, separate derivation and fresh Git reads. No independent reader, installed client, rendering, deployment, timing or general distribution assurance.
+
+## 1. Test from the question and from its recipient
+
+Read all 147 What files and the edition entry at publication. Objects and contents agree. From the Windows reader entry, the layer question about taking an answer from a view and direct search, recover the following answers. Reverse from the recipient's independent copy, stale message, last stored edit and count in a different chat. Require the material distinction even with procedures, work records and Science unavailable. Each group below covers 01–08 in each family, across the 24 groups in coverage/ENDO-023.
+
+| Families | Independent challenge and disposition |
+| --- | --- |
+| NB, CV, CG | June uses the 10 June SME and 1 July legal issues at the 1 July boundary under FR-02. Neither date proves earlier availability. A quarterly flow needs its monthly basis under LD. Continuing 100 to 90 falls by 10 while an entrant of 25 raises the combined total to 115. Revised 80 to 90 rises by 10. Membership, date or revision cannot disappear into the caption. |
+| PG, AC, FH | The durations leave eight and two minutes from the same two of four. Two live watches sharing one read give two independently controllable items under BA. A cross-link adds no item. Expiring one report leaves one confirmed plus uncertainty. A failed observer need not end either activity. Check last observation, report permission and each delivery separately. |
+| NA, HV, DF | The reminder can be local. An assignee, recipient and decision maker can differ. The first page A and B followed by the third position of B, C, D omits C. The earlier saved 115, last displayed 117, previous submission 110 and revised shared 120 can all have different standing. Do not recover the current draft from the timestamp of a setting. |
+| IR, DO, XP | A new host at an old address is insufficient. Opening the surviving workbook cannot prove a ZIP was delivered. A hidden column can still be in the recipient's file. Exact increase 100.6 less 100.4 is 0.2 while the printed integers differ by 1. Do not infer the issued difference, receipt or readership from one representation. |
+
+## 2. Cross-checks using fixed artificial populations
+
+- Read the two CG table rows directly. Subtract mean five and weight by the eight date deviations from 4.5. The common squared-time sum is 42. The two cross-products are −27 and 37. Keeping only dates 1,4,5,8 loses the sign. With those observations fixed, enumerate all four hidden integers from 1 to 9 and retain sum 40. Among 489 admissible series, 157 slopes are negative, 15 zero and 317 positive. A route to the underlying observations changes the available answer. Appending a positive slope computed on the displayed points would not close the gap.
+- Vary three successive interrupted saves of five independent roles in the order case, event, file, log, assignment. Start with one common generation. Each attempt can replace zero through five roles in order. Evaluate the latest successful replacement at each role from the last attempt backwards. The 216 sequences yield 56 different final generation vectors. In 86 sequences, or 36 distinct vectors, the case and file come from different attempts or the initial version and a later attempt. Thus a surviving file alone cannot supply the joint evidence in IR, DF or DO. This checks a model, without assuming these are the only possible failures.
+- In an example requiring three books and one companion from a single edition, let each member be absent or come from any of four editions. Of 625 assignments, 256 have all names present, four have all names and a common edition, and only one gives a specified edition. That still leaves qualifications, integrity, authorization and delivery. A narrower permitted use remains possible under EC, VE and AX. This is a declared four-member example, not a universal definition of release size.
+
+## 3. Preservation
+
+No earlier obligation changed. All 25 Desktop definitions including DW remain reachable. The full What population has 140 articles and seven guides, 1,101 unique keys, 591 numbered sections, 1,082 local links and 897 checked requirement labels. All 347 edition files reachable, including 182 without Science. The 2,336 links and 501 fragment references resolve with exact case. No duplicate body, case collision, unresolved key or other layer needed for the What answers. Reopen for changed coverage, provider, review, recipient or application terms, new counterevidence or lost meaning. The verdict does not settle remaining scope or joint What.
