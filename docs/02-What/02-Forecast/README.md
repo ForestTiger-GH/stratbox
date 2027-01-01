@@ -46,3 +46,13 @@
 | The holder changed twice. | Trace [the successive grants](03-Review-and-decision-rights/08-Reassigning-a-decision.md) and [the repeated response](03-Review-and-decision-rights/09-Repeated-and-competing-answers.md). |
 | Everyone has replied. | Check [participation, support and objections](03-Review-and-decision-rights/10-Quorum-thresholds-and-objections.md) and [the effective deadlines](03-Review-and-decision-rights/11-Deadlines-and-changed-terms.md). |
 | I replied offline. Can the forecast go out? | Establish [what was recorded](03-Review-and-decision-rights/13-Offline-review-and-shared-decisions.md) and [who may issue and distribute each copy](03-Review-and-decision-rights/14-Permission-to-issue-and-distribute.md). |
+
+## Starting again and issuing the result
+
+| Question | Reading route |
+| --- | --- |
+| June was skipped. | Choose [the actual predecessor](04-Revision-continuity/01-Starting-the-next-round.md), decide [what can carry forward](04-Revision-continuity/02-What-carries-forward.md) and compare [competing drafts](04-Revision-continuity/03-Competing-drafts-and-revisions.md). |
+| Which copy was issued? | Recover [the earlier history](04-Revision-continuity/04-Reopening-an-issue-and-its-history.md), [the release decision](04-Revision-continuity/05-Issuing-the-agreed-copy.md) and [the outstanding work](04-Revision-continuity/06-Returning-to-outstanding-work.md). |
+| Can I mail the new issue? | Establish [the audience](04-Revision-continuity/07-Choosing-the-audience.md), inspect [each permitted copy](04-Revision-continuity/08-Preparing-each-recipient-copy.md) and choose [a supported delivery route](04-Revision-continuity/09-Bulk-email-and-other-delivery-routes.md). |
+| Some replies are missing. | [Reconcile the mailing](04-Revision-continuity/10-Reconciling-an-interrupted-mailing.md) before repetition. Identify [possible exposure](04-Revision-continuity/11-Withdrawal-and-possible-exposure.md) and [the correction audience](04-Revision-continuity/12-Who-needs-a-correction.md). |
+| The next analyst works elsewhere. | Check [the independent package](04-Revision-continuity/13-Independent-package-and-supported-combinations.md), [what moved with it](04-Revision-continuity/14-Moving-a-forecast-and-its-evidence.md) and [what the next holder can safely resume](04-Revision-continuity/15-Recovery-and-handover.md). |
