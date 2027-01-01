@@ -33,6 +33,8 @@ The initial worker request is four except for twelve in `cbr_originals`. Worker 
 
 **Cell 2 checks the launcher and library.** Confirm the task, selected kernel, source or installation, reported version and required capabilities. Hosted startup may retrieve code where allowed. A preview of the data task gives no general offline guarantee for startup. Opening a saved run in a cold session still requires a usable library. If source or environment verification fails, read cell 6, resolve that cause and repeat setup in the correct kernel. Keep the configured access policy. For a provider conflict [check which implementation was selected](../../06-Plugins/01-Discovery-and-activation/01-Current-provider-discovery.md#3-which-path-is-active).
 
+If the reported version matches but a file or explanation differs, [identify the actual source copy](../01-Discovery-and-preparation/05-Current-library-copy.md). A changed source can also stop a later step before it shows the result.
+
 ## 2. Review the workspace and any intake in cell 3
 
 Wait for any active `task_handle` to finish. Record earlier evidence and finish transfers first. Reviewing can close earlier state and clear temporary offers. Check the root, folder choices, permissions and dependencies in the new report. A successful write permission check gives no delivery receipt.
