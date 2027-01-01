@@ -1,0 +1,19 @@
+# Can a count of two establish a release?
+
+**Work 18 — PASS** for the changes of coverage/EVD-038 at fa0b37bc2c687fb105a6ce8fce5c47e24485fbda. Same author, separate derivation and reader challenge, no operational or independent editorial assurance. Inspect the documents alone first, then compare against the static declarations and counterexamples at the SRC-309–310 cut.
+
+## 1. Challenge authority from the task side
+
+Extract the seven route rows in Stratbox How 01/02 §1. Compare action, target or absence and ordered functions against the two independent mapping literals in G026 13.38–60. All fields match, including the two refresh targets and the split Frank route. Read TaskSpec arguments one and four independently. Reconstruct the inverse from the five rows in 06/05 §1. Eight IDs agree in both directions. The readables and records rows deliberately have no primary task. This exposes an accidental positional join or a regional role added by symmetry.
+
+Enumerate every nonempty subset of the five roles as the root limit and again as the explicit request. Of 961 pairs, 750 expand rights and 211 stay within them. Independent count by assigning each role outside, permitted only or requested gives three to the fifth power less two to the fifth without a request. Exactly sixteen admissible pairs request only wiki, leaving no eligible role on partial. Matching the eight task outputs to all 211 requested sets gives 648 memberships. Fix one output as requested and vary the other four in three ways each. Eight times 81 agrees. This is a set test only. The notebook uses the bound role limit and its own publication check. Manual plus an allowed output still fails new shared sending but can allow authorized resumption.
+
+## 2. Try to make the same counts lie
+
+Use one selected source edition with A and B. Hold the requested set fixed. After A, losing the reply to B leaves at least two possible histories for B. Lookup distinguishes a positive match. An unresolved answer supplies no authority for another write. After both members confirm, remove the manifest reply in turn before and after the write. Both histories can yield two confirmed and zero remaining. Inspecting the actual manifest can distinguish existence. Mutate B after valid seal. Inventory can still succeed, which requires the separate file check. Keep an existing local match during refresh. It can hide the changed remote B from intake. Give A a different ancestor instead. The metadata and parent comparison still matters. These cases defeat confirmation by counters, listing, local count or digest of the manifest alone.
+
+Now change success to partial with sources allowed. The same two bodies can confirm without a new seal. Remove B from the request in a complete two-member edition. Expect a local automatic skip rather than an implicit extra file. Force explicit primary selection with that same omission. Expect rejection. Change the task evidence while retaining a nonempty complete eligible set and require primaries. Failure precedes the attempt. Finally hold every frozen coordinate constant and change only run ID. Compare D/location.py 431–443 with R/selection.py 252–279,463–469 in SRC-310. A tuple lacks the separate run coordinate carried by a SpaceResult. The one-summary-per-attempt warning survives. No actual writes or tests.
+
+## 3. Preservation
+
+Read from the subject entry, the catalogue, notebook and standalone recovery routes. Seven links enter 06/05 and six leave. All earlier content survives in order, including the older task link inside its expanded paragraph. Static checks find 639 files, 619 articles, 4,319 links and 603 fragments. No broken links, duplicate bodies, case conflicts, external dependencies or loss of reachability with Science excluded. All 3,296 What positions survive. Keep unresolved current access, attribution and physical availability outside the verdict.
