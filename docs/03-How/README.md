@@ -39,3 +39,5 @@
 After a lost reply, [ask which obligation the host accepted](03-Engine/04-Outcome-recovery/01-Recovering-an-unanswered-submission.md) and [check which consequences the destination can confirm](06-Plugins/03-Replacement-and-cleanup/01-Settling-an-uncertain-effect.md). Each can remain unsettled independently.
 
 For the proposed independent Forecast package, [start with an authored position](02-Forecast/01-Import-and-comparison/02-Opening-an-independent-forecast.md) or [identify which submitted amounts are fit to use](02-Forecast/01-Import-and-comparison/03-Recognising-submitted-positions.md). A forecast can be reviewed before any observation exists.
+
+To continue on another client, [leave the Windows workspace](04-Desktop/05-Host-attachment/01-Leaving-and-rejoining-a-host.md) and [locate the original request on Android](05-Mobile/01-Session-and-refresh/01-Opening-a-remote-request.md) where the host supports both. The [Mobile guide](05-Mobile/) includes a bounded calculation.

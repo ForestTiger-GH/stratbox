@@ -56,3 +56,7 @@ After an interruption, [find the missing member of a source batch](03-How/01-Str
 ## Who will keep the answer?
 
 For the proposed system, [prepare a calculation](03-How/01-Stratbox/01-Discovery-and-preparation/09-Preparing-an-analytical-request.md) from supplied observations or [entrust work to an application](03-How/03-Engine/03-Submission-and-supervision/01-Accepting-work-in-a-chat.md). A direct answer and a host’s obligation have different recovery paths.
+
+## Can I return from another device?
+
+For the proposed application, [check what survives closing Windows](03-How/04-Desktop/05-Host-attachment/01-Leaving-and-rejoining-a-host.md). A compatible Web-accessible host also lets an eligible participant [find the same work on Android](03-How/05-Mobile/01-Session-and-refresh/01-Opening-a-remote-request.md). The managed Windows arrangement has its own connection requirements.
