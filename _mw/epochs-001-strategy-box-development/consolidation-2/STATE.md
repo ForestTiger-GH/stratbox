@@ -1,9 +1,9 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Verified fourteen fit and prediction definitions
-- Subject Stratbox linear fit and cross-client evidence
+- Stage WHAT
+- Phase Reconciled result, view, action and transfer responsibilities
+- Subject Six subjects for analytical presentation
 - Work 04, WORK_STATE_RECONCILIATION_AND_ROUTING
 - Practice Engineering Planning & Work Coordination
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 045.
@@ -22,11 +22,11 @@ What uses architecture/ENDO-095, VRF-250, DEC-216, coverage/ENDO-004 and the cha
 
 For G025 use sources/SRC-045, coverage/SRC-175,269–272 and SYN-244,247–251 under DEC-265 for historical comparisons. Keep the 0.30 gate discrepancy. For open source groups use SYN-251 §4 and verification/EVD-041 §4. For current guides keep verification/EVD-043–048, DEC-221,243,251,259,265–267,275–277 and the narrow version limits.
 
-For analytical definitions use coverage/SRC-273–274, synthesis/EVD-076–077, SYN-252–257 and coverage/ENDO-033–037. Use d8a5fa78,4513fd2c,994844bc,fba91adb,b26e13b9 within VRF-286–289,292 and DEC-268–274,277–279. Coverage/ENDO-038 binds fourteen fit and prediction definitions under DEC-280. Their 112 provisions bring the total to 2,557 within VRF-293 and DEC-281 at eaaa3ef3.
+For analytical definitions use coverage/SRC-273–274, synthesis/EVD-076–077, SYN-252–257 and coverage/ENDO-033–037. Use d8a5fa78,4513fd2c,994844bc,fba91adb,b26e13b9 within VRF-286–289,292 and DEC-268–274,277–279. Coverage/ENDO-038 binds fourteen fit and prediction definitions under DEC-280. Their 112 provisions bring the total to 2,557 within VRF-293 and DEC-281 at eaaa3ef3. SYN-258 and DEC-282 bind six-subject presentation decisions and return the Windows lookup in ZM-05 for revision.
 
 ## Next action
 
-Use 10 under DEC-281 on graphical reading, selection, effects and output evidence. Compare IN-0110 with other presentation owners before 17. Keep the numerical controls and bounded application claims distinct.
+Use 17 on the fifteen positions assigned in DEC-282. Split the Windows and Engine links in ZM-05 only. Verify the cross-subject terms, actual outputs and all seven reading routes under 18 then return to 04.
 
 ## Open routes
 
