@@ -2,9 +2,9 @@
 
 - Status ACTIVE
 - Stage SYNTHESIS
-- Phase Publisher coverage before statistical interpretation
-- Subject Stratbox 02 and the transition from monitoring to supported observation
-- Work 12, THEMATIC_RESEARCH_SYNTHESIS
+- Phase Publisher evidence at the point of use
+- Subject Stratbox 02 and its neighbors in 04
+- Work 10, RESEARCH_CORPUS_SYNTHESIS
 - Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 044.
 
@@ -18,7 +18,7 @@ Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly preci
 
 At R28 add sources/SRC-043 and 044, coverage/SRC-243, SYN-207 and synthesis/EVD-060 to the earlier count. Use verification/EVD-042 §1 for the current population and §2 for article and review routes. VRF-249 and DEC-215 admit Science at 6b7da073 for six-subject commitment definition and challenge. Keep the conditions and same-author limits.
 
-Use architecture/ENDO-095, VRF-250 and DEC-216 for What. Retain SYN-151,161,163–169,192,201–211 for hosts, Forecast, report checks, client work, authority, history and omissions. Recover the earlier local readings via coverage/SRC-168 to 247, verification/EVD-035 to 042 and synthesis/EVD-043 to 060. SRC-246,247 account for old test claims and Science. Of 197 G025 texts in sources/SRC-036, 131 have primary assignments through SRC-248. Keep 167 in its separate scope. EVD-041 §4 assigns the remaining source and behavior comparisons before joint What acceptance.
+Use architecture/ENDO-095, VRF-250 and DEC-216 for What. Retain SYN-151,161,163–169,192,201–211 for hosts, Forecast, report checks, client work, authority, history and omissions. Recover the earlier local readings via coverage/SRC-168 to 247, verification/EVD-035 to 042 and synthesis/EVD-043 to 060. SRC-246,247 account for old test claims and Science. Of 197 G025 texts in sources/SRC-036, 137 have primary assignments through SRC-251. Keep 167 in its separate scope. EVD-041 §4 assigns the remaining source and behavior comparisons before joint What acceptance.
 
 Coverage/ENDO-004 §§1–3 and ENDO-005, VRF-251 and DEC-217 establish the first forty new obligations at 444633c1 across six subjects within ENDO-004 §4. QI-1 and DEC-090 remain in force. No general What handoff.
 
@@ -26,9 +26,11 @@ SYN-212–214, DEC-218–220 and coverage/ENDO-006,007 add 42 selection obligati
 
 Coverage/SRC-248–250, synthesis/EVD-061–063, VRF-254 and verification/EVD-043 resolve the G025 144.135 dispute. DEC-221 accepts the versioned Current How 06/03 inquiry at fa17e4be.
 
+Coverage/SRC-251 and SYN-215 distinguish the declared publisher, date watch, release collection and numerical question under DEC-221.
+
 ## Next action
 
-Under DEC-221 read G025 124,125,128,161,162,164 at sources/SRC-036, compare active declarations and substantive rule owners. Reconcile under 10 against IS-1, FS-1 and CR-1. Retain the other domain assignments. Return to What under ENDO-095.
+Under DEC-221 challenge SYN-215 against IS-1, FS-1 and CR-1 for changed geometry, changed definition, missing period and later replacement. Reconcile under 04 before 17.
 
 ## Open routes
 
