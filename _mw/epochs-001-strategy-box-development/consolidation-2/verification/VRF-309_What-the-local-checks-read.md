@@ -1,0 +1,24 @@
+# Which file survived the example?
+
+**Work 18 — PASS** for interpreting the six local checks under DEC-330. At 105043ea4c41e15a543fa42ebf8d3b1a65307c8c the new Stratbox Current How 05/05 and 05/06 are b367cd3130ad54ca6df0f9c55095092955d96b3c and 3cb686a4ee9471925ad71cb48e97083d97ac80e5. The subject entry and 05/04 are 1d8fdc413e67d45db268560db50da693013cca5d and d9e4399aeb9c18e2e85e4ae354ab3e107ba1346d. Same editor, separate endpoint reconstruction, independent arithmetic and synthetic in-memory containers. No product execution, publisher use, trial run or observed receipt.
+
+## 1. Start at the last possible change
+
+Read 05/06 through the subject and direct notebook paths before comparing to SRC-294 and SYN-289. Independently enumerate the notebook directories, distinguish archive and separate clients, parse each local code cell for inputs of the final comparisons and inspect the object supplied to each write. Count 3, 11, 6, 10, 6 and 6 assertion sites in the six examples, respectively. A repeated condition depends on the loop. Site counts are not observed outcomes. The start example has five code cells. All others have six. The helper is an additional code cell within the five headings.
+
+- In 00, change 106 to 107 actual commands and leave the four lookups, CSV and local reopen sound. The expected total is 179 and the observed example now has 180. The warning need not prevent the core PASS. A missing required workbook writer still affects the regional task. Defer a reader separately. The source export can fail on its already occupied name.
+- In 01, 87 distinct labels times 501 gives 43,587, while the constructed country row has 85 times 501 or 42,585. The mean analogues are 43,500 and 42,500. Suppressing mean retention leaves the stock check and the independent warning intact.
+- In 02, monthly balances of 10 and 5 give the February cumulative 15. Equal value sequences suffice for the narrow comparison. A received overview and the source workbook still need separate evidence.
+- In 03, the final cell reads package and opens second-space. Its input does not require the disk path. For a table count n the ordinary emitted member count is 2n + 1. Two tables give five, 128 give 257. A missing manifest can take the earlier reader path. Invalid second-group framing stops before the first retention. A successful first call can precede a failure in the next. A failed postcondition cannot establish absence of effect. Independently, 125.05 divided by 1,250.5 gives 0.1. The zero denominator is a separate case.
+- In 04, verified all 36 first-of-month positions in 2023, 2024 and 2026 against explicit previous month and year selection for the tenth. The final comparison needs panel and records. It makes no read of the written destination.
+- In 05, 91 times three equals 92 + 90 + 91. Only the former includes navigation in this comparison. With navigation the full profile is 276. For each of 80 and 90 measure sheets the example adds one per book. Retain the partial result.
+
+## 2. Try to make the ZIP certify a false result
+
+Use three named byte strings for month, quarter and year, with distinct values 11, 15 and 18. Vary independently the three saved readbacks and the three values retained in memory, appending a mark for each difference. Make a neutral ZIP with the memory values and a fourth member listing the expected strings. Compare the saved observations and the enclosed named values separately with the original. This is a test of possible inferences. When the saved comparison fails the actual cell need not produce a ZIP.
+
+All 64 illustrative ZIPs pass internal integrity. Of eight cases with sound saved readings only one also has all three expected archive members by name and content. In seven the recipient would receive something different. The other 56 have a failed saved comparison, including seven with the correct enclosed values. Permute just the three unaltered values. All six assignments preserve the unordered multiset and five give a wrong name association. The guide requires the original association and an independent receiving observation.
+
+## 3. Reading controls
+
+Removing just the new paragraphs from the two amended entries in memory recovers their predecessor bytes. Follow the three incoming routes to 05/05, four to 05/06, and their eight outgoing links. A reader starting with a count can reach the profile definition. A reader starting with a failed ZIP can reach the surviving run. Across 630 files, 610 articles, 4,452 headings, 4,209 links and 549 fragment references, no collision, wrong case, orphan, broken anchor, duplicated body or outside dependency was found. All non-Science paths remain reachable when Science is withheld. Reopen for changed evidence, an ambiguous repeat or a different result exposed to the receiver.

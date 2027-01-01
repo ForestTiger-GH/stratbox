@@ -1,0 +1,15 @@
+# Can a reader distinguish the local checks from an end-to-end trial?
+
+**Work 19 — PASS** for the operator and recipient decisions of DEC-330 on the exact four published objects of VRF-309. This is a coverage judgment for source-defined behavior. One reviewer with common input and author history, an independently traversed endpoint set and synthetic discriminators. No specialist assurance, measured comprehension, installed guarantee or permission to repeat a real operation.
+
+## 1. Reconstruct the expected observations
+
+Use G026 14–30 and the references of SRC-294. Start independently at Settings, the creation of a new directory, the first available library reading, the attempted outputs, and every last comparison. The six cases have 71 cells, of which 35 are code. The common acquisition and helper bodies leave 26 distinct code bodies. Compare the executable consumer and its human prompt even when the code is shared. Check both ZIP populations and the source-only archive in 00 against the actual access route. The eight analytical clients provide a negative control for mistakenly continuing at a diagnostic.
+
+- For the operator, SRC-294 §§1–2 and SYN-289 §2 reach 05/05 §§1–4, 05/04 and the source-selection owner. The two questions about permissions and first effects can be answered without asking the system to start. A failed prerequisite can leave the directory. A missing task or version conflict needs its own disposition. No complete installation assurance follows from a catalogue success.
+- For the analyst, SRC-294 §3 and SYN-289 §1 reach all five sections of 05/06. The comparison predicates are stock and derived dates, ordered flow values, reimported groups with new calculations, panel bytes and a mapping of run members to digests. VRF-309 independently follows the last operand in each cell. Counting five successful outputs would omit the evidence distinction.
+- For a recipient, the failure at an occupied exclusive name and the replaceable paths in the five examples require different next actions. The injected permutations and second retention failure distinguish review of the precise members from a generic archive check. The original managed recovery path stays at its owner.
+
+## 2. Coverage boundary
+
+All six contributions in coverage/EVD-031 have a current reading, original owner, negative test and defined scope. The omission of test harness details from the publication is deliberate. The consumer can determine which actual evidence to preserve, what the example could establish and what still requires inspection. Nothing here certifies an unobserved data issue or live environment. Keep qualifications of current reference, provider, source, FNS and regional guides. Return changed evidence through 05–06, a missing instruction through 15 and any stronger intended promise to 17. Reopen also for execution without assertions or an altered cell sequence if the guide is to cover it. The remaining examples and performance measurements stay under DEC-329.
