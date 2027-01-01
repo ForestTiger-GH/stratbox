@@ -1,10 +1,10 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SOURCE_ACCOUNTING
-- Phase Reconciled the remaining archive membership at b0abe1f0
-- Subject G025 qualification evidence and prior assignments
-- Work 09, RESEARCH_CORPUS_CONTENT_ASSEMBLY
+- Stage SYNTHESIS
+- Phase Reconciled the historical evidence in SYN-247
+- Subject Qualification, declared work and observed coverage
+- Work 12, THEMATIC_RESEARCH_SYNTHESIS
 - Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 045.
 
@@ -26,11 +26,11 @@ For Engine and Windows use coverage/ENDO-020–023 and SRC-264–267 with SYN-24
 
 For Forecast retain coverage/SRC-268, synthesis/EVD-075, SYN-246, DEC-257–259, architecture/ENDO-096, VRF-276–277 and verification/EVD-046. Use coverage/EVD-025 at fc5f71bb within the current author and panel limits. Coverage/ENDO-027–028 bind the 192 document and calculation duties at eceb41ca and a1206848 within VRF-278–279 and DEC-260–261. Coverage/ENDO-029 binds fifteen definitions on optional factual use, evaluation and shared selections with 120 more obligations for 1,709. Use 457f285d within VRF-280 and DEC-262. Coverage/ENDO-030 binds fourteen definitions on review, decisions and rights with 112 more obligations for 1,821. VRF-281 returns the first evidence cell in AG-05 at f1706bd6. No set admission at that edition. Coverage/ENDO-031 corrects that one contrast at d1b68a63. Use the corrected set only within VRF-282 and DEC-263. Coverage/ENDO-032 binds fifteen definitions on continuity, issue, mailing, extraction and handover with 120 more obligations for 1,941. Use 94f4a756 within VRF-283 and DEC-264.
 
-Use sources/SRC-045 for the remaining 78 G025 files, including all seven full and reduced pairs. Membership only. Keep the separate primary assignment of 115 in coverage/SRC-175.
+Use sources/SRC-045 for the remaining 78 G025 files, including all seven full and reduced pairs. Membership only. Keep the separate primary assignment of 115 in coverage/SRC-175. Use coverage/SRC-269 and SYN-247 for 38–41. Preserve the earlier owner and missing identity samples.
 
 ## Next action
 
-Use 12 under DEC-264 for all lines of 38,39,41 and record 40. Compare the 0.27 population, the 0.28 obligations and what the evidence can establish. Then take the three remaining groups in sources/SRC-045 §1.
+Use 12 for 56 with 42–55 and 57. Match the 0.29 inventory, plan evidence, observations, test census, criteria and package scope before comparing the 0.30 records.
 
 ## Open routes
 
