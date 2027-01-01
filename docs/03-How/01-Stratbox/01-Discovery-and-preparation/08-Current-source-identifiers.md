@@ -129,6 +129,8 @@ For the Federal Tax Service use `fns`. The [register panel](../06-Edition-and-de
 
 ## 5. Rosstat publications and statistical series
 
+[Find a population release by issue and role](../08-Recipient-verification/06-Current-population-releases.md#1-which-year-and-table) or [check the supplied industrial table](../08-Recipient-verification/07-Current-industrial-index-readings.md).
+
 Use `rosstat`. The regional archive feed has its own ID. Appending `.industrial_production` identifies a narrower series. In the first three pairs the shorter name identifies the series instead.
 
 | Source identifier | Kind | What to look for |
