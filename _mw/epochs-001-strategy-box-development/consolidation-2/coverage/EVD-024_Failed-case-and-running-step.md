@@ -1,0 +1,12 @@
+# Which status decides the next automatic check?
+
+Work 15 at a449a0f7a0d472445cda5afc6ac63d1db8c5e604 under DEC-250. The analyst sees a failed case, a step still running and a missing cancellation control. The operator must distinguish a retained report from the effect of this run. Keep one current route in Desktop How 04/01 and its subject entry. Use the paired W and core versions already there. Preserve the earlier authorization, interpretation and scope limits in DEC-076 and the correction after VRF-079. No installed, operational or cross-client assertion. The absence of an independent reader check limits reliance.
+
+| Owner before and after the edit | Basis and challenge |
+| --- | --- |
+| 04/01 blob 2126bd563a31692921dbb717b7a520ddb515d01e. Contents and §§3–4, new lines 18,164,210 | Use synthesis/EVD-074 §§1–2 and coverage/SRC-267 rows 4,5,21,89. A live window does not imply a continuing observer. Retain the lost reference before a confirmed submission and distinguish a failed local worker before telling the user to wait. |
+| Same guide §5, new 249–255 | EVD-074 §§1–2 and rows 23,47,51,61,62,69,79,89. Test the message in the center against the stage in the header, absence of duration, presence of details and loss of control. Preserve the display and measurement distinction at §3. |
+| New 257–266 with the existing §5 operator route and §§6–7 | EVD-074 §§2–4 and rows 3,6,67,92. Compare the earlier and later saves of one case. Change only the execution phase and then only the step. Preserve the separately cached finished failure, unknown results, distinct deliveries, permissions for recovery writes and prohibition on replay as an inquiry. |
+| Desktop How entry blob 5dee36088f82d10a60926f384329c34b5f8ed2fe, new line 45 | Direct route from the existing recovery entry on symptom. Both the top-level edition and How already lead to this entry. No second interpretation in an index. |
+
+SYN-244–245 and EVD-073 dispose of the historical alternatives and the other guides. Preserve the versioned predecessors' evidence in place. The incoming links, old headings, original worked example and file verification conditions remain in the same article. No need to open a live workspace, infer a root from the latest log, or install a substitute release. New faults, differing projection or persistence, unsupported pairing and access uncertainty reopen this reading. Separate 18 and 19 still required.

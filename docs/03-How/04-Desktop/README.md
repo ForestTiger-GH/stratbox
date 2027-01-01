@@ -42,6 +42,8 @@ If the publication monitor looks enabled but no notice arrives, [check the backg
 
 ## Finding a result after a change
 
+If a failed case still shows a running step, [find the error message and check the last saved view](04-Local-history-and-restart/01-Current-local-continuity.md#why-does-a-failed-case-still-show-a-running-step). The run ID can remain visible after the cancellation button disappears.
+
 If the live view is gone, start with [restart and case identity](04-Local-history-and-restart/01-Current-local-continuity.md#5-restart-and-interrupted-history). If you have a file, check [coverage and handoff](04-Local-history-and-restart/01-Current-local-continuity.md#6-result-coverage-and-file-handoff) before treating it as the result.
 
 If a workbook remains but the card has gone, [check which record survived](04-Local-history-and-restart/01-Current-local-continuity.md#why-is-the-workbook-listed-without-its-case) before another save. A history export can omit both.

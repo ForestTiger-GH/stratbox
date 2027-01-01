@@ -15,6 +15,7 @@ This guide covers local foreground work in Strategy Box Windows `0.2.1` at `4348
    Locate the separate checks for assignments, participants, Unread and background notices.
 4. Cancellation and the effect of closing the window.
 5. Restart, interrupted cases and missing references.
+   Check a failed case that still shows a running step.
    Trace a workbook that remains after the case disappears.
    Interpret a session marked resumable after a clean exit.
 6. Result coverage and verified file opening.
@@ -160,7 +161,7 @@ Select the original card in the center history. In the case panel compare scenar
 | Last evidence | What could have happened | Next check |
 | --- | --- | --- |
 | Only the form or a local assignment is visible | Desktop can create a review assignment for the identified author when the case is queued, before its worker starts. | Find the original case. An assignment, presence indication, background setting or surface hint supplies no confirmation of a running task. |
-| A queued case or a running step has no execution details | The worker may still be checking inputs. It may also have submitted successfully while Desktop has yet to store the reference. | If the original process is alive, return to that case and wait for an update. If it has stopped, use §5. Preserve uncertainty unless there is positive evidence of an early refusal. |
+| A queued case or a running step has no execution details | The worker may still be checking inputs. It may also have submitted successfully while Desktop has yet to store the reference. | If the case is still queued or running in the live window, return to it for an update. For a [failed case with a running step](#why-does-a-failed-case-still-show-a-running-step), check the last saved view. If the process has stopped, use §5. Preserve uncertainty unless there is positive evidence of an early refusal. |
 | The execution details contain a run ID | The local client obtained a handle. The core starts a worker thread before returning it. The saved reference combines workspace ID, kind `analytical_task`, task ID, run ID and output scope. | Record the identity while authorized. Compare the same run on return. A reference alone gives no final outcome. |
 | A completion event appears | Cancellation and partial results can also produce a completion event. | Read the final step and execution outcome, then coverage and deliveries in §6. |
 
@@ -206,7 +207,7 @@ If an earlier warning matters, inspect the complete authorized copy for the corr
 
 ## 4. Cancellation and window closure
 
-For a deliberate stop, select the running case and use its cancellation control. The control appears with an execution view outside the finished and interrupted phases. It becomes disabled when the view records a cancellation request. The coordinator directs a case-specific request only to the matching active worker.
+For a deliberate stop, select the running case and use its cancellation control. The control requires a running case and an execution view outside the finished and interrupted phases. It becomes disabled when the view records a cancellation request. The coordinator directs a case-specific request only to the matching active worker.
 
 The worker can stop before the step or after preflight and before submission. After submission it forwards a pending request once in the polling loop and keeps looking for a result. The handle can already be finished. Wait for the final outcome. A cancelled run can retain confirmed files. Check those files before interpreting the effect or starting a replacement.
 
@@ -244,6 +245,25 @@ For an operator with access to the original analytical workspace, the core looku
 Desktop stores its five history files under `runtime/history` in the managed application storage area, or under `.stratbox_windows/system/runtime/history` relative to the standalone development root. This location is separate from the analytical profile used for core lookup. Check the original storage selection if the history looks empty.
 
 The five history files are replaced separately. A damaged list can appear empty, a malformed row can be skipped and a missing case ID can be regenerated. A missing case, event or assignment therefore cannot rule out a core run. No single save covers both histories.
+
+### Why does a failed case still show a running step?
+
+**Keep the run ID and check the original attempt.** Desktop can encounter an error while reading the first progress report after submission. The window can record its own failure even if the calculation goes on to deliver a workbook.
+
+1. With current permission, find the original card under **Errors** or **All**. Check the author filter. Read the message on the card in the center. In the **Case** panel the last stage can occupy the line where you expected the error message. Keep technical details within the authorized audience.
+2. Compare the case status, the step and the execution summary. A failed case can retain a running step and a summary that still says execution is starting. The saved step can have no finish time. The case is no longer running, so the panel hides the bar and the cancellation button. The execution details can still identify the run.
+3. Before another request, distinguish what Desktop saved. The same calculation can have a different recovery path depending on the last save that succeeded.
+
+| Case status | Last execution phase | What happens on ordinary startup |
+| --- | --- | --- |
+| Running | Starting | Desktop checks this case. With its reference, client and workspace it asks for the result. |
+| Failed | Starting or running | Desktop skips this case. The unfinished summary can remain after restart. |
+| Failed | Finished | Desktop also skips it. Here the execution view already carries a final observation. Check any deliveries separately. |
+| Failed | Interrupted | Desktop checks this case. An interrupted **step** alone would not have triggered that check. |
+
+If the card still shows a failure, waiting in the open window or closing it again may leave the saved observation unchanged. An authorized operator can check the original analytical run using [the workspace, task, run ID and output location](#5-restart-and-interrupted-history). This lookup can change recovery records. Check permission first. Compare any returned files with [the delivery evidence](#6-result-coverage-and-file-handoff).
+
+If the reference is missing, preserve the available evidence and leave the outcome open until the original attempt can be identified. Do not edit history to force a check or press **→** to find out what happened. That arrow requests another run. If access changed, follow [the limits on further inspection](#7-history-access-and-revoked-observation).
 
 ### Why is the workbook listed without its case?
 
