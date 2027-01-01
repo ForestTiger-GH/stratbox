@@ -21,6 +21,10 @@ Choose [the configured site](03-Engine/01-Execution-profiles/03-Web-access-and-c
 
 Check [what the host accepted](03-Engine/03-Case-and-job-outcomes/03-Acceptance-and-repeat-submissions.md), [what a returning client can establish](03-Engine/04-Continuity-and-retention/03-Status-after-disconnection.md) and [whether a replacement can act](03-Engine/04-Continuity-and-retention/05-Transfer-of-authority-and-outstanding-effects.md#3-the-next-write). For an interrupted watch distinguish [a missed check](03-Engine/03-Case-and-job-outcomes/07-Missed-checks-and-coverage.md) from [an inactive or uncertain service](03-Engine/03-Case-and-job-outcomes/11-Background-activity-and-attention.md#2-what-is-live).
 
+## Which value will Windows use?
+
+A [remembered month](04-Desktop/01-Local-and-connected-workspaces/03-Personal-settings-and-effective-choices.md) can describe a reading position, a default, a draft or an old answer. Check [the pending command](04-Desktop/02-Interactive-operations/02-Selection-and-command-scope.md) and [the range being pasted](04-Desktop/02-Interactive-operations/04-Editing-and-pasting-tables.md) before [confirming the terms](04-Desktop/02-Interactive-operations/05-Review-and-confirmation.md). If the figure changes from 500 to 501 and back, a [late reply](04-Desktop/02-Interactive-operations/08-Submission-and-late-replies.md) can still concern a different edition.
+
 ## Which work did I authorize?
 
 [Find the analytical action](01-Stratbox/03-Operation-contracts/06-Finding-an-analytical-action.md), [check a change after review](01-Stratbox/03-Operation-contracts/10-Review-before-authorizing-work.md) or [explain the cost](01-Stratbox/03-Operation-contracts/12-Work-limits-and-cost.md). If a notebook closed during a write, [establish the effect before a repeat](01-Stratbox/03-Operation-contracts/14-Writes-and-repeated-attempts.md) and [see what another reader can recover](01-Stratbox/03-Operation-contracts/15-Notebook-work-and-handover.md#3-what-survived-the-interruption).
