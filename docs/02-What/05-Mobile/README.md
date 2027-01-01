@@ -52,3 +52,7 @@ Identify [which copy reached the phone](01-Remote-capabilities/11-Receiving-a-fi
 ## Did the host check the figures?
 
 [Read the host's finding and the evidence available on the phone](01-Remote-capabilities/12-Reading-a-hosted-check.md). A pair of rounded figures can hide a difference outside the allowance.
+
+## What would my short answer permit?
+
+[Check the decision behind a follow-up question](01-Remote-capabilities/13-Answering-a-follow-up-question.md). Choosing a month, authorizing one more check and changing a standing rule have different consequences.

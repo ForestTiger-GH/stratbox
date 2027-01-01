@@ -80,3 +80,7 @@ Check [whether the returned numbers identify each contribution](01-Documents-and
 ## Did the reviewer check the adjustment?
 
 [Check the sum, ceiling and signed effect separately](02-Facts-and-calculations/30-Checking-an-adjusted-forecast.md). Different proposed balances can yield the same issued number.
+
+## Whose conclusion is in this draft?
+
+[Distinguish suggested wording, an adopted number and an independent opinion](03-Review-and-decision-rights/15-Assisted-drafts-and-attributed-opinions.md). Two reviewers can endorse a number while sharing one calculation.

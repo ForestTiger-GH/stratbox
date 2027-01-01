@@ -64,3 +64,7 @@ Check [the charge, surviving result and remaining allowance](03-Case-and-job-out
 ## Do two returned answers count twice?
 
 [Identify which completed trials satisfy the order together](03-Case-and-job-outcomes/17-Counting-independent-trials.md). An independent pair may still leave a request to check the original trial unanswered.
+
+## Can the assistant choose the next check?
+
+[Set the limits of an investigation](02-Participant-authority/06-Discretion-during-an-investigation.md), [identify unfinished work when the assistant stops](03-Case-and-job-outcomes/18-Ending-an-assisted-investigation.md) and [decide which parts of the case could become a reusable procedure](03-Case-and-job-outcomes/19-From-a-case-to-a-reusable-procedure.md). An inactive draft can be inspected before anyone authorizes a future use.

@@ -63,3 +63,7 @@ Determine [the exact direction and supported features](01-Provider-capabilities/
 ## Can a second provider check the first?
 
 [Identify the dependence that matters to the comparison](02-Compatibility-and-permissions/11-Independent-evaluation-across-providers.md). Receiving the same result from two services can still leave one calculation untested.
+
+## Can the caller rely on a suggestion?
+
+[Check what an interpreting service contributes](01-Provider-capabilities/13-Suggesting-an-analytical-action.md). [Assess the complete effective choice](02-Compatibility-and-permissions/12-Assessing-suggested-actions.md) on the actual group of requests that would change review.

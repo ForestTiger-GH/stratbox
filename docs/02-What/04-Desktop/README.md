@@ -70,3 +70,7 @@ Check [what the viewer can preserve](02-Interactive-operations/12-Opening-and-sa
 ## What will happen if I ask again?
 
 [Inspect an earlier analysis, choose what to repeat and compare a late answer to the submitted reference](02-Interactive-operations/13-Repeating-an-earlier-analysis.md).
+
+## How can I keep a useful investigation?
+
+[Review the proposed action and the untried alternatives](02-Interactive-operations/14-Reviewing-an-assistants-proposal.md). Keep a draft without renewing the earlier permissions or starting a schedule.

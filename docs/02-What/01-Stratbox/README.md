@@ -185,3 +185,7 @@ Ask [which operation is supported](03-Operation-contracts/37-Which-file-operatio
 ## What could a second analyst establish?
 
 [Order a fresh calculation with explicit limits](03-Operation-contracts/38-Requesting-an-independent-calculation.md), determine [where the repeat can start](04-Data-identity-and-reuse/34-Where-a-repeat-can-start.md) and [report the comparison against the right reference](05-Product-and-release-obligations/34-Reporting-a-reproduction-check.md). A revised pair of cumulative amounts can leave a quarterly flow unchanged.
+
+## Why did the amount change?
+
+[Distinguish a revision from a change of territory or loan class](01-Statistical-objects/65-Why-a-quarterly-amount-changed.md). An analyst can [request one piece of evidence at a time](03-Operation-contracts/39-Supplying-evidence-for-an-investigation.md) and decide whether the available checks support a unique explanation.
