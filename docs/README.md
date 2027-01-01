@@ -4,6 +4,10 @@
 
 Start with the [scientific foundations](06-Science/). Follow a reported amount into a forecast, compare two editions or investigate what a missing reply means to a reader, an executor and a replacement provider.
 
+## What should happen when I leave?
+
+Start with [the proposed product obligations](02-What/) to compare an independent notebook calculation, a forecast without a database and work accepted by a host. Follow a Windows request onto a phone or find out what a replacement service can establish after a lost reply. These are target definitions. For existing behavior use the versioned guides below.
+
 ## Recovering local work
 
 [Check the forecast selected in Windows](03-How/04-Desktop/03-Editing-and-inspection/01-Current-forecast-editor.md). The draft can show 115 while the selected revision still exports 110. Both buttons can replace an existing file.
@@ -37,4 +41,4 @@ Start with the [scientific foundations](06-Science/). Follow a reported amount i
 ## Working with a quarterly figure
 
 - [Current Stratbox workflows](03-How/) show how to calculate a quarter in Python, find a figure in the workbooks and check the destination after an interrupted return. Follow the versioned guide for existing behavior.
-- [Target obligations](02-What/) define what a user would be entitled to conclude from a selected pair of observations. The [proposed procedure](03-How/01-Stratbox/04-Integration-and-calculation/02-Selected-quarter-calculation.md) has a separate entry from the current library guide.
+- [Quarterly obligations](02-What/01-Stratbox/01-Statistical-objects/01-Quarterly-increment.md) define what a user would be entitled to conclude from a selected pair of observations. The [proposed procedure](03-How/01-Stratbox/04-Integration-and-calculation/02-Selected-quarter-calculation.md) has a separate entry from the current library guide.
