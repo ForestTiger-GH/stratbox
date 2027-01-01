@@ -36,6 +36,19 @@ If you still have the original open box and the immutable `reference` returned b
 
 For a persistent profile [identify the original writer and effect history](03-Current-local-profile-recovery.md#6-which-directory-can-i-use-after-an-interruption). If the receipt survives but the bytes have disappeared, [distinguish a lost reply from a lost file](04-Current-file-repair.md#1-identify-the-original-file-operation) before any new write.
 
+### What survives a local source example?
+
+The direct file examples use a local store in one open service. Look for each accepted stage separately. Failure to print the last line can follow an earlier commit. Treat the controls in §1 for a persistent profile as conditional on actually having one.
+
+| Example | What to identify before repeating it |
+| --- | --- |
+| `fns_portable_route.py` | For SME data, JSON up to 4,000,000 bytes. For the legal register, XLSX, XLS, ZIP or RAR up to 30,000,000 bytes. The issue also supplies the as-of date. Distinguish the committed original, the encoded dataset after alignment and the rendered regional product. |
+| `minfin_portable_route.py` | XLS or XLSX up to 30,000,000 bytes and a compatible declared series. The issue describes the publication. Get economic dates from the workbook. The dataset retention operation encodes and saves it. Check the fund or budget view selected for the series. |
+| `rosstat_kep2_offline.py` | Original workbook, physical model, extracted observations, monthly view and rendered XLSX can have five distinct commitments. The example reads back the middle three. A count of physical sheets cannot verify monthly values. |
+| `rosstat_originals_offline.py` | An invented source, temporary local directory and in-memory notification receiver illustrate separate events. The digest and count in the display cannot restore the temporary file after normal exit or provide a durable receipt. |
+
+The register and budget examples read back the retained dataset before preparing their views. Check unresolved mappings, gaps and coverage for the requested period. A final product reference alone gives no named delivery. For a table read directly from a file, [check the selected tab and values](../02-Collection-and-decoding/04-Current-spreadsheet-examples.md#1-select-the-intended-tab).
+
 ### Read a source history
 
 Supply the original `source_id`, `issue_id` and `asset_id`. A key component of `None` for issue or asset leaves that part open. An empty string requests an exact empty value. For example, an undated main asset can have issue `""` and asset `"main"`.

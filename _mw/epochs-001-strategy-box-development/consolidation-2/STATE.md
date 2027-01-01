@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SYNTHESIS
-- Phase Spreadsheet examples under DEC-364
-- Subject Shared selection error, retained object and coupled admission
-- Work 04, WORK_STATE_RECONCILIATION_AND_ROUTING
-- Practice Engineering Planning & Work Coordination
+- Stage HOW
+- Phase Workbook reading under DEC-364
+- Subject Sheet identity, direct examples and the source gate
+- Work 15, CURRENT_HOW_ASSEMBLY_AND_RECONSTRUCTION
+- Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, R29 in SRC-047 and 048, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 048.
 
 ## Established
@@ -28,11 +28,11 @@ Coverage/SRC-300–302 and SYN-295–296 under DEC-344–347 distinguish the 72 
 
 Coverage/SRC-303–307, SYN-297–301 and coverage/EVD-034–036 under DEC-349–356 distinguish performance populations, all 456 state memberships and the 120 port positions. VRF-318 admits the bounded use of How 05/07 at 0b9be6f2 through DEC-351. Retain the failure of VRF-319 at 7fadc893 and correction under DEC-355. VRF-320 and verification/EVD-056 support How 05/08 at 7d7a4318 under DEC-356.
 
-Coverage/SRC-308–310, SYN-302–304 and coverage/EVD-037–038 distinguish six SDK examples, seven application roles and eight managed tasks. VRF-321–322 and verification/EVD-057–058 under DEC-357–361 admit the bounded examples at 85cbb967 and shared publication routes at fa0b37bc. Coverage/SRC-311 and SYN-305 under DEC-362 distinguish deferred selection, a bound empty search, field-specific reads, state and export. Coverage/EVD-039 forms Plugins How 01/03 with Stratbox How 05/04. VRF-323 and verification/EVD-059 admit the selection and grant checks at 15f16d38 under DEC-363. Coverage/SRC-312 and SYN-306 separate two spreadsheet routes, intermediate replay and three SORS checks under DEC-364.
+Coverage/SRC-308–310, SYN-302–304 and coverage/EVD-037–038 distinguish six SDK examples, seven application roles and eight managed tasks. VRF-321–322 and verification/EVD-057–058 under DEC-357–361 admit the bounded examples at 85cbb967 and shared publication routes at fa0b37bc. Coverage/SRC-311 and SYN-305 under DEC-362 distinguish deferred selection, a bound empty search, field-specific reads, state and export. Coverage/EVD-039 forms Plugins How 01/03 with Stratbox How 05/04. VRF-323 and verification/EVD-059 admit the selection and grant checks at 15f16d38 under DEC-363. Coverage/SRC-312 and SYN-306 separate two spreadsheet routes, intermediate replay and three SORS checks under DEC-364. Coverage/EVD-040 forms Stratbox How 02/04 and links the two saved-result guides.
 
 ## Next action
 
-Use 15 under DEC-364 with SRC-312 and SYN-306. Then 18 and 19. Continue the G026 groups of DEC-363.
+Use 18 and 19 on coverage/EVD-040 under DEC-364. Resume G026 at 7–9,36–37,40–43,45–46 under DEC-363.
 
 ## Open routes
 

@@ -188,6 +188,26 @@ The result-only reader in §1 suffices for `reopen`. Use a separately authorized
 
 For an input write, `expected_snapshot` refers to the expected candidate and defaults to the empty string. The accepted selection and the last candidate can differ. On a stale expectation the input helper can return the existing selection if the current candidate is also accepted, the complete metadata match and the snapshot loads successfully. On `records.stale_generation`, reconcile the change before any new request. This special return gives no assurance about an earlier **result** publication. A second calculation or write would need its own reason and permission.
 
+### What did the standalone SORS example prove?
+
+The source example `cbr_sors_restoration.py` takes either a map of local workbooks by role or a retained input. With a saved strict result it looks for the underlying source bundle. The example requests a new calculation even in its resume mode. Use `sors.reopen` for the six saved tables in this guide.
+
+The source gate expects ten required roles for one reporting date. The historical comparison `01_05_D` is optional and, when nonempty, has its own 576-row check. Compare each required manifest count with its own publication.
+
+| Publication | Rows | Publication | Rows |
+| --- | ---: | --- | ---: |
+| `01_05_A` | 14,976 | `01_11_F` | 486 |
+| `01_02_A` | 156 | `01_11_I` | 486 |
+| `01_02_C` | 486 | `01_12_A` | 256 |
+| `01_03_C` | 256 | `01_13_F` | 576 |
+| `01_11` | 12 | `01_13_I` | 576 |
+
+The ten sum to 18,266. Move one row from `01_11_F` to `01_11_I`. Both counts fail even though the sum stays fixed. The model also checks source identities, date, publication step, geography, classifier, portfolio scopes, duplicate coordinates and consistency of the reported amounts. A passing count cannot certify a numerical reconstruction.
+
+A successful check of the command's help covers argument handling. A controlled bundle with one row per required role is expected to fail source validation. A separate numerical exercise starts after that check. A further exercise can begin with an already computed strict result and check a conditional crosswalk and workbook. These successes can coexist with rejection of the original inputs.
+
+For an actual successful strict calculation the example writes `sors-strict.json` before the optional crosswalk. It then writes `sors-view.json` before `sors.xlsx`. If a later step fails, the new strict result can sit beside an older workbook in a reused folder. Check the original request, selected inputs, calculation and view evidence separately. The three names cannot establish that the six managed tables were published.
+
 ## Related reading
 
 - [Current work counts](../05-Execution-and-evidence/01-Current-work-accounting.md) explain how the SDK reports work and reuse.
