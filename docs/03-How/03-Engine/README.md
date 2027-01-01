@@ -13,3 +13,5 @@
 [Keep one question available on a second client](04-Outcome-recovery/02-Resuming-one-question-on-another-client.md) without transmitting a local draft or relying on a previous grant.
 
 [Recover the application after a host failure](04-Outcome-recovery/03-Restoring-and-transferring-authority.md) or [decide which reports can resume together](04-Outcome-recovery/04-Resuming-work-after-a-shared-failure.md) after a shared interruption. Verify what the previous authority can still do.
+
+[Follow a job from acceptance to dispatch](03-Submission-and-supervision/02-Dispatching-and-rescheduling-work.md). [Answer a pending question](03-Submission-and-supervision/03-Resolving-an-open-input.md) without reopening a previous decision. [Interpret the background count](03-Submission-and-supervision/05-Reading-background-activity.md) before choosing [which work to stop and which results to keep](03-Submission-and-supervision/04-Withdrawing-work-and-settling-results.md).
