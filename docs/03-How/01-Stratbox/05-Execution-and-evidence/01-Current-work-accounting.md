@@ -180,5 +180,6 @@ Treat the access summary separately. A heading about a saved run can be selected
 
 ## Related reading
 
+- [Reading a comparison report](07-Current-comparison-reports.md#4-which-number-belongs-to-which-attempt) separates the timed calls from the allocation check and the result shown.
 - [Finding an action](../01-Discovery-and-preparation/01-Current-action-discovery.md) explains how to recover a command description and check its catalogue.
 - [Saved banking form results](../08-Recipient-verification/01-Current-banking-form-results.md) covers the original request, numerical coverage and return to the notebook.
