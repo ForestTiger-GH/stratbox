@@ -1,9 +1,9 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Amended remedy under DEC-402
-- Subject The complete What candidate for procedure definition
+- Stage KNOWLEDGE_ARCHITECTURE
+- Phase Combined What admitted under DEC-403
+- Subject Target How organization and assembly for all six subjects
 - Work 04, WORK_STATE_RECONCILIATION_AND_ROUTING
 - Practice Engineering Planning & Work Coordination
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, R29 in SRC-047 and 048, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 049.
@@ -18,19 +18,19 @@ Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly preci
 
 DEC-215 and VRF-249 admit Science at 6b7da073 for What after R28. For R29 use sources/SRC-047–048, synthesis/EVD-084, coverage/SRC-296–297, SYN-291–292, architecture/ENDO-099 and VRF-311–313 under DEC-333–340. IN-0115 lines 1–494 brings substantive texts to 107. VRF-316 and DEC-347 add Science 05/10 at da9ca2f7 for service comparisons.
 
-What uses architecture/ENDO-095–096, coverage/ENDO-001,004–051, VRF-250, SYN-252–260,284–287 and synthesis/EVD-076–077,080–083. Keep VRF-252,281,305 and the corrected uses. VRF-307 and DEC-327 admit fifteen paired challenges at 457b79e8. Use VRF-313,317,333 and DEC-340,348,386 for UV and CJ at 15e920c7, WC-09–11 at 4f3e4940 and XS at 2db54dc9 respectively.
+What uses architecture/ENDO-095, coverage/ENDO-001,004–051, VRF-250, SYN-252–260,284–287 and synthesis/EVD-076–077,080–083. Keep VRF-252,281,305 and the corrected uses. VRF-307 and DEC-327 admit fifteen paired challenges at 457b79e8. Use VRF-313,317,333 and DEC-340,348,386 for UV and CJ at 15e920c7, WC-09–11 at 4f3e4940 and XS at 2db54dc9 respectively.
 
 Use sources/SRC-045–046, coverage/SRC-175,269–272,275–292 and SYN-244,247–251,261–283 for archive and historical comparisons. Preserve the 0.30 discrepancy and corrections in DEC-319. Keep the assignments of verification/EVD-041 §4. Use coverage/SRC-293–295,298–336, SYN-288–290,293–319 and coverage/EVD-030–050 for actual source, sample, example, cost, notebook, qualification and replacement evidence. Preserve VRF-319 and its repair under DEC-355–356.
 
 Sources/SRC-049, coverage/SRC-337–348 and SYN-320–325 under DEC-390–399 reconcile 2,676 paths, indirect layouts, Forecast checks, transfer, resources, timing and action discovery. Use coverage/EVD-051–054, VRF-336–339 and verification/EVD-071–074 for the latest current guides through 542018ed. For earlier versioned admissions follow verification/EVD-043–070 and their decisions.
 
-Coverage/EVD-055 and SYN-326 under DEC-400 bind all 415 What families, eleven amended bodies and 3,304 positions at 968b405d. Keep the retained corrections, exclusions and open source uses. No general What admission. Synthesis/EVD-085 and SYN-327 under DEC-401 compare 485 cross-product links and isolate the question at AL-08. Retain PD for evidence of placement. Coverage/ENDO-052 at 2ccfd09e and VRF-340 under DEC-402 establish AL-2 and all 27 routes for the combined comparison. Keep the adverse case in synthesis/EVD-085 section 3.
+Coverage/EVD-055 and SYN-326 under DEC-400 bind all 415 What families, eleven amended bodies and 3,304 positions at 968b405d. Keep the retained corrections, exclusions and open source uses. Synthesis/EVD-085 and SYN-327 under DEC-401 compare 485 cross-product links and isolate the question at AL-08. Retain PD for evidence of placement. Coverage/ENDO-052 at 2ccfd09e and VRF-340 under DEC-402 establish AL-2 and all 27 routes for the combined comparison. Keep the adverse case in synthesis/EVD-085 section 3. VRF-341 and verification/EVD-075 under DEC-403 admit the combined What at 2ccfd09e for target procedure design and challenge. No whole How admission.
 
 ## Next action
 
-Use 18 for joint What at 2ccfd09e under DEC-402. Check the six reader groups, their shared duties and protected variants. Return to 04.
+Use 13 to design the How structure under DEC-403 from the verified duties and actual technical workflows. Test under 14 and decide before 24.
 
 ## Open routes
 
 - Keep SYN-001, architecture/ENDO-001 to 004, verification/ENDO-001 and EVD-025. Recheck changes at substantive transitions. Return defects to the formation owner.
-- No general blocker. Independent editorial assurance, source conservation, joint What and later layer checks, composed LLD verification and audit remain open. No product change.
+- No general blocker. Independent editorial assurance, source conservation, joint How and later layer checks, composed LLD verification and audit remain open. No product change.
