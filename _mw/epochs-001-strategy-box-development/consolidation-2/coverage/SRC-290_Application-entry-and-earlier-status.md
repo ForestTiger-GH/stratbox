@@ -1,0 +1,39 @@
+# Which launch question did each historical check answer?
+
+Work 12 on H, B, U and O under DEC-315 at 47b52c89. G009 ordinals use sources/SRC-046. Take 24,26–29,116,118 and 121 at that cut. Resolve earlier source numbers in 159 and compare the selected Windows paths at A and V in coverage/SRC-267. Platform A and P refer separately to sources/SRC-009, strictly for the application-facing contract comparison. Use SYN-151 §4 for the two launch editions there, synthesis/EVD-005 and VRF-067 for P against the current reader. Static recheck, no execution or claim about an installed pair.
+
+## 1. Reverse the corrected assertion
+
+In 121.7–37 the earlier binding is Windows A, 347,351,352,361,362 and 527–536. Read the two addenda separately from the original passage. The following comparisons keep the source numbers as path keys, even when using a later body.
+
+| Component | A | V | Consequence |
+| --- | --- | --- | --- |
+| 347,351 and 531.19–40,60–99,114–end | Desktop 0.1.0, core 0.2.1, Python minimum 3.10. The assertion at 22 expects connector 3.0 and four package lookups use package_identity. | Desktop 0.2.1, core 26.1221.2053 and extras http, dataframe, excel. Minimum 3.11. The assertion expects 4.0 and uses package_requirement. | Both actual manifests already declare connector 4.0 and package_requirement. The earlier mismatch is resolved. The change to the Python floor also changes the scope of the import concern at 115. |
+| 527.21–115,528.14–81,529.20–79 | Example supplies context 3.0 with the older versions. | Revised versions and core options. Both test bodies unchanged. | A substituted main returns 17 in 528.39. It proves neither an actual diagnostic exit nor an installed version. In 529.51–59 two wrong fields occur together. The earlier outer rejection can mask the inner one. |
+| 530,532–536 | Import, path selection, case and sender projection, directory ordering, default folders and ordinary temporary workspace. | 530 now also asks for two named analytical tasks. 533 expands. 532,534–536 retain their bodies. | A catalogue entry cannot prove a finished calculation. Preserve projection, launch and storage as different exercises. |
+| 352.26–62 and 361.18–59 | A declaration and target check, then a different module for actual launch. | Identical respective blobs. | A zero from the former never exercises the latter. The imports at 35–37 precede the local conversion of connector failures to exit 1. An unavailable source directory has its own exit 2. |
+
+In G009 27.8–37 and 121.36,58–64 check the same-revision identity definition in SRC-009, world_identity 6–27, alongside 548.7–12 and 549. The earlier short prose uses display_name in the manifest identity. The schema requires world_id and world_name, excludes display_name there and the later prose at P.3 agrees. The exact same spelling display_name belongs to a different object in the runtime at A.23–38 and P.31–45. Windows 362.535–546 agrees on that point. A global rename would introduce another disagreement. The additional schema and admission witness in 121 do not increment the earlier census.
+
+Under 27.24–31 check required and extra keys at the root and within identity, package declarations, bindings and surfaces for both manifests against the earlier vocabulary. No mismatch for those checks. Each has two named packages, two distinct binding identifiers, the single declared default surface, resolvable dependencies, package references and target and working-directory bindings. The declared activation is 4.0. Checking references and comparing complete objects alone is weaker than uniqueness of a binding name. Repeating the core binding under the same name with a different environment leaves the objects distinct, with all these references still resolving to at least one entry. This constructed comparison is not a verdict from the platform validator. The explicit supplied-field distinction in 539 and the sparse declaration at P are edition-specific. Unspecified and explicitly disabled are different choices.
+
+## 2. Trace the seven earlier activation observations
+
+G009 26.17–23 gives seven questions. Keep the 4.0 entry, directory and environment conditions, target restrictions and diagnostic choices of 550.23–35,68–249,252–330,333–394 distinct from context 3.0 in 551.11–220,223–269,272–318. A declaration can select foreground, background or detached behavior by kind. The earlier Windows declaration explicitly selects local foreground. A dedicated service kind or remote hint in an example supplies no active host. The referenced startup checks and expected exit codes still require an actual result.
+
+For the consumer follow 362.19–41,79–94,320–365,497–569 and 600–618 to 361.18–59. In each Windows edition the reader requires a supplied package version and a digest of the stated form. The entry compares the two binding names, package names, profiles and equal environments, after checking the world and surface. Neither the version values nor installed bytes are established by those comparisons. The first matching binding matters if an ambiguous list reaches this reader. The call to application main receives arguments and launch origin. Use EVD-005 for the second read and the earlier decisive refusal for P.
+
+G009 121.53–55 adds 545,546,552,553 to 543,544,547,548. Compare the interaction fields at 552.32–53 and continuity fields at 553.37–63 with SYN-272 §§1–3. A list of capabilities is not execution evidence. Saving a view with a recent heartbeat cannot prove that the calculation survived. Keep 539,540,541,549,550,551 as the other six of fourteen earlier full flags in 537–553. The two orientations and 542 retain a different role. Plans, reports, tests and permission to rely on an answer remain distinct.
+
+## 3. Recover the actual status boundaries
+
+G009 28.9,16–21 and 29.3,11–16 group claims by subject. The counts for 540,541,549,550,551 and Windows 362 use LF fields. There are respectively 2,233,234,501,405,318 and 640 physical lines, with one extra final empty field each. For the historical status comparison split on the actual headings, keeping any following older continuation within its own period.
+
+| Subject | 540 | 541 | Distinction that changes a reader answer |
+| --- | --- | --- | --- |
+| Leading status | 5–65 | 5–52 | A source change with a reported 336 focused checks still awaited Windows confirmation. Confirmation of a recorded occurrence, cancellation and an unconfirmed report differ. |
+| Earlier explanation and lookup | 66–139,140–183 | 53–60,61–64 | A lookup needs the complete applicable reading. A later error or second identity can defeat an earlier candidate. |
+| Earlier completion and progress | 184–936 | 65–234 with the separate instructions at 212–227 | Separate an operation outcome from readiness, status updates, launch and terminal evidence. Prior completion cannot close a later change. |
+| Earlier recovery authority and initial-state alternatives | 937–1727,1728–2233 | Historical summaries only | Distinguish an absent record, corruption, an unsupported edition and inability to inspect. A failure before an operation starts can be known even when no work was accepted. |
+
+In particular the proposed 28.18 interval starts twelve lines after the lookup heading and extends into the next family. The range in 28.21 omits the first 68 lines beginning at 1728. The comparison in 29.12 ends after the next heading at 53. Use 540.146–151,1856–1874 with SYN-155 and SYN-161. The current result in one dated account supersedes its older next steps. Repetition in a second account of the same work supplies no additional independent observation. A safe message at early failure carries no guarantee of a durable investigation record. Use only these transferable distinctions, without relying on another product's release status.
