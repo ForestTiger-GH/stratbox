@@ -1,0 +1,9 @@
+# Can the reader recover without recording a different change?
+
+**Work 19 — PASS** for the bounded current reader tasks in coverage/EVD-049 at the VRF-334 revision. Same editor, docs-only route first, then current source comparison. No user trial or operational confirmation.
+
+Enter from the retained-result guide with the amount alone. The opening route requires the exact occurrence. Two identical amounts cannot supply the missing reference. Enter with both references and an earlier acceptance for the replacement. The order is permitted. A scientific flag alone or a changed population still defeats use. The proposal and confirmation have different visible evidence and consequences.
+
+Enter directly from the lost-reply shortcut. The read-only inquiry preserves the store, exact key, time, cut and continuation. A matching record explains what happened without authorising a different mutation. A mismatched body, unresolved observation and lost authority all withhold unconditional retry. The published edition question has a separate route and owner.
+
+Enter with a competing pair, a restricted proof allowance or a historical question. The reader can distinguish the scope of one change query from a full assessment and see why a unique latest reference is absent. A retired authority may prevent a historical answer even when a replacement is visible. A stale input points toward a review of its users. The page ceiling, lack of progress, a missing cursor and outside copies all limit the conclusion. Follow the links back to repeat assessment and the issued product. The examples require actual prior accepted results and an authorised open local store. They promise no current support for choosing across missing competing evidence using an external proof. Return to 15 for a changed path and to 05–06 for changed behavior.
