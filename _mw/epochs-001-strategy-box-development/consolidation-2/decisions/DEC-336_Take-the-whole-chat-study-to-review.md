@@ -1,0 +1,5 @@
+# Take the complete chat study to cross-subject review
+
+Work 04 under DEC-333–335. The forty adjacent intervals in coverage/SRC-296 reconstruct IN-0115 in order, 494 positions including 330 nonempty. Use SYN-291 for the bounded comparison with synthesis/EVD-084. Accept that assignment and the distinguishing cases for Work 10. Preserve the overlap with Desktop Science 01/05. Exact grouping, failure isolation and the relative cost of queries still require a reader-level decision. No acceptance on the basis of counts, the prototype, or a proposed control alone.
+
+Complete SYN-292 on 383–388 and 458–473 with a route in both directions. Check access, calendar, authority, presentation, drafts, expiry and delivery in all six subjects. Decide whether the existing issue owners can answer the new selection and cost question. If a reader lacks an explanation, use 13 and 14 before 16, then 18. Return a product expectation to 17 only after its scientific basis can support it. Keep DEC-215, DEC-327 and DEC-334 at their admitted scopes.
