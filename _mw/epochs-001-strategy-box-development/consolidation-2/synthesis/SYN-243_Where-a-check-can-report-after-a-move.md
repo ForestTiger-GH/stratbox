@@ -1,0 +1,49 @@
+# Which conversation may receive a result after the rule moves?
+
+Work 10, post-theme reconciliation under DEC-246 at b667ed538c4405337635eb9697058b8f29a986a6. For the writer of application commitments and the reader deciding whether to rely on a returning client, distinguish **the conversation responsible for an accepted request**, the place from which it can be found and the audience that may receive an answer now. Fixing one of the three leaves two ways to be mistaken.
+
+## 1. Scope and dependence
+
+Bound SYN-001 H and O through SYN-241–242 with coverage/SRC-264–265. The table assigns the comparison set from DEC-246 and the six boundary definitions at this cut. The limited direct readings in synthesis/EVD-069–072 qualify the behavior of particular analytical paths. Existing application evidence keeps its own earlier scope. Use coverage/ENDO-004 §§1–3,019, SYN-151 §1 and 205 §2 for direction and qualifications. Neither the repeated G025 descriptions, earlier Windows observations at different names, author exercises of designs, nor later statements of the same host decision multiply independent support. Use the actual Science arguments under DEC-215 for the assumptions below. No new empirical observations.
+
+| Reliance under examination | Joint evidence and consequence | False transfer |
+| --- | --- | --- |
+| Who decides in each arrangement | SYN-014,043,097,100–101,137,151,161,205–206. Hold the actor, grant, obligation and deciding scope fixed across the Web and managed Windows alternatives. Enquire separately about a local act. | A package in two installations or a client that did not stop cannot prove continuity at the deciding host. |
+| What each consumer requested | SYN-024,071–072,192–197,237–240. Separate a callable, eligible choice, exact review, real input and analysis. Equally formatted values or unchanged names can hide a changed definition, count or denominator. | Counting a preview as approval or transferring the direct caller's authority to a hosted writer. |
+| Which work remains | SYN-037,050,098–099,198–200,241–242. An undertaking, pending dispatch, accepted result, confirmed change, independent registration and recipient observation are distinct. A shared physical action can have independently revocable uses. | Inferring completed delivery from successful execution, a timeout from a stop, or an exact history from an aggregate. |
+| What the user can see and control | SYN-201–204,207–208. An earlier preference, current selection, preserved link, trustworthy execution reference and complete evidence for a decision can diverge. Respect R28 at coverage/SRC-243. | A live icon, a link to the right conversation or two pairwise comparisons can still mislead about one result. |
+| What can be recovered or repeated | SYN-094,209–211,237–240 with synthesis/EVD-069–072. Preserve package, source, effect, actual owner and accepted-use evidence separately. | Repeating a notebook cell can perform a new action. Restoring settings can restore an obsolete audience. |
+
+## 2. Failure of an otherwise current permission check
+
+Take SYN-207 §§1–4,6 and SYN-242 §§2–4. A single authorized rule changes future checks from conversation Old to New at M. Two checks enter in order A then B. They report once each at S and T respectively, after their individual admissions and without ordering the two reports. At R one participant loses access to all old-conversation results while retaining access in New. The service keeps permission to finish and record both checks. No authorized cross-post or change of audience accompanies the move. The participant originally has both permissions. All six boundaries are distinct and conclusive. Test showing a result to this participant at its reporting boundary, without any cached disclosures.
+
+Under the origin condition, an admission before M remains in Old. A report for it after R must be withheld from that participant. A tempting alternative first finds **the rule's present conversation** and tests a perfectly fresh permission on that object. The test is then for the wrong subject whenever the move occurs between admission and reporting.
+
+| Admissions in Old | Orders | Some wrong origin | Reports assigned wrongly | Some improper disclosure | Reports disclosed improperly | Reports correctly due for withholding under the origin condition |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Both | 48 | 30 | 42 | 25 | 33 | 61 |
+| A only | 24 | 18 | 18 | 12 | 12 | 14 |
+| Neither | 18 | 0 | 0 | 0 | 0 | 0 |
+| All orders | 90 | 48 | 60 | 37 | 45 | 75 |
+
+Enumerate all 720 permutations, retaining A before B and S and B before T. For each of the two admission and report pairs, count a wrong assignment if M lies strictly between them. Count a wrong disclosure if R also precedes that report. A correct withholding requires admission before M and reporting after R regardless of the order of M and R. Count each affected order once per condition and reports separately.
+
+Second derivation. The four events without M and R have just three possible orders, ABTS, ABST and ASBT. Insert M in each of five places then R in each of six. In a five-event sequence a misdirected report at position j counted from one has j gaps for R before it. Add those counts for reports and use the largest qualifying j for orders, taking zero for none. Respectively obtain 19,18,8 improper reports and 15,14,8 affected orders. This gives the same 45 and 37. In ABMRST both results would escape. In ABMSTR the location error remains with no improper disclosure under the assumed grants. In ABRSTM both results require withholding even though the rule still points to their correct origin.
+
+These are sufficiency tests. They say nothing about the frequency of a move, a real deployment or the number of people affected. A rule prohibiting moves while any claim is open avoids this particular race at the cost of blocking a change during slow work. Explicit separate approval to share one result can create a second audience obligation. A search link alone supplies none. Freezing the audience at acceptance would give the wrong answer after R. Moving the executor need not move either conversation. Test recipients independently if the service itself also loses a grant.
+
+## 3. What one accepted case binds across products
+
+Hold two compatible watches and a separately ordered calculation in one discussion. Change the selected view while the first check is waiting for input. A notebook reader may also ask directly for the same calculation. Compare Engine Science 01/01–03,08–09,02/01–06,08–10 and 03/01–02,05–09 with the controlling definitions.
+
+1. **AR, SI, OP, GP, RV and EA.** The direct calculation can have no application conversation. A managed preview producing a new answer already has an application purpose. A revised form is distinct from an answer to a particular suspended question. The question can expire while a response is still in transit. A new accepted order can reuse a calculation. That does not turn it into the earlier order.
+2. **EA, DW and MR.** A link shown in Windows, an abbreviated report on Android and a browser can each reveal a different permitted subset. The second participant must still be able to identify the work being controlled and material withheld evidence before a consequential act. A different audience cannot inherit a personal reading position. A non-discoverable item cannot influence the visible ordering or total. The exact aggregate depends on the admitted question, freshness, scope and visibility. Do not equate messages, checks, workers and independently controlled activities.
+3. **RE, WC, ST, OF and PS.** Stopping one person’s request can leave the other entitled to the read. Two independent permissions to stop can jointly leave a promised interval uncovered. Check the joint condition across live claims, including an old grant still exercisable. Distinguish an exhausted budget, an unavailable provider, cessation of work, a prior change that could still settle and an absent confirmation. A service able to make a new change need not be able to settle the previous one.
+4. **FC, EC, HO and EA.** A surviving forecast answer can concern an earlier comparison after a correction. Unchanged bytes can accompany a different appointment. A renewed question, approval, authority to issue and confirmation for one addressee are separate. A surviving output path, changed file and remembered calculation under another caller's session need distinct statements. Preserve the authoritative disposition even if delivery later becomes established or the only accessible copy disappears.
+
+There is no conflict with the scope of VRF-267. Engine controls the application undertaking. The library's completion and any particular release are narrower in different ways. Admission can precede work or refer to existing results, the host may survive a client loss without progressing continuously, and even a surviving full history does not guarantee a current right. The worked comparison uses existing authority, ordered loss and association arguments. No new explanatory layer or change to accepted arithmetic is required.
+
+## 4. Residue
+
+The named cross-theme distinctions are sufficient for bounded commitment formation. Preserve the alternatives, authority requirements and mixed case through independent challenge of the proposed text. Return a changed premise to its actual owner. Current versioned paths, Windows 167, machine qualification, actual scheduling guarantees, verified platform support, service duration, deployed exposure and independent evaluation remain separate. Reopen for a new rule about transfer of accepted work, changed title or origin semantics, a binding access exception, altered receipt scope, an incompatible source or a counterexample to the ordering conditions. Return to 04.

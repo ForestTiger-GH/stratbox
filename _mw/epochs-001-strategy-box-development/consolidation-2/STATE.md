@@ -2,10 +2,10 @@
 
 - Status ACTIVE
 - Stage SYNTHESIS
-- Phase Acceptance, step association and effect evidence
-- Subject Engine with Stratbox and client participants
-- Work 12, THEMATIC_RESEARCH_SYNTHESIS
-- Practice Knowledge Engineering & Synthesis
+- Phase Application arrangements and audience
+- Subject Engine and its participants
+- Work 04, WORK_STATE_RECONCILIATION_AND_ROUTING
+- Practice Engineering Planning & Work Coordination
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 044.
 
 ## Established
@@ -26,11 +26,11 @@ SYN-235,236, coverage/SRC-258,259 and synthesis/EVD-064–068 establish the thre
 
 Coverage/ENDO-018 binds EQ, PM, RG, GC, MK, CT, WR, VE and EC under DEC-243. Nine proposed definitions add 73 obligations for 629 total. Preserve the fixed 118 national row identities, separate required and conditional extensions, source dates, 103 reporting rows, 947,337 regional and 13,100 national obligations in the defined example, plus disclosure, partial and handoff limits. Use the verified publication at 76ca4465 within VRF-266 and DEC-244. It does not settle the work a caller authorized or joint What.
 
-Under DEC-244, SYN-237–240 with coverage/SRC-260–263 and synthesis/EVD-069–072 cover the direct, managed, capacity and notebook questions. SRC-263 keys 226–252 are in EVD-071. Carry the request, exact review, eligible alternative, actual consumption, completion and effect distinctions to 17 under DEC-245. Preserve the unresolved versioned inquiries and prior narrow guides. Coverage/ENDO-019 binds the eleven proposed homes, choices and challenge pairs. Eleven proposed definitions SI, OP, GP, CH, RV, JR, RE, WC, ST, OF and HO add 88 obligations for 717 total. Use dc468097 within VRF-267 and DEC-246. A surviving value is distinct from a settled write. Preserve the host questions and the separate versioned inquiries. Coverage/SRC-264 and SYN-241 distinguish an accepted group, reporting, registration, subscription and the application's obligation under DEC-246. Use coverage/SRC-265 and SYN-242 for the difference between accepted work, ordered step identity, settlement and the rights of a returning caller.
+Under DEC-244, SYN-237–240 with coverage/SRC-260–263 and synthesis/EVD-069–072 cover the direct, managed, capacity and notebook questions. SRC-263 keys 226–252 are in EVD-071. Carry the request, exact review, eligible alternative, actual consumption, completion and effect distinctions to 17 under DEC-245. Preserve the unresolved versioned inquiries and prior narrow guides. Coverage/ENDO-019 binds the eleven proposed homes, choices and challenge pairs. Eleven proposed definitions SI, OP, GP, CH, RV, JR, RE, WC, ST, OF and HO add 88 obligations for 717 total. Use dc468097 within VRF-267 and DEC-246. A surviving value is distinct from a settled write. Preserve the host questions and the separate versioned inquiries. Coverage/SRC-264 and SYN-241 distinguish an accepted group, reporting, registration, subscription and the application's obligation under DEC-246. Use coverage/SRC-265 and SYN-242 for the difference between accepted work, ordered step identity, settlement and the rights of a returning caller. SYN-243 separates the accepted origin, present rule and effective audience. Follow DEC-247 for the first Engine expansion.
 
 ## Next action
 
-Use 10 under DEC-246 for SYN-241–242 with the assigned earlier evidence and the six boundaries. Reconcile hosted and direct cases, client return and permitted effects before 04. Keep 167 and the seven qualification texts with machine evidence distinct.
+Begin 17 under DEC-247. Map the first ten Engine homes to both hosted arrangements, local exit, access and the original chat. Challenge the moving rule in SYN-243. Keep the second Engine set and remaining G025 evidence open.
 
 ## Open routes
 
