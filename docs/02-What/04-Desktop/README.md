@@ -78,3 +78,7 @@ Check [what the viewer can preserve](02-Interactive-operations/12-Opening-and-sa
 ## One warning, several reports
 
 [Find your own decision after a common warning changes](03-Result-and-draft-visibility/15-Investigating-a-shared-interruption.md). Check what remains usable and what a response would authorize.
+
+## The phone could show only part of the report
+
+[Open the unfinished review](03-Result-and-draft-visibility/16-Opening-an-unfinished-review.md). Three views can agree on each repeated amount and still give the wrong direction of change.

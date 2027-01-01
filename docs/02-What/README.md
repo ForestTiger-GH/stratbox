@@ -168,3 +168,7 @@ Start with [the requested file operation](01-Stratbox/03-Operation-contracts/37-
 ## Which work can resume after an interruption?
 
 [Check whether the requested result really depends on a failed read](01-Stratbox/03-Operation-contracts/40-Which-results-a-failed-read-prevents.md). [Separate a shared warning from the work it affects](03-Engine/04-Continuity-and-retention/07-Shared-failures-and-affected-work.md). A service can recover while a report still needs a decision.
+
+## Can I finish this review on another device?
+
+[Find out what the host retains](03-Engine/04-Continuity-and-retention/09-Continuing-a-question-on-another-client.md). [Choose what can leave the phone](05-Mobile/02-Offline-and-stale-state/06-Continuing-on-a-larger-screen.md) and [check the exact question on Windows](04-Desktop/03-Result-and-draft-visibility/16-Opening-an-unfinished-review.md). A matching total can belong to a different edition.

@@ -60,3 +60,7 @@ Identify [which copy reached the phone](01-Remote-capabilities/11-Receiving-a-fi
 ## A warning arrives after the all-clear
 
 [Check which service and request each message covers](03-Notification-disclosure/05-A-recovery-notice-before-the-warning.md). A return to reading may still leave a transfer unresolved.
+
+## A qualification needs a fuller view
+
+[Continue on another screen and return](02-Offline-and-stale-state/06-Continuing-on-a-larger-screen.md). Leave a personal draft on the phone and keep track of any answer already sent.

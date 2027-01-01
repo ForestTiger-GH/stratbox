@@ -72,3 +72,7 @@ Check [the charge, surviving result and remaining allowance](03-Case-and-job-out
 ## The service is back. Which work can continue?
 
 [Distinguish a shared failure from several similar reports](04-Continuity-and-retention/07-Shared-failures-and-affected-work.md). Then [check which requests still fit together](04-Continuity-and-retention/08-Returning-to-work-after-service-resumes.md) and what remains due after the interruption.
+
+## One question on two devices
+
+[Follow a review between clients](04-Continuity-and-retention/09-Continuing-a-question-on-another-client.md). Check what remains with the host if a note or an earlier reply is missing.
