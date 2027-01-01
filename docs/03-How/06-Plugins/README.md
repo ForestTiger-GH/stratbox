@@ -11,6 +11,8 @@ For Stratbox `26.1229.1437`, [choose how the session will find a provider](01-Di
 - [Find the last completed step](01-Discovery-and-activation/01-Current-provider-discovery.md#5-how-far-did-activation-get) and [recover after a change](01-Discovery-and-activation/01-Current-provider-discovery.md#6-recovery-after-a-conflict) without assuming that earlier effects were reversed.
 - [Read a provider operation check](01-Discovery-and-activation/02-Current-provider-operation-checks.md) when the HTTP role is ready but the report shows `http.streaming_provider_required`.
 
-## Target procedure
+## Target procedures
 
 [Resolve an unanswered change](03-Replacement-and-cleanup/01-Settling-an-uncertain-effect.md) before repeating it through another provider. Distinguish the placement, proof of its origin and an independent charge.
+
+[Recover the decisions behind a delivery](03-Replacement-and-cleanup/02-Recovering-decisions-and-material.md) or [change the active service](03-Replacement-and-cleanup/03-Changing-the-active-service.md). A new offer can leave an earlier inquiry with its original owner.

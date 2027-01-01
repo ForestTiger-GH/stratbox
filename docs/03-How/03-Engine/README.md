@@ -11,3 +11,5 @@
 [Recover a missing admission reply](04-Outcome-recovery/01-Recovering-an-unanswered-submission.md) or determine which changes a returning client can use. If the request included delivery, [settle the recipient effect](../06-Plugins/03-Replacement-and-cleanup/01-Settling-an-uncertain-effect.md).
 
 [Keep one question available on a second client](04-Outcome-recovery/02-Resuming-one-question-on-another-client.md) without transmitting a local draft or relying on a previous grant.
+
+[Recover the application after a host failure](04-Outcome-recovery/03-Restoring-and-transferring-authority.md) or [decide which reports can resume together](04-Outcome-recovery/04-Resuming-work-after-a-shared-failure.md) after a shared interruption. Verify what the previous authority can still do.
