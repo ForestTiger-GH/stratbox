@@ -13,6 +13,10 @@ Use these definitions to judge a proposed outcome. They distinguish required pro
 | Can I decide on a phone when a note is missing? | [Mobile](05-Mobile/) covers remote review, stale notices and the limits of a short view. |
 | Can another provider finish a delivery whose reply was lost? | [Plugins](06-Plugins/) covers optional services, grants, uncertain effects and custody. |
 
+## Does the book contain everything promised?
+
+Start with the [regional and macroeconomic requests](01-Stratbox/03-Operation-contracts/05-Economic-book-requests.md). Check [the 93 regional measures](01-Stratbox/05-Product-and-release-obligations/09-Regional-book-membership.md), [the 118 standing national rows](01-Stratbox/05-Product-and-release-obligations/11-Macroeconomic-book-membership.md) and [the actual edition and its delivery](01-Stratbox/05-Product-and-release-obligations/14-Economic-editions-and-corrections.md).
+
 ## A report appeared today
 
 Check the [publisher and available result](01-Stratbox/02-Publisher-coverage/01-Publishers-and-source-capabilities.md) and [what the notice means](01-Stratbox/02-Publisher-coverage/03-Date-watches-and-release-notices.md). To decide whether a figure was usable by noon, check [the observation times](01-Stratbox/02-Publisher-coverage/02-Publication-calendars-and-observation-gaps.md#3-what-happened-by-noon) and [the source table](01-Stratbox/02-Publisher-coverage/04-Qualifying-a-source-table.md).

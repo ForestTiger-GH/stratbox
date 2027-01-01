@@ -4,6 +4,16 @@ Start with [analytical requests and result scope](03-Operation-contracts/01-Anal
 
 Use [Quarterly increment](01-Statistical-objects/01-Quarterly-increment.md) to decide whether two published totals support a single period amount. For a missing or disputed answer start with [outcomes and exclusions](01-Statistical-objects/01-Quarterly-increment.md#3-outcomes-and-exclusions).
 
+## Regional and macroeconomic books
+
+| Reader's question | Definition |
+| --- | --- |
+| Which of the four books did I request? | [Choose the scope and calendar](03-Operation-contracts/05-Economic-book-requests.md) and [check what the closing date means](01-Statistical-objects/19-Period-measures-at-a-common-close.md). |
+| How can a sheet be present and still have no required values? | Compare [the three regional plans](05-Product-and-release-obligations/09-Regional-book-membership.md) with [the territories and dates actually due](05-Product-and-release-obligations/10-Regional-coverage-by-territory-and-date.md#4-reconstruct-the-reference-counts). |
+| Which country indicators belong in the macroeconomic book? | Find [the national blocks and additions](05-Product-and-release-obligations/11-Macroeconomic-book-membership.md) and [verify the country observation](04-Data-identity-and-reuse/13-Country-observations-across-books.md). |
+| Can I quote a zero that appeared after a refresh? | [Read the number and its scale](05-Product-and-release-obligations/12-Reading-an-economic-workbook.md#2-read-the-unit-and-number) and [check the actual briefing](05-Product-and-release-obligations/13-Checking-a-published-economic-figure.md#3-check-what-the-audience-received). |
+| Which edition survived a lost reply? | Establish [the issue, receipt and correction](05-Product-and-release-obligations/14-Economic-editions-and-corrections.md#3-recover-after-interruption). |
+
 ## From a publisher to a figure
 
 | Reader's question | Definition |
