@@ -1,0 +1,5 @@
+# Which prior decisions need a new hearing?
+
+Work 04 under DEC-291. Use coverage/SRC-277 and SYN-264 as the G010 comparison under sources/SRC-046. Both original and supplemental case populations survive. A route can cover every stage while its former applicability or proof condition changes. The interrupted parallel suite, its later correction and seven delivered notebooks do not establish another successful execution. Keep the missing raw evidence and limits on group overlap. No current guide or whole-layer admission follows.
+
+Under 12 begin G009 with the historical claims, questions, checks and census at 1–8,122–131 and 158–161. Recover the actual decision at each cut, what displaced a favourable reading, and the difference between a material unit and a navigation claim. Check the contemporary source identities and any claim of continuity independently. Preserve later owner decisions and trace actionable issues to the respective joint What consumers. Keep the rest of SYN-261, in particular the unit and non-unit joins and the release questions outside XML. Do not execute prior tools or restore a superseded control. Return to 04.

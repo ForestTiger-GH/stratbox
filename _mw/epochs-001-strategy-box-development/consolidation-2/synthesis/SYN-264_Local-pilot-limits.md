@@ -1,0 +1,51 @@
+# Which promises can a local pilot establish?
+
+Work 12, O, H and B under DEC-291. Use coverage/SRC-277 at sources/SRC-046 for the G010 comparisons. Preserve the local mechanisms as questions for the library and host, the actual user experience for Desktop and Mobile, the corresponding Forecast uses and the limits a service provider must respect. Historical pilot labels have no authority over a later implementation.
+
+## 1. One session and several obligations
+
+At 1.7–22,33–47 the useful distinction is between a reusable definition and an admitted occurrence. The controlled index serves four originals, one decoder serves two extractions and a readable, and the fiscal example has a cumulative period and a billion-ruble basis. Four transfers, two independently acquired files or a general certification of fiscal layouts would each be false inferences. Apply 2 and 5 by exact case, retaining the technical result, method, profile, semantic ports, acceptance and explicit selection separately from incidental work.
+
+Use the earlier review 11.11–21,25–31,35–43 with 12, then 9.11–17,21–38 with 10 and 16. The sequence changes several answers.
+
+- R01–R03 and R08. An older large request can be starved by smaller requests. A reservation can outlive its visible task through a copy, spill or reader. Preserve aggregate occupancy, older eligible claims, conjunction of parent and local guards and the difference between temporarily unavailable and impossible publication credit. An extra physical write needs its own obligation before mutation.
+- R04–R06 and R09. Predicates over several outputs must settle before the affected acceptance is exposed. Keep acceptance for an independent child after a parent fails. Required external inputs and ordering also gate pass-through facts. Compare prepared binding, actual source, parameter receipt and sharing policy before joining live work or reusing a result. A diagonal of two regions and two dates covers both axes but only two of four requested pairs. Preserve exact coordinates, evidence and the original scope of findings after a filter.
+- R07, R10–R11 and R13. Current source policy, permission to act, actual destination and a successful revision guard answer separate questions. A later run can carry older data. A competing writer's refusal cannot erase the confirmed receipt. Keep ambiguous order and unknown handoff open. Consumer acknowledgement can release the last journal position only when relevant recipients have preserved intent or waived interest. Local recovery checks do not prove survival of process loss.
+- R12, R16–R18. Dynamic work must carry selected bindings, scopes, resources and actual operand provenance. Include readers and iterators until release. A timeout for the caller says nothing about a live worker or the deadline of an outstanding effect. Preserve the decision between bounded autonomous waiting and resumption after a managed acknowledgement.
+- R14–R15. Fix the selected journal horizon and finish all pages before a required handoff. Retain the minimum verified selection evidence so released unrelated history cannot block a later obligation. Match every supplied selector together. Accepted named output, enclosing completion and confirmed saving have different evidence. A child can be useful before the root finishes. Requiring that root's own completion from inside it creates a circular prerequisite. Suppress recursive service notices while preserving business facts in mixed work.
+
+Use 9.33–38 for revision-aware reference identity, source selection even when an effect is named, zero-size ownership and the distinct logical identifier carried by a journal. The change from observation metadata edition three to four adds operand evidence and requires a matching reader. The earlier codec cannot silently reinterpret that body. These statements describe recorded corrections and counterexamples. Retain the associated checks and decisions in 11.47–53,9.40–44. The status of the original 120 cases did not change just because two reviews recorded local fixes.
+
+## 2. A route, a qualified observation and a public claim
+
+Use 4.11–29, 5.publisher_scope, 6.publisher_evidence_obligations and 7.limits together. Independent acquisition, preservation, decoding, harmonisation, snapshot, ingest, query and rendering entrances explain the route dispositions. Packet formats and stages remain separate from admission of their content. A generic port accepting several schemas must still preserve role, qualified outcome and scope. Check the enclosing operation's used inputs, actual retained evidence on a second invocation and codec checks at replay. An absent optional port remains absent. A worker can expose evidence of an uncertain effect without a successful requested output. A selected preview cannot discard a required save. Later matching catalog additions cannot expand a frozen membership.
+
+For the scope of 4.31–44 carry the following limits to Stratbox coverage and calculation owners. They are historical challenges to be checked against actual subsequent evidence.
+
+- CBR. Preserve physical geometry and admitted fields of 134 and 803 separately from full formula models, historical layouts, the lexical territorial-office decoder and unsupported historical escrow interpretation. The ten-input restoration case uses a substituted physical adapter. A missing backend branch cannot validate active solver interruption or original parsing.
+- FNS. Keep literal fields, profile-dependent projections, units and different epochs. Controlled JSON and workbook evidence leaves unseen formats open even though the four-row publisher obligation list has no separate FNS item.
+- Minfin. Preserve the ten table routes and three document routes separately. Conversion, original documents, field mapping and economic interpretation need separate evidence. Keep unsuccessful original retrieval and the distinct stock and cumulative bases.
+- Frank RG. An explicit profile across fourteen identities with strict layout, units and period controls supports that profile. A controlled workbook cannot establish actual supplied layouts for every edition.
+- Rosstat. Preserve the eleven-indicator mixed-frequency example, 2022–2024 population layouts and June and August 2026 industrial examples. The native 2024 municipal code is TERSON-MO, with repeated codes and distinct population scopes. Preserve period basis and notes. Page text in a controlled document is insufficient for the missing original PDF geometry.
+
+The fourteen explicit forecast mentions in this group belong to 3.sources entries 60–73. The repeated limitation at lines 31165–32348 applies to matching-key calculations. Neither a growth method nor a forecast model is inferred. No exercise of an independent Forecast round, approval, delegation or release follows from a scenario or an execution receipt.
+
+The direct branch for a source check is particularly important. Failed, unknown, unchanged, different edition and changed observation require different consequences. D18 still lacks a direct case at this checkpoint. The later development failure in G020 560.2044 and its successful counterpart concern a particular assessment. Independently test the user-facing decision before assigning it to the whole monitoring route.
+
+## 3. What to challenge across products
+
+Use the exact case sets in SRC-277 §2. For the 16 partial cases challenge the following omitted conjunctions.
+
+| Cases | What a reader still needs to decide |
+| --- | --- |
+| H18,34 | Is structural validity compatible with wrong economics, and can two users reach different permitted outcomes from one partial value? |
+| K21,22,29 and D09,10 | Did withheld, blank, dash and zero survive calculation, which populations overlap, and which numerical basis survives a rendering-only change or an incompatible definition? |
+| D20,23,24 | Was backfill treated as a fresh notice, did the edition change during acquisition, and did several builders deliver exactly the expected population? |
+| D35,36,38 | Do concurrent reads share the intended cut, do reported and inferred values retain qualification, and does an unresolved route remain visible? |
+| D41,43,44 | Can the actual machine caller select a bounded result and get the correct operation, uncertainty and evidence after disconnection? |
+
+Keep pending H cases on dynamic admission, provider equivalence, shared responses and offline policies, ordering, effects, staging, common cause and observable scope. Pending K cases retain inherited constraints, ambiguous preparation, fairness, provider limits, reuse, partial collections, later delivery and stale results. Pending D cases retain validation scope, conditional retrieval, changes, comparison, pressure, the stages of alert and delivery and portability. The four external cases require an actual owner for persistence, stable inspection, discovery and continuation after connection loss. The library pilot does not establish any deployed host or client.
+
+Keep 13–15 and 8 distinct. A delayed backend may still own resources. Optional activity display may omit events. An unknown effect stays pinned and existing unindexed evidence requires inspection before fresh state. Do not equate reported payload ownership to resident process memory or configured parallelism to attained throughput. At the later interrupted checkpoint the cadence of six forms can be partially known while due dates, order of revisions and complete expected membership remain unproved. Use BF-03, the monitoring definitions and the actual current procedure separately. Preserve the absent full rerun, finite inputs, scope of the historical distribution checks and the distinct delivered notebooks. A run handle, a returned value, durable acceptance, availability to another reader and completion of an external effect each require their own owner.
+
+Return to 04. For the joint comparison retain the open conditions, particularly prerequisites, destructive recovery, actual provider limits, unresolved economic evidence and the scope of a claimed negative. Reopen for changed source identity, a different supported edition, a reproduced correction or a stronger assurance request. No blanket migration, current operating or release verdict.
