@@ -29,7 +29,7 @@ Two reviewers each approved a balance of 115. One saw a condition through June a
 
 | Request | Base and assumption | Evidence | Conclusion |
 | --- | --- | --- | --- |
-| First | 117, tight through June | P approves twice by duplicate delivery | One P decision. S still due. |
+| First | 117, tight through June | P approves once. The same response arrives twice. | One P decision. S still due. |
 | Second | 115, tight through June | P approves and S objects | No agreement |
 | Third | 115, tight through December | No current answers | Both decisions due |
 | Fourth | Return to the exact second copy in a fresh request | Earlier replies remain in history | Both decisions due again |
