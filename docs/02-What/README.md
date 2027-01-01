@@ -65,6 +65,10 @@ A [remembered month](04-Desktop/01-Local-and-connected-workspaces/03-Personal-se
 
 [Find the analytical action](01-Stratbox/03-Operation-contracts/06-Finding-an-analytical-action.md), [check a change after review](01-Stratbox/03-Operation-contracts/10-Review-before-authorizing-work.md) or [explain the cost](01-Stratbox/03-Operation-contracts/12-Work-limits-and-cost.md). If a notebook closed during a write, [establish the effect before a repeat](01-Stratbox/03-Operation-contracts/14-Writes-and-repeated-attempts.md) and [see what another reader can recover](01-Stratbox/03-Operation-contracts/15-Notebook-work-and-handover.md#3-what-survived-the-interruption).
 
+## Can two rates fall while the average rises?
+
+Check [what the weights measure](01-Stratbox/01-Statistical-objects/30-Weights-and-economic-exposure.md), [which combinations the evidence supports](01-Stratbox/01-Statistical-objects/31-Changes-in-a-weighted-mean.md) and [what can be said to the recipient](01-Stratbox/05-Product-and-release-obligations/19-Quoting-and-correcting-an-explanation.md). [A personal calculation](01-Stratbox/03-Operation-contracts/21-Defining-a-personal-indicator.md) and [a method accepted for shared use](01-Stratbox/05-Product-and-release-obligations/18-Reviewing-a-shared-method.md) have different standing.
+
 ## Did spending fall even as the cumulative total rose?
 
 [Recover both months](01-Stratbox/01-Statistical-objects/24-Monthly-change-from-cumulative-totals.md) and [check the rounding](01-Stratbox/01-Statistical-objects/28-Precision-of-a-comparison.md). When the question expands to [every line in a release](01-Stratbox/03-Operation-contracts/18-One-result-or-a-table.md), look at [the missing and ineligible results](01-Stratbox/03-Operation-contracts/20-Complete-and-partial-comparison-tables.md) too. [Check what can be quoted](01-Stratbox/05-Product-and-release-obligations/17-From-a-release-to-a-quoted-comparison.md) after a revision.

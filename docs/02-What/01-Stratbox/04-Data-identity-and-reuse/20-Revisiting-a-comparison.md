@@ -27,7 +27,7 @@ A bulletin says A has the highest eligible growth rate at −5%. A check on F la
 
 **XR-05 · Dependants.** Reassess totals, rolling windows, comparisons, thresholds, selected extremes, explanations and quoted material that rely on the changed premise. Include negative evidence such as absence of another eligible peer. Use [the six-line case](../03-Operation-contracts/20-Complete-and-partial-comparison-tables.md) to distinguish the still-correct rate from the displaced leader. Changes to shared conditions can enlarge the affected set.
 
-**XR-06 · Information boundary.** Preserve the result available at the original decision time and any subsequent restatement. A later source can change [the factual comparison of a forecast](../../02-Forecast/02-Facts-and-calculations/01-Which-number-governs.md) without revising what was forecast. A later peer can change a ranking of the revised release without falsifying a correctly limited statement about an earlier one.
+**XR-06 · Information boundary.** Preserve the result available at the original decision time and any subsequent restatement. A later source can change [the factual comparison of a forecast under QC-07](../../02-Forecast/02-Facts-and-calculations/16-Reopening-a-quarter-after-correction.md) without revising what was forecast. A later peer can change a ranking of the revised release without falsifying a correctly limited statement about an earlier one.
 
 ## 4. What may be reused?
 
