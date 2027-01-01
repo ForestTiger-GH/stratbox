@@ -4,6 +4,8 @@
 
 This guide covers the eight trial notebooks with template revision `e082529b` in the `26.1229.1437` source edition, also distributed together as `Stratbox_Notebooks_26.1223.zip`. Count the six **code** cells, ignoring explanatory text. Check the actual task, settings, loaded library and root in your copy. A matching filename alone cannot identify them.
 
+For a numbered notebook in the separate checks folder, [read the local example instructions](05-Current-local-notebook-checks.md) before repeating a step. The final cell may write an archive.
+
 ## Contents
 
 1. Check the final selection and environment in cells 1 and 2.
