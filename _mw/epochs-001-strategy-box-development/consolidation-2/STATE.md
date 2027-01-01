@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Regional credit model and receipt
-- Subject Stratbox 01, 02, 03 and 05
-- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
-- Practice Evaluation, Verification & Challenge
+- Stage SYNTHESIS
+- Phase Federal Tax Service registers
+- Subject Stratbox 01, 02, 04 and 05
+- Work 12, THEMATIC_RESEARCH_SYNTHESIS
+- Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 044.
 
 ## Established
@@ -26,11 +26,11 @@ SYN-212–222 and coverage/SRC-248–254 hold the comparisons. On the G025 144.1
 
 SYN-223 connects coverage/SRC-229, synthesis/EVD-058, DEC-204 and SYN-196,197 to the three escrow uses. Preserve the unresolved kind on an absent observation and the separate period for each release. SYN-224 tests 875 issue selections and 900 one-issue changes. Use DEC-230 for placement. Coverage/ENDO-012 binds HP-1, ER-1 and HW-1 at cd1c5fda within VRF-259 and DEC-231.
 
-SYN-225 compares the SORS evidence under DEC-231, including 3,716 bindings and 3,698 distinct quantities. SYN-226 tests joint feasibility on four and six regions, duplicated evidence and tolerance. DEC-232 assigns six What owners. Coverage/ENDO-013 binds SV-1, RC-1, CW-1, CE-1, RQ-1 and RT-1 for verification.
+SYN-225 compares the SORS evidence under DEC-231, including 3,716 bindings and 3,698 distinct quantities. SYN-226 tests joint feasibility on four and six regions, duplicated evidence and tolerance. DEC-232 assigns six What owners. Coverage/ENDO-013 binds SV-1, RC-1, CW-1, CE-1, RQ-1 and RT-1 at 896631e9 within VRF-260 and DEC-233.
 
 ## Next action
 
-Reverse-check DEC-232 and coverage/ENDO-013, including the complete assignment and conditional evidence cases of SYN-225,226. Then 04.
+Compare G025 129,130 with the register evidence, calendar, counts and actual reader under DEC-233. Then 10 and 04.
 
 ## Open routes
 
