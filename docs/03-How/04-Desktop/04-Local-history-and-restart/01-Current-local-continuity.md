@@ -7,6 +7,7 @@ This guide covers local foreground work in Strategy Box Windows `0.2.1` at `4348
 ## Contents
 
 1. Launch options, managed startup refusal and the workspace that holds the run.
+   Choose between viewing the source revision and requesting a fresh workspace check.
    Compare the two diagnostic commands and their effects.
    Check what the host name and online label tell you.
 2. An offline workbook request and the points where it can be refused.
@@ -52,6 +53,10 @@ The last two rows cover every package list allowed by this schema. A change of d
 
 Record the entry used, both revisions and the failing field or binding name. Ask the environment owner to confirm a compatible pairing. Keep the supplied context intact. Switching to a development root can lead to different history. This entry refusal starts no new case through that invocation. An earlier request can still need investigation under §5.
 
+### Before requesting another diagnostic
+
+If the window is already open and you need only the source revision, read **Settings → System**. Both the user menu’s **Diagnostics** and the **Copy diagnostics** button can write to the workspace. The copy requests another check. [Compare the two copies and the age of each reading](03-Current-desktop-diagnostics.md) before gathering new evidence.
+
 ### When a diagnostic passes with failed checks
 
 **Read the report for the command you ran.** Both modes can change local files. Startup can create application storage, logs, default settings, the workspace and its `input` and `output` directories. With the supplied workspace profile, the check tries to create and remove a temporary file at an available root. Even a failed check can leave a file behind. For a read-only review, inspect an existing authorized report and the original run evidence.
@@ -68,6 +73,8 @@ Record the entry used, both revisions and the failing field or binding name. Ask
 For the managed exception check `details.degraded_preflight_allowed`. It requires managed mode and an unavailable data selector at the earlier context check. Compare `details.data_root_status.available` with `details.workspace_resolution.selector_status.available` from the later resolution. If the workspace is available by then, the flag can be true even when the message omits degraded mode. If the workspace remains unavailable, a degraded success still leaves the analyst without that workspace.
 
 Inspect `details.packages` for `stratbox`, `pandas`, `openpyxl`, `xlsxwriter`, `requests` and `PySide6`. A package name can be found even if a dependent module fails to load. Check the entries in `details.internal_imports` separately. The adapter check depends on discovery of `stratbox`, and four window and panel checks depend on discovery of `PySide6`. A missing package can take precedence over a failed import in the message.
+
+A completed report can have an unknown source revision and still show a false change flag. [Check what the version fields establish](03-Current-desktop-diagnostics.md#3-what-does-source-commit-identify) before applying advice for a particular build.
 
 If an import needed for the request failed, confirm the active installation with the environment owner. If a probe failed, confirm the selected directory and the required access, including removal of a test file. Recheck under the intended entry when authorized. Neither command-line diagnostic creates a scenario case. Repeated checks can name the same operation log, so retain the relevant time and report. Review details for local paths and account information before sharing a permitted excerpt. For a GUI diagnostic started as a scenario, use the case and [its log](#which-log-belongs-to-this-case). For a missing analytical result, return to its original run under §5.
 

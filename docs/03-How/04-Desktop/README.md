@@ -6,6 +6,8 @@ For Strategy Box Windows 0.2.1, [follow a local case](04-Local-history-and-resta
 
 If Desktop exits before it opens, check [managed startup refusal](04-Local-history-and-restart/01-Current-local-continuity.md#managed-startup-refusal). The same exit code can also accompany a completed diagnostic.
 
+Before opening **Diagnostics** or using **Copy diagnostics**, [check what the window will write](04-Local-history-and-restart/03-Current-desktop-diagnostics.md). If the source commit is unknown, [identify which revision the report can establish](04-Local-history-and-restart/03-Current-desktop-diagnostics.md#3-what-does-source-commit-identify).
+
 If a diagnostic passes with a failed check, [compare the two success rules](04-Local-history-and-restart/01-Current-local-continuity.md#when-a-diagnostic-passes-with-failed-checks) before relying on a workspace or repeating the check.
 
 If you see a host name or an online user, [check whether another device can join](04-Local-history-and-restart/01-Current-local-continuity.md#can-another-device-connect-to-this-window). For an unexpected second participant, [compare the two rows after one case](04-Local-history-and-restart/02-Current-local-notices.md#3-why-can-one-person-appear-twice) before filtering the history.
