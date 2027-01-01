@@ -1,0 +1,27 @@
+# Which combinations actually qualify?
+
+**Work 18 — PASS on d1a83d7032dbf146f50be61bf86322751acda676** for the thirteen public offer definitions of DEC-254 as inputs to continued commitment comparison. Same editor with separate derivation and fresh Git reads. No independent reader, package execution, active service, deployment or specialist assurance.
+
+## 1. Consumer and reverse tests
+
+Retrieve all 174 What files and the edition entry at publication. Objects and contents agree. Start at the recipient's missing notice, an exact source request and the person changing the default. From the layer entry, the extension entry and direct lookup answer each question using What alone. Cross back from the twenty-six groups in coverage/ENDO-025 to each definition and to the named duties of the other participant. Each row covers 01–08 in each listed family.
+
+| Families | Independent challenge and result |
+| --- | --- |
+| PO, OB, PU | Withhold the live issue and leave a validated, accessible old representation. The old reading can remain valid. There is no fresh body, no proof of latest issue and no authority to alter the publisher's reference. An eight-byte prefix can serve a range while failing a complete read. A direct grant does not license a listing. |
+| PW, PD | Replace the source after a verified copy. The new occupant survives. A complete final list with the same names cannot establish the three roles, one instant of change, origin of each write or current right to distribute under EC and FC. |
+| VV | Two rounded cells can agree while the sign of the comparison changes. A lost qualification invalidates the relevant reading under NB, MS or XP. A retained hidden field can independently invalidate distribution under AX. |
+| PK, PI, PA | Recover the three supported source placements at PI and compare each against the package term in the public root README 186–208. A duplicate source and two separate offers differ. A fresh call on supplied observations and a saved assertion without a statistical lookup test independent use. Change the selected source while an earlier choice remains loaded, then lose the only required reference table. Neither a preference save nor the inventory proves the next operation. |
+| PR, PH | Reconstruct the two pre-execution findings from PR alone. An unknown required operation and a confirmed unsupported stream give different answers with the same action and no read. This agrees with the scoped counterexample in Current How 06/01/02 §3. Earlier authority and uncertainty about withdrawal cannot license a disputed new effect. |
+| PX, PY | An alternative satisfying new reads can lack the authority and evidence for the earlier write. Keep unanswered and unsent apart. Replacing a method that fails only for the corrected stream after restart can change the comparison without changing any listed observation. |
+
+## 2. Four challenges with independently derived populations
+
+- Encode the three columns of PH-03 as sets of permitted routes. For one through five routes enumerate every ordered triple of subsets, including the empty set. Compare nonempty intersection of each pair with nonempty intersection of all three. Of 8, 64, 512, 4,096 and 32,768 triples respectively, 1, 15, 175, 1,827 and 17,791 pass every pair. Of these, 0, 0, 6, 132 and 1,830 fail the common decision. The published rows 101, 110 and 011 are one of the six minimal false positives. Giving the missing mandate on A leaves precisely A.
+- Encode corrected, streamed, restarted as weights 4, 2 and 1. Reconstruct the four published rows as 0, 3, 5 and 6. The differences from 240 less 90 are +10, +10, −20 and −20 on the stipulated comparable totals. Of the 70 choices of four distinct cases from eight, only this set and its complement cover all four values on each two-coordinate projection. The complement includes case 7. A stale comparator on case 7 alone passes the published set and misses the required result by 30.
+- Let both rates occupy any hundredth from 11.96% to 12.04% inclusive. All round to 12.0% at one decimal. Of the 81 ordered pairs, 36 fall, nine are flat and 36 rise. The extreme increase is eight hundredths of a percentage point. A claim of unchanged rate fails independently of any visual layout.
+- For a new reading and an old reading in PD-06 assign four distinct start and finish endpoints from seven ordered instants, preserving start before finish within each. Of 210 pairs of intervals, 35 put the new reading wholly first, 35 the old wholly first and 140 overlap. With single current observations inside the calls, one common switch and no other writer, a mixed pair requires a possible old observation before a new one. Exactly the first 35 contradict that ordering. A pinned earlier reading or a changed clock premise would invalidate that exclusion.
+
+## 3. Preservation
+
+No earlier obligation changed. The 167 What articles and seven guides contain 1,317 unique keys, 699 numbered sections, 1,231 links and 1,019 checked requirement references. All 374 edition files are reachable, including 209 without Science. All 2,485 links and 501 fragment references resolve with exact case. No duplicate body, case collision, dangling key, implicit procedure dependence or necessary outside explanation found. Return a changed selection, evidence level, use, permission or consumer conflict to its definition owner. Outstanding resource duties, broader conformance, source conservation and joint What remain open.
