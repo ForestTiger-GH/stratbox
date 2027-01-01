@@ -25,6 +25,10 @@ Check the [publisher and available result](01-Stratbox/02-Publisher-coverage/01-
 
 For Bank of Russia data identify the [publication and role](01-Stratbox/02-Publisher-coverage/06-Bank-of-Russia-lending-and-funding.md) or [rolling statistical series](01-Stratbox/02-Publisher-coverage/07-Rolling-statistical-tables.md). Compare [the three monthly loan amounts](01-Stratbox/01-Statistical-objects/03-Loan-disbursements-across-periods.md#3-completeness-and-precision) with [a direct quarterly increment](01-Stratbox/01-Statistical-objects/01-Quarterly-increment.md#2-calendar-and-quantity). For a stock, even a plausible [overdue share](01-Stratbox/01-Statistical-objects/04-Overdue-shares-and-currency-checks.md) can hide [a failing industry split](01-Stratbox/01-Statistical-objects/05-Industry-loan-aggregates.md#3-a-check-inside-a-difference).
 
+## Did the bank report a zero?
+
+Check [the subject and reporting date](01-Stratbox/02-Publisher-coverage/08-Reporting-forms-and-registered-subjects.md), then [the field and its disclosure](01-Stratbox/02-Publisher-coverage/09-Account-chapters-and-reporting-windows.md#3-disclosure). An empty May selection and a missing May publication can give a reader [the same two columns](01-Stratbox/05-Product-and-release-obligations/01-Banking-form-workbooks.md#3-april-may-and-june). For a received file, [check the transfer separately](01-Stratbox/04-Data-identity-and-reuse/07-DBF-evidence-and-transfer.md#3-what-moved).
+
 ## Does the office count cover the same region?
 
 Choose [the bank or the territorial observation](01-Stratbox/02-Publisher-coverage/05-Bank-of-Russia-office-counts.md), check [which areas are included](01-Stratbox/04-Data-identity-and-reuse/06-Territorial-identity-and-reporting-perimeters.md#2-a-territory-with-two-totals) and compare [two ways to get the same density](01-Stratbox/01-Statistical-objects/02-Office-network-change-and-density.md#4-density-and-arithmetic). The rate can agree even when the underlying counts have doubled.

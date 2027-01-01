@@ -23,6 +23,17 @@ Use [Quarterly increment](01-Statistical-objects/01-Quarterly-increment.md) to d
 | What does zero mean for a loan portfolio? | Test the [overdue share and currency residual](01-Statistical-objects/04-Overdue-shares-and-currency-checks.md) separately. |
 | Can I still calculate APK without agriculture? | Distinguish the [arithmetic sum and regional breakdown](01-Statistical-objects/05-Industry-loan-aggregates.md#2-three-supported-claims). |
 
+## A bank is missing from the workbook
+
+Start with [the selected form, dates and registered subjects](02-Publisher-coverage/08-Reporting-forms-and-registered-subjects.md) and [what the book actually includes](05-Product-and-release-obligations/01-Banking-form-workbooks.md#3-april-may-and-june). For a received copy, check [the edition and member](05-Product-and-release-obligations/01-Banking-form-workbooks.md#4-after-the-first-result).
+
+| Symptom | Follow the evidence |
+| --- | --- |
+| All the tables arrived but financial interpretation failed | [DBF conversion and receipt](04-Data-identity-and-reuse/07-DBF-evidence-and-transfer.md) distinguish publication membership from usable source observations. |
+| Two banks disagree about the start of the period | [Form 101 windows](02-Publisher-coverage/09-Account-chapters-and-reporting-windows.md#2-amounts-and-time) use the reporting bank's evidence. |
+| A total seems to count escrow twice | [The 22 statement expressions](01-Statistical-objects/06-Bank-statement-formulas.md) identify the signed terms for forms 101, 102 and 123. |
+| Several rows have the same title | [The form 802 hierarchy](01-Statistical-objects/07-Reported-form-indicators-and-adjustments.md#2-group-balance-on-form-802) keeps different lines distinct. Use the same article for [actual percentages](01-Statistical-objects/07-Reported-form-indicators-and-adjustments.md#1-actual-percentages) and [limited adjustments](01-Statistical-objects/07-Reported-form-indicators-and-adjustments.md#3-limited-pairs). |
+
 ## Comparing office networks
 
 Start with [the two Bank of Russia office tables](02-Publisher-coverage/05-Bank-of-Russia-office-counts.md) to identify a count or review an assertion about mobile offices. Check [the territory and its perimeter](04-Data-identity-and-reuse/06-Territorial-identity-and-reporting-perimeters.md) before combining regions. Use [network change and January density](01-Statistical-objects/02-Office-network-change-and-density.md) for a comparison across dates or a rate per resident.
