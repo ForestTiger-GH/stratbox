@@ -1,0 +1,15 @@
+# Which earlier comparison can I use?
+
+Work 12 then 10 under DEC-363. SRC-312, SRC-308 and SYN-302 against Stratbox How 05/06,07/01–02,08/02. Follow the reader from an actual saved file or a success label. Keep the command-line examples distinct from managed notebook clients and domain qualification.
+
+## 1. Compare the two sheet entrances
+
+Let the first tab be named 01 and the next tab Rates. Put the same five rows and shape in both and change a sixth amount. Both sample commands parse 01 as integer one. Both can display the same initial rows while reading Rates. Two different library calls therefore share one selection defect for this intention. A process using the dispatched read function can supply a literal string directly. Compare exact ordered identities, all relevant rows and formula evidence. A cached figure may answer what was last stored. It cannot establish when it was calculated.
+
+For an output, the strongest competing test compares all eight cells on the active sheet as in SRC-312 §4. That is sufficient for the fixture's table on that sheet. Hold those cells fixed and vary the name, an extra tab, a macro project or an earlier destination. This defeats broader claims about the workbook or a safe repeat. The local writer can replace bytes before reporting a read-back problem. Preserve the destination and reconcile it independently. Do not recover by writing a second sample over it. Keep this decision at the decoding entrance.
+
+## 2. Compare the surviving objects
+
+Both register and budget examples can retain the original and a dataset before failure to render. Their different syntax still reaches separate encoding and persistence. Counting top-level calls cannot compare cost or completeness. The KEP2 example can have replayed three useful intermediate states and still lack a confirmed final product. The offline notice can outlive the existence of its temporary file only as separate evidence retained by the reader. These are direct local examples. The earlier saved notebook paths in 05/06 have different stores, identities and publication rules. Use 07/02 to interpret these references in the original service.
+
+For SORS, ten distinct role names, the expected total 18,266 across ten declared row counts and a matching issue can all coexist with a failed admission. Move one manifest count from one series to another, preserving the sum. Or keep counts and duplicate an economic coordinate. The expected refusal of a deliberately small source bundle does not measure solver quality. In the numerical control the first admission step is removed and a bound model supplied instead. The crosswalk control starts from a second fixture. One can pass both without establishing the first source conversion. Preserve the scope of each. The selected-output script can also refresh strict JSON while leaving an older matching workbook name. The six records in How 08/02 belong to a separate managed publication. Add the distinguishing check there. Reopen for changed route, decoder, extension, grant, source shape, rejection predicate or output owner.
