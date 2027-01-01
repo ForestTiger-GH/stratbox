@@ -25,3 +25,13 @@
 | The rounded amounts match. | Recover [the original arithmetic](02-Facts-and-calculations/07-Arithmetic-and-precision.md) and identify [the checks still required](02-Facts-and-calculations/08-Discrepancies-and-required-checks.md). |
 | The editor held the position at 114. | Determine [what happens when the method gives 117](02-Facts-and-calculations/09-Manual-adjustments-and-recalculation.md). |
 | Two sections passed separately. | Check [the integrated position](02-Facts-and-calculations/10-Assembling-a-team-position.md), [composition across rounds](02-Facts-and-calculations/11-Comparing-panels-of-contributors.md) and [the weights behind an additive table](02-Facts-and-calculations/12-Consistency-of-component-means.md). |
+
+## From a reference to an assessment
+
+| Question | Reading route |
+| --- | --- |
+| Can I still work without the link? | Distinguish [context, input and evaluation](02-Facts-and-calculations/13-When-actuals-are-optional.md). Check [the economic match](02-Facts-and-calculations/14-Matching-a-factual-observation.md) and [what was available at the time](02-Facts-and-calculations/15-Information-at-the-forecast-origin.md). |
+| The publisher corrected March. | [Recover the quarter and its quotation](02-Facts-and-calculations/16-Reopening-a-quarter-after-correction.md). Separate [replay and restatement](02-Facts-and-calculations/17-Replaying-and-restating-a-forecast.md) from [the outcome used for scoring](02-Facts-and-calculations/18-Which-outcome-resolves-the-forecast.md). |
+| Which prediction was closer? | Check [both sides of the error](02-Facts-and-calculations/19-Changes-in-forecast-error.md), [partial evidence](02-Facts-and-calculations/20-Partial-evidence-and-shared-outcomes.md), [a common path](02-Facts-and-calculations/21-Comparing-paths-on-a-common-history.md) and [cases missing from the ranking](02-Facts-and-calculations/22-Rankings-and-missing-forecasts.md). |
+| Could the team have made that choice? | Determine [when previous errors became usable](02-Facts-and-calculations/23-When-past-errors-become-usable.md) and [which forecast was ready by the deadline](02-Facts-and-calculations/24-Choosing-a-forecast-before-a-deadline.md). |
+| Can another analyst use just two issued levels? | Identify [the authorized projection](02-Facts-and-calculations/25-Which-forecasts-may-enter-Universe.md), [the exact pairs to compare](02-Facts-and-calculations/26-Comparing-forecasts-and-observations.md) and [what the recipient accepted or had to withdraw](02-Facts-and-calculations/27-Acceptance-and-withdrawal-of-a-projection.md). |
