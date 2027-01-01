@@ -1,0 +1,3 @@
+# Versioned seasonal instruction
+
+Work 04 under DEC-275. Admit architecture/ENDO-098 at 8393219bd8fa87d2acd209b1721336fc15808f12 within VRF-290. No intervening evidence or authority change affects these five decisions. Under 15 form one current guide and the three direct entrances. Use coverage/SRC-274 and synthesis/EVD-077 with coverage/SRC-263 keys 71,74,77,79,143 for the direct SDK evidence. Preserve the actual operations, roles, scopes and retry limits. Keep the reader capable of withholding a conclusion even after an apparently successful estimate. Apply 18 and 19 separately at the resulting edition. Reconcile under 04 then continue DEC-273 and DEC-275. No target How or layer admission.
