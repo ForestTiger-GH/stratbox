@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage WHAT
-- Phase Defined fourteen questions about fit and conditional estimates
-- Subject Stratbox linear fit, inputs and loss
-- Work 17, TARGET_WHAT_ASSEMBLY
-- Practice Systems Engineering & Design
+- Stage VERIFICATION
+- Phase Verified fourteen fit and prediction definitions
+- Subject Stratbox linear fit and cross-client evidence
+- Work 04, WORK_STATE_RECONCILIATION_AND_ROUTING
+- Practice Engineering Planning & Work Coordination
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 045.
 
 ## Established
@@ -20,13 +20,13 @@ R28 adds sources/SRC-043–044, coverage/SRC-243, SYN-207 and synthesis/EVD-060.
 
 What uses architecture/ENDO-095, VRF-250, DEC-216, coverage/ENDO-004 and the changes through DEC-280. For the common duties, calculations, books, Engine, Desktop, Mobile and public services use coverage/ENDO-005–026 and DEC-217–256. Preserve QI-1 and SP-2 at cef5055e. For Forecast use architecture/ENDO-096, coverage/ENDO-027–032 and DEC-257–264. Use AG-05 only as corrected at d1b68a63 under VRF-282. Through 94f4a756 and VRF-283 the total is 1,941 provisions.
 
-For G025 use sources/SRC-045, coverage/SRC-175,269–272 and SYN-244,247–251 under DEC-265 for historical comparisons. Keep the 0.30 gate discrepancy. For open source groups use SYN-251 §4 and verification/EVD-041 §4. For current guides keep verification/EVD-043–048, DEC-221,244,253,259,265–267,275–277 and the narrow version limits.
+For G025 use sources/SRC-045, coverage/SRC-175,269–272 and SYN-244,247–251 under DEC-265 for historical comparisons. Keep the 0.30 gate discrepancy. For open source groups use SYN-251 §4 and verification/EVD-041 §4. For current guides keep verification/EVD-043–048, DEC-221,243,251,259,265–267,275–277 and the narrow version limits.
 
-For analytical definitions use coverage/SRC-273–274, synthesis/EVD-076–077, SYN-252–257 and coverage/ENDO-033–037. Use d8a5fa78,4513fd2c,994844bc,fba91adb,b26e13b9 within VRF-286–289,292 and DEC-268–274,277–279. Coverage/ENDO-038 binds fourteen fit and prediction definitions under DEC-280. Their 112 provisions bring the total to 2,557 pending review.
+For analytical definitions use coverage/SRC-273–274, synthesis/EVD-076–077, SYN-252–257 and coverage/ENDO-033–037. Use d8a5fa78,4513fd2c,994844bc,fba91adb,b26e13b9 within VRF-286–289,292 and DEC-268–274,277–279. Coverage/ENDO-038 binds fourteen fit and prediction definitions under DEC-280. Their 112 provisions bring the total to 2,557 within VRF-293 and DEC-281 at eaaa3ef3.
 
 ## Next action
 
-Apply 18 on coverage/ENDO-038 and both entries at this edition. Reconstruct the examples and signed error conversion, compare common and changing samples, late factors, information leakage and unresolved projections. Reconcile under 04.
+Use 10 under DEC-281 on graphical reading, selection, effects and output evidence. Compare IN-0110 with other presentation owners before 17. Keep the numerical controls and bounded application claims distinct.
 
 ## Open routes
 
