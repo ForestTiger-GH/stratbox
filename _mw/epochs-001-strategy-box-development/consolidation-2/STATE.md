@@ -2,8 +2,8 @@
 
 - Status ACTIVE
 - Stage SYNTHESIS
-- Phase Task entrances under DEC-359
-- Subject Primitive requests, complete tasks and the output grant
+- Phase Shared release evidence under DEC-360
+- Subject Separate transfer, release and intake
 - Work 04, WORK_STATE_RECONCILIATION_AND_ROUTING
 - Practice Engineering Planning & Work Coordination
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, R29 in SRC-047 and 048, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 048.
@@ -28,11 +28,11 @@ Coverage/SRC-300–302 and SYN-295–296 under DEC-344–347 distinguish the 72 
 
 Coverage/SRC-303–307, SYN-297–301 and coverage/EVD-034–036 under DEC-349–356 distinguish performance populations, all 456 state memberships and the 120 port positions. VRF-318 admits the bounded use of How 05/07 at 0b9be6f2 through DEC-351. Retain the failure of VRF-319 at 7fadc893 and correction under DEC-355. VRF-320 and verification/EVD-056 support How 05/08 at 7d7a4318 under DEC-356.
 
-Coverage/SRC-308 and SYN-302 under DEC-357 distinguish six G026 examples and their effects after closure. Coverage/EVD-037 forms five existing reader additions for these examples. VRF-321 and verification/EVD-057 admit them at 85cbb967 under DEC-358. Coverage/SRC-309 and SYN-303 under DEC-359 distinguish the seven roles, six actions, eight example functions, eight SDK tasks and five transferable roles.
+Coverage/SRC-308 and SYN-302 under DEC-357 distinguish six G026 examples and their effects after closure. Coverage/EVD-037 forms five existing reader additions for these examples. VRF-321 and verification/EVD-057 admit them at 85cbb967 under DEC-358. Coverage/SRC-309 and SYN-303 under DEC-359 distinguish the seven roles, six actions, eight example functions, eight SDK tasks and five transferable roles. Coverage/SRC-310 and SYN-304 under DEC-360 separate a skipped selection, an unsettled member, an unobserved seal and selective intake.
 
 ## Next action
 
-Continue 05–06 with G026 2.44–76 under DEC-359, then 12 and 10 on publication and recovery. Retain DEC-357.
+Use 15 under DEC-360 with SRC-309–310 and SYN-303–304. Follow with 18 and 19. Preserve DEC-357.
 
 ## Open routes
 
