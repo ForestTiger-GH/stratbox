@@ -23,6 +23,15 @@ Use [Quarterly increment](01-Statistical-objects/01-Quarterly-increment.md) to d
 | What does zero mean for a loan portfolio? | Test the [overdue share and currency residual](01-Statistical-objects/04-Overdue-shares-and-currency-checks.md) separately. |
 | Can I still calculate APK without agriculture? | Distinguish the [arithmetic sum and regional breakdown](01-Statistical-objects/05-Industry-loan-aggregates.md#2-three-supported-claims). |
 
+## Reconstructing regional credit with SORS
+
+| Reader's question | Definition |
+| --- | --- |
+| Did the source report this regional amount? | Check [the ten sources and the optional history](02-Publisher-coverage/11-SORS-credit-source-populations.md) and [which activities enter Other](02-Publisher-coverage/11-SORS-credit-source-populations.md#3-two-meanings-of-other). |
+| Does six million have to be exact? | Inspect [the reporting interval, hidden amount and tier](01-Statistical-objects/09-Regional-credit-reconstruction.md) and [what a recipient can prove](05-Product-and-release-obligations/03-Regional-credit-tables-and-evidence.md#2-a-reader-challenges-six-million). |
+| Can all the proposed amounts hold together? | Check [the activity correspondence](01-Statistical-objects/10-Industry-correspondence-for-regional-credit.md) and [the cost of competing values](01-Statistical-objects/11-Credit-estimates-and-competing-values.md). |
+| Will the request start new work? | Compare [inspection, inputs and new calculation](03-Operation-contracts/02-Regional-credit-analysis-requests.md) before reopening [one table or a full edition](05-Product-and-release-obligations/03-Regional-credit-tables-and-evidence.md). |
+
 ## Project finance and escrow
 
 Use the [dated survey calendar](02-Publisher-coverage/10-Housing-project-finance-surveys.md#2-survey-calendar) to find which count is available. Compare [open accounts with funded accounts](01-Statistical-objects/08-Escrow-balances-and-monthly-releases.md#2-open-and-funded-accounts) and test the [quarterly releases](01-Statistical-objects/08-Escrow-balances-and-monthly-releases.md#3-monthly-and-longer-releases). For an empty debt cell, check [the withholding rule](02-Publisher-coverage/10-Housing-project-finance-surveys.md#4-debt-and-missing-evidence) before counting [missing positions in a history](05-Product-and-release-obligations/02-Project-finance-history-workbooks.md#2-what-the-sheets-prove).
