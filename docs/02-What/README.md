@@ -21,6 +21,10 @@ Check the [publisher and available result](01-Stratbox/02-Publisher-coverage/01-
 
 [Find a series](01-Stratbox/04-Data-identity-and-reuse/05-Finding-and-fixing-a-series.md) and [check the historical issue](01-Stratbox/04-Data-identity-and-reuse/04-Issue-selection-and-historical-use.md). Choose between [a direct workbook and an integrated edition](01-Stratbox/04-Data-identity-and-reuse/01-Statistical-positions-and-permitted-routes.md#2-which-route-is-permitted). For a handover, check [the context that travels with an extract](01-Stratbox/04-Data-identity-and-reuse/02-Compact-records-and-detached-extracts.md#5-what-follows-the-extract) and [the query a different engine must preserve](01-Stratbox/04-Data-identity-and-reuse/03-Harmonised-Universe-editions.md#3-what-the-query-must-preserve).
 
+## Does the office count cover the same region?
+
+Choose [the bank or the territorial observation](01-Stratbox/02-Publisher-coverage/05-Bank-of-Russia-office-counts.md), check [which areas are included](01-Stratbox/04-Data-identity-and-reuse/06-Territorial-identity-and-reporting-perimeters.md#2-a-territory-with-two-totals) and compare [two ways to get the same density](01-Stratbox/01-Statistical-objects/02-Office-network-change-and-density.md#4-density-and-arithmetic). The rate can agree even when the underlying counts have doubled.
+
 ## Follow one correction
 
 Start with [a change from +10 to −20](01-Stratbox/03-Operation-contracts/01-Analytical-requests-and-result-scope.md#4-a-change-behind-the-sign). Decide which quarterly comparison the data support. Keep the first quotation when assessing [what a forecast author could have known](02-Forecast/01-Documents-and-scenarios/01-Forecast-ownership-and-independent-use.md#2-what-the-author-stands-behind). A replacement book and a new authorization to send it are separate decisions.

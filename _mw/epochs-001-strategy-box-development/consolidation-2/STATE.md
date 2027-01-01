@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage WHAT
-- Phase Territorial meaning and counts of offices
-- Subject Stratbox 04 reporting perimeters, 02 source and 01 change or density
-- Work 17, TARGET_WHAT_ASSEMBLY
-- Practice Systems Engineering & Design
+- Stage VERIFICATION
+- Phase What review of territory, office and density
+- Subject Stratbox 04, 02 and 01 with the prior definition owners
+- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
+- Practice Evaluation, Verification & Challenge
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 044.
 
 ## Established
@@ -28,11 +28,11 @@ Coverage/SRC-248–250, synthesis/EVD-061–063, VRF-254 and verification/EVD-04
 
 Coverage/SRC-251, SYN-215,216, DEC-222, coverage/ENDO-008, VRF-255 and DEC-223 support the 32 obligations in PC-1, OG-1, WN-1 and SQ-1 at b04ae86b.
 
-SRC-252 and SYN-217,218 compare bank and territorial counts, dated rules, geography, statement of prevalence and January denominators. DEC-224 commissions three definitions.
+SRC-252 and SYN-217,218 compare bank and territorial counts, dated rules, geography, statement of prevalence and January denominators. DEC-224 and coverage/ENDO-009 offer TP-1, BO-1 and ND-1 for verification.
 
 ## Next action
 
-Use DEC-224 and the grounds in SYN-217,218 for three linked commitments. Test independent changes of numerator, denominator, date, group membership, spelling, missing values, rights and evidence. Verify under 18, then 04.
+Under DEC-224 rederive the eligible dates, partitions, occurrence, institutional evidence, January components and rounding. Review the three-definition offer and earlier uses at its exact revision, then 04.
 
 ## Open routes
 

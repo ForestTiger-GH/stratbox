@@ -13,6 +13,10 @@ Use [Quarterly increment](01-Statistical-objects/01-Quarterly-increment.md) to d
 | Why was an old notice delivered during an outage? | [The notice definition](02-Publisher-coverage/03-Date-watches-and-release-notices.md) follows the event to each subscription. |
 | May I use a figure from a revised layout? | [Qualifying a source table](02-Publisher-coverage/04-Qualifying-a-source-table.md) tests the reading, controls and admissible uses. |
 
+## Comparing office networks
+
+Start with [the two Bank of Russia office tables](02-Publisher-coverage/05-Bank-of-Russia-office-counts.md) to identify a count or review an assertion about mobile offices. Check [the territory and its perimeter](04-Data-identity-and-reuse/06-Territorial-identity-and-reporting-perimeters.md) before combining regions. Use [network change and January density](01-Statistical-objects/02-Office-network-change-and-density.md) for a comparison across dates or a rate per resident.
+
 ## Selecting and reusing data
 
 | Reader's question | Definition |
