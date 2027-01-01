@@ -2,7 +2,7 @@
 
 The sender knows that 110 submissions were accepted, three refused and three remain uncertain. **Repeating all six unresolved or refused deliveries can duplicate messages that already left.** The next decision depends on the individual evidence and the ability to ask the original channel.
 
-**Target definition MB-1.** Proposed inquiry and repeat of a [distribution](09-Bulk-email-and-other-delivery-routes.md). Here acceptance means that the channel accepted a submission. It cannot establish that the person received or read the forecast.
+**Target definition MB-2.** Proposed inquiry and repeat of a [distribution](09-Bulk-email-and-other-delivery-routes.md). Here acceptance means that the channel accepted a submission. It cannot establish that the person received or read the forecast.
 
 ## Contents
 
@@ -28,22 +28,31 @@ The three uncertain submissions allow eight possible accepted subsets. The first
 
 ## 2. What can another attempt do?
 
-**MB-03 · Scope.** Establish the continued authority, effect evidence and protection against repeated delivery for each member. A temporary refusal can permit a new attempt. A permanent refusal requires a separate disposition. A missing reply can conceal success. Identify the residual risk before any exceptional repeat and require specific authority for that risk.
+**MB-03 · Scope.** Check each destination separately. A temporary refusal can permit another attempt. A permanent refusal requires a separate disposition. For a retry of the original delivery require current authority, remaining allowance and one of the following findings.
 
-**MB-04 · Contrasts.** For illustration suppose 114 and 115 actually succeeded and 116 did not. The sender initially lacks that knowledge. Every further attempt except 113 succeeds and the channel provides no duplicate protection. These are alternative policies from the same first pass. Their consequences do not authorize any blind repeat.
+- No earlier attempt produced the protected effect and none can still produce it.
+- Repetition cannot add a protected effect, even if an earlier attempt is still outstanding.
 
-| Policy | New attempts | Extra copies | Known distinct acceptances after action | Still uncertain |
-| --- | ---: | ---: | ---: | ---: |
-| Repeat all 116 | 116 | 112 | 115 | 0 |
-| Repeat 111–112 and 114–116 | 5 | 2 | 115 | 0 |
-| Repeat only 111–112 | 2 | 0 | 112 | 3 |
-| Establish the three outcomes, then repeat 111–112 and 116 | 3 | 0 | 115 | 0 |
+Apply [PS-05](../../06-Plugins/01-Provider-capabilities/01-Optional-services-and-effect-evidence.md) to every protected consequence across all participating services. Protection against a second file may still allow a second email or charge. If the required protection is missing, hold the retry. Accepting the risk cannot waive the original limit. A person may intentionally authorize an additional delivery only where the governing terms allow it. Identify that new act and its relationship to the first under [AT-07 and AT-08](../../03-Engine/03-Case-and-job-outcomes/03-Acceptance-and-repeat-submissions.md) and [IA-05 through IA-07](../03-Review-and-decision-rights/14-Permission-to-issue-and-distribute.md).
+
+**MB-04 · Contrasts.** Suppose the first pass has ended. The channel actually accepted the submissions for 114 and 115. The first attempt for 116 had no effect and cannot take effect later. The sender initially knows none of those three outcomes. In each alternative below the channel accepts every further attempt except 113 and reports each new outcome to the sender. Only the last alternative establishes all three original outcomes through inquiry. The channel offers no duplicate protection. The examples describe consequences. They grant no permission to send.
+
+Count an extra acceptance each time the channel accepts another submission for a destination it already accepted. Count a destination as known accepted once the sender can establish at least one acceptance there. The final column concerns individual attempts on the **first pass**.
+
+| Alternative | New attempts | Actual extra acceptances | Destinations known accepted | Destinations where even one acceptance remains uncertain | First attempts still unresolved |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Repeat all 116 | 116 | 112 | 115 | 0 | 3 |
+| Repeat 111–112 and 114–116 | 5 | 2 | 115 | 0 | 3 |
+| Repeat only 111–112 | 2 | 0 | 112 | 3 | 3 |
+| Establish the three outcomes, then repeat 111–112 and 116 | 3 | 0 | 115 | 0 | 0 |
 
 ## 3. Which inquiry resolves the uncertainty?
 
 **MB-05 · Original scope.** An [inquiry](../../06-Plugins/03-Resource-obligations/06-Inquiry-and-repetition.md) needs the original action, responsible decision history, channel scope and sufficient evidence of acceptance or definite absence. A replacement provider's empty records cannot settle the earlier act without demonstrated continuity. A successful inquiry operation can still return an indeterminate answer.
 
-**MB-06 · Remaining exposure.** After retrying only 111 and 112, 114 distinct submissions have actually succeeded in the example, but only 112 are known by name to the sender as accepted. Keep the three uncertain entries visible. A negative search that omits an earlier session or expired evidence cannot close them.
+**MB-06 · Remaining exposure.** After retrying only 111 and 112, the channel has accepted submissions for 114 distinct destinations. The sender can identify only 112 of them as accepted. Keep all three unanswered first attempts visible. A negative search that omits an earlier session or expired evidence cannot close them.
+
+In the five-attempt alternative a later confirmation for 114 settles whether the channel accepted a submission for that address at least once. The sender still cannot tell whether it accepted one or two. If the later reply also goes missing, even the first conclusion can remain open. Record the evidence for each attempt and keep actual receipt by a person separate.
 
 ## 4. What if authority changes?
 
