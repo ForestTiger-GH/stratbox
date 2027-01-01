@@ -48,3 +48,7 @@ Use [the scope of the preview](01-Remote-capabilities/10-Reviewing-a-partial-pre
 ## A page appeared before the download finished
 
 Identify [which copy reached the phone](01-Remote-capabilities/11-Receiving-a-file-from-the-host.md) before sharing it or deciding whether a formula still works.
+
+## Did the host check the figures?
+
+[Read the host's finding and the evidence available on the phone](01-Remote-capabilities/12-Reading-a-hosted-check.md). A pair of rounded figures can hide a difference outside the allowance.

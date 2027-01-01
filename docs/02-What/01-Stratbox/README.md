@@ -181,3 +181,7 @@ State [which presentation conditions bind the order](03-Operation-contracts/36-R
 ## The edited file still shows the same total
 
 Ask [which operation is supported](03-Operation-contracts/37-Which-file-operation-is-supported.md) and [which parts establish the reading](04-Data-identity-and-reuse/33-Members-and-companion-files.md). To check the return, [vary each input separately](05-Product-and-release-obligations/33-Returning-an-edited-file.md) and establish what the recipient can still edit.
+
+## What could a second analyst establish?
+
+[Order a fresh calculation with explicit limits](03-Operation-contracts/38-Requesting-an-independent-calculation.md), determine [where the repeat can start](04-Data-identity-and-reuse/34-Where-a-repeat-can-start.md) and [report the comparison against the right reference](05-Product-and-release-obligations/34-Reporting-a-reproduction-check.md). A revised pair of cumulative amounts can leave a quarterly flow unchanged.

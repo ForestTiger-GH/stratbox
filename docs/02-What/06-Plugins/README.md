@@ -59,3 +59,7 @@ Identify [the actual contribution and supported combinations](01-Provider-capabi
 ## The writer and its own reader agree
 
 Determine [the exact direction and supported features](01-Provider-capabilities/12-Reading-writing-and-retaining-file-features.md). Try [a recipient who reads the columns independently](02-Compatibility-and-permissions/10-Testing-a-change-of-reader-or-writer.md) to detect a shared reversal.
+
+## Can a second provider check the first?
+
+[Identify the dependence that matters to the comparison](02-Compatibility-and-permissions/11-Independent-evaluation-across-providers.md). Receiving the same result from two services can still leave one calculation untested.

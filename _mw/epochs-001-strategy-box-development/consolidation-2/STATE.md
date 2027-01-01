@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SYNTHESIS
-- Phase Cross-subject repeat evidence under DEC-304
-- Subject A new evaluation and the reference for comparison
-- Work 04, WORK_STATE_RECONCILIATION_AND_ROUTING
-- Practice Engineering Planning & Work Coordination
+- Stage WHAT
+- Phase Eight repeat definitions proposed under DEC-304
+- Subject Independent repetition across the six subjects
+- Work 17, TARGET_WHAT_ASSEMBLY
+- Practice Systems Engineering & Design
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 046.
 
 ## Established
@@ -24,11 +24,11 @@ For G025 use sources/SRC-045, coverage/SRC-175,269–272 and SYN-244,247–251 u
 
 For the analytical definitions use coverage/SRC-273–274, synthesis/EVD-076–077, SYN-252–260 and coverage/ENDO-033–041. Keep the corrections, source limits and reviewed uses of DEC-268–287 and VRF-286–289,292–296 through 8a66efbc including the two Windows routes in ZM-05. Total 2,901 provisions.
 
-For the 2,483 historical carriers use sources/SRC-046, SYN-261 and DEC-288–289. Coverage/SRC-275–284, SYN-262–267,270,272–275 and DEC-290–295,298,301–304 establish bounded comparisons of logs, XML, G010, earlier gates, host profiles, 85 local commits, 7,409 records and earlier evidence. Preserve the two roles of 1,527, divergent R2 and R4 and open semantic uses. SYN-268–269,271, DEC-296–297,299–300, coverage/ENDO-042–043 and VRF-297–298 add 152 provisions for report treatment and file return. Total 3,053 at 8a133d29. SYN-275 and DEC-304 assign the independent repeat.
+For the 2,483 historical carriers use sources/SRC-046, SYN-261 and DEC-288–289. Coverage/SRC-275–284, SYN-262–267,270,272–275 and DEC-290–295,298,301–304 establish bounded comparisons of logs, XML, G010, earlier gates, host profiles, 85 local commits, 7,409 records and earlier evidence. Preserve the two roles of 1,527, divergent R2 and R4 and open semantic uses. SYN-268–269,271, DEC-296–297,299–300, coverage/ENDO-042–043 and VRF-297–298 add 152 provisions for report treatment and file return. Total 3,053 at 8a133d29. SYN-275 and DEC-304 assign the independent repeat. Coverage/ENDO-044 proposes eight definitions, 64 provisions for separate calculation and reliance. Total 3,117.
 
 ## Next action
 
-Under 17 address the eight paths in DEC-304 against SYN-275 and earlier owners. Follow with 18 and 04. Resume SYN-261 at G009 10–17.
+Under 18 read the eight definitions and seven guide additions in coverage/ENDO-044. Derive the comparisons in SYN-275, AF, BJ and RM separately. Return under 04 to SYN-261.
 
 ## Open routes
 

@@ -66,3 +66,7 @@ Distinguish [a temporary preview from a new default](01-Local-and-connected-work
 ## An unfamiliar workbook opens
 
 Check [what the viewer can preserve](02-Interactive-operations/12-Opening-and-saving-an-unfamiliar-file.md) before saving an edit, handing the workbook to another application or keeping a separate extract.
+
+## What will happen if I ask again?
+
+[Inspect an earlier analysis, choose what to repeat and compare a late answer to the submitted reference](02-Interactive-operations/13-Repeating-an-earlier-analysis.md).

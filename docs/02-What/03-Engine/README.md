@@ -60,3 +60,7 @@ Establish [who can resolve the missing resource](03-Case-and-job-outcomes/15-A-r
 ## The host stopped inside an archive
 
 Check [the charge, surviving result and remaining allowance](03-Case-and-job-outcomes/16-An-interrupted-conversion.md) before repeating work. An apparently unique table can acquire a second match later in the archive.
+
+## Do two returned answers count twice?
+
+[Identify which completed trials satisfy the order together](03-Case-and-job-outcomes/17-Counting-independent-trials.md). An independent pair may still leave a request to check the original trial unanswered.

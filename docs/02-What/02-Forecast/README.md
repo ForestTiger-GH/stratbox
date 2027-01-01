@@ -76,3 +76,7 @@ Determine [what the reviewers actually approved](04-Revision-continuity/16-Which
 ## Four contributions add up to the expected total
 
 Check [whether the returned numbers identify each contribution](01-Documents-and-scenarios/15-Interpreting-a-returned-contribution.md). In this example a second period helps only when the evidence binds the authors' conventions across periods.
+
+## Did the reviewer check the adjustment?
+
+[Check the sum, ceiling and signed effect separately](02-Facts-and-calculations/30-Checking-an-adjusted-forecast.md). Different proposed balances can yield the same issued number.
