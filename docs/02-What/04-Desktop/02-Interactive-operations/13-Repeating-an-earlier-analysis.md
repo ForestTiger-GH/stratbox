@@ -34,3 +34,5 @@ A user opens a result of 160 million from a previous session. The source now lis
 **BK-07 · Late return.** If the analyst changes the reference while a trial is running, present the reply against its submitted reference. Identify the pending question separately. A [late result](08-Submission-and-late-replies.md) may be compared anew under eligible terms. It must not replace the new selection.
 
 **BK-08 · Next decision.** Permit independent return to the prior answer, trial and comparison within their stated terms. The reader can keep an authorized finding, challenge a qualification or request a new trial. Accepting a comparison for inspection does not replace an issued book or close a pending review.
+
+For a check held by a compatible host, compare [what an Android reader can establish from the shorter account](../../05-Mobile/01-Remote-capabilities/12-Reading-a-hosted-check.md).

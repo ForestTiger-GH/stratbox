@@ -17,6 +17,8 @@ Sales rose from 100 in September to 103 in October. If an ordinary October bring
 
 **ZA-02 · Authorship.** Distinguish an adjustment supplied by the publisher from one estimated for the analyst, even at identical values. Compare them on named issues with compatible measurement, periods and treatment. If calendar scope is unknown, show the difference where meaningful and withhold attribution of that difference to the seasonal method. Prevent accidental second removal of the same effect.
 
+If the published adjustment answers a different question, check [what a separate estimate would require under ZH-01 through ZH-06](../03-Operation-contracts/23-Requesting-a-seasonal-estimate.md).
+
 ## 2. Which effects remain?
 
 **ZA-03 · Calendar treatment.** A calendar-only result removes specified differences in [exposure](40-Calendar-exposure-and-seasonal-effects.md) while retaining the ordinary seasonal pattern. A seasonally adjusted result removes the estimated seasonal effect. State separately which calendar and exceptional effects it also removes. Offer a choice when the word “adjusted” leaves several eligible answers.

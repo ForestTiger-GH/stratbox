@@ -39,4 +39,6 @@ A method gives 115.5 million. The editor adopts 114. At the next round the metho
 
 **AJ-07 · Reproduction and withdrawal.** An authorized reader can distinguish the method result, alternatives considered, effective amount and [explanation](../01-Documents-and-scenarios/10-Notes-and-explanations.md) for each affected version. Withdrawing an adjustment on the new base can yield 117 even though removing it from the old version would have yielded 115.5. Retain the actual predecessor and later changes.
 
+Can another analyst reproduce the amount while still needing the author’s judgement? See [the case of a ceiling that allows several allocations](30-Checking-an-adjusted-forecast.md).
+
 **AJ-08 · Adoption.** Distinguish a recalculation for exploration, a proposed adjusted position, its acceptance by the author or responsible editor and a decision about its use. A recalculation can use new evidence without rewriting what was reviewed. Preserve outstanding disagreement and reassess the scope of any earlier answer before relying on it.

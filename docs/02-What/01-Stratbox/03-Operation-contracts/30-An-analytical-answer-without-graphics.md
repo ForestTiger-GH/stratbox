@@ -29,6 +29,8 @@ An analyst can inspect August's amount, compare it with July and take a table in
 
 **TB-06 · Alternatives.** Allow direct table use, an eligible local drawing or a host-supplied presentation within the available capabilities. Identify support for display, inspection, accessible text, interaction and copying separately. If a graphic is unavailable, preserve the table. An image-specific order remains unfulfilled unless the requester accepts an alternative.
 
+For a chart of the same table, check [where a line must break across missing periods](../01-Statistical-objects/59-Time-lines-bars-and-missing-values.md), [whether the series have a common base](../01-Statistical-objects/60-Common-scale-and-index-comparisons.md) or [how many observations a single dot represents](../01-Statistical-objects/61-Scatter-points-and-fitted-lines.md).
+
 ## 4. What survives a session?
 
 **TB-07 · Notebook.** Let the analyst identify which result a cell currently shows, what re-execution would request and which inputs have since changed. A retained cell output can survive loss of the live object. A blank output directory cannot certify that no technical records or cached representations exist. Apply [HO-03 and HO-05](15-Notebook-work-and-handover.md).

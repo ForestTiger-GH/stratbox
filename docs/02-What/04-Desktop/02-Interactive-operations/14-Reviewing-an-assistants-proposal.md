@@ -23,6 +23,8 @@
 
 **BQ-04 · Further choice.** Distinguish submitting the visible action from allowing [further investigation](../../03-Engine/02-Participant-authority/06-Discretion-during-an-investigation.md). Show which questions the assistant can choose next, remaining cost, decisions requiring the user and how to stop. If only one action is supported, leave the rest as proposals.
 
+If a question reaches the user on Android, check [whether a reply supplies one fact or permits further work](../../05-Mobile/01-Remote-capabilities/13-Answering-a-follow-up-question.md).
+
 ## 3. What have I authorized?
 
 **BQ-05 · Confirmation.** Preserve the terms the user [confirmed](05-Review-and-confirmation.md) and expose the actual submission and reply separately. An edit that changes the question must not receive the old confirmation through a delayed response, restored window or repeated keystroke.

@@ -29,6 +29,8 @@ A reader can tell **whether the displayed value answers the question being asked
 
 **MS-06 · Reduced detail.** Distinguish an exact observation, a grouped or interpolated point and a value omitted for presentation. A reader can inspect permitted underlying values and qualifications, enlarge text and return to the same selection. If a direction, sign, objection or uncertainty could be lost, withhold the dependent conclusion until adequate evidence is available.
 
+On a chart, check [what one point on a small screen represents](08-Inspecting-a-chart-on-a-small-screen.md) before quoting its value.
+
 ## 4. What else can be inspected?
 
 **MS-07 · Attachment.** Identify the request, result, edition, member and authorized use before offering a file. Distinguish inspection at the host, a temporary view, a retained copy and transfer to another application. If only a workbook can be opened, explain what remains unknown about a requested archive. Check retention under [MI-04](../02-Offline-and-stale-state/05-Changed-access-and-retained-material.md).

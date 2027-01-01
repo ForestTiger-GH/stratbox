@@ -42,3 +42,5 @@ The document checked at 14:40 contains the earlier figure. At 15:04 a reader rec
 **QB-07 · Older material.** Identify the agreed horizon, issues checked, age of prior observations and remainder. If three of twelve former issues were checked, nine remain outside that pass. Identify an older required comparator separately even if it falls outside the ordinary horizon. A current-only check cannot settle it.
 
 **QB-08 · Negative answer.** State precisely whether no later date, new visible listing, changed document or qualifying statistical revision was established. Preserve [WN-01 and WN-02](03-Date-watches-and-release-notices.md) for a date-only rule. Permit a deeper authorised inspection without claiming that the earlier check performed it.
+
+When a service reports a change, examine [what it observed and which earlier issues it checked](../../06-Plugins/01-Provider-capabilities/10-Evidence-of-a-changed-source.md).

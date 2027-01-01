@@ -41,3 +41,5 @@ A balance goes from −10 to −5 million. **It rises by 5 million and its magni
 **GF-07 · Rate or level.** For a rate or share distinguish a [point movement](27-Rate-movements-spreads-and-indices.md) from a relative change in the rate itself. A relative calculation requires an eligible positive base and a meaningful ratio. A temperature scale with an arbitrary zero, a signed balance and a reported growth rate cannot acquire ordinary ratio meaning through a change in formatting.
 
 **GF-08 · Qualification.** Label nominal, constant-price, currency-adjusted, calendar-adjusted and seasonally adjusted results separately. Identify the actual definition of an adjustment and distinguish a publisher's figure from a local reconstruction. Keep any [revised comparison](../04-Data-identity-and-reuse/20-Revisiting-a-comparison.md) attributable to its own evidence. A direction justified for the reported numbers can remain unresolved for the underlying quantities.
+
+Did more goods change hands, or did the same goods cost more? Check [the price measure and its coverage under YJ-01 through YJ-07](34-Price-and-volume-comparisons.md) before interpreting a rise in spending.

@@ -2,7 +2,7 @@
 
 A recipient changes a heading and returns a workbook. The total is still 6. **Can the next analyst change either input and trust the total?**
 
-**Target definition AL-1.** Proposed acceptance conditions for a returned file. Apply [the file request](../03-Operation-contracts/37-Which-file-operation-is-supported.md) and the separate [release conditions](32-What-the-issued-report-preserves.md) when a report is also issued.
+**Target definition AL-2.** Proposed acceptance conditions for a returned file. Apply [the file request](../03-Operation-contracts/37-Which-file-operation-is-supported.md) and the separate [release conditions](32-What-the-issued-report-preserves.md) when a report is also issued.
 
 ## Contents
 
@@ -42,4 +42,10 @@ A recipient changes a heading and returns a workbook. The total is still 6. **Ca
 
 **AL-07 · Consumer.** Judge the actual returned edition against the agreed recipient and future task. Distinguish a readable view, continued editing, recalculation, a confirmed delivery and acceptance by the next analyst. A recipient who needs only an extract can accept it under separate terms.
 
-**AL-08 · Repair.** Identify the failed obligation and surviving uses. Preserve the authorized source and edits where permitted. Avoid a further destructive save or duplicate delivery while a prior outcome remains uncertain. A corrected return must identify what it supersedes and [which recipients still need it](../../06-Plugins/01-Provider-capabilities/07-Delivering-one-or-several-members.md).
+For the same workbook, compare [what a Windows save can preserve](../../04-Desktop/02-Interactive-operations/12-Opening-and-saving-an-unfamiliar-file.md), [what a phone recipient can inspect](../../05-Mobile/01-Remote-capabilities/11-Receiving-a-file-from-the-host.md) and [what the forecast author can infer from the returned figures](../../02-Forecast/01-Documents-and-scenarios/15-Interpreting-a-returned-contribution.md).
+
+**AL-08 · Repair.** Identify the failed obligation and surviving uses. Preserve the authorized source and edits where permitted. Avoid a further destructive save or duplicate delivery while a prior outcome remains uncertain. Identify the copy being replaced. The person responsible for the return determines which recipients still need a remedy under the agreed task and what each may receive now. Keep earlier exposure, current permission and [evidence of placement under PD-01 through PD-04](../../06-Plugins/01-Provider-capabilities/07-Delivering-one-or-several-members.md) separate.
+
+For [an issued analytical statement](30-Correcting-an-issued-statement.md) check which claim each reader received. For [a forecast correction](../../02-Forecast/04-Revision-continuity/12-Who-needs-a-correction.md) include possible earlier recipients even if the mailing list changed. Apply both checks when the same file served both purposes.
+
+Suppose two analysts received a table without a qualifying note. One may receive the corrected table. For the second analyst consider three cases. The same task and continuing authority can call for the same correction. If access to the figures has ended but a warning is permitted, give only the required warning to stop using the first copy. If even that warning would disclose protected information, keep the case open for an authorized decision. The original delivery receipts are identical in all three cases.

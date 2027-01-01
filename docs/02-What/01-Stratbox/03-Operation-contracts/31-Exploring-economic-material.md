@@ -37,6 +37,8 @@ Where are the figures for agriculture? The question can lead to a publication, a
 
 **UA-06 · Availability.** Distinguish a registered definition, observed issue, retrievable material, supported interpretation and [qualified positions](33-Availability-for-the-requested-positions.md). The catalogue can explain an explicitly named historical issue even if there is no automatic way to choose the next one. State whether a listing is historical, current or unchecked.
 
+For a supplied catalogue, ask [what the provider actually verified](../../06-Plugins/01-Provider-capabilities/09-Evidence-for-a-catalogue-match.md). To judge the search as a whole, compare [completed tasks and missed results](../05-Product-and-release-obligations/27-Claims-about-search-quality.md) across the intended readers.
+
 ## 4. What can I do next?
 
 **UA-07 · Choice.** Permit independent description lookup, inspection of available evidence, preview, authorised work and reopening. State which step needs an external read, cost, write or changed authority. A caller restricting work to existing descriptions can obtain an unresolved question without granting a download.

@@ -36,6 +36,8 @@ Two section owners each raise their part of a forecast by four million. Each cha
 
 **TA-06 · Integration.** Establish the effective set of contributions, [component relationships](06-Components-and-currency-conversion.md), alternatives, [panel weights](11-Comparing-panels-of-contributors.md), adjustments and decision on any competing changes. Preserve unfilled positions and the difference between a subtotal, a provisional estimate and an integrated position. A contribution can be valid on its own and incompatible with another's price or calendar assumptions.
 
+If two teams supply rates, check [the populations behind their denominators under AW-03 through AW-07](05-Averages-ratios-and-weights.md) before combining them.
+
 ## 4. Who owns the result?
 
 **TA-07 · Attribution.** Preserve who supplied each input, selected it, made a calculation, adjusted it and takes responsibility for the combined forecast. A dissenting author may have contributed a usable figure without endorsing the summary. Identify omitted views and the reasons where permitted. Do not attribute an editorial replacement to the original author merely because the numbers agree.

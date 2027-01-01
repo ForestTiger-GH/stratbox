@@ -34,3 +34,5 @@ A national note says the quarter was 500 billion. A regional comparison in the s
 **QS-07 · Delivery.** Distinguish a correction issued, a contact attempted, acceptance by the channel, receipt, actual reading and action taken. Establish which step the remedy requires. Preserve prior uncertainty and inquire about a lost acknowledgement before risking a duplicate under [XN-07 and XN-08](17-From-a-release-to-a-quoted-comparison.md).
 
 **QS-08 · Remainder.** Account for unresolved copies, unavailable recipients, failed or restricted deliveries and actions that remain due. A later notice cannot recall a detached copy. Identify the authorised next owner and deadline or the grounds for ending the obligation. A newer source correction can reopen the relevant decision without erasing its history.
+
+Follow the correction into [an unfinished Windows draft](../../04-Desktop/03-Result-and-draft-visibility/14-Returning-to-a-correction.md) or check [what a phone may reveal when an older notice arrives last](../../05-Mobile/03-Notification-disclosure/04-A-correction-after-an-earlier-notice.md).
