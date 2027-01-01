@@ -1,0 +1,11 @@
+# Which question does an effect filter answer?
+
+Work 12 then 10 under DEC-397 at d2ed6d37. Use SRC-347–348 with the declarations, selected cases and tests at the P and T cut. Compare Stratbox What 03/06–14, How 01/01, the monitoring and recipient guides, the earlier IN-0062 route and SYN-320. No live dispatch.
+
+A definition can be reachable in the conservative relation even when every admissible request under discussion excludes it. The 159 exact test names have the same size as the earlier base and differ on 66 positions. The 95 general cases have the same size as a minimum source list. Neither equality is a route. Matching every name also leaves the possible use of a command unresolved. Ten general calculation handlers can direct the reader to the same explicit refusal until an appropriate method is selected.
+
+For the user inspecting an already available catalogue, test the strongest shortcuts in both directions. Using the default graph alone misses the potential effects of a dynamic request. Using the full derived relation for authorization would permit storage on a watch case whose allowed list excludes it. Using just the prepared selected set can miss conditional effects. Adding its possible set still gives no evidence that any write completed. Preserve SI-03,05,07 for a compatible alternative, its scope and distinct availability. Keep controls on costs, checks and repeated writes with their existing owners.
+
+One local amendment to current discovery suffices. Show how to compare the actual transition with an effect search and the declared calls in a static description with those in a prepared plan. Explain the effect of an empty constraint and an unrestricted field. Do not copy the full registry or expose test structure as the user contract. A new task catalogue would not resolve this ambiguity. Keep the existing source and task routes. Reopen for changed indexing, case inference, planning, effect constraints or a stronger public promise.
+
+Continue the joint What reconciliation with the matched sources and current-owner exceptions. Use coverage and verification results by exact question rather than treating a reading of the registry as a pass for all handlers. Keep the untraced consumers and historical populations under verification/EVD-041 §4.
