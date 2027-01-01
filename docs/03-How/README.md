@@ -41,3 +41,5 @@ After a lost reply, [ask which obligation the host accepted](03-Engine/04-Outcom
 For the proposed independent Forecast package, [start with an authored position](02-Forecast/01-Import-and-comparison/02-Opening-an-independent-forecast.md) or [identify which submitted amounts are fit to use](02-Forecast/01-Import-and-comparison/03-Recognising-submitted-positions.md). A forecast can be reviewed before any observation exists.
 
 To continue on another client, [leave the Windows workspace](04-Desktop/05-Host-attachment/01-Leaving-and-rejoining-a-host.md) and [locate the original request on Android](05-Mobile/01-Session-and-refresh/01-Opening-a-remote-request.md) where the host supports both. The [Mobile guide](05-Mobile/) includes a bounded calculation.
+
+For a review across devices, [preserve the precise question](03-Engine/04-Outcome-recovery/02-Resuming-one-question-on-another-client.md), [check its evidence on Windows](04-Desktop/05-Host-attachment/02-Opening-the-referenced-evidence.md) and [return to the same assignment on Android](05-Mobile/02-Background-and-resume/01-Continuing-a-review-on-Windows.md).

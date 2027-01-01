@@ -2,10 +2,10 @@
 
 - Status ACTIVE
 - Stage HOW
-- Phase Connected entry and quarter admitted under DEC-408
-- Subject The same question on two clients
-- Work 04, WORK_STATE_RECONCILIATION_AND_ROUTING
-- Practice Engineering Planning & Work Coordination
+- Phase Continued inspection under DEC-408
+- Subject The qualification, its recipient and a prior answer
+- Work 24, TARGET_HOW_FORMATION
+- Practice Systems Engineering & Design
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, R29 in SRC-047 and 048, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 049.
 
 ## Established
@@ -24,11 +24,11 @@ Use sources/SRC-045–046, coverage/SRC-175,269–272,275–292 and SYN-244,247�
 
 Sources/SRC-049, coverage/SRC-337–348 and SYN-320–325 under DEC-390–399 reconcile 2,676 paths, indirect layouts, Forecast checks, transfer, resources, timing and action discovery. Use coverage/EVD-051–054, VRF-336–339 and verification/EVD-071–074 for the latest current guides through 542018ed. For earlier versioned admissions follow verification/EVD-043–070 and their decisions.
 
-Coverage/EVD-055 and SYN-326 under DEC-400 bind all 415 What families, eleven amended bodies and 3,304 positions at 968b405d. Keep the retained corrections, exclusions and open source uses. Synthesis/EVD-085 and SYN-327 under DEC-401 compare 485 cross-product links and isolate the question at AL-08. Retain PD for evidence of placement. Coverage/ENDO-052 at 2ccfd09e and VRF-340 under DEC-402 establish AL-2 and all 27 routes for the combined comparison. Keep the adverse case in synthesis/EVD-085 section 3. VRF-341 and verification/EVD-075 under DEC-403 admit the combined What at 2ccfd09e for target procedure design and challenge. No whole How admission. Architecture/ENDO-100 at 253b0957 admitted under VRF-342 and DEC-404 governs the six procedure subjects. The applicable quarter lookup is coverage/ENDO-003 at e584d8d1 under VRF-096 and DEC-090. For direct analytical orders and chat admission at aa46d88f use coverage/ENDO-053, VRF-343 and DEC-405. For separate application and destination inquiries at 8cbf4c44 use coverage/ENDO-054, VRF-344 and DEC-406. Use coverage/ENDO-055, VRF-345 and DEC-407 for the independent Forecast procedures at 33a94e72. Use coverage/ENDO-056 and VRF-346 under DEC-408 for Windows, Android and the bounded quarter at 1918d04a. Eleven Target How articles span the six entrances. Preserve the inference case in VRF-346 section 3.
+Coverage/EVD-055 and SYN-326 under DEC-400 bind all 415 What families, eleven amended bodies and 3,304 positions at 968b405d. Keep the retained corrections, exclusions and open source uses. Synthesis/EVD-085 and SYN-327 under DEC-401 compare 485 cross-product links and isolate the question at AL-08. Retain PD for evidence of placement. Coverage/ENDO-052 at 2ccfd09e and VRF-340 under DEC-402 establish AL-2 and all 27 routes for the combined comparison. Keep the adverse case in synthesis/EVD-085 section 3. VRF-341 and verification/EVD-075 under DEC-403 admit the combined What at 2ccfd09e for target procedure design and challenge. No whole How admission. Architecture/ENDO-100 at 253b0957 admitted under VRF-342 and DEC-404 governs the six procedure subjects. The applicable quarter lookup is coverage/ENDO-003 at e584d8d1 under VRF-096 and DEC-090. For direct analytical orders and chat admission at aa46d88f use coverage/ENDO-053, VRF-343 and DEC-405. For separate application and destination inquiries at 8cbf4c44 use coverage/ENDO-054, VRF-344 and DEC-406. Use coverage/ENDO-055, VRF-345 and DEC-407 for the independent Forecast procedures at 33a94e72. Use coverage/ENDO-056 and VRF-346 under DEC-408 for Windows, Android and the bounded quarter at 1918d04a. Preserve the inference case in VRF-346 section 3. Coverage/ENDO-057 proposes continued inspection across clients. Review pending.
 
 ## Next action
 
-Use 24 and coverage/ENDO-047 for HC, HN and HF under DEC-408. Compare agreement on amounts with agreement on basis. Then 18 and 04.
+Use 18 on coverage/ENDO-057. Challenge simultaneous disclosure, agreement of pairs, same-number revision and changed grant. Return to 04 for host and session controls.
 
 ## Open routes
 

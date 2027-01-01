@@ -67,3 +67,5 @@ In the [Windows forecast editor](03-Editing-and-inspection/01-Current-forecast-e
 ## Target procedure
 
 [Leave and rejoin a host](05-Host-attachment/01-Leaving-and-rejoining-a-host.md) from Windows. Check which work remains local, which application owes an answer and whether a late result can still be shown.
+
+[Check evidence requested from another device](05-Host-attachment/02-Opening-the-referenced-evidence.md). Three views can agree on repeated figures and still give the wrong direction of change.
