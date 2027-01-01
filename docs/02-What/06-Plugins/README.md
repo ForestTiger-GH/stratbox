@@ -23,3 +23,19 @@
 - [Check a delegation](02-Compatibility-and-permissions/05-Rights-at-the-time-of-use.md) when every pair of participants agrees on a different route.
 - [Change suppliers](02-Compatibility-and-permissions/06-Changing-the-provider.md) with a confirmed placement, a missing reply and an unsent notice.
 - [Read a support claim](02-Compatibility-and-permissions/07-Evidence-for-a-supported-use.md) when every pair of conditions passed and the needed combination is missing.
+
+## Who still needs this resource?
+
+- [Distinguish a loan from ownership](03-Resource-obligations/01-Borrowed-and-owned-resources.md) and identify the position and edition a reader must return.
+- [Check simultaneous use](03-Resource-obligations/02-Shared-use-and-competition.md) when reports share a source or two writers claim one destination.
+- [Count attempts and waits](03-Resource-obligations/03-Calls-waits-and-limits.md) against each applicable allowance, including calls inside another call.
+- [Establish what stopped](03-Resource-obligations/04-Stopping-one-use.md) when a user leaves while the service can still make a change.
+- [Account for release](03-Resource-obligations/09-Closing-and-releasing-resources.md) after a successful reading, failed startup or an interrupted cleanup.
+
+## What happened to my delivery?
+
+- [Attribute replies](03-Resource-obligations/05-Which-attempt-a-reply-covers.md) when three transfers have two confirmations and one uncertain answer.
+- [Inquire before a repeat](03-Resource-obligations/06-Inquiry-and-repetition.md) when another supplier can write the same file.
+- [Check the retained decisions](03-Resource-obligations/07-Retaining-decision-evidence.md) when a watch has moved on and nobody can find yesterday's notice.
+- [Recover a complete edition](03-Resource-obligations/08-Recovery-from-surviving-copies.md) when each member has two copies but no store has the whole.
+- [Follow a service into retirement](03-Resource-obligations/10-Retiring-a-service.md) when a new supplier takes orders while the old one still owes a reply.
