@@ -1,9 +1,9 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Recovery routes verified under DEC-358
-- Subject Six examples after loss of evidence
+- Stage SYNTHESIS
+- Phase Task entrances under DEC-359
+- Subject Primitive requests, complete tasks and the output grant
 - Work 04, WORK_STATE_RECONCILIATION_AND_ROUTING
 - Practice Engineering Planning & Work Coordination
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, R29 in SRC-047 and 048, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 048.
@@ -26,11 +26,13 @@ For versioned guides retain verification/EVD-043–054, VRF-308–310,314 and DE
 
 Coverage/SRC-300–302 and SYN-295–296 under DEC-344–347 distinguish the 72 historical samples, 33 cost coordinates, ten open historical requirements, missed actions and changes made during inspection. VRF-315–316 support admission of Science 05/10 at da9ca2f7 for service comparisons under DEC-347. Coverage/ENDO-050 and VRF-317 under DEC-348 admit WC-09–11 at 4f3e4940. What now has 3,296 positions.
 
-Coverage/SRC-303–304 and SYN-297–298 under DEC-349–350 separate reference, plan, family coverage, timing, allocation and archive equality. Coverage/EVD-034, VRF-318 and verification/EVD-055 under DEC-351 admit How 05/07 at 0b9be6f2 for reading existing comparisons. SRC-305 and SYN-299 under DEC-352 distinguish G028 2–4, reference changes and three different percentile conventions. SRC-306 and SYN-300 under DEC-353 recover 456 state-matrix memberships, including G019 182, and distinguish controlled refusals from lost performance evidence. Coverage/SRC-307 and SYN-301 under DEC-354 recover the two assessment differences for all 120 port positions and track the five later open findings. Coverage/EVD-035 forms Stratbox How 05/08 for the actual timing populations. VRF-319 fails the status explanation at 7fadc893. DEC-355 and coverage/EVD-036 return it to 15 and supply the correction. VRF-320 and verification/EVD-056 under DEC-356 admit How 05/08 at 7d7a4318 for the five report families. SRC-308 and SYN-302 under DEC-357 distinguish six G026 examples and their effects after closure. Coverage/EVD-037 forms five existing reader additions for these examples. VRF-321 and verification/EVD-057 admit them at 85cbb967 under DEC-358.
+Coverage/SRC-303–307, SYN-297–301 and coverage/EVD-034–036 under DEC-349–356 distinguish performance populations, all 456 state memberships and the 120 port positions. VRF-318 admits the bounded use of How 05/07 at 0b9be6f2 through DEC-351. Retain the failure of VRF-319 at 7fadc893 and correction under DEC-355. VRF-320 and verification/EVD-056 support How 05/08 at 7d7a4318 under DEC-356.
+
+Coverage/SRC-308 and SYN-302 under DEC-357 distinguish six G026 examples and their effects after closure. Coverage/EVD-037 forms five existing reader additions for these examples. VRF-321 and verification/EVD-057 admit them at 85cbb967 under DEC-358. Coverage/SRC-309 and SYN-303 under DEC-359 distinguish the seven roles, six actions, eight example functions, eight SDK tasks and five transferable roles.
 
 ## Next action
 
-Continue 05–06 at G026 1–2,13,39 under DEC-358 and DEC-357. Use 12 and 10 across declared and actual tasks.
+Continue 05–06 with G026 2.44–76 under DEC-359, then 12 and 10 on publication and recovery. Retain DEC-357.
 
 ## Open routes
 
