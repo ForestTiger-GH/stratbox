@@ -53,6 +53,7 @@ Start with [what an observation means](01-Economic-measurement/02-Observation-id
 
 ## Repeating a calculation or investigating a failure
 
+- [Compare the same five requests](05-Reproducibility-and-cost/10-Comparing-time-to-a-usable-result.md). Find what can be said at a deadline when three results remain unknown.
 - [Compare the cost of reuse and recalculation](05-Reproducibility-and-cost/01-Equivalent-work-and-reuse.md). [Check a proposed shared input](08-Goals-and-result-evidence/02-Conditions-for-a-shared-read.md), [find a compatible combination](08-Goals-and-result-evidence/03-Alternative-routes-and-joint-constraints.md) or [compare the order of checks](08-Goals-and-result-evidence/05-Order-and-cost-of-shared-checks.md).
 - [Reproduce a forwarded calculation](05-Reproducibility-and-cost/03-Reproducing-a-forwarded-calculation.md). [Compare answers from different readers](05-Reproducibility-and-cost/05-Equivalent-answers-from-different-readers.md) and [check what changes on reopening a table](05-Reproducibility-and-cost/04-Reopening-selected-tables.md).
 - [Find out which notebook checks were reached](05-Reproducibility-and-cost/06-Failures-hidden-by-an-earlier-stop.md). [Explain a loss of file coverage](05-Reproducibility-and-cost/08-File-checks-under-a-shared-budget.md#2-a-loss-of-coverage-at-the-next-unit) and [calculate the minimum allowance for every file](05-Reproducibility-and-cost/08-File-checks-under-a-shared-budget.md#5-the-minimum-budget-for-every-file).

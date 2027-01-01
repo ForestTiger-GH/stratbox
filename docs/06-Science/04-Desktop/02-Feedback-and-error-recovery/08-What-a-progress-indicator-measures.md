@@ -84,3 +84,4 @@ Even a confirmed finish by minute nine leaves the quarter, coverage, publication
 - [What a reduced chart preserves](../01-Analytical-interaction/07-What-a-reduced-chart-preserves.md) distinguishes visible points from possible histories.
 - [Acceptance and work lifetime](../../03-Engine/01-Authority-and-work-lifetime/01-Acceptance-and-work-lifetime.md) separates a local action from accepted work.
 - [Delivery by a deadline](../../03-Engine/01-Authority-and-work-lifetime/05-Delivery-by-a-deadline.md) follows the evidence from jobs to their recipients.
+- [What was known about five requests at a deadline?](../../01-Stratbox/05-Reproducibility-and-cost/10-Comparing-time-to-a-usable-result.md#3-what-did-the-deadline-establish)
