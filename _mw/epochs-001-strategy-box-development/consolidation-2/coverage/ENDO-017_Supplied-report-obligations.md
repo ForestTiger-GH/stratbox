@@ -1,0 +1,45 @@
+# Which question did the analyst ask of the delivery?
+
+Work 17 at 34f6bfa331a50ee86f64f305156d2efbec3baa78 under DEC-240. Apply architecture/ENDO-002 §2 and ENDO-095 §§1,3 with verification/ENDO-001, coverage/ENDO-004–016 and the decisions bound by DEC-240. Assign DR-1, DI-1, DL-1, FA-1, DS-1, DZ-1 and DC-1 in order at those seven locations. Proposed definitions for an authorized file supplier, an analyst, a second reader, a custodian and a caller asking for an effect. Use AR, EA, DW, MR, PS and FC at the same cut for the other parties. Preserve DEC-088, G025 259–268 and SYN-151,161,163–169,192,201–211 on boundaries and handover. No new application entitlement or deployment.
+
+## 1. Commitment census before assembly
+
+For an incoming workbook require scope, source family, supplier and normalized names, exact material and alternative attribution, explicit and retained entrances, issue credibility, permitted use, distribution and denial. Keep the fourteen money readings and five distinct regional roles, one week convention, three Q labels, file families, native period boundary and exclusions. Separate exact inspection, recognition, chronological choice and qualified selection. Preserve older unavailable, rejected, conflicting and duplicate occurrences and competing evidence within scope. No automatic discovery beyond the supply.
+
+For a figure require all three bases for interpretation, applicability to an edition, table and source proof, heading and formula limits, period, axis and source uniqueness, missing and protected states, currency, unit, perimeter, aggregation and comparison. Address a narrower slice, requested combination, control on a larger set, uncertainty, compact retention, independent replay, cross-source use, integrated admission, revision, citation and conditional estimate. Keep the right to make sense of one table distinct from claims about other files, time series or a market. The combined regional and national books have separate responsibilities.
+
+For an archive require an independent expected selection, names and occurrences, member, whole, retained product and receipt evidence, strict and partial variants, bounds, integrity, interruption, supersession, expiry and recovery. For source changes require read-only review, authorization, copy, move, removal, replacement limits, separate coverage of every threatened original, disputed duplicates, changed source and destination, concurrent decisions, dependent steps, refusal, cancellation, attributable partial and uncertain results, recovery, repetition and independent notice. Include the wrong receipt after a change, the correct present bytes without a known cause and an accepted effect with later loss. Refuse changes whose effects or safe scope cannot be bounded. No live authority, safety certification, new right to send or acceptance of any unseen edition.
+
+## 2. Definition and challenge map
+
+Use the G025 ordinals and inclusive original lines in coverage/SRC-024,216 for the older propositions and SYN-233 for scopes, exact direct-owner line ranges, comparison of the guides and shared evidence. Preserve the historical limits in SYN-187. Science routes below are within Stratbox. Each range covers consecutive obligations. The historical FR test numbers in 190 are local to that source and unrelated to the register requirements.
+
+| Definition | Source and grounds | Distinguishing case |
+| --- | --- | --- |
+| DR-01–02 | 132.1–33,133.1–46,226.5–25, SYN-233 §§1–2, PC-04 | Empty supply, one denied path, unseen child, request bounded to one report. |
+| DR-03–04 | 132.16–27, IN-0074 401–414, F statistics and recognition in SYN-233 §2, Science 01/02 | Every role and leading axis, card count and amount with the same digits. |
+| DR-05–08 | 132.24–27,133.31–66,226.5–13,34–41, SYN-233 §2,234 §2 | Q and competing titles, April issue boundary, March figure, unsupported name with independent attribution. |
+| DI-01–02 | 133.31–46,226.34–41, SYN-233 §§2,4, Science 02/01,05 | Arrival order, last week of each month versus entire window, inadmissible issue. |
+| DI-03–06 | 133.31–46, SYN-233 §4,234 §1, Science 02/04,06 | All ranks and ties in §1. Different elected unit, explicit omission, unknown rival, equal amount in different files. |
+| DI-07–08 | 133.111–127, SYN-233 §§2,4, Science 02/05,07, IS, FC-03 | A returns after B. Same folded name, modified bytes, expired permission and surviving citation. |
+| DL-01–04 | 133.48–109, IN-0074 401–414, SYN-233 §3, Science 07/06, SQ | Three readings, unknown tab, changed type, same shape outside review, missing evidence, undisclosed truncation. |
+| DL-05–08 | 133.91–119, F interpretation, validation and alignment in SYN-233 §3, Science 01/02,04/05 | Dimension order, comma, blank, missing formula value, row of dashes, one number outside selection. |
+| FA-01–04 | 132.24–27,133.57–62,91–104, IN-0074 401–414, SYN-234 §§2–3, Science 01/01–02,06, QI, LD | Direction under scaling and rounding, weekly allocation, quarter amount and cumulative component on two bases. |
+| FA-05–08 | IN-0074 405–414, SYN-234 §§2–3, Science 02/03,03/01,03,06, TP | Changed panel, overlapping geography, refinancing and unknown inclusion, revision behind the same aggregate. |
+| DS-01–03 | 133.48–66,111–127, synthesis/EVD-039 §§3–6, SYN-233 §3, Science 08/01,04 | Same period end under two starts, bank called North, partial interpretation, protected absence. |
+| DS-04–05 | SYN-234 §3, Science 04/05,08/04, SQ-05–07 | North versus South, lost row, full control versus narrow entitlement. |
+| DS-06–08 | 133.111–127, SYN-233 §3, EVD-039 §§4–6, Science 05/04,07/05,07–08, SP, CR, UE | Permitted but expired, retained full source with different selection, value without evidence, unmatched integration. |
+| DZ-01–03 | 135.1–27,190.13–48,226.34–47, synthesis/EVD-054 §§2–3, Science 06/01 | Stale canonical destination, equal member bytes and wrong name, local evidence leaked in an attached report. |
+| DZ-04–06 | 133.31–46,135.16–27, SYN-233 §4, EVD-054 §§3,5, Science 05/08,06/05 | Required report consumes last slot. Empty transfer, denied delivery, source change fails after delivery. |
+| DZ-07–08 | 177.330–335,190.17–48,226.34–47, SYN-234 §4, Science 02/08,06/02 | Two May originals, ZIP loss during replacement, competing publication and stale success. |
+| DC-01–03 | 134.1–32,177.9–35,134–329,426–439,190.5–31,226.13–31,49–53, AR, EA, DW, MR, PS | Foreign action, duplicate, altered set, refused plan, remote preview and expired authority. |
+| DC-04–06 | 134.13–24,177.134–329,336–425,190.13–48,226.25–47, SYN-233 §4,234 §§1,4 | Earlier unresolved tie, occupied target, recovered copy without association, changed actual object, stale week policy. |
+| DC-07–10 | 134.13–30,177.330–439,190.32–72, EVD-054 §§4–5, SYN-234 §4, PS, EA | Split move, wrong confirmation, unsupported archive, uncertain deletion, lost response, stopped dependent, attempted restoration to an occupied name. |
+
+## 3. Proposals and disposition
+
+Offer a useful exact transfer even when reading fails. Retain the rival option of ranking qualified candidates where usability is the stated purpose, requiring the skipped evidence. Limit the automatic offer to the positive bounded grammar. Generic rectangular inference or obligatory manual coordinates would respectively invent meaning or lose self-describing cases. Leave room for explicit new evidence with the scope shown. Avoid baking any current resource default, storage choice or parser in as a product mandate. Prefer evidence on actual pairs and native reference periods over broader availability counts. Keep DR-03 designations for lookup without specifying call names.
+
+Require the exact occupied state and separate permission for an endangered version. Reject the convenience of deleting every older file when a later file arrives. That rule loses a material dispute in SYN-234 §1. Reject a blanket ban on a custodian's separately authorized changes where loss and interference can be bounded. Preserve the option of read-only work when they cannot. The assurance requirements on postconditions, action authority, recovery, release and confidentiality exceed a simple selection report. Neither the artificial examples in 177 and 190 nor the earlier local observations in 226 qualify a storage service. Preserve the former construction and its open native and hosted tests for later examination under their own mandate. No implementation claim.
+
+Producer check. Matched all seven definitions to this census, checked the question and exception routes, read the six parties' shared conditions, retained the earlier 498 keys and added 58. Clarified the two week selections, distinction from monthly disbursements, duplicate-safe repetition and reobservation of the same version. All 278 files resolve from the reader entry, including 113 outside Science without using it. Return to 18 on the exact edition. Reopen for changed identities, authority, layout, interpretation, period, claims of availability, sharing, delivery or recovery terms and any counterexample from later design. No joint What admission or handoff to realization.

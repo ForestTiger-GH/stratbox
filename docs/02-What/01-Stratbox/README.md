@@ -13,6 +13,15 @@ Use [Quarterly increment](01-Statistical-objects/01-Quarterly-increment.md) to d
 | Why was an old notice delivered during an outage? | [The notice definition](02-Publisher-coverage/03-Date-watches-and-release-notices.md) follows the event to each subscription. |
 | May I use a figure from a revised layout? | [Qualifying a source table](02-Publisher-coverage/04-Qualifying-a-source-table.md) tests the reading, controls and admissible uses. |
 
+## Frank RG supplied reports
+
+| Reader's question | Definition |
+| --- | --- |
+| Can a report named for May contain a March figure? | Check [the fourteen reports and native labels](02-Publisher-coverage/24-Frank-RG-supplied-reports.md#2-fourteen-readings) and [what the workbook itself must establish](02-Publisher-coverage/25-Reading-a-delivered-workbook.md#2-a-table-that-explains-itself). |
+| Why does the ZIP contain June while the comparison uses May? | Check [the competing choices](04-Data-identity-and-reuse/12-Competing-report-deliveries.md#2-four-questions-about-may-and-june) and [the recipient's evidence](05-Product-and-release-obligations/08-Report-archives-and-receipts.md#1-what-the-archive-must-contain). |
+| Are both dates present for the same product? | Test [the requested combinations](03-Operation-contracts/03-Selecting-observations-in-a-report.md#2-a-product-disappears) and [the amounts, precision and periods](01-Statistical-objects/18-Retail-banking-amounts-and-comparisons.md). |
+| Can I remove both May files? | Compare [what survives in a latest archive](05-Product-and-release-obligations/08-Report-archives-and-receipts.md#3-two-may-files) with [the required authority and recovery evidence](03-Operation-contracts/04-Changes-to-supplied-files.md#2-before-losing-an-original). |
+
 ## Rosstat indicators and population
 
 | Reader's question | Definition |
