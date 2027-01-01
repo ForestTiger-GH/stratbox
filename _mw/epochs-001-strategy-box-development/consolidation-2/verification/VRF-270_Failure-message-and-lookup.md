@@ -1,0 +1,19 @@
+# Which message should a Windows reader trust?
+
+**Work 18 — PASS on a3f6ec586edab74ffb959c313099b9860c8aaa74** for the versioned inquiry in DEC-250. Guide fa7e89db3522bc7da1f7388eaec5bcd9f4acd068, entry 75972356a7dfe79edb8c7839954f730711d765d4, coverage/EVD-024 blob 2816315ab575afb61ae7ee84cacec15e54c79554. A static reader and source check by the same editor, with access to the prior answer. No independent user, deployed system, live observation or reliability assurance.
+
+## 1. Start from the wrong answer
+
+If the displayed step is running the observer should still be able to cancel it. A reader must be able to refute that rule, even without an error in the case header. At the root take the interrupted Desktop case, or from How take case recovery. The subject entry line 45 and the direct search for a running step lead to §5 lines 249–266. Read §§3–4 as well. The center card may supply the message while the header still uses a stage. A remaining run ID supplies a route for inquiry. No control, error heading or stale phase establishes the result. For a running case in a live window retain the narrower waiting advice. For a failed case without an identity keep the inquiry open and decline replay.
+
+Direct comparison at W and V, using coverage/SRC-267 rows 3–6,9,20–21,23,47,51,53–54,58–59,61–62,67,69,79,89,92. Re-read all 42 file instances, identical across these revisions and to the working comparison. In 89.101–119,141–164 the header, summary, progress and cancellation guards differ. Check 51.79–109 and 61.156–174 for the other visible message. In 4.88–118 the polling path follows the earlier exception guard. Compare 67.257–276,319–336 with 21.47–69. A failure during observation can leave the step untouched, while one converted on handle return supplies a finished view. Neither path establishes the absence of an effect.
+
+## 2. Read back from the saved evidence
+
+Construct a table from the seven case labels at 23.160–162. The five columns are absent view, starting, running, finished and interrupted. From 6.78–104, queued and running rows each have one change without a view and four possible calls. All five remaining rows have one possible call each in the final column. Thus 13 possible calls for 35 cells given a client and workspace. Two cells display the cancellation control before reconciliation under 89.146–149, with enabled state conditional. Varying step status and joint availability yields 26 calls, eight controls and 60 cases entering reconciliation over the 140 records of EVD-074. Changing a failed case's step alone never restores lookup. Compare the correct workspace after an interrupted observation at 92.183–239. Do not equate this assertion with a run of the test.
+
+The text passes the earlier save, later save, finished exception and interrupted view controls. The return through §5 preserves the particular profile, recovery write permission, skip conditions and identity check. Sections 6–7 retain delivery and access limits. Repeating the operation, waiting unconditionally, promoting a missing control to evidence of cancellation, or editing the record would fail.
+
+## 3. Preservation
+
+Read all 34 published How files plus the edition entry by object and contents. Compare both changed owners with their immediate predecessors. The two replaced nonempty lines constrain waiting and visibility. All 27 old guide headings and prior link destinations survive. The earlier separation of bar and numerical summary after VRF-079 remains intact. No other subject lost an entry. All 323 Markdown files reachable, including 158 outside Science in its absence. All 2,218 internal links and 501 fragment references resolve under exact case. No duplicate body, case collision or new outside dependency. Return changed inputs to the relevant owner, a reader defect to 15 and the sufficiency claim to 19.
