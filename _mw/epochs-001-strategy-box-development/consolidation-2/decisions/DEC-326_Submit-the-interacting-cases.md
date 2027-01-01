@@ -1,0 +1,5 @@
+# Submit the interacting reader cases for review
+
+Work 04 under DEC-325. Preserve synthesis/EVD-080–083, SYN-284–287 and the actual additions through VRF-306. The emerging issues about resuming a question and counting an unanswered effect have been addressed within their specific uses. No general What reliance or phase transfer.
+
+Under 18 independently examine the current What answers to verification/ENDO-001 §§1–2 and the listed comparisons of synthesis/EVD-080 §3 as a bounded set. Derive checks from the user and adverse receiving party before comparing to the records. Test actual access paths without Science and historical texts. Test the semantic targets of reverse links, an omitted relation, a contrary authority and changed effects. Keep every material exception visible. Distinguish the limited case verdict from the still required corpus reconciliation. Return via 04 to the sources in verification/EVD-041 §4, DEC-215, SYN-251 and SYN-261. Recheck actual inputs and route an uncovered use to its owner.
