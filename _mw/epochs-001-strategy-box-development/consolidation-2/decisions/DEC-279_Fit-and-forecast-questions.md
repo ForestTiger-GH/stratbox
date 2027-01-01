@@ -1,0 +1,7 @@
+# What did the line estimate?
+
+Work 04 under DEC-277–278. Admit XA–XM and the two guides at b26e13b9dcbf465872b1fcffa1b58eb380ef81e6 within VRF-292 and coverage/ENDO-037. Preserve the independence and statistical limits. No change of governing method, research, accessible inputs or comparison version displaced this scope. The favourable evidence concerns proposed commitments only.
+
+Under 10 reconcile the fit, interpretation, prediction and scoring cases of IN-0110 in coverage/SRC-102 with SYN-102 §§1–4,103,107–108,253–256. Preserve IN-0112 as the corrected study in this comparison. Use the same cuts, terms and review obligations of DEC-277–278 with coverage/ENDO-037. Compare Stratbox Science 09/01–05,01/03–07,02/01–04,05/03–07,07/01–08,08/04,06 and 10/01–04, related Forecast errors and decisions, and the existing desktop, mobile, provider and hosted commitments. Challenge every estimand with its population, release time, predictor path, effective rank, intercept, limits, numerical variation, missing support and downstream use. Include an exact fit that cannot predict, a higher fit that loses to a simpler reference, a stable fitted value with unstable coefficients and a late predictor that changes the permissible question.
+
+Reconcile through 04 before 17, then separately verify under 18. Retain the graphical, interaction and transfer decisions in SYN-102 §5 and related commitments for their own inquiry. Keep the search, report and remaining source groups in DEC-275–277. No whole-layer reliance or target How.
