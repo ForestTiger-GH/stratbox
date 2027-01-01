@@ -1,0 +1,5 @@
+# What survived the comparison of former syntheses?
+
+Work 04 under DEC-297. Retain coverage/SRC-281 and SYN-270. The two tables directly name 99 distinct positions within a seven-source population of 256. The 133 focused quality readings reuse existing original rows. Keep historical testimony and separate authorization distinct. Use the established SORS grade correction. The continuing evidence limits of DEC-295 hold.
+
+Under 10 compare G009 137,141,151 and the assigned originals 23,28 with current Science, the earlier conversions and report readings and the What edition at ba00fb96. Test a format that can be read but cannot be returned with all required properties. Follow material, interpretation, permission and bounded use across all six subjects. Reuse existing obligations where sufficient. Bring a real gap to 04 for formation and verification. Retain the old coverage, tool, ledger and release work under SYN-261 and the other routes in DEC-295. No old checker execution or current software claim.
