@@ -18,11 +18,11 @@ The old identity vocabulary problem has two resolutions, depending on the object
 
 Take the original bodies in G009 and compare their function boundaries and assertions with the earlier results. Treat the outcome as reported in the inherited record, not as newly observed. The cases in 24.88–92 have three distinct owners.
 
-- 172.81–142 gives four. Zero requested and zero successful coexist. A first failure leaves two of three unattempted. Two rounds over eight variants can generate sixteen calls. Successful transfer can precede format rejection.
-- 174.94–161 gives five. Three kinds of interrupted replacement can lose the former target, a skipped copy can leave older bytes for the archive and a supplied effect plan can exceed what was recognized. Keep the cleanup question in SYN-281 separate from installer conformance.
-- 177.45–83 gives five. The scope used to resolve a location matters in three different cases. The same empty listing can represent three states. A write interrupted after opening can destroy the old complete body. These are storage and receipt questions, without any production finding.
+- 173.81–142 gives four. Zero requested and zero successful coexist. A first failure leaves two of three unattempted. Two rounds over eight variants can generate sixteen calls. Successful transfer can precede format rejection.
+- 175.94–161 gives five. Three kinds of interrupted replacement can lose the former target, a skipped copy can leave older bytes for the archive and a supplied effect plan can exceed what was recognized. Keep the cleanup question in SYN-281 separate from installer conformance.
+- 178.45–83 gives five. The scope used to resolve a location matters in three different cases. The same empty listing can represent three states. A write interrupted after opening can destroy the old complete body. These are storage and receipt questions, without any production finding.
 
-For Windows 180 the order of the seventeen functions differs from the WEX numbering. Resolve by assertion, using 118.7–18,116.7–16 with G025 167 through coverage/SRC-266–267 and SYN-244. Do not assign by chronological appearance or the order of test discovery.
+For Windows 181 the order of the seventeen functions differs from the WEX numbering. Resolve by assertion, using 118.7–18,116.7–16 with G025 167 through coverage/SRC-266–267 and SYN-244. Do not assign by chronological appearance or the order of test discovery.
 
 | Source lines | WEX | What the original question discriminates |
 | --- | --- | --- |
