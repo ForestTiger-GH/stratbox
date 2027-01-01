@@ -35,3 +35,14 @@
 | Which prediction was closer? | Check [both sides of the error](02-Facts-and-calculations/19-Changes-in-forecast-error.md), [partial evidence](02-Facts-and-calculations/20-Partial-evidence-and-shared-outcomes.md), [a common path](02-Facts-and-calculations/21-Comparing-paths-on-a-common-history.md) and [cases missing from the ranking](02-Facts-and-calculations/22-Rankings-and-missing-forecasts.md). |
 | Could the team have made that choice? | Determine [when previous errors became usable](02-Facts-and-calculations/23-When-past-errors-become-usable.md) and [which forecast was ready by the deadline](02-Facts-and-calculations/24-Choosing-a-forecast-before-a-deadline.md). |
 | Can another analyst use just two issued levels? | Identify [the authorized projection](02-Facts-and-calculations/25-Which-forecasts-may-enter-Universe.md), [the exact pairs to compare](02-Facts-and-calculations/26-Comparing-forecasts-and-observations.md) and [what the recipient accepted or had to withdraw](02-Facts-and-calculations/27-Acceptance-and-withdrawal-of-a-projection.md). |
+
+## Asking colleagues to review a forecast
+
+| Question | Reading route |
+| --- | --- |
+| What will the recipient be able to do? | Choose [the purpose](03-Review-and-decision-rights/01-What-is-being-requested.md), resolve [the person and their role](03-Review-and-decision-rights/02-Contacts-people-and-positions.md) and identify [the review copy](03-Review-and-decision-rights/03-Which-copy-is-under-review.md). |
+| The note is disputed. | Follow [the question and proposed correction](03-Review-and-decision-rights/04-Discussion-and-proposed-edits.md) through [the combined decision](03-Review-and-decision-rights/12-Agreement-on-the-combined-forecast.md). |
+| Can I ask my team to examine this first? | [Assign the work](03-Review-and-decision-rights/05-Assigning-advice-and-retaining-the-decision.md), identify [the opinions to wait for](03-Review-and-decision-rights/06-Waiting-for-required-opinions.md) and test [whether the examinations are independent](03-Review-and-decision-rights/07-Coverage-by-independent-advisers.md). |
+| The holder changed twice. | Trace [the successive grants](03-Review-and-decision-rights/08-Reassigning-a-decision.md) and [the repeated response](03-Review-and-decision-rights/09-Repeated-and-competing-answers.md). |
+| Everyone has replied. | Check [participation, support and objections](03-Review-and-decision-rights/10-Quorum-thresholds-and-objections.md) and [the effective deadlines](03-Review-and-decision-rights/11-Deadlines-and-changed-terms.md). |
+| I replied offline. Can the forecast go out? | Establish [what was recorded](03-Review-and-decision-rights/13-Offline-review-and-shared-decisions.md) and [who may issue and distribute each copy](03-Review-and-decision-rights/14-Permission-to-issue-and-distribute.md). |
