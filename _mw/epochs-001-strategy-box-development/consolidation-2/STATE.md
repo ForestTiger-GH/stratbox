@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage HOW
-- Phase Notebook qualification under DEC-370
-- Subject Client, archive, preview, controlled execution and replay
-- Work 15, CURRENT_HOW_ASSEMBLY_AND_RECONSTRUCTION
-- Practice Knowledge Engineering & Synthesis
+- Stage VERIFICATION
+- Phase Client evidence under DEC-371
+- Subject Changed clients, missing profile tasks and replay timing
+- Work 04, WORK_STATE_RECONCILIATION_AND_ROUTING
+- Practice Engineering Planning & Work Coordination
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, R29 in SRC-047 and 048, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 048.
 
 ## Established
@@ -28,11 +28,11 @@ Coverage/SRC-300–302 and SYN-295–296 under DEC-344–347 distinguish the 72 
 
 Coverage/SRC-303–307, SYN-297–301 and coverage/EVD-034–036 under DEC-349–356 distinguish performance populations, all 456 state memberships and the 120 port positions. VRF-318 admits the bounded use of How 05/07 at 0b9be6f2 through DEC-351. Retain the failure of VRF-319 at 7fadc893 and correction under DEC-355. VRF-320 and verification/EVD-056 support How 05/08 at 7d7a4318 under DEC-356.
 
-Coverage/SRC-308–313, SYN-302–307, coverage/EVD-037–041 and verification/EVD-057–061 under DEC-357–367 separate SDK examples, seven application roles, eight managed tasks, shared publication, launch settings, spreadsheet and SORS entrances and a Frank removal with differing bytes. VRF-321–325 admit only the stated comparisons at 85cbb967, fa0b37bc, 15f16d38, 910bf47e and 051a04c9. Preserve the distinction between listing and applying a change. Coverage/SRC-314 and SYN-308 under DEC-368 distinguish selected forms, observed batches, rolling workbooks and nested originals from numerical results. Coverage/EVD-042 forms Stratbox How 06/06 and links the supplied-data readers. VRF-326 and verification/EVD-062 admit these distinctions at 65c16474 under DEC-369. Coverage/SRC-315–316 and SYN-309 under DEC-370 reconcile 48 G026 paths and separate client identity, preview, calculation, replay and reopening. Coverage/EVD-043 forms Stratbox How 01/06 with the library and notebook entrances.
+Coverage/SRC-308–313, SYN-302–307, coverage/EVD-037–041 and verification/EVD-057–061 under DEC-357–367 separate SDK examples, seven application roles, eight managed tasks, shared publication, launch settings, spreadsheet and SORS entrances and a Frank removal with differing bytes. VRF-321–325 admit only the stated comparisons at 85cbb967, fa0b37bc, 15f16d38, 910bf47e and 051a04c9. Preserve the distinction between listing and applying a change. Coverage/SRC-314 and SYN-308 under DEC-368 distinguish selected forms, observed batches, rolling workbooks and nested originals from numerical results. Coverage/EVD-042 forms Stratbox How 06/06 and links the supplied-data readers. VRF-326 and verification/EVD-062 admit these distinctions at 65c16474 under DEC-369. Coverage/SRC-315–316 and SYN-309 under DEC-370 reconcile 48 G026 paths and separate client identity, preview, calculation, replay and reopening. Coverage/EVD-043 forms Stratbox How 01/06 with the library and notebook entrances. VRF-327 and verification/EVD-063 admit that evidence comparison at f2798521 under DEC-371.
 
 ## Next action
 
-Use 18 and 19 on coverage/EVD-043 under DEC-370. Keep the remaining G028 and G040 uses under DEC-327.
+Use 09 and 05–06 under DEC-371 on G028 1,16–19,23–24,27,60 and related G040 inputs. Reconcile with SRC-293 and SRC-316.
 
 ## Open routes
 
