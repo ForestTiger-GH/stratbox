@@ -1,0 +1,5 @@
+# Use recovery evidence by the decision it supports
+
+Work 04 under DEC-319 at 9baa08f1. Accept coverage/SRC-292 and SYN-283 for the historical comparison only. The two state ledgers and the twenty proposed faults have different coverage. Preserve the reported 18 and the 17 identifiable rejected submissions at ee0c16a8. Use the latter population for the actual call question. Retain the contemporary direct-entry limit. No amendment to the archives or earlier operational verdicts.
+
+Under 10 use DEC-216, architecture/ENDO-095, coverage/ENDO-004, verification/ENDO-001, the actual definitions through DEC-318, SYN-251 §4 and SYN-283. Establish the joint What review population in both directions. Check the boundaries between each initiating subject and its receivers, including clients acting on partially recovered work. Prioritize a question where changing one condition reverses a permitted decision. Keep unrelated source uses open under SYN-261. Return omissions to their forming work before broader reliance. No target How expansion.
