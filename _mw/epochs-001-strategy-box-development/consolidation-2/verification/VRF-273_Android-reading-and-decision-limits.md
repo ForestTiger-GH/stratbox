@@ -1,0 +1,26 @@
+# Which reply arrived in time and what can its reader establish?
+
+**Work 18 — PASS on b2edb5ff945202f4de418e1eac7b0c2b634f9cd9** for the fourteen Android definitions of DEC-253 as inputs to continued commitment comparison. Same editor, separate derivation and fresh Git reads. No independent review, operating-system assurance, measured delivery, deployed service or implemented Android client inferred.
+
+## 1. Reverse from the observation
+
+Read the 161 What files and the edition entry at publication. Object and text comparisons agree. Begin at a notice visible to a second person, the compact table and the assignee on a different device. Recover the required decisions through the layer entry, the Mobile questions and direct article lookup, without procedures, Science or program records. Also trace the 28 groups in coverage/ENDO-024 from their preceding duties to these challenges. Each row covers 01–08 in each named family.
+
+| Families | Independent challenge and outcome |
+| --- | --- |
+| MJ, MH | A usable browser in one session and a successful Windows connection in another establish neither the Android offer nor its actions. Under WB and ID identify the chosen service, account and workspace. One underlying visit can serve two requests. A muted notice, an open conversation and a withdrawn occurrence allow different surviving duties under CO, TM, CA and WD. |
+| MQ, MS | Reconstruct the March and June intervals in base units as 99,500–100,500 and 255,000–265,000. Opposite endpoints give the conservative 154,500–165,500 around 160,000. A corrected exact basis of 130,000 out of 260,000 yields 130,000 on its own evidence. An unknown basis or 29 June cannot justify that answer under QI. At whole billions a displayed zero can conceal 400 million even before any access restriction. |
+| MT, MD | A signed-in commenter can ask why 117 moved to 115. A required date known wrong excludes the favorable decision. A correct date cannot replace advice or authority. Keep the comment, required answer, assignment, representation reviewed and resulting decision separate on return under AN, DA and FC. |
+| MU, MA | Lose the process with one sent edit and one newer local draft. Recovering the draft proves neither successful delivery nor absence of the first act. Do not send a reduced draft if a promised attachment was lost. After a later refusal on a second device keep the original inquiry and its limits under AT and SY. |
+| MV, MM | Use the two order checks below. A position beyond an objection is compatible with a missed objection. A different holder's effective action can settle the review even with an unread prompt and a timely reply. |
+| MI, MN, MO, MX | Withdraw access after an alert was mirrored. A local historical reading requires its own permission. Ending one session gives no recall of the copy. A matching number in a new edition cannot authorize a reply to the old assignment. Even the existence signal or changed order may defeat AX. |
+
+## 2. Three independent reconstructions
+
+- From the three rows of MV-05 determine the last covering extract separately for each month by reading each order backwards. Against 96, 104 and 106, the orders PQR, PRQ, QPR, QRP, RPQ and RQP give sums 306, 302, 310, 304, 296 and 300. They contain respectively two, one, one, two, two and one wrong months. PQR hides both errors. Each possible final extract forces one stale amount. The month table cannot be qualified by any of these orders alone.
+- Allow dispatch, arrival and registration each at 11:59, 12:00 or 12:01 on one clock, with ties permitted and causal order preserved. Among the ten nondecreasing triples a strict noon cutoff admits six by dispatch, three by arrival and one by registration. Including noon changes those counts to nine, seven and four. The strictly increasing triple changes its arrival verdict and retains rejection by registration. These are timing tests alone. Loss of the common clock breaks the inference.
+- Under MX-04 exactly one of four members is affected. For the six possible pairs, the 36 ordered combinations of two positive reports have six disjoint contradictions, six identical pairs leaving two possibilities and 24 identifying one. With tests for membership in AB and AC, even the negative answers matter. Outcomes yes/yes, yes/no, no/yes and no/no identify A, B, C and D respectively. This relies on a fixed population, exactly one affected member and meaningful observable negatives. An undelivered notice need not be a negative.
+
+## 3. Preservation and limits
+
+All prior keys retained. The 154 What articles and seven guides contain 1,213 unique obligations, 647 numbered sections, 1,149 links and 939 checked requirement labels. The 361 edition files are reachable, including 196 without Science. All 2,403 links and 501 fragment references resolve with exact case. No duplicate body, case collision, dangling obligation or necessary external explanation found. Return a changed mobile role, service permission, compact disclosure, conflicting forecast requirement or counterexample to its definition owner. The outcome supports comparison across clients. Joint coverage, specialist assurance and target procedure admission remain open.
