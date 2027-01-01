@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SYNTHESIS
-- Phase Eligibility of a network comparison
-- Subject Stratbox 02 office counts and their analytical uses
-- Work 10, RESEARCH_CORPUS_SYNTHESIS
-- Practice Knowledge Engineering & Synthesis
+- Stage WHAT
+- Phase Territorial meaning and counts of offices
+- Subject Stratbox 04 reporting perimeters, 02 source and 01 change or density
+- Work 17, TARGET_WHAT_ASSEMBLY
+- Practice Systems Engineering & Design
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 044.
 
 ## Established
@@ -28,11 +28,11 @@ Coverage/SRC-248–250, synthesis/EVD-061–063, VRF-254 and verification/EVD-04
 
 Coverage/SRC-251, SYN-215,216, DEC-222, coverage/ENDO-008, VRF-255 and DEC-223 support the 32 obligations in PC-1, OG-1, WN-1 and SQ-1 at b04ae86b.
 
-SRC-252 and SYN-217 compare the two office families, dates, source counts, geography, statement of prevalence and January denominators.
+SRC-252 and SYN-217,218 compare bank and territorial counts, dated rules, geography, statement of prevalence and January denominators. DEC-224 commissions three definitions.
 
 ## Next action
 
-Under DEC-223 challenge SYN-217 against the retained evidence, territory, scope, classification, density and historical selection obligations. Then return to 04.
+Use DEC-224 and the grounds in SYN-217,218 for three linked commitments. Test independent changes of numerator, denominator, date, group membership, spelling, missing values, rights and evidence. Verify under 18, then 04.
 
 ## Open routes
 
