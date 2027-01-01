@@ -1,0 +1,14 @@
+# Which clipboard change will reach the draft?
+
+Work 15 at 6d7372dc1e06c487111de34f100cc7854fadf6d6 under architecture/ENDO-096, VRF-276 and DEC-258. Use coverage/SRC-268, synthesis/EVD-046–047,075 and SYN-246. The direct author entry uses C at eb397d1b, matching all 22 selected G files. The panel retains its D and V pair. Scope is expected behavior on intact ordinary local drafts. No general workbook intake, execution, installation, distributed decision or product change. Direct snippets are inspection and preview examples only. A call that changes the draft is named separately with its consequences.
+
+| Reader and destination | Evidence and challenge |
+| --- | --- |
+| Forecast How 01/01 lines 1–34 | C4.31–41,176–221, C5.10–51, C9.48–102, C10.59–76, C12.13–28,67–92 and C14.27–64,92–95. Change the ID at one store and the store at one ID. Keep the two examples in SYN-246 §§1–2 distinct. |
+| Lines 35–73 | C3.50–60, C4.23–28, C5.16–21, C9.22–44,153–237, C14.43–53,126–130. Apply the same number in each convention, vary case on an ID and a title, collide two headings and change the scenario outside the text. |
+| Lines 74–99 | C9.92–187 and C7.25–52,79–153 with C8.10–25. An omitted trailing field differs from a blank, two extra separators can exceed the range, and an unchanged amount need not be an unchanged decimal entry. Preserve plausible proposals even when errors block application. |
+| Lines 100–109 | C12.30–38,67–92, C14.55–64,97–103, C15.68–119 and EVD-075 §3. Distinguish stale writer, incorrect destination with a current counter, unchanged save, history and inability to attribute an edit. |
+| Lines 110–126 | C14.66–74, C9.126–150, C12.67–92, C10.59–91, EVD-075 §4. Use new counter 3 to reverse the first reversal and recover the same note identity. Distinguish the existing export task. |
+| Desktop How 03/01 lines 58–68 | V72.43–54, V83.32–62,94–104,121–133,159–199, V84.8–27, V85.51–76, D9, D12 and D14 in the corresponding ranges. Keep the loaded ID, the proposed amount, the effect of extra fields and the repeat of an inverse visible without a Python dependency. A failed open or missing response changes the user's next step. |
+
+Preserve coverage/SRC-182 and DEC-153 for the existing Forecast 02/01 guide. In Desktop retain all earlier tasks under coverage/SRC-183, DEC-155 and the same headings. The earlier scenario warning is extended in place. The separate current version link is optional. Edition, How and Forecast entries add direct discovery and retain the prior workbook route. No additional navigational source of truth. The self-check sees 385 files, 2,549 links and 506 fragments with 220 files reachable outside Science. Reopen for changed numbers, signature, source premise, control, document scope, recency, failure, history, deployment evidence or reader difficulty. Submit the five files to 18 then 19.

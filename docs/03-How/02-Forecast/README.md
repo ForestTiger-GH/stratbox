@@ -1,5 +1,13 @@
 # Checking a local forecast
 
+Use [clipboard and draft edits](01-Import-and-comparison/01-Current-clipboard-and-draft-edits.md) for the Python workspace in Stratbox `26.1229.1437` before applying a change.
+
+- [Check the document](01-Import-and-comparison/01-Current-clipboard-and-draft-edits.md#1-which-draft-am-i-editing) when two stores contain the same ID and draft number.
+- [Check headings and number conventions](01-Import-and-comparison/01-Current-clipboard-and-draft-edits.md#2-where-will-the-values-land) when the same text can represent different amounts.
+- [Interpret skipped fields](01-Import-and-comparison/01-Current-clipboard-and-draft-edits.md#3-why-is-the-preview-different-from-the-source) when the proposed changes look incomplete.
+- [Identify a saved edit](01-Import-and-comparison/01-Current-clipboard-and-draft-edits.md#4-what-was-saved) after a conflict or missing reply.
+- [Predict the next reversal](01-Import-and-comparison/01-Current-clipboard-and-draft-edits.md#5-what-will-a-second-undo-do) before undoing twice.
+
 Use [the guide to saved revisions](02-Calculation-and-revision/01-Current-local-forecast-revisions.md) for the Python workspace in Stratbox `26.1229.1437`. A copy of the workbook is enough for the first checks.
 
 - [Identify the edition](02-Calculation-and-revision/01-Current-local-forecast-revisions.md#1-which-revision-did-i-receive) before comparing a file with the current draft.

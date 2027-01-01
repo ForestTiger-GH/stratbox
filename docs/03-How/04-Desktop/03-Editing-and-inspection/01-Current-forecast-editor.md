@@ -55,11 +55,17 @@ A blank direct edit of an editable cell removes its manual entry. A calculated v
 | Paste by headings | Matches indicator IDs or unique titles and parses the supplied period headings | A valid monthly corporate amount can be targeted while only annual columns are visible. Expand the grid to inspect the result. |
 | Either paste | Uses the active scenario and number convention | A blank is skipped. Zero is an entry. With the decimal-point convention, `7.5%` means `0.075` in a dimensionless growth row. |
 
-Check the scenario **before** opening the preview. The change lines identify the indicator, period and before and after amounts. They omit the scenario ID. Check the change count, skipped count and findings. An applicable preview with a change permits application even when the resulting calculation still has errors that prevent sealing. Cancel to leave the proposal unapplied. If a warning appears after you apply, check the saved draft before retrying. Saving the change and reloading the calculation are separate steps.
+Check the loaded document and scenario **before** opening the preview. The paste uses the loaded document ID for both preview and application. A different ID typed into the Open field does not redirect that paste. The change lines identify the indicator, period and before and after amounts. They omit the scenario ID. Check the change count, skipped count and findings. An applicable preview with a change permits application even when the resulting calculation still has errors that prevent sealing. Cancel to leave the proposal unapplied. If a warning appears after you apply, check the saved draft before retrying. Saving the change and reloading the calculation are separate steps.
+
+**Check the actual clipboard fields.** With two period headings, a row containing one value and no second field leaves the second position untouched without counting a skip. A trailing tab supplies an explicit blank and adds a skip. A second trailing tab adds a third field and the row exceeds its bounds. An unchanged entry can also count as a skip. A matched count alone cannot show where the values landed. At the two number settings, `1,234` can mean 1.234 or 1234. Check the proposed amount itself.
+
+**Check the last change before using Undo edit again.** Suppose a first edit set the 2028 corporate balance to 110 at draft 1 and a second set it to 115 at draft 2. Undo against 2 can give you 110 at draft 3. Undo against 3 can bring back 115 at draft 4. Each reversal is itself a new change. The button makes no undo request at draft 0. If another writer has changed the draft, reopen and inspect it before deciding what to restore.
 
 For a cell with a calculation rule, the **Reference value** action offers comparison, the manual entry or the calculated result. Inspect which one should control the calculation before resolving a difference. The warning pane omits informational findings. A disabled **Seal revision** button can reflect a blocking finding in another scenario.
 
 The **Note** dialog starts from the loaded draft. Cancel leaves it untouched. On acceptance only rows with nonblank text are returned. Emptying a row can remove a paragraph. Deleting it and adding the same words as a new paragraph can give it a different identity.
+
+For the related direct Python calls in Stratbox `26.1229.1437`, see [clipboard and draft edits](../../02-Forecast/01-Import-and-comparison/01-Current-clipboard-and-draft-edits.md). The panel described here uses the earlier version named above.
 
 ## 4. Which version will the button use?
 
