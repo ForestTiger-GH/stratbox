@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage WHAT
-- Phase Defined 120 provisions and corrected the Windows reading in ZM-05 under DEC-282
-- Subject Analytical presentation, temporary views and scoped transfer in six subjects
-- Work 17, TARGET_WHAT_ASSEMBLY
-- Practice Systems Engineering & Design
+- Stage VERIFICATION
+- Phase VRF-294 checked the reading, handover and repaired ZM-05 under DEC-283
+- Subject Discovery, search scope and catalogue replacement across subjects
+- Work 04, WORK_STATE_RECONCILIATION_AND_ROUTING
+- Practice Engineering Planning & Work Coordination
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 045.
 
 ## Established
@@ -22,11 +22,11 @@ What uses architecture/ENDO-095, VRF-250, DEC-216, coverage/ENDO-004 and the cha
 
 For G025 use sources/SRC-045, coverage/SRC-175,269–272 and SYN-244,247–251 under DEC-265 for historical comparisons. Keep the 0.30 gate discrepancy. For open source groups use SYN-251 §4 and verification/EVD-041 §4. For current guides keep verification/EVD-043–048, DEC-221,243,251,259,265–267,275–277 and the narrow version limits.
 
-For analytical definitions use coverage/SRC-273–274, synthesis/EVD-076–077, SYN-252–257 and coverage/ENDO-033–037. Use d8a5fa78,4513fd2c,994844bc,fba91adb,b26e13b9 within VRF-286–289,292 and DEC-268–274,277–279. Coverage/ENDO-038 binds fourteen fit and prediction definitions under DEC-280. Their 112 provisions bring the total to 2,557 within VRF-293 and DEC-281 at eaaa3ef3. SYN-258 and DEC-282 bind six-subject presentation decisions and return the Windows lookup in ZM-05 for revision. Coverage/ENDO-039 binds fifteen further definitions and the separate DW and KT routes in ZM-05. Check all 2,677 provisions under 18.
+For analytical definitions use coverage/SRC-273–274, synthesis/EVD-076–077, SYN-252–257 and coverage/ENDO-033–037. Use d8a5fa78,4513fd2c,994844bc,fba91adb,b26e13b9 within VRF-286–289,292 and DEC-268–274,277–279. Coverage/ENDO-038 binds fourteen fit and prediction definitions under DEC-280. Their 112 provisions bring the total to 2,557 within VRF-293 and DEC-281 at eaaa3ef3. SYN-258 and DEC-282 bind six-subject presentation decisions and return the Windows lookup in ZM-05 for revision. Coverage/ENDO-039 binds fifteen further definitions and the separate DW and KT routes in ZM-05. VRF-294 and DEC-283 admit the changes at f87e3bf8 for further comparison. Total 2,677 provisions.
 
 ## Next action
 
-Use 18 on the new docs revision. Challenge the role, intent, reduction, reach of the actual copy and both destinations in ZM-05 under coverage/ENDO-039. Reconcile under 04.
+Under 10 reconcile coverage/SRC-080, SYN-080–083,107–108,207–208 and the affected Science and What reader obligations as specified in DEC-283. Return to 04 for allocation.
 
 ## Open routes
 
