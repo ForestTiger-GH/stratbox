@@ -189,3 +189,7 @@ Ask [which operation is supported](03-Operation-contracts/37-Which-file-operatio
 ## Why did the amount change?
 
 [Distinguish a revision from a change of territory or loan class](01-Statistical-objects/65-Why-a-quarterly-amount-changed.md). An analyst can [request one piece of evidence at a time](03-Operation-contracts/39-Supplying-evidence-for-an-investigation.md) and decide whether the available checks support a unique explanation.
+
+## Do both books need to wait?
+
+[Check what a failed read rules out](03-Operation-contracts/40-Which-results-a-failed-read-prevents.md). A missing regional result can leave a national figure usable, depending on how the figure was obtained.

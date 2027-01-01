@@ -84,3 +84,7 @@ Check [whether the returned numbers identify each contribution](01-Documents-and
 ## Whose conclusion is in this draft?
 
 [Distinguish suggested wording, an adopted number and an independent opinion](03-Review-and-decision-rights/15-Assisted-drafts-and-attributed-opinions.md). Two reviewers can endorse a number while sharing one calculation.
+
+## The factual source is offline
+
+[Distinguish a fixed forecast from a growth rule](03-Review-and-decision-rights/16-Review-when-actuals-are-unavailable.md). An unavailable comparison can leave the amount open for review or prevent agreement on a required check.

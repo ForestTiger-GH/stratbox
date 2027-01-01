@@ -56,3 +56,7 @@ Identify [which copy reached the phone](01-Remote-capabilities/11-Receiving-a-fi
 ## What would my short answer permit?
 
 [Check the decision behind a follow-up question](01-Remote-capabilities/13-Answering-a-follow-up-question.md). Choosing a month, authorizing one more check and changing a standing rule have different consequences.
+
+## A warning arrives after the all-clear
+
+[Check which service and request each message covers](03-Notification-disclosure/05-A-recovery-notice-before-the-warning.md). A return to reading may still leave a transfer unresolved.

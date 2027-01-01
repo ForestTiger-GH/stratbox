@@ -67,3 +67,7 @@ Determine [the exact direction and supported features](01-Provider-capabilities/
 ## Can the caller rely on a suggestion?
 
 [Check what an interpreting service contributes](01-Provider-capabilities/13-Suggesting-an-analytical-action.md). [Assess the complete effective choice](02-Compatibility-and-permissions/12-Assessing-suggested-actions.md) on the actual group of requests that would change review.
+
+## How much service has returned?
+
+[Read the scope of a recovery claim](02-Compatibility-and-permissions/13-Reporting-restored-service.md). Two providers can report the same available capacity and leave only one request covered.

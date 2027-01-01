@@ -164,3 +164,7 @@ Start with [the requested file operation](01-Stratbox/03-Operation-contracts/37-
 ## Can I ask an assistant to investigate and keep the result?
 
 [Request analytical evidence](01-Stratbox/03-Operation-contracts/39-Supplying-evidence-for-an-investigation.md) and decide [what the assistant may choose](03-Engine/02-Participant-authority/06-Discretion-during-an-investigation.md). [Review its proposal on Windows](04-Desktop/02-Interactive-operations/14-Reviewing-an-assistants-proposal.md) or [answer a particular question from the phone](05-Mobile/01-Remote-capabilities/13-Answering-a-follow-up-question.md). For a forecast, [identify whose opinion was adopted](02-Forecast/03-Review-and-decision-rights/15-Assisted-drafts-and-attributed-opinions.md). For an optional service, [check the accuracy of complete requests](06-Plugins/02-Compatibility-and-permissions/12-Assessing-suggested-actions.md) before relying on a score.
+
+## Which work can resume after an interruption?
+
+[Check whether the requested result really depends on a failed read](01-Stratbox/03-Operation-contracts/40-Which-results-a-failed-read-prevents.md). [Separate a shared warning from the work it affects](03-Engine/04-Continuity-and-retention/07-Shared-failures-and-affected-work.md). A service can recover while a report still needs a decision.

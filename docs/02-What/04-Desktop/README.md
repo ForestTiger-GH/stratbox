@@ -74,3 +74,7 @@ Check [what the viewer can preserve](02-Interactive-operations/12-Opening-and-sa
 ## How can I keep a useful investigation?
 
 [Review the proposed action and the untried alternatives](02-Interactive-operations/14-Reviewing-an-assistants-proposal.md). Keep a draft without renewing the earlier permissions or starting a schedule.
+
+## One warning, several reports
+
+[Find your own decision after a common warning changes](03-Result-and-draft-visibility/15-Investigating-a-shared-interruption.md). Check what remains usable and what a response would authorize.

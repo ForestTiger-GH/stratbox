@@ -68,3 +68,7 @@ Check [the charge, surviving result and remaining allowance](03-Case-and-job-out
 ## Can the assistant choose the next check?
 
 [Set the limits of an investigation](02-Participant-authority/06-Discretion-during-an-investigation.md), [identify unfinished work when the assistant stops](03-Case-and-job-outcomes/18-Ending-an-assisted-investigation.md) and [decide which parts of the case could become a reusable procedure](03-Case-and-job-outcomes/19-From-a-case-to-a-reusable-procedure.md). An inactive draft can be inspected before anyone authorizes a future use.
+
+## The service is back. Which work can continue?
+
+[Distinguish a shared failure from several similar reports](04-Continuity-and-retention/07-Shared-failures-and-affected-work.md). Then [check which requests still fit together](04-Continuity-and-retention/08-Returning-to-work-after-service-resumes.md) and what remains due after the interruption.
