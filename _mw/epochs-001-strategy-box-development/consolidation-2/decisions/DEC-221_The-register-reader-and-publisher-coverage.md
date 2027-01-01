@@ -1,0 +1,5 @@
+# Register reader and next publisher question
+
+Work 04 under DEC-220. Accept Stratbox Current How 06/03 at fa17e4bea00b2043ff77a7abb4f04c85cf904564 for the versioned inquiry in VRF-254 and verification/EVD-043. Keep the same-author and configuration boundaries. The former 144.135 conflict is settled for the named consumer. External destination, publisher behavior, complete application recovery and producer intent remain distinct. No general operational acceptance.
+
+Resume the publisher part of coverage/ENDO-004 §2 under local AGENTS and DEC-215,216. Use Work 12 on SYN-001 V and M for the difference between a publication to watch, a source to acquire and a qualified observation. Start with G025 124,125,128,161,162,164, compare the actual declaration boundary, SYN-034,068,074,080–083,107,108,212–214 and the historical rule owners. Keep the other domain records in their separate groups. Under 10 test a new shape, changed definition, missing period or later replacement against IS-1, FS-1 and CR-1. Resolve a material conflict in the appropriate study first. Return to 17 for the scoped Stratbox 02 publisher duties under ENDO-095. No general What handoff.

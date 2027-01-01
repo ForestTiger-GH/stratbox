@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Check the versioned panel and offer guide
-- Subject Stratbox Current How 06/03 in 26.1229.1437
-- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
-- Practice Evaluation, Verification & Challenge
+- Stage SYNTHESIS
+- Phase Publisher coverage before statistical interpretation
+- Subject Stratbox 02 and the transition from monitoring to supported observation
+- Work 12, THEMATIC_RESEARCH_SYNTHESIS
+- Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 044.
 
 ## Established
@@ -22,15 +22,13 @@ Use architecture/ENDO-095, VRF-250 and DEC-216 for What. Retain SYN-151,161,163�
 
 Coverage/ENDO-004 §§1–3 and ENDO-005, VRF-251 and DEC-217 establish the first forty new obligations at 444633c1 across six subjects within ENDO-004 §4. QI-1 and DEC-090 remain in force. No general What handoff.
 
-SRC-248 and SYN-212,213 add five historical witnesses and the joint basis challenge. Coverage/SRC-249 and synthesis/EVD-061 resolve 144.100–135 on e8859f75. A borrowed representation can accompany a retained product. Only the register writer gates both deliveries. A receipt can outlive a value. Keep the dated reading for 15 and 19.
+SYN-212–214, DEC-218–220 and coverage/ENDO-006,007 add 42 selection obligations. Preserve the refusal in VRF-252. VRF-253 supports SP-2, CR-1, UE-1, IS-1 and FS-1 at cef5055e for the bounded What use. The earlier What and How owners remain unchanged.
 
-SYN-214, DEC-218–220 and coverage/ENDO-006,007 add 42 selection obligations. Preserve the earlier rejection in VRF-252. VRF-253 admits no general handoff. DEC-220 takes the corrected SP-2, CR-1, UE-1, IS-1 and FS-1 at cef5055e for the bounded What use.
-
-Coverage/SRC-250 and synthesis/EVD-062 supplement the named offer and idle opening. Synthesis/EVD-063 accounts for the bounded Current How 06/03 guide. The consumer must distinguish a checked receipt, retained bytes, consumed offer and available replay inputs.
+Coverage/SRC-248–250, synthesis/EVD-061–063, VRF-254 and verification/EVD-043 resolve the G025 144.135 dispute. DEC-221 accepts the versioned Current How 06/03 inquiry at fa17e4be.
 
 ## Next action
 
-Reconstruct the DEC-220 path at the new publication. Check each inspection fragment and the misleading boundary cases against SRC-249,250 and synthesis/EVD-061–063. Test from docs only. Then use 19 and 04 before returning to publisher coverage in What.
+Under DEC-221 read G025 124,125,128,161,162,164 at sources/SRC-036, compare active declarations and substantive rule owners. Reconcile under 10 against IS-1, FS-1 and CR-1. Retain the other domain assignments. Return to What under ENDO-095.
 
 ## Open routes
 
