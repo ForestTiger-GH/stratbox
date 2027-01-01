@@ -2,9 +2,9 @@
 
 - Status ACTIVE
 - Stage SYNTHESIS
-- Phase Project finance survey and escrow
+- Phase Survey coverage and comparable flows
 - Subject Stratbox 01, 02 and 05
-- Work 12, THEMATIC_RESEARCH_SYNTHESIS
+- Work 10, RESEARCH_CORPUS_SYNTHESIS
 - Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 044.
 
@@ -20,17 +20,15 @@ At R28 add sources/SRC-043 and 044, coverage/SRC-243, SYN-207 and synthesis/EVD-
 
 Use architecture/ENDO-095, VRF-250 and DEC-216 for What. Retain SYN-151,161,163–169,192,201–211 for hosts, Forecast, report checks, client work, authority, history and omissions. Recover the earlier local readings via coverage/SRC-168 to 247, verification/EVD-035 to 042 and synthesis/EVD-043 to 060. SRC-246,247 account for old test claims and Science. Of 197 G025 texts in sources/SRC-036, 150 have primary assignments through SRC-254. Keep 167 in its separate scope. EVD-041 §4 assigns the remaining source and behavior comparisons before joint What acceptance.
 
-Coverage/ENDO-004 §§1–3 and ENDO-005, VRF-251 and DEC-217 establish the first forty new obligations at 444633c1 across six subjects within ENDO-004 §4. QI-1 and DEC-090 remain in force. No general What handoff.
+For What use coverage/ENDO-004–011 and DEC-217–229. Keep QI-1 and DEC-090. The first six definitions at 444633c1, selection at cef5055e, common publisher obligations at b04ae86b, offices at 45096fc2, financial tables at 569ce56a and banking forms at f1496c7e account for 229 obligations including QI. Verification routes are VRF-251–258. Preserve the VRF-252 refusal and SP-2 correction. No joint What admission.
 
-SYN-212–214, DEC-218–220 and coverage/ENDO-006,007 add 42 selection obligations. Preserve the refusal in VRF-252. VRF-253 supports SP-2, CR-1, UE-1, IS-1 and FS-1 at cef5055e for the bounded What use. The earlier What and How owners remain unchanged. Coverage/SRC-248–250, synthesis/EVD-061–063, VRF-254 and verification/EVD-043 resolve the G025 144.135 dispute. DEC-221 accepts the versioned Current How 06/03 inquiry at fa17e4be. Coverage/SRC-251, SYN-215,216, DEC-222, coverage/ENDO-008, VRF-255 and DEC-223 support the 32 obligations in PC-1, OG-1, WN-1 and SQ-1 at b04ae86b. SRC-252 and SYN-217,218 compare bank and territorial counts, dated rules, geography, statement of prevalence and January denominators. DEC-224,225, coverage/ENDO-009 and VRF-256 admit TP-1, BO-1 and ND-1 at 45096fc2 for this What use.
+SYN-212–222 and coverage/SRC-248–254 hold the comparisons. On the G025 144.135 conflict retain synthesis/EVD-061–063, VRF-254, verification/EVD-043 and DEC-221 for versioned Current How 06/03 at fa17e4be. The 22 expressions and 106 direct positions plus two limited adjustment families are the proposed reference under VRF-258 and DEC-229.
 
-SRC-253 and SYN-219 compare the lending, funding and survey roles, loan methodology and measurement controls at 3a663493. SYN-220 tests the complete monthly path and the implied forestry balance. DEC-226 and coverage/ENDO-010 bind LF-1, RS-1, LD-1, OC-1 and IG-1. VRF-257 and DEC-227 accept their bounded What use at 569ce56a.
-
-SRC-254 and SYN-221 map G025 29,30,33 and 123 to the six reviewed model resources, limited pairs, technical replay and saved form. Preserve DEC-085,120,128. SYN-222 separates three coverage claims. DEC-228 and coverage/ENDO-011 bind BF-1, DP-1, AB-1, BM-1, RI-1 and BW-1 admitted within VRF-258 and DEC-229 at f1496c7e.
+SYN-223 connects coverage/SRC-229, synthesis/EVD-058, DEC-204 and SYN-196,197 to the three escrow uses. Preserve the unresolved kind on an absent observation and the separate period for each release.
 
 ## Next action
 
-Compare the escrow scopes and source chronology under DEC-229. Test complete versus requested history under 10 then 04.
+Challenge complete history, revised eligibility and reconstruction under DEC-229 and SYN-223. Return to 04.
 
 ## Open routes
 
