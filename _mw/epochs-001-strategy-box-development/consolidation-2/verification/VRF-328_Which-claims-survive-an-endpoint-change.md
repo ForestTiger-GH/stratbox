@@ -1,0 +1,19 @@
+# Which claims survive a change of endpoint?
+
+**Work 18 — PASS** for the reader decisions in coverage/EVD-044 at 4197956f3a2794afd4f25f6fa309bef897a5c03d. Same editor. Independent finite cases and source comparison. No imported application, solver, publisher, workbook generation or general assurance.
+
+## 1. Begin with possible values
+
+Take nonempty real intervals with ends on the five half-unit marks from 5 through 7. Allow both endpoint choices, retaining singletons only with both ends included. This gives five points and forty other intervals. Take all 2,025 ordered pairs. Represent their union by membership at each half mark and at the midpoint between successive marks. Membership and unit-step prints are constant inside each open half-unit segment. This partition is exact here. The ends are either tied or much farther apart than either tolerance. The cases need no assumption about a live feasible set or containment.
+
+For each pair count the different whole-unit prints directly on the union. Compare with the least lower and greatest upper endpoints, including a tied end if either contributing case includes it. Compare the first and last represented values and use the print just below an excluded upper half-step boundary. No differences. Five cases are points, 140 other cases have one print and 1,880 have more. Of 420 unions with an internal gap, twelve still give a single print. Of 965 pairs tied on at least one side, 520 differ in inclusion on a tied side. For example, take just 5.5 and 6. The print is 6 while 5.75 is impossible. In the article's example adding just 6.5 changes the set of possible prints from 6 to 6 and 7.
+
+At the template copy in SRC-318 §3 exchange a row with solved bounds 5.8 and 6.2 and a row with only the outer bounds 5.5 and 6.5. The listed scenarios and extremes survive. The inherited flags change from two true to two false. The group test stays false. Also take one solved lower side in the first case and one solved upper in the second. Neither case has solved both. Absence of the other solve alone does not erase the earlier valid bound. Compare X/analysis.py 327–435,518–540,624–759 to 08/05 §§3–4. A solve label with a target and direction alone can match two attempts in different cases. The guide requires the missing identities.
+
+## 2. Compare the requested alternatives
+
+Take two ordered cases, each feasible, infeasible by solve, infeasible by closure, lacking a solver or otherwise unresolved. Of the 25 pairs one has both feasible and four have one feasible and one rejected. Four give partial evidence. Four exclude both. Seven have no feasible case and a missing solver. Five are otherwise incomplete. Only the first five combinations can proceed through the feasibility gate. Check X/stages.py 218–266 and X/analysis.py 39–53,454–588. A limit before selection is exhausted can preserve a feasible status. The article separates this from the accepted cell and makes no claim that a stopped comparison yields a normal workbook.
+
+Recheck all eleven lengths and digests against the three definitions and the precise seven historical checks. Recompare all 128 ordered form positions, all 382 scenario memberships and 67 heading memberships under SRC-317–318. Replace core other mining to 08 with 05 in a copy of the comparison. The count survives, one pair is missing and one spurious. Technical use can still reach 08. Neither a count nor class presence proves the pairing. The print, primary precedence, resource and classifier limits have distinct routes.
+
+All five previous texts survive in order. All five entrances and four departures for 08/05 resolve to the intended owners. Across 644 files, 4,384 links and 655 fragments the static checks find no unmatched case, duplicate heading, broken destination, external link, inaccessible page or required Science dependency. The 3,296 What positions remain stable. Reopen for any change listed in coverage/EVD-044.
