@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage WHAT
-- Phase Measured work under DEC-347
-- Subject Which requests actually improved
-- Work 17, TARGET_WHAT_ASSEMBLY
-- Practice Knowledge Engineering & Synthesis
+- Stage VERIFICATION
+- Phase Measured service scope reviewed under DEC-348
+- Subject What changed for the original requests
+- Work 04, WORK_STATE_RECONCILIATION_AND_ROUTING
+- Practice Engineering Planning & Work Coordination
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, R29 in SRC-047 and 048, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 048.
 
 ## Established
@@ -16,19 +16,19 @@ Sources/SRC-035 joins 113 issued keys, 112 current representations, seven guides
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-DEC-215 and VRF-249 admit Science at 6b7da073 for six-subject commitment definition and challenge after R28. For R29 use sources/SRC-047–048, synthesis/EVD-084, coverage/SRC-296–297, SYN-291–292, architecture/ENDO-099 and VRF-311–313 under DEC-333–340. IN-0115 lines 1–494 brings substantive texts to 107. Extend Science use to 593d6175 and admit UV-1 and CJ-1 at 15e920c7 for the sixteen cases. Current What has 3,293 positions.
+DEC-215 and VRF-249 admit Science at 6b7da073 for six-subject commitment definition and challenge after R28. For R29 use sources/SRC-047–048, synthesis/EVD-084, coverage/SRC-296–297, SYN-291–292, architecture/ENDO-099 and VRF-311–313 under DEC-333–340. IN-0115 lines 1–494 brings substantive texts to 107. Extend Science use to 593d6175 and admit UV-1 and CJ-1 at 15e920c7 for the sixteen cases.
 
-For What use architecture/ENDO-095–096, coverage/ENDO-004–049, VRF-250, DEC-216–264,268–287,321–327, synthesis/EVD-076–077,080–083 and SYN-252–260,284–287. Preserve corrections QI-1 and SP-2 at cef5055e, AG-05 at d1b68a63, ZM-05, and the repair of MB-2 at 3d87405d. VRF-307 and DEC-327 admit selected challenges at 457b79e8 including the fifteen subject pairs. No whole What admission.
+For What use architecture/ENDO-095–096, coverage/ENDO-004–050, VRF-250, DEC-216–264,268–287,321–327, synthesis/EVD-076–077,080–083 and SYN-252–260,284–287. Preserve corrections QI-1 and SP-2 at cef5055e, AG-05 at d1b68a63, ZM-05, and the repair of MB-2 at 3d87405d. VRF-307 and DEC-327 admit selected challenges at 457b79e8 including the fifteen subject pairs. No whole What admission.
 
 For G025 use sources/SRC-045, coverage/SRC-175,269–272 and SYN-244,247–251 under DEC-265 including the 0.30 discrepancy. For historical comparisons use sources/SRC-046, coverage/SRC-275–292, SYN-261–283, synthesis/EVD-078–079 and DEC-288–320. Keep the two roles of 1,527, divergent R2 and R4, corrected addresses in DEC-319 and seventeen rejected calls versus eighteen reported. Open uses under verification/EVD-041 §4 and SYN-251,261.
 
 For versioned guides retain verification/EVD-043–054, VRF-308–310,314 and DEC-311,318,328–332,334,341–342. Use coverage/SRC-293–295,298, SYN-288–290,293 and coverage/EVD-030–033 for the two source editions, six local trials, four industry books and the Universe guide at 948c44a4. Coverage/SRC-299 and SYN-294 under DEC-343 delimit twenty potential cases in G040 484–488. No execution.
 
-Coverage/SRC-300 and SYN-295 distinguish execution from assertion-dependent replay and summary status. Under DEC-344 keep 72 historical samples, 33 cost coordinates and ten unresolved historical requirements separate. Coverage/SRC-301 and SYN-296 examine the distinction between an observed answer and work done by the check. VRF-315 and DEC-346 accept architecture/ENDO-100 for one Science explanation. Coverage/SRC-302 and VRF-316 under DEC-347 admit Stratbox Science 05/10 at da9ca2f7 for the measured service question. Coverage/ENDO-050 adds WC-09–11 to What 03/12. Verify before reliance.
+Coverage/SRC-300 and SYN-295 distinguish execution from assertion-dependent replay and summary status. Under DEC-344 keep 72 historical samples, 33 cost coordinates and ten unresolved historical requirements separate. Coverage/SRC-301 and SYN-296 examine the distinction between an observed answer and work done by the check. VRF-315 and DEC-346 accept architecture/ENDO-100 for one Science explanation. Coverage/SRC-302 and VRF-316 under DEC-347 admit Stratbox Science 05/10 at da9ca2f7 for the measured service question. Coverage/ENDO-050 and VRF-317 under DEC-348 admit WC-09–11 at 4f3e4940 for measured comparisons. What now has 3,296 positions.
 
 ## Next action
 
-Use 18 on WC-09–11 and all prior WC links without Science under coverage/ENDO-050 and DEC-347. Retain DEC-344 and DEC-327.
+Resume DEC-344 under 05–06 at G028 20–21 and their producers, then the balance of 2–6 and 10–13. Assess under 12 and 10. Preserve the returns in DEC-327.
 
 ## Open routes
 
