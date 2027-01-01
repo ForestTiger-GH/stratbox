@@ -45,6 +45,8 @@ Compare the stream ID with the one recorded before the interruption. The journal
 | Applied 12, journal retained only after 13 | The next required fact is already outside retained history. Opening refuses with `source_state.checkpoint_expired`. |
 | Equal positions, an earlier charge still outstanding | Binding also reconciles the capacity reserved for the index. Matching positions alone do not measure free space. |
 
+On a storage refusal, [locate the failing owner before trying another directory](08-Current-portable-values.md#2-what-did-the-failed-opening-change). A separate export can supply a value while the prior writer remains unavailable.
+
 Opening requires compatible storage and decoders. Catch-up is bounded and can fail. Keep the diagnostics and the old evidence if positions conflict. Editing a cursor, changing a schema label or replaying an input cannot establish the missing history.
 
 Use `profile.box` for ordinary SDK work. Accessing `profile.box.session` can start its service. A reopened profile has a new activation even when the stream continues. Close individual results after their consumers finish. For the following examples that use `profile`, stay inside its `with` block.

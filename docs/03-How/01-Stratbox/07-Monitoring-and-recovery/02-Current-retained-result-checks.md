@@ -114,6 +114,8 @@ A relation has to select the exact accepted use. Another dataset with equal rows
 
 Use `box.evidence.accepted(ref)` for the record of acceptance. If a durable canonical payload was retained and is available, `box.evidence.value(ref)` can recover its value within the read limit. External storage is a separate route.
 
+For a detached export, [identify what came with the bytes](08-Current-portable-values.md#3-what-did-the-sender-keep) and compare the restored value with the intended one.
+
 For the encoded dataset above, inspect the linked reference, read it with `command.material.read` as the `location`, then pass the returned `material` to `command.value.decode` as `representation`. Check both outcomes and keep the producer open for the dependent call. Look for the decoded `value`. A missing external file can leave the accepted record intact.
 
 ## 3. Does this output meet the new request?

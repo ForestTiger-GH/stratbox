@@ -18,6 +18,8 @@
 
 ### Check the profile, saved results and notices
 
+[Reuse a portable value in another profile](07-Monitoring-and-recovery/08-Current-portable-values.md). Check [what an opening refusal left behind](07-Monitoring-and-recovery/08-Current-portable-values.md#2-what-did-the-failed-opening-change), [why decoding can fail after encoding succeeded](07-Monitoring-and-recovery/08-Current-portable-values.md#4-will-the-representation-fit) or [which value the receiver accepted](07-Monitoring-and-recovery/08-Current-portable-values.md#5-which-value-did-the-receiver-accept).
+
 [Recover a local profile](07-Monitoring-and-recovery/03-Current-local-profile-recovery.md) in 26.1229.1437. [Identify the writer after an interruption](07-Monitoring-and-recovery/03-Current-local-profile-recovery.md#6-which-directory-can-i-use-after-an-interruption), [read a maintenance report](07-Monitoring-and-recovery/03-Current-local-profile-recovery.md#what-can-remain-after-a-successful-pass), [verify a backup without a transfer](07-Monitoring-and-recovery/03-Current-local-profile-recovery.md#3-how-do-i-check-a-backup-without-moving-the-writer) or [repair an immutable file](07-Monitoring-and-recovery/03-Current-local-profile-recovery.md#4-can-i-recover-a-missing-file-from-this-package).
 
 [Find out why a file can survive a lost confirmation](07-Monitoring-and-recovery/02-Current-retained-result-checks.md#why-is-the-file-present-but-the-reference-refused).
