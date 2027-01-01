@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SYNTHESIS
-- Phase Reconcile the authorized analytical request
-- Subject Stratbox with execution, clients and optional providers
-- Work 10, RESEARCH_CORPUS_SYNTHESIS
-- Practice Knowledge Engineering & Synthesis
+- Stage WHAT
+- Phase Analytical work from choice to handover
+- Subject Stratbox and the owners of its uses
+- Work 17, TARGET_WHAT_ASSEMBLY
+- Practice Systems Engineering & Design
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 044.
 
 ## Established
@@ -24,11 +24,13 @@ Coverage/ENDO-005–017 bind the first 556 obligations including QI-1. Retain DE
 
 SYN-235,236, coverage/SRC-258,259 and synthesis/EVD-064–068 establish the three routes and cross-book challenges. Keys 191–197 are in EVD-065,067. For Current How 06/04 at e20bb0e0 use VRF-265, verification/EVD-044 and DEC-243. A strict refusal, partial result missing from successful history and committed product without a run receipt have different recovery routes.
 
-Coverage/ENDO-018 binds EQ, PM, RG, GC, MK, CT, WR, VE and EC under DEC-243. Nine proposed definitions add 73 obligations for 629 total. Preserve the fixed 118 national row identities, separate required and conditional extensions, source dates, 103 reporting rows, 947,337 regional and 13,100 national obligations in the defined example, plus disclosure, partial and handoff limits. Use the verified publication at 76ca4465 within VRF-266 and DEC-244. It does not settle the work a caller authorized or joint What. Under DEC-244 use SYN-237 with coverage/SRC-260 to separate historical intent and current capability. Seven individual tasks and the additional regional client explain the count difference. Scope, pin and actual consumption remain to test. SYN-238 accounts for the stricter and looser readings of 121.210, the five-goal example, provider selection, conditional preview and reuse. Preserve DEC-221 and DEC-243. SYN-239 distinguishes the five and six cell claims, worker, lease, batch and byte counts, cost and recovery. Use coverage/SRC-263 at eab9778e for the four current questions and keys 1–225. Study C in synthesis/EVD-069 at ae97e7ac distinguishes the twelve-worker request, eight-job archiver batch and conditional two-slot wrapper. Keep the zero weight, withdrawn consumer and reconstructed manifest cases. Study D in synthesis/EVD-070 matches all eight clients and their archive, separates selection, review, diagnostic, reopening, confirmation and expiry. Study A in synthesis/EVD-071 adds keys 226–252. A pre-alignment retention and a later displayed value can differ. Keep concrete effects separate from accepted output. Study B in synthesis/EVD-072 separates plan, unit and named review from a batch, and observation from new traffic. Keep the independent 64-case calculation separate from current tests.
+Coverage/ENDO-018 binds EQ, PM, RG, GC, MK, CT, WR, VE and EC under DEC-243. Nine proposed definitions add 73 obligations for 629 total. Preserve the fixed 118 national row identities, separate required and conditional extensions, source dates, 103 reporting rows, 947,337 regional and 13,100 national obligations in the defined example, plus disclosure, partial and handoff limits. Use the verified publication at 76ca4465 within VRF-266 and DEC-244. It does not settle the work a caller authorized or joint What.
+
+Under DEC-244, SYN-237–240 with coverage/SRC-260–263 and synthesis/EVD-069–072 cover the direct, managed, capacity and notebook questions. SRC-263 keys 226–252 are in EVD-071. Carry the request, exact review, eligible alternative, actual consumption, completion and effect distinctions to 17 under DEC-245. Preserve the unresolved versioned inquiries and prior narrow guides.
 
 ## Next action
 
-Under DEC-244 compare SYN-237–239 and synthesis/EVD-069–072 with the prior corpus and accepted boundary claims. Test rival scopes and route under 04.
+Bind coverage/ENDO-019 for the eleven definitions in DEC-245 against architecture/ENDO-095 and the established evidence. Form, challenge under 18, then decide separately under 04.
 
 ## Open routes
 
