@@ -1,0 +1,5 @@
+# Where should a forecast author check an edit?
+
+Work 04 under DEC-256 after coverage/SRC-268, synthesis/EVD-075 and SYN-246. Retain the distinct cases of two document IDs in one store, a shared ID across stores, changed number conventions, absent and blank fields, preserved loaded choice in Windows and the second inverse change. These are sufficient evidence to locate the direct and panel reader tasks. The same source and limited tests cannot supply independent operational assurance. Preserve DEC-153,155 for the earlier tasks and FC-1 for the proposed independent offer.
+
+Use 13 on the current How placement under architecture/ENDO-002,067–068, ARCHITECTURE and DEC-088,152–155,256. Compare a separate author entry with expanding the export guide. Keep direct caller, panel and reader of a stored workbook distinct, including their version pairings. Require a review of the proposed location and use under 14, then 04 before current assembly. No joint What or target How admission. Resume 17 in Forecast after these scoped returns.
