@@ -1,0 +1,5 @@
+# Return the combined offer to the receiving parties
+
+Work 04 under DEC-399. Accept coverage/EVD-055 as the address comparison at 968b405d and SYN-326 as the source impact assignment for this review. The eleven changed families include returns, references and extensions. The 3,304 current positions are the examination set. Retain the exact previous decisions and adverse uses. The historical, operational and full corpus claims withheld in SYN-326 remain withheld. No joint verdict yet.
+
+Use 12 and 10 for the disputed outcomes in SYN-326 §3. Check what is actually promised at each end of the cross-product routes, the kinds of missing link that would change reliance and the controls on independent use, host continuity, discussion, correction and delivery. A reader must be able to decide without the working records. Compare the triggering requirements and source limits. Return changed or missing definitions to 17. Otherwise route the combined offer to a distinct examination under 18, then 04 before target procedures.
