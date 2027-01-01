@@ -141,6 +141,38 @@ Compare the following fields in the operation's `transitions["entries"]` when re
 
 If selection reports `definition.transition_unavailable`, check the supplied input names and values, profile, target and any `transition_case` and `transition_digest` in the parameters. Both zero and multiple matches can fail. A digest from a different target can fail even with the same case name. Return to the chosen snapshot and resolve the discrepancy before preparing another request.
 
+### Why did an effect search find a case that forbids it?
+
+A search can find every general case of an operation whose **full contract** mentions a possible write. Check the selected case's own limit before relying on that result. The ordinary catalogue has 69 operations and 95 general cases before target bindings. A search page counts operations once each.
+
+For example, the following inspection uses the transition index on an open box. The `effect` filter belongs to that index. It is absent from the arguments of `box.discover`.
+
+```python
+from stratbox.sdk import StrategyBox
+
+with StrategyBox() as box:
+    snap = box.snapshot
+    for name in ("operation.publication.watch", "operation.publication.collect"):
+        for item in snap.transitions.find(operation=name, effect="storage.write"):
+            print(name, item.case, sorted(item.effects))
+            print(item.transition.allowed_effects)
+```
+
+For both default cases, expect `storage.write` in the first line together with `network.read` and `publication.record`. The second line permits only the last two. The shared source check can store material on another path with a destination. These two callers give it a baseline and, for collection, a query. They supply no such destination. A prepared case with an effect outside its explicit list would fail its effect check.
+
+An empty allowed list excludes all declared effects at this check. A value of `None` leaves this particular list constraint unset. Neither gives the caller any new right. Check the actual target, guards, provider access and [prepared request](#5-inspect-a-prepared-request) separately.
+
+When reading a full `box.describe` result, compare these collections on the same catalogue.
+
+| Field | What its entries count |
+| --- | --- |
+| `contract.direct_calls` | Distinct child actions in the authored body, including nested repeats |
+| Top-level `possible_calls` | The declared set of actions a recipe may need in addition to the body, which can overlap the direct calls |
+| `contract.possible_calls` | Distinct descendants through both routes, excluding the starting action |
+| `contract.effects` | Distinct effect labels over that whole scope including the starting action |
+
+For example, `operation.processing.apply` has no calls in its initial body and names all 111 standard commands as possibilities. A fulfilled decision can use accepted evidence without a command. A description alone cannot show whether a particular branch ran. Read every page of the relevant collection as explained below.
+
 ## 4. Recover details missing from a short description
 
 There are three independent questions. Are there more actions? Are there more members of this action? Did all the requested fields fit?

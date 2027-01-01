@@ -38,6 +38,8 @@
 
 ### Prepare a request and follow its execution
 
+[Check why an effect search can match a prohibited write](01-Discovery-and-preparation/01-Current-action-discovery.md#why-did-an-effect-search-find-a-case-that-forbids-it).
+
 [Look up a publisher source](01-Discovery-and-preparation/07-Current-publisher-sources.md), [find its exact ID by subject](01-Discovery-and-preparation/08-Current-source-identifiers.md) or [recover a selection that looks empty](01-Discovery-and-preparation/07-Current-publisher-sources.md#3-which-selection-will-i-keep). To interpret a release report [check what the installation exercised](01-Discovery-and-preparation/05-Current-library-copy.md#what-did-the-installed-checks-try).
 
 [Identify the library behind a result](01-Discovery-and-preparation/05-Current-library-copy.md) before relying on a version match. [Check which files should be present](01-Discovery-and-preparation/05-Current-library-copy.md#2-check-the-expected-files) or [recover after a source change](01-Discovery-and-preparation/05-Current-library-copy.md#4-recover-after-a-change).

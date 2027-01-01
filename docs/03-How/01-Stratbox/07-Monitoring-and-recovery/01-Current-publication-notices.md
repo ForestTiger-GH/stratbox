@@ -6,6 +6,8 @@ This guide covers the Python SDK with an existing local profile. It explains dat
 
 If the missing name came from a catalogue, [identify the four monitoring feeds](../01-Discovery-and-preparation/08-Current-source-identifiers.md#7-monitoring-and-readable-releases). Seven other feeds in this edition serve data requests.
 
+When reviewing a watch or collection request, [compare its effect search with the actual case limits](../01-Discovery-and-preparation/01-Current-action-discovery.md#why-did-an-effect-search-find-a-case-that-forbids-it).
+
 ## Contents
 
 1. Find the affected feed and subscription without checking the publisher.
