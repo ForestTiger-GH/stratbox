@@ -13,6 +13,10 @@ Use these definitions to judge a proposed outcome. They distinguish required pro
 | Can I decide on a phone when a note is missing? | [Mobile](05-Mobile/) covers remote review, stale notices and the limits of a short view. |
 | Can another provider finish a delivery whose reply was lost? | [Plugins](06-Plugins/) covers optional services, grants, uncertain effects and custody. |
 
+## Which work did I authorize?
+
+[Find the analytical action](01-Stratbox/03-Operation-contracts/06-Finding-an-analytical-action.md), [check a change after review](01-Stratbox/03-Operation-contracts/10-Review-before-authorizing-work.md) or [explain the cost](01-Stratbox/03-Operation-contracts/12-Work-limits-and-cost.md). If a notebook closed during a write, [establish the effect before a repeat](01-Stratbox/03-Operation-contracts/14-Writes-and-repeated-attempts.md) and [see what another reader can recover](01-Stratbox/03-Operation-contracts/15-Notebook-work-and-handover.md#3-what-survived-the-interruption).
+
 ## Does the book contain everything promised?
 
 Start with the [regional and macroeconomic requests](01-Stratbox/03-Operation-contracts/05-Economic-book-requests.md). Check [the 93 regional measures](01-Stratbox/05-Product-and-release-obligations/09-Regional-book-membership.md), [the 118 standing national rows](01-Stratbox/05-Product-and-release-obligations/11-Macroeconomic-book-membership.md) and [the actual edition and its delivery](01-Stratbox/05-Product-and-release-obligations/14-Economic-editions-and-corrections.md).

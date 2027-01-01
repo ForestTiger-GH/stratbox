@@ -4,6 +4,17 @@ Start with [analytical requests and result scope](03-Operation-contracts/01-Anal
 
 Use [Quarterly increment](01-Statistical-objects/01-Quarterly-increment.md) to decide whether two published totals support a single period amount. For a missing or disputed answer start with [outcomes and exclusions](01-Statistical-objects/01-Quarterly-increment.md#3-outcomes-and-exclusions).
 
+## Work, costs and effects
+
+| Reader's question | Definition |
+| --- | --- |
+| Can I ask for this action here? | [Find a supported action](03-Operation-contracts/06-Finding-an-analytical-action.md) and [check the input and output terms](03-Operation-contracts/07-Inputs-outputs-and-required-checks.md). |
+| Which failure blocks a ZIP? | [Follow five goals to a package](03-Operation-contracts/08-Combining-analytical-goals.md#3-what-enters-the-zip) and [check conditional or repeated members](03-Operation-contracts/09-Conditions-and-repeated-members.md). |
+| An issue arrived after review. Can I use it? | Identify [what the review fixed](03-Operation-contracts/10-Review-before-authorizing-work.md#3-which-choice-must-survive) and [the alternatives compatible with the complete request](03-Operation-contracts/11-Choosing-compatible-routes.md). |
+| Can two analysts share one observation? | Compare [eligibility and withdrawal](04-Data-identity-and-reuse/14-Sharing-and-reusing-analytical-work.md) with [the actual charges and limits](03-Operation-contracts/12-Work-limits-and-cost.md). |
+| The calculation stopped. Did the file change? | Read [the surviving results](03-Operation-contracts/13-Partial-results-and-withdrawal.md) and [the evidence that could permit a repeat](03-Operation-contracts/14-Writes-and-repeated-attempts.md#3-what-happened-after-the-reply-was-lost). |
+| What did my colleague receive? | Check [the notebook, retained answer and selection for transfer](03-Operation-contracts/15-Notebook-work-and-handover.md). |
+
 ## Regional and macroeconomic books
 
 | Reader's question | Definition |
