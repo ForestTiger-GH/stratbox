@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage WHAT
-- Phase Defined thirteen discovery and selection obligations with their reader paths under DEC-284
-- Subject Economic search across six subjects
-- Work 17, TARGET_WHAT_ASSEMBLY
-- Practice Systems Engineering & Design
+- Stage VERIFICATION
+- Phase Discovery verified under VRF-295 and bounded by DEC-285
+- Subject Observation history, changes in evidence and affected uses
+- Work 04, WORK_STATE_RECONCILIATION_AND_ROUTING
+- Practice Engineering Planning & Work Coordination
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 045.
 
 ## Established
@@ -24,11 +24,11 @@ For G025 use sources/SRC-045, coverage/SRC-175,269–272 and SYN-244,247–251 u
 
 For analytical definitions use coverage/SRC-273–274, synthesis/EVD-076–077, SYN-252–257 and coverage/ENDO-033–037. Use d8a5fa78,4513fd2c,994844bc,fba91adb,b26e13b9 within VRF-286–289,292 and DEC-268–274,277–279. Coverage/ENDO-038 binds fourteen fit and prediction definitions under DEC-280. Their 112 provisions bring the total to 2,557 within VRF-293 and DEC-281 at eaaa3ef3. SYN-258 and DEC-282 bind six-subject presentation decisions and return the Windows lookup in ZM-05 for revision. Coverage/ENDO-039 binds fifteen further definitions and the separate DW and KT routes in ZM-05. VRF-294 and DEC-283 admit the changes at f87e3bf8 for further comparison. Total 2,677 provisions.
 
-SYN-259 and DEC-284 allocate discovery, selection and reliance across six subjects. Coverage/ENDO-040 adds thirteen definitions with 104 provisions. Total 2,781 before review.
+SYN-259 and DEC-284 allocate discovery, selection and reliance across six subjects. Coverage/ENDO-040 adds thirteen definitions with 104 provisions. VRF-295 and DEC-285 admit these proposals at b9e938b0. Total 2,781 provisions.
 
 ## Next action
 
-Use 18 on coverage/ENDO-040 and the new documentation revision. Reconstruct the common-method, hidden-page, quality and correction cases. Return to 04 for release and attribution work.
+Under 10 reconcile IN-0104 through coverage/SRC-082 and SYN-082–083 with the affected admissions and six subject boundaries in DEC-285. Return to 04 for allocation.
 
 ## Open routes
 

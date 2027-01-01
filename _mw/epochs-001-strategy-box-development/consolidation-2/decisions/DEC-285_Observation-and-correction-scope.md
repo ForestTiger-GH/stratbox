@@ -1,0 +1,7 @@
+# Which correction was actually seen?
+
+Work 04 under DEC-283–284. Admit the proposed discovery and selection changes at b9e938b0f492f543741c6d1f24d0aea272924433 for the scope of VRF-295 and coverage/ENDO-040. Keep the finite assumptions, language and same-author limits. The applicable comparison and governing cuts are unchanged and no competing publication appeared.
+
+Under 10 reconcile the monitoring and impact uses of IN-0104 in coverage/SRC-082, SYN-082–083 with SYN-080–081,107–108,207–208,259 and their primary assignments. Include actual evidence of earlier release, observation and timing through the retained science and comparison records. Return to 05–06 for a new material version claim. Check the current OG, WN, SQ, IS, EC, VE, YN, XN, YQ, QC, HS, DE, CX, MC, RU, BA, TM, AX, PU and retained-claim boundaries. Use DEC-283–284 with coverage/ENDO-040 and VRF-295. Verify all six roles including a direct caller and a standing watch in a different conversation.
+
+Challenge a missed intermediate edition, changed eligibility after a prompt encounter, unchanged listing and totals, an unsupported claim, coincident revisions with equal alert counts, correction of an issued product under changed permissions and an unavailable observer. Reconcile under 04 before allocation under 17, then separately verify under 18. Retain the source groups, guidance, six-subject challenge and unadmitted layers under DEC-283. No technology selection or general verdict.
