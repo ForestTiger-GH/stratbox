@@ -1,0 +1,19 @@
+# Which favourable verdict can the reader repeat?
+
+**Work 18 — PASS** for the three paths under coverage/EVD-034 at 0b9be6f25a7e58866eee024ee5676d475ccffe33. Stratbox How 05/07 3342438e30a72263e8e25855940b08202d93fc7b, 05/01 13c6a3d237a8f4f0567009eb22f288951949fd97 and subject entry da9775e8569b2e22d9a8e2c0fb1c32b5dc9a0d4d. Same editor. Separate documentation-only reading, arithmetic reconstruction and subsequent source cross-check. No running tool or independent reader observed.
+
+## 1. Start at the delivered table
+
+The delivered CSV agrees, the ZIP has a different comment. §5 requires a distinct comparison at the archive level. With only member evidence, identical contents remain defensible within the observed entries. With the whole files a changed archive defeats byte equality. Remove the packaging cases. §3 recovers both missing names while §6 preserves a permissible statement on the conversion. Change the expected deleted positions to zero-based indices 0 through 986. There are still 59, but the first and last positions both fail. The same count is insufficient.
+
+From the subject entry go instead to the plan check. Give the reader an admitted plan, a missing companion and an explicit reference with one changed file. §2 rejects that reference before any question of equivalence. With a matching reference, lack of the companion blocks inspection of the plans while leaving summary statuses visible. Put the key change in the fourth comparison at its first difference. The pointer in §2 retrieves that side. The third comparison would supply a different value. A changed scope target can disappear from the reduced comparison. The guide requires the other view. A replacement under the same gate name and a previous extra condition absent from a retained row each require returning to the appropriate earlier evidence under §1.
+
+## 2. Try a reversal and a missing peak
+
+Give the reference five equal times of 11. Enumerate all 120 orders of the guide's five distinct candidate times. Their median is always 9, the last observation is the middle sample by value in 24 orders and exceeds 11 in 24. Labelling the last return as the median case can reverse the order. The work account link enters §4 directly. No allocation belongs to that last timed call. Remove both peaks for the large case. The timing can survive with a supported exception, the allocation comparison cannot. A review of a 20 percent increase cannot turn the increase into a saving. Remove the assertion that checked a restored receipt. The constant positive field is no proof.
+
+## 3. Check identity and navigation
+
+Extract literal names and expand the three loops over map sizes, material carriers and diagnostic counts in G028 12, then add the two variants from 13. Independently split the table into family and suffix columns. Both sides have 22 distinct keys with identical membership. Each of the seven report schemas in the guide matches its producer. To challenge the earlier subset enumeration in SYN-298, for each family of size n form the factors (1 + x) to power n less the constant 1. Multiply by degree. Coefficients from degree 10 upward are 864, 5184, 14688, 25920, 31662, 28152, 18653, 9267, 3422, 915, 168, 19, 1. Total 138,915. The two missing format variants illustrate why even a 20-case report requires inspection.
+
+All earlier lines of both edited files remain in order. The five incoming links to the guide distinguish entry, reference, membership, file check and accounting. Outgoing links reach SDK record choice, SDK plan inspection and the intended measured-claim limit. The earlier account keeps its own edition. All 637 files and 617 articles are reachable. 4,284 links including 574 fragments resolve with no case, duplicate path, duplicate body or external dependency finding. All non-Science paths remain reachable without Science. Preserve the limits on reporting edition, evidence access and actual execution.

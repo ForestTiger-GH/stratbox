@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage HOW
-- Phase Current comparison reports under DEC-350
-- Subject Source, fixtures, timing and archive evidence
-- Work 15, CURRENT_HOW_ASSEMBLY_AND_RECONSTRUCTION
-- Practice Knowledge Engineering & Synthesis
+- Stage VERIFICATION
+- Phase Comparison guide reviewed under DEC-351
+- Subject Claims surviving incomplete evidence
+- Work 04, WORK_STATE_RECONCILIATION_AND_ROUTING
+- Practice Engineering Planning & Work Coordination
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, R29 in SRC-047 and 048, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 048.
 
 ## Established
@@ -26,11 +26,11 @@ For versioned guides retain verification/EVD-043–054, VRF-308–310,314 and DE
 
 Coverage/SRC-300 and SYN-295 distinguish execution from assertion-dependent replay and summary status. Under DEC-344 keep 72 historical samples, 33 cost coordinates and ten unresolved historical requirements separate. Coverage/SRC-301 and SYN-296 examine the distinction between an observed answer and work done by the check. VRF-315 and DEC-346 accept architecture/ENDO-100 for one Science explanation. Coverage/SRC-302 and VRF-316 under DEC-347 admit Stratbox Science 05/10 at da9ca2f7 for the measured service question. Coverage/ENDO-050 and VRF-317 under DEC-348 admit WC-09–11 at 4f3e4940 for measured comparisons. What now has 3,296 positions.
 
-Coverage/SRC-303 and SYN-297 under DEC-349 distinguish the two preparation measurements, plan projection and missing reference check on handoff. Coverage/SRC-304 and SYN-298 under DEC-350 separate family coverage, timing, allocation and archive equality. Coverage/EVD-034 adds How 05/07 on retained reports for review.
+Coverage/SRC-303 and SYN-297 under DEC-349 distinguish the two preparation measurements, plan projection and missing reference check on handoff. Coverage/SRC-304 and SYN-298 under DEC-350 separate family coverage, timing, allocation and archive equality. Coverage/EVD-034, VRF-318 and verification/EVD-055 under DEC-351 admit How 05/07 at 0b9be6f2 for reading existing comparisons.
 
 ## Next action
 
-Use 18 and 19 on Stratbox How 05/07, 05/01 and the subject entry under coverage/EVD-034 and DEC-350. Resume G028 2–4,6,10 and DEC-327.
+Continue DEC-332 at G028 2–4 with 05–06 under DEC-351, then 6 and 10. Preserve the returns in DEC-327.
 
 ## Open routes
 
