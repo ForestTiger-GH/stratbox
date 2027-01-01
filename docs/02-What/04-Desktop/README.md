@@ -54,3 +54,7 @@ Use [the full observations behind a reduced line](03-Result-and-draft-visibility
 ## Does the top result use my restrictions?
 
 Review [the original question, visible context and preferred ordering](02-Interactive-operations/11-Clarifying-a-ranked-result.md) before accepting a candidate. The same phrase in two windows can refer to different territories.
+
+## The original number has returned
+
+On [return to a correction](03-Result-and-draft-visibility/14-Returning-to-a-correction.md), distinguish a restored draft, an intervening issue and the decision still owed to each reader. Verify what continued while the window was closed.

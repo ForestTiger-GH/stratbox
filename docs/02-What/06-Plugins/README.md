@@ -47,3 +47,7 @@ Check [what a presenter receives and can offer](01-Provider-capabilities/08-Pres
 ## Can I rely on a catalogue match?
 
 Identify [the level of evidence behind a description or availability claim](01-Provider-capabilities/09-Evidence-for-a-catalogue-match.md) and what another read would cost. An observed listing and a usable observation answer different questions.
+
+## The latest date looks unchanged
+
+Check [the exact representation and interval the observer examined](01-Provider-capabilities/10-Evidence-of-a-changed-source.md). A successful listing and a failed document read can coexist. Only adequate evidence about that document renews the content comparison.

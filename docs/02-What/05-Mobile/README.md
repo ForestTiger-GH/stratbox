@@ -36,3 +36,7 @@ Use [ordered date and layer inspection](01-Remote-capabilities/08-Inspecting-a-c
 ## Only one result fits on the screen
 
 Check [whether the list and the member description are complete](01-Remote-capabilities/09-Continuing-a-short-list.md). On return, distinguish continuing the same inquiry from searching again under a changed catalogue.
+
+## A notice refers to a figure that has changed again
+
+Open [the actual event and the latest permitted disposition](03-Notification-disclosure/04-A-correction-after-an-earlier-notice.md). A grouped warning can describe several changes while leaving an earlier reader's copy unresolved.

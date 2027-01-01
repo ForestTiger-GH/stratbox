@@ -64,3 +64,7 @@ Before replacing entries, check [which projection, assumptions and dates would r
 ## What did the search change?
 
 If the author finds a new quarterly amount, [distinguish a citation, proposed entry, input and evaluation](02-Facts-and-calculations/28-Using-a-series-found-in-search.md). The correction can change the sign of a forecast error without changing the amount originally issued.
+
+## What happens if the outcome changes twice?
+
+Compare [a fixed first-release score with one that follows revisions](02-Facts-and-calculations/29-When-a-revised-outcome-needs-review.md). A later outcome can restore the original error without cancelling a review of an intervening statement.

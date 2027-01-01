@@ -48,3 +48,7 @@ Check [which work the host accepted and what it still owes](03-Case-and-job-outc
 ## Can the reader continue the search?
 
 Check [what the permitted list, order, counts and continuation can reveal](02-Participant-authority/05-Authorised-search-and-continuation.md). A small response can require a large read, and a complete list can still contain an incomplete description.
+
+## The source changed between visits
+
+Check [which corrections could be detected and qualified in time](03-Case-and-job-outcomes/13-Detection-and-qualification-deadlines.md) and [what the service owes after a missed visit](03-Case-and-job-outcomes/14-The-duty-after-a-missed-visit.md). A recovered copy can answer the historical question while leaving the deadline missed.
