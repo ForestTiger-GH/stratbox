@@ -1,0 +1,19 @@
+# Which participant still has power to act?
+
+Work 24 under DEC-409 at 82260bba8d1ed41dcca4eb748f102a522d286163. Apply architecture/ENDO-100 and the What of DEC-403. Establish the missing host, session, mandate and general disclosure contributions to the admitted client journey. Use coverage/ENDO-004–005,020–021,047 and their exact assignment rows, VRF-343–347 and the cases below. Limit the target to a supported environment with the proposed offers. No live platform, authority, import or transport assertion.
+
+## 1. Who still owes an account?
+
+Engine 01/01 A1–A2 realize EA-01–02 and LG-02 for the owner and operator. A3–A5 cover LG-01,03–08 for the foreground participant. A6–A8 cover WH-01–08 for the two managed installations. Retain the distinct cases of SYN-100,137,151,205–206,241–242, Engine Science 01/01–02,02/01,06,09 and Desktop Science 02/06. The direct evaluator owns no application history. A local application can end while a separately committed action remains possible. An independent host has a duty to account after all connecting applications leave. A single foreground process with a second view would reduce coordination but fails the distinct-installation and independent hosted cases. Preserve AppDock activation as an independent condition. A host operator cannot infer the membership of a participant from that event.
+
+## 2. What can be done without Desktop?
+
+Engine 02/01 A1–A2 supply WB-01,03–04 and ID-01–02. A3–A4 use WB-02,05–06 and EA-08. A5–A8 supply ID-03–08 and WB-07–08 for overlapping sessions and withdrawal. Apply SYN-043,097,100–101,155,161,198,200,207–209 under ENDO-020, Engine Science 01/09,02/03–04 and Mobile Science 01/01–03,02/01. A report-only site would permit inspection but fail the order and return. Session-bound activity would lose a host obligation at expiry. Keep this use of EA-08 with the browser's stop and resulting account. The separate work of resolving a group withdrawal and outstanding effects remains due. Preserve the observed client restrictions in coverage/ENDO-056–057.
+
+## 3. What can the actual actor change or expose?
+
+Engine 02/02 A1–A3 supply DA-01–04. A4–A6 supply DA-05–08. Use SYN-024,043,155,192–193,207,242, Forecast Science 03/01,04,06 and Plugins Science 01/04. A standing mandate can avoid repeated confirmation when all required terms are covered. Combining permissive fragments would authorize a prohibited destination. One physical cost may produce two independent allowance entries. An authorized transfer and advisory request have different consequences for the same late reply.
+
+Engine 02/03 A1–A4 supply AX-01–08. A5–A7 supply FL-01–08 for results, shared notices, investigator access and separate registration. Use SYN-043,098–099,137,155,161,198,206–207,210–211,241–243, Engine Science 01/05,09,02/02–04 and Mobile Science 02/01,03 under ENDO-020. The two repeated references AX-03,05 extend combined exposure and recipient checks beyond Engine 04/02. Keep one account of possible disclosures. Applying restrictions after selecting the page leaks hidden membership. A shared full log would simplify support while crossing the permitted audience. Establishing one required record can be a condition for acting. A receipt can instead be needed afterwards to substantiate success. Loss of optional reporting changes neither.
+
+The four procedures leave deployment, storage choice and later allocation separate. Each marks FIXED behavior and BOUNDED_OPEN variants with maintenance tests. Keep host recovery and actual transfer, broader user interaction, review decision, analytical, work and supplier duties outside these specific uses. All 59 links to numbered duties have their actual destinations. The full check covers 675 files and 4,931 links with 1,032 fragment uses. Return for separate challenge. Reopen for changed host offer, lifetime, authority, retention, delegated variation, combined evidence or support access.

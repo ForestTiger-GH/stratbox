@@ -2,6 +2,10 @@
 
 ## Target procedures
 
+[Choose the responsible application](01-Host-startup-and-attachment/01-Choosing-the-application-authority.md) for a local case or two managed Windows installations. [Use a browser without Desktop](02-Web-access-and-sessions/01-Working-through-a-browser.md) when the host supports the Web offer.
+
+[Check the actual mandate](02-Web-access-and-sessions/02-Checking-a-delegated-action.md) before a delegate or machine acts. [Limit what a result or failure report discloses](02-Web-access-and-sessions/03-Releasing-results-and-failure-evidence.md) when another reader or support participant joins.
+
 [Submit a task in the right chat](03-Submission-and-supervision/01-Accepting-work-in-a-chat.md) and distinguish a second transmission from a new order. If an analysis needs no application history, [check what the caller can keep directly](../01-Stratbox/01-Discovery-and-preparation/09-Preparing-an-analytical-request.md).
 
 [Recover a missing admission reply](04-Outcome-recovery/01-Recovering-an-unanswered-submission.md) or determine which changes a returning client can use. If the request included delivery, [settle the recipient effect](../06-Plugins/03-Replacement-and-cleanup/01-Settling-an-uncertain-effect.md).

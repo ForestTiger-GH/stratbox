@@ -43,3 +43,5 @@ For the proposed independent Forecast package, [start with an authored position]
 To continue on another client, [leave the Windows workspace](04-Desktop/05-Host-attachment/01-Leaving-and-rejoining-a-host.md) and [locate the original request on Android](05-Mobile/01-Session-and-refresh/01-Opening-a-remote-request.md) where the host supports both. The [Mobile guide](05-Mobile/) includes a bounded calculation.
 
 For a review across devices, [preserve the precise question](03-Engine/04-Outcome-recovery/02-Resuming-one-question-on-another-client.md), [check its evidence on Windows](04-Desktop/05-Host-attachment/02-Opening-the-referenced-evidence.md) and [return to the same assignment on Android](05-Mobile/02-Background-and-resume/01-Continuing-a-review-on-Windows.md).
+
+For Engine, [choose the application lifetime](03-Engine/01-Host-startup-and-attachment/01-Choosing-the-application-authority.md), [work through a browser](03-Engine/02-Web-access-and-sessions/01-Working-through-a-browser.md) and [check the power to act for another person](03-Engine/02-Web-access-and-sessions/02-Checking-a-delegated-action.md).
