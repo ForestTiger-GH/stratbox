@@ -2,8 +2,8 @@
 
 - Status ACTIVE
 - Stage CURRENT_STUDY
-- Phase Work in flight, cost and retained authority
-- Subject Stratbox with execution and analytical callers
+- Phase Notebook request, pin and saved result
+- Subject Stratbox with analytical clients
 - Work 06, CURRENT_STATE_BOUNDED_STUDY
 - Practice Analysis & Modeling
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 044.
@@ -24,11 +24,11 @@ Coverage/ENDO-005–017 bind the first 556 obligations including QI-1. Retain DE
 
 SYN-235,236, coverage/SRC-258,259 and synthesis/EVD-064–068 establish the three routes and cross-book challenges. Keys 191–197 are in EVD-065,067. For Current How 06/04 at e20bb0e0 use VRF-265, verification/EVD-044 and DEC-243. A strict refusal, partial result missing from successful history and committed product without a run receipt have different recovery routes.
 
-Coverage/ENDO-018 binds EQ, PM, RG, GC, MK, CT, WR, VE and EC under DEC-243. Nine proposed definitions add 73 obligations for 629 total. Preserve the fixed 118 national row identities, separate required and conditional extensions, source dates, 103 reporting rows, 947,337 regional and 13,100 national obligations in the defined example, plus disclosure, partial and handoff limits. Use the verified publication at 76ca4465 within VRF-266 and DEC-244. It does not settle the work a caller authorized or joint What. Under DEC-244 use SYN-237 with coverage/SRC-260 to separate historical intent and current capability. Seven individual tasks and the additional regional client explain the count difference. Scope, pin and actual consumption remain to test. SYN-238 accounts for the stricter and looser readings of 121.210, the five-goal example, provider selection, conditional preview and reuse. Preserve DEC-221 and DEC-243. SYN-239 distinguishes the five and six cell claims, worker, lease, batch and byte counts, cost and recovery. Use coverage/SRC-263 at eab9778e for the four current questions and keys 1–225.
+Coverage/ENDO-018 binds EQ, PM, RG, GC, MK, CT, WR, VE and EC under DEC-243. Nine proposed definitions add 73 obligations for 629 total. Preserve the fixed 118 national row identities, separate required and conditional extensions, source dates, 103 reporting rows, 947,337 regional and 13,100 national obligations in the defined example, plus disclosure, partial and handoff limits. Use the verified publication at 76ca4465 within VRF-266 and DEC-244. It does not settle the work a caller authorized or joint What. Under DEC-244 use SYN-237 with coverage/SRC-260 to separate historical intent and current capability. Seven individual tasks and the additional regional client explain the count difference. Scope, pin and actual consumption remain to test. SYN-238 accounts for the stricter and looser readings of 121.210, the five-goal example, provider selection, conditional preview and reuse. Preserve DEC-221 and DEC-243. SYN-239 distinguishes the five and six cell claims, worker, lease, batch and byte counts, cost and recovery. Use coverage/SRC-263 at eab9778e for the four current questions and keys 1–225. Study C in synthesis/EVD-069 at ae97e7ac distinguishes the twelve-worker request, eight-job archiver batch and conditional two-slot wrapper. Keep the zero weight, withdrawn consumer and reconstructed manifest cases.
 
 ## Next action
 
-Study C of coverage/SRC-263 against SYN-239. Trace admission and release including zero weight, other consumers, queued jobs, interrupted observation and timing. Continue D, A and B before Work 10 under DEC-244.
+Study D of coverage/SRC-263 at eab9778e. Compare the eight clients as data with the builder, pinned source, actual delegates and expected failures. Resolve the cell count, review, reopen and offered file. Continue A and B before Work 10 under DEC-244.
 
 ## Open routes
 
