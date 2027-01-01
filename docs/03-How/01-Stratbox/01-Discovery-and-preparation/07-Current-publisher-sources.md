@@ -103,4 +103,6 @@ Inspect `box.sources.descriptor(source_id, snapshot=snap)` for the kind and purp
 
 For a specific target use `box.sources.readiness(source_id, snapshot=snap, limit=10)`. Inspect the rows and pass the returned `next_cursor` as `after` until it is `None`. If the projection is shortened, reduce the page size or increase the permitted byte budget before relying on the continuation. This call accepts 1 through 1,000 rows per page. Changing the snapshot, target, supplied facts or evidence requires starting again. Keep the occurrence on each row. A publication nested in a record can have separate evidence.
 
+In a saved readiness report, [distinguish the binding from the number of checks on it](../05-Execution-and-evidence/11-Current-qualification-reports.md#4-what-did-the-input-establish).
+
 A declared method can be present while its required environment is unavailable. A controlled check can pass because the method correctly refused the input. Read the execution outcome, scope, material and qualification before extending any conclusion to other dates. [Check the actual provider operation](../../06-Plugins/01-Discovery-and-activation/02-Current-provider-operation-checks.md) and [review possible writes](03-Current-series-refresh-writes.md) before submitting work.

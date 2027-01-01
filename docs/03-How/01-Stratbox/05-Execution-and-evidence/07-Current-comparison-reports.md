@@ -4,6 +4,8 @@
 
 This guide covers existing reports from the tools at `9340d34e`, Stratbox `26.1229.1437`. The two libraries under comparison can have different revisions. Check the reporting tools separately. Work from permitted copies of the reports, their companions and the original run records. An installed library alone cannot recover them. The steps below require no new execution.
 
+For an assessment of an entire release, [identify which decision the evidence supports](11-Current-qualification-reports.md#1-which-decision-is-this).
+
 ## Contents
 
 1. Recover the evidence used for a verdict.
