@@ -78,6 +78,8 @@ For a supplied workbook or dated file, check [KEP2 monthly rows](07-Monitoring-a
 
 [Check what the standalone SORS example proved](08-Recipient-verification/02-Current-SORS-records.md#what-did-the-standalone-sors-example-prove). [Open a saved SORS result](08-Recipient-verification/02-Current-SORS-records.md). [Verify one table or all six](08-Recipient-verification/02-Current-SORS-records.md#2-one-table-or-the-entire-edition), [compare labels](08-Recipient-verification/02-Current-SORS-records.md#3-matching-execution-labels), [interpret a zero or an exact value](08-Recipient-verification/02-Current-SORS-records.md#5-zero-point-or-unavailable) or [recover after a lost reply](08-Recipient-verification/02-Current-SORS-records.md#6-recovery-after-a-lost-reply).
 
+[Check a conditional SORS balance](08-Recipient-verification/05-Current-SORS-crosswalks.md). Recover [the requested mappings](08-Recipient-verification/05-Current-SORS-crosswalks.md#2-recover-the-requested-scenarios) and [the scenario behind each limit](08-Recipient-verification/05-Current-SORS-crosswalks.md#4-which-scenario-supplied-each-end).
+
 [Compare saved classifier fields](08-Recipient-verification/02-Current-SORS-records.md#classifier-evidence-in-a-saved-table) and [check which classes count as Other](08-Recipient-verification/02-Current-SORS-records.md#two-meanings-of-other) in a SORS result.
 
 [Check competing Frank RG revisions before removal](02-Collection-and-decoding/03-Current-Frank-RG-archives.md#can-a-different-revision-of-the-same-issue-be-removed) or [check the scope of the cell example](08-Recipient-verification/03-Current-Frank-RG-observations.md#what-does-a-successful-cell-example-establish).

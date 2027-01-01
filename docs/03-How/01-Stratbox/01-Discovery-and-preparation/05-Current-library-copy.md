@@ -54,6 +54,8 @@ An implementation identity uses the package version and selected names and bytes
 
 A successful archive comparison means the checked members agreed with the chosen reference folder within that inspection's scope. Check which source supplied the expected list. An earlier folder and an earlier archive can agree perfectly while both lack the later statements. A report that checks only metadata or compatibility answers a narrower question. The Python floor of 3.11 and a successful base import cannot establish availability of the optional readers required for a task.
 
+For the later source, the 1,979 expected package members include 1,951 Python files and 28 other files. The latter cover three shared definitions, eleven declared payloads, [six banking form models](../08-Recipient-verification/01-Current-banking-form-results.md#which-model-supplied-a-form), [four SORS mapping files](../08-Recipient-verification/05-Current-SORS-crosswalks.md#2-recover-the-requested-scenarios), the typing marker and the three methodology files. A count can survive a substitution. Compare exact paths and bytes. A hidden or compiled extra under the archive package prefix can cause a discrepancy even when the source selection ignores it.
+
 When the evidence concerns a notebook, [match its bytes to the reported client](06-Current-notebook-copies.md) before relying on the library comparison. The source archive and qualified archive have different layouts.
 
 ## 4. Recover after a change

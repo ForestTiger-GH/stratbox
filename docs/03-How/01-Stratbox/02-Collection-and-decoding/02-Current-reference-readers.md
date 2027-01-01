@@ -39,6 +39,8 @@ The first call checks the family definition. The last call reads each file marke
 
 The snapshot covers the recognized fields in a fixed order. Reordering the list of files leaves it unchanged. Changing only the declared curator of the alias table can change it even if every file stays identical. The three families here have no top-level publication date. Treat the publisher's date, the effective period of the row and the time of the read as separate questions.
 
+For a full comparison of this edition expect four bank files, three activity files and four geography files in addition to the three definitions. All eleven payloads are marked required. A check of the four historical bank digests and three activity digests leaves geography outside that comparison. For geography the basic definition check requires the alias role. Check the territory, transition and regional display files as well. A fresh import can read display data before an alias lookup. Even with all four files intact, [check the applicable territory and date](#5-geography-and-reporting-rows).
+
 ## 2. Why can a bank appear in a lookup and still be ambiguous?
 
 Start with the registration number as text. Use `resolve_bank_entity` for identification. Pass a new list for the operation. This example continues from §1 and uses a repeated number in the examined workbook.

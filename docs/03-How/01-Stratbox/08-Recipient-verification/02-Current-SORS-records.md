@@ -4,6 +4,8 @@
 
 This guide covers the six local `cbr.sors` tables of corporate debt by region and OKVED2 economic activity in Stratbox `26.1229.1437`, SDK revision `e082529b`. It assumes an available Python library, read permission and access to the original data space. The examples inspect derived records. They require neither the original workbooks nor a solver run.
 
+For a workbook with `Crosswalk_Facts` or a conditional result, [check the scenarios and the limits they support](05-Current-SORS-crosswalks.md). The six tables below answer a separate question.
+
 ## Contents
 
 1. Open a cited edition or deliberately choose the current one.

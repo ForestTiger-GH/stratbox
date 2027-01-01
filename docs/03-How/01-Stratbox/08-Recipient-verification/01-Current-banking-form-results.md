@@ -166,6 +166,12 @@ with DataSpace.read_only(root) as reader:
 
 Check the size from section 1 before loading a large file into memory. The read checks the byte count and digest for that reference. A historical read can use the retained object. A present but changed file can fail verification. Preserve the reference and investigate missing or conflicting material. A similarly named workbook from another run is a different candidate. This check covers one member. Inspect each additional member required for the intended comparison. Even an intact workbook cannot supply an observation excluded from the history.
 
+### Which model supplied a form?
+
+For the package at `9340d34e`, the six model files contain 128 ordered positions. Forms 101, 102 and 123 have 11, 8 and 3 formula rows. Forms 135, 802 and 805 have 13, 86 and 7 direct rows. Check the file for the selected form. A catalogue built from the files found can pass with a missing form.
+
+For a calculation claim, inspect the retained input lineage, model bytes and selection. Where the calculation supplies a qualification, compare `model_identity` and `selection_identity` with that evidence. Check row counts, absent subjects and the axes actually examined. Complete input coverage can still leave the calculation unknown when the operands lack the required support. A workbook digest alone cannot resolve this.
+
 ### Which source field explains a blank in form 802?
 
 For form 802, `REGN` in the workbook identifies a **banking group**. The amount is a stock on the exact reporting date. Two such stocks cannot tell you gross lending during the quarter. Follow these steps for total assets of group 7 on 1 April 2026. Substitute the actual selection and day throughout.
