@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage KNOWLEDGE_ARCHITECTURE
-- Phase Accepted the five current reader paths for assembly
-- Subject Current SDK callers, notebooks and interrupted work
-- Work 04, WORK_STATE_RECONCILIATION_AND_ROUTING
-- Practice Engineering Planning & Work Coordination
+- Stage HOW
+- Phase Assembled the five current reader procedures under DEC-266
+- Subject Analytical requests, trials and two recovery paths
+- Work 15, CURRENT_HOW_ASSEMBLY_AND_RECONSTRUCTION
+- Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 045.
 
 ## Established
@@ -26,11 +26,11 @@ For Engine and Windows use coverage/ENDO-020–023 and SRC-264–267 with SYN-24
 
 For Forecast retain coverage/SRC-268, synthesis/EVD-075, SYN-246, DEC-257–259, architecture/ENDO-096, VRF-276–277 and verification/EVD-046. Use coverage/EVD-025 at fc5f71bb within the current author and panel limits. Coverage/ENDO-027–028 bind the 192 document and calculation duties at eceb41ca and a1206848 within VRF-278–279 and DEC-260–261. Coverage/ENDO-029 binds fifteen definitions on optional factual use, evaluation and shared selections with 120 more obligations for 1,709. Use 457f285d within VRF-280 and DEC-262. Coverage/ENDO-030 binds fourteen definitions on review, decisions and rights with 112 more obligations for 1,821. VRF-281 returns the first evidence cell in AG-05 at f1706bd6. No set admission at that edition. Coverage/ENDO-031 corrects that one contrast at d1b68a63. Use the corrected set only within VRF-282 and DEC-263. Coverage/ENDO-032 binds fifteen definitions on continuity, issue, mailing, extraction and handover with 120 more obligations for 1,941. Use 94f4a756 within VRF-283 and DEC-264.
 
-Use sources/SRC-045 with coverage/SRC-175,269–272 and SYN-247–251 for G025. Keep both rejected plans, the lost criterion trace and the group boundary. DEC-265 limits reuse to the historical comparison. Architecture/ENDO-097 separates the four version questions into five current reader decisions including standalone recovery. Use aad7aad0 within VRF-284 and DEC-266 for placement only.
+Use sources/SRC-045 with coverage/SRC-175,269–272 and SYN-247–251 for G025. Keep both rejected plans, the lost criterion trace and the group boundary. DEC-265 limits reuse to the historical comparison. Architecture/ENDO-097 separates the four version questions into five current reader decisions including standalone recovery. Use aad7aad0 within VRF-284 and DEC-266 for placement only. Coverage/EVD-026 binds the five new guides and three navigation edits. Verify before reliance.
 
 ## Next action
 
-Use 15 under DEC-266 for architecture/ENDO-097 and the three reading entries. Bind the exact current claims and follow-up checks before 18 and 19.
+Use 18 on the exact edition in coverage/EVD-026, then 19 for the five entry decisions with and without the adjacent guidance. Decide under 04.
 
 ## Open routes
 

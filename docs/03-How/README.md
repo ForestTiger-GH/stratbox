@@ -2,6 +2,9 @@
 
 ## Current behavior
 
+- [Direct series refresh](01-Stratbox/01-Discovery-and-preparation/03-Current-series-refresh-writes.md) identifies the dataset sent to each writer. [Managed submission](01-Stratbox/01-Discovery-and-preparation/04-Current-review-and-submission.md) explains which reviewed choices can change.
+- [Trial notebook steps](01-Stratbox/05-Execution-and-evidence/04-Current-notebook-steps.md) distinguish manual intake, calculation and receiving files.
+- [A managed source batch](01-Stratbox/07-Monitoring-and-recovery/05-Current-source-batch-recovery.md) can have gaps in its child receipts. [A standalone workspace](01-Stratbox/07-Monitoring-and-recovery/06-Current-workspace-result-recovery.md) can recover a workbook while losing the timing details.
 - [Managed regional books](01-Stratbox/06-Edition-and-delivery/04-Current-regional-period-books.md) show how three downloads can carry a partial result and where to recover the exact edition.
 - [FNS register panels and file offers](01-Stratbox/06-Edition-and-delivery/03-Current-register-panel-and-file-offers.md) explain why a ZIP can succeed after a table save fails and how to check the retained file.
 - [Windows scenario forms](04-Desktop/03-Editing-and-inspection/02-Current-scenario-forms.md) explain when a selection changes before submission and why a cleared territory can reappear.

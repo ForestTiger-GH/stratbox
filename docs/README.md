@@ -10,6 +10,10 @@ Start with [the proposed product obligations](02-What/) to compare an independen
 
 ## Recovering local work
 
+Before starting again, [check which dataset a refresh saves](03-How/01-Stratbox/01-Discovery-and-preparation/03-Current-series-refresh-writes.md), [whether a managed review can be submitted](03-How/01-Stratbox/01-Discovery-and-preparation/04-Current-review-and-submission.md) or [which notebook step can repeat a transfer](03-How/01-Stratbox/05-Execution-and-evidence/04-Current-notebook-steps.md).
+
+After an interruption, [find the missing member of a source batch](03-How/01-Stratbox/07-Monitoring-and-recovery/05-Current-source-batch-recovery.md) or [check whether opening a standalone result can change the manifest](03-How/01-Stratbox/07-Monitoring-and-recovery/06-Current-workspace-result-recovery.md).
+
 [Check the forecast selected in Windows](03-How/04-Desktop/03-Editing-and-inspection/01-Current-forecast-editor.md). The draft can show 115 while the selected revision still exports 110. Both buttons can replace an existing file.
 
 [Check a forecast edit before saving](03-How/02-Forecast/01-Import-and-comparison/01-Current-clipboard-and-draft-edits.md). Two drafts can have the same version while the same proposed balance raises one and lowers the other.
