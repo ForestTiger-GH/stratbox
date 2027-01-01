@@ -1,0 +1,5 @@
+# Route the new component comparisons
+
+Work 04 under DEC-333–334. Accept synthesis/EVD-084 for the eight bounded current comparisons. Preserve the difference between helper capability and exposed choices. Use the existing SYN-001 contracts for IN-0115. U receives the competing selections and their intended recipients. M and V receive the exact population and dating, O the necessary verification work, H and B the busy, authority and visibility distinctions, E and F the handoff and absence of an implicit forecast effect. Reuse earlier claims only in scope. No new theme needed to handle the reported cases.
+
+Return through 11,12 and 10 for the complete text. Test the grouping for exactness and its limits, sparse cases, another edition, a rejected extra member, a late reply, the revised chart, the header and the limits of the demonstration. Map the sixteen situations. Decide which parts need article work after comparing the actual Science and What owners. The existing user guide return in DEC-334 stands.
