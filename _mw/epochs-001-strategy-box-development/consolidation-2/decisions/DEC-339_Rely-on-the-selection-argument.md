@@ -1,0 +1,5 @@
+# Rely on the selection argument for the chat decisions
+
+Work 04 under DEC-338. Accept the extension at 593d61753d754b5460f670d0c113e814c79d47b4 for the scientific use of DEC-215 within VRF-312. Keep the previous limitations on source conservation, empirical user comparisons, competence and execution. Preserve the difference between selecting exactly the intended members and obtaining a complete answer.
+
+Apply architecture/ENDO-095–097 and the existing subject structure to two related Desktop What decisions under 17. From SYN-292 §§1–3 give the user a direct path to the Universe choice across the two entrances and a way to distinguish the next draft, earlier table or chart and separately continuing task. Verify the proposed placement against actual existing owners before formation. Keep cross-subject ownership, versioned observations and the alternative layouts separate. Include all sixteen situations and the changed-authority case in 18 without Science. Keep current Universe scope and the remaining performance comparisons as the next returns. No general What or target How approval.
