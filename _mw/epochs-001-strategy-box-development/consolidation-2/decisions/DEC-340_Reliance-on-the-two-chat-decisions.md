@@ -1,0 +1,5 @@
+# Rely on the two chat decisions within scope
+
+Work 04 under DEC-339. Accept UV-1 and CJ-1 and the five entry changes at 15e920c73dc575f93e2ca94fcccd77c8922ec32a within VRF-313. Keep the two distinct entry routes, proposed wide arrangement with alternatives, direct controls, connection limits and terms of reuse. No fixed sidebar width, proof of real usability, new transport or present application claim. All sixteen R29 situations now have an explicit reading and counterexample. Retain the original studies and limits. Continue the What reconciliation.
+
+For the versioned guide use 05–06 with synthesis/EVD-084 §1. Check public access, accepted pins and columns, failure order, earlier readers and actual tests before placement. A reader needs to distinguish an exact Universe selection, page, stream and export against the direct owners. Return the Windows strip question to the existing current Desktop guide if its meaning is already clear. Keep the G028 and G040 comparisons of DEC-332 and source returns of DEC-327 active. No target How expansion.
