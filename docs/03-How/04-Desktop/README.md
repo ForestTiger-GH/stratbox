@@ -16,6 +16,8 @@ Before switching tasks, [check which edits can disappear](03-Editing-and-inspect
 
 If Settings and the open tab disagree, [check which control saved last](03-Editing-and-inspection/02-Current-scenario-forms.md#4-why-does-settings-show-another-tab). To investigate an earlier change, [locate the right preferences file](03-Editing-and-inspection/02-Current-scenario-forms.md#5-which-settings-file-belongs-to-this-window) before reopening Desktop.
 
+If a choice reappeared after a save failed, [check what else wrote the file](03-Editing-and-inspection/02-Current-scenario-forms.md#why-did-my-choice-survive-a-failed-save) before changing filters. After an interrupted exit, [check the order of the saves](04-Local-history-and-restart/01-Current-local-continuity.md#what-survived-an-interrupted-close) before reopening.
+
 ## Selecting and following a case
 
 If you can see an old case, [check which scenario would run now](04-Local-history-and-restart/01-Current-local-continuity.md#before-using-the-run-arrow). The bottom card can name a different task.

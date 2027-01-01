@@ -10,7 +10,7 @@ This guide describes the local window in Strategy Box Windows `0.2.1` at `152986
 2. Check regional scope after leaving a form.
 3. Recover from an incomplete edit or a refused submission.
 4. Understand what Settings changes in the open window.
-5. Find the right copy of the saved preferences.
+5. Find the right copy of the saved preferences and check what survived a failed save.
 
 ## 1. Which form will the arrow use?
 
@@ -81,11 +81,25 @@ For operators with permission to inspect local records, preserve the relevant co
 
 A missing file can be created with defaults. An existing unreadable file, invalid JSON or a top-level value other than an object can stop startup. Bad numeric settings can also prevent loading. Preserve the original and confirm a known usable copy with the environment owner before any recovery. Deleting the file can discard the very evidence you need.
 
+**A launch can change the evidence.** The window can save its start mode and selected scenario while it is still being built. Even a readable file can cause startup to fail if Desktop cannot write it back. The absence of a window tells you little about the previous run.
+
 Look for `last_scenario_id` and the matching entry in `scenario_form_values`. The selection and the forms have separate fallback rules. A missing or empty selection can fall back to `last_operation_id`. An empty scenario dictionary still takes precedence over `operation_form_values`. The older dictionary is used only if the scenario dictionary is absent or has the wrong type. A bare operation key gains the prefix `scenario.atomic.`. If two dictionaries under different keys then refer to one scenario, the later entry in the chosen map wins.
 
 Check the field types in a preserved copy. The Boolean `false` clears a checkbox. The text `"false"` can turn it on. An unknown escrow format can leave the initial **ZIP** choice in place. Inspect the option to include originals before sharing anything.
 
 Desktop writes the whole preferences file from memory. Another window with an older copy could overwrite a later choice if both write there. A partial write can leave the file unreadable. Use the original case, input edition and delivery evidence for a past result. Reconstruct the intended next form separately.
+
+### Why did my choice survive a failed save?
+
+Suppose the saved start tab is **Case**. In Settings you select **Parameters** and the save fails. Before trying another control, note the visible choice, the time and which window you used. If the stored choice matters, ask an authorized operator to preserve the file first. The following possibilities explain an earlier incident. Trying them on the original can replace the evidence.
+
+| Sequence | What a later reader can find |
+| --- | --- |
+| The save stops before it changes the file. | The file still says `case`. The open window can already hold `parameters` as its preference while showing a different tab. |
+| The same window stays usable. Storage recovers and a change to the **Running** filter saves successfully. | That write can carry `parameters` into `shell.right_inspector_tab` along with `running` in `chat.filter_mode`. Finding both values later cannot tell you when the tab choice first reached the file. |
+| The write stops after replacing only part of the text. | Desktop can fail to read the file on the next launch. Treat both the earlier value and the intended change as unconfirmed until you have a usable copy. |
+
+**Window size has different timing.** If the saved width was 1,440 and you resize to 1,777, a filter change before closing can still save 1,440. Desktop reads the current dimensions for the [save during closure](../04-Local-history-and-restart/01-Current-local-continuity.md#what-survived-an-interrupted-close). On startup it requests the dimensions in the loaded settings. A missing width can also give the default of 1,440. The size on screen alone cannot identify which file was used.
 
 ## Related reading
 

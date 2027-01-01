@@ -14,6 +14,7 @@ This guide covers local foreground work in Strategy Box Windows `0.2.1` at `4348
 3. Case identity, progress and loss of the live view.
    Locate the separate checks for assignments, participants, Unread and background notices.
 4. Cancellation and the effect of closing the window.
+   Check which records survived an interrupted close.
 5. Restart, interrupted cases and missing references.
    Check a failed case that still shows a running step.
    Trace a workbook that remains after the case disappears.
@@ -150,9 +151,9 @@ Desktop can receive a workbook even if the later archive step fails. A partial a
 
 ## 3. Case identity and lost observation
 
-If you still see the case, take note of its details before starting a search. A filter click can move you away from it.
+If you still see the case, take note of its details before starting a search. A filter click can move you away from it and [save other settings](../03-Editing-and-inspection/02-Current-scenario-forms.md#why-did-my-choice-survive-a-failed-save). For read-only investigation, use a preserved, authorized copy of the history and settings before interacting with the window.
 
-Start with **All** in the top bar. This removes status restrictions but can still filter by the author selected in **Participants** on the left. Check the original participant. For your own work **Mine** uses the current user ID and can show nothing when that ID is unknown. Match the scenario, time and author, then check the run ID where available.
+For a live search with permission to change preferences, start with **All** in the top bar. This removes status restrictions but can still filter by the author selected in **Participants** on the left. Check the original participant. For your own work **Mine** uses the current user ID and can show nothing when that ID is unknown. Match the scenario, time and author, then check the run ID where available.
 
 **Running** includes prepared, queued and running cases. A warning can disappear from that list. **Success** includes warnings and successful cases together. **Errors** selects failed cases only. **Unread** tests a stored flag. Opening the card alone does not establish a change to that flag. Always inspect the actual outcome.
 
@@ -211,7 +212,16 @@ For a deliberate stop, select the running case and use its cancellation control.
 
 The worker can stop before the step or after preflight and before submission. After submission it forwards a pending request once in the polling loop and keeps looking for a result. The handle can already be finished. Wait for the final outcome. A cancelled run can retain confirmed files. Check those files before interpreting the effect or starting a replacement.
 
-**Closing a busy window requests cancellation too.** The window stops accepting work, defers close while the worker is busy and tries again when idle. This can act before a case cancellation button appears. Client shutdown requests cancellation of remaining active handles and waits for their results. Normal close saves local history. There is no fixed time bound here. Forced termination can bypass both the wait and the save. Treat the next launch as recovery.
+**Closing a busy window requests cancellation too.** The window stops accepting work, defers close while the worker is busy and tries again when idle. This can act before a case cancellation button appears. Client shutdown requests cancellation of remaining active handles and waits for their results. A busy first close returns before the window saves its size or history. There is no fixed time bound here. Forced termination can bypass both the wait and the save. Treat the next launch as recovery.
+
+### What survived an interrupted close?
+
+**Check the case even if the window size was saved.** When the window can close, it first closes the execution client if present. It then saves the current dimensions with the other preferences. Only after that does it write local history.
+
+- If the preference save raises an error, this close attempt stops before the history writes. A previous update may already have saved the case.
+- If the preferences are saved, Desktop writes the cases first, then events, artifacts, logs and assignments in separate files. A new case beside an old event list is possible if the second replacement fails. A recent settings file gives no assurance that any list is current.
+
+After an unexpected exit, ask an authorized operator to preserve the available history and [check the settings file](../03-Editing-and-inspection/02-Current-scenario-forms.md#5-which-settings-file-belongs-to-this-window) before reopening. Use [the original run](#5-restart-and-interrupted-history) and [the delivered files](#6-result-coverage-and-file-handoff) to decide what happened before considering another request.
 
 ### Did the stop reach the calculation?
 
@@ -228,9 +238,9 @@ For a ZIP request, a confirmed workbook can survive cancellation. Check the work
 
 ## 5. Restart and interrupted history
 
-Return to the same authorized environment and output location. If managed startup stops before the window opens, check §1 first. That refusal leaves the earlier outcome unresolved. On startup Desktop loads its local case, event, artifact, log and assignment lists. It checks queued and running cases and any case with an interrupted execution view. **This is a result lookup.** It does not resume a thread or submit a replacement.
+If you need to explain an interrupted save, preserve the available records [before reopening or changing filters](#what-survived-an-interrupted-close). Return to the same authorized environment and output location. If managed startup stops before the window opens, check §1 first. That refusal leaves the earlier outcome unresolved. On startup Desktop loads its local case, event, artifact, log and assignment lists. It checks queued and running cases and any case with an interrupted execution view. **This is a result lookup.** It does not resume a thread or submit a replacement.
 
-If the card has disappeared, switch the saved top filter to **All** and check the author selected in **Participants**. Match the original scenario, time and run ID if known. A case that changed from running to warning can now appear under **Success** and be absent under both **Running** and **Errors**. Its presence there gives no assurance of a successful run.
+If a card is missing and you may change preferences, switch the top filter to **All** and check the author selected in **Participants**. Match the original scenario, time and run ID if known. A case that changed from running to warning can now appear under **Success** and be absent under both **Running** and **Errors**. Its presence there gives no assurance of a successful run.
 
 | Lookup condition | Recorded result | Safe response |
 | --- | --- | --- |
