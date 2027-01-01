@@ -280,6 +280,8 @@ Attempt 17 reports a difference of +10 for the second quarter. Attempt 18 is che
 4. [Test the correction to March](01-Stratbox/01-Economic-measurement/01-Quarterly-flows-from-cumulative-amounts.md) against the basis of June. A revised difference of −20 needs that comparison. For an earlier forecast, [recover what was available at the time](01-Stratbox/02-Publication-and-vintage-evidence/01-Information-available-at-a-cutoff.md). Before issuing anything, distinguish [the scope of a review](02-Forecast/03-Revision-and-agreement-semantics/01-Scope-of-a-review-decision.md), [present permission](05-Mobile/02-Constrained-participation/01-Delayed-notices-and-current-permission.md) and [evidence of delivery by the deadline](03-Engine/01-Authority-and-work-lifetime/05-Delivery-by-a-deadline.md).
 5. Suppose the reader receives both files. The briefing shows 0.1 and 0.2 billion with a difference of 0.0. [Reconcile the labels with the workbook](01-Stratbox/06-Release-and-receipt-evidence/06-Reconciling-a-workbook-and-a-briefing.md) before correcting the figures. Repeat with access only to the rounded comparison.
 
+In a separate inquiry the analyst returns to a chat with six checks and three reports of changes. [Match the results to the requests](04-Desktop/02-Feedback-and-error-recovery/09-Matching-late-results-to-requests.md). Can the reader tell whether the last check to start found a change, even if the last report has three possible owners?
+
 ## Three editions after a failure
 
 The catalogue is gone. Three editions survive and all three transfers are confirmed. The last candidate B lacks a table. Should the briefing show +10 million, −20 million or no comparison?

@@ -76,6 +76,7 @@ A compact activity feed can help a person find a case without exposing every par
 
 ## Related articles
 
+- [Matching late results to requests](09-Matching-late-results-to-requests.md) lets new checks start between reports. Which results can still be identified from order alone?
 - [Coverage of a bounded view](02-Coverage-of-a-bounded-view.md) considers what happened outside the visible page.
 - [Delayed feedback and local history](01-Delayed-feedback-and-local-history.md) explains why local records and a remote answer can diverge.
 - [Quorum and decision thresholds](../../02-Forecast/03-Revision-and-agreement-semantics/03-Quorum-and-decision-thresholds.md) compares valid ballots after establishing the positions.

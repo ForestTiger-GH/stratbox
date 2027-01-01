@@ -23,6 +23,7 @@ A visible result has a subject and an observation time. Check which figures belo
 ## Checking work after a delay
 
 - [What does a late answer establish?](02-Feedback-and-error-recovery/01-Delayed-feedback-and-local-history.md) Trace a return to the same selection, distinguish an unsent edit from an unresolved submission and find the missing event on a complete page of cases.
+- [Which request found a change?](02-Feedback-and-error-recovery/09-Matching-late-results-to-requests.md) Recover one result from six anonymous reports. Choose three inquiries before going offline and test what happens if a start arrives late.
 - [Does a final page prove completeness?](02-Feedback-and-error-recovery/02-Coverage-of-a-bounded-view.md) Find a skipped item when lists share space. Distinguish it from a judgment missing from the record.
 - [Is monitoring still active?](02-Feedback-and-error-recovery/03-Monitoring-evidence-after-restart.md) Compare an earlier notice with a reset switch and a fresh status reply that still shows yesterday's issue.
 - [Which assignment was completed?](02-Feedback-and-error-recovery/04-Assignment-notices-and-completion.md) Follow two identically titled tasks through inspection and completion. Find what an accurate notice omits.

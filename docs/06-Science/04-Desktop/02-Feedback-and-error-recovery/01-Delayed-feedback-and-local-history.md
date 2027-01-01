@@ -24,6 +24,8 @@ An analyst asks for a check of proposal A, moves to B and then returns to A. An 
 
 Matching the item name would accept all four replies as current. Rejecting everything after a focus change would discard the useful answer in F1. The useful comparison is between the subject, revision, proposed action and request at the two visits. If a response belongs to a previous selection, keeping its original context preserves its meaning without attributing it to the active editor.
 
+If two results return to the same chat with their request names missing, first [check which request each result can answer](09-Matching-late-results-to-requests.md). In a complete sequence a later result can have a certain owner even when the first two remain ambiguous.
+
 ## 2. The same text at three stages
 
 Imagine the editor still shows “Use 115” after a delay.
