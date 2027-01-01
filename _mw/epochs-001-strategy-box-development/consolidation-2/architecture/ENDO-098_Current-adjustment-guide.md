@@ -1,0 +1,15 @@
+# Which object did the analyst adjust?
+
+Work 13 under DEC-275 at 37f2f056cad125b88682730c1e84d7e282a9497e. Apply ARCHITECTURE §3, local AGENTS, DEC-088, architecture/ENDO-002 §3,095,097 and DEC-267. Place one versioned Python guide at docs/03-How/01-Stratbox/04-Integration-and-calculation/03-Current-seasonal-adjustment.md. All 86 keys in coverage/SRC-274 and the SDK context in coverage/SRC-263 keys 71,74,77,79,143 agree by object and content at this point. Use synthesis/EVD-077 for the governing decisions. The guide supports an analyst or subsequent reviewer with local data, a prior adjustment or a returned result. No target procedure.
+
+| Starting object | Required decision before proceeding | Contrary evidence to preserve |
+| --- | --- | --- |
+| Source dataset or source-adjusted row | Read the published treatment or prepare one economic series after checking the intended positions. | Selection, multiple grains, projected assessment and missing last observation. |
+| Prepared series | Distinguish the declared action, its checks, actual provider and estimate. | A short identity example can satisfy returned-object checks. A successful count does not settle dates. |
+| Earlier adjustment | Establish what diagnosis alone can check and what reference is missing. | Internally consistent material for a different request. |
+| Table and outcomes | Identify every due group, usable members and limits on an incomplete or repeated attempt. | A result list by itself cannot establish complete membership. |
+| Analysis recipe and intended destination | Decide whether formation can keep the requested calculation. | An adjustment is available but the selected operation exposes no dataset. |
+
+Keep these starts together because each needs the same object and decision boundary and the last two depend on the distinction between adjustment and diagnosis. Discovery 01/01 covers names and inspection for many actions. Quarterly 04/01 uses period conversion with distinct date checks. Retained checks 07/02 concern material already saved. Extending any one of these would bury the other decisions and risk implying checks or custody that do not apply. Preserve these owners and link for their specific uses. From the edition, How and subject entries provide a direct route using adjustment, provider or diagnostic terms. Preserve existing addresses, anchors and target boundaries. Include the current version, actual inputs, permissible next action, stop and recovery limits with no instructions to obtain or run an external program.
+
+Have 14 challenge these starts against the versioned contracts, selection branch, synthetic assertions, absence of an automatic numerical engine in the local factory and output requirements of the recipe. A missed owner returns to 05–06. A mistaken starting role returns to 13. After the routing decision require 15 on the guide, 18 on the result and 19 on reader sufficiency at its actual revision. Reopen on changed defaults, caller evidence, provider role, validation, outputs, scope or a new entrance.
