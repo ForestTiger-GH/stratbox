@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage HOW
-- Phase Exchange report recovery under DEC-376
-- Subject Idle inspection, interrupted capture, historical work and separate copies
-- Work 15, CURRENT_HOW_ASSEMBLY_AND_RECONSTRUCTION
-- Practice Knowledge Engineering & Synthesis
+- Stage VERIFICATION
+- Phase Exchange recovery under DEC-377
+- Subject Listing, writing, silent correction and monthly coverage
+- Work 04, WORK_STATE_RECONCILIATION_AND_ROUTING
+- Practice Engineering Planning & Work Coordination
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, R29 in SRC-047 and 048, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 048.
 
 ## Established
@@ -28,11 +28,11 @@ Coverage/SRC-300–302 and SYN-295–296 under DEC-344–347 distinguish the 72 
 
 Coverage/SRC-303–307, SYN-297–301 and coverage/EVD-034–036 under DEC-349–356 distinguish performance populations, all 456 state memberships and the 120 port positions. VRF-318 admits the bounded use of How 05/07 at 0b9be6f2 through DEC-351. Retain the failure of VRF-319 at 7fadc893 and correction under DEC-355. VRF-320 and verification/EVD-056 support How 05/08 at 7d7a4318 under DEC-356.
 
-Coverage/SRC-308–318 and SYN-302–310 under DEC-357–373 distinguish SDK calls, managed tasks, shared publication, launch settings, spreadsheet and SORS entrances, Frank removal, ZIP populations, 48 examples, clients and applied resources. Use coverage/EVD-037–044, verification/EVD-057–064 and VRF-321–328 at 85cbb967, fa0b37bc, 15f16d38, 910bf47e, 051a04c9, 65c16474, f2798521 and 4197956f for bounded reader decisions. Preserve the order counterexample for individual solve flags and the 2,025 interval cases. Coverage/SRC-319–321 and SYN-311 under DEC-374 separate dependency checks, installed cases, 95 test IDs, 109 selectable sources and four monitored feeds. Coverage/EVD-045 forms Stratbox How 01/07–08 and the reader comparison of installed checks. VRF-329 and verification/EVD-065 admit those uses at 739ff60d under DEC-375 after 4,000 page projections. Coverage/SRC-322–323 and SYN-312 under DEC-376 separate exchange listing, job, file, notice and export. Preserve the shared jobs and inspection effects. Coverage/EVD-046 forms Stratbox How 07/07 with the separate idle inspection and export comparison.
+Coverage/SRC-308–318 and SYN-302–310 under DEC-357–373 distinguish SDK calls, managed tasks, shared publication, launch settings, spreadsheet and SORS entrances, Frank removal, ZIP populations, 48 examples, clients and applied resources. Use coverage/EVD-037–044, verification/EVD-057–064 and VRF-321–328 at 85cbb967, fa0b37bc, 15f16d38, 910bf47e, 051a04c9, 65c16474, f2798521 and 4197956f for bounded reader decisions. Preserve the order counterexample for individual solve flags and the 2,025 interval cases. Coverage/SRC-319–321 and SYN-311 under DEC-374 separate dependency checks, installed cases, 95 test IDs, 109 selectable sources and four monitored feeds. Coverage/EVD-045 forms Stratbox How 01/07–08 and the reader comparison of installed checks. VRF-329 and verification/EVD-065 admit those uses at 739ff60d under DEC-375 after 4,000 page projections. Coverage/SRC-322–323 and SYN-312 under DEC-376 separate exchange listing, job, file, notice and export. Preserve the shared jobs and inspection effects. Coverage/EVD-046 forms Stratbox How 07/07 with the separate idle inspection and export comparison. VRF-330 and verification/EVD-066 admit that comparison at b8cc3947 under DEC-377 after 4,096 saved month sets.
 
 ## Next action
 
-Use 18 and 19 on coverage/EVD-046 under DEC-376. Keep G028 30–59 with the corresponding G040 and historical evidence.
+Use 09 and 05–06 under DEC-377 on G028 30–40 and related G040 and owners. Then 12 and 10. Keep G028 41–59 and the six-subject review.
 
 ## Open routes
 
