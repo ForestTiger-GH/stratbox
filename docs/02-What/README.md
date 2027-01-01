@@ -1,6 +1,6 @@
 # Target obligations
 
-Use these definitions to judge a proposed outcome. They distinguish required product boundaries from proposed choices. The first set covers six products working together and one detailed calculation. It does not establish support in an installed release.
+Use these definitions to judge a proposed outcome. They distinguish required product boundaries from proposed choices. The definitions cover six products working together, selection and reuse of statistical evidence and a detailed quarterly calculation. Support in an installed release requires separate evidence.
 
 ## Choose a question
 
@@ -12,6 +12,10 @@ Use these definitions to judge a proposed outcome. They distinguish required pro
 | Will the next command affect the selected case or the draft I edited? | [Desktop](04-Desktop/) covers Windows choices, confirmation, client exit and local evidence. |
 | Can I decide on a phone when a note is missing? | [Mobile](05-Mobile/) covers remote review, stale notices and the limits of a short view. |
 | Can another provider finish a delivery whose reply was lost? | [Plugins](06-Plugins/) covers optional services, grants, uncertain effects and custody. |
+
+## Which data can I reuse?
+
+[Find a series](01-Stratbox/04-Data-identity-and-reuse/05-Finding-and-fixing-a-series.md) and [check the historical issue](01-Stratbox/04-Data-identity-and-reuse/04-Issue-selection-and-historical-use.md). Choose between [a direct workbook and an integrated edition](01-Stratbox/04-Data-identity-and-reuse/01-Statistical-positions-and-permitted-routes.md#2-which-route-is-permitted). For a handover, check [the context that travels with an extract](01-Stratbox/04-Data-identity-and-reuse/02-Compact-records-and-detached-extracts.md#5-what-follows-the-extract) and [the query a different engine must preserve](01-Stratbox/04-Data-identity-and-reuse/03-Harmonised-Universe-editions.md#3-what-the-query-must-preserve).
 
 ## Follow one correction
 

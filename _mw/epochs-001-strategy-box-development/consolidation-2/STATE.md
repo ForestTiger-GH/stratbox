@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage WHAT
-- Phase Specify which statistical selection remains usable
-- Subject Five data identity and reuse questions for direct and represented callers
-- Work 17, TARGET_WHAT_ASSEMBLY
-- Practice Systems Engineering & Design
+- Stage VERIFICATION
+- Phase Challenge the data definitions in What
+- Subject Selection before calculation and after handover
+- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
+- Practice Evaluation, Verification & Challenge
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 044.
 
 ## Established
@@ -26,9 +26,11 @@ SRC-248 and SYN-212,213 add five historical witnesses and the joint basis challe
 
 SYN-214 and DEC-218 separate selection, survival, equivalence and permission. Use DEC-218 for the physical bindings under 01-Stratbox/04-Data-identity-and-reuse.
 
+Coverage/ENDO-006 and the five data definitions add SP-01–07, CR-01–08, UE-01–10, IS-01–08 and FS-01–08. The candidate must still answer the source-derived challenges and preserve the other definitions.
+
 ## Next action
 
-Reconstruct the DEC-218 population from the direct owners including DEC-043,045, the established core and Science tests, then form the five linked definitions against the admitted contract. Compare extraction, query substitution, revision, access and joint failure. Return the exact candidate to 18.
+At the exact five-article publication, reconstruct the expected scopes in DEC-218 and coverage/ENDO-006. Challenge the 41 obligations against the other 48 with only What visible. Check correction, issue eligibility, direct routes, detached evidence, complete admission and replacement. Return findings to 17 or a bounded verdict to 04.
 
 ## Open routes
 
