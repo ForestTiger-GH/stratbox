@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Challenge the nine economic book definitions
-- Subject Stratbox What 01,03,04,05 with the other five subjects
-- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
-- Practice Evaluation, Verification & Challenge
+- Stage SYNTHESIS
+- Phase Analytical requests and effects under SYN-001 O
+- Subject Stratbox with Engine, clients and optional providers
+- Work 12, THEMATIC_RESEARCH_SYNTHESIS
+- Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 044.
 
 ## Established
@@ -24,11 +24,11 @@ Coverage/ENDO-005–017 bind the first 556 obligations including QI-1. Retain DE
 
 SYN-235,236, coverage/SRC-258,259 and synthesis/EVD-064–068 establish the three routes and cross-book challenges. Keys 191–197 are in EVD-065,067. For Current How 06/04 at e20bb0e0 use VRF-265, verification/EVD-044 and DEC-243. A strict refusal, partial result missing from successful history and committed product without a run receipt have different recovery routes.
 
-Coverage/ENDO-018 binds EQ, PM, RG, GC, MK, CT, WR, VE and EC under DEC-243. Nine proposed definitions add 73 obligations for 629 total. Preserve the fixed 118 national row identities, separate required and conditional extensions, source dates, 103 reporting rows, 947,337 regional and 13,100 national obligations in the defined example, plus disclosure, partial and handoff limits.
+Coverage/ENDO-018 binds EQ, PM, RG, GC, MK, CT, WR, VE and EC under DEC-243. Nine proposed definitions add 73 obligations for 629 total. Preserve the fixed 118 national row identities, separate required and conditional extensions, source dates, 103 reporting rows, 947,337 regional and 13,100 national obligations in the defined example, plus disclosure, partial and handoff limits. Use the verified publication at 76ca4465 within VRF-266 and DEC-244. It does not settle the work a caller authorized or joint What.
 
 ## Next action
 
-Under DEC-243 and coverage/ENDO-018 verify the issued articles without Science. Challenge all keys, reconstruct the expected sets and compare eligibility, transferred amounts, reading and lost effects. Reconcile under 04 before further What.
+Under DEC-244 compare G025 18,118,127,147,168–170,172,174 at the SRC-036 cut with the named earlier syntheses. Separate advertised capability, authority, acceptance and evidence. Continue O to direct comparison and challenge.
 
 ## Open routes
 
