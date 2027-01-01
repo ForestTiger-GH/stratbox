@@ -23,6 +23,10 @@ Use [Quarterly increment](01-Statistical-objects/01-Quarterly-increment.md) to d
 | What does zero mean for a loan portfolio? | Test the [overdue share and currency residual](01-Statistical-objects/04-Overdue-shares-and-currency-checks.md) separately. |
 | Can I still calculate APK without agriculture? | Distinguish the [arithmetic sum and regional breakdown](01-Statistical-objects/05-Industry-loan-aggregates.md#2-three-supported-claims). |
 
+## Project finance and escrow
+
+Use the [dated survey calendar](02-Publisher-coverage/10-Housing-project-finance-surveys.md#2-survey-calendar) to find which count is available. Compare [open accounts with funded accounts](01-Statistical-objects/08-Escrow-balances-and-monthly-releases.md#2-open-and-funded-accounts) and test the [quarterly releases](01-Statistical-objects/08-Escrow-balances-and-monthly-releases.md#3-monthly-and-longer-releases). For an empty debt cell, check [the withholding rule](02-Publisher-coverage/10-Housing-project-finance-surveys.md#4-debt-and-missing-evidence) before counting [missing positions in a history](05-Product-and-release-obligations/02-Project-finance-history-workbooks.md#2-what-the-sheets-prove).
+
 ## A bank is missing from the workbook
 
 Start with [the selected form, dates and registered subjects](02-Publisher-coverage/08-Reporting-forms-and-registered-subjects.md) and [what the book actually includes](05-Product-and-release-obligations/01-Banking-form-workbooks.md#3-april-may-and-june). For a received copy, check [the edition and member](05-Product-and-release-obligations/01-Banking-form-workbooks.md#4-after-the-first-result).

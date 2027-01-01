@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage WHAT
-- Phase Housing project finance survey
+- Stage VERIFICATION
+- Phase Escrow history and regional uses
 - Subject Stratbox 01, 02 and 05
-- Work 17, TARGET_WHAT_ASSEMBLY
-- Practice Systems Engineering & Design
+- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
+- Practice Evaluation, Verification & Challenge
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 044.
 
 ## Established
@@ -24,11 +24,11 @@ For What use coverage/ENDO-004–011 and DEC-217–229. Keep QI-1 and DEC-090. T
 
 SYN-212–222 and coverage/SRC-248–254 hold the comparisons. On the G025 144.135 conflict retain synthesis/EVD-061–063, VRF-254, verification/EVD-043 and DEC-221 for versioned Current How 06/03 at fa17e4be. The 22 expressions and 106 direct positions plus two limited adjustment families are the proposed reference under VRF-258 and DEC-229.
 
-SYN-223 connects coverage/SRC-229, synthesis/EVD-058, DEC-204 and SYN-196,197 to the three escrow uses. Preserve the unresolved kind on an absent observation and the separate period for each release. SYN-224 tests 875 issue selections and 900 one-issue changes. Use DEC-230 for placement.
+SYN-223 connects coverage/SRC-229, synthesis/EVD-058, DEC-204 and SYN-196,197 to the three escrow uses. Preserve the unresolved kind on an absent observation and the separate period for each release. SYN-224 tests 875 issue selections and 900 one-issue changes. Use DEC-230 for placement. Coverage/ENDO-012 binds HP-1, ER-1 and HW-1 for verification.
 
 ## Next action
 
-Define and check the three offers under DEC-230 against SYN-223,224. Then 18 and 04.
+Check the three definitions of DEC-230 and coverage/ENDO-012 against the dated evidence, a recipient and the independent selection cases. Then 04.
 
 ## Open routes
 
