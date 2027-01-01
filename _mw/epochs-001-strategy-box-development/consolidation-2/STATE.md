@@ -1,9 +1,9 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Frank directory review under DEC-367
-- Subject Actual proposal, permitted transition and surviving evidence
+- Stage SYNTHESIS
+- Phase Archive membership under DEC-368
+- Subject Preserved pairs, missing assets and a later error
 - Work 04, WORK_STATE_RECONCILIATION_AND_ROUTING
 - Practice Engineering Planning & Work Coordination
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, R29 in SRC-047 and 048, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 048.
@@ -28,11 +28,11 @@ Coverage/SRC-300–302 and SYN-295–296 under DEC-344–347 distinguish the 72 
 
 Coverage/SRC-303–307, SYN-297–301 and coverage/EVD-034–036 under DEC-349–356 distinguish performance populations, all 456 state memberships and the 120 port positions. VRF-318 admits the bounded use of How 05/07 at 0b9be6f2 through DEC-351. Retain the failure of VRF-319 at 7fadc893 and correction under DEC-355. VRF-320 and verification/EVD-056 support How 05/08 at 7d7a4318 under DEC-356.
 
-Coverage/SRC-308–310, SYN-302–304 and coverage/EVD-037–038 distinguish six SDK examples, seven application roles and eight managed tasks. VRF-321–322 and verification/EVD-057–058 under DEC-357–361 admit the bounded examples at 85cbb967 and shared publication routes at fa0b37bc. Coverage/SRC-311 and SYN-305 under DEC-362 distinguish deferred selection, a bound empty search, field-specific reads, state and export. Coverage/EVD-039 forms Plugins How 01/03 with Stratbox How 05/04. VRF-323 and verification/EVD-059 admit the selection and grant checks at 15f16d38 under DEC-363. Coverage/SRC-312 and SYN-306 separate two spreadsheet routes, intermediate replay and three SORS checks under DEC-364. Coverage/EVD-040 forms Stratbox How 02/04 and links the two saved-result guides. VRF-324 and verification/EVD-060 admit those comparisons at 910bf47e under DEC-365. SRC-313 and SYN-307 under DEC-366 identify different-byte removal candidates in a reviewed example. Coverage/EVD-041 connects the actual Frank review and value paths. VRF-325 and verification/EVD-061 admit those distinctions at 051a04c9 under DEC-367.
+Coverage/SRC-308–313, SYN-302–307, coverage/EVD-037–041 and verification/EVD-057–061 under DEC-357–367 separate SDK examples, seven application roles, eight managed tasks, shared publication, launch settings, spreadsheet and SORS entrances and a Frank removal with differing bytes. VRF-321–325 admit only the stated comparisons at 85cbb967, fa0b37bc, 15f16d38, 910bf47e and 051a04c9. Preserve the distinction between listing and applying a change. Coverage/SRC-314 and SYN-308 under DEC-368 distinguish selected forms, observed batches, rolling workbooks and nested originals from numerical results.
 
 ## Next action
 
-Use 05–06 for G026 36–37,40–42,45–46 under DEC-367. Join the helpers to the earlier source routes in 12 and 10.
+Use 15 under DEC-368 with SRC-314 and SYN-308, then 18 and 19. Return to the G026 reconciliation under DEC-327.
 
 ## Open routes
 
