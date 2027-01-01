@@ -21,6 +21,10 @@ Start with [the actual selection](06-Plugins/02-Compatibility-and-permissions/01
 
 Identify [which activity stopped](06-Plugins/03-Resource-obligations/04-Stopping-one-use.md), [which attempts have replies](06-Plugins/03-Resource-obligations/05-Which-attempt-a-reply-covers.md) and [whether a repeat can add another effect](06-Plugins/03-Resource-obligations/06-Inquiry-and-repetition.md). Recovery of [the delivered material](06-Plugins/03-Resource-obligations/08-Recovery-from-surviving-copies.md) can leave [the earlier decisions](06-Plugins/03-Resource-obligations/07-Retaining-decision-evidence.md) unresolved.
 
+## Which forecast changed?
+
+A table can be reviewed [without a statistical database](02-Forecast/01-Documents-and-scenarios/05-Originals-records-and-direct-entry.md). Establish [which entries are comparable](02-Forecast/01-Documents-and-scenarios/07-Identifying-a-table-entry.md) and [how the amounts were read](02-Forecast/01-Documents-and-scenarios/08-Numbers-units-and-missing-entries.md). Check [the draft a proposal would affect](02-Forecast/01-Documents-and-scenarios/11-Proposing-a-change.md). Follow [the same question through three issues](02-Forecast/01-Documents-and-scenarios/12-Comparing-two-tables.md) and identify [the exact copy a reviewer could see](02-Forecast/01-Documents-and-scenarios/13-The-version-a-reader-saw.md).
+
 ## Which host has my work?
 
 Choose [the configured site](03-Engine/01-Execution-profiles/03-Web-access-and-connected-clients.md) or [the second Windows installation](03-Engine/01-Execution-profiles/04-Windows-host-and-client-installations.md). When an answer arrives late, identify [its original request](03-Engine/03-Case-and-job-outcomes/01-Chats-cases-and-request-origins.md#4-competing-actions), check [which chat may receive it after a move](03-Engine/03-Case-and-job-outcomes/02-Watch-transfer-and-chat-closure.md#2-the-report-arrives-later) and recover [the entries you missed](03-Engine/04-Continuity-and-retention/01-Reading-history-and-returning-to-work.md#2-discontinuous-visits).
