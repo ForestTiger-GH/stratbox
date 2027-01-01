@@ -76,3 +76,5 @@ Check the four conversions and four packing calls per invocation. Compare `archi
 ## 6. What can another reader rely on?
 
 Report the two exact versions, selected requests, missing cases, original outcomes, limits of inspection and the strongest supported comparison. For example, “Both reports show the same CSV digest for the four-worker case. Neither includes the packaging run. ZIP equality remains open.” Keep a legitimate narrow result even if the whole claim fails. Use [the intended rules for measured comparisons](../../../02-What/01-Stratbox/03-Operation-contracts/12-Work-limits-and-cost.md#5-which-requests-got-faster) before claiming that most users would wait less.
+
+For analytical, execution and lifecycle reports [identify the measured interval](08-Current-timing-reports.md#1-which-clock-was-running). For a state matrix [check whether the two sides can be compared](08-Current-timing-reports.md#5-is-a-state-ratio-available).

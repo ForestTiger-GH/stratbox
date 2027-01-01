@@ -44,6 +44,8 @@ If a plan fails after a catalogue change, [compare the two definitions](01-Disco
 
 [Check a comparison report](05-Execution-and-evidence/07-Current-comparison-reports.md). Recover [the original plan and reference](05-Execution-and-evidence/07-Current-comparison-reports.md#2-did-the-same-request-produce-the-same-plan), [find missing performance cases](05-Execution-and-evidence/07-Current-comparison-reports.md#3-which-measurements-are-missing) or [compare the ZIP files](05-Execution-and-evidence/07-Current-comparison-reports.md#5-are-the-zip-files-identical).
 
+[Interpret a timing report](05-Execution-and-evidence/08-Current-timing-reports.md). Find [the reference after an input changes](05-Execution-and-evidence/08-Current-timing-reports.md#2-which-run-supplied-the-reference), [reproduce p95](05-Execution-and-evidence/08-Current-timing-reports.md#3-why-do-the-p95-values-differ) or [check a passing refusal](05-Execution-and-evidence/08-Current-timing-reports.md#4-did-the-exercise-reach-its-expected-result).
+
 [Read the work counts](05-Execution-and-evidence/01-Current-work-accounting.md) in the SDK and notebooks. Inspect [an action after closure](05-Execution-and-evidence/01-Current-work-accounting.md#2-read-one-action), [an avoided call after failure](05-Execution-and-evidence/01-Current-work-accounting.md#3-why-was-a-call-counted-as-avoided), [a retry in a group](05-Execution-and-evidence/01-Current-work-accounting.md#4-check-pages-and-earlier-attempts) or [a reused workbook](05-Execution-and-evidence/01-Current-work-accounting.md#6-which-run-produced-this-workbook).
 
 ### Inspect reference tables and saved data
