@@ -1,0 +1,27 @@
+# Which question does the largest rate answer?
+
+**Work 18 — PASS on 4513fd2c34451ce103ebe2a150df0b2e600eb027** for the fifteen definitions and two guides of DEC-270. Same editor using a fresh read of all 275 What objects and the edition entry at this revision. Contents and identities agree. Reconstruct membership and arithmetic from the articles before testing against coverage/ENDO-034. This verifies a contribution, with no external review, running application, actual release or delivery test.
+
+## 1. Start with a sentence a recipient could quote
+
+Remove Science, current guides and programme records from the reading model. Follow the cumulative and bulletin questions at both indexes. Locate the missing month, delayed approval and comparison-period alternatives by title and key. For every family check 01–04 and 05–08 against the two separate columns of coverage/ENDO-034 §2 and return through the named controls.
+
+| Owners | Test and finding |
+| --- | --- |
+| XN, XR | Reopen a quotation with the last result unchanged. A source may be saved before it is qualified. A peer can displace the headline. A changed preliminary marker invalidates only certain wordings. A new editorial threshold leaves calculation intact. WN and EC distinguish changed input from an unresolved delivery. |
+| ZT, YS | From the six actual table rows recover the five cumulative amounts. The eligible increments are A 38, B 7, C 2 and E 0. The first-pass ordinary rates are A −5% and E −100%. Three absent D outputs, two held F outputs, a zero base and the signed exclusion account for seven other positions. Admit the F check alone to obtain 5,5,3 successes and the new maximum +30%. Treat that condition as common to remove the independent assurance. A cohort change and a values-only page have different effects. |
+| UT, VQ, OY | From a November request compare a change of signed balance, a growth calculation and a reported amount. Require the exact position and source or an authorised equivalent, including the absent competitor check. The replacement without Y defeats a filtered selection of 60. A mandatory January origin cannot be satisfied by September through November alone. A rank can require checking positions outside the view. |
+| LY, YD, ZF | Distinguish leap-month completeness from the strict fiscal endpoints in BI-05. Exclude a missing open session from an observed-neighbour claim about the prior calendar day. Qualify 900,960 and 66 across a reset to obtain +10% for 60 to 66. The separate QI contract still requires its specific pair. An added month cannot restore an older information boundary. |
+| GF, GY | Recompute all four signed differences and both defined rates in the ordinary table. For −10 to +10 the size is unchanged. For 8% to 9% compare a factor of 9/8 with one point. Reverse both spreads to obtain −4 then −3 and a movement of +100 basis points. A native index and two adjacent annual indices require different basis information under IX. |
+| RW, AY | Construct the two actual sets at lengths 1 through 39 and shifts 0 through 79. All 3,120 unions agree with the given support count. Compare growth of 10 on 130, 13 on 130 and 10 on 133. An eligible change by cancellation need not settle any of those bases. Verify 102 to the fourth power as 108243216 and 14142 squared as 199996164. The displayed square root cannot recover the input. |
+| GE | Use integer comparisons of twice the remainder to the divisor and parity at equality. At 10,100,500 and 10,101,500 plus each whole offset from −100 to +100, compare direct rate rounding and a five-place ratio rounded first. The disagreements occupy 1 through 49 in the first band and −49 through −1 in the second. Preserve BC-04, BI-07 and IX-06 at their own scopes. A confirmed zero base and a possible zero in a source interval support different conclusions. |
+
+## 2. Try to preserve the wrong rank
+
+Reconstruct the monthly flows for each of the 27 triples in ZF. Compare the signed change with zero and independently compare 100 times the signed change with −5 times the initial flow. The falling cases give 12 below, 3 tied and 5 above the fixed peer. The four flat cases and three rises exceed it. All three common shifts are ties with the peer. The fixed reading 100,140,178 gives 38 on 40, while 100,138,178 gives 40 on 38. Separate the false claim that a fall excludes first place from the false claim that the earlier answer changes whenever the issue changes.
+
+Check the A01–14 and D01–07 assignments in coverage/ENDO-034 §3, the selected method families, acceptance choices and remaining analytical dependencies. A switch of method is visible. The same authorised request can have different membership under an explicit new question. No reliance on a particular query object, backing store or calendar library. No claim that all calculation families, all current routes or all affected product boundaries have been admitted.
+
+## 3. Integrity
+
+All 2,125 keys in 268 definitions are unique and reachable. Check 1,103 sections, 247 tables, 1,857 What links and 1,218 explicit linked references at their destinations. Across the edition all 481 files are reachable, 316 without Science. The 3,166 links and 526 fragments resolve at exact case. No duplicate body, case collapse or external prerequisite. Reopen for changed selection, evidence, method authority, limits, numerical decision or a counterexample affecting the intended question. Broader source comparison, independent assurance and joint review remain open.
