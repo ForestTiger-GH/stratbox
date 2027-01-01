@@ -1,0 +1,23 @@
+# Which agreement survives another check?
+
+**Work 18 — PASS on 70b329428ed875bb47697f6b587dd56e5438106a** for the eight proposed What definitions and seven guide additions in coverage/ENDO-044 under DEC-304. Same author, separate review and alternative arguments. Test an analyst's ability to establish the actual question, reference, independence, authority and outcome from What alone. Compare the resulting distinctions with SYN-275, SYN-034 §5 and the earlier graded readings in SYN-274. No execution, office software, device, transfer or specialist acceptance tested.
+
+## 1. Derive a failure from the comparison rule
+
+Use the seven whole values of SYN-275 §2. For a common middle value there are two choices of neighbour at each endpoint and three at each interior position, including equality. There are 2 × 4 + 5 × 9 = 53 chains with the first two checks passing. To pass all three, the range is zero or one. Seven triples are constant. For each of six adjacent pairs, six of the eight words of length three use both letters. Total 43. Hence ten pass a specified pair of checks alone. One specified edge occurs in (7 + 12) × 7 = 133 triples. Removing the 43 and two groups of ten leaves 70 with only this edge. The complement is 343 − 43 − 30 − 210 = 60. This recovers all eight classes without the original enumeration.
+
+RZ distinguishes a fixed reference from a moving reference. The examples distinguish precisely the two conflicting chains. Replacing the admission rule by exact equality removes the ten exceptions for each pair. The strict decision in RZ-06 still needs its own evaluation under the offered allowance. In RM, amounts 0.999 and 1.001 million are both strictly inside the rounding interval around 1.00. They disagree by 0.002 million. The displayed pair also admits two amounts of exactly 1 million. The host can have proof the phone cannot recover. Reverse a permission for reliance on the host's decision. No new arithmetic, exposure or dispatch follows.
+
+## 2. Try to pass the wrong test
+
+- RJ, RD, BK. Hold the two earlier issues and vary one operand at a time. The corrected and original pairs give 160 each. The two mixed pairs give 130 and 190 arithmetically. Neither mixed pair supplies its own evidence of common basis. Replacing a source during inspection, answering a new selection with a delayed old reply and returning an old difference through a new session each fail a different requirement. A historical trial permits no new publisher visit or write by that fact alone.
+- AF. For a second portfolio x the cap gives the smaller of 120 and 75 + x. For x above 45 the adjustment equals 45 − x. At and below 45 it is zero. Entries 55,50,45,44 give effects −10,−5,0,0. A constraint limiting the first reduction to three would defeat both illustrative allocations of ten. The stated unrestricted case and separate authority for allocation matter. No series of actuals is needed.
+- BJ, BX. With two binary choices, a compatible pair must be opposite corners of the square. In the first three trials only the second and third qualify. Adding the missing fourth gives a partner to the first. Replacing its evaluator by E destroys that new pair. A replacement giving the correct revised 130 might still reuse 160 whenever presented with the original instance. Passing a value check alone cannot witness new work. Loss of a reply and repeated delivery still leave the original effect with its owner.
+
+These paths preserve the research distinction between verifiability of a supplied copy, material readiness, witnessed agreement and suitability. A narrower check can survive loss of a source. Nothing here makes every narrower use eligible.
+
+## 3. Publication
+
+Recovered all 606 documentation entries by identity at the stated Git cut. Relative to 37de5750, 572 unchanged, seven with complete earlier prefixes and 27 new. No difference outside the two authorized areas. The 113 research entries remain. Static reading found 586 articles, 4,009 links and 526 fragment references, no wrong-case or unresolved destination, duplicate body, disconnected article or required Science lookup.
+
+A second traversal of What reached all 399 files, 2,692 links and 2,550 distinct directed pairs. All 3,117 provision keys are distinct and the 64 new ones match the assigned set. Each of the eight contents lists matches its four sections. The six guides link to each assigned article. There are 7,4,4,2,5,3,2,3 incoming sources in assignment order. Starting at the common entry or directly at a recipient, the review found an explicit limit on the next act. No joint What admission. Return changed selection, comparison, dependence, permission or evidence to its owner and review again.
