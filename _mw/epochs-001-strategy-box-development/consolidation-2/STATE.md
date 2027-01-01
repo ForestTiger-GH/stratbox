@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Recheck the effect of a mandatory side write
-- Subject SP-2 and the revised selection obligations
-- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
-- Practice Evaluation, Verification & Challenge
+- Stage HOW
+- Phase Current library guide for a named panel and two offers
+- Subject Recovering a saved table, a file group or a calculation after closing the active result
+- Work 15, CURRENT_HOW_ASSEMBLY_AND_RECONSTRUCTION
+- Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 044.
 
 ## Established
@@ -24,13 +24,11 @@ Coverage/ENDO-004 §§1–3 and ENDO-005, VRF-251 and DEC-217 establish the firs
 
 SRC-248 and SYN-212,213 add five historical witnesses and the joint basis challenge. Coverage/SRC-249 and synthesis/EVD-061 resolve 144.100–135 on e8859f75. A borrowed representation can accompany a retained product. Only the register writer gates both deliveries. A receipt can outlive a value. Keep the dated reading for 15 and 19.
 
-SYN-214, DEC-218 and coverage/ENDO-006 bind 41 additions at 9e529fc0. VRF-252 rejects the joint use. The count applies to a single path. Mandatory preservation can be a separate branch. Keep the finding and other bounded checks.
-
-DEC-219 and coverage/ENDO-007 return the revised SP-2, with a separate SP-08 on required readback. The remaining 82 definitions are unchanged. Recheck the 42 additions together against the earlier 48.
+SYN-214, DEC-218–220 and coverage/ENDO-006,007 add 42 selection obligations. Preserve the earlier rejection in VRF-252. VRF-253 admits no general handoff. DEC-220 takes the corrected SP-2, CR-1, UE-1, IS-1 and FS-1 at cef5055e for the bounded What use.
 
 ## Next action
 
-Compare the revised definition with VRF-252 and the other 18 What files. Distinguish a required save, a separate usable reading and a required readback under failure and uncertainty. Recalculate affected cases and issue the DEC-218 verdict before a separate decision.
+Use DEC-220 and synthesis/EVD-061 at 26.1229.1437. Verify the public caller and reopening boundaries before writing the versioned guidance. Challenge it separately under 19. Resume What with publisher coverage. No expansion of target How.
 
 ## Open routes
 
