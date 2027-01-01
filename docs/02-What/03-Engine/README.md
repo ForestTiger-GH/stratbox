@@ -21,3 +21,22 @@ Start with [application work and host authority](01-Execution-profiles/01-Applic
 - [Watch transfer and chat closure](03-Case-and-job-outcomes/02-Watch-transfer-and-chat-closure.md) follows reports that arrive after a rule moves or a participant leaves.
 - [Reading history and returning to work](04-Continuity-and-retention/01-Reading-history-and-returning-to-work.md) covers unseen entries, personal marks and incomplete history.
 - [Activity and control](01-Execution-profiles/01-Application-work-and-host-authority.md#4-activity-and-control) separates a live task, an enabled watch and a request to stop.
+
+## Decide what the host owes
+
+- [Acceptance and repeat submissions](03-Case-and-job-outcomes/03-Acceptance-and-repeat-submissions.md) distinguishes the same intention, a conflict and a new order.
+- [Requests for additional input](03-Case-and-job-outcomes/04-Requests-for-additional-input.md) identifies the outstanding question, eligible respondent and effect of silence.
+- [Queued work, runs and attempts](03-Case-and-job-outcomes/05-Queued-work-runs-and-attempts.md) locates a job with no confirmed worker.
+- [Recurring rules and occurrences](03-Case-and-job-outcomes/06-Recurring-rules-and-occurrences.md) identifies a due check. [Missed checks and coverage](03-Case-and-job-outcomes/07-Missed-checks-and-coverage.md) tests what can be recovered later.
+- [Shared capacity and progress](03-Case-and-job-outcomes/08-Shared-capacity-and-progress.md) covers competition, waiting and the meaning of an estimate.
+- [Withdrawal and remaining obligations](03-Case-and-job-outcomes/09-Withdrawal-and-remaining-obligations.md) follows the other users of a shared read and earlier changes that can still take effect.
+- [Completion, partial results and effects](03-Case-and-job-outcomes/10-Completion-partial-results-and-effects.md) identifies the result that counts for each purpose.
+- [Background activity and attention](03-Case-and-job-outcomes/11-Background-activity-and-attention.md) explains live, waiting, stale and unknown work.
+
+## Recover a result or responsibility
+
+- [Retained answers and file custody](04-Continuity-and-retention/02-Retained-answers-and-file-custody.md) distinguishes a result kept in a case, a file in personal custody and a historical reference.
+- [Status after disconnection](04-Continuity-and-retention/03-Status-after-disconnection.md) covers a missing interval, reordered updates and a changed audience.
+- [Interruption and restored history](04-Continuity-and-retention/04-Interruption-and-restored-history.md) identifies which decisions and effects can be recovered together.
+- [Transfer of authority and outstanding effects](04-Continuity-and-retention/05-Transfer-of-authority-and-outstanding-effects.md) tests whether a replacement can proceed safely.
+- [Expiry, correction and retirement](04-Continuity-and-retention/06-Expiry-correction-and-retirement.md) shows which questions remain after a copy, claim or service changes.

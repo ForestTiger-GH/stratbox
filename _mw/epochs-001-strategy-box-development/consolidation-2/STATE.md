@@ -2,8 +2,8 @@
 
 - Status ACTIVE
 - Stage WHAT
-- Phase Accepted work and recovery
-- Subject Engine with both host arrangements and local use
+- Phase Application obligations through retirement
+- Subject Engine across all supported profiles
 - Work 17, TARGET_WHAT_ASSEMBLY
 - Practice Systems Engineering & Design
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 044.
@@ -28,11 +28,11 @@ Coverage/ENDO-018 binds EQ, PM, RG, GC, MK, CT, WR, VE and EC under DEC-243. Nin
 
 For the analytical commitments use DEC-244–246, SYN-237–240, coverage/SRC-260–263 plus keys 226–252 in synthesis/EVD-071 and the direct readings in EVD-069–072. Preserve the unresolved versioned inquiries in DEC-245. Coverage/ENDO-019 binds the eleven additional families in dc468097 under VRF-267 for 717 total.
 
-For Engine use DEC-246–248, coverage/SRC-264–265 and SYN-241–243 for work, acceptance, origin and audience. Coverage/ENDO-020 binds the ten proposed families at fe4cbcf7 under VRF-268 for 797 total. Use coverage/ENDO-021 for requests, execution, activity and recovery, preserving the direct user and both host arrangements.
+For Engine use DEC-246–248, coverage/SRC-264–265 and SYN-241–243 for work, acceptance, origin and audience. Coverage/ENDO-020 binds the ten proposed families at fe4cbcf7 under VRF-268 for 797 total. Use coverage/ENDO-021 for requests, execution, activity and recovery, preserving the direct user and both host arrangements. Fourteen proposed definitions add 112 obligations for 909 total. Keep the cross-profile test of two users, one watch and an interrupted effect.
 
 ## Next action
 
-Form the fourteen definitions in DEC-248 against coverage/ENDO-021. Test the complete handoff from acceptance through loss and return, then 18 and 04. Keep G025 167 and the seven qualification accounts distinct.
+Use 18 on the fourteen new definitions under DEC-248. Derive and challenge the promised set, authority and outcome at the actual edition including direct lookup without Science. Return to 04. Keep 167 and the seven qualification accounts open.
 
 ## Open routes
 
