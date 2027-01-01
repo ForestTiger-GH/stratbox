@@ -50,3 +50,7 @@
 ## Can this chart change the fit?
 
 Use [the full observations behind a reduced line](03-Result-and-draft-visibility/13-Reduced-lines-and-exact-lookup.md) to inspect a point. Distinguish [selecting a range from requesting a calculation](02-Interactive-operations/09-Chart-gestures-and-calculation-requests.md). If graphics are lost during an edit, [recover the original entry and its interpretation](02-Interactive-operations/10-Redrawing-a-view-during-an-edit.md) before continuing.
+
+## Does the top result use my restrictions?
+
+Review [the original question, visible context and preferred ordering](02-Interactive-operations/11-Clarifying-a-ranked-result.md) before accepting a candidate. The same phrase in two windows can refer to different territories.

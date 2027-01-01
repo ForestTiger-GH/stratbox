@@ -60,3 +60,7 @@
 ## Can I start with another analysis?
 
 Before replacing entries, check [which projection, assumptions and dates would reach the draft](01-Documents-and-scenarios/14-Receiving-an-analytical-projection.md). A pending October estimate, a proposed zero and a decision to leave the existing value untouched have different effects.
+
+## What did the search change?
+
+If the author finds a new quarterly amount, [distinguish a citation, proposed entry, input and evaluation](02-Facts-and-calculations/28-Using-a-series-found-in-search.md). The correction can change the sign of a forecast error without changing the amount originally issued.

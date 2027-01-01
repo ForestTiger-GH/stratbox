@@ -44,3 +44,7 @@ Start with [application work and host authority](01-Execution-profiles/01-Applic
 ## The analyst closed the chart
 
 Check [which work the host accepted and what it still owes](03-Case-and-job-outcomes/12-Temporary-views-and-hosted-calculations.md). A temporary view can disappear while a calculation continues or an issued copy remains available.
+
+## Can the reader continue the search?
+
+Check [what the permitted list, order, counts and continuation can reveal](02-Participant-authority/05-Authorised-search-and-continuation.md). A small response can require a large read, and a complete list can still contain an incomplete description.

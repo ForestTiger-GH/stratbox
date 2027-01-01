@@ -43,3 +43,7 @@
 ## Can this chart be read outside the application?
 
 Check [what a presenter receives and can offer](01-Provider-capabilities/08-Presenting-an-analytical-result.md), then [the actual reading and authority at the destination](02-Compatibility-and-permissions/08-Checking-a-presentation-at-its-destination.md). A successful static picture can coexist with an unavailable interaction or an unreadable printed legend.
+
+## Can I rely on a catalogue match?
+
+Identify [the level of evidence behind a description or availability claim](01-Provider-capabilities/09-Evidence-for-a-catalogue-match.md) and what another read would cost. An observed listing and a usable observation answer different questions.

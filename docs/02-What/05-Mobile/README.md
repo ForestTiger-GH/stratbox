@@ -32,3 +32,7 @@ Use [remote inspection and decision limits](01-Remote-capabilities/01-Remote-ins
 ## What do two marks in the same place mean?
 
 Use [ordered date and layer inspection](01-Remote-capabilities/08-Inspecting-a-chart-on-a-small-screen.md) to recover the observed and fitted amounts, compare months and check whether an answer can be continued on another device.
+
+## Only one result fits on the screen
+
+Check [whether the list and the member description are complete](01-Remote-capabilities/09-Continuing-a-short-list.md). On return, distinguish continuing the same inquiry from searching again under a changed catalogue.
