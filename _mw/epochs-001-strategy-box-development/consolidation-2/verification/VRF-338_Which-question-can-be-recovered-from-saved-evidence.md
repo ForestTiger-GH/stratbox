@@ -1,0 +1,21 @@
+# Which question can be recovered from the saved evidence?
+
+**Work 18 — PASS** for the current procedures in coverage/EVD-053 under DEC-396 at ff1aac1e918ab52d2e2904daf99c98d240961c7f. Stratbox How 08/06 blob 512d03f260edf695f281e0bda23e77a0acf5b307 and 08/07 blob 002c46be409ec60cf0c9656f235c542145f2f41d. Separate verification by the same editor. Independent finite cases and static source checks only. No independent live user or program run.
+
+## 1. Try to make the two clocks commute
+
+Give two distinct bulletin revisions and one estimate each a receipt and publication state from timely, late and missing. Apply each of four clock subsets. Choose by default or specify one of the three materials or an absent fourth digest. Assume supported issue, precise known instants and admissible records. Compare the order in P1480.32–65 with the joint alternative which first removes a candidate late under any required clock and only then considers uncertainty. Use the same channel precedence and exact digest rule for both. This isolates the clock difference, without claiming to model all of PJ.
+
+Of 14,580 cases, 88 differ. Every difference uses both clocks and no explicit digest. The current order reports uncertainty in all 88. The alternative finds no candidate in 61, the first or second bulletin in nine each and the estimate in nine. In particular with one definitely late bulletin of unknown receipt, a second excluded bulletin and a timely estimate, the article preserves both the default refusal and the distinct evidence about publication. Reversing missing and late on the first bulletin eliminates the difference. A date-only event is a separate precision issue. Preserve SRC-345 on the supply of metadata.
+
+## 2. Try to assemble a fictitious release
+
+Give three ordered builds independent subsets of the four roles of a qualifying bulletin. Empty means absent. Try every role request, with the empty request meaning any nonempty group. Assume all other evidence valid. Compare the maximum qualifying tuple to reverse traversal stopping at the first qualifying group. All 65,536 cases agree. The newest present build answers 21,840. A previous build answers 16,928. In 14,912 there is insufficient coverage even by union or no group. In 11,856 more a union would incorrectly appear to answer. Invalidate the selected group's receipt and compare P1738.125–138. The code checks the selected group after ranking. It does not silently take the next eligible one. T378.383–414 supplies a distinct one-member case.
+
+Generate names from each of the nineteen issue pairs of T282 for three stock roles and the additional seven mean roles. All 64 differ. An operational mean and a swapped suffix fail the inverse at P1476.28–48. Check the articles' two Python blocks by parsing only. P1678,1694,1738 supply the names, parameters, decision fields and member access. A different choice before pinning is detectable by the listed comparison. The article requires a separate examination of the alternatives. Saving a decision does not store the clock arguments. Preview and actual replay follow P737.757–787.
+
+## 3. Try to recover the basis from the period end
+
+For one through eight rows vary the last month of a second year from one through twelve. Use a full first year and three distinct bases in both. Enumerate keys with row, basis, year and month, remove the future months, then project to row and end. All 96 populations give three times the projected count through the horizon. With n rows and month m the two misleading counts are 3n(12 − m) and n(12 + m). Equality requires m = 6, observed in exactly eight populations. The retained four-row case in SRC-344 §2 satisfies the 216 numeric condition. A missing in-range value breaks that condition while preserving a position. The interval ends on February 29 in 2016. P1515.82–107,1485.23–77,205–244 and P383.215–230 confirm the actual fields, bases, absent disposition and the later issue filter.
+
+Across 656 files, 636 articles, 4,507 links and 732 anchors all destinations resolve, including the independent reading with Science withheld. Ten entrances target these articles. All 3,304 What positions survive. Keep the two current limits on clock order and cutoff evidence. Return a changed source or contradiction through SRC-345–346 and a reader defect to 15.
