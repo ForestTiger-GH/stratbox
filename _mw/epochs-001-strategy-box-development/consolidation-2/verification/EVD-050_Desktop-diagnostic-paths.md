@@ -1,0 +1,21 @@
+# How many times did the reader ask the workspace to change?
+
+**Work 19 — PASS** for the diagnostic inquiry of DEC-317 at 74ea0e65003e0ce810165fdfe143c5734d3d52e4, subject to reconciliation under 04. Read the six evidence groups of coverage/SRC-291, four contributions of synthesis/EVD-079, placement and entrances of coverage/EVD-029 and the separate verdict VRF-303. Verify the three published bodies against the stated objects. Static source and reader assessment by one editor with shared input and possible shared error. The audit claim is coverage of this question, excluding installed operation, exceptions outside the controlled returns, independent certification and the rest of the product.
+
+## 1. Start at the visible owners
+
+Resolve all 33 names through the earlier census and compare path, blob and body at W and V. All agree across these two cuts. The earlier nineteen matches alone would omit the present window and result paths. The executable evidence here is text only. Starting with the two calls in 480.316 and 454.112 recovers the shared builder at 425.7, the independent path copy at 454.90 and the distinct viewer and clipboard. In reverse start at the writer 427.112 and removal attempts at 113 and 117. The text route reaches 425.14 with default creation settings. The command route reaches 414.34 with a mode-specific setting. Context construction at 520.154 uses creation, but creation of missing directories and the later write check are different conditions. Confirm the default profile rather than assuming it from a successful row. The UI refresh branch in 480.308 does not request another version.
+
+Start separately at the CLI output in 357 and follow the normal details through 404,405,407 and 414. The version object at 407.62 reaches 414.101. Both short display paths instead consume the prepared text or context. Entry and version surfaces, probes, failures, permissions and original case return have a reader owner in VRF-303 §1. The earlier launch and command-mode explanations remain in place. No alternate copy or implicit release promise is needed for this inquiry.
+
+## 2. Reconstruct the controls independently
+
+For each report use three unavailable situations, no selector, missing explicit directory or missing derived workspace. Then take an available root, either result of listing, each of two folder checks independently present or absent, and five outcomes for the check file. These are success, failure to create with either result of cleanup, and failure to remove with either result of cleanup. The count is 3 + 2 × 2 × 2 × 5 = 43 constructed cases. This deliberately distinguishes causes that can be identical to the reader. Include the conditional read-only skip separately as a control outside the supplied profile.
+
+For two requests enumerate all 1,849 ordered pairs, allowing the environment to change. Nine have no write attempt, 240 have one and 1,600 have two. In four individual cases the listing fails while the full write check succeeds. Sixteen have an unsuccessful cleanup attempt. None of those sixteen proves a remaining file. These totals count logical combinations under the selected partition. They express neither probabilities nor attempts in a real installation. A path-only copy cannot serve as one of the two text requests.
+
+For the version read, cross two underlying status possibilities with success or the first exception at one of the five calls in 526.43–47. Ten combinations lose the field readings and give false for the flag. The other two retain the respective status. This reproduces the ambiguous false case without assuming an absent Git directory. A short commit cannot establish the package versions. The documentation preserves the distinction between retained records and present observations.
+
+## 3. Closure
+
+The expected source groups, discrepancies, current-guide transfer and reader results all have bounded dispositions. No missed contribution for the stated question. A changed schema, control, fresh version owner, new public diagnostic surface, different effective environment or contrary native observation reopens discovery and the affected instructions. Retain the same-author and source-only limits and the earlier outstanding program questions.
