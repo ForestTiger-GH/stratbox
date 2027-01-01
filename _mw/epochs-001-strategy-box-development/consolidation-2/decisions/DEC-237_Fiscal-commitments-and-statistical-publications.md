@@ -1,0 +1,7 @@
+# Fiscal commitments and statistical publications
+
+Work 04 under DEC-236. Use the nine proposed fiscal definitions at a129414aa25ee7a961d8cb7031dbaf5480a7cbb9 within VRF-262. Preserve separate evidence for the 13 publications, applicable role and year, precision, coverage, calculation and recipient claims. Retain the stricter interpretation of missing evidence, the literal endpoint rule for the annual lag and the distinction between the derived residual and any official concept. No change to a versioned guide or general What admission.
+
+Continue PC-04 under 12 on SYN-001 V with M and E for Rosstat. Account for G025 152,153,154 in sources/SRC-036. Compare SYN-025,038,040,042,047,049,052,053,057–059,061–064,066,068,069,094,095,103,159,215,216 with the current publication, source, table, population, geography, calculation and product owners. First identify what each release can supply. Separate national, regional and municipal perimeters, revisions and measurement dates and each dependence on a review, transformation or other source. Keep publication access separate from statistical support. Retain the boundaries already used by the network density and register readers.
+
+Under 10 challenge frequencies, definition changes, coverage, competing source priorities, direct and inferred populations, carried evidence and applicable outputs. Route distinct groups separately if useful. Keep the integrated country and regional obligations open pending the remaining sources. Return to 04 before 17.

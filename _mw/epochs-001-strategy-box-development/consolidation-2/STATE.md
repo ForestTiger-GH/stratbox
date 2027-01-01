@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Fiscal definitions and delivery
+- Stage SYNTHESIS
+- Phase Rosstat observation and publication evidence
 - Subject Stratbox 01, 02, 04 and 05
-- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
-- Practice Evaluation, Verification & Challenge
+- Work 12, THEMATIC_RESEARCH_SYNTHESIS
+- Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 044.
 
 ## Established
@@ -28,11 +28,11 @@ For escrow use SYN-223,224, DEC-230,231 and coverage/ENDO-012 at cd1c5fda under 
 
 SYN-227 and coverage/SRC-255 restore the two register guides under DEC-233. Distinguish M04 from the full response and an R4 projection, a direct from a structural total, and a published Y3 from an economic flow. SYN-228 challenges 123 dates, 511 masks, 473,088 disclosure cases and 256 panels. DEC-234 assigns the six definitions. Coverage/ENDO-014 binds FR-1, YR-1, SM-1, SC-1, RP-1 and RB-1 with a stronger R4 rule than the single-role guard. The 48 new keys at 85ef69ed bring the total to 346 within VRF-261 and DEC-235.
 
-Coverage/SRC-256 and SYN-229 reconcile G025 140,141 under DEC-235. Retain SYN-058 §4, narrower XLSX coverage and the limits on native reports and compact replay. SYN-230 distinguishes the 205 structural exclusions, covered pairs, chain versus endpoints, rounded discrepancies and the fund residual. Coverage/ENDO-015 binds the nine candidates MF, BL, NF, FD, BC, BI, NR, FT and FV under DEC-236. Check their 73 keys before reliance.
+Coverage/SRC-256 and SYN-229 reconcile G025 140,141 under DEC-235. Retain SYN-058 §4, narrower XLSX coverage and the limits on native reports and compact replay. SYN-230 distinguishes the 205 structural exclusions, covered pairs, chain versus endpoints, rounded discrepancies and the fund residual. Coverage/ENDO-015 binds the nine candidates MF, BL, NF, FD, BC, BI, NR, FT and FV under DEC-236. Their 73 keys at a129414a bring What to 419 within VRF-262 and DEC-237.
 
 ## Next action
 
-Challenge the exact fiscal candidate under DEC-236 and verification/ENDO-001 from the original populations and reader tasks. Return failures to 17, then reconcile under 04.
+Compare G025 152–154 with identified publication and population roles under DEC-237. Separate issue, date, reported population and inference, then 10 and 04.
 
 ## Open routes
 
