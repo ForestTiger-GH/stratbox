@@ -2,6 +2,7 @@
 
 For Stratbox `26.1229.1437`, [choose how the session will find a provider](01-Discovery-and-activation/01-Current-provider-discovery.md) before opening the first client. The guide covers the public Python interface and trusted source packages.
 
+- [Identify the launch settings](01-Discovery-and-activation/03-Current-launch-settings.md), [diagnose a missing field](01-Discovery-and-activation/03-Current-launch-settings.md#3-distinguish-an-unreadable-file-from-a-missing-field) or [check whether a cached value still applies](01-Discovery-and-activation/03-Current-launch-settings.md#4-decide-whether-an-earlier-value-can-still-be-used).
 - [Count packages and factory declarations](01-Discovery-and-activation/01-Current-provider-discovery.md#2-which-candidates-count) when two locations appear to supply the same thing.
 - [Identify the notebook or application path](01-Discovery-and-activation/01-Current-provider-discovery.md#3-which-path-is-active) before adding a startup call.
 - [Explain an empty result](01-Discovery-and-activation/01-Current-provider-discovery.md#4-why-did-an-empty-lookup-block-startup) when a later choice gives `provider.binding_conflict`.

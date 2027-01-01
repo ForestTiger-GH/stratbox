@@ -131,6 +131,8 @@ When a role is omitted, the current policy can allow a local default. A required
 4. **Prepare the intended source once.** For a changed or ambiguous selection, correct the authorized workspace or launch choice and start a fresh interpreter or notebook kernel. Recheck §1 and use the single appropriate route in §3. Restarting with the same duplicate declarations can produce the same refusal. Restarting does not undo a previous write.
 5. **Check the specific service separately.** Confirm the required role, actual operation, resource and access scope. If the desired analytical action is missing from an already available SDK client, investigate its catalogue separately.
 
+If launch stopped before provider selection, [check the existing settings binding](03-Current-launch-settings.md#1-identify-the-existing-selection-without-changing-it). An empty file search and an empty provider lookup affect different choices.
+
 ## Related reading
 
 - [Finding an action in the current SDK](../../01-Stratbox/01-Discovery-and-preparation/01-Current-action-discovery.md) explains why an operation may be absent from a page.

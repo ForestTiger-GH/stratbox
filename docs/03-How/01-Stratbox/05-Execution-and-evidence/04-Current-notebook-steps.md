@@ -37,6 +37,8 @@ The initial worker request is four except for twelve in `cbr_originals`. Worker 
 
 **Cell 2 checks the launcher and library.** Confirm the task, selected kernel, source or installation, reported version and required capabilities. Hosted startup may retrieve code where allowed. A preview of the data task gives no general offline guarantee for startup. Opening a saved run in a cold session still requires a usable library. If source or environment verification fails, read cell 6, resolve that cause and repeat setup in the correct kernel. Keep the configured access policy. For a provider conflict [check which implementation was selected](../../06-Plugins/01-Discovery-and-activation/01-Current-provider-discovery.md#3-which-path-is-active).
 
+For a failure before provider activation, [identify the settings choice](../../06-Plugins/01-Discovery-and-activation/03-Current-launch-settings.md). A valid first group of fields can coexist with a missing or invalid field in another group. Preserve the first stage and code without copying values.
+
 If the reported version matches but a file or explanation differs, [identify the actual source copy](../01-Discovery-and-preparation/05-Current-library-copy.md). A changed source can also stop a later step before it shows the result.
 
 ## 2. Review the workspace and any intake in cell 3
@@ -48,6 +50,8 @@ The seven ordinary clients can request creation of a data space for new work eve
 1. In preview, map each exact relative name to `None` and inspect the returned size and digest. Check the source, period and actual names. The selection is limited to 32 entries.
 2. To approve a specific original, use its pair `(size_in_bytes, sha256)` with an integer from zero through 268,435,456 and 64 lowercase hexadecimal digits. Review the chosen directory and data again before enabling execution.
 3. Outside preview, this **same workspace step** can import new originals. If a later folder or Run fails, check what was imported before making another selection. Stop on unresolved or conflicting files.
+
+A shared candidate must still be unclaimed by a release, in the chosen incoming collection and eligible for the task. Preview can read the entire candidate. A matching name cannot substitute for the approved byte count and digest. After a change, return to preview and review the new file before admitting it.
 
 Keep `MANUAL_INPUTS` empty for a saved run, a rebuild or `regional_mart`. The regional client reviews local inputs offline and skips that inspection for a saved run. If a review fails, correct the first error before continuing. Changes to reviewed settings, effects, providers or the workspace can require a new review. A changed environment or host scope may require restarting the kernel.
 
@@ -71,6 +75,8 @@ The regional client runs synchronously and checks the books and offers during **
 - `DOWNLOAD_ZIP=True` with run downloads selects replay for `dbf_csv` and `cbr_originals`, exact mode for the other ordinary tasks. A `ZIP_FOLDER` selection has its own membership. Use `ZIP_MEMBER_IDS` only with that folder where permitted.
 - In Colab the ordinary ZIP choice can offer the archive even with `AUTO_DOWNLOAD=False`. A regional `COVERAGE_ZIP` packages the books and coverage. Regional browser offers require `AUTO_DOWNLOAD`. Respect any export restrictions.
 - An offer counts an attempted handoff. Verify the received bytes and membership separately. The temporary session can survive data space closure. Its default 3,600 seconds include preparation. It can end earlier on close or reset. Finish the transfer before calling `download_session.close()` when that session exists.
+
+On a shared root the client checks export separately from publication. Outside preview, any of `DOWNLOAD_ZIP`, `COVERAGE_ZIP` or `AUTO_DOWNLOAD` requires the host export grant. In that case leave `ZIP_FOLDER` and `ZIP_MEMBER_IDS` unset. A shared `ARCHIVE_FOLDER` override is refused even in preview. An allowed release or a saved run alone cannot authorize an export.
 
 **Diagnostics, cell 6.** This reads the in-memory startup and failure report. Use it even if an earlier step stopped. Preserve the first failure, run ID and relevant details before resetting the client. A printed path cannot extend a temporary offer.
 
