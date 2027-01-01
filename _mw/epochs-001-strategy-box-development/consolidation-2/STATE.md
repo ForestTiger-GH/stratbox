@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage CURRENT_STUDY
-- Phase Identify the active owners of panel selection, retention and delivery
-- Subject Managed register group with a regional view at G025 144.98–138
-- Work 05, CURRENT_STATE_COVERAGE_DISCOVERY
-- Practice Analysis & Modeling
+- Stage SYNTHESIS
+- Phase Reconcile the current reading with the scope of selection
+- Subject Retained inputs, issue choice, harmonisation and integrated use
+- Work 10, RESEARCH_CORPUS_SYNTHESIS
+- Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 044.
 
 ## Established
@@ -24,11 +24,11 @@ Coverage/ENDO-004 §§1–3 recovers the first commitment population, including 
 
 Coverage/ENDO-005, VRF-251 and DEC-217 establish the forty new requirements at 444633c1 across six subjects for the bounded use of coverage/ENDO-004 §4. QI-1 remains unchanged. No general What handoff.
 
-SRC-248 adds G025 122,137,139,144,165. SYN-212 and 213 establish the surviving basis and scope problem. In 144.100–135 the printed request retains the panel while the subsequent wording calls it transient. Hold the disputed current reading.
+SRC-248 and SYN-212,213 add five historical witnesses and the joint basis challenge. Coverage/SRC-249 and synthesis/EVD-061 resolve 144.100–135 on e8859f75. A borrowed representation can accompany a retained product. Only the register writer gates both deliveries. A receipt can outlive a value. Keep the dated reading for 15 and 19.
 
 ## Next action
 
-Bind the actual request path, publication, retained group and temporary delivery at the unchanged core. Determine whether the cited example reaches each outcome and what can be recovered after exit under 06. Then use ENDO-095 and ENDO-004 to define the statistical selection and harmonisation obligations.
+Use synthesis/EVD-061 and SYN-212,213 to settle the limit of transfer under DEC-217. Return under 04 to assign the next target definitions by architecture/ENDO-095 §3 and coverage/ENDO-004. Preserve DEC-090 and the separate current guide route.
 
 ## Open routes
 
