@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SYNTHESIS
-- Phase Federal Tax Service observations and eligibility
+- Stage WHAT
+- Phase Register counts and comparisons
 - Subject Stratbox 01, 02, 04 and 05
-- Work 10, RESEARCH_CORPUS_SYNTHESIS
-- Practice Knowledge Engineering & Synthesis
+- Work 17, TARGET_WHAT_ASSEMBLY
+- Practice Systems Engineering & Design
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 044.
 
 ## Established
@@ -24,15 +24,13 @@ For What use coverage/ENDO-004–011 and DEC-217–229. Keep QI-1 and DEC-090. T
 
 SYN-212–222 and coverage/SRC-248–254 hold the comparisons. On the G025 144.135 conflict retain synthesis/EVD-061–063, VRF-254, verification/EVD-043 and DEC-221 for versioned Current How 06/03 at fa17e4be. The 22 expressions and 106 direct positions plus two limited adjustment families are the proposed reference under VRF-258 and DEC-229.
 
-SYN-223 connects coverage/SRC-229, synthesis/EVD-058, DEC-204 and SYN-196,197 to the three escrow uses. Preserve the unresolved kind on an absent observation and the separate period for each release. SYN-224 tests 875 issue selections and 900 one-issue changes. Use DEC-230 for placement. Coverage/ENDO-012 binds HP-1, ER-1 and HW-1 at cd1c5fda within VRF-259 and DEC-231.
+For escrow use SYN-223,224, DEC-230,231 and coverage/ENDO-012 at cd1c5fda under VRF-259. For SORS use SYN-225,226, DEC-232,233 and coverage/ENDO-013 at 896631e9 under VRF-260. Preserve the 3,716 to 3,698 binding distinction, two conditional mappings and joint eligibility. These nine articles bring the total to 298 keys.
 
-SYN-225 compares the SORS evidence under DEC-231, including 3,716 bindings and 3,698 distinct quantities. SYN-226 tests joint feasibility on four and six regions, duplicated evidence and tolerance. DEC-232 assigns six What owners. Coverage/ENDO-013 binds SV-1, RC-1, CW-1, CE-1, RQ-1 and RT-1 at 896631e9 within VRF-260 and DEC-233.
-
-SYN-227 and coverage/SRC-255 restore the two register guides under DEC-233. Distinguish M04 from the full response and an R4 projection, a direct from a structural total, and a published Y3 from an economic flow.
+SYN-227 and coverage/SRC-255 restore the two register guides under DEC-233. Distinguish M04 from the full response and an R4 projection, a direct from a structural total, and a published Y3 from an economic flow. SYN-228 challenges 123 dates, 511 masks, 473,088 disclosure cases and 256 panels. DEC-234 assigns the six definitions.
 
 ## Next action
 
-Challenge SYN-227 across dates, count authority, territory, selection and recipient evidence under DEC-233. Then 04.
+Establish the register commitment census, publish the six definitions under DEC-234, then 18 and 04.
 
 ## Open routes
 
