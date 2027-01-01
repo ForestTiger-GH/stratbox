@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage WHAT
-- Phase Corrected the single evidence cell under VRF-281
-- Subject Forecast approval and duplicate delivery
-- Work 17, TARGET_WHAT_ASSEMBLY
-- Practice Systems Engineering & Design
+- Stage VERIFICATION
+- Phase Verified the corrected set at d1b68a63
+- Subject Forecast review on the corrected example
+- Work 04, WORK_STATE_RECONCILIATION_AND_ROUTING
+- Practice Engineering Planning & Work Coordination
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 044.
 
 ## Established
@@ -18,17 +18,17 @@ Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly preci
 
 At R28 add sources/SRC-043 and 044, coverage/SRC-243, SYN-207 and synthesis/EVD-060 to the earlier count. Use verification/EVD-042 §§1–2 for the current population and routes. VRF-249 and DEC-215 admit Science at 6b7da073 for six-subject commitment definition and challenge. Keep conditions and same-author limits.
 
-For What use architecture/ENDO-095, VRF-250, DEC-216, coverage/ENDO-004 and the changes through DEC-262. Keep SYN-151,161,163–169,192,201–211 for the cross-subject duties and evidence limits. Use coverage/SRC-168–247, synthesis/EVD-043–060 and verification/EVD-035–042 for earlier comparison and local readings. EVD-041 §4 assigns outstanding work before joint What. Of 197 G025 texts in sources/SRC-036, 190 have primary assignments through coverage/SRC-266. Use SYN-244 for the dated Windows evidence in 167. Keep the seven qualification texts and machine results separate.
+For What use architecture/ENDO-095, VRF-250, DEC-216, coverage/ENDO-004 and the changes through DEC-263. Keep SYN-151,161,163–169,192,201–211 for the cross-subject duties and evidence limits. Use coverage/SRC-168–247, synthesis/EVD-043–060 and verification/EVD-035–042 for earlier comparison and local readings. EVD-041 §4 assigns outstanding work before joint What. Of 197 G025 texts in sources/SRC-036, 190 have primary assignments through coverage/SRC-266. Use SYN-244 for the dated Windows evidence in 167. Keep the seven qualification texts and machine results separate.
 
 Coverage/ENDO-005–017 bind the first 556 obligations including QI-1. Retain DEC-090,217–241 with VRF-251–264 and SYN-212–234. Use cef5055e for the corrected SP-2. Keep the 144.135 conflict fixed for the register reader only in Current How 06/03 at fa17e4be under VRF-254, verification/EVD-043 and DEC-221. For books use SYN-235,236, coverage/SRC-258–259, synthesis/EVD-064–068, coverage/ENDO-018 at 76ca4465 and VRF-265–266 with DEC-243–244. For Current How 06/04 at e20bb0e0 retain verification/EVD-044. For analytical work use SYN-237–240, coverage/SRC-260–263, synthesis/EVD-069–072, coverage/ENDO-019 at dc468097 and VRF-267 for 717 total. Keep open the version inquiries in DEC-245.
 
 For Engine and Windows use coverage/ENDO-020–023 and SRC-264–267 with SYN-241–245, synthesis/EVD-073–074, VRF-268–272 and DEC-247–253. Retain coverage/EVD-024 and verification/EVD-045 for Desktop Current How at a3f6ec58. For Android and public service work use coverage/ENDO-024–026, VRF-273–275 and DEC-254–256 through bf924a98 for 1,397 total.
 
-For Forecast retain coverage/SRC-268, synthesis/EVD-075, SYN-246, DEC-257–259, architecture/ENDO-096, VRF-276–277 and verification/EVD-046. Use coverage/EVD-025 at fc5f71bb within the current author and panel limits. Coverage/ENDO-027–028 bind the 192 document and calculation duties at eceb41ca and a1206848 within VRF-278–279 and DEC-260–261. Coverage/ENDO-029 binds fifteen definitions on optional factual use, evaluation and shared selections with 120 more obligations for 1,709. Use 457f285d within VRF-280 and DEC-262. Coverage/ENDO-030 binds fourteen definitions on review, decisions and rights with 112 more obligations for 1,821. VRF-281 returns the first evidence cell in AG-05 at f1706bd6. No set admission. Coverage/ENDO-031 corrects that one contrast for a new review.
+For Forecast retain coverage/SRC-268, synthesis/EVD-075, SYN-246, DEC-257–259, architecture/ENDO-096, VRF-276–277 and verification/EVD-046. Use coverage/EVD-025 at fc5f71bb within the current author and panel limits. Coverage/ENDO-027–028 bind the 192 document and calculation duties at eceb41ca and a1206848 within VRF-278–279 and DEC-260–261. Coverage/ENDO-029 binds fifteen definitions on optional factual use, evaluation and shared selections with 120 more obligations for 1,709. Use 457f285d within VRF-280 and DEC-262. Coverage/ENDO-030 binds fourteen definitions on review, decisions and rights with 112 more obligations for 1,821. VRF-281 returns the first evidence cell in AG-05 at f1706bd6. No set admission at that edition. Coverage/ENDO-031 corrects that one contrast at d1b68a63. Use the corrected set only within VRF-282 and DEC-263.
 
 ## Next action
 
-Use 18 to compare the replacement in AG-05 to the earlier object under VRF-281, inspect both readers and all linked claims, then 04 on the whole DEC-262 set.
+Use 17 under DEC-263 for the new forecast round, issue, release, correction and independent package. Keep the two delivery interruption points distinct. Return through 18 and 04.
 
 ## Open routes
 
