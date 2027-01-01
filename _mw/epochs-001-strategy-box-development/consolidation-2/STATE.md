@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Science after RESE-029 reviewed under DEC-339
-- Subject Preparing a selection and returning to the earlier answer
-- Work 04, WORK_STATE_RECONCILIATION_AND_ROUTING
-- Practice Engineering Planning & Work Coordination
+- Stage WHAT
+- Phase Desktop selection and chat answers under DEC-339
+- Subject Which question a command uses and where the outcome returns
+- Work 17, TARGET_WHAT_ASSEMBLY
+- Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, R29 in SRC-047 and 048, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 048.
 
 ## Established
@@ -16,7 +16,7 @@ Sources/SRC-035 joins 113 issued keys, 112 current representations, seven guides
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-R28 enters through sources/SRC-043–044, coverage/SRC-243, SYN-207 and synthesis/EVD-060. Apply verification/EVD-042 §§1–2. VRF-249 and DEC-215 admit Science at 6b7da073 for six-subject commitment definition and challenge. Retain specialist and same-author limits. R29 adds IN-0115 at a1e96474 under sources/SRC-047–048. Read 1–494 in full. Use DEC-333–335 and synthesis/EVD-084 for the eight component comparisons. Coverage/SRC-296 and SYN-291 assign the 107th text in full under DEC-336. SYN-292 maps the sixteen cases. Architecture/ENDO-099, VRF-311, coverage/SRC-297, VRF-312 and DEC-339 extend the Science use of DEC-215 to 593d6175. Desktop decisions pending.
+R28 enters through sources/SRC-043–044, coverage/SRC-243, SYN-207 and synthesis/EVD-060. Apply verification/EVD-042 §§1–2. VRF-249 and DEC-215 admit Science at 6b7da073 for six-subject commitment definition and challenge. Retain specialist and same-author limits. R29 adds IN-0115 at a1e96474 under sources/SRC-047–048. Read 1–494 in full. Use DEC-333–335 and synthesis/EVD-084 for the eight component comparisons. Coverage/SRC-296 and SYN-291 assign the 107th text in full under DEC-336. SYN-292 maps the sixteen cases. Architecture/ENDO-099, VRF-311, coverage/SRC-297, VRF-312 and DEC-339 extend the Science use of DEC-215 to 593d6175. Coverage/ENDO-049 adds UV-1 and CJ-1 in Desktop 02/15 and 03/17. Proposed 3,293 What positions. Verification pending.
 
 What uses architecture/ENDO-095–096, VRF-250, DEC-216, coverage/ENDO-004–032 and DEC-217–264. Keep QI-1 and SP-2 at cef5055e and AG-05 as corrected at d1b68a63. Use coverage/SRC-273–274, synthesis/EVD-076–077, SYN-252–260, coverage/ENDO-033–041 and DEC-268–287 for the analytical definitions including ZM-05. For current guides keep verification/EVD-043–050 and their version limits including the Desktop returns at 7ca0054b and 74ea0e65 under DEC-311,318.
 
@@ -30,7 +30,7 @@ Coverage/SRC-295 and SYN-290 distinguish G022 refresh timings, the four-book ind
 
 ## Next action
 
-Use 17 under DEC-339 and SYN-292. Verify the existing placement contract and bind the two Desktop decisions. Then test all sixteen cases under 18 without Science. Preserve DEC-334.
+Use 18 on Desktop 02/15 and 03/17 and five entrances. Check all sixteen rows of SYN-292 §2 in both directions without Science under coverage/ENDO-049. Return to 04 and DEC-339.
 
 ## Open routes
 

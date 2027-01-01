@@ -43,3 +43,5 @@ An analyst can leave a watch running, compare two editions in the same chat and 
 **CO-08 · Attributable updates.** A participant can identify the accepted subject of progress, a question, a result or a stop request despite a view change or a concurrent task. If the evidence cannot identify the subject, expose the ambiguity and withhold the dependent act. Keep references to earlier attempts when new ones start.
 
 For example, two checks in the same chat both report “complete” while another chat is open. One found a correction. Unless the correction is attributable to a particular check, even a complete list of messages leaves the analyst unable to say which check found it. A later [move of a watch](02-Watch-transfer-and-chat-closure.md) adds a separate audience question.
+
+For a Windows example, [follow the amounts, calculation and chart in the same conversation](../../04-Desktop/03-Result-and-draft-visibility/17-Analytical-answers-in-a-chat.md).

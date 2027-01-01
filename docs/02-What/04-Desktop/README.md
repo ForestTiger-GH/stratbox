@@ -14,6 +14,7 @@
 
 ## Preparing an action
 
+- [Choose Universe series for a chat](02-Interactive-operations/15-Selecting-Universe-series-for-a-chat.md) and [return to an earlier chart or background result](03-Result-and-draft-visibility/17-Analytical-answers-in-a-chat.md) while preparing the next table.
 - [Find an eligible action](02-Interactive-operations/01-Search-and-eligible-actions.md) when a search retrieves both a balance and a monthly flow. Keep the chosen publisher and format together.
 - [Identify the subject of the command](02-Interactive-operations/02-Selection-and-command-scope.md) while reading a previous case, editing a new question and opening another file.
 - [Read effective inputs](02-Interactive-operations/03-Forms-and-effective-inputs.md) for a cleared field, a zero limit or a changing group of releases.

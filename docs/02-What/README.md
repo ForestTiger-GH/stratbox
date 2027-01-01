@@ -57,6 +57,10 @@ Start with [the Android workspace](05-Mobile/01-Remote-capabilities/02-Joining-a
 
 Check [the basis of a number](04-Desktop/03-Result-and-draft-visibility/01-Reading-a-number-and-its-basis.md) and [which observations reached the chart](04-Desktop/03-Result-and-draft-visibility/03-Charts-and-underlying-tables.md). When an assignment looks complete but a file is missing, compare [what the reviewer decided](04-Desktop/03-Result-and-draft-visibility/07-Review-assignments-and-personal-notices.md) with [what was delivered](04-Desktop/03-Result-and-draft-visibility/11-Finding-and-opening-a-delivery.md). A [printed copy](04-Desktop/03-Result-and-draft-visibility/12-Export-print-and-handover.md) can carry less evidence than the open view.
 
+## Which series did I send to this chat?
+
+[Keep exactly the checked series](04-Desktop/02-Interactive-operations/15-Selecting-Universe-series-for-a-chat.md) when moving from the Universe folder to a conversation. [Trace the chart to its earlier table](04-Desktop/03-Result-and-draft-visibility/17-Analytical-answers-in-a-chat.md) even after a new selection, a revision or a switch to another chat.
+
 ## Which value will Windows use?
 
 A [remembered month](04-Desktop/01-Local-and-connected-workspaces/03-Personal-settings-and-effective-choices.md) can describe a reading position, a default, a draft or an old answer. Check [the pending command](04-Desktop/02-Interactive-operations/02-Selection-and-command-scope.md) and [the range being pasted](04-Desktop/02-Interactive-operations/04-Editing-and-pasting-tables.md) before [confirming the terms](04-Desktop/02-Interactive-operations/05-Review-and-confirmation.md). If the figure changes from 500 to 501 and back, a [late reply](04-Desktop/02-Interactive-operations/08-Submission-and-late-replies.md) can still concern a different edition.

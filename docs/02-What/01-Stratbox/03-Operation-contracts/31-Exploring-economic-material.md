@@ -42,3 +42,5 @@ Where are the figures for agriculture? The question can lead to a publication, a
 **UA-07 · Choice.** Permit independent description lookup, inspection of available evidence, preview, authorised work and reopening. State which step needs an external read, cost, write or changed authority. A caller restricting work to existing descriptions can obtain an unresolved question without granting a download.
 
 **UA-08 · Continuity.** Pass the actual scope, retained [terms](../04-Data-identity-and-reuse/29-Names-translations-and-qualifiers.md), remaining [choices](32-Resolving-an-economic-question.md), permissions and limitations to the next reading. Permit a direct answer on supplied observations where eligible under [AR-01](01-Analytical-requests-and-result-scope.md). A previously saved selection can shorten the inquiry only while its conditions hold.
+
+For a Windows conversation, [review the exact checked list before submission](../../04-Desktop/02-Interactive-operations/15-Selecting-Universe-series-for-a-chat.md).

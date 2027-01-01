@@ -41,3 +41,5 @@ The analyst can leave one conversation to work in another and still tell **which
 **AC-07 · Inspection.** Let the user find the contributing item, its origin, current revision, last adequate observation and any gap between scheduled and completed checks. A successful later observation cannot certify uninterrupted coverage. Follow [MC-03](../../03-Engine/03-Case-and-job-outcomes/07-Missed-checks-and-coverage.md) for the missed interval.
 
 **AC-08 · Control.** Before allowing a change, identify the affected watch, current occurrence, future checks, responsible participant and remaining shared work. Opening a linked chat grants no additional control. After a watch moves, earlier replies remain attached to their requests under [TM-03](../../03-Engine/03-Case-and-job-outcomes/02-Watch-transfer-and-chat-closure.md). An unexplained count cannot select a watch to stop.
+
+[Visit the outcome and return to the unfinished selection](17-Analytical-answers-in-a-chat.md) while keeping two conversations separate.
