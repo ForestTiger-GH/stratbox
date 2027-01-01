@@ -2,9 +2,9 @@
 
 - Status ACTIVE
 - Stage SYNTHESIS
-- Phase Federal Tax Service registers
+- Phase Federal Tax Service observations and eligibility
 - Subject Stratbox 01, 02, 04 and 05
-- Work 12, THEMATIC_RESEARCH_SYNTHESIS
+- Work 10, RESEARCH_CORPUS_SYNTHESIS
 - Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 044.
 
@@ -18,7 +18,7 @@ Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly preci
 
 At R28 add sources/SRC-043 and 044, coverage/SRC-243, SYN-207 and synthesis/EVD-060 to the earlier count. Use verification/EVD-042 §1 for the current population and §2 for article and review routes. VRF-249 and DEC-215 admit Science at 6b7da073 for six-subject commitment definition and challenge. Keep the conditions and same-author limits.
 
-Use architecture/ENDO-095, VRF-250 and DEC-216 for What. Retain SYN-151,161,163–169,192,201–211 for hosts, Forecast, report checks, client work, authority, history and omissions. Recover the earlier local readings via coverage/SRC-168 to 247, verification/EVD-035 to 042 and synthesis/EVD-043 to 060. SRC-246,247 account for old test claims and Science. Of 197 G025 texts in sources/SRC-036, 150 have primary assignments through SRC-254. Keep 167 in its separate scope. EVD-041 §4 assigns the remaining source and behavior comparisons before joint What acceptance.
+Use architecture/ENDO-095, VRF-250 and DEC-216 for What. Retain SYN-151,161,163–169,192,201–211 for hosts, Forecast, report checks, client work, authority, history and omissions. Recover the earlier local readings via coverage/SRC-168 to 247, verification/EVD-035 to 042 and synthesis/EVD-043 to 060. SRC-246,247 account for old test claims and Science. Of 197 G025 texts in sources/SRC-036, 152 have primary assignments through SRC-255. Keep 167 in its separate scope. EVD-041 §4 assigns the remaining source and behavior comparisons before joint What acceptance.
 
 For What use coverage/ENDO-004–011 and DEC-217–229. Keep QI-1 and DEC-090. The first six definitions at 444633c1, selection at cef5055e, common publisher obligations at b04ae86b, offices at 45096fc2, financial tables at 569ce56a and banking forms at f1496c7e account for 229 obligations including QI. Verification routes are VRF-251–258. Preserve the VRF-252 refusal and SP-2 correction. No joint What admission.
 
@@ -28,9 +28,11 @@ SYN-223 connects coverage/SRC-229, synthesis/EVD-058, DEC-204 and SYN-196,197 to
 
 SYN-225 compares the SORS evidence under DEC-231, including 3,716 bindings and 3,698 distinct quantities. SYN-226 tests joint feasibility on four and six regions, duplicated evidence and tolerance. DEC-232 assigns six What owners. Coverage/ENDO-013 binds SV-1, RC-1, CW-1, CE-1, RQ-1 and RT-1 at 896631e9 within VRF-260 and DEC-233.
 
+SYN-227 and coverage/SRC-255 restore the two register guides under DEC-233. Distinguish M04 from the full response and an R4 projection, a direct from a structural total, and a published Y3 from an economic flow.
+
 ## Next action
 
-Compare G025 129,130 with the register evidence, calendar, counts and actual reader under DEC-233. Then 10 and 04.
+Challenge SYN-227 across dates, count authority, territory, selection and recipient evidence under DEC-233. Then 04.
 
 ## Open routes
 
