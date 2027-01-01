@@ -1,9 +1,9 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Local notebook evidence reviewed under DEC-331
-- Subject Performance observations and the cost of checking
+- Stage SYNTHESIS
+- Phase Industry histories under DEC-332
+- Subject Reconciling the two families and four books
 - Work 04, WORK_STATE_RECONCILIATION_AND_ROUTING
 - Practice Engineering Planning & Work Coordination
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 046.
@@ -26,9 +26,11 @@ Coverage/ENDO-042–046 and VRF-297–300,302 add report treatment, file return,
 
 VRF-307 and DEC-327 accept only the selected reader comparisons at 457b79e8. All 3,277 positions reconcile. Tests include the quarterly correction, fourteen challenges and fifteen subject pairs. No full What admission. Coverage/SRC-293, SYN-288 and DEC-328 distinguish two source trees under 26.1229.1437, the archive expectation and the actual scope of the session guards. Coverage/EVD-030, VRF-308, verification/EVD-051 and DEC-329 admit the source copy reading at 4d6de4a2 for the two named source editions. Coverage/SRC-294, SYN-289 and DEC-330 distinguish eight trial clients from six local checks, source delivery, preview and controlled execution. Coverage/EVD-031, VRF-309, verification/EVD-052 and DEC-331 admit 05/05–06 at 105043ea for the six checks only.
 
+Coverage/SRC-295 and SYN-290 distinguish G022 refresh timings, the four-book industry example and the family-specific trial. Apply DEC-332.
+
 ## Next action
 
-Resume 05–06 with G022 and G028,040 performance and cost comparisons under DEC-331. Reconcile the measured populations before interpreting a proposed guarantee. Keep DEC-327 and SYN-261.
+Use 15 for Stratbox Current How 04 under DEC-332. Compare the timing, trial and example. Check the regional scope, geography and interrupted deliveries under 18 and 19.
 
 ## Open routes
 
