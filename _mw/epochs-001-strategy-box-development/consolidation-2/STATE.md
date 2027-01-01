@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Service time argument reviewed under DEC-347
-- Subject What a measured comparison must preserve
-- Work 04, WORK_STATE_RECONCILIATION_AND_ROUTING
-- Practice Engineering Planning & Work Coordination
+- Stage WHAT
+- Phase Measured work under DEC-347
+- Subject Which requests actually improved
+- Work 17, TARGET_WHAT_ASSEMBLY
+- Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, R29 in SRC-047 and 048, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 048.
 
 ## Established
@@ -24,11 +24,11 @@ For G025 use sources/SRC-045, coverage/SRC-175,269–272 and SYN-244,247–251 u
 
 For versioned guides retain verification/EVD-043–054, VRF-308–310,314 and DEC-311,318,328–332,334,341–342. Use coverage/SRC-293–295,298, SYN-288–290,293 and coverage/EVD-030–033 for the two source editions, six local trials, four industry books and the Universe guide at 948c44a4. Coverage/SRC-299 and SYN-294 under DEC-343 delimit twenty potential cases in G040 484–488. No execution.
 
-Coverage/SRC-300 and SYN-295 distinguish execution from assertion-dependent replay and summary status. Under DEC-344 keep 72 historical samples, 33 cost coordinates and ten unresolved historical requirements separate. Coverage/SRC-301 and SYN-296 examine the distinction between an observed answer and work done by the check. VRF-315 and DEC-346 accept architecture/ENDO-100 for one Science explanation. Coverage/SRC-302 and VRF-316 under DEC-347 admit Stratbox Science 05/10 at da9ca2f7 for the measured service question.
+Coverage/SRC-300 and SYN-295 distinguish execution from assertion-dependent replay and summary status. Under DEC-344 keep 72 historical samples, 33 cost coordinates and ten unresolved historical requirements separate. Coverage/SRC-301 and SYN-296 examine the distinction between an observed answer and work done by the check. VRF-315 and DEC-346 accept architecture/ENDO-100 for one Science explanation. Coverage/SRC-302 and VRF-316 under DEC-347 admit Stratbox Science 05/10 at da9ca2f7 for the measured service question. Coverage/ENDO-050 adds WC-09–11 to What 03/12. Verify before reliance.
 
 ## Next action
 
-Use 17 under DEC-347 for WC in Stratbox What 03/12. Verify the changed claim and all earlier links under 18 without Science. Keep DEC-344 and DEC-327.
+Use 18 on WC-09–11 and all prior WC links without Science under coverage/ENDO-050 and DEC-347. Retain DEC-344 and DEC-327.
 
 ## Open routes
 

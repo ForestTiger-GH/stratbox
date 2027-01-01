@@ -10,6 +10,7 @@ A request for one displayed figure may require an earlier month, a territorial m
 2. Recognize limits on simultaneous work.
 3. Reconcile consumption with the request.
 4. Compare costs across runs.
+5. Test a claim that the same requests got faster.
 
 ## 1. What can I limit?
 
@@ -38,3 +39,15 @@ Under a hard 128 MiB limit on simultaneous input bodies, a 70 MiB item and a 60 
 **WC-07 · Time basis.** Give the start, end and basis for a reported duration. Distinguish elapsed time, accumulated effort, waiting, publication and the recipient's time to usable results. If two handlers work from second 0 to 4 and 1 to 5, they contribute eight handler-seconds within five elapsed seconds. An overlapping check from 2 to 3 cannot simply add a second to elapsed time. A delivery confirmed at 7 may still matter to the recipient.
 
 **WC-08 · Comparable evidence.** Qualify a saving by the service, evidence, coverage, rights, environment, starting state and observation scope compared. Distinguish avoided work, work paid by a prior request, another user's continued work and work left out. A prompt exit after failing the first check cannot count as a faster complete calculation. A recovered product may lack its original timing. Mark the missing comparison and preserve the usable [result and recovery evidence](13-Partial-results-and-withdrawal.md).
+
+## 5. Which requests got faster?
+
+**WC-09 · Evidence of the measured action.** For a measured claim, identify the requested action, effective settings, starting condition, event that qualifies the result and evidence that the action occurred. Separate the cost and effects of observation where they matter. If checking an old table brought it from five applied changes to seven, the final seven establish its state after the check. Report readiness before opening only on evidence about that earlier state. For a claim of safe repetition, an unchanged table alone leaves open whether the repeat ran. Preserve that uncertainty. Inspection remains subject to [RV-02](10-Review-before-authorizing-work.md#1-what-does-review-itself-authorize).
+
+**WC-10 · Comparison population.** A reader of a comparative claim can identify the eligible requests, actual members on each side, omitted cases, unit, statistic and denominator. Distinguish original requests from their attempts, setup, warmup and repeated measurements. Preserve the correspondence needed for a claim about the same requests. Where access or evidence prevents pairing, limit the claim to what the permitted information establishes. A comparison grants no right to reveal another reader's request.
+
+Suppose each of three readers requests one extract. The extracts take 10, 20 and 30 seconds with A. For the same extracts in that order B takes 11, 21 and 5. The median falls from 20 to 11, yet two readers wait longer. If only the sorted columns survive, the order 5, 11 and 21 for B also fits the evidence. All three readers would then wait less. With only these two distributions, report the change in medians and leave the majority claim open.
+
+**WC-11 · Missing completion times.** For a deadline claim, give the event, applicable clock, treatment of equality and original population. Separate verified completion by the deadline, established noncompletion by then and unresolved cases. Preserve the reason for a refusal, interruption or missing observation where disclosure permits. A repeat can add effort while the original request keeps its start. State any restriction to successful cases. Where the requested comparison remains unsettled, give the supported bounds or explain why even those cannot be disclosed.
+
+For five requests with a deadline inclusive of second 12, two results arrive by then. Two others are known to be pending at that instant. The last observation for the fifth showed it pending at second 8. Without further evidence, between two and three met the deadline. The [last contact under PG-07](../../04-Desktop/03-Result-and-draft-visibility/04-Work-in-progress-and-remaining-time.md#4-what-ended) cannot settle the fifth. A promise that a shared service can meet the next deadline still requires [CA-05](../../03-Engine/03-Case-and-job-outcomes/08-Shared-capacity-and-progress.md#3-can-the-promise-be-met).
