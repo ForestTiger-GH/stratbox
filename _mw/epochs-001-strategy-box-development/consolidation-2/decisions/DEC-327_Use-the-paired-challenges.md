@@ -1,0 +1,5 @@
+# Accept the paired reader challenges within scope
+
+Work 04 under DEC-326. Accept VRF-307 for use in the remaining source and obligation reconciliation at 457b79e815ba471a7484e6eec0ae94f379109a74. Preserve the negative control on a valid but misleading destination and the separate duties under MB-2. A coverage test needs both the named party and the rejected inference. Hold complete What, expanded target procedures and the later layers under DEC-215 and architecture/ENDO-095. No operational assurance.
+
+Use 09 and 05–06 for verification/EVD-041 §4 G001–008 and G027, then G022,026,028,040 and their actual package owners. Start with the difference between a checkout, inclusion in a distribution and a usable installed call. Compare declared availability to the dependencies, resources and actual selection boundaries. Keep historical scopes in SYN-251 and SYN-261. Use 12 and 10 to assess consequences and return through 04. Review a proposed new reader direction separately. Reopen any affected case if its premises change.
