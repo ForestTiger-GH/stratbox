@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Verify the first six target definitions together
-- Subject What through coverage/ENDO-005
-- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
-- Practice Evaluation, Verification & Challenge
+- Stage SYNTHESIS
+- Phase Determine what must travel with a statistical selection
+- Subject Stratbox evidence for direct calculation, Universe and wiki
+- Work 12, THEMATIC_RESEARCH_SYNTHESIS
+- Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 044.
 
 ## Established
@@ -22,11 +22,11 @@ Architecture/ENDO-095 refines the What contract across all subjects. VRF-250 and
 
 Coverage/ENDO-004 §§1–3 recovers the first commitment population, including the seven host outcomes and the later research through IN-0114. Its §4 bounds the first joint offer under DEC-216. Keep DEC-090 in force for the earlier quarter procedure.
 
-Coverage/ENDO-005 traces the first six target definitions and their joint examples. This is a candidate under Work 17. Check the actual What files before relying on them. QI-1 and all other article bodies outside What retain their prior scope.
+Coverage/ENDO-005, VRF-251 and DEC-217 establish the forty new requirements at 444633c1 across six subjects for the bounded use of coverage/ENDO-004 §4. QI-1 remains unchanged. No general What handoff.
 
 ## Next action
 
-Compare the published What edition against ENDO-004 and the protected cases independently of the producer checks. Reverse all forty new requirements, the QI boundary and seven host constraints. Challenge erroneous outcomes. Return the verdict to Work 04.
+Use DEC-217. Read the G025 texts 122,137,139,144,165 in sources/SRC-036. Compare older position, selection and failure claims with the permitted routes and current owners. Preserve exact ranges and conflicting claims, then reconcile under 10.
 
 ## Open routes
 
