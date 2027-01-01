@@ -1,0 +1,5 @@
+# Which checkpoint actually changed the answer?
+
+Work 04 under DEC-292. Retain coverage/SRC-278 and SYN-265. All six inspected publication cuts match their historical path tests. Their denominators and adverse scope verdicts remain separate. The lost questionnaire stays excluded at original-byte level. All ten previous questions have present consumers or assurance routes. Historical approval, proposal, authority and present implementation remain distinct.
+
+Continue 12 under SYN-261 with G009 8, blob 32b99a639bd13086635e68527e13f6ebf67bcdf2, 703 lines. The opening 1–33 has an initial disposition in SRC-278. Next read 34–703. Reverse the order of dependence where later paragraphs preserve earlier instructions. Separate what was planned, produced, checked, disputed, superseded or left for external judgement. Match relevant readings to the initial 7,409-row population and the 566 source keys. Keep substantive transfers, other ledger roles, all non-unit records, checker comparisons and release work outside the scoped findings open. Return through 04 to the remaining SYN-261 assignments.

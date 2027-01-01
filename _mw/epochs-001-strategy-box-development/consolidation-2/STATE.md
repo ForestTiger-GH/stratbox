@@ -2,8 +2,8 @@
 
 - Status ACTIVE
 - Stage SYNTHESIS
-- Phase Historical foundation compared under DEC-292
-- Subject Local pilots, later promises and earlier decisions
+- Phase Prior publication claims and questions mapped under DEC-293
+- Subject Earlier decisions and remaining assurance
 - Work 04, WORK_STATE_RECONCILIATION_AND_ROUTING
 - Practice Engineering Planning & Work Coordination
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 046.
@@ -24,11 +24,11 @@ For G025 use sources/SRC-045, coverage/SRC-175,269–272 and SYN-244,247–251 u
 
 For analytical definitions use coverage/SRC-273–274, synthesis/EVD-076–077, SYN-252–257 and coverage/ENDO-033–037. Use d8a5fa78,4513fd2c,994844bc,fba91adb,b26e13b9 within VRF-286–289,292 and DEC-268–274,277–279. Coverage/ENDO-038 binds fourteen fit and prediction definitions under DEC-280. Their 112 provisions bring the total to 2,557 within VRF-293 and DEC-281 at eaaa3ef3. SYN-258 and DEC-282 bind six-subject presentation decisions and return the Windows lookup in ZM-05 for revision. Coverage/ENDO-039 binds fifteen further definitions and the separate DW and KT routes in ZM-05. VRF-294 and DEC-283 admit the changes at f87e3bf8 for further comparison. Total 2,677 provisions.
 
-SYN-259 and DEC-284 allocate discovery, selection and reliance across six subjects. Coverage/ENDO-040 adds thirteen definitions with 104 provisions. VRF-295 and DEC-285 admit these proposals at b9e938b0. Total 2,781 provisions. SYN-260 and DEC-286 allocate the missing distinctions for release changes and editorial review. Coverage/ENDO-041 adds 120 provisions across fifteen definitions. VRF-296 and DEC-287 admit the proposals at 8a66efbc. Total 2,901 provisions. Sources/SRC-046 and DEC-288 bind the 2,483 historical carriers for new comparison. SYN-261 and DEC-289 allocate the historical challenges. Thematic extraction remains open. Coverage/SRC-275, SYN-262 and DEC-290 resolve attribution of the 325 empty logs. Preserve interrupted work, divergent builds and technical preparation before refusal. Coverage/SRC-276, SYN-263 and DEC-291 reconcile the 47 XML suites. Keep the G020 collection gap, seven optional cases and changed predicates. Coverage/SRC-277, SYN-264 and DEC-292 reconcile G010 routes, tests and open promises, including the interrupted parallel run.
+SYN-259 and DEC-284 allocate discovery, selection and reliance across six subjects. Coverage/ENDO-040 adds thirteen definitions with 104 provisions. VRF-295 and DEC-285 admit these proposals at b9e938b0. Total 2,781 provisions. SYN-260 and DEC-286 allocate the missing distinctions for release changes and editorial review. Coverage/ENDO-041 adds 120 provisions across fifteen definitions. VRF-296 and DEC-287 admit the proposals at 8a66efbc. Total 2,901 provisions. Sources/SRC-046 and DEC-288 bind the 2,483 historical carriers for new comparison. SYN-261 and DEC-289 allocate the historical challenges. Thematic extraction remains open. Coverage/SRC-275, SYN-262 and DEC-290 resolve attribution of the 325 empty logs. Preserve interrupted work, divergent builds and technical preparation before refusal. Coverage/SRC-276, SYN-263 and DEC-291 reconcile the 47 XML suites. Keep the G020 collection gap, seven optional cases and changed predicates. Coverage/SRC-277, SYN-264 and DEC-292 reconcile G010 routes, tests and open promises, including the interrupted parallel run. Coverage/SRC-278, SYN-265 and DEC-293 reconcile earlier gates and ten questions. The earlier continuation remains open.
 
 ## Next action
 
-Under 12 recover the actual scope of former decisions and census using G009 1–8,122–131,158–161 under DEC-292. Keep unit-level and other release work in SYN-261. Return to 04.
+Under 12 continue G009 8 at blob 32b99a639bd13086635e68527e13f6ebf67bcdf2 after 1–33. Next read 34–703 and reconcile the changed scope and dependence with the historical ledger per DEC-293. Return to 04 for SYN-261.
 
 ## Open routes
 
