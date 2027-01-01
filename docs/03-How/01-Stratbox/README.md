@@ -64,6 +64,10 @@ If a plan fails after a catalogue change, [compare the two definitions](01-Disco
 
 [Reopen an escrow history](08-Recipient-verification/04-Current-escrow-history.md). [Check the release month](08-Recipient-verification/04-Current-escrow-history.md#which-month-do-the-releases-cover), [trace a blank to the debt and contract rows](08-Recipient-verification/04-Current-escrow-history.md#which-observation-explains-this-cell), [check a strict result](08-Recipient-verification/04-Current-escrow-history.md#5-check-the-evidence-for-a-strict-result), [run from local records](08-Recipient-verification/04-Current-escrow-history.md#6-build-a-history-from-retained-tables) or [compare a correction with regional data](08-Recipient-verification/04-Current-escrow-history.md#7-follow-a-correction-into-other-calculations).
 
+### Read a Universe snapshot
+
+[Choose an access path](04-Integration-and-calculation/05-Current-Universe-reads.md), [explain conflicting counts](04-Integration-and-calculation/05-Current-Universe-reads.md#2-why-do-the-counts-differ), [resume a page](04-Integration-and-calculation/05-Current-Universe-reads.md#4-how-do-i-resume-a-page) or [obtain a CSV from an idle space](04-Integration-and-calculation/05-Current-Universe-reads.md#6-how-can-i-obtain-a-file-without-opening-a-writer).
+
 ### Check regional industry lending
 
 [Match debt and issuance dates](04-Integration-and-calculation/04-Current-industry-histories.md), [check the APK split](04-Integration-and-calculation/04-Current-industry-histories.md#3-which-total-is-this) or [locate the four books after a failure](04-Integration-and-calculation/04-Current-industry-histories.md#4-which-copies-may-exist-after-a-failure).

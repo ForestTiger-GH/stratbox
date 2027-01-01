@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SYNTHESIS
-- Phase Current Universe selection under DEC-341
-- Subject Opening and checking a published selection
-- Work 04, WORK_STATE_RECONCILIATION_AND_ROUTING
-- Practice Engineering Planning & Work Coordination
+- Stage HOW
+- Phase Current Universe selections under DEC-341
+- Subject A published snapshot, its rows and the exported answer
+- Work 15, CURRENT_HOW_ASSEMBLY_AND_RECONSTRUCTION
+- Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, R29 in SRC-047 and 048, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 048.
 
 ## Established
@@ -28,11 +28,11 @@ VRF-307 and DEC-327 accept only the selected reader comparisons at 457b79e8. All
 
 Coverage/SRC-295 and SYN-290 distinguish G022 refresh timings, the four-book industry example and the family-specific trial. Apply DEC-332. Coverage/EVD-032, VRF-310, verification/EVD-053 and DEC-334 admit the four-book guide at c87c83b3 for the example only.
 
-Coverage/SRC-298 and SYN-293 under DEC-341 separate direct and projected facts, recorded gaps and a generated CSV. Preserve synthesis/EVD-084 §1.
+Coverage/SRC-298 and SYN-293 under DEC-341 separate direct and projected facts, recorded gaps and a generated CSV. Preserve synthesis/EVD-084 §1. Coverage/EVD-033 forms the versioned guide in Stratbox How 04/05. Verification pending.
 
 ## Next action
 
-Use 15 under DEC-341 for Stratbox How 04/05, the subject entry and the file offer route. Then challenge under 18 and 19. Resume DEC-332 and keep DEC-327.
+Review Stratbox How 04/05, 06/03 and the subject entry against coverage/EVD-033 under 18 then 19. Use DEC-341. Return through 04 to DEC-332 and DEC-327.
 
 ## Open routes
 
