@@ -65,6 +65,10 @@ A [remembered month](04-Desktop/01-Local-and-connected-workspaces/03-Personal-se
 
 [Find the analytical action](01-Stratbox/03-Operation-contracts/06-Finding-an-analytical-action.md), [check a change after review](01-Stratbox/03-Operation-contracts/10-Review-before-authorizing-work.md) or [explain the cost](01-Stratbox/03-Operation-contracts/12-Work-limits-and-cost.md). If a notebook closed during a write, [establish the effect before a repeat](01-Stratbox/03-Operation-contracts/14-Writes-and-repeated-attempts.md) and [see what another reader can recover](01-Stratbox/03-Operation-contracts/15-Notebook-work-and-handover.md#3-what-survived-the-interruption).
 
+## Why does the equation with higher R² miss by more?
+
+Check [which months entered each fit](01-Stratbox/01-Statistical-objects/53-Comparing-models-on-common-dates.md) and [which outcomes were reserved](01-Stratbox/03-Operation-contracts/28-Reserving-outcomes-for-evaluation.md). Compare [the conditional predictions](01-Stratbox/01-Statistical-objects/57-Conditional-predictions-and-lagged-inputs.md) and [their errors](01-Stratbox/01-Statistical-objects/58-Prediction-errors-and-loss.md) before [using a result in a report or forecast](01-Stratbox/05-Product-and-release-obligations/24-Reporting-a-fit-or-conditional-prediction.md).
+
 ## Does this indicator really lead the other one?
 
 Check [shared inputs](01-Stratbox/01-Statistical-objects/45-Shared-inputs-and-mechanical-association.md), [when each release was available](01-Stratbox/01-Statistical-objects/48-Lead-lag-and-release-time.md) and [whether the chosen pair survived a later comparison](01-Stratbox/03-Operation-contracts/26-Confirming-a-selected-relationship.md). Ask [what it added to prediction](01-Stratbox/01-Statistical-objects/50-Predictive-value-against-a-baseline.md) before [quoting the result](01-Stratbox/05-Product-and-release-obligations/23-Quoting-a-statistical-relationship.md).
