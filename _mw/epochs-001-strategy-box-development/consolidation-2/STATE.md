@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SYNTHESIS
-- Phase Rosstat coverage and period challenges
+- Stage WHAT
+- Phase Rosstat source and measurement commitments
 - Subject Stratbox 01, 02, 04 and 05
-- Work 10, RESEARCH_CORPUS_SYNTHESIS
-- Practice Knowledge Engineering & Synthesis
+- Work 17, TARGET_WHAT_ASSEMBLY
+- Practice Systems Engineering & Design
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 044.
 
 ## Established
@@ -28,11 +28,11 @@ SYN-227 and coverage/SRC-255 restore the two register guides under DEC-233. Dist
 
 Coverage/SRC-256 and SYN-229 reconcile G025 140,141 under DEC-235. Retain SYN-058 §4, narrower XLSX coverage and the limits on native reports and compact replay. SYN-230 distinguishes the 205 structural exclusions, covered pairs, chain versus endpoints, rounded discrepancies and the fund residual. Coverage/ENDO-015 binds the nine candidates MF, BL, NF, FD, BC, BI, NR, FT and FV under DEC-236. Their 73 keys at a129414a bring What to 419 within VRF-262 and DEC-237.
 
-SYN-231 with coverage/SRC-257 binds G025 152–154 at fb0416b0 under DEC-237. Five Rosstat publications, four series. Keep separate supports for national, regional and local questions and different readings of population. Use SYN-038 and SYN-058 §§1–3.
+SYN-231 with coverage/SRC-257 binds G025 152–154 at fb0416b0 under DEC-237. Five Rosstat publications, four series. Keep separate supports for national, regional and local questions and different readings of population. Use SYN-038 and SYN-058 §§1–3. SYN-232 and DEC-238 separate date-label collisions, comparisons on additive premises, the priority of a known exclusion and possible role selections. Retain the clarified origin of the four versus five count in SYN-231 §1.
 
 ## Next action
 
-Reconcile SYN-231 across the declared questions in DEC-237. Vary issue roles, frequencies, comparisons, release clocks, roster and recipient evidence. Route through 04.
+Define the eleven linked offers in DEC-238 from a bounded commitment census. Preserve the alternatives in SYN-231,232 and the earlier admissions. Then 18 against the exact edition.
 
 ## Open routes
 

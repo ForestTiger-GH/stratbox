@@ -6,7 +6,7 @@ Use S for src/stratbox, F for S/domains/russia/rosstat, C for F/common, D for F/
 
 ## 1. Which inventory
 
-F/domain 13–26, C/publications 11–93, F/routes 8–46, F/series/_manifest 2–10 and T/test_tables 49–53 resolve an apparent count disagreement. The four in the opening comment and the four broad families in the older account would lose an annual channel if used as the publication census. Read the actual declarations.
+F/domain 13–26, C/publications 11–93, F/routes 8–46, F/series/_manifest 2–10 and T/test_tables 49–53 resolve an apparent count disagreement. The opening comment of C/publications and the name of the test say four publications. The assertion, declarations and both historical guides 152 and 153 agree on five. Four collections and four numerical series count two other sets.
 
 | Rosstat publication and source page number | Usual material and declared issue | Numerical question supported here |
 | --- | --- | --- |
