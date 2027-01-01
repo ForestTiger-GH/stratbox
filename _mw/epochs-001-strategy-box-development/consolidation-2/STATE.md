@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase What review of supplied reports, transfers and source changes
-- Subject Stratbox 01 to 05
-- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
-- Practice Evaluation, Verification & Challenge
+- Stage SYNTHESIS
+- Phase Integrated books, period conversion and the expected reader population
+- Subject Stratbox 01, 04 and 05
+- Work 12, THEMATIC_RESEARCH_SYNTHESIS
+- Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 044.
 
 ## Established
@@ -26,13 +26,13 @@ For escrow use SYN-223,224, DEC-230,231 and coverage/ENDO-012 at cd1c5fda under 
 
 SYN-227 and coverage/SRC-255 restore the two register guides under DEC-233. Distinguish M04 from the full response and an R4 projection, a direct from a structural total, and a published Y3 from an economic flow. SYN-228 challenges 123 dates, 511 masks, 473,088 disclosure cases and 256 panels. DEC-234 assigns the six definitions. Coverage/ENDO-014 binds FR-1, YR-1, SM-1, SC-1, RP-1 and RB-1 with a stronger R4 rule than the single-role guard. The 48 new keys at 85ef69ed bring the total to 346 within VRF-261 and DEC-235.
 
-Coverage/SRC-256 and SYN-229 reconcile G025 140,141 under DEC-235. Retain SYN-058 §4, narrower XLSX coverage and the limits on native reports and compact replay. SYN-230 distinguishes the 205 structural exclusions, covered pairs, chain versus endpoints, rounded discrepancies and the fund residual. Coverage/ENDO-015 binds the nine candidates MF, BL, NF, FD, BC, BI, NR, FT and FV under DEC-236. Their 73 keys at a129414a bring What to 419 within VRF-262 and DEC-237.
+Coverage/SRC-256 and SYN-229 reconcile G025 140,141 under DEC-235. Retain SYN-058 §4, narrower XLSX coverage and the limits on native reports and compact replay. SYN-230 distinguishes the 205 structural exclusions, covered pairs, chain versus endpoints, rounded discrepancies and the fund residual. Coverage/ENDO-015 binds the nine candidates MF, BL, NF, FD, BC, BI, NR, FT and FV under DEC-236. Their 73 keys at a129414a bring What to 419 within VRF-262 and DEC-237. SYN-231 with coverage/SRC-257 binds G025 152–154 at fb0416b0 under DEC-237. Five Rosstat publications, four series. Keep separate supports for national, regional and local questions and different readings of population. Use SYN-038 and SYN-058 §§1–3. SYN-232 and DEC-238 separate date-label collisions, comparisons on additive premises, the priority of a known exclusion and possible role selections. Retain the clarified origin of the four versus five count in SYN-231 §1. Coverage/ENDO-016 binds RX, KE, IP, IX, KV, PB, ML, PJ, PN, PT and PV. At 186276e0 the 79 new obligations bring What to 498 within VRF-263 and DEC-239.
 
-SYN-231 with coverage/SRC-257 binds G025 152–154 at fb0416b0 under DEC-237. Five Rosstat publications, four series. Keep separate supports for national, regional and local questions and different readings of population. Use SYN-038 and SYN-058 §§1–3. SYN-232 and DEC-238 separate date-label collisions, comparisons on additive premises, the priority of a known exclusion and possible role selections. Retain the clarified origin of the four versus five count in SYN-231 §1. Coverage/ENDO-016 binds RX, KE, IP, IX, KV, PB, ML, PJ, PN, PT and PV. At 186276e0 the 79 new obligations bring What to 498 within VRF-263 and DEC-239. Under DEC-239 SYN-233 rechecks the supplied report, custody and numerical predicates at ac46eeba. Retain the distinct versioned guides 02/03 and 08/03 under DEC-136 and 194. SYN-234 separates two elections across 625 assignments, margins from pairs across 390,625 grids, and recovery from delivery. DEC-240 binds the seven definitions. Coverage/ENDO-017 binds DR, DI, DL, FA, DS, DZ and DC with 58 new obligations for a total of 556 in What.
+Under DEC-239 SYN-233 rechecks the supplied report, custody and numerical predicates at ac46eeba. Retain the distinct versioned guides 02/03 and 08/03 under DEC-136 and 194. SYN-234 separates two elections across 625 assignments, margins from pairs across 390,625 grids, and recovery from delivery. DEC-240 binds the seven definitions. Coverage/ENDO-017 binds DR, DI, DL, FA, DS, DZ and DC with 58 new obligations for a total of 556 in What. Use 68f84583 within VRF-264 and DEC-241.
 
 ## Next action
 
-Review the seven definitions and shared obligations at this exact cut under DEC-240 and verification/ENDO-001. Challenge winning versions, numerical pairs, archive membership and recovery. Then 04.
+Reconcile G025 145,150,151 with the named evidence under DEC-241. Then 05 and 06 for present selection and delivery, 10 and 04.
 
 ## Open routes
 

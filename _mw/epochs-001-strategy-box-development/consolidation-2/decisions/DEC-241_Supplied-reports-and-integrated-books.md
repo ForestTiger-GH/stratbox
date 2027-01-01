@@ -1,0 +1,7 @@
+# Supplied reports and integrated statistical books
+
+Work 04 under DEC-240. Retain the seven proposed definitions in 68f845839c23fa8066bfcb79503df01991c14c72 for internal commitment use within VRF-264. Distinguish the cohort elected for a named delivery, verified numerical coverage and a protected file action. Retain exact selection and joint combinations even for a request with complete date margins. Keep the limits on native deployments, rights, actual publisher editions and custody. No change to a versioned guide. Joint What remains open.
+
+Continue the integrated regional and national reader question under 12 on SYN-001 E with M and V. Account for sources/SRC-036 G025 145,150,151 against coverage/SRC-048,053,058, SYN-049,052–054,058,095, the underlying studies and the reviewed source contributions through DEC-240. Identify the independent expected set and the changes of cut. Follow both a named regional amount and a national omission. Separate the permitted use of a selection, coverage of a book and delivery. A historical count or a writer's catalogue alone cannot establish what is due.
+
+Use 05 and 06 to reconcile the relevant present owners, including the actual offer and final reader, before 10. Identify the need for any bounded reader guidance separately. Test the conflicts and choices under 10, then 04 before 17. Preserve earlier source-specific admissions within their limits. No release, run, live acquisition or procedure expansion.
