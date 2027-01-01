@@ -177,3 +177,7 @@ Separate [the issuer's timetable](02-Publisher-coverage/26-Release-stages-and-re
 ## Can I issue the workbook, the slides and the printed page together?
 
 State [which presentation conditions bind the order](03-Operation-contracts/36-Requesting-a-report-treatment.md). A valid choice for each pair can still leave [the full collection without a common treatment](05-Product-and-release-obligations/31-One-treatment-for-several-outputs.md). Check [what the issued report preserves](05-Product-and-release-obligations/32-What-the-issued-report-preserves.md) before quoting a difference or reproducing a copy.
+
+## The edited file still shows the same total
+
+Ask [which operation is supported](03-Operation-contracts/37-Which-file-operation-is-supported.md) and [which parts establish the reading](04-Data-identity-and-reuse/33-Members-and-companion-files.md). To check the return, [vary each input separately](05-Product-and-release-obligations/33-Returning-an-edited-file.md) and establish what the recipient can still edit.

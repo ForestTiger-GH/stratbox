@@ -62,3 +62,7 @@ On [return to a correction](03-Result-and-draft-visibility/14-Returning-to-a-cor
 ## The saved style is unavailable
 
 Distinguish [a temporary preview from a new default](01-Local-and-connected-workspaces/06-Choosing-and-restoring-a-report-style.md). Check [whether a change to the window preserves focus and meaning](01-Local-and-connected-workspaces/07-Reading-after-an-appearance-change.md) even if the report itself stays unchanged.
+
+## An unfamiliar workbook opens
+
+Check [what the viewer can preserve](02-Interactive-operations/12-Opening-and-saving-an-unfamiliar-file.md) before saving an edit, handing the workbook to another application or keeping a separate extract.

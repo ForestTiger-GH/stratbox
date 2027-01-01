@@ -72,3 +72,7 @@ Compare [a fixed first-release score with one that follows revisions](02-Facts-a
 ## The assumption moved to a different page
 
 Determine [what the reviewers actually approved](04-Revision-continuity/16-Which-presentation-was-approved.md) before relying on an unchanged amount, a reformatted table or a recipient copy with restricted detail removed.
+
+## Four contributions add up to the expected total
+
+Check [whether the returned numbers identify each contribution](01-Documents-and-scenarios/15-Interpreting-a-returned-contribution.md). In this example a second period helps only when the evidence binds the authors' conventions across periods.

@@ -44,3 +44,7 @@ Open [the actual event and the latest permitted disposition](03-Notification-dis
 ## The phone shows only part of the issue
 
 Use [the scope of the preview](01-Remote-capabilities/10-Reviewing-a-partial-preview.md) to decide which assigned question can be answered, what must wait and how a later reader can continue the review.
+
+## A page appeared before the download finished
+
+Identify [which copy reached the phone](01-Remote-capabilities/11-Receiving-a-file-from-the-host.md) before sharing it or deciding whether a formula still works.

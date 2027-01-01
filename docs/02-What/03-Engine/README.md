@@ -56,3 +56,7 @@ Check [which corrections could be detected and qualified in time](03-Case-and-jo
 ## The calculation finished but a required font disappeared
 
 Establish [who can resolve the missing resource](03-Case-and-job-outcomes/15-A-report-waiting-for-a-resource.md), what may continue and what remains due when the deadline passes or the client leaves.
+
+## The host stopped inside an archive
+
+Check [the charge, surviving result and remaining allowance](03-Case-and-job-outcomes/16-An-interrupted-conversion.md) before repeating work. An apparently unique table can acquire a second match later in the archive.

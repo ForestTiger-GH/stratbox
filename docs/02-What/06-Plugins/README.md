@@ -55,3 +55,7 @@ Check [the exact representation and interval the observer examined](01-Provider-
 ## A resource disappeared between selection and issue
 
 Identify [the actual contribution and supported combinations](01-Provider-capabilities/11-Supplying-report-styles-and-resources.md). Check [the replacement against the intended reading](02-Compatibility-and-permissions/09-Checking-a-replacement-treatment.md) before relying on an apparently successful conversion.
+
+## The writer and its own reader agree
+
+Determine [the exact direction and supported features](01-Provider-capabilities/12-Reading-writing-and-retaining-file-features.md). Try [a recipient who reads the columns independently](02-Compatibility-and-permissions/10-Testing-a-change-of-reader-or-writer.md) to detect a shared reversal.
