@@ -34,3 +34,5 @@ One monthly observation supplies a chart, a comparison and a note saying that a 
 **QF-07 · Completeness.** Establish the expected uses independently of the connections recovered from the result. A successful lookup in both directions can reproduce the same omission. Identify unavailable fragments, external copies outside the agreed reach and any unexplored remainder. Apply [QH-01 through QH-04](../03-Operation-contracts/35-Checking-the-reach-of-a-revision.md) before excluding a use.
 
 **QF-08 · Decision.** For each affected use identify the need to renew evidence, recompute, reconsider eligibility, review wording, correct, withdraw or leave a current claim in force. A result can have several obligations. Establish separately who can see details, decide the remedy and [communicate it](../05-Product-and-release-obligations/30-Correcting-an-issued-statement.md).
+
+When an input changes, distinguish [the replacement for that input from a new result for its consumer under XS-07](35-Replacing-an-accepted-calculation.md#4-what-changed-for-earlier-users).

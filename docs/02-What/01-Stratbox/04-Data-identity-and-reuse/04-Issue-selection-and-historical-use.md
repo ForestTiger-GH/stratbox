@@ -66,3 +66,5 @@ The supplied-input calculation has no duty to discover which issue existed in Ju
 Suppose two territories reported 60 and 40, later corrected to 45 and 55. The total stays 100. A total-only quotation may survive on its original evidence. A sentence naming the leader changes. A book presenting both regions needs a separate review, and a forecast scored against the first release must retain that scoring basis unless a new evaluation is requested.
 
 **IS-08 · Replacement rights.** Distinguish a correction notice, reassessment of the old answer, a new computation and an authorized replacement. Only an authorized change to the named product or shared edition can change what its audience receives as current. Preserve the old decision, the scope of supersession and what remains in doubt. A failed or uncertain replacement cannot be reported as a successful issue. Apply [UE-09 and UE-10](03-Harmonised-Universe-editions.md) to a shared Universe change.
+
+For competing calculations on the same question, check [which result replaces the one you used under XS-03 through XS-06](35-Replacing-an-accepted-calculation.md).
