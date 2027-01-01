@@ -89,3 +89,5 @@ A reader who needs only the numbers in a preserved edition can sometimes answer 
 ## Related reading
 
 [Compare competing histories](01-Competing-histories-and-writer-handover.md) · [Separate a transfer and a notice](02-Transfer-and-notification.md) · [Check a collection during replacement](../../01-Stratbox/06-Release-and-receipt-evidence/02-Reading-an-edition-during-replacement.md)
+
+[Independent cancellations and release coverage](10-Independent-cancellations-and-release-coverage.md) examines changes to different records that can break a common condition.

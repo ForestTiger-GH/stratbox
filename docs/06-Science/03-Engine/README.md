@@ -34,6 +34,8 @@ Start with the event whose outcome matters. Then ask which history could establi
 
 - [Can an apparently unchanged slot be used?](02-Coordination-and-failure-models/03-Conditional-changes-and-past-decisions.md) Compare two observations of vacancy with a past decision about an edition that has since been withdrawn.
 
+- [Which checks can people cancel independently?](02-Coordination-and-failure-models/10-Independent-cancellations-and-release-coverage.md) Keep three releases covered while different people change their own schedules. Compare the savings from asking each person first.
+
 - [Can the reader resume at this position?](02-Coordination-and-failure-models/04-Consistent-snapshots-and-replay.md) Compare a snapshot with its continuation and find a pair of individually correct observations that never held together.
 
 - [Which edition did the authority choose?](02-Coordination-and-failure-models/06-Recovering-release-decisions.md) Rebuild the possible answers from three surviving descriptions. A known last candidate still leaves the sign of a comparison open.
