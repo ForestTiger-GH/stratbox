@@ -26,11 +26,11 @@ SYN-235,236, coverage/SRC-258,259 and synthesis/EVD-064–068 establish the thre
 
 Coverage/ENDO-018 binds EQ, PM, RG, GC, MK, CT, WR, VE and EC under DEC-243. Nine proposed definitions add 73 obligations for 629 total. Preserve the fixed 118 national row identities, separate required and conditional extensions, source dates, 103 reporting rows, 947,337 regional and 13,100 national obligations in the defined example, plus disclosure, partial and handoff limits. Use the verified publication at 76ca4465 within VRF-266 and DEC-244. It does not settle the work a caller authorized or joint What.
 
-Under DEC-244, SYN-237–240 with coverage/SRC-260–263 and synthesis/EVD-069–072 cover the direct, managed, capacity and notebook questions. SRC-263 keys 226–252 are in EVD-071. Carry the request, exact review, eligible alternative, actual consumption, completion and effect distinctions to 17 under DEC-245. Preserve the unresolved versioned inquiries and prior narrow guides.
+Under DEC-244, SYN-237–240 with coverage/SRC-260–263 and synthesis/EVD-069–072 cover the direct, managed, capacity and notebook questions. SRC-263 keys 226–252 are in EVD-071. Carry the request, exact review, eligible alternative, actual consumption, completion and effect distinctions to 17 under DEC-245. Preserve the unresolved versioned inquiries and prior narrow guides. Coverage/ENDO-019 binds the eleven proposed homes, choices and challenge pairs. No new obligations published yet.
 
 ## Next action
 
-Bind coverage/ENDO-019 for the eleven definitions in DEC-245 against architecture/ENDO-095 and the established evidence. Form, challenge under 18, then decide separately under 04.
+Form the eleven articles assigned in DEC-245 under coverage/ENDO-019. Reconcile duties and definition keys before publication. Review under 18 then decide under 04.
 
 ## Open routes
 
