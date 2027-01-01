@@ -1,0 +1,17 @@
+# Universe selection and analysis in chat
+
+Work 09 addition to sources/SRC-035 and 043–046. R29 is a1e9647494cd5f2459aa8b1ec59cc59a1711da3b, tree e3479f97335b1769e9d8aae2d9f811944a1b3ac5. A single research addition after 4682f7913cfd25ca326cc46e2dd821d27824bb55 changed the parent before the current industry guide could be submitted. No pending guide commit. Keep this addition exactly.
+
+## 1. Whole-tree and key accounting
+
+Expand 9340d34e1e5a2eb9080a5e7833267cd6dfd9fae6 recursively by raw paths with kind, mode, object and size. Reconstruct the tree there and after the complete 25-commit comparison with R29. Of 75 distinct paths, 57 program additions and the checkpoint, seven docs additions and nine modifications and one new G016 text reproduce the second tree exactly. Check both directions for every assignment in SRC-001. At R29 there are 7,903 regular 100644 blobs with 237,271,478 bytes including 630 docs and 1,592 program leaves. Against S at 8dd5bc5f, 630 published files replace the marker, the program adds 1,579 and changes two, research adds thirteen, the other groups add four and change 23. Against SRC-046 at 37de5750, the publication adds 51 and changes thirteen, the program adds 131 and changes one. Only the new research lies outside. Relative to R28 the corresponding figures are 430 and fourteen, 421 and one and the same research addition. No new governing or implementation change.
+
+Read SRC-047 after 003,004,006,010,012,015,043. The previous 114 consecutive issued keys, removing only the superseded edition in SRC-013, match every prior research path decoded once, blob and byte length. The only additional path has no predecessor. Recompute the Git object from its bytes. IN-0115 is free, RESE-029 dated 1 January 2027, 58,974 bytes, 494 lines of which 330 nonempty. The 115 issued keys now give 114 current unique paths and distinct blobs, 11,335,835 bytes and 147,878 lines. G016 has 30, 3,354,753 bytes and 25,991 lines. Seven guides and 107 substantive texts. Retain the SRC-035 and 044 assignments for the previous 106 texts. Distinguish reading from transfer.
+
+V, both method revisions and the AppDock head of SRC-042 still match. Against SRC-042, Tabularium 430db1f5947daf01e5c448317cee394120393c17 adds one data path in one commit. No contract or program amendment follows from that addition.
+
+## 2. Locate the new material
+
+Read the complete object in ranges 1–132,133–258,259–398,399–494. Route the example, entries, alternative layouts, selection and access in 1–132 to U,H and B of SYN-001. At 133–212 verify the filter against the library, contrast sparse editions and check results arriving in reverse order. Lines 214–258 request a comparison with accepted work, returned answers and personal drafts. Lines 259–310 reach the calendar, wide table, chart, model and forecast boundaries. Lines 312–397 require actual V and library comparisons, activity, authority and handoff. Preserve the earlier cut quoted in the article. Lines 399–443 report a limited demonstration. Lines 444–482 include sixteen tests, the comparison still needed and proposed priorities. Keep the six pointers at 483–494 within their stated roles. The published experiments and earlier component studies do not count as separate verification of each other.
+
+Use DEC-333 to resume the current work and assign coverage. Keep the old commitments and their proofs at their admitted scope. Reopen dependent claims before extending reliance. Check again at the next affected decision.

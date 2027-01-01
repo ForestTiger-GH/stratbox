@@ -1,12 +1,12 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SYNTHESIS
-- Phase Industry histories under DEC-332
-- Subject Reconciling the two families and four books
+- Stage SOURCE_ACCOUNTING
+- Phase RESE-029 entered under DEC-333
+- Subject Industry books and the new selection challenge
 - Work 04, WORK_STATE_RECONCILIATION_AND_ROUTING
 - Practice Engineering Planning & Work Coordination
-- Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 046.
+- Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, R29 in SRC-047 and 048, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 048.
 
 ## Established
 
@@ -16,7 +16,7 @@ Sources/SRC-035 joins 113 issued keys, 112 current representations, seven guides
 
 Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly precision, bank comparison and current form reading. Revisit the underlying findings in VRF-079, 085 and 086 if their assumptions change.
 
-R28 enters through sources/SRC-043–044, coverage/SRC-243, SYN-207 and synthesis/EVD-060. Apply verification/EVD-042 §§1–2. VRF-249 and DEC-215 admit Science at 6b7da073 for six-subject commitment definition and challenge. Keep all specialist and same-author limits.
+R28 enters through sources/SRC-043–044, coverage/SRC-243, SYN-207 and synthesis/EVD-060. Apply verification/EVD-042 §§1–2. VRF-249 and DEC-215 admit Science at 6b7da073 for six-subject commitment definition and challenge. Retain specialist and same-author limits. R29 adds IN-0115 at a1e96474 under sources/SRC-047–048. Read 1–494 in full. Impact and transfer pending under DEC-333.
 
 What uses architecture/ENDO-095–096, VRF-250, DEC-216, coverage/ENDO-004–032 and DEC-217–264. Keep QI-1 and SP-2 at cef5055e and AG-05 as corrected at d1b68a63. Use coverage/SRC-273–274, synthesis/EVD-076–077, SYN-252–260, coverage/ENDO-033–041 and DEC-268–287 for the analytical definitions including ZM-05. For current guides keep verification/EVD-043–050 and their version limits including the Desktop returns at 7ca0054b and 74ea0e65 under DEC-311,318.
 
@@ -30,7 +30,7 @@ Coverage/SRC-295 and SYN-290 distinguish G022 refresh timings, the four-book ind
 
 ## Next action
 
-Use 15 for Stratbox Current How 04 under DEC-332. Compare the timing, trial and example. Check the regional scope, geography and interrupted deliveries under 18 and 19.
+Resume 15 for Stratbox Current How 04/04 on unchanged SRC-295 and SYN-290 under DEC-333. Then 18 and 19. Take IN-0115 to direct owners and the sixteen tests before returning to G028.
 
 ## Open routes
 
