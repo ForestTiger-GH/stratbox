@@ -40,3 +40,7 @@ Start with [application work and host authority](01-Execution-profiles/01-Applic
 - [Interruption and restored history](04-Continuity-and-retention/04-Interruption-and-restored-history.md) identifies which decisions and effects can be recovered together.
 - [Transfer of authority and outstanding effects](04-Continuity-and-retention/05-Transfer-of-authority-and-outstanding-effects.md) tests whether a replacement can proceed safely.
 - [Expiry, correction and retirement](04-Continuity-and-retention/06-Expiry-correction-and-retirement.md) shows which questions remain after a copy, claim or service changes.
+
+## The analyst closed the chart
+
+Check [which work the host accepted and what it still owes](03-Case-and-job-outcomes/12-Temporary-views-and-hosted-calculations.md). A temporary view can disappear while a calculation continues or an issued copy remains available.

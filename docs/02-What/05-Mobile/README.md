@@ -28,3 +28,7 @@ Use [remote inspection and decision limits](01-Remote-capabilities/01-Remote-ins
 - [Choose the allowed detail](03-Notification-disclosure/01-Notices-before-opening-the-app.md) for a locked screen, a visible alert or a mirrored notice.
 - [Open an earlier notice](03-Notification-disclosure/02-Opening-a-late-notice.md) after another person has responded or the figure has changed.
 - [Compare overlapping disclosures](03-Notification-disclosure/03-What-several-views-can-reveal.md) when two short messages together identify a restricted item.
+
+## What do two marks in the same place mean?
+
+Use [ordered date and layer inspection](01-Remote-capabilities/08-Inspecting-a-chart-on-a-small-screen.md) to recover the observed and fitted amounts, compare months and check whether an answer can be continued on another device.

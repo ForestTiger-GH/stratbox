@@ -46,3 +46,7 @@
 - [Return to the responsible application](03-Result-and-draft-visibility/10-Interrupted-work-and-return-to-a-host.md) if the client's failure leaves a host result unresolved.
 - [Identify the file being opened](03-Result-and-draft-visibility/11-Finding-and-opening-a-delivery.md) when another delivery has the same name or part of a set is missing.
 - [Check a copy before handover](03-Result-and-draft-visibility/12-Export-print-and-handover.md) for hidden data, printed rounding, missing qualifications and actual receipt.
+
+## Can this chart change the fit?
+
+Use [the full observations behind a reduced line](03-Result-and-draft-visibility/13-Reduced-lines-and-exact-lookup.md) to inspect a point. Distinguish [selecting a range from requesting a calculation](02-Interactive-operations/09-Chart-gestures-and-calculation-requests.md). If graphics are lost during an edit, [recover the original entry and its interpretation](02-Interactive-operations/10-Redrawing-a-view-during-an-edit.md) before continuing.

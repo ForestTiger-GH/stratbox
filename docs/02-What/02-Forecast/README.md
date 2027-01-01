@@ -56,3 +56,7 @@
 | Can I mail the new issue? | Establish [the audience](04-Revision-continuity/07-Choosing-the-audience.md), inspect [each permitted copy](04-Revision-continuity/08-Preparing-each-recipient-copy.md) and choose [a supported delivery route](04-Revision-continuity/09-Bulk-email-and-other-delivery-routes.md). |
 | Some replies are missing. | [Reconcile the mailing](04-Revision-continuity/10-Reconciling-an-interrupted-mailing.md) before repetition. Identify [possible exposure](04-Revision-continuity/11-Withdrawal-and-possible-exposure.md) and [the correction audience](04-Revision-continuity/12-Who-needs-a-correction.md). |
 | The next analyst works elsewhere. | Check [the independent package](04-Revision-continuity/13-Independent-package-and-supported-combinations.md), [what moved with it](04-Revision-continuity/14-Moving-a-forecast-and-its-evidence.md) and [what the next holder can safely resume](04-Revision-continuity/15-Recovery-and-handover.md). |
+
+## Can I start with another analysis?
+
+Before replacing entries, check [which projection, assumptions and dates would reach the draft](01-Documents-and-scenarios/14-Receiving-an-analytical-projection.md). A pending October estimate, a proposed zero and a decision to leave the existing value untouched have different effects.

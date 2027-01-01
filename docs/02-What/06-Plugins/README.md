@@ -39,3 +39,7 @@
 - [Check the retained decisions](03-Resource-obligations/07-Retaining-decision-evidence.md) when a watch has moved on and nobody can find yesterday's notice.
 - [Recover a complete edition](03-Resource-obligations/08-Recovery-from-surviving-copies.md) when each member has two copies but no store has the whole.
 - [Follow a service into retirement](03-Resource-obligations/10-Retiring-a-service.md) when a new supplier takes orders while the old one still owes a reply.
+
+## Can this chart be read outside the application?
+
+Check [what a presenter receives and can offer](01-Provider-capabilities/08-Presenting-an-analytical-result.md), then [the actual reading and authority at the destination](02-Compatibility-and-permissions/08-Checking-a-presentation-at-its-destination.md). A successful static picture can coexist with an unavailable interaction or an unreadable printed legend.
