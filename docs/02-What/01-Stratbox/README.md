@@ -121,3 +121,9 @@ Start with [the two Bank of Russia office tables](02-Publisher-coverage/05-Bank-
 | May I go straight from records to a workbook? | [Permitted routes](04-Data-identity-and-reuse/01-Statistical-positions-and-permitted-routes.md) distinguish a statistical transformation from discovery and delivery. |
 | Can a colleague rely on a sorted extract? | [Compact records](04-Data-identity-and-reuse/02-Compact-records-and-detached-extracts.md) identify what must accompany a detached row and what can stay outside the table. |
 | Does another engine answer the same question? | [Universe editions](04-Data-identity-and-reuse/03-Harmonised-Universe-editions.md) cover admission, query scope, custody and interruption of a shared release. |
+
+## Why does this result have that explanation?
+
+A [methodology statement](01-Statistical-objects/20-What-a-methodology-statement-asserts.md) can describe the population, govern a calculation or qualify a quotation. Start with [the selected value or gap](03-Operation-contracts/16-Asking-why-a-value-is-shown.md), then check [what was actually done](04-Data-identity-and-reuse/17-Which-treatment-applied.md) and [which positions share the claim](04-Data-identity-and-reuse/18-Explanations-for-selected-positions.md). A reader with only the file can [check the book](05-Product-and-release-obligations/15-Methodology-in-an-economic-book.md) and [trace a later correction](05-Product-and-release-obligations/16-Carrying-and-correcting-explanations.md).
+
+To make a change, [find the original text](04-Data-identity-and-reuse/15-Authoring-a-methodology-statement.md) and decide [whether its meaning survives the edit](04-Data-identity-and-reuse/16-Statement-identity-and-revision.md). A date in the filename helps find the text. An old answer still needs its own basis.

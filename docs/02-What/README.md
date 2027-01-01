@@ -65,6 +65,10 @@ A [remembered month](04-Desktop/01-Local-and-connected-workspaces/03-Personal-se
 
 [Find the analytical action](01-Stratbox/03-Operation-contracts/06-Finding-an-analytical-action.md), [check a change after review](01-Stratbox/03-Operation-contracts/10-Review-before-authorizing-work.md) or [explain the cost](01-Stratbox/03-Operation-contracts/12-Work-limits-and-cost.md). If a notebook closed during a write, [establish the effect before a repeat](01-Stratbox/03-Operation-contracts/14-Writes-and-repeated-attempts.md) and [see what another reader can recover](01-Stratbox/03-Operation-contracts/15-Notebook-work-and-handover.md#3-what-survived-the-interruption).
 
+## Why is this position blank?
+
+[Ask about the selected result](01-Stratbox/03-Operation-contracts/16-Asking-why-a-value-is-shown.md), even when there is no value. A [failed monthly requirement](01-Stratbox/04-Data-identity-and-reuse/17-Which-treatment-applied.md) can explain a missing quarter. [Follow the explanation in a detached book](01-Stratbox/05-Product-and-release-obligations/15-Methodology-in-an-economic-book.md) or [check whether a later correction applies to your copy](01-Stratbox/05-Product-and-release-obligations/16-Carrying-and-correcting-explanations.md).
+
 ## Does the book contain everything promised?
 
 Start with the [regional and macroeconomic requests](01-Stratbox/03-Operation-contracts/05-Economic-book-requests.md). Check [the 93 regional measures](01-Stratbox/05-Product-and-release-obligations/09-Regional-book-membership.md), [the 118 standing national rows](01-Stratbox/05-Product-and-release-obligations/11-Macroeconomic-book-membership.md) and [the actual edition and its delivery](01-Stratbox/05-Product-and-release-obligations/14-Economic-editions-and-corrections.md).
