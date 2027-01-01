@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage WHAT
-- Phase Resolve the source preservation counterexample
-- Subject SP-04 and SP-06 under DEC-219
-- Work 17, TARGET_WHAT_ASSEMBLY
-- Practice Systems Engineering & Design
+- Stage VERIFICATION
+- Phase Recheck the effect of a mandatory side write
+- Subject SP-2 and the revised selection obligations
+- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
+- Practice Evaluation, Verification & Challenge
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 044.
 
 ## Established
@@ -26,9 +26,11 @@ SRC-248 and SYN-212,213 add five historical witnesses and the joint basis challe
 
 SYN-214, DEC-218 and coverage/ENDO-006 bind 41 additions at 9e529fc0. VRF-252 rejects the joint use. The count applies to a single path. Mandatory preservation can be a separate branch. Keep the finding and other bounded checks.
 
+DEC-219 and coverage/ENDO-007 return the revised SP-2, with a separate SP-08 on required readback. The remaining 82 definitions are unchanged. Recheck the 42 additions together against the earlier 48.
+
 ## Next action
 
-Separate a required write from a compulsory reading of its output. Retain the single-path count and test the same occurrence, a changed copy and partial effects. Recheck the new What edition under 18, then return to 04.
+Compare the revised definition with VRF-252 and the other 18 What files. Distinguish a required save, a separate usable reading and a required readback under failure and uncertainty. Recalculate affected cases and issue the DEC-218 verdict before a separate decision.
 
 ## Open routes
 
