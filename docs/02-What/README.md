@@ -13,6 +13,10 @@ Use these definitions to judge a proposed outcome. They distinguish required pro
 | Can I decide on a phone when a note is missing? | [Mobile](05-Mobile/) covers remote review, stale notices and the limits of a short view. |
 | Can another provider finish a delivery whose reply was lost? | [Plugins](06-Plugins/) covers optional services, grants, uncertain effects and custody. |
 
+## Which host has my work?
+
+Choose [the configured site](03-Engine/01-Execution-profiles/03-Web-access-and-connected-clients.md) or [the second Windows installation](03-Engine/01-Execution-profiles/04-Windows-host-and-client-installations.md). When an answer arrives late, identify [its original request](03-Engine/03-Case-and-job-outcomes/01-Chats-cases-and-request-origins.md#4-competing-actions), check [which chat may receive it after a move](03-Engine/03-Case-and-job-outcomes/02-Watch-transfer-and-chat-closure.md#2-the-report-arrives-later) and recover [the entries you missed](03-Engine/04-Continuity-and-retention/01-Reading-history-and-returning-to-work.md#2-discontinuous-visits).
+
 ## Which work did I authorize?
 
 [Find the analytical action](01-Stratbox/03-Operation-contracts/06-Finding-an-analytical-action.md), [check a change after review](01-Stratbox/03-Operation-contracts/10-Review-before-authorizing-work.md) or [explain the cost](01-Stratbox/03-Operation-contracts/12-Work-limits-and-cost.md). If a notebook closed during a write, [establish the effect before a repeat](01-Stratbox/03-Operation-contracts/14-Writes-and-repeated-attempts.md) and [see what another reader can recover](01-Stratbox/03-Operation-contracts/15-Notebook-work-and-handover.md#3-what-survived-the-interruption).
