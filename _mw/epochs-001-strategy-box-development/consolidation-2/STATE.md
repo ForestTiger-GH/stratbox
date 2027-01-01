@@ -1,9 +1,9 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Portable inputs under DEC-379
-- Subject Size, exact value, bounded evidence and unresolved actions
+- Stage SYNTHESIS
+- Phase Resource reports under DEC-380
+- Subject Extraction, ownership, staged files, linked records and maintenance
 - Work 04, WORK_STATE_RECONCILIATION_AND_ROUTING
 - Practice Engineering Planning & Work Coordination
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, R29 in SRC-047 and 048, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 048.
@@ -28,11 +28,11 @@ Coverage/SRC-300–302 and SYN-295–296 under DEC-344–347 distinguish the 72 
 
 Coverage/SRC-303–307, SYN-297–301 and coverage/EVD-034–036 under DEC-349–356 distinguish performance populations, all 456 state memberships and the 120 port positions. VRF-318 admits the bounded use of How 05/07 at 0b9be6f2 through DEC-351. Retain the failure of VRF-319 at 7fadc893 and correction under DEC-355. VRF-320 and verification/EVD-056 support How 05/08 at 7d7a4318 under DEC-356.
 
-Coverage/SRC-308–318 and SYN-302–310 under DEC-357–373 distinguish SDK calls, managed tasks, shared publication, launch settings, spreadsheet and SORS entrances, Frank removal, ZIP populations, 48 examples, clients and applied resources. Use coverage/EVD-037–044, verification/EVD-057–064 and VRF-321–328 at 85cbb967, fa0b37bc, 15f16d38, 910bf47e, 051a04c9, 65c16474, f2798521 and 4197956f for bounded reader decisions. Preserve the order counterexample for individual solve flags and the 2,025 interval cases. Coverage/SRC-319–323 and SYN-311–312 under DEC-374–377 bind 109 sources, 95 test IDs, separate installation and exchange state checks. Coverage/EVD-045–046, VRF-329–330 and verification/EVD-065–066 support How 01/07–08 at 739ff60d and 07/07 at b8cc3947 after 4,000 projections and 4,096 saved sets. Coverage/SRC-324–325 and SYN-313 under DEC-378 distinguish two sets of fifteen checks, same-stream transfer, foreign storage refusal and one freshly admitted value. Coverage/EVD-047 forms Stratbox How 07/08 for detached inputs, late refusals and separate receipts. VRF-331 and verification/EVD-067 support use at 352bd7ea under DEC-379 after 343 byte and 8,016 bounded reading comparisons.
+Coverage/SRC-308–318 and SYN-302–310 under DEC-357–373 distinguish SDK calls, managed tasks, shared publication, launch settings, spreadsheet and SORS entrances, Frank removal, ZIP populations, 48 examples, clients and applied resources. Use coverage/EVD-037–044, verification/EVD-057–064 and VRF-321–328 at 85cbb967, fa0b37bc, 15f16d38, 910bf47e, 051a04c9, 65c16474, f2798521 and 4197956f for bounded reader decisions. Preserve the order counterexample for individual solve flags and the 2,025 interval cases. Coverage/SRC-319–323 and SYN-311–312 under DEC-374–377 bind 109 sources, 95 test IDs, separate installation and exchange state checks. Coverage/EVD-045–046, VRF-329–330 and verification/EVD-065–066 support How 01/07–08 at 739ff60d and 07/07 at b8cc3947 after 4,000 projections and 4,096 saved sets. Coverage/SRC-324–325 and SYN-313 under DEC-378 distinguish two sets of fifteen checks, same-stream transfer, foreign storage refusal and one freshly admitted value. Coverage/EVD-047 forms Stratbox How 07/08 for detached inputs, late refusals and separate receipts. VRF-331 and verification/EVD-067 support use at 352bd7ea under DEC-379 after 343 byte and 8,016 bounded reading comparisons. Coverage/SRC-326–327 and SYN-314 under DEC-380 distinguish workbook measurements, service counters, staged I/O, index capacity and the rolling profile.
 
 ## Next action
 
-Use 09 and 05–06 under DEC-379 on G028 31–35 with G040 and owners. Then 12 and 10. Keep G028 41–59 and the six-subject review.
+Use 15 per DEC-380 on coverage/SRC-326–327 and SYN-314. Then 18 and 19. Keep G028 41–59 with G040 and earlier evidence.
 
 ## Open routes
 
