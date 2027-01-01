@@ -37,6 +37,10 @@ First identify the [housing project survey](01-Stratbox/02-Publisher-coverage/10
 
 Check [the subject and reporting date](01-Stratbox/02-Publisher-coverage/08-Reporting-forms-and-registered-subjects.md), then [the field and its disclosure](01-Stratbox/02-Publisher-coverage/09-Account-chapters-and-reporting-windows.md#3-disclosure). An empty May selection and a missing May publication can give a reader [the same two columns](01-Stratbox/05-Product-and-release-obligations/01-Banking-form-workbooks.md#3-april-may-and-june). For a received file, [check the transfer separately](01-Stratbox/04-Data-identity-and-reuse/07-DBF-evidence-and-transfer.md#3-what-moved).
 
+## Which register date belongs to November?
+
+Compare the [two Federal Tax Service calendars](01-Stratbox/02-Publisher-coverage/12-Federal-Tax-Service-publications.md) with [the closing column in the regional books](01-Stratbox/05-Product-and-release-obligations/04-Register-comparisons-and-monthly-books.md#1-read-two-dates-in-one-column). Before quoting a missing legal subtotal, check [whether the source omitted the field](01-Stratbox/01-Statistical-objects/12-Register-subtotals-changes-and-shares.md#2-test-the-right-to-form-the-total) and [what a recipient could infer](01-Stratbox/01-Statistical-objects/12-Register-subtotals-changes-and-shares.md#3-check-what-the-recipient-can-infer).
+
 ## Does the office count cover the same region?
 
 Choose [the bank or the territorial observation](01-Stratbox/02-Publisher-coverage/05-Bank-of-Russia-office-counts.md), check [which areas are included](01-Stratbox/04-Data-identity-and-reuse/06-Territorial-identity-and-reporting-perimeters.md#2-a-territory-with-two-totals) and compare [two ways to get the same density](01-Stratbox/01-Statistical-objects/02-Office-network-change-and-density.md#4-density-and-arithmetic). The rate can agree even when the underlying counts have doubled.

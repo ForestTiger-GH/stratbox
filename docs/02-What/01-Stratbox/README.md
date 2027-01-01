@@ -13,6 +13,15 @@ Use [Quarterly increment](01-Statistical-objects/01-Quarterly-increment.md) to d
 | Why was an old notice delivered during an outage? | [The notice definition](02-Publisher-coverage/03-Date-watches-and-release-notices.md) follows the event to each subscription. |
 | May I use a figure from a revised layout? | [Qualifying a source table](02-Publisher-coverage/04-Qualifying-a-source-table.md) tests the reading, controls and admissible uses. |
 
+## Two Federal Tax Service registers
+
+| Reader's question | Definition |
+| --- | --- |
+| Which publication do I need for November? | Choose the [native issues and attachments](02-Publisher-coverage/12-Federal-Tax-Service-publications.md) and check the [dates and coverage of the delivered comparison](05-Product-and-release-obligations/04-Register-comparisons-and-monthly-books.md). |
+| Did the bankruptcy count start at zero? | Check [the dated form columns](02-Publisher-coverage/13-Form-1-YUR-and-legal-kinds.md#2-find-the-printed-field-for-an-issue) and [the historical kind numbers](02-Publisher-coverage/13-Form-1-YUR-and-legal-kinds.md#3-identify-the-legal-kind). |
+| Can a table balance with a wrong microenterprise count? | Identify [the SME counters and their checks](02-Publisher-coverage/14-SME-register-counters-and-controls.md) and [which calculation is supported](01-Statistical-objects/12-Register-subtotals-changes-and-shares.md). |
+| What can a colleague verify from a narrow extract? | Compare [the six register profiles](04-Data-identity-and-reuse/08-Register-profiles-and-reuse.md) and [the risk of disclosing a protected count](01-Statistical-objects/12-Register-subtotals-changes-and-shares.md#3-check-what-the-recipient-can-infer). |
+
 ## Credit, funding and other Bank of Russia tables
 
 | Reader's question | Definition |
