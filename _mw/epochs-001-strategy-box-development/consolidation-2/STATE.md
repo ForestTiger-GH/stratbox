@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SYNTHESIS
-- Phase Fiscal coverage and admissible comparisons
+- Stage WHAT
+- Phase Fiscal questions and applicable evidence
 - Subject Stratbox 01, 02, 04 and 05
-- Work 10, RESEARCH_CORPUS_SYNTHESIS
-- Practice Knowledge Engineering & Synthesis
+- Work 17, TARGET_WHAT_ASSEMBLY
+- Practice Systems Engineering & Design
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 044.
 
 ## Established
@@ -28,11 +28,11 @@ For escrow use SYN-223,224, DEC-230,231 and coverage/ENDO-012 at cd1c5fda under 
 
 SYN-227 and coverage/SRC-255 restore the two register guides under DEC-233. Distinguish M04 from the full response and an R4 projection, a direct from a structural total, and a published Y3 from an economic flow. SYN-228 challenges 123 dates, 511 masks, 473,088 disclosure cases and 256 panels. DEC-234 assigns the six definitions. Coverage/ENDO-014 binds FR-1, YR-1, SM-1, SC-1, RP-1 and RB-1 with a stronger R4 rule than the single-role guard. The 48 new keys at 85ef69ed bring the total to 346 within VRF-261 and DEC-235.
 
-Coverage/SRC-256 and SYN-229 reconcile G025 140,141 under DEC-235. Retain the issue-specific comparisons in SYN-058 §4, the narrower XLSX profile, differences between three stock documents and the movement table, and the limits of compact replay.
+Coverage/SRC-256 and SYN-229 reconcile G025 140,141 under DEC-235. Retain SYN-058 §4, narrower XLSX coverage and the limits on native reports and compact replay. SYN-230 distinguishes the 205 structural exclusions, covered pairs, chain versus endpoints, rounded discrepancies and the fund residual. DEC-236 assigns nine definitions.
 
 ## Next action
 
-Challenge the line and period universe, precision, revision, derived results and delivered scope under DEC-235. Reconcile under 04 before 17.
+Assemble the nine definitions from DEC-236 in the reviewed structure, with coverage/ENDO-015. Check all coded roles, history and effects. Then 18 and 04.
 
 ## Open routes
 
