@@ -97,6 +97,8 @@ An unchanged decimal entry also counts as skipped. The comparison uses the decim
 
 For a valid candidate inspect `proposal.evaluation.document`, its entered values and `proposal.evaluation.cells`. The latter describe the effective calculation. A missing evaluation is insufficient for this check.
 
+If one cell has several findings, [inspect every rule for that coordinate](../02-Calculation-and-revision/02-Current-forecast-rule-checks.md#2-what-did-the-calculation-use) on the candidate before applying the patch.
+
 ## 4. What was saved?
 
 The write call is `ws.apply_patch(document_id, proposal.patch)`. Use it only after confirming the intended change against the same workspace and document. It reassesses the supplied patch against the named draft. The local store checks that document's counter on a changing save and records the new draft and its history together. A compatible change to another draft with the same counter can pass its own checks. The store cannot tell that you reviewed a different draft.

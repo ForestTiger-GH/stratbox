@@ -8,6 +8,8 @@ Use [clipboard and draft edits](01-Import-and-comparison/01-Current-clipboard-an
 - [Identify a saved edit](01-Import-and-comparison/01-Current-clipboard-and-draft-edits.md#4-what-was-saved) after a conflict or missing reply.
 - [Predict the next reversal](01-Import-and-comparison/01-Current-clipboard-and-draft-edits.md#5-what-will-a-second-undo-do) before undoing twice.
 
+[Inspect the calculation checks](02-Calculation-and-revision/02-Current-forecast-rule-checks.md). Find [two different discrepancies on one balance](02-Calculation-and-revision/02-Current-forecast-rule-checks.md#3-why-are-there-two-differences), [a value that survives a missing input](02-Calculation-and-revision/02-Current-forecast-rule-checks.md#4-how-can-a-value-survive-a-missing-input) or [a difference hidden by rounding](02-Calculation-and-revision/02-Current-forecast-rule-checks.md#5-did-the-amounts-agree).
+
 Use [the guide to saved revisions](02-Calculation-and-revision/01-Current-local-forecast-revisions.md) for the Python workspace in Stratbox `26.1229.1437`. A copy of the workbook is enough for the first checks.
 
 - [Identify the edition](02-Calculation-and-revision/01-Current-local-forecast-revisions.md#1-which-revision-did-i-receive) before comparing a file with the current draft.

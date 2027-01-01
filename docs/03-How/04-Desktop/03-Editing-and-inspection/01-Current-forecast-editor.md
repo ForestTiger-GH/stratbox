@@ -67,6 +67,8 @@ The **Note** dialog starts from the loaded draft. Cancel leaves it untouched. On
 
 For the related direct Python calls in Stratbox `26.1229.1437`, see [clipboard and draft edits](../../02-Forecast/01-Import-and-comparison/01-Current-clipboard-and-draft-edits.md). The panel described here uses the earlier version named above.
 
+For two differences on a single balance, check the rule IDs in the [workbook or Python evaluation](../../02-Forecast/02-Calculation-and-revision/02-Current-forecast-rule-checks.md#1-which-checks-belong-to-this-amount). A calculation choice can leave a separate closing check unresolved.
+
 ## 4. Which version will the button use?
 
 Return to the annual example. After the change to 115, base corporate growth for 2028 is 15%. For 2029 it becomes `121 / 115 − 1`, about 5.22%. The last balance remains 121. The growth rows use ratios, so the first rate appears as 0.15 or its decimal-comma equivalent.

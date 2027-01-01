@@ -27,6 +27,8 @@ On `Basis`, read the field names in column A and the values in B. Keep the origi
 
 These fields tell you what the copy says. To check a particular file against a known export, use the separate receipt in section 5. A local seal by itself establishes no approval, release to an audience or delivery to another person.
 
+If a sealed workbook contains an error, [compare the calculation checks with the evidence of the original seal](02-Current-forecast-rule-checks.md#6-what-does-a-seal-establish). The writer labels the subject it received. The stored revision alone cannot establish that the workspace checked eligibility.
+
 With authorized access to the original workspace, use its known database. Check the location **before** constructing a workspace from a path. The constructor can create a directory and initialize a database at an unused path.
 
 For an existing workspace `ws`, let `document_id` and `revision_id` be the values from B3 and B6. For a sealed copy inspect the following objects.
