@@ -2,9 +2,9 @@
 
 - Status ACTIVE
 - Stage SYNTHESIS
-- Phase Windows entry and recovery evidence
+- Phase Windows activation and outcome evidence
 - Subject Desktop under DEC-249
-- Work 05, CURRENT_STATE_COVERAGE_DISCOVERY
+- Work 06, CURRENT_STATE_BOUNDED_STUDY
 - Practice Analysis & Modeling
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 044.
 
@@ -28,11 +28,11 @@ Coverage/ENDO-018 binds EQ, PM, RG, GC, MK, CT, WR, VE and EC under DEC-243. Nin
 
 For the analytical commitments use DEC-244–246, SYN-237–240, coverage/SRC-260–263 plus keys 226–252 in synthesis/EVD-071 and the direct readings in EVD-069–072. Preserve the unresolved versioned inquiries in DEC-245. Coverage/ENDO-019 binds the eleven additional families in dc468097 under VRF-267 for 717 total.
 
-For Engine use DEC-246–248, coverage/SRC-264–265 and SYN-241–243 for work, acceptance, origin and audience. Coverage/ENDO-020 binds the ten proposed families at fe4cbcf7 under VRF-268 for 797 total. Use coverage/ENDO-021 for requests, execution, activity and recovery, preserving the direct user and both host arrangements. Fourteen proposed definitions add 112 obligations for 909 total. Keep the cross-profile test of two users, one watch and an interrupted effect. Use 017faae9 within VRF-269 and DEC-249. Coverage/SRC-267 maps changed Windows owners across A, W and V. Check the return after a worker failure before extending client duties.
+For Engine use DEC-246–248, coverage/SRC-264–265 and SYN-241–243 for work, acceptance, origin and audience. Coverage/ENDO-020 binds the ten proposed families at fe4cbcf7 under VRF-268 for 797 total. Use coverage/ENDO-021 for requests, execution, activity and recovery, preserving the direct user and both host arrangements. Fourteen proposed definitions add 112 obligations for 909 total. Keep the cross-profile test of two users, one watch and an interrupted effect. Use 017faae9 within VRF-269 and DEC-249. Coverage/SRC-267 maps changed Windows owners across A, W and V. Use synthesis/EVD-073–074 for changed reachability and a failed case retaining a running step and starting view. Preserve the existing finished-failure route.
 
 ## Next action
 
-Use 06 on the rows in coverage/SRC-267. Compare scenario admission, failure mapping, persistent observation and restart, including a failed worker with a nonterminal execution. Then 10 and 04 under DEC-249.
+Use 10 on DEC-249 with SYN-244 and synthesis/EVD-073–074. Reconcile historical evidence, the four current guides and the application duties. Use 04 to route the missing reader inquiry before Desktop What.
 
 ## Open routes
 
