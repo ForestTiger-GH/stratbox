@@ -2,10 +2,10 @@
 
 - Status ACTIVE
 - Stage KNOWLEDGE_ARCHITECTURE
-- Phase Check where to explain independent decisions over a common schedule
-- Subject Engine Science, coordination of inspection cancellations
-- Work 13, KNOWLEDGE_PRODUCT_ARCHITECTURE_FORMATION
-- Practice Knowledge Engineering & Synthesis
+- Phase Review ownership and the scope of the comparison
+- Subject Engine Science 02/10, independent cancellations
+- Work 14, KNOWLEDGE_PRODUCT_ARCHITECTURE_REVIEW
+- Practice Evaluation, Verification & Challenge
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 042.
 
 ## Established
@@ -18,7 +18,7 @@ Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly preci
 
 Use DEC-105 to 209, VRF-114 to 244, coverage/SRC-151 to 241, SYN-137 to 206 and sources/SRC-036 to 042. Coverage/SRC-168,169,171,173,175,177,178,180,184,187,190,192,196,199,200,202,204,206,209,211,214,216,219,221,222,225,227,229,231,232,234,235,236,240,241 assign 120 distinct ordinals among 197 G025 texts in SRC-036 at 1,2,5,10,11,14,16,17,19,20,23,24,28,35,115,117,119,120,126,131–135,138,143,146,148,149,155–160,163,166,171,173,177,179–184,186,187,190,192–201,203–235,238–242,244–253,256–268. Keep 167,236 in separate reading scopes. Use SYN-192 §§2–4 on MAC-10,12, the incompatible fixture at B and the absent T11,14,18 in the shorter matrix.
 
-SYN-151 and 161 retain the two host arrangements and P01, A01 conditions. SYN-163 to 169 retain Forecast agreement, corrected test populations, scenario inclusion and record grades. Preserve coverage/EVD-021 to 023, verification/EVD-035 to 040, synthesis/EVD-043 to 059 and ENDO-061 to 092. For current operations use EVD-049 to 054 and DEC-165,175,179,181,187,194,199. For reports and interrupted writes use SRC-209 to 212 with SYN-180 to 183 and VRF-214 to 218. At d1a64b5e SRC-213, VRF-220 and DEC-189 establish the bounded Engine argument at 03/08.
+SYN-151 and 161 retain the two host arrangements and P01, A01 conditions. SYN-163 to 169 retain Forecast agreement, corrected test populations, scenario inclusion and record grades. Preserve coverage/EVD-021 to 023, verification/EVD-035 to 040, synthesis/EVD-043 to 059 and ENDO-061 to 093. For current operations use EVD-049 to 054 and DEC-165,175,179,181,187,194,199. For reports and interrupted writes use SRC-209 to 212 with SYN-180 to 183 and VRF-214 to 218. At d1a64b5e SRC-213, VRF-220 and DEC-189 establish the bounded Engine argument at 03/08.
 
 Retain SRC-214 to 233 and SYN-185 to 200. Preserve the different parameter populations in EVD-057, the qualification of source and regional eligibility in EVD-058, and the independent checks on account coverage, partial conversion and joint withdrawal in VRF-234,236,240. DEC-199 to 206 bind the local uses. Keep ordinal 236 open beyond the partial reading.
 
@@ -26,11 +26,11 @@ SRC-234 to 236 and SYN-201 to 203 reconcile 203,204,248,250,251,247,252. Preserv
 
 SRC-238 and synthesis/EVD-059 trace the GUI, implicit saves, refusal and a changed territory across two collections. Keep the 35 matched Windows objects and the specified earlier core. An empty field and one comma can give the same first request and different settings after selection. SRC-239 maps Desktop Current How 03/02 and its six entry links. VRF-243,244 and DEC-209 admit this local reading at deb8c3a0.
 
-SRC-042 binds the delta at 89087c44. SRC-240,241 and SYN-205,206 reconcile 205,206,208,209. Preserve the differences between a closing browser and Windows client, a lost worker and a lost reply, and the executor and the party deciding a grant. SYN-206 §3 yields a distinct question about the cost of protecting related changes with no common write.
+SRC-042 binds the delta at 89087c44. SRC-240,241 and SYN-205,206 reconcile 205,206,208,209. Preserve the differences between a closing browser and Windows client, a lost worker and a lost reply, and the executor and the party deciding a grant. SYN-206 §3 gives the joint cancellation example. Architecture/ENDO-093 proposes Engine Science 02/10.
 
 ## Next action
 
-Use SYN-206 §§3–4. Compare Engine 01/03, 02/03,04,09 and 03/06 with the archive arguments. Check placement for the independent cancellations and review it before formation. Return to G025 236,237 and then 254,255,202,243.
+Review architecture/ENDO-093 against SYN-206 and existing routes. Challenge the effect of a common answer and overlapping grants. Return to Work 16 only after admission. Then 18 and G025 236,237,254,255,202,243.
 
 ## Open routes
 
