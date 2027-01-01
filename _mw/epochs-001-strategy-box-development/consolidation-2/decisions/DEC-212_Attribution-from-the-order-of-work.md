@@ -1,0 +1,3 @@
+# Attribution from the order of work
+
+Admit architecture/ENDO-094 at e5676776d87104731021a948b73aebd5de83a795 under VRF-247 for Desktop Science 02/09 formation. Keep one owner for recovering possible origins and planning the least fixed batch, with direct entrances from the two existing articles and both guides. Counts can settle how many histories remain while leaving the name of the one certain result dependent on which requests became eligible. Preserve the display-order counterexample, scope of a single inquiry and distinction between evidence of completion and the content of a result. Return the exact edition for Work 18. No broader commitment or assurance.
