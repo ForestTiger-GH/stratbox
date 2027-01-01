@@ -1,0 +1,9 @@
+# Are the four outcomes separately recoverable?
+
+**Work 19 — PASS** for the decisions of coverage/EVD-032 on the exact edition in VRF-310. Same reviewer. Reconstruct the universe from the two input families, the four output names, the two commands per name, the independent benchmark and the alternative notebook selection. Compare each role to the narrower consumer action. No assurance of actual recipient access, provider settlement, statistical qualification or availability of a source publication.
+
+- SRC-295 §1 requires distinguishing first paths, common dates and timed work. The reader can identify the selected files, the omitted work and possible stale report in 04/04 §§1 and 5. The enumerated maxima in VRF-310 defeat an inference of a worst time. The separate analytical route stays under DEC-332.
+- SRC-295 §2 and SYN-290 §§1–2 require a source-aware choice before calculation. The notebook and source entrances and §§1–3 account for the economically different issue dates, duplicate position, changed geography, observed gap and conflicting scope. The wrong-order and unsupported remainder cases challenge the apparent answer. The publication leaves the difference test visible without a dependency on Science.
+- SYN-290 §3 and the materialization owners in coverage/EVD-032 require the point where work can survive failure. Section 4 covers every named destination in order and the preceding retained write. Existing identical bytes, a conflict, an unreturned collection and a received file are separate outcomes. With the destination omitted, no such named handoff follows.
+
+All five contributions have a route. RESE-029 concerns another selection and gives no replacement evidence for these claims. Reopen for changed helper, date or metric contract, display, file conditions, timing scope or a reader unable to separate these actions. Use 05–06 for behavior, 15 for guidance and 17 for a changed obligation.

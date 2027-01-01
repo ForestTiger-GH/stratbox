@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage HOW
-- Phase Current industry books under DEC-332
-- Subject Which dates and amounts the recipient can use
-- Work 15, CURRENT_HOW_ASSEMBLY_AND_RECONSTRUCTION
-- Practice Knowledge Engineering & Synthesis
+- Stage VERIFICATION
+- Phase Industry guide reviewed under DEC-334
+- Subject Universe membership and the activity count in RESE-029
+- Work 04, WORK_STATE_RECONCILIATION_AND_ROUTING
+- Practice Engineering Planning & Work Coordination
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, R29 in SRC-047 and 048, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 048.
 
 ## Established
@@ -26,11 +26,11 @@ Coverage/ENDO-042–046 and VRF-297–300,302 add report treatment, file return,
 
 VRF-307 and DEC-327 accept only the selected reader comparisons at 457b79e8. All 3,277 positions reconcile. Tests include the quarterly correction, fourteen challenges and fifteen subject pairs. No full What admission. Coverage/SRC-293, SYN-288 and DEC-328 distinguish two source trees under 26.1229.1437, the archive expectation and the actual scope of the session guards. Coverage/EVD-030, VRF-308, verification/EVD-051 and DEC-329 admit the source copy reading at 4d6de4a2 for the two named source editions. Coverage/SRC-294, SYN-289 and DEC-330 distinguish eight trial clients from six local checks, source delivery, preview and controlled execution. Coverage/EVD-031, VRF-309, verification/EVD-052 and DEC-331 admit 05/05–06 at 105043ea for the six checks only.
 
-Coverage/SRC-295 and SYN-290 distinguish G022 refresh timings, the four-book industry example and the family-specific trial. Apply DEC-332. Coverage/EVD-032 adds the four-book guide and entrances. Verification pending.
+Coverage/SRC-295 and SYN-290 distinguish G022 refresh timings, the four-book industry example and the family-specific trial. Apply DEC-332. Coverage/EVD-032, VRF-310, verification/EVD-053 and DEC-334 admit the four-book guide at c87c83b3 for the example only.
 
 ## Next action
 
-Review 04/04, 05/04 and the subject entry against coverage/EVD-032 under 18 then 19. Return through 04 to DEC-333 for IN-0115.
+Use 05–06 on IN-0115 under DEC-333–334. Compare lines 133–212,259–293,312–397 with direct owners. Map all 1–494 and the sixteen cases before judging extension of Science or What.
 
 ## Open routes
 
