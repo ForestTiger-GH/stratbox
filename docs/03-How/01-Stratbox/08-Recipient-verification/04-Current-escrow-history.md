@@ -43,6 +43,14 @@ Reopening checks the recorded selection and its members. For the expected single
 
 A managed run may publish a confirmed workbook under a separate partial scope. Look at execution, coverage and product delivery individually. A failed request can still leave input evidence. For a failure check `failure`, `coverage.units_by_group` and `products` when present. Early failures can lack even the selection metrics. Missing evidence is a reason to stop the corresponding check.
 
+### Which issue did the example reuse?
+
+For the `export_escrow_history` example in Stratbox `26.1229.1437`, read `coverage_scope` before `goal_status`. Compare the 1–1,000 `requested_issues` to the request. With exact dates in bounds the example skips discovery when every date has a supplied entrance. Otherwise it checks the index. A window combines observed issues with retained or supplied dates inside the bounds. A date present only in retained input can therefore appear under `observed_index_window`.
+
+For each date, check `source_files`. A supplied accepted dataset takes priority over an original stage, then a discovered asset. The accepted dataset must match the source and issue. A bad reference fails that date even when another entrance was supplied. Two discovered assets for one date require a choice before processing.
+
+To interpret a partial result, check both controls. `continue_on_error` permits processing after specified issue failures. `allow_partial` permits the helper to proceed with a partial history. A caught failed issue with another successful date needs both permissions to reach rendering. Zero accepted issues always stops it. Check any supplied revision policy independently. Compare `failures`, `dataset_assessment` and the row periods in `dates`. A workbook reference can exist without a named delivery. Check `delivery_receipt` separately.
+
 ## 2. Check the requested dates and territories
 
 Read the following fields in `m` from section 1.

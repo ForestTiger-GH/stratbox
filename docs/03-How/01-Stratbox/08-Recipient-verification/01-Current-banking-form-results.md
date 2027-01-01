@@ -40,6 +40,16 @@ Opening the receipt checks the stored task, run, space, inventory and output ass
 
 Inspect the overall outcome. For `partial`, determine which requested products and observations exist. For `failed`, `cancelled` or `unknown`, preserve the diagnostics and resolve the attempt before relying on any apparent delivery. If `form` is absent, check the saved request and failure details. The task may have stopped before recording form metrics or may have requested other forms. Do not infer a zero balance.
 
+### Did the example receive every original?
+
+For the `export_banking_forms` example in Stratbox `26.1229.1437`, inspect `BankingTaskResult`. Compare the selected forms and strictly increasing `expected_issues` to the request and the same dates in the revision policy. The optional cadence helper takes inclusive first-day bounds, steps of 1–12 months and an optional anchor. With a January anchor, a three-month step and February through November bounds, expect April, July and October. That choice defines the caller's dates. A publisher deadline needs its own basis.
+
+Require one supplied original per date for each selected form among 101, 102, 123, 135, 802 and 805. The helper checks the source when identified and compares the extracted issue with the supplied date. Check `originals` for the material identities that entered the calculation. Forms 134 and 803 go to `unsupported` even with raw files. The helper does not manufacture a financial model from those fields.
+
+For every supported form and date compare the requested namespace and subject ID against the projection. A missing subject stops this helper. A present subject can still lack a numerical operand. Review the returned history with its source and model references. The example renders one `form_<code>.xlsx` per supported form in subject order. With no destination there is a product without a named receipt. When a later form fails, inspect any earlier destinations before retrying.
+
+If the starting point is a [physical DBF archive](../06-Edition-and-delivery/06-Current-selected-archives.md#3-match-each-physical-table-to-two-files), verify each pair first. Its conversion receipts cannot settle subject presence or operand completeness.
+
 ## 2. Which subjects were requested?
 
 For a recorded form, inspect `form["subjects"]`. Each entry gives the kind of registration, number and display label, in order. Compare all three with the intended request. Bank numbers belong to `cbr.bank.registration`. Group numbers belong to `cbr.banking_group.registration`. The two default lists in this version contain the same 15 numbers in the same order. Their meanings differ. The digits alone cannot establish group membership.

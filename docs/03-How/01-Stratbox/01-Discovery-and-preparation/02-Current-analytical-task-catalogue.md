@@ -52,6 +52,8 @@ Two roles share a refresh action, leaving six distinct actions. The directory ro
 
 For the two Frank RG functions, [inspect the proposed file changes](../02-Collection-and-decoding/03-Current-Frank-RG-archives.md#can-a-different-revision-of-the-same-issue-be-removed) before relying on a choice of report. The example helper can propose a move with its default options.
 
+Follow the example result to the [originals and DBF archives](../06-Edition-and-delivery/06-Current-selected-archives.md), [banking form workbooks](../08-Recipient-verification/01-Current-banking-form-results.md#did-the-example-receive-every-original), [escrow history](../08-Recipient-verification/04-Current-escrow-history.md#which-issue-did-the-example-reuse) or [monthly KEP2 sheet](../07-Monitoring-and-recovery/02-Current-retained-result-checks.md#which-kep2-rows-survived-the-monthly-sheet).
+
 ## 2. Read the eight entries and choose a set of parameters
 
 The output column is a classification. The coverage column tells you which population to investigate in a result. Neither reports which files you already have.

@@ -49,6 +49,12 @@ The direct file examples use a local store in one open service. Look for each ac
 
 The register and budget examples read back the retained dataset before preparing their views. Check unresolved mappings, gaps and coverage for the requested period. A final product reference alone gives no named delivery. For a table read directly from a file, [check the selected tab and values](../02-Collection-and-decoding/04-Current-spreadsheet-examples.md#1-select-the-intended-tab).
 
+### Which KEP2 rows survived the monthly sheet?
+
+In the `run_kep2_task` example in Stratbox `26.1229.1437`, supply a publication issue and exactly one original or decoded workbook with its original material. A relative destination holds the original, the encoded observations and the monthly workbook. The optional long CSV comes from the full dataset. Keep these references separate from a named delivery and from the three intermediate read-backs of the offline example above.
+
+Compare `dataset_identity`, `assessment`, `frequencies` and `measures` to the retained observations. The `Rosstat` sheet takes monthly rows for eleven indicators in three blocks, absolute values, year-on-year indices and previous-period indices. The annual and quarterly rows, when present, belong in the wider dataset. Inspect the measurement interval and native base before comparing numbers. A January interval ending 31 January can display 1 February. A reported zero remains a value. A dash with no number remains a separate status.
+
 ### Read a source history
 
 Supply the original `source_id`, `issue_id` and `asset_id`. A key component of `None` for issue or asset leaves that part open. An empty string requests an exact empty value. For example, an undated main asset can have issue `""` and asset `"main"`.
@@ -200,6 +206,8 @@ Check what actually changed between assessments. A second candidate, a new obser
 ### Why was the archive built again?
 
 Consider the SDK example that collects an ordered set of rolling workbooks and packages them in one ZIP. In that example, the comparison includes the ordered members and archive names. The lookup uses the first selected source and asks about archive material. An unchanged first workbook says little about a change to the second. The example tries to retain the archive again whenever `no_work` is false, even for an unresolved verification. It then requests the named copy in both cases. A later state check can stop the example before it returns a report. Look for an existing delivery before repeating that work.
+
+For `collect_once`, [match the numbered workbooks to the reported observations](../06-Edition-and-delivery/06-Current-selected-archives.md#5-recover-the-result-of-a-rolling-collection). For `archive_original_sources`, [check each inner ZIP](../06-Edition-and-delivery/06-Current-selected-archives.md#4-look-inside-a-collection-of-originals) against the independent request.
 
 ## 6. Did the named file reach its destination?
 

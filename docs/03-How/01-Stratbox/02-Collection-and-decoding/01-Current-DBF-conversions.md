@@ -54,6 +54,8 @@ For a managed result, `complete` requires a closed inventory, exported content a
 
 ## 3. Why is a strict run partial?
 
+If the ZIP has a root `task-manifest.json` from `export_dbf_batch`, use the [example member checks](../06-Edition-and-delivery/06-Current-selected-archives.md#3-match-each-physical-table-to-two-files). A readable sibling of a failed DBF can still appear in that ZIP. The following group rule applies to the managed task.
+
 There are two decisions. First the task tries to keep a complete technical group for each issue. It normalises member names before conversion. For example, `BANKS.DBF` and `tables/BANKS.DBF` would both become `tables/banks.csv` in one group. This collision blocks the group. A truncated DBF beside a readable one can have the same effect. If conversion records a failure or produces no files, the task withholds the new group. A previous group or an original saved earlier may remain.
 
 Then read `publication_status` and `publication_diagnostic` for the whole attempt. Apply the first matching row.
