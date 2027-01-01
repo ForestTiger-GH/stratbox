@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage WHAT
-- Phase Assembled fourteen proposed definitions under DEC-262
-- Subject Forecast review, assignments and authority
-- Work 17, TARGET_WHAT_ASSEMBLY
-- Practice Systems Engineering & Design
+- Stage VERIFICATION
+- Phase Returned the first evidence cell in AG-05
+- Subject Forecast approval and duplicate delivery
+- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
+- Practice Evaluation, Verification & Challenge
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 044.
 
 ## Established
@@ -24,11 +24,11 @@ Coverage/ENDO-005–017 bind the first 556 obligations including QI-1. Retain DE
 
 For Engine and Windows use coverage/ENDO-020–023 and SRC-264–267 with SYN-241–245, synthesis/EVD-073–074, VRF-268–272 and DEC-247–253. Retain coverage/EVD-024 and verification/EVD-045 for Desktop Current How at a3f6ec58. For Android and public service work use coverage/ENDO-024–026, VRF-273–275 and DEC-254–256 through bf924a98 for 1,397 total.
 
-For Forecast retain coverage/SRC-268, synthesis/EVD-075, SYN-246, DEC-257–259, architecture/ENDO-096, VRF-276–277 and verification/EVD-046. Use coverage/EVD-025 at fc5f71bb within the current author and panel limits. Coverage/ENDO-027–028 bind the 192 document and calculation duties at eceb41ca and a1206848 within VRF-278–279 and DEC-260–261. Coverage/ENDO-029 binds fifteen definitions on optional factual use, evaluation and shared selections with 120 more obligations for 1,709. Use 457f285d within VRF-280 and DEC-262. Coverage/ENDO-030 binds fourteen definitions on review, decisions and rights with 112 more obligations for 1,821 pending review.
+For Forecast retain coverage/SRC-268, synthesis/EVD-075, SYN-246, DEC-257–259, architecture/ENDO-096, VRF-276–277 and verification/EVD-046. Use coverage/EVD-025 at fc5f71bb within the current author and panel limits. Coverage/ENDO-027–028 bind the 192 document and calculation duties at eceb41ca and a1206848 within VRF-278–279 and DEC-260–261. Coverage/ENDO-029 binds fifteen definitions on optional factual use, evaluation and shared selections with 120 more obligations for 1,709. Use 457f285d within VRF-280 and DEC-262. Coverage/ENDO-030 binds fourteen definitions on review, decisions and rights with 112 more obligations for 1,821. VRF-281 returns the first evidence cell in AG-05 at f1706bd6. No set admission.
 
 ## Next action
 
-Use 18 on coverage/ENDO-030. Reverse the grant, repeat an answer, test the review orders, roster and common evidence, then distinguish agreement from disclosure. Return to 04 for history and issue.
+Apply 17 to the one evidence cell under DEC-262 and VRF-281. Preserve all earlier scope. Use 18 on the altered publication and dependent positions then 04.
 
 ## Open routes
 
