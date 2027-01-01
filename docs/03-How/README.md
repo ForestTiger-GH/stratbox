@@ -37,3 +37,5 @@
 [Calculate a single quarter](01-Stratbox/04-Integration-and-calculation/02-Selected-quarter-calculation.md) from an explicitly selected pair. This is a proposed procedure for design review.
 
 After a lost reply, [ask which obligation the host accepted](03-Engine/04-Outcome-recovery/01-Recovering-an-unanswered-submission.md) and [check which consequences the destination can confirm](06-Plugins/03-Replacement-and-cleanup/01-Settling-an-uncertain-effect.md). Each can remain unsettled independently.
+
+For the proposed independent Forecast package, [start with an authored position](02-Forecast/01-Import-and-comparison/02-Opening-an-independent-forecast.md) or [identify which submitted amounts are fit to use](02-Forecast/01-Import-and-comparison/03-Recognising-submitted-positions.md). A forecast can be reviewed before any observation exists.
