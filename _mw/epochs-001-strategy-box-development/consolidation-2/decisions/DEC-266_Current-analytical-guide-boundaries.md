@@ -1,0 +1,5 @@
+# Current analytical guide boundaries
+
+Work 04 under DEC-265. Use architecture/ENDO-097 at aad7aad0a6010559594e06f71b02534482523182 within VRF-284. Five entries answer the four inquiries. The recovery split prevents treating an operation that can write as a neutral check. No code change across the 252 keys at bca3ff18, new research, external comparison or method delta displaces this basis. Keep the previous four guide decisions and the existing task-specific scopes intact.
+
+Proceed with 15 on the five specified guides and three navigation entries. Use coverage/SRC-263, synthesis/EVD-069–072, SYN-237–240,251 and the precise direct versioned evidence. Compare all reader decisions and follow-up paths including the two recovery owners under 18 and 19 on the published edition. Include a lost reply and a changed request under each relevant owner. Verify both the versioned subset and the retained publication. Reconcile under 04 before further reliance. Continue analytical What through DEC-264,265. No joint verdict or target How.
