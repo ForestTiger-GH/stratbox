@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase What register obligations
+- Stage SYNTHESIS
+- Phase Minfin observations and publications
 - Subject Stratbox 01, 02, 04 and 05
-- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
-- Practice Evaluation, Verification & Challenge
+- Work 12, THEMATIC_RESEARCH_SYNTHESIS
+- Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 044.
 
 ## Established
@@ -26,11 +26,11 @@ SYN-212–222 and coverage/SRC-248–254 hold the comparisons. On the G025 144.1
 
 For escrow use SYN-223,224, DEC-230,231 and coverage/ENDO-012 at cd1c5fda under VRF-259. For SORS use SYN-225,226, DEC-232,233 and coverage/ENDO-013 at 896631e9 under VRF-260. Preserve the 3,716 to 3,698 binding distinction, two conditional mappings and joint eligibility. These nine articles bring the total to 298 keys.
 
-SYN-227 and coverage/SRC-255 restore the two register guides under DEC-233. Distinguish M04 from the full response and an R4 projection, a direct from a structural total, and a published Y3 from an economic flow. SYN-228 challenges 123 dates, 511 masks, 473,088 disclosure cases and 256 panels. DEC-234 assigns the six definitions. Coverage/ENDO-014 binds FR-1, YR-1, SM-1, SC-1, RP-1 and RB-1 with a stronger R4 rule than the single-role guard.
+SYN-227 and coverage/SRC-255 restore the two register guides under DEC-233. Distinguish M04 from the full response and an R4 projection, a direct from a structural total, and a published Y3 from an economic flow. SYN-228 challenges 123 dates, 511 masks, 473,088 disclosure cases and 256 panels. DEC-234 assigns the six definitions. Coverage/ENDO-014 binds FR-1, YR-1, SM-1, SC-1, RP-1 and RB-1 with a stronger R4 rule than the single-role guard. The 48 new keys at 85ef69ed bring the total to 346 within VRF-261 and DEC-235.
 
 ## Next action
 
-Check the six definitions at this revision separately under 18. Test the mapping, omission and disclosure rules, dates and reader scopes. Then 04.
+Compare G025 140,141 with the budget and fund evidence, definitions, controls and consumers under DEC-235. Then 10 and 04.
 
 ## Open routes
 
