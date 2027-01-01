@@ -21,6 +21,10 @@ Choose [the configured site](03-Engine/01-Execution-profiles/03-Web-access-and-c
 
 Check [what the host accepted](03-Engine/03-Case-and-job-outcomes/03-Acceptance-and-repeat-submissions.md), [what a returning client can establish](03-Engine/04-Continuity-and-retention/03-Status-after-disconnection.md) and [whether a replacement can act](03-Engine/04-Continuity-and-retention/05-Transfer-of-authority-and-outstanding-effects.md#3-the-next-write). For an interrupted watch distinguish [a missed check](03-Engine/03-Case-and-job-outcomes/07-Missed-checks-and-coverage.md) from [an inactive or uncertain service](03-Engine/03-Case-and-job-outcomes/11-Background-activity-and-attention.md#2-what-is-live).
 
+## Can I decide on my phone?
+
+Start with [the Android workspace](05-Mobile/01-Remote-capabilities/02-Joining-a-workspace-from-Android.md). A [question about a row](05-Mobile/01-Remote-capabilities/06-Questions-comments-and-requests-for-input.md) can be possible before a [binding answer](05-Mobile/01-Remote-capabilities/07-Deciding-or-continuing-elsewhere.md). After a pause, check [the original submission](05-Mobile/02-Offline-and-stale-state/02-Reconciling-an-unanswered-action.md), [the corrected months](05-Mobile/02-Offline-and-stale-state/03-Refreshing-a-partial-view.md) and [the current meaning of an old alert](05-Mobile/03-Notification-disclosure/02-Opening-a-late-notice.md).
+
 ## What can I take from this view?
 
 Check [the basis of a number](04-Desktop/03-Result-and-draft-visibility/01-Reading-a-number-and-its-basis.md) and [which observations reached the chart](04-Desktop/03-Result-and-draft-visibility/03-Charts-and-underlying-tables.md). When an assignment looks complete but a file is missing, compare [what the reviewer decided](04-Desktop/03-Result-and-draft-visibility/07-Review-assignments-and-personal-notices.md) with [what was delivered](04-Desktop/03-Result-and-draft-visibility/11-Finding-and-opening-a-delivery.md). A [printed copy](04-Desktop/03-Result-and-draft-visibility/12-Export-print-and-handover.md) can carry less evidence than the open view.
