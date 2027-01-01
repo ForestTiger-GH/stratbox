@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage HOW
-- Phase Assemble the versioned register inquiry
-- Subject The managed six-goal case in Stratbox 26.1229.1437
-- Work 15, CURRENT_HOW_ASSEMBLY_AND_RECONSTRUCTION
-- Practice Knowledge Engineering & Synthesis
+- Stage VERIFICATION
+- Phase Check the versioned panel and offer guide
+- Subject Stratbox Current How 06/03 in 26.1229.1437
+- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
+- Practice Evaluation, Verification & Challenge
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 044.
 
 ## Established
@@ -26,11 +26,11 @@ SRC-248 and SYN-212,213 add five historical witnesses and the joint basis challe
 
 SYN-214, DEC-218–220 and coverage/ENDO-006,007 add 42 selection obligations. Preserve the earlier rejection in VRF-252. VRF-253 admits no general handoff. DEC-220 takes the corrected SP-2, CR-1, UE-1, IS-1 and FS-1 at cef5055e for the bounded What use.
 
-Coverage/SRC-250 and synthesis/EVD-062 add the public preflight, staged offer, consumption and idle reader evidence to SRC-249 and EVD-061. Preserve the difference between receiving the last block and finishing iteration and between an inventory check and reading a body.
+Coverage/SRC-250 and synthesis/EVD-062 supplement the named offer and idle opening. Synthesis/EVD-063 accounts for the bounded Current How 06/03 guide. The consumer must distinguish a checked receipt, retained bytes, consumed offer and available replay inputs.
 
 ## Next action
 
-Use DEC-220 and synthesis/EVD-061,062 for the exact entry, read-only recovery, timeouts and refusal boundaries. Keep the two delivery families separate. Check the versioned guide under 18 and 19. Resume What with publisher coverage.
+Reconstruct the DEC-220 path at the new publication. Check each inspection fragment and the misleading boundary cases against SRC-249,250 and synthesis/EVD-061–063. Test from docs only. Then use 19 and 04 before returning to publisher coverage in What.
 
 ## Open routes
 
