@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SYNTHESIS
-- Phase Period, revision and signed aggregation checks
+- Stage WHAT
+- Phase Financial statistics and calculations
 - Subject Stratbox 01 and 02
-- Work 10, RESEARCH_CORPUS_SYNTHESIS
-- Practice Knowledge Engineering & Synthesis
+- Work 17, TARGET_WHAT_ASSEMBLY
+- Practice Systems Engineering & Design
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 044.
 
 ## Established
@@ -26,11 +26,11 @@ SYN-212–214, DEC-218–220 and coverage/ENDO-006,007 add 42 selection obligati
 
 Coverage/SRC-251, SYN-215,216, DEC-222, coverage/ENDO-008, VRF-255 and DEC-223 support the 32 obligations in PC-1, OG-1, WN-1 and SQ-1 at b04ae86b. SRC-252 and SYN-217,218 compare bank and territorial counts, dated rules, geography, statement of prevalence and January denominators. DEC-224,225, coverage/ENDO-009 and VRF-256 admit TP-1, BO-1 and ND-1 at 45096fc2 for this What use.
 
-SRC-253 and SYN-219 compare the lending, funding and survey roles, loan methodology and measurement controls at 3a663493.
+SRC-253 and SYN-219 compare the lending, funding and survey roles, loan methodology and measurement controls at 3a663493. SYN-220 tests the complete monthly path and the implied forestry balance. DEC-226 sets the five What locations.
 
 ## Next action
 
-Reconcile SYN-219 with QI-1, SQ-1, TP-1 and other admitted obligations under DEC-225. Test year boundaries, incomplete paths, revised months and the forestry remainder. Return to 04.
+Apply DEC-226 to the five actual populations and proposed uses. Bind the obligations under 17, then return the exact candidate to 18 and 04.
 
 ## Open routes
 
