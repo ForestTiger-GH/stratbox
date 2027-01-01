@@ -1,0 +1,7 @@
+# Financial table acceptance and the scope of a bank form
+
+Work 04 under DEC-226. Use the five What definitions in coverage/ENDO-010 at 569ce56a9a6197f7a4b9c491793dd20b485fc29e within VRF-257. Preserve its examination and authority limits. The loan disbursement measure requires all monthly amounts. The quarterly increment retains its separate evidence. Preserve the stronger condition inside the signed industry decomposition. No operational or joint What admission.
+
+Under 12 continue PC-04 with SYN-001 V, M and E. Use sources/SRC-036 G025 29,30,33 and 123, SYN-040,042,044,047,061–064,069,094,095,105,120,135, the decisions and findings around DEC-083–085 and DEC-120, the accepted Current How for forms and DBF, and the actual declarations, arithmetic owners and entry points. Reconcile physical preservation, form applicability, subject and group identity, change of chapter or account meaning, numerical availability, period construction and the fate of a delivered result. Compare direct source roles with changed code before adopting historical claims. Keep publication policy and current instructions separate.
+
+Under 10 test one numerical result with two possible subject or account scopes, an omitted issue versus an empty one, and numerical coverage versus delivered scope against the earlier What obligations. Separate answers that require a domain decision from those fixed by the evidence. Return to 04 for What placement. No expansion of target How.

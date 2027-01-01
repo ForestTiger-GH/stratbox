@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Financial source and calculation commitments
-- Subject Stratbox 01 and 02
-- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
-- Practice Evaluation, Verification & Challenge
+- Stage SYNTHESIS
+- Phase Banking form scope and numerical coverage
+- Subject Stratbox 02 and 01
+- Work 12, THEMATIC_RESEARCH_SYNTHESIS
+- Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 044.
 
 ## Established
@@ -26,11 +26,11 @@ SYN-212–214, DEC-218–220 and coverage/ENDO-006,007 add 42 selection obligati
 
 Coverage/SRC-251, SYN-215,216, DEC-222, coverage/ENDO-008, VRF-255 and DEC-223 support the 32 obligations in PC-1, OG-1, WN-1 and SQ-1 at b04ae86b. SRC-252 and SYN-217,218 compare bank and territorial counts, dated rules, geography, statement of prevalence and January denominators. DEC-224,225, coverage/ENDO-009 and VRF-256 admit TP-1, BO-1 and ND-1 at 45096fc2 for this What use.
 
-SRC-253 and SYN-219 compare the lending, funding and survey roles, loan methodology and measurement controls at 3a663493. SYN-220 tests the complete monthly path and the implied forestry balance. DEC-226 and coverage/ENDO-010 set the LF-1, RS-1, LD-1, OC-1 and IG-1 What candidate.
+SRC-253 and SYN-219 compare the lending, funding and survey roles, loan methodology and measurement controls at 3a663493. SYN-220 tests the complete monthly path and the implied forestry balance. DEC-226 and coverage/ENDO-010 bind LF-1, RS-1, LD-1, OC-1 and IG-1. VRF-257 and DEC-227 accept their bounded What use at 569ce56a.
 
 ## Next action
 
-Check the five definitions against publication and monthly populations and reverse from apparently correct shares, quarter sums and forestry amounts. Review both entry points. Reconcile under 04.
+Apply DEC-227. Compare G025 29,30,33,123 and the earlier form and DBF findings against current owners. Test under 10, then reconcile under 04.
 
 ## Open routes
 
