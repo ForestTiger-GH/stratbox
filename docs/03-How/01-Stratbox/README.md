@@ -133,3 +133,5 @@ If a notebook subtraction differs from the calculated flow, [check the working p
 [Calculate a single quarter from a fixed selection](04-Integration-and-calculation/02-Selected-quarter-calculation.md) describes the proposed QI-1 calculation. For a lost answer or a revised observation, use [failure and operating limits](04-Integration-and-calculation/02-Selected-quarter-calculation.md#5-failure-and-operating-limits).
 
 [Find the steps for each quarterly requirement](04-Integration-and-calculation/02-Selected-quarter-calculation.md#6-which-steps-satisfy-each-requirement), including how the call protects a withheld amount and how a reader can detect a change of issue.
+
+[Choose a publisher and check the permitted sources](01-Discovery-and-preparation/10-Choosing-a-publisher-and-source.md). [Establish when a change became visible](07-Monitoring-and-recovery/09-Dating-a-change-in-a-release.md) or [recover a date watch, release correction or notice](07-Monitoring-and-recovery/10-Recording-and-delivering-publication-notices.md). For a figure, [qualify the actual table and test the revised quarter](03-Interpretation-and-alignment/01-Qualifying-a-source-table.md).
