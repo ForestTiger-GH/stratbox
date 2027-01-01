@@ -30,6 +30,8 @@
 - [Banking form results](01-Stratbox/08-Recipient-verification/01-Current-banking-form-results.md) cover the local SDK and notebook, including the difference between complete publications and missing observations.
 - [Desktop case history and local recovery](04-Desktop/) cover Windows 0.2.1 with the earlier core revision specified by that application. Check the pairing before applying the recovery guidance.
 
-## Target procedure
+## Target procedures
+
+[Prepare an analytical request](01-Stratbox/01-Discovery-and-preparation/09-Preparing-an-analytical-request.md) for a local caller or [establish which task a host accepted](03-Engine/03-Submission-and-supervision/01-Accepting-work-in-a-chat.md) when a message may have arrived twice. Use the [Engine guide](03-Engine/) for application work.
 
 [Calculate a single quarter](01-Stratbox/04-Integration-and-calculation/02-Selected-quarter-calculation.md) from an explicitly selected pair. This is a proposed procedure for design review.

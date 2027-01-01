@@ -126,7 +126,9 @@ For a single quarter, [prepare both closing amounts](04-Integration-and-calculat
 
 If a notebook subtraction differs from the calculated flow, [check the working precision and input limits](04-Integration-and-calculation/01-Current-quarterly-workflows.md#how-many-digits-does-each-calculation-use).
 
-## Target procedure
+## Target procedures
+
+[Choose the route for an analytical request](01-Discovery-and-preparation/09-Preparing-an-analytical-request.md). Compare the same selected quarter in Python, a notebook and an application. Check the original order if only one area came back.
 
 [Calculate a single quarter from a fixed selection](04-Integration-and-calculation/02-Selected-quarter-calculation.md) describes the proposed QI-1 calculation. For a lost answer or a revised observation, use [failure and operating limits](04-Integration-and-calculation/02-Selected-quarter-calculation.md#5-failure-and-operating-limits).
 

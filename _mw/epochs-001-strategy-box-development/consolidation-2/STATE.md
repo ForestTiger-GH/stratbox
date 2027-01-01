@@ -2,10 +2,10 @@
 
 - Status ACTIVE
 - Stage HOW
-- Phase Procedure contract admitted under DEC-404
-- Subject Direct requests and admission in a chat
-- Work 04, WORK_STATE_RECONCILIATION_AND_ROUTING
-- Practice Engineering Planning & Work Coordination
+- Phase Direct and entrusted work under DEC-404
+- Subject The same analytical terms and two different commitments
+- Work 24, TARGET_HOW_FORMATION
+- Practice Systems Engineering & Design
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, R29 in SRC-047 and 048, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 049.
 
 ## Established
@@ -24,11 +24,11 @@ Use sources/SRC-045–046, coverage/SRC-175,269–272,275–292 and SYN-244,247�
 
 Sources/SRC-049, coverage/SRC-337–348 and SYN-320–325 under DEC-390–399 reconcile 2,676 paths, indirect layouts, Forecast checks, transfer, resources, timing and action discovery. Use coverage/EVD-051–054, VRF-336–339 and verification/EVD-071–074 for the latest current guides through 542018ed. For earlier versioned admissions follow verification/EVD-043–070 and their decisions.
 
-Coverage/EVD-055 and SYN-326 under DEC-400 bind all 415 What families, eleven amended bodies and 3,304 positions at 968b405d. Keep the retained corrections, exclusions and open source uses. Synthesis/EVD-085 and SYN-327 under DEC-401 compare 485 cross-product links and isolate the question at AL-08. Retain PD for evidence of placement. Coverage/ENDO-052 at 2ccfd09e and VRF-340 under DEC-402 establish AL-2 and all 27 routes for the combined comparison. Keep the adverse case in synthesis/EVD-085 section 3. VRF-341 and verification/EVD-075 under DEC-403 admit the combined What at 2ccfd09e for target procedure design and challenge. No whole How admission. Architecture/ENDO-100 at 253b0957 admitted under VRF-342 and DEC-404 governs the six procedure subjects. The applicable quarter lookup is coverage/ENDO-003 at e584d8d1 under VRF-096 and DEC-090.
+Coverage/EVD-055 and SYN-326 under DEC-400 bind all 415 What families, eleven amended bodies and 3,304 positions at 968b405d. Keep the retained corrections, exclusions and open source uses. Synthesis/EVD-085 and SYN-327 under DEC-401 compare 485 cross-product links and isolate the question at AL-08. Retain PD for evidence of placement. Coverage/ENDO-052 at 2ccfd09e and VRF-340 under DEC-402 establish AL-2 and all 27 routes for the combined comparison. Keep the adverse case in synthesis/EVD-085 section 3. VRF-341 and verification/EVD-075 under DEC-403 admit the combined What at 2ccfd09e for target procedure design and challenge. No whole How admission. Architecture/ENDO-100 at 253b0957 admitted under VRF-342 and DEC-404 governs the six procedure subjects. The applicable quarter lookup is coverage/ENDO-003 at e584d8d1 under VRF-096 and DEC-090. Coverage/ENDO-053 proposes the first paired target procedures at Stratbox 01/09 and Engine 03/01. Review pending.
 
 ## Next action
 
-Use 24 under DEC-404 for Stratbox How 01/09 and Engine How 03/01. Bind AR, EA, CO and AT, the direct limit in QI and the wider duties. Separately test under 18.
+Use 18 on coverage/ENDO-053, including QI under DEC-090, concurrent transmissions, stale authority and recovery. Then 04 for the next uses.
 
 ## Open routes
 

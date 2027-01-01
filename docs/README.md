@@ -52,3 +52,7 @@ After an interruption, [find the missing member of a source batch](03-How/01-Str
 
 - [Current Stratbox workflows](03-How/) show how to calculate a quarter in Python, find a figure in the workbooks and check the destination after an interrupted return. Follow the versioned guide for existing behavior.
 - [Quarterly obligations](02-What/01-Stratbox/01-Statistical-objects/01-Quarterly-increment.md) define what a user would be entitled to conclude from a selected pair of observations. The [proposed procedure](03-How/01-Stratbox/04-Integration-and-calculation/02-Selected-quarter-calculation.md) has a separate entry from the current library guide.
+
+## Who will keep the answer?
+
+For the proposed system, [prepare a calculation](03-How/01-Stratbox/01-Discovery-and-preparation/09-Preparing-an-analytical-request.md) from supplied observations or [entrust work to an application](03-How/03-Engine/03-Submission-and-supervision/01-Accepting-work-in-a-chat.md). A direct answer and a host’s obligation have different recovery paths.
