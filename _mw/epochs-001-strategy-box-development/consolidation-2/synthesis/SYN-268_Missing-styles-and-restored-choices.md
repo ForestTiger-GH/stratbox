@@ -1,0 +1,25 @@
+# Which selection can the recipient rely on?
+
+Work 12 on U, E and B under DEC-295 at c7934d4d64dfa31c322dfee46c4270982404641e. Read G009 155.1–41 and 157.1–57 against 8.243,255,265, reviewed primary assignments in coverage/SRC-028,114,115,117 and the dated comparisons in SYN-027–028,031,114–117,181. Original 40 is IN-0029. Original 42 is IN-0031, 43 is IN-0032 and 44 is IN-0033. Use their actual section spans under SRC-280. Preserve earlier exclusions. The four studies share project inputs. Neither an archive restatement nor repeated settings examples supply an independent observation of a user.
+
+## 1. Recover the disagreement
+
+Use 44.686–943,1325–1557,2071–2097,2310–2364 and 42.11–430,627–901,1030–1193,1827–2191,2270–2346. The earlier recommendation permits some explicit overrides and considers a temporary standard after loss of a chosen profile. The later study expressly revisits this vocabulary and scope. It favors resolution of one complete set, bounded variants and an unresolved effective choice after loss unless authority permits substitution. This is a revision within a research family. It has no independent authority over the product.
+
+A person asks to inspect the numbers while a chosen typeface is unavailable. A temporary legible reading can satisfy that immediate need. A person asks to reproduce the approved printed copy with the exact same typeface. The same temporary view cannot settle that request. The earlier and later positions share a ban on concealing a substitution. They diverge on what counts as an adequate instruction to make one. Retain the desired choice and distinguish actual use from a changed default. The presence of a working alternative supplies neither selection nor permission.
+
+G009 257.26–27 and 261.78–79 locate the strict and temporary alternatives. The 22 positions at 369 group as follows. Keep independent supplier, resource and window at 1–3, accountable composition and evidence at 4–7, cross-format roles and restricted variants at 8–12, template, attribution and surface at 13–16, missing support and later evidence at 17–19 and the old format-specific observation, exporter and mobile boundaries at 20–22. Keep the candidate resource packaging, authoring, font and implementation choices open. The example reference at 42.1851–1916 lacks a displayed definition. Its successful resolution cannot be inferred. Check the real object rather than extrapolating from an illustration.
+
+## 2. Separate presentation from a user control
+
+Use 40.1949–2011, 43.1483–1647,1864–1914,1952–2083,2216–2392, 44.362–506,1169–1324,2071–2097 and G009 260.32,262.75–77. A choice between two densities is useful only when both remain readable. Keeping focus and conveying the new state when motion is reduced remains necessary even if there is no separate switch. Neither a proposed 1.4–1.8 second movement nor the 1.8–2.4 second alternative supplies an observed target. Their shared endpoint is not a measured optimum. A reliable immediate update can be more informative than a convincing movement toward a false result.
+
+At 339 retain the eight example treatments and sixteen role-specific cues, including waiting, confirmed progress, finish, refusal and loss of connection. At 374 keep the nine typography, seven light and seven dark examples tied to their individual values even where summaries coincide. A fresh check must use the actual surroundings, input focus, text, scaling and contrast. At 359 distinguish the eight proposed preference criteria from examples of deliberate choice, restored state, drafts, constraints, operation terms and potentially available settings. No technical control is owed merely because a value varies. Keep user-owned choices, externally imposed constraints and service readiness separate.
+
+## 3. What actually changed?
+
+Apply 8.265 and SYN-027–031 to the earlier apparently successful in-memory edit. In one history the old saved choice remains after refusal. In another it has been overwritten incompletely. A subsequent unrelated save of the complete state can carry a failed edit in either history. Reopening with the intended value cannot certify the original attempt. Distinguish a deliberate request to retry storage from an incidental change to window size. A change to an open view cannot retroactively replace the terms of accepted work.
+
+Preserve the independent role of a file creator label. An authenticated editor can legitimately prepare a report bearing a team label without conferring the team's approval. Publishing the editor's account in the label could create an unintended disclosure. Rendering the right label does not settle access to the underlying metadata.
+
+These comparisons select material positions among the 804 indexed records under 257,260–262,339,359,369,374. They do not dispose of every detailed claim in those records or all other controls in the older workspace. Return to the present readers under 10. Reopen for a new obligation about resource ownership, delivery, accessibility, substitution or persistence.
