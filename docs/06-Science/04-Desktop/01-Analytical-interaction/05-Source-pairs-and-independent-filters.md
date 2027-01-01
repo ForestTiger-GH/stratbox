@@ -93,3 +93,7 @@ On a complete two-by-two grid the same count gives nine exact selections, four a
 For a past selection, the ordered identities in a complete preview establish which sources it displayed. The catalogue descriptions in force then, the expression and the exceptions explain why those identities appeared. A change to an unrelated description can change the catalogue used for the comparison while leaving every selected member in place. Conversely, adding C and excluding B can leave the count at two while replacing half the original selection. Neither change alters the earlier list.
 
 For a fresh request, ask whether C at P–Y and D at P–X would each be welcome. If only D belongs, the two lists of field values have lost a material part of the instruction. If both belong, a fixed list would miss legitimate additions. If the review covered only A and B, neither a successful match nor spare capacity under a limit extends that permission to C or D.
+
+## Related reading
+
+- [Divide a fixed list into exact groups and check the cost of each reading](../../01-Stratbox/08-Goals-and-result-evidence/07-Reading-exactly-the-selected-series.md)

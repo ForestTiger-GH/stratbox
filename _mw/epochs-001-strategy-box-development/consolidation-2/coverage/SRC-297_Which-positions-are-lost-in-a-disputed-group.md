@@ -1,0 +1,14 @@
+# Which positions are lost in a disputed group?
+
+Work 16 under architecture/ENDO-099, VRF-311 and DEC-338 at 618fb0277555a433b7cdab76bbc832c92031775a. Candidate Stratbox Science 08/07. Use sources/SRC-047–048, coverage/SRC-296, SYN-291 §§1–3, SYN-292 §§1–3 and synthesis/EVD-084 §§1–2. The reader needs to determine whether fixed membership survives division into permitted reads, the minimum under the stated constraints and which positions a failure can still support. The argument concerns an explicit example and alternative contracts. It neither describes release availability nor mandates an optimal partition.
+
+| Article lines | Question and support |
+| --- | --- |
+| 1–25 | IN-0115 118–126,133–147,191–197. Change an absent cross-combination, currency, number of contributions or the empty choice. Keep Desktop Science 01/05 as owner of why an earlier preview can agree. |
+| 26–39 | IN-0115 148–200 and SYN-291 §2. The partition argument proves both inclusion directions and uniqueness at the requested grain. Order, gaps and evidence have distinct checks. The larger numerical histograms remain in SYN-291 and the earlier Desktop explanation. |
+| 40–66 | The independent four-by-four challenge in SYN-291 §2. A4 forces row A, D1 forces column 1. The central four remaining marks force a unique three-part division. The recursive argument is an exact small-case check. It makes no claim on the practical size of a solution. |
+| 67–83 | SYN-292 §3 and EVD-084 §1. Compare three alternative limits and an exact list capability. The invented costs assign one row per position and 100 per verification. Changing revalidation frequency alone can erase an apparent saving. No runtime evidence. |
+| 84–98 | VRF-311 §2, SYN-291 §§2–3 and EVD-084. Compare B2 with A3. The conflict location, refusal scope, unavailable continuation and narrower authority determine whether the article's recommendation remains valid. Distinguish eight numbers from eight accounted outcomes. |
+| 99 to end | Return to the preview distinction, equivalent answers, single and wide changes and independent partial use. Four earlier routes lead into this proof. |
+
+The five earlier objects in ENDO-099 bind the four changed entrances and the unchanged reader evidence owner. Insert only navigation in the Science guide at 141, Stratbox guide at 48, Desktop 01/05 at the end and Stratbox 08/06 in related reading. Preserve the earlier obligations, evidence and links. Formation checks give 632 files, 612 articles and 4,225 links including 555 fragments. All the named entrances reach the answer. No external reading is necessary. A continuation and a permitted read remain assumptions in Science. Keep actual predicate limits in EVD-084 for 15, interface choices in SYN-292 for 17 and later performance questions under DEC-334. Submit the five published objects and source transfer separately to 18.

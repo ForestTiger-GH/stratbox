@@ -87,5 +87,6 @@ Keep the version of the question that was actually answered, including the appli
 
 - [Trace the shared boundary between two months](../01-Economic-measurement/07-Monthly-growth-from-three-cumulative-totals.md)
 - [Check whether rounding changes a rate](../05-Reproducibility-and-cost/07-Rounding-a-rate-twice.md)
+- [Read only the chosen series across several territories](07-Reading-exactly-the-selected-series.md)
 - [Distinguish a usable subset from a resolved request](04-Partial-results-and-unresolved-members.md)
 - [Check whether a transfer or a notification needs investigation](../../03-Engine/02-Coordination-and-failure-models/02-Transfer-and-notification.md)

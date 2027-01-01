@@ -45,6 +45,7 @@ Start with [what an observation means](01-Economic-measurement/02-Observation-id
 
 ## Checking coverage and delivery
 
+- [Read exactly the selected series](08-Goals-and-result-evidence/07-Reading-exactly-the-selected-series.md). Check whether fewer requests can leave more amounts unavailable after a dispute.
 - [Judge the whole request](08-Goals-and-result-evidence/01-Completion-of-a-request.md), [distinguish a usable part from a resolved collection](08-Goals-and-result-evidence/04-Partial-results-and-unresolved-members.md) and [check required transfers](06-Release-and-receipt-evidence/05-Required-transfers-and-completion-markers.md).
 - [Reconcile national and regional catalogues](06-Release-and-receipt-evidence/04-National-coverage-across-catalogues.md). [Trace exclusions by frequency and origin](07-Data-roles-and-transformations/04-Selection-by-frequency-and-origin.md).
 - [Check substitute and supplementary rows](06-Release-and-receipt-evidence/03-Coverage-with-substitute-and-supplementary-rows.md). [Identify the records to protect against further omissions](06-Release-and-receipt-evidence/07-Coverage-after-successive-omissions.md#5-which-records-should-be-protected).

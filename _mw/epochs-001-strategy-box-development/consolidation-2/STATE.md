@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage KNOWLEDGE_ARCHITECTURE
-- Phase Placement reviewed under DEC-338
-- Subject Exact membership and failure scope
-- Work 04, WORK_STATE_RECONCILIATION_AND_ROUTING
-- Practice Engineering Planning & Work Coordination
+- Stage SCIENCE
+- Phase Stratbox Science 08/07 under DEC-338
+- Subject Which marked series to read together
+- Work 16, SCIENTIFIC_KNOWLEDGE_CORPUS_ASSEMBLY
+- Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, R29 in SRC-047 and 048, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 048.
 
 ## Established
@@ -26,11 +26,11 @@ Coverage/ENDO-042–046 and VRF-297–300,302 add report treatment, file return,
 
 VRF-307 and DEC-327 accept only the selected reader comparisons at 457b79e8. All 3,277 positions reconcile. Tests include the quarterly correction, fourteen challenges and fifteen subject pairs. No full What admission. Coverage/SRC-293, SYN-288 and DEC-328 distinguish two source trees under 26.1229.1437, the archive expectation and the actual scope of the session guards. Coverage/EVD-030, VRF-308, verification/EVD-051 and DEC-329 admit the source copy reading at 4d6de4a2 for the two named source editions. Coverage/SRC-294, SYN-289 and DEC-330 distinguish eight trial clients from six local checks, source delivery, preview and controlled execution. Coverage/EVD-031, VRF-309, verification/EVD-052 and DEC-331 admit 05/05–06 at 105043ea for the six checks only.
 
-Coverage/SRC-295 and SYN-290 distinguish G022 refresh timings, the four-book industry example and the family-specific trial. Apply DEC-332. Coverage/EVD-032, VRF-310, verification/EVD-053 and DEC-334 admit the four-book guide at c87c83b3 for the example only.
+Coverage/SRC-295 and SYN-290 distinguish G022 refresh timings, the four-book industry example and the family-specific trial. Apply DEC-332. Coverage/EVD-032, VRF-310, verification/EVD-053 and DEC-334 admit the four-book guide at c87c83b3 for the example only. Coverage/SRC-297 submits Stratbox Science 08/07 and four entrances for verification.
 
 ## Next action
 
-Use 16 under architecture/ENDO-099 and DEC-338 for Stratbox Science 08/07, then 18. Check the old paths independently. Retain the Desktop and current-reading returns of DEC-337.
+Verify the article and four entrances under 18 from coverage/SRC-297. Reconstruct the partitions and counterexamples independently. Check the R29 effect on DEC-215 and return to 04.
 
 ## Open routes
 
