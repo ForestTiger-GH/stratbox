@@ -6,6 +6,8 @@ This guide covers the eight trial notebooks with template revision `e082529b` in
 
 For a numbered notebook in the separate checks folder, [read the local example instructions](05-Current-local-notebook-checks.md) before repeating a step. The final cell may write an archive.
 
+For `industry_apk`, [compare the two trial dates with the four-book example](../04-Integration-and-calculation/04-Current-industry-histories.md#1-which-selection-are-you-using) before substituting local originals.
+
 ## Contents
 
 1. Check the final selection and environment in cells 1 and 2.
