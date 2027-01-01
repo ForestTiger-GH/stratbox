@@ -1,9 +1,9 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase VRF-294 checked the reading, handover and repaired ZM-05 under DEC-283
-- Subject Discovery, search scope and catalogue replacement across subjects
+- Stage WHAT
+- Phase Qualified search choices allocated across six subjects under DEC-284
+- Subject Discovery and the evidence required to use a result
 - Work 04, WORK_STATE_RECONCILIATION_AND_ROUTING
 - Practice Engineering Planning & Work Coordination
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 045.
@@ -24,9 +24,11 @@ For G025 use sources/SRC-045, coverage/SRC-175,269–272 and SYN-244,247–251 u
 
 For analytical definitions use coverage/SRC-273–274, synthesis/EVD-076–077, SYN-252–257 and coverage/ENDO-033–037. Use d8a5fa78,4513fd2c,994844bc,fba91adb,b26e13b9 within VRF-286–289,292 and DEC-268–274,277–279. Coverage/ENDO-038 binds fourteen fit and prediction definitions under DEC-280. Their 112 provisions bring the total to 2,557 within VRF-293 and DEC-281 at eaaa3ef3. SYN-258 and DEC-282 bind six-subject presentation decisions and return the Windows lookup in ZM-05 for revision. Coverage/ENDO-039 binds fifteen further definitions and the separate DW and KT routes in ZM-05. VRF-294 and DEC-283 admit the changes at f87e3bf8 for further comparison. Total 2,677 provisions.
 
+SYN-259 and DEC-284 allocate discovery, selection and reliance across six subjects.
+
 ## Next action
 
-Under 10 reconcile coverage/SRC-080, SYN-080–083,107–108,207–208 and the affected Science and What reader obligations as specified in DEC-283. Return to 04 for allocation.
+Under 17 prepare the thirteen definitions and seven entry additions assigned in DEC-284. Preserve the earlier subject obligations, the two-region example, the use limits and the alternative roles of a reference. Return through 18 and 04.
 
 ## Open routes
 
