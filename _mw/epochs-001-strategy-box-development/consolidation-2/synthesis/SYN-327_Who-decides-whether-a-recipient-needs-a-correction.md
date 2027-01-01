@@ -1,0 +1,5 @@
+# Who decides whether a recipient needs a correction?
+
+Work 10 under DEC-400. Use synthesis/EVD-085 §§1–4 with SYN-326 and the obligations at 91a084f4. Retain the protected cases, authority and admissions of coverage/EVD-055. The changed answer for B while all placements stay constant is sufficient to block using the delivery service as the sole answer to AL-08. A terminal receipt for one duty can be evidence for a different open duty. Keep evidence, intended remedy and authorization distinct. This also applies after an independent edit, a changed forecast and an analytical correction. The applicable decision can differ by use of the same copy.
+
+Return AL-08 for a precise reading and revise the adjoining entry questions identified in EVD-085 §4. Keep every accepted identifier, source limitation, unaffected test and the distinct powers of each party. No new issue, automatic replacement, distribution entitlement or approval. No additional product boundary found in this comparison. Return for review, including a refusal to disclose, lost contact and the two parties changing in opposite directions.
