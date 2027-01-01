@@ -41,6 +41,10 @@ Check [the subject and reporting date](01-Stratbox/02-Publisher-coverage/08-Repo
 
 Compare the [two Federal Tax Service calendars](01-Stratbox/02-Publisher-coverage/12-Federal-Tax-Service-publications.md) with [the closing column in the regional books](01-Stratbox/05-Product-and-release-obligations/04-Register-comparisons-and-monthly-books.md#1-read-two-dates-in-one-column). Before quoting a missing legal subtotal, check [whether the source omitted the field](01-Stratbox/01-Statistical-objects/12-Register-subtotals-changes-and-shares.md#2-test-the-right-to-form-the-total) and [what a recipient could infer](01-Stratbox/01-Statistical-objects/12-Register-subtotals-changes-and-shares.md#3-check-what-the-recipient-can-infer).
 
+## Does the June budget cover April through June?
+
+Check the [Minfin publication and revision](01-Stratbox/02-Publisher-coverage/15-Ministry-of-Finance-publications.md) and [what the cumulative figures support](01-Stratbox/01-Statistical-objects/14-Budget-increments-changes-and-ratios.md#1-which-answer-is-due). A [balance check](01-Stratbox/01-Statistical-objects/13-Budget-balances-and-release-comparisons.md) can survive a revision of both revenue and expenditure. For a fund position, check [which two amounts identify the residual](01-Stratbox/01-Statistical-objects/15-Fund-residual-and-position-changes.md#1-subtract-two-positions) before using the [machine overview](01-Stratbox/05-Product-and-release-obligations/05-Fiscal-overviews-and-national-tables.md#2-fund-overview).
+
 ## Does the office count cover the same region?
 
 Choose [the bank or the territorial observation](01-Stratbox/02-Publisher-coverage/05-Bank-of-Russia-office-counts.md), check [which areas are included](01-Stratbox/04-Data-identity-and-reuse/06-Territorial-identity-and-reporting-perimeters.md#2-a-territory-with-two-totals) and compare [two ways to get the same density](01-Stratbox/01-Statistical-objects/02-Office-network-change-and-density.md#4-density-and-arithmetic). The rate can agree even when the underlying counts have doubled.

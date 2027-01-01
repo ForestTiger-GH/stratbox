@@ -13,6 +13,17 @@ Use [Quarterly increment](01-Statistical-objects/01-Quarterly-increment.md) to d
 | Why was an old notice delivered during an outage? | [The notice definition](02-Publisher-coverage/03-Date-watches-and-release-notices.md) follows the event to each subscription. |
 | May I use a figure from a revised layout? | [Qualifying a source table](02-Publisher-coverage/04-Qualifying-a-source-table.md) tests the reading, controls and admissible uses. |
 
+## Budget execution and the National Wealth Fund
+
+| Reader's question | Definition |
+| --- | --- |
+| The workbook changed its name. Is it still the same report? | Check [attachment and card evidence](02-Publisher-coverage/15-Ministry-of-Finance-publications.md#2-a-renamed-file) and [what survives in a compact fiscal table](04-Data-identity-and-reuse/09-Fiscal-tables-and-evidence.md). |
+| Did the annual function change? | Read the [budget lines](02-Publisher-coverage/16-Budget-execution-lines-and-history.md) and the [historical exceptions](02-Publisher-coverage/16-Budget-execution-lines-and-history.md#4-annual-lines-across-2010-and-2011) before comparing. |
+| Can a missing May change the quarter? | Distinguish an [increment from a sequence](01-Statistical-objects/14-Budget-increments-changes-and-ratios.md) and [a matched comparison from complete coverage](01-Statistical-objects/13-Budget-balances-and-release-comparisons.md#3-a-comparison-needs-a-denominator). |
+| Is the income already in receipts? | Inspect the [twenty fund roles](02-Publisher-coverage/17-National-Wealth-Fund-movements.md) and [which movements explain the closing stock](01-Statistical-objects/15-Fund-residual-and-position-changes.md#3-what-moved). |
+| Can a deposit report replace a missing balance? | Check [what the document says](02-Publisher-coverage/18-Fund-volume-shares-and-deposits.md) and which [two roles the fund overview needs](05-Product-and-release-obligations/05-Fiscal-overviews-and-national-tables.md#2-fund-overview). |
+| Can I use December in place of annual revenue? | Check [the national fiscal block](05-Product-and-release-obligations/05-Fiscal-overviews-and-national-tables.md#3-national-fiscal-block) and [how a reported discrepancy should travel](01-Statistical-objects/13-Budget-balances-and-release-comparisons.md#4-consequences-for-use). |
+
 ## Two Federal Tax Service registers
 
 | Reader's question | Definition |
