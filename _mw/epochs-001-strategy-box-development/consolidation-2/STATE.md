@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage HOW
-- Phase Versioned source-copy reading under DEC-328
-- Subject Identifying the library after a source change
-- Work 15, CURRENT_HOW_ASSEMBLY_AND_RECONSTRUCTION
-- Practice Knowledge Engineering & Synthesis
+- Stage VERIFICATION
+- Phase Source selection reviewed under DEC-329
+- Subject Trial clients and evidence of an actual run
+- Work 04, WORK_STATE_RECONCILIATION_AND_ROUTING
+- Practice Engineering Planning & Work Coordination
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 046.
 
 ## Established
@@ -24,11 +24,11 @@ For G025 keep sources/SRC-045, coverage/SRC-175,269–272 and SYN-244,247–251 
 
 Coverage/ENDO-042–046 and VRF-297–300,302 add report treatment, file return, independent repetition, bounded assistance and restoration. For joint cases use synthesis/EVD-080–083, SYN-284–287 and DEC-321–327. Coverage/ENDO-047 and VRF-304 add HC, HN and HF. Preserve VRF-305 and the MB-2 repair at 3d87405d under coverage/ENDO-048 and VRF-306.
 
-VRF-307 and DEC-327 accept only the selected reader comparisons at 457b79e8. All 3,277 positions reconcile. Tests include the quarterly correction, fourteen challenges and fifteen subject pairs. No full What admission. Coverage/SRC-293, SYN-288 and DEC-328 distinguish two source trees under 26.1229.1437, the archive expectation and the actual scope of the session guards. Coverage/EVD-030 adds the versioned source-copy reading in Stratbox Current How 01/05. Verification pending.
+VRF-307 and DEC-327 accept only the selected reader comparisons at 457b79e8. All 3,277 positions reconcile. Tests include the quarterly correction, fourteen challenges and fifteen subject pairs. No full What admission. Coverage/SRC-293, SYN-288 and DEC-328 distinguish two source trees under 26.1229.1437, the archive expectation and the actual scope of the session guards. Coverage/EVD-030, VRF-308, verification/EVD-051 and DEC-329 admit the source copy reading at 4d6de4a2 for the two named source editions.
 
 ## Next action
 
-Check Stratbox Current How 01/05, 05/04 and subject entrance against coverage/EVD-030 under 18 then 19. Return to 04 under DEC-328 and resume DEC-327.
+Use 05–06 on G026,028,040 under DEC-329. Start with the eight clients, their six neighboring checks, trial and ordinary selection. Keep DEC-327 and SYN-261.
 
 ## Open routes
 
