@@ -2,6 +2,7 @@
 
 ## Current behavior
 
+- [Managed regional books](01-Stratbox/06-Edition-and-delivery/04-Current-regional-period-books.md) show how three downloads can carry a partial result and where to recover the exact edition.
 - [FNS register panels and file offers](01-Stratbox/06-Edition-and-delivery/03-Current-register-panel-and-file-offers.md) explain why a ZIP can succeed after a table save fails and how to check the retained file.
 - [Windows scenario forms](04-Desktop/03-Editing-and-inspection/02-Current-scenario-forms.md) explain when a selection changes before submission and why a cleared territory can reappear.
 - [The Windows forecast editor](04-Desktop/03-Editing-and-inspection/01-Current-forecast-editor.md) lets you check which document and revision the panel will export and why the yearly columns move.
