@@ -35,3 +35,5 @@
 [Prepare an analytical request](01-Stratbox/01-Discovery-and-preparation/09-Preparing-an-analytical-request.md) for a local caller or [establish which task a host accepted](03-Engine/03-Submission-and-supervision/01-Accepting-work-in-a-chat.md) when a message may have arrived twice. Use the [Engine guide](03-Engine/) for application work.
 
 [Calculate a single quarter](01-Stratbox/04-Integration-and-calculation/02-Selected-quarter-calculation.md) from an explicitly selected pair. This is a proposed procedure for design review.
+
+After a lost reply, [ask which obligation the host accepted](03-Engine/04-Outcome-recovery/01-Recovering-an-unanswered-submission.md) and [check which consequences the destination can confirm](06-Plugins/03-Replacement-and-cleanup/01-Settling-an-uncertain-effect.md). Each can remain unsettled independently.

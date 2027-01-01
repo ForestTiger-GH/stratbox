@@ -10,3 +10,7 @@ For Stratbox `26.1229.1437`, [choose how the session will find a provider](01-Di
 - [Explain an empty result](01-Discovery-and-activation/01-Current-provider-discovery.md#4-why-did-an-empty-lookup-block-startup) when a later choice gives `provider.binding_conflict`.
 - [Find the last completed step](01-Discovery-and-activation/01-Current-provider-discovery.md#5-how-far-did-activation-get) and [recover after a change](01-Discovery-and-activation/01-Current-provider-discovery.md#6-recovery-after-a-conflict) without assuming that earlier effects were reversed.
 - [Read a provider operation check](01-Discovery-and-activation/02-Current-provider-operation-checks.md) when the HTTP role is ready but the report shows `http.streaming_provider_required`.
+
+## Target procedure
+
+[Resolve an unanswered change](03-Replacement-and-cleanup/01-Settling-an-uncertain-effect.md) before repeating it through another provider. Distinguish the placement, proof of its origin and an independent charge.
