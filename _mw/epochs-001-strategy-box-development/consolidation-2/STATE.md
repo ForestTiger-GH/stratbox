@@ -2,8 +2,8 @@
 
 - Status ACTIVE
 - Stage SYNTHESIS
-- Phase Source coverage under DEC-395
-- Subject Test evidence, selected positions and published numbers
+- Phase Population and index use under DEC-396
+- Subject Choice, proof, recorded members and regional selection
 - Work 04, WORK_STATE_RECONCILIATION_AND_ROUTING
 - Practice Engineering Planning & Work Coordination
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, R29 in SRC-047 and 048, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 049.
@@ -26,11 +26,11 @@ Coverage/SRC-300–302 and SYN-295–296 under DEC-344–347 distinguish the 72 
 
 Coverage/SRC-303–307, SYN-297–301 and coverage/EVD-034–036 under DEC-349–356 distinguish performance populations, all 456 state memberships and the 120 port positions. VRF-318 admits the bounded use of How 05/07 at 0b9be6f2 through DEC-351. Retain the failure of VRF-319 at 7fadc893 and correction under DEC-355. VRF-320 and verification/EVD-056 support How 05/08 at 7d7a4318 under DEC-356. Coverage/SRC-308–336, SYN-302–319, coverage/EVD-037–050 and verification/EVD-057–070 under DEC-357–389 retain current guidance in VRF-321–335. Keep the failed historical gate joins, DL-Q42 reversal and distinct report dimensions at SRC-328–333,335–336. Coverage/ENDO-051, VRF-333 and DEC-386 admit XS-01–08 in Stratbox What 04/35 at 2db54dc9 after 175,932 comparisons, bringing the edition to 3,304 What positions. VRF-334–335 admit current 05/10 at 96e7b28f and 05/11 at 99d07dac for replacement and qualification decisions.
 
-Sources/SRC-049, coverage/SRC-337–338 and SYN-320 under DEC-390 reconcile 2,676 paths, 1,928 possible package destinations and all 23 exceptions. Four indirect form layouts have specific checks despite missing static edges. Coverage/SRC-339–340 and SYN-321 under DEC-391 compare all thirteen G035 owners, eight tests, public SDK, Windows entry and separate identity and eligibility conditions. Coverage/EVD-051, VRF-336 and verification/EVD-071 under DEC-392 admit Forecast How 02/02 at 36d0acdd after 384 authority cases, 60,126 comparisons and 4,096 graphs. Coverage/SRC-341–342 and SYN-322 under DEC-393 reconcile 58 names across 22 owners, ten transfer entries and the direct recipient and recovery paths. Coverage/EVD-052, VRF-337 and verification/EVD-072 under DEC-394 admit Plugins How 02/01 at 951b4d5a for receipt inquiry and resumption. Coverage/SRC-343–344 and SYN-323 under DEC-395 account for all 88 and 19 non-Python positions. Keep the 288 slots versus 216 numbers and the two meanings of 72.
+Sources/SRC-049, coverage/SRC-337–338 and SYN-320 under DEC-390 reconcile 2,676 paths, 1,928 possible package destinations and all 23 exceptions. Four indirect form layouts have specific checks despite missing static edges. Coverage/SRC-339–340 and SYN-321 under DEC-391 compare all thirteen G035 owners, eight tests, public SDK, Windows entry and separate identity and eligibility conditions. Coverage/EVD-051, VRF-336 and verification/EVD-071 under DEC-392 admit Forecast How 02/02 at 36d0acdd after 384 authority cases, 60,126 comparisons and 4,096 graphs. Coverage/SRC-341–342 and SYN-322 under DEC-393 reconcile 58 names across 22 owners, ten transfer entries and the direct recipient and recovery paths. Coverage/EVD-052, VRF-337 and verification/EVD-072 under DEC-394 admit Plugins How 02/01 at 951b4d5a for receipt inquiry and resumption. Coverage/SRC-343–344 and SYN-323 under DEC-395 account for all 88 and 19 non-Python positions. Keep the 288 slots versus 216 numbers and the two meanings of 72. SRC-345–346 and SYN-324 under DEC-396 isolate the mixed-clock difference from PJ-02, saved members, regional scope and Universe.
 
 ## Next action
 
-Use 05–06 then 12 and 10 on P1480,1514–1515,1694,1738, T274,376–378 and population consumers under DEC-395. Retain SYN-320, DEC-327 and verification/EVD-041 section 4.
+Use 15 then 18 and 19 on Stratbox How 08/06–07 under DEC-396. Return to SYN-320, DEC-327 and verification/EVD-041 section 4.
 
 ## Open routes
 
