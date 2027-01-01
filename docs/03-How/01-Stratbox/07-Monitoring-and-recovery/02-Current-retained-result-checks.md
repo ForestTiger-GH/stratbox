@@ -26,6 +26,16 @@ Use the original open `LocalProfile` as `profile` and take `box = profile.box`. 
 
 The journal and evidence store record accepted uses. A separate local index makes them searchable by source. Effects record attempts to change storage. Files and dataset snapshots hold the material. Keeping just the index cannot recover the other three.
 
+### Why is the file present but the reference refused?
+
+A local file store can outlive the session that approved the write. In `universal_storage_flow.py`, the file under `objects` is named by its byte digest. The example uses an ordinary `StrategyBox` with that file store. Its effect records live in memory. A fresh box pointing to the same directory has no record of the earlier confirmation.
+
+If you still have the original open box and the immutable `reference` returned by `command.artifact.commit`, inspect `box.session.lookup_effect(reference.effect_id)` using that original service. Check the effect status, provider, scope, location and byte identity against the returned reference. A missing effect leaves confirmation unresolved. A different scope can fail even before the file is opened.
+
+`command.material.read` with that reference requires the matching confirmed effect and checks the actual bytes. A bare path changes the question to what can be read now. Even an exact byte match cannot recreate the original confirmation. With assertions disabled the example can print the first reference without checking the value returned by the second command. Look for its actual outcome and exact byte comparison.
+
+For a persistent profile [identify the original writer and effect history](03-Current-local-profile-recovery.md#6-which-directory-can-i-use-after-an-interruption). If the receipt survives but the bytes have disappeared, [distinguish a lost reply from a lost file](04-Current-file-repair.md#1-identify-the-original-file-operation) before any new write.
+
 ### Read a source history
 
 Supply the original `source_id`, `issue_id` and `asset_id`. A key component of `None` for issue or asset leaves that part open. An empty string requests an exact empty value. For example, an undated main asset can have issue `""` and asset `"main"`.

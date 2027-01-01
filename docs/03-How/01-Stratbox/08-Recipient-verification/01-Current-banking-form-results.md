@@ -110,6 +110,30 @@ If neither issue has a selected observation, both can be processed while `numeri
 
 If a file could not be read, check the format, the available archive reader and the issue diagnostics. If the form status is `incomplete_requested_scope`, check the calendar and missing issues before changing the partial policy. For `workbook_failed`, inspect `workbook_error` and any associated run and diagnostic references. A failing renderer can leave earlier analytical work intact. An early failure can also leave no form report at all.
 
+### Were sixteen issues already due?
+
+For form 102, the local calendar declares quarterly starts during 2024 and monthly starts during 2025. The inclusive interval below has sixteen positions. Check the declaration separately from the form's recorded observations. This example reads catalogue data only.
+
+```python
+from datetime import date, datetime, timezone
+from stratbox.sdk import StrategyBox
+
+with StrategyBox() as box:
+    window = box.sources.expectations(
+        "cbr.reporting_forms.f102",
+        date_from=date(2024, 1, 1), date_to=date(2025, 12, 1),
+        evaluated_at=datetime(2026, 12, 1, tzinfo=timezone.utc),
+        max_items=100,
+    )
+    due = window.membership(due_only=True)
+    print(len(window.issues), window.closed)
+    print(len(due.required), due.closed, due.limitations)
+```
+
+Expect 16 and true for the declared interval, then zero and false for the due selection. Each due time is unknown. The empty selection cannot show that no issues were due or that any publication was late. Compare the original index, observed files and actual coverage independently.
+
+For a smaller example suppose the request requires two issues and only the first has been observed. With observation still open, the second is unobserved. After a complete check of the agreed population, its absence counts as missing. Encoding and decoding that expectation exactly supplies no further observation and no proof of current source data.
+
 ## 4. Verify the selected workbook
 
 A more recent issue can use the same filename. A historical reference can be readable even when its visible path now belongs to a newer result. Use the original run and its exact product member. After sections 1 and 3, continue only if the selected form produced a workbook and its outcome and limitations suit your use.

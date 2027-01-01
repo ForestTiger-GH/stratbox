@@ -215,6 +215,16 @@ Check the body against the saved request and preserve `detail["proof_ref"]`. Wit
 
 After a writer transfer check which effect history survived. A journal can include a later transition than the backup. For a cross-check, require the matching effect for that exact stream and intent, operation, expected token and slot. A recorded unknown differs from an absent entry. A confirmed effect must contain the same publication receipt. If the evidence differs, preserve the discrepancy for the profile operator. A successful transfer alone cannot demonstrate that entire comparison for later transitions.
 
+### What if the example printed no summary?
+
+The selected-table example in `product_lifecycle.py` creates its own ID and prints only after the whole request returns. A failure during the optional change to JSON can leave a published edition and a delivered CSV. **Repeating the example can replace the current publication.** Recover the earlier record first.
+
+1. In the original profile use [the slot history](#5-is-that-edition-usable-now) at one cut. For each possible event inspect `event.transition_id`, `event.edition` and the transition detail above. Match the intent, generation, evaluation time and exact edition to surviving evidence. The latest slot alone can point to a later request. If two candidates remain, keep both unresolved.
+2. In this example the delivery ID has the same text as the transition ID. Check [the separate delivery record](02-Current-product-delivery.md#1-what-was-recorded) and match the edition. For a known file, look for the ID in `deliveries/<id>/table.csv`. A directory name is a clue. Check the file against the accepted member, and the marker `complete.json` against the recorded delivery.
+3. For the optional new format, check [the content and representation](#new-format) separately. A new JSON edition with the same accepted table leaves the CSV publication in place. The example makes no second publication or named JSON delivery request.
+
+The original request may also have stopped before publication. If the history has no matching event, inspect any accepted edition and the available run evidence. Report which steps remain unknown.
+
 ## 5. Is that edition usable now?
 
 If an older edition contains native values, keep its admitted readers. A SORS or industry dataset can require a particular codec ID, schema and declaration identity, including a codec first used after the backup. A changed or missing declaration can block a read or restore. Even a matching declaration cannot demonstrate that two implementations of the decoder behave identically.

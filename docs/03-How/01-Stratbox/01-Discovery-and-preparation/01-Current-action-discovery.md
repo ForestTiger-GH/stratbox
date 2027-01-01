@@ -79,6 +79,12 @@ When the catalogue itself failed to form, look at where the repeat occurred.
 
 For a plan that already exists, [check which catalogue the report describes](#which-catalogue-does-the-report-describe).
 
+### Why can a selected command still be unavailable?
+
+In `typed_overlay.py` the temporary catalogue adds a scaling command and its own validation error. Keep the returned snapshot for both description and preparation. The method name `typed_overlay:scale` asks the runtime for a top-level module called `typed_overlay`. Importing the example through `examples.typed_overlay` alone does not register that name. Check the trusted module and its location before asking for method resolution. A source export can [omit the examples](05-Current-library-copy.md#2-check-the-expected-files).
+
+The default factor is two. A successful input of 3 gives 6. Input −1 should reach the method and produce `example.scale.negative` with the admitted integer in its context. Find that code among the result's diagnostics. Use `box.describe_diagnostic(result, occurrence.diagnostic_id)` for the selected meaning and context. A failure to load the method cannot demonstrate that rule. A zero exit from the example can include the expected negative result.
+
 ## 2. Diagnose an empty filtered search
 
 First remove the transition filters. Keep only the text query and, if known, one of `command`, `operation`, `scenario` or `cascade` as `kind`. A transition describes one way an **operation** can accept inputs and produce results. Adding `function`, `input_role`, `output_role`, `target`, `use`, `method` or an availability level other than `defined` restricts the search to matching operations. A command can disappear solely because of that restriction.

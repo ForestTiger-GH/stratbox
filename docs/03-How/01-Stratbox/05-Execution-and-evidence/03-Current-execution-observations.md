@@ -30,6 +30,12 @@ If the snapshot shows an unfinished action, inspect `handle.progress(group_by=No
 
 The handle describes one run. The counters and observer describe the service, which can accept other runs. Each call above reads at its own time. Take another reading if a task changed in between. A fresh box with a new memory store cannot reconstruct this stream after the old session closes.
 
+### Why did a sixty-second wait produce no JSON?
+
+In `action_session.py` the two progress options take different paths. With `--progress`, the live display and final result share one wait allowance after submission. If display takes 58 seconds, at most about two seconds remain for the result. With `--progress-json`, the example waits for the result first. Only then does it print one bounded `progress_view`. A timeout can leave the console empty while the action continues. Normal exit from the box context can still wait for work to finish.
+
+Read the run ID, `same_state_revision` and the continuation offsets in the view. Components may reflect separate instants. Even a final view supplies no dataset. The example sends one required series request. For several issues [match each returned dataset to its requested position](02-Current-source-cascade-results.md). A direct `source_route.py` call instead prints diagnostics and, on success, the series, issue, row count and value identity. These summaries do not deliver files.
+
 ### When only the run ID remains
 
 If you still have the original open session, try `state = session.status(run_id)` with the known ID. It returns the same kind of snapshot. While the run is available, `session.workload_snapshot(run_id).phase` can show `finishing` even after all commands have settled. From outside the callback, use `session.result(run_id, timeout=1)` for a bounded wait. Inspect the returned result as above.
