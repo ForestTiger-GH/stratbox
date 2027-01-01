@@ -1,0 +1,9 @@
+# Which reply permits another delivery?
+
+Work 12 then 10 under DEC-392 at 8254cbe6. Use coverage/SRC-341–342, SYN-320, SRC-309–311, Plugins What 01/07 PD, 03/05 AK, 03/06 IQ, Stratbox What 05/08 and current Stratbox How 06/03–05. The reader needs to recover one delivery across a client interruption. Distinguish an operation on a source space from an operation affecting an outside recipient.
+
+A continuation command is convenient when another send is permitted. It is the wrong choice for a reviewer allowed only to establish prior effects. If A is confirmed, B has no reply and C has no claim, an inquiry on B can obtain evidence without exposing C. A continuation can use the same answer and write C. Insisting on a fresh delivery of the entire result can also write A again. With a single atomic obligation or ZIP, the member question itself changes. A purported stronger level in an unrelated acknowledgement does not meet the exact request. No assertion of recipient authority follows from an active session.
+
+Keep PD-01–08, AK-01–08 and IQ-01–08. The target recognizes first use and uncertain earlier effects separately. The current program walks in order and can stop before an individually unattempted member. Do not prescribe skipping the unresolved one. This distinction also limits Engine continuation, Desktop history, Mobile summaries and Forecast delivery by another channel. Their controls cannot establish a different recipient's journal facts.
+
+Use Plugins How 02/01 under architecture/ENDO-002 for the interaction with a recipient and its recovery evidence. Keep local offers and the shared publication check with Stratbox. Connect the two relevant client tasks and the provider entry. The existing discovery and activation guides do not distinguish these commands. A provider with an independent, attested inquiry mechanism or a changed continuation policy reopens the decision.
