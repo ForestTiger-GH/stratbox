@@ -1,0 +1,32 @@
+# A quiet watch and a changed quarter
+
+Work 10, post-theme cross-thematic reconciliation at a978ba246b15be681b01409575995149f7551ebe. For a reader deciding whether to reuse a saved measure after a watch, bind SYN-215 with all of SRC-251, SYN-034,037 §4,042 §§1–2,066–069,074,080–083,092–093,107–108,212–214 as assigned there. Hold the source cuts and observation limits in those records. Compare CR-1, FS-1, IS-1, SP-2, AR-1, EA-1 and PS-1 as consumers. No new empirical material. This is a challenge to the combined explanation, without extending current support or selecting a product design.
+
+## 1. Two selections
+
+A publisher selection can include both an observed headline and an issue chosen by an analyst. The first can change with an unrelated publication by that publisher. The second can change while the headline date stays put. Even the same population of publishers can have different sets of observable dates, inspected bodies, approved uses and historical gaps. SYN-068 §1 covers mandate, distributor, joint issue and change of publisher. In SYN-215 §1 the declaring domain supplies the group filter. Resolve the apparent competition by keeping the group, the responsible publishing capacity and the subject of the data distinct. An international survey on Russia can satisfy a geography search and fall outside a Russian publisher watch. An unclassified addition can fall outside both named groups. Inferring the group from the rows corrupts the scope of side effects as well as recall.
+
+Test a second apparent conflict. The acquisition goal at 267.19,30 and earlier G025 124 and 161 favor different evidence costs. For an acquired file a receipt can identify the actual encounter. For a supplied copy with unknown origin the receiver knows its own encounter. Only a separate observation can establish earlier acquisition. Neither requires that an administrative timestamp be repeated in compact records. Preserve an exact binding outside the row where needed (DEC-043, CR-02,04,07–08 and SYN-212). Current-availability, freshness and historical-eligibility questions each need their own evidence (FS-05 and IS-01–06). A lost attachment can also make a correct amount unsuitable for verification.
+
+## 2. A complete miniature population
+
+An analyst fixed a series of exact monthly flows for one territory and an earlier quotation on the three initial reports. The first edition survives separately. A new task asks for the sum on the same definition using each operative monthly release at a later cut. Assume a known complete choice of operative release for every observed month, independent monthly revisions, disjoint periods, no cross-month source controls, matching units and adequate rights. No fallback to a superseded amount. Group membership and the collection code stay fixed.
+
+Independently for each month take one of five states of the available evidence. A is the initial reading. B is a fully qualified correction on the same basis. G is a shifted heading with no established new coordinate. X is a proven change of population without a bridge. N is a required month with no usable report found. An unrelated dated item can advance the watched day in any of these histories. Every state is also possible with no advance. This is a finite construction, not a model of their frequencies.
+
+| First impediment for counting only | Per day outcome | Discriminating observation |
+| --- | ---: | --- |
+| At least one N | 125 − 64 = 61 | Even the correct period list cannot supply the amount. |
+| No N, some G | 64 − 27 = 37 | A successful file read may recover a different line. |
+| No N or G, some X | 27 − 8 = 19 | A reviewed native value can describe the wrong population. |
+| Only A and B | 8 | One original triple and seven cases with at least one correction. |
+
+Enumerating the ordered triples in the five-state alphabet and both date outcomes gives 250 cases. Of the 125 advances, 117 fail to establish this later sum. Eight quiet cases support it, seven with a change of input. The counts agree with successive exclusions in the table. Preserve all simultaneous impediments in a real explanation. The priority here only partitions the test. For original amounts 10,12,8 and a middle correction from 12 to 15 the quotation can remain 30 while the new total is 33. A change to X instead can leave the displayed 12 intact while defeating that same sum. An alternate method with a reviewed population bridge, a direct quarterly publication or a new geometry check changes premises. Separate periods belonging to one inseparable issue would also invalidate the independent choices.
+
+## 3. Where another answer starts
+
+- SYN-080–083 and 107–108. A favourite can survive when one month becomes unusable. A renewed calculation cannot silently change its selection. A correction can affect an earlier comparison, a ranking or a control without moving the latest displayed total. Apply FS-03–07, CR-03,05–06 and IS-07–08. Do not infer the meaning of a changed note from the magnitude.
+- SYN-034,037,069,074 and 215. A failure at a new visit leaves the earlier observation and an urgent check on the old use distinct. A finite check, an undertaking to revisit, a prepared notification and a delivered notice have different owners. The direct caller can retain a supplied input while the scheduled operator owes an explanation for the gap. Apply SP-06–08, AR-03–07, EA-04–08 and PS-03–06.
+- SYN-042,066–068,092–093 and 212–214. Agreement on lists derived from the same surviving entries cannot close a missing issuer, period, subgroup or control. Establish the expected relation first. Do not infer phase completion from a compact status. Even a complete scan of a known journal says nothing about an unobserved short-lived document.
+
+The exercise applies Stratbox Science 01/02, 02/01–08, 07/08, 08/06, Engine 01/03–04 and Desktop 02/03 under DEC-215. It reveals a missing product answer about scope, events and eligibility, without an unaddressed explanatory premise for this use. The repeated project accounts supply a single lineage. Neither the construction nor their agreement qualifies a native edition. Leave audience, economic particulars, actual calendars, installed operation, provider performance and closed-world coverage with their owners. Reopen for evidence tying the watched event to every release, a changed precedence or bridge, different material controls, a new actor or a changed source. Return to 04.
