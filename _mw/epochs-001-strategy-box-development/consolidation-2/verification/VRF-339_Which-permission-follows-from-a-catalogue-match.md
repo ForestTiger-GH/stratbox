@@ -1,0 +1,15 @@
+# Which permission follows from a catalogue match?
+
+**Work 18 — PASS** for the EVD-054 amendment at 542018edcf8cccf7bbcda946fcf50cf582cff7f6 under DEC-398. Discovery article 904129df8ce97e72ee8aa99bc0471b7e8c4fbd75. Same editor, separate traversal and permission experiment. Shared source extraction with SRC-347–348. No independent implementation or observed calls.
+
+## 1. Reverse the relation
+
+Use the authored and enlarged edge sets in SRC-348 §1. From each of the 192 roots start a queue with that root already marked, append each unseen child and remove the root at the end. Reverse all arrows and compare ancestors of every destination to the original search by root. The two traversals and the earlier closure have no differing pairs. There are 189 and 721 descendant pairs respectively. Join the reachable commands and each root's own effects. Distinct root and label pairs rise from 56 to 88. The ceiling of 111 in the example is an immediate declared alternative count. It is also a descendant count there because the children are commands. It would be wrong to assume that equality for a cascade.
+
+Recover the publication cases through the alternate direction. The storage paths run through artifact.commit and material.receive, the network paths through material.fetch and material.receive, and the publication label through publication.record. Follow each to the source check or the direct record step at P247.9–22. Both default cases have the same three conservative labels. Neither caller passes a storage destination. The explicit constraint has two elements, as read through P216.7–25. The effect index does not intersect the search with this constraint.
+
+## 2. Try every set of the twelve labels
+
+For each of 4,096 subsets ask whether this single allowed-list check in P356.292–303 rejects an excess. With the explicit two labels four subsets survive. With an explicit empty tuple only one survives. Without this restriction all 4,096 survive this check alone. In particular the singleton storage.write fails both explicit lists. None of the counts measures actual accepted requests. Required checks can independently fail. A conditional branch contributes an effect even where its method would fail a universal evidence claim. The actual occurrence is still unobserved by the plan view.
+
+Parse the added example as Python syntax. Compare the named arguments to P29.106–151 and P1647.572–610. Only the former exposes the effect filter. Compare the case and effects to P29.26–85 and P211.212–244, field ownership to P1654.318–379,461–476 and the two operations to SRC-348 §3. Earlier product owners are unchanged at the two cuts there. All old lines survive in all three documents by insertion. Two new routes enter the exact heading and a third reaches section 5. All 4,510 links including 735 anchors resolve in 656 files. The 636 articles remain reachable with the separate Science exception test. All 3,304 What positions survive. Reopen for changed projection or case semantics.
