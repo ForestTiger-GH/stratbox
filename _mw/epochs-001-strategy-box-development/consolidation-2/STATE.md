@@ -2,7 +2,7 @@
 
 - Status ACTIVE
 - Stage SYNTHESIS
-- Phase Reconciled the historical evidence in SYN-247
+- Phase Reconciled the historical evidence in SYN-248
 - Subject Qualification, declared work and observed coverage
 - Work 12, THEMATIC_RESEARCH_SYNTHESIS
 - Practice Knowledge Engineering & Synthesis
@@ -26,11 +26,11 @@ For Engine and Windows use coverage/ENDO-020–023 and SRC-264–267 with SYN-24
 
 For Forecast retain coverage/SRC-268, synthesis/EVD-075, SYN-246, DEC-257–259, architecture/ENDO-096, VRF-276–277 and verification/EVD-046. Use coverage/EVD-025 at fc5f71bb within the current author and panel limits. Coverage/ENDO-027–028 bind the 192 document and calculation duties at eceb41ca and a1206848 within VRF-278–279 and DEC-260–261. Coverage/ENDO-029 binds fifteen definitions on optional factual use, evaluation and shared selections with 120 more obligations for 1,709. Use 457f285d within VRF-280 and DEC-262. Coverage/ENDO-030 binds fourteen definitions on review, decisions and rights with 112 more obligations for 1,821. VRF-281 returns the first evidence cell in AG-05 at f1706bd6. No set admission at that edition. Coverage/ENDO-031 corrects that one contrast at d1b68a63. Use the corrected set only within VRF-282 and DEC-263. Coverage/ENDO-032 binds fifteen definitions on continuity, issue, mailing, extraction and handover with 120 more obligations for 1,941. Use 94f4a756 within VRF-283 and DEC-264.
 
-Use sources/SRC-045 for the remaining 78 G025 files, including all seven full and reduced pairs. Membership only. Keep the separate primary assignment of 115 in coverage/SRC-175. Use coverage/SRC-269 and SYN-247 for 38–41. Preserve the earlier owner and missing identity samples.
+Use sources/SRC-045 for the remaining 78 G025 files, including all seven full and reduced pairs. Membership only. Keep the separate primary assignment of 115 in coverage/SRC-175. Use coverage/SRC-269 and SYN-247 for 38–41. Preserve the earlier owner and missing identity samples. Use coverage/SRC-270 and SYN-248 for 42–57. The 49 criteria reuse test cases. Retain both earlier rejections and the different tree roots.
 
 ## Next action
 
-Use 12 for 56 with 42–55 and 57. Match the 0.29 inventory, plan evidence, observations, test census, criteria and package scope before comparing the 0.30 records.
+Use 12 for positions 58–114 including all replacements, allocation and test records. Preserve the plan comparison with 49, package scope and limits. Then take 116 with the earlier assignment of 115.
 
 ## Open routes
 
