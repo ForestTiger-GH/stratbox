@@ -125,6 +125,8 @@ A final block can reach the caller before the final size and digest check. Stopp
 
 The default lifetime is 3,600 seconds. A supplied `lifetime` in the delivery goal's parameters must be finite, positive and at most 86,400 seconds. Preparation uses part of that time. The offer can expire inside an open result. Closing the result also closes the offers and releases borrowed data. Check `closed` as well as `state`. An earlier `consumed` label is not a new reading grant or confirmation at another destination. For a separate product delivery with a delivery ID use [the delivery inquiry](02-Current-product-delivery.md#1-what-was-recorded).
 
+If an offer led to a direct recipient transfer, [match its members to the obligations in the saved plan](../../06-Plugins/02-Binding-and-use/01-Current-recipient-transfers.md#2-what-was-supposed-to-arrive).
+
 For a [CSV generated from a Universe snapshot](../04-Integration-and-calculation/05-Current-Universe-reads.md#6-how-can-i-obtain-a-file-without-opening-a-writer), check the selected rows separately. The query offer carries one generated member.
 
 ## 5. Reopen the receipt and read a file

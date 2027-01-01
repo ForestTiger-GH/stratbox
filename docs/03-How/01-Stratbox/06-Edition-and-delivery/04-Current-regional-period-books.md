@@ -185,6 +185,8 @@ Later issues of the same target can replace earlier evidence, even with a blank.
 
 An interruption can leave admitted inputs alone. Cancellation before a new publication does not erase older products. Replay requires compatible retained records and can still write to local storage. A run in a space with a configured handoff has an additional boundary after local execution. Check that transfer separately. Automatic selection there excludes partial wiki products.
 
+For a separate direct transfer with a journal and attempt ID, [distinguish an inquiry from an operation that can send files](../../06-Plugins/02-Binding-and-use/01-Current-recipient-transfers.md#1-which-operation-is-allowed).
+
 ## 7. Check what leaves in a ZIP
 
 For a permitted temporary export in the same open space, the following example measures the stream and discards the bytes. It creates no recipient copy. Allow temporary storage and check export limits first.

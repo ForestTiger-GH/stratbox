@@ -1,4 +1,6 @@
-# Plugins and provider startup
+# Plugins, provider startup and recipient transfers
+
+If a transfer stopped, [find the original recipient plan](02-Binding-and-use/01-Current-recipient-transfers.md), [check one uncertain write](02-Binding-and-use/01-Current-recipient-transfers.md#3-did-the-definitions-arrive) or [determine which files a continuation can send](02-Binding-and-use/01-Current-recipient-transfers.md#5-what-can-resumption-send).
 
 For Stratbox `26.1229.1437`, [choose how the session will find a provider](01-Discovery-and-activation/01-Current-provider-discovery.md) before opening the first client. The guide covers the public Python interface and trusted source packages.
 

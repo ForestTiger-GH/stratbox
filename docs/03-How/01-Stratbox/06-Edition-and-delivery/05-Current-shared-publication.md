@@ -73,6 +73,8 @@ Suppose A and B make one complete source edition. A is confirmed. The reply for 
 
 A different file at the requested path keeps its bytes. The default `version` policy tries a name with `--` and the first twelve digest characters before the final suffix. Under `stop` the conflict blocks the transfer. Conflicting bytes at the versioned path can also block it. A proven competing creation permits inspection of the winner. A timeout alone supplies no such proof.
 
+For a direct recipient plan outside the managed publication, [check the requested level and acknowledgement](../../06-Plugins/02-Binding-and-use/01-Current-recipient-transfers.md#4-what-evidence-counts).
+
 ## 4. Inspect the release as a recipient
 
 Use the authorized directory binding. These calls read the directory. They do not publish or restore a release.
