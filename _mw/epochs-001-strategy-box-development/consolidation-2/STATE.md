@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage SYNTHESIS
-- Phase Reconciled the G025 historical material under DEC-265
-- Subject Reader reliance on direct requests, reviews, batches and notebook steps
-- Work 04, WORK_STATE_RECONCILIATION_AND_ROUTING
-- Practice Engineering Planning & Work Coordination
+- Stage KNOWLEDGE_ARCHITECTURE
+- Phase Placed the current analytical decisions under DEC-265
+- Subject Reader at the point of submission, repeat or recovery
+- Work 13, KNOWLEDGE_PRODUCT_ARCHITECTURE_FORMATION
+- Practice Knowledge Engineering & Synthesis
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 045.
 
 ## Established
@@ -26,11 +26,11 @@ For Engine and Windows use coverage/ENDO-020–023 and SRC-264–267 with SYN-24
 
 For Forecast retain coverage/SRC-268, synthesis/EVD-075, SYN-246, DEC-257–259, architecture/ENDO-096, VRF-276–277 and verification/EVD-046. Use coverage/EVD-025 at fc5f71bb within the current author and panel limits. Coverage/ENDO-027–028 bind the 192 document and calculation duties at eceb41ca and a1206848 within VRF-278–279 and DEC-260–261. Coverage/ENDO-029 binds fifteen definitions on optional factual use, evaluation and shared selections with 120 more obligations for 1,709. Use 457f285d within VRF-280 and DEC-262. Coverage/ENDO-030 binds fourteen definitions on review, decisions and rights with 112 more obligations for 1,821. VRF-281 returns the first evidence cell in AG-05 at f1706bd6. No set admission at that edition. Coverage/ENDO-031 corrects that one contrast at d1b68a63. Use the corrected set only within VRF-282 and DEC-263. Coverage/ENDO-032 binds fifteen definitions on continuity, issue, mailing, extraction and handover with 120 more obligations for 1,941. Use 94f4a756 within VRF-283 and DEC-264.
 
-Use sources/SRC-045 for the remaining 78 G025 files, including all seven full and reduced pairs. Keep the separate primary assignment of 115 in coverage/SRC-175. Use coverage/SRC-269 and SYN-247 for 38–41. Preserve the earlier owner and missing identity samples. Use coverage/SRC-270 and SYN-248 for 42–57. The 49 criteria reuse test cases. Retain both earlier rejections and the different tree roots. Use coverage/SRC-271 and SYN-249 for all of 58–114 including the limits of retained criterion tracing and the group boundary. Use coverage/SRC-272 and SYN-250 for 116 against 115 and the later reader evidence. Use SYN-251 §1 for the complete primary routes and DEC-265 for the reliance and open duties.
+Use sources/SRC-045 with coverage/SRC-175,269–272 and SYN-247–251 for G025. Keep both rejected plans, the lost criterion trace and the group boundary. DEC-265 limits reuse to the historical comparison. Architecture/ENDO-097 separates the four version questions into five current reader decisions including standalone recovery.
 
 ## Next action
 
-Use 13 under DEC-265 for the versioned Stratbox How reading paths. Bind the four inquiries to current direct evidence and existing guides. Review placement before assembly.
+Use 14 on architecture/ENDO-097 against the live guide inventory, coverage/SRC-263 and synthesis/EVD-069–072. Decide under 04 before 15.
 
 ## Open routes
 
