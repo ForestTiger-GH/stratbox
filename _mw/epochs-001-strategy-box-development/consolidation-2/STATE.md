@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase Challenge the data definitions in What
-- Subject Selection before calculation and after handover
-- Work 18, KNOWLEDGE_PRODUCT_VERIFICATION
-- Practice Evaluation, Verification & Challenge
+- Stage WHAT
+- Phase Resolve the source preservation counterexample
+- Subject SP-04 and SP-06 under DEC-219
+- Work 17, TARGET_WHAT_ASSEMBLY
+- Practice Systems Engineering & Design
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 044.
 
 ## Established
@@ -18,19 +18,17 @@ Keep DEC-076 to 085 and VRF-079 to 092 on Desktop, the briefing, quarterly preci
 
 At R28 add sources/SRC-043 and 044, coverage/SRC-243, SYN-207 and synthesis/EVD-060 to the earlier count. Use verification/EVD-042 §1 for the current population and §2 for article and review routes. VRF-249 and DEC-215 admit Science at 6b7da073 for six-subject commitment definition and challenge. Keep the conditions and same-author limits.
 
-Architecture/ENDO-095 refines the What contract across all subjects. VRF-250 and DEC-216 admit it at 8bd0828a. Retain SYN-151,161,163–169,192,201–211 for hosts, Forecast, report checks, client work, authority, history and omissions. Recover the earlier local readings via coverage/SRC-168 to 247, verification/EVD-035 to 042 and synthesis/EVD-043 to 060. SRC-246,247 account for old test claims and Science. Of 197 G025 texts in sources/SRC-036, 131 have primary assignments through SRC-248. Keep 167 in its separate scope. EVD-041 §4 assigns the remaining source and behavior comparisons before joint What acceptance.
+Use architecture/ENDO-095, VRF-250 and DEC-216 for What. Retain SYN-151,161,163–169,192,201–211 for hosts, Forecast, report checks, client work, authority, history and omissions. Recover the earlier local readings via coverage/SRC-168 to 247, verification/EVD-035 to 042 and synthesis/EVD-043 to 060. SRC-246,247 account for old test claims and Science. Of 197 G025 texts in sources/SRC-036, 131 have primary assignments through SRC-248. Keep 167 in its separate scope. EVD-041 §4 assigns the remaining source and behavior comparisons before joint What acceptance.
 
 Coverage/ENDO-004 §§1–3 and ENDO-005, VRF-251 and DEC-217 establish the first forty new obligations at 444633c1 across six subjects within ENDO-004 §4. QI-1 and DEC-090 remain in force. No general What handoff.
 
 SRC-248 and SYN-212,213 add five historical witnesses and the joint basis challenge. Coverage/SRC-249 and synthesis/EVD-061 resolve 144.100–135 on e8859f75. A borrowed representation can accompany a retained product. Only the register writer gates both deliveries. A receipt can outlive a value. Keep the dated reading for 15 and 19.
 
-SYN-214 and DEC-218 separate selection, survival, equivalence and permission. Use DEC-218 for the physical bindings under 01-Stratbox/04-Data-identity-and-reuse.
-
-Coverage/ENDO-006 and the five data definitions add SP-01–07, CR-01–08, UE-01–10, IS-01–08 and FS-01–08. The candidate must still answer the source-derived challenges and preserve the other definitions.
+SYN-214, DEC-218 and coverage/ENDO-006 bind 41 additions at 9e529fc0. VRF-252 rejects the joint use. The count applies to a single path. Mandatory preservation can be a separate branch. Keep the finding and other bounded checks.
 
 ## Next action
 
-At the exact five-article publication, reconstruct the expected scopes in DEC-218 and coverage/ENDO-006. Challenge the 41 obligations against the other 48 with only What visible. Check correction, issue eligibility, direct routes, detached evidence, complete admission and replacement. Return findings to 17 or a bounded verdict to 04.
+Separate a required write from a compulsory reading of its output. Retain the single-path count and test the same occurrence, a changed copy and partial effects. Recheck the new What edition under 18, then return to 04.
 
 ## Open routes
 

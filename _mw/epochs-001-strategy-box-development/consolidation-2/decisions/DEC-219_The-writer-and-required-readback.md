@@ -1,0 +1,3 @@
+# Separate the writer from required readback
+
+Work 04 under DEC-218. At 9e529fc0f342ef52a01c68297496a156d0b53ef6 accept the return in VRF-252. Hold the five-definition reliance. Keep DEC-217, the direct matrix and the bounded single-path Science result. Change the SP-1 candidate under 17 at the established location. State which count excludes all branches and what additional premise actually mandates an original as an input. Challenge the unsuccessful, unknown and mismatched side write as well as a required read. No instructions, sources or product change. Repeat 18 on the revised candidate and its readers, with the original negative judgment intact.
