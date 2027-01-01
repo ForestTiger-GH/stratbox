@@ -1,0 +1,7 @@
+# Entering an adjustment request in the current library
+
+Work 04 under DEC-273–274. Admit the twelve proposals and two reader routes at fba91adbb9100cd98828f525f520d28b2177776d for the scope of VRF-289 and coverage/ENDO-036. Retain the count assumptions, statistical and same-author limits. The method, external comparison and research cuts remain applicable. No numerical engine, release procedure or production calendar approved.
+
+Settle the distinct versioned inquiry in synthesis/EVD-077 before proceeding with the rest of the analytical definitions. Under 13 compare a guide in Stratbox Current How 04 with additions to discovery, quarterly comparison or result recovery. The reader needs to identify the submitted series, distinguish source adjustment from a local call, establish what passing validation can prove and decide what may be retained after a single or table request. Bind coverage/SRC-274, synthesis/EVD-077 and direct callers. Use local AGENTS, DEC-088, ARCHITECTURE, architecture/ENDO-002,095,097, previous Current How decisions and DEC-267. Check ownership and continuation on failure. Return to 05–06 for uncovered decisions. Require 14 on placement, 04 on the route, 15 for the current instruction and 18 and 19 on that edition.
+
+Continue the analytical work under DEC-273 on relationships, selection, regression, presentation and search. Preserve the open source and reader inquiries in SYN-251 §4 and verification/EVD-041 §4. No joint layer decision or target How.
