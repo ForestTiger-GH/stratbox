@@ -1,0 +1,3 @@
+# A common schedule after separate decisions
+
+Admit architecture/ENDO-093 at de06ab1dc548475de06240980b73ae1302d9a170 under VRF-245 for Engine Science formation. A common condition can fail on different records even if each change has an accurate history. Give the argument one owner in coordination, preserving the direct routes from the recurring duty and conditional change. Require a reproducible distinction between the cost of waiting for information and the cost of the checks. Return under Work 18 for the exact publication and reopen at the review triggers. No feature or deployment decision follows.
