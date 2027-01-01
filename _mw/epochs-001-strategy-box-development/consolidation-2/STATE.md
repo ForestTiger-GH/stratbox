@@ -1,9 +1,9 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage VERIFICATION
-- Phase File proposals checked at 8a133d29 under DEC-300
-- Subject File exchange and prior coverage evidence
+- Stage SYNTHESIS
+- Phase Census and Windows role comparison under DEC-301
+- Subject Original counts, references and shutdown evidence
 - Work 04, WORK_STATE_RECONCILIATION_AND_ROUTING
 - Practice Engineering Planning & Work Coordination
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 046.
@@ -22,11 +22,11 @@ What uses architecture/ENDO-095, VRF-250, DEC-216, coverage/ENDO-004 and the cha
 
 For G025 use sources/SRC-045, coverage/SRC-175,269–272 and SYN-244,247–251 under DEC-265 for historical comparisons. Keep the 0.30 gate discrepancy. For open source groups use SYN-251 §4 and verification/EVD-041 §4. For current guides keep verification/EVD-043–048, DEC-221,243,251,259,265–267,275–277 and the narrow version limits.
 
-For the analytical definitions use coverage/SRC-273–274, synthesis/EVD-076–077, SYN-252–260 and coverage/ENDO-033–041. Keep the corrections, source limits and reviewed uses of DEC-268–287 and VRF-286–289,292–296 through 8a66efbc including the two Windows routes in ZM-05. Total 2,901 provisions. Sources/SRC-046 and DEC-288 bind the 2,483 historical carriers for new comparison. SYN-261 and DEC-289 allocate the historical challenges. Thematic extraction remains open. Coverage/SRC-275, SYN-262 and DEC-290 resolve attribution of the 325 empty logs. Preserve interrupted work, divergent builds and technical preparation before refusal. Coverage/SRC-276, SYN-263 and DEC-291 reconcile the 47 XML suites. Keep the G020 collection gap, seven optional cases and changed predicates. Coverage/SRC-277, SYN-264 and DEC-292 reconcile G010 routes, tests and open promises, including the interrupted parallel run. Coverage/SRC-278, SYN-265 and DEC-293 reconcile earlier gates and ten questions. Coverage/SRC-279, SYN-266 and DEC-294 reconcile the remaining continuation at 8, the 85 local commits and the two host arrangements. Preserve acceptance without dispatch. Coverage/SRC-280, SYN-267 and DEC-295 bind 7,409 records. Retain 141 and 73 residual positions under different selectors. Interpretations and other uses remain open. SYN-268–269 and DEC-296 assign the joint report question and six related reader roles. Coverage/ENDO-042 adds 80 provisions across ten report definitions under VRF-297 and DEC-297 at ba00fb96. Total 2,981. Coverage/SRC-281, SYN-270 and DEC-298 reconcile earlier synthesis references, grades, authority and quality cases. SYN-271 and DEC-299 assign file reading, preservation and recipient checks. Coverage/ENDO-043 adds 72 provisions across nine file definitions within VRF-298 and DEC-300 at 8a133d29. Total 3,053.
+For the analytical definitions use coverage/SRC-273–274, synthesis/EVD-076–077, SYN-252–260 and coverage/ENDO-033–041. Keep the corrections, source limits and reviewed uses of DEC-268–287 and VRF-286–289,292–296 through 8a66efbc including the two Windows routes in ZM-05. Total 2,901 provisions. Sources/SRC-046 and DEC-288 bind the 2,483 historical carriers for new comparison. SYN-261 and DEC-289 allocate the historical challenges. Thematic extraction remains open. Coverage/SRC-275, SYN-262 and DEC-290 resolve attribution of the 325 empty logs. Preserve interrupted work, divergent builds and technical preparation before refusal. Coverage/SRC-276, SYN-263 and DEC-291 reconcile the 47 XML suites. Keep the G020 collection gap, seven optional cases and changed predicates. Coverage/SRC-277, SYN-264 and DEC-292 reconcile G010 routes, tests and open promises, including the interrupted parallel run. Coverage/SRC-278, SYN-265 and DEC-293 reconcile earlier gates and ten questions. Coverage/SRC-279, SYN-266 and DEC-294 reconcile the remaining continuation at 8, the 85 local commits and the two host arrangements. Preserve acceptance without dispatch. Coverage/SRC-280, SYN-267 and DEC-295 bind 7,409 records. Retain 141 and 73 residual positions under different selectors. Interpretations and other uses remain open. SYN-268–269 and DEC-296 assign the joint report question and six related reader roles. Coverage/ENDO-042 adds 80 provisions across ten report definitions under VRF-297 and DEC-297 at ba00fb96. Total 2,981. Coverage/SRC-281, SYN-270 and DEC-298 reconcile earlier synthesis references, grades, authority and quality cases. SYN-271 and DEC-299 assign file reading, preservation and recipient checks. Coverage/ENDO-043 adds 72 provisions across nine file definitions within VRF-298 and DEC-300 at 8a133d29. Total 3,053. Coverage/SRC-282, SYN-272 and DEC-301 compare all seventy census revisions and the three missed references. Retain the 53-original correction and different conditions of a clean exit.
 
 ## Next action
 
-Under 12 compare G009 9–121 with the census, unit rows and non-unit routes at sources/SRC-046 under DEC-300 and SYN-267. Return to 04 and SYN-261.
+Under 12 begin with G009 9,48,62–63 in DEC-301. Compare the earlier ledger claims to their actual editions, then the coverage progression. Return under 04 to SYN-261.
 
 ## Open routes
 

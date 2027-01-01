@@ -1,0 +1,24 @@
+# Which state did the previous reader actually find?
+
+Work 12, U, B and H under DEC-300. Use coverage/SRC-282 for the three references missed by the literal search. Use the contracts at the AppDock revision of SRC-280. For the Windows observation use the path belonging to each original key, then the path at the two subsequent revisions below. Keep the distinctions in SYN-266. The current guide under Desktop How 04/01 §5 is the consumer of the Windows test.
+
+## 1. Distinguish the three owners
+
+At 544.1–52 the external connector declares the identity, surfaces and resource requirements of a world for discovery and verification. Its persistent integration role excludes such choices as installer behavior and release policy. At 547.1–43 an activation declaration describes the requested launch or attachment, target, environment, diagnostics and locality. A particular session's references do not belong there. At 543.1–43 the runtime supplies such references in the activation context for the particular session. The three roles survive a shared product name. None owns the business outcome of the job.
+
+Read 548.5–28 with G009 121.30–36,60 and 27. The reported difference in the identity name between prose and an actual consumer must be tested at the applicable schema. A conformance summary cannot on its own establish a rejected installation. Preserve the later schema comparison as a distinct source claim. A shared version number across launch and session would be an unsafe requirement. A valid declaration can also exist without any active runtime.
+
+## 2. Bound the observed mechanism
+
+Under 05 search the complete Windows tree at 152986be30a2e0afdf4ad2732f2b3705bcb81e36 for the Python owners of active_job, mark_closed, mark_ended, mark_running and update_runtime. Follow the service construction and coordinator separately. The direct hits are 363,458,480,524. From 959e9c4c to 4348d8f3 the trees have 198 and 213 entries with 58 path differences. The projection in 363 and the state reader and writer in 524 retain their bodies. Do not extend that finding to the window and coordinator. From 4348d8f3 to 152986be the only four path differences concern a release check, licence, project metadata and README. The displayed version and the stipulated Stratbox dependency still agree with the guide. This comparison licenses only the following static reading.
+
+Under 06 compare the successful and missing-client cases. At the older cut, 518.89–90 builds the service, 363.18–24,26–70 projects values only with a session client, and 524.504–508,520–554 can construct defaults for an absent record. A supplied unreadable or invalid object has a separate failure path at 39–48,426–451. With no runtime state path, save can return the in-memory state without placing a file. A missing file by itself cannot establish that an operation never started.
+
+- At 959e9c4c use 480.104–133,172–192,206–220 and 475.51–67,109–119. At 4348d8f3 and 152986be use 518.107–108,480.112–141,167–200,242–256 and 475.58–76,140–147. Before submission the projected active identifier can refer to a scenario. After submission it can name a case. During examination of another case the selected case and the active one can differ. Scenario selection can send the default empty active field. None is the analytical delivery identity.
+- At 524.401–423,439–452,543–554 a shutdown changes selected fields and refreshes the timestamps. It need not clear a prior active identifier or make resumable false. At 458.29–40 the earlier GUI registers a clean exit on the quit signal. At 458.28–47 on the later cuts the normal path waits for the coordinator and closes an existing execution client before marking a clean shutdown. The exception route attempts a different mark. The wait in 475.86–92 concerns the local thread. A successful shutdown mark cannot supply missing analytical result evidence.
+
+## 3. Try to infer execution
+
+Let a case B be active while A is selected. Reading the selected status as the outcome of B fails even with a perfectly formed record. Selecting a scenario next can remove evidence of the active identifier while work is still in progress. Conversely, an earlier identifier can survive a closure update. The consumer must ask about the authority that accepted the work, the case, the execution and delivery separately.
+
+The existing Desktop guide already separates these readings and the original run check. Retain its exact version statement. Apply DW, LX, IR, JQ, SY and WH for the target questions, including the distinction between local exit and hosted work. No new definition or guide correction follows from the narrower observation. No execution, delivery, platform validation, concurrency assurance or verdict on a different revision. Reopen for another writer, changed contract, altered exit ordering, different binding of an identifier or evidence of an actual effect.
