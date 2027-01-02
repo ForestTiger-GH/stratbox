@@ -208,6 +208,12 @@ Space SBX, series A01. Individual allocations below are issued with the correspo
 | LLD-SBX-A01-001340 | Fund residual, change and activity | Issued | I01, R01, R02, R03, R04, V01, V02 | [125-LLD-SBX-A01-001340-Fund-residual.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/125-LLD-SBX-A01-001340-Fund-residual.md) |
 | LLD-SBX-A01-001350 | Fiscal records after projection | Issued | I01, R01, R02, R03, R04, V01, V02 | [127-LLD-SBX-A01-001350-Fiscal-records.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/127-LLD-SBX-A01-001350-Fiscal-records.md) |
 | LLD-SBX-A01-001360 | Fiscal overviews and national book acceptance | Issued | I01, R01, R02, R03, R04, V01, V02 | [129-LLD-SBX-A01-001360-Fiscal-delivery.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/129-LLD-SBX-A01-001360-Fiscal-delivery.md) |
+| LLD-SBX-A01-001370 | Rosstat issue and document evidence | Issued | I01, R01, R02, R03, R04, V01, V02 | [131-LLD-SBX-A01-001370-Rosstat-issues.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/131-LLD-SBX-A01-001370-Rosstat-issues.md) |
+| LLD-SBX-A01-001380 | KEP2 sections, calendars and repeated years | Issued | I01, R01, R02, R03, R04, V01, V02 | [133-LLD-SBX-A01-001380-KEP2-calendar.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/133-LLD-SBX-A01-001380-KEP2-calendar.md) |
+| LLD-SBX-A01-001390 | Indicator tokens and coverage | Issued | I01, R01, R02, R03, R04, V01, V02 | [135-LLD-SBX-A01-001390-Indicator-tokens.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/135-LLD-SBX-A01-001390-Indicator-tokens.md) |
+| LLD-SBX-A01-001400 | Regional industrial comparisons | Issued | I01, R01, R02, R03, R04, V01, V02 | [137-LLD-SBX-A01-001400-Industrial-periods.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/137-LLD-SBX-A01-001400-Industrial-periods.md) |
+| LLD-SBX-A01-001410 | Index changes, weights and chains | Issued | I01, R01, R02, R03, R04, V01, V02 | [139-LLD-SBX-A01-001410-Index-arithmetic.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/139-LLD-SBX-A01-001410-Index-arithmetic.md) |
+| LLD-SBX-A01-001420 | Economic indicator outputs | Issued | I01, R01, R02, R03, R04, V01, V02 | [141-LLD-SBX-A01-001420-Indicator-delivery.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/141-LLD-SBX-A01-001420-Indicator-delivery.md) |
 
 ## 3. Retirement and succession
 

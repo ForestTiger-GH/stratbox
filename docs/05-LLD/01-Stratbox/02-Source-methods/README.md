@@ -11,6 +11,7 @@ Match a dated publication to a precise economic object. Similar labels can deman
 - [Regional credit reconstruction](#regional-credit-reconstruction)
 - [Legal entities and the SME register](#legal-entities-and-the-sme-register)
 - [Budget execution and the National Wealth Fund](#budget-execution-and-the-national-wealth-fund)
+- [Rosstat economic indicators](#rosstat-economic-indicators)
 
 ## Decisions
 
@@ -105,3 +106,12 @@ Match a dated publication to a precise economic object. Similar labels can deman
 - [Fund residual, change and activity](125-LLD-SBX-A01-001340-Fund-residual.md) — Distinguish a subtraction at one date from a change and its explanation. [Dependencies](126-Fund-residual-dependencies.md#lld-sbx-a01-001340).
 - [Fiscal records after projection](127-LLD-SBX-A01-001350-Fiscal-records.md) — Preserve the period, exact line, originating evidence and reason for a gap. [Dependencies](128-Fiscal-records-dependencies.md#lld-sbx-a01-001350).
 - [Fiscal overviews and national book acceptance](129-LLD-SBX-A01-001360-Fiscal-delivery.md) — Verify both parts of the fund view and all three budget cadences. [Dependencies](130-Fiscal-delivery-dependencies.md#lld-sbx-a01-001360).
+
+### Rosstat economic indicators
+
+- [Rosstat issue and document evidence](131-LLD-SBX-A01-001370-Rosstat-issues.md) — Resolve a publication part and qualify a particular national report reading. [Dependencies](132-Rosstat-issues-dependencies.md#lld-sbx-a01-001370).
+- [KEP2 sections, calendars and repeated years](133-LLD-SBX-A01-001380-KEP2-calendar.md) — Establish the series, actual period and single governing row. [Dependencies](134-KEP2-calendar-dependencies.md#lld-sbx-a01-001380).
+- [Indicator tokens and coverage](135-LLD-SBX-A01-001390-Indicator-tokens.md) — Distinguish percent formatting, missing readings and supported zero. [Dependencies](136-Indicator-tokens-dependencies.md#lld-sbx-a01-001390).
+- [Regional industrial comparisons](137-LLD-SBX-A01-001400-Industrial-periods.md) — Bind three publication roles to measured periods, weights and territorial vintage. [Dependencies](138-Industrial-periods-dependencies.md#lld-sbx-a01-001400).
+- [Index changes, weights and chains](139-LLD-SBX-A01-001410-Index-arithmetic.md) — Choose the calculation warranted by the actual base and precision. [Dependencies](140-Index-arithmetic-dependencies.md#lld-sbx-a01-001410).
+- [Economic indicator outputs](141-LLD-SBX-A01-001420-Indicator-delivery.md) — Verify the monthly, national and regional use of each actual observation. [Dependencies](142-Indicator-delivery-dependencies.md#lld-sbx-a01-001420).
