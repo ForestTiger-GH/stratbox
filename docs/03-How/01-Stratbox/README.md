@@ -156,6 +156,10 @@ If a notebook subtraction differs from the calculated flow, [check the working p
 
 [Reconcile overlapping windows](04-Integration-and-calculation/32-Comparing-rolling-totals-and-means.md), [derive an annual equivalent](04-Integration-and-calculation/33-Calculating-annual-equivalents-and-compound-rates.md) or [compare rates, spreads and index readings](04-Integration-and-calculation/34-Comparing-rates-spreads-and-index-readings.md). [Check the threshold and displayed digits independently](08-Recipient-verification/13-Verifying-precision-and-rounding.md).
 
+### Read and transfer an analytical answer
+
+[Start without graphics](06-Edition-and-delivery/29-Using-an-analytical-answer-without-graphics.md). Check [time, signs and index bases](06-Edition-and-delivery/30-Drawing-dated-amounts-and-index-comparisons.md), [paired points and overlays](06-Edition-and-delivery/31-Checking-a-scatter-plot-and-its-line.md) and [observed, fitted and conditional values](06-Edition-and-delivery/32-Separating-observations-fits-and-predictions.md). Choose between [numeric transfer](06-Edition-and-delivery/33-Copying-a-number-or-data-table.md) and [a detached figure or summary](06-Edition-and-delivery/34-Preparing-a-detached-figure-or-summary.md).
+
 ### Fit and examine an equation
 
 [Request a linear fit](01-Discovery-and-preparation/34-Requesting-an-ordinary-linear-fit.md) and [establish dates for each use](03-Interpretation-and-alignment/30-Establishing-dates-for-fitting-and-scoring.md). [Reconstruct the equation and R²](04-Integration-and-calculation/51-Fitting-a-line-and-reconstructing-R-squared.md), [compare equations on common months](04-Integration-and-calculation/52-Comparing-equations-on-common-dates.md), [check identification and precision](08-Recipient-verification/21-Checking-coefficients-under-changes-of-scale.md) and [review uncertainty in a slope](08-Recipient-verification/22-Assessing-uncertainty-in-a-fitted-slope.md).
