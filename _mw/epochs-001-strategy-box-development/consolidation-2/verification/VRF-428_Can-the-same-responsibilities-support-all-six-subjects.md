@@ -1,0 +1,21 @@
+# Can the same responsibilities support all six subjects?
+
+**Work 26 — PASS for the combined Architecture on ff1ff31992a7900fd924f646b78fd8cc1a7177c5 as input to detailed design.** Apply DEC-488–490, architecture/ENDO-001–004, verification/ENDO-001 and EVD-075–083 to the actual return under coverage/ENDO-131. Same editor conducting separate reverse reconstruction, case analysis and static checks. No independent specialist assessment, runtime test, conformance claim or implementation permission.
+
+## 1. Scope and basis
+
+The complete remote docs tree e9e3b5e2b3fa8f239e29ea623c3e1801d74c5812 matches the examined texts by path, type, Git identity and size. All 1,104 files, 11,928 links and 5,138 fragments pass the static comparison. The target bodies are readable without Science or historical material. Current How remains outside design authority. No change to the 415 What or 376 target How articles. EVD-083 §1 reconciles every duty through its action and leading port against the declaration, consumer facts and DEC-489. Use the actual keys for downstream binding. The scope includes all 21 readings and 21 partitions. Additional calculations test representative boundaries, not all possible executions.
+
+## 2. Compare the effective contracts
+
+VRF-427 remains valid on e140e250. On the returned edition the actual response has an exposure owner even after changing devices. The prior writer's inquiry has a bounded inspection decision independent of a new writer. A withdrawal, operational reopening or new distribution has a present-use guard. EVD-083 §3 distinguishes the stale preparatory check, exposure after loss and original permission from present authority. The additional historical inquiry member introduces no new commitment. Reuse the unchanged selection, cutoff, independent invocation, issue and earlier recovery challenges in EVD-082 with the returned responsibility assignments.
+
+Review the enrollment of the earlier duties through all fifteen pairs in EVD-083 §2. An authorized result may travel by value or via application services. A required result creates no permission for an unlisted direct action. Select conditions together. At the statistical book assembler the direct-records variant has no mandatory integrated query. The integrated version needs one pinned edition. At a shared review a local file cannot supply the shared decision order. At a managed host the independent browser role requires a separate offer. All three restrictions would be lost in a single unconditional dependency list.
+
+A single technical owner for both the application and the domain would make apparent progress indistinguishable from an accepted review and would require an application for a direct calculation. A separate set of promises per interface would instead leave agreement after a client change ungoverned. The chosen components have independent coordination value. The ports distinguish caller needs, application enforcement, domain authority, local presentation, service guarantees and evidence held by recipients.
+
+## 3. Operation, change and residual choices
+
+Test a provider replacement during an outstanding placement, a new package selected while an older kernel remains loaded, an issue correction during a delivery and recovery with a missing interval. In each case distinguish the authority for new work from original evidence. Require exclusion for competing exclusive changes. A disabled capability stays unavailable to the affected use. A narrower supported action can remain available. No assumption of retroactive revocation or continuity of an unsupported deployment.
+
+The fixed responsibilities survive variation in renderer, storage system, process placement and scheduling only under the published checks. A slower or partial service cannot inherit the prior guarantee without comparison. Concrete commit rules, exact calculations, event order, protocol values, deadlines, resources and joint failure interactions still require detailed design and a separate whole-set challenge. No unresolved choice of architectural owner prevents that work within this scope. Reopen for changed rights, duty, material variant, direct dependency, counterexample, changed decision boundary or inability to implement a promised use within the stated allocation. Return to 04.
