@@ -27,17 +27,23 @@ Capture accepted applicability before evaluating a comparison. Retain the identi
 
 #### ARC-SBX-A01-000100#P01
 
+[Physical assignment ARC-SBX-A01-000100#M01](../05-Repository-architecture/03-Methods-models-and-execution.md#arc-sbx-a01-000100m01)
+
 **Propose and decide.** Take the statement, subject, effective period, supporting basis, intended use and predecessor. Decide conflicts and effective scope together with the edition change. A later interpretation cannot silently rewrite an earlier explanation.
 
 Read [MP-01](../../../02-What/01-Stratbox/01-Statistical-objects/20-What-a-methodology-statement-asserts.md#1-what-kind-of-assertion-is-this) with [Qualifying a methodology statement](../../../03-How/01-Stratbox/03-Interpretation-and-alignment/21-Qualifying-a-methodology-statement.md) · [Preparing a methodology edit](../../../03-How/01-Stratbox/01-Discovery-and-preparation/26-Preparing-a-methodology-edit.md) · [Accepting a methodology edition](../../../03-How/01-Stratbox/06-Edition-and-delivery/22-Accepting-a-methodology-edition.md) · [Reviewing a method for shared use](../../../03-How/01-Stratbox/06-Edition-and-delivery/24-Reviewing-a-method-for-shared-use.md).
 
 #### ARC-SBX-A01-000100#P02
 
+[Physical assignment ARC-SBX-A01-000100#M02](../05-Repository-architecture/03-Methods-models-and-execution.md#arc-sbx-a01-000100m02)
+
 **Explain a position.** Resolve the statement used for a calculation or displayed cell. Return applicability, permitted explanation and any missing basis. Distinguish the method actually used from today's recommendation.
 
 Read [HT-01](../../../02-What/01-Stratbox/04-Data-identity-and-reuse/17-Which-treatment-applied.md#1-which-decision-is-being-explained) with [Recovering the treatment of a result](../../../03-How/01-Stratbox/05-Execution-and-evidence/22-Recovering-the-treatment-of-a-result.md) · [Associating explanations with positions](../../../03-How/01-Stratbox/03-Interpretation-and-alignment/22-Associating-explanations-with-positions.md) · [Asking for the basis of a result](../../../03-How/01-Stratbox/01-Discovery-and-preparation/27-Asking-for-the-basis-of-a-result.md) · [Presenting methodology on the contents sheet](../../../03-How/01-Stratbox/06-Edition-and-delivery/23-Presenting-methodology-on-the-contents-sheet.md).
 
 #### ARC-SBX-A01-000100#P03
+
+[Physical assignment ARC-SBX-A01-000100#M03](../05-Repository-architecture/03-Methods-models-and-execution.md#arc-sbx-a01-000100m03)
 
 **Correct a method note.** Identify products and audiences that received the superseded methodological qualification. Preserve the wording and evidence used at issue. Supply a correction request for the affected editions.
 
@@ -51,11 +57,15 @@ Read [HD-01](../../../02-What/01-Stratbox/05-Product-and-release-obligations/16-
 
 #### ARC-SBX-A01-000110#P01
 
+[Physical assignment ARC-SBX-A01-000110#M01](../05-Repository-architecture/03-Methods-models-and-execution.md#arc-sbx-a01-000110m01)
+
 **Choose a comparison.** Take interval, quantity kind, time basis, method and qualified operands. Select the permitted difference, growth, accumulation, rolling, rate or index calculation. Return a result with its exact comparison basis or the first unmet condition.
 
 Read [LY-01](../../../02-What/01-Stratbox/01-Statistical-objects/21-Choosing-the-comparison-period.md#1-what-does-“previous”-mean) with [Matching the bounds of a comparison](../../../03-How/01-Stratbox/03-Interpretation-and-alignment/23-Matching-the-bounds-of-a-comparison.md) · [Calculating movement and growth](../../../03-How/01-Stratbox/04-Integration-and-calculation/29-Calculating-movement-and-growth.md) · [Measuring activity since reset](../../../03-How/01-Stratbox/04-Integration-and-calculation/30-Measuring-activity-since-reset.md) · [Comparing months from cumulative closes](../../../03-How/01-Stratbox/04-Integration-and-calculation/31-Comparing-months-from-cumulative-closes.md) · [Comparing rolling totals and means](../../../03-How/01-Stratbox/04-Integration-and-calculation/32-Comparing-rolling-totals-and-means.md) · [Calculating annual equivalents and compound rates](../../../03-How/01-Stratbox/04-Integration-and-calculation/33-Calculating-annual-equivalents-and-compound-rates.md) · [Comparing rates, spreads and index readings](../../../03-How/01-Stratbox/04-Integration-and-calculation/34-Comparing-rates-spreads-and-index-readings.md) · [Verifying precision and rounding](../../../03-How/01-Stratbox/08-Recipient-verification/13-Verifying-precision-and-rounding.md) · [Selecting a standard calculation](../../../03-How/01-Stratbox/01-Discovery-and-preparation/28-Selecting-a-standard-calculation.md).
 
 #### ARC-SBX-A01-000110#P02
+
+[Physical assignment ARC-SBX-A01-000110#M02](../05-Repository-architecture/03-Methods-models-and-execution.md#arc-sbx-a01-000110m02)
 
 **Build a panel.** Fix required rows, history and exposure before filtering. Track missing contributions, work and evidence against that population. An earlier panel stays reproducible after a correction or a change of membership.
 
@@ -63,11 +73,15 @@ Read [YS-01](../../../02-What/01-Stratbox/03-Operation-contracts/18-One-result-o
 
 #### ARC-SBX-A01-000110#P03
 
+[Physical assignment ARC-SBX-A01-000110#M03](../05-Repository-architecture/03-Methods-models-and-execution.md#arc-sbx-a01-000110m03)
+
 **Explain contributions.** Receive a declared total, eligible components, weights, exposures and denominator. Reconcile levels, shares, contributions, price, volume and currency effects. Keep an unassigned residual and a choice of decomposition visible.
 
 Read [YE-01](../../../02-What/01-Stratbox/01-Statistical-objects/29-Shares-and-per-unit-measures.md#1-is-this-a-share) with [Calculating shares and amounts per unit](../../../03-How/01-Stratbox/04-Integration-and-calculation/35-Calculating-shares-and-amounts-per-unit.md) · [Weighting rates and active time](../../../03-How/01-Stratbox/04-Integration-and-calculation/36-Weighting-rates-and-active-time.md) · [Separating rate and composition effects](../../../03-How/01-Stratbox/04-Integration-and-calculation/37-Separating-rate-and-composition-effects.md) · [Measuring contributions to growth](../../../03-How/01-Stratbox/04-Integration-and-calculation/38-Measuring-contributions-to-growth.md) · [Reconciling a total with reported components](../../../03-How/01-Stratbox/08-Recipient-verification/15-Reconciling-a-total-with-reported-components.md) · [Separating price and volume](../../../03-How/01-Stratbox/04-Integration-and-calculation/39-Separating-price-and-volume.md) · [Reconciling currency and balance movements](../../../03-How/01-Stratbox/04-Integration-and-calculation/40-Reconciling-currency-and-balance-movements.md).
 
 #### ARC-SBX-A01-000110#P04
+
+[Physical assignment ARC-SBX-A01-000110#M04](../05-Repository-architecture/03-Methods-models-and-execution.md#arc-sbx-a01-000110m04)
 
 **Place in context.** Resolve peers, ties, date range and common information before ranking. To attribute a difference to a revision, hold the reference calculation constant or report the other changes.
 
@@ -81,17 +95,23 @@ Read [YM-01](../../../02-What/01-Stratbox/01-Statistical-objects/36-Peer-ranks-a
 
 #### ARC-SBX-A01-000120#P01
 
+[Physical assignment ARC-SBX-A01-000120#M01](../05-Repository-architecture/03-Methods-models-and-execution.md#arc-sbx-a01-000120m01)
+
 **Bind an expression.** Take named operands, operations, units, periods, missing-value policy and declared use. Check dependencies, dimensions, allowed functions and termination before evaluation. A reference back to an unfinished definition cannot establish a value.
 
 Read [YA-01](../../../02-What/01-Stratbox/03-Operation-contracts/21-Defining-a-personal-indicator.md#1-what-can-i-define) with [Defining a personal indicator from a worked comparison](../../../03-How/01-Stratbox/01-Discovery-and-preparation/30-Defining-a-personal-indicator.md) · [Checking a personal expression](../../../03-How/01-Stratbox/04-Integration-and-calculation/43-Checking-a-personal-expression.md).
 
 #### ARC-SBX-A01-000120#P02
 
+[Physical assignment ARC-SBX-A01-000120#M02](../05-Repository-architecture/03-Methods-models-and-execution.md#arc-sbx-a01-000120m02)
+
 **Reopen an indicator.** Resolve each dependency and permission at the requested edition. Return the retained result with scope or prepare a separately identified recalculation. A matching title under another author cannot substitute for definition identity.
 
 Read [YO-01](../../../02-What/01-Stratbox/04-Data-identity-and-reuse/22-Reusing-a-defined-indicator.md#1-what-did-the-colleague-receive) with [Reopening an indicator from another analyst](../../../03-How/01-Stratbox/08-Recipient-verification/16-Reopening-an-indicator-from-another-analyst.md).
 
 #### ARC-SBX-A01-000120#P03
+
+[Physical assignment ARC-SBX-A01-000120#M03](../05-Repository-architecture/03-Methods-models-and-execution.md#arc-sbx-a01-000120m03)
 
 **Correct an interpretation.** Trace an issued passage to its author, conditions, points and component claims. Test each premise even if the total is unchanged. Record the correction, disclosure limits and affected uses. A claim that both groups fell can fail while their mean stays 8.4 percent.
 

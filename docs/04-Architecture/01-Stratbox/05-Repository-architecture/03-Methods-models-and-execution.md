@@ -1,0 +1,273 @@
+# Where do methods, estimates and executions separate?
+
+**Keep an accepted statement, the calculation that used it and evidence of the work actually performed independently identifiable. Changing one can require review of the others.**
+
+Proposed physical architecture, edition 1. Apply the [composition rules](01-Repository-composition.md). Unless stated otherwise, module paths below start at `stratbox/src/stratbox/`. A physical assignment identifies who realizes an operation. The linked port and its bindings govern use.
+
+## Contents
+
+1. Package boundary and material.
+2. Modules and decision rights.
+3. Isolation, recovery and change.
+
+## 1. Package boundary and material
+
+**FIXED.** The authoritative text collection stays at `methodology/` under the package root. The [authoring contract](../../../02-What/01-Stratbox/04-Data-identity-and-reuse/15-Authoring-a-methodology-statement.md) and [identity rules](../../../02-What/01-Stratbox/04-Data-identity-and-reuse/16-Statement-identity-and-revision.md) define the expansion. Under the applicable subject and topic use one `YYYY-MM-NNNNNN-Subject.txt` per accepted statement. Preserve `01-Core/01-Periods/2026-12-000002-Quarterly-and-annual-loan-disbursements.txt` and `03-Domains/01-Offices/2026-12-000001-Sberbank-share-of-mobile-offices.txt` relative to the collection. `methodology.ids` there is a derived completeness check. Preserve one accepted text per identity, edition and applicable scope. Record decisions and supersession in the separate authorized history. Rebuild the list only after testing duplicates and omissions against that history.
+
+The current source inclusion rules for text and explicit package-data declarations alone cannot establish that an independent reader gets the complete collection and identifier list. Declare both as required for methods that use them. Compare released and effective membership. Do not write amendments into an installed library. A new accepted collection originates at the authoritative source and receives a new material designation.
+
+`contracts/method.json` defines the qualified link to the applied statement. `contracts/plan.json` defines intended roles, permissible changes, costs and observable effects. `contracts/evaluation.json` distinguishes selected sample, independent challenge, returned diagnostics and permitted use. `resources/operations.json` holds the declarative catalogue consumed by discovery. Each admitted entry names the contract, inputs, outputs, required material and action owner. An absent optional solver limits its own offer. No plugin scan runs on a closed calculation.
+
+`methods/` consumes typed positions and the selected history interface. `analysis/` consumes fixed positions and method evidence. `models/` asks for a scoped numerical result and independently checks meaning. `planning/` can inspect descriptions and costs without executing a domain. `execution/` consumes a sealed plan with injected operations, clock, capacity and effect points. `assessment/` reads retained histories and can commission a separate evaluation through a supplied interface. Neither evaluation can grant itself independent evidence.
+
+## 2. Modules and decision rights
+
+### Methodology register
+
+[Logical element ARC-SBX-A01-000100](../02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000100)
+
+#### ARC-SBX-A01-000100#M01
+
+**Propose and decide.** `methods/admission.py` and `methods/collection.py`
+
+Decide identity, conflicts and applicability against the prior edition. Assemble admitted texts and the derived list as one checked selection before use.
+
+[Contract ARC-SBX-A01-000100#P01](../02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000100p01)
+
+#### ARC-SBX-A01-000100#M02
+
+**Explain a position.** `methods/explanation.py`
+
+Bind the exact statement, basis and exceptions to the calculated or displayed position. Qualify or withhold the explanation in the reader's context.
+
+[Contract ARC-SBX-A01-000100#P02](../02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000100p02)
+
+#### ARC-SBX-A01-000100#M03
+
+**Correct a method note.** `methods/correction.py`
+
+Find issued claims using a superseded qualification. Preserve their original wording and request the scoped correction from the release owner.
+
+[Contract ARC-SBX-A01-000100#P03](../02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000100p03)
+
+### Comparison evaluator
+
+[Logical element ARC-SBX-A01-000110](../02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000110)
+
+#### ARC-SBX-A01-000110#M01
+
+**Choose a comparison.** `analysis/comparisons.py`
+
+Choose an interval, growth, rolling, rate or index operation under explicit operand and missing-value terms. Retain the original basis until display.
+
+[Contract ARC-SBX-A01-000110#P01](../02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000110p01)
+
+#### ARC-SBX-A01-000110#M02
+
+**Build a panel.** `analysis/panels.py`
+
+Freeze required membership, exposures and history before selecting rows. Preserve excluded positions and unfilled contributions.
+
+[Contract ARC-SBX-A01-000110#P02](../02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000110p02)
+
+#### ARC-SBX-A01-000110#M03
+
+**Explain contributions.** `analysis/contributions.py`
+
+Reconcile levels, weights, shares and the chosen decomposition. Return the unexplained residual independently of rounding.
+
+[Contract ARC-SBX-A01-000110#P03](../02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000110p03)
+
+#### ARC-SBX-A01-000110#M04
+
+**Place in context.** `analysis/context.py`
+
+Preserve peers, ties, origins and reference calculation when ranking or attributing a revision. Mark changes in the comparison itself.
+
+[Contract ARC-SBX-A01-000110#P04](../02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000110p04)
+
+### Indicator and interpretation owner
+
+[Logical element ARC-SBX-A01-000120](../02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000120)
+
+#### ARC-SBX-A01-000120#M01
+
+**Bind an expression.** `analysis/expressions.py`
+
+Bind inputs and unit constraints before evaluating a bounded expression. Refuse cycles, unsupported functions and indeterminate termination.
+
+[Contract ARC-SBX-A01-000120#P01](../02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000120p01)
+
+#### ARC-SBX-A01-000120#M02
+
+**Reopen an indicator.** `analysis/indicators.py`
+
+Resolve the retained definition, grants and actual inputs. Separate a historical selection from a new calculation under changed evidence.
+
+[Contract ARC-SBX-A01-000120#P02](../02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000120p02)
+
+#### ARC-SBX-A01-000120#M03
+
+**Correct an interpretation.** `analysis/interpretations.py`
+
+Trace each issued component claim to its premises. Qualify the correction and affected uses even where the aggregate is unchanged.
+
+[Contract ARC-SBX-A01-000120#P03](../02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000120p03)
+
+### Seasonal analysis
+
+[Logical element ARC-SBX-A01-000130](../02-Domain-and-action-owners/05-Statistical-estimation-and-assessment.md#arc-sbx-a01-000130)
+
+#### ARC-SBX-A01-000130#M01
+
+**Specify a run.** `models/seasonal/design.py`
+
+Fix target, calendar, eligible history, breaks and aggregation route. Preserve the alternatives relevant to the interpretation.
+
+[Contract ARC-SBX-A01-000130#P01](../02-Domain-and-action-owners/05-Statistical-estimation-and-assessment.md#arc-sbx-a01-000130p01)
+
+#### ARC-SBX-A01-000130#M02
+
+**Qualify an estimate.** `models/seasonal/estimate.py`
+
+Commission the eligible method inside its limit. Check diagnostics and observed coverage before admitting an adjusted reading.
+
+[Contract ARC-SBX-A01-000130#P02](../02-Domain-and-action-owners/05-Statistical-estimation-and-assessment.md#arc-sbx-a01-000130p02)
+
+#### ARC-SBX-A01-000130#M03
+
+**Compare vintages.** `models/seasonal/vintages.py`
+
+Compare origins and separate revisions from refits or changed methods. Limit the replacement claim to the comparable extent.
+
+[Contract ARC-SBX-A01-000130#P03](../02-Domain-and-action-owners/05-Statistical-estimation-and-assessment.md#arc-sbx-a01-000130p03)
+
+### Association search
+
+[Logical element ARC-SBX-A01-000140](../02-Domain-and-action-owners/05-Statistical-estimation-and-assessment.md#arc-sbx-a01-000140)
+
+#### ARC-SBX-A01-000140#M01
+
+**Bind pairs.** `models/association/pairs.py`
+
+Admit matched pairs at their actual information dates with the prescribed lag, transformation and exclusions.
+
+[Contract ARC-SBX-A01-000140#P01](../02-Domain-and-action-owners/05-Statistical-estimation-and-assessment.md#arc-sbx-a01-000140p01)
+
+#### ARC-SBX-A01-000140#M02
+
+**Select and challenge.** `models/association/search.py`
+
+Account for examined candidates and selection evidence under the budget. Reject an independence claim on reused evidence.
+
+[Contract ARC-SBX-A01-000140#P02](../02-Domain-and-action-owners/05-Statistical-estimation-and-assessment.md#arc-sbx-a01-000140p02)
+
+#### ARC-SBX-A01-000140#M03
+
+**Release context.** `models/association/context.py`
+
+Preserve the original ranking and feasible baseline. Limit the quotation when failures or selective evaluation alter the apparent lead.
+
+[Contract ARC-SBX-A01-000140#P03](../02-Domain-and-action-owners/05-Statistical-estimation-and-assessment.md#arc-sbx-a01-000140p03)
+
+### Regression and prediction
+
+[Logical element ARC-SBX-A01-000150](../02-Domain-and-action-owners/05-Statistical-estimation-and-assessment.md#arc-sbx-a01-000150)
+
+#### ARC-SBX-A01-000150#M01
+
+**Fit.** `models/regression/fit.py`
+
+Bind terms, sample and dimensions. Return coefficients with their rank and uncertainty limits separately from the reported fit.
+
+[Contract ARC-SBX-A01-000150#P01](../02-Domain-and-action-owners/05-Statistical-estimation-and-assessment.md#arc-sbx-a01-000150p01)
+
+#### ARC-SBX-A01-000150#M02
+
+**Project and score.** `models/regression/prediction.py`
+
+Separate conditional inputs from known factors at each origin. Score only the reserved eligible observations and retain unsupported origins.
+
+[Contract ARC-SBX-A01-000150#P02](../02-Domain-and-action-owners/05-Statistical-estimation-and-assessment.md#arc-sbx-a01-000150p02)
+
+#### ARC-SBX-A01-000150#M03
+
+**Reopen and qualify.** `models/regression/revision.py`
+
+Compare model, sample and future assumptions with the former derivation. Preserve changed evidence even for an equal prediction.
+
+[Contract ARC-SBX-A01-000150#P03](../02-Domain-and-action-owners/05-Statistical-estimation-and-assessment.md#arc-sbx-a01-000150p03)
+
+### Operation planner
+
+[Logical element ARC-SBX-A01-000160](../03-Execution-and-data-services/01-Selective-execution-and-recovery.md#arc-sbx-a01-000160)
+
+#### ARC-SBX-A01-000160#M01
+
+**Expand.** `planning/expansion.py`
+
+Expand commands, operations, scenarios and cascades into role-compatible work. Resolve conditions and bounded repetition. Preserve the intended result behind each action.
+
+[Contract ARC-SBX-A01-000160#P01](../03-Execution-and-data-services/01-Selective-execution-and-recovery.md#arc-sbx-a01-000160p01)
+
+#### ARC-SBX-A01-000160#M02
+
+**Select.** `planning/selection.py`
+
+Compare equivalent plans with a common capacity and consequence envelope. Preserve each consumer's loss, reuse and retry terms before choosing.
+
+[Contract ARC-SBX-A01-000160#P02](../03-Execution-and-data-services/01-Selective-execution-and-recovery.md#arc-sbx-a01-000160p02)
+
+### Execution supervisor
+
+[Logical element ARC-SBX-A01-000170](../03-Execution-and-data-services/01-Selective-execution-and-recovery.md#arc-sbx-a01-000170)
+
+#### ARC-SBX-A01-000170#M01
+
+**Run.** `execution/run.py` and `execution/charges.py`
+
+Order admitted physical attempts, account once for shared work and report logical use separately. Enforce time and capacity at actual consumption.
+
+[Contract ARC-SBX-A01-000170#P01](../03-Execution-and-data-services/01-Selective-execution-and-recovery.md#arc-sbx-a01-000170p01)
+
+#### ARC-SBX-A01-000170#M02
+
+**Withdraw or fail.** `execution/withdrawal.py`
+
+Remove the departing interest, quarantine unsupported descendants and stop eligible work. Retain uncertainty about started effects and outstanding release duties.
+
+[Contract ARC-SBX-A01-000170#P02](../03-Execution-and-data-services/01-Selective-execution-and-recovery.md#arc-sbx-a01-000170p02)
+
+#### ARC-SBX-A01-000170#M03
+
+**Explain.** `execution/diagnostics.py`
+
+Select the permitted history with resource and disclosure bounds. Identify gaps separately from observations of no work.
+
+[Contract ARC-SBX-A01-000170#P03](../03-Execution-and-data-services/01-Selective-execution-and-recovery.md#arc-sbx-a01-000170p03)
+
+### Independent evaluation
+
+[Logical element ARC-SBX-A01-000180](../03-Execution-and-data-services/01-Selective-execution-and-recovery.md#arc-sbx-a01-000180)
+
+#### ARC-SBX-A01-000180#M01
+
+**Commission a repeat.** `assessment/repeat.py`
+
+Define the failure to challenge and allowed shared inputs. Require fresh work through each disputed point under the agreed precision.
+
+[Contract ARC-SBX-A01-000180#P01](../03-Execution-and-data-services/01-Selective-execution-and-recovery.md#arc-sbx-a01-000180p01)
+
+#### ARC-SBX-A01-000180#M02
+
+**Report scope.** `assessment/comparison.py`
+
+Compare both histories before reconciling values. Qualify the result with untested common dependencies and incompatible inputs.
+
+[Contract ARC-SBX-A01-000180#P02](../03-Execution-and-data-services/01-Selective-execution-and-recovery.md#arc-sbx-a01-000180p02)
+
+## 3. Isolation, recovery and change
+
+The present action families help users describe different questions. Treating their count as physical executions would charge twice for a shared read and could cancel one user's work on another's withdrawal. In `tests/planning/test_shared_interest.py` distinguish one executed read with two qualifications from a requested independent repeat. In `tests/execution/test_effect_loss.py` close the worker between possible placement and reply. The effect remains open while unused capacity can be released.
+
+Use `tests/methods/test_collection.py` for statement-body, missing-list, duplicate and succession checks in both source and installed forms. Use `tests/models/test_origin_cut.py` for an apparently successful model based on unavailable future evidence. A solver change is bounded by the controlling assessment, resource envelope and reference cases. A different sample, historical method or independence claim requires a new decision.

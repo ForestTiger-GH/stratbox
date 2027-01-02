@@ -19,3 +19,9 @@ To challenge a bank comparison, change one release date and keep the values. Che
 The application can retain a job. It cannot change a qualified observation. A service can supply data or draw a figure. Its return still needs the applicable statistical checks.
 
 Use the [applicable profiles](../README.md) and [proposed procedures](../../03-How/01-Stratbox/README.md#target-procedures) for this subject.
+
+## Locate a module
+
+- [Which modules decide what an observation means?](05-Repository-architecture/02-Statistical-contracts-and-source-owners.md)
+- [Where do methods, estimates and executions separate?](05-Repository-architecture/03-Methods-models-and-execution.md)
+- [How does an analytical selection reach a reader?](05-Repository-architecture/04-Editions-products-and-adapters.md)

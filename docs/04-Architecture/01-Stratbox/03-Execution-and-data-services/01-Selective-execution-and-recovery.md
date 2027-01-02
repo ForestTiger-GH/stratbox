@@ -27,11 +27,15 @@ Three products may need one source read. The plan retains three result obligatio
 
 #### ARC-SBX-A01-000160#P01
 
+[Physical assignment ARC-SBX-A01-000160#M01](../05-Repository-architecture/03-Methods-models-and-execution.md#arc-sbx-a01-000160m01)
+
 **Expand.** Resolve named inputs and outputs, mandatory and optional results, method constraints, alternatives, conditions and finite repeat bounds. Reject incompatible ports and unresolved prerequisites. An evidence output cannot silently occupy a primary slot.
 
 Read [GP-01](../../../02-What/01-Stratbox/03-Operation-contracts/08-Combining-analytical-goals.md#1-what-must-finish) with [Combining goals and independent obligations](../../../03-How/01-Stratbox/05-Execution-and-evidence/15-Combining-goals-and-independent-obligations.md) · [Resolving conditions and bounded repeats](../../../03-How/01-Stratbox/05-Execution-and-evidence/16-Resolving-conditions-and-bounded-repeats.md).
 
 #### ARC-SBX-A01-000160#P02
+
+[Physical assignment ARC-SBX-A01-000160#M02](../05-Repository-architecture/03-Methods-models-and-execution.md#arc-sbx-a01-000160m02)
 
 **Select.** Compare feasible plans under the same authorization, time and resource envelope. Keep per-consumer qualification, retry allowance, loss boundary and terminal effects. A cheaper plan that changes the promised observation is ineligible.
 
@@ -45,17 +49,23 @@ Read [JR-01](../../../02-What/01-Stratbox/03-Operation-contracts/11-Choosing-com
 
 #### ARC-SBX-A01-000170#P01
 
+[Physical assignment ARC-SBX-A01-000170#M01](../05-Repository-architecture/03-Methods-models-and-execution.md#arc-sbx-a01-000170m01)
+
 **Run.** Accept a feasible plan and effective budget. Charge shared work once physically and account for each logical result. Enforce deadline, capacity and stopping conditions at the work boundary. Return separate waiting, running and observed intervals.
 
 Read [WC-01](../../../02-What/01-Stratbox/03-Operation-contracts/12-Work-limits-and-cost.md#1-what-can-i-limit) with [Bounding work and measuring resource use](../../../03-How/01-Stratbox/05-Execution-and-evidence/17-Bounding-work-and-measuring-resource-use.md) · [Comparing service times and deadlines](../../../03-How/01-Stratbox/05-Execution-and-evidence/18-Comparing-service-times-and-deadlines.md).
 
 #### ARC-SBX-A01-000170#P02
 
+[Physical assignment ARC-SBX-A01-000170#M02](../05-Repository-architecture/03-Methods-models-and-execution.md#arc-sbx-a01-000170m02)
+
 **Withdraw or fail.** Detach a cancelled consumer before deciding whether a shared call can stop. Quarantine descendants of an invalid input. Preserve any other supported results and previously initiated effects. Record release duties for remaining participants.
 
 Read [ST-01](../../../02-What/01-Stratbox/03-Operation-contracts/13-Partial-results-and-withdrawal.md#1-can-i-use-anything) with [Withdrawing work and recovering partial results](../../../03-How/01-Stratbox/05-Execution-and-evidence/19-Withdrawing-work-and-recovering-partial-results.md) · [Tracing the reach of a failed read](../../../03-How/01-Stratbox/07-Monitoring-and-recovery/15-Tracing-the-reach-of-a-failed-read.md).
 
 #### ARC-SBX-A01-000170#P03
+
+[Physical assignment ARC-SBX-A01-000170#M03](../05-Repository-architecture/03-Methods-models-and-execution.md#arc-sbx-a01-000170m03)
 
 **Explain.** Return the permitted slice of the run, including input and output roles, observed limits and evidence gaps. Bound memory, elapsed time and disclosure independently. A missing diagnostic is an evidence limit.
 
@@ -69,11 +79,15 @@ Read [BE-01](../../../02-What/01-Stratbox/03-Operation-contracts/39-Supplying-ev
 
 #### ARC-SBX-A01-000180#P01
 
+[Physical assignment ARC-SBX-A01-000180#M01](../05-Repository-architecture/03-Methods-models-and-execution.md#arc-sbx-a01-000180m01)
+
 **Commission a repeat.** Take the failure to be excluded, allowed shared premises, protected inputs and comparison precision. Require distinct evidence of the work that must be repeated. Reject reuse at a point the comparison was meant to test.
 
 Read [RJ-01](../../../02-What/01-Stratbox/03-Operation-contracts/38-Requesting-an-independent-calculation.md#1-what-is-the-question) with [Repeating a calculation independently](../../../03-How/01-Stratbox/05-Execution-and-evidence/14-Repeating-a-calculation-independently.md).
 
 #### ARC-SBX-A01-000180#P02
+
+[Physical assignment ARC-SBX-A01-000180#M02](../05-Repository-architecture/03-Methods-models-and-execution.md#arc-sbx-a01-000180m02)
 
 **Report scope.** Compare the outputs, qualifications and histories. Separate different inputs, arithmetic differences and inability to compare. State the common failure the repeat could not detect.
 

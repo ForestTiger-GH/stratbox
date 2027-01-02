@@ -1,0 +1,227 @@
+# How does an analytical selection reach a reader?
+
+**A committed selection, a designated set of workbooks and a delivered copy have different decision points. A notebook can inspect all three with the appropriate grants. Exiting that notebook decides none of them.**
+
+Proposed physical architecture, edition 1. Apply the [composition rules](01-Repository-composition.md). Unless stated otherwise, module paths below start at `stratbox/src/stratbox/`. A physical assignment identifies who realizes an operation. The linked port and its bindings govern use.
+
+## Contents
+
+1. Package boundary and material.
+2. Modules and decision rights.
+3. Isolation, recovery and change.
+
+## 1. Package boundary and material
+
+**FIXED.** The `stratbox` project adds `examples/selection.ipynb` for a direct, read-only example, `benchmarks/selection.py` for controlled cost comparisons and `tests/fixtures/selection.json` for known answers. No runtime can load these as defaults. The source and method chapters together with this chapter enumerate C. Forecast owns its own sibling subtree. Provider placements are selected overlays. Repository tooling and automation do not participate in operation discovery.
+
+`contracts/storage.json` declares conditional designation, pinned read and recovery capabilities. `contracts/book.json` declares the roster and recipient semantics. `contracts/view.json` binds display to evidence. `contracts/file.json` declares formats, member limits and preservation requirements. `contracts/service.json` is the C consumer profile for optional operations. `resources/books/regional.json` and `resources/books/national.json` specify the independently expected positions. `resources/styles/standard.json` and `resources/styles/compact.json` specify treatments, with no executable formulas or hidden data.
+
+`universe/` owns harmonised membership and consumes a storage interface. `storage/` implements that interface. `books/` can consume qualified records or a pinned selection. `presentation/` works from qualified views. `publication/` controls the decision to release an exact set. `adapters/` provides bounded file, service and rendering ports to composition. `catalogue/` searches only descriptions visible to its caller. `sdk/` binds the preceding parts, rechecks effective origin and exposes the public operations. A caller never needs to construct the backend graph to subtract two closes.
+
+The runtime data root is a granted location outside the project. Its reference layout has `data/originals/`, `data/readables/`, `data/records/`, `data/universe/`, `data/wiki/` and `data/_registry/`. External is a logical input. References serve several stages. Preserve direct allowed transitions and their checks, including records directly to a book. Keep compact related tables together, including `data/records/russia/authorities/rosstat/population-municipalities/`. Keep the current workbook set directly under `data/wiki/`. A staging area is isolated from the visible set. Store retained decisions and prior evidence under separately granted history handles. A reader of current workbooks gets no implicit history access.
+
+## 2. Modules and decision rights
+
+### Universe edition owner
+
+[Logical element ARC-SBX-A01-000190](../03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000190)
+
+#### ARC-SBX-A01-000190#M01
+
+**Qualify a contribution.** `universe/admission.py`
+
+Check harmonisation, definition versions, membership and evidence roles. Separate a forecast contribution from an observed value and retain unresolved rows outside the candidate.
+
+[Contract ARC-SBX-A01-000190#P01](../03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000190p01)
+
+#### ARC-SBX-A01-000190#M02
+
+**Read a selection.** `universe/selection.py`
+
+Resolve an ordered, pinned selection and independently compare a returned reading. Retain missing positions, ties, usable precision and purpose.
+
+[Contract ARC-SBX-A01-000190#P02](../03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000190p02)
+
+#### ARC-SBX-A01-000190#M03
+
+**Commit or inquire.** `universe/designation.py`
+
+Condition visibility on the predecessor, grant and durable completeness. Resolve the original intent from decision history before any competing publication.
+
+[Contract ARC-SBX-A01-000190#P03](../03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000190p03)
+
+#### ARC-SBX-A01-000190#M04
+
+**Require storage.** `storage/contract.py` and `storage/local.py`
+
+Require coherent pinned reads, immutable candidates and recoverable conditional designation. The local adapter may offer only the guarantees proved for its store.
+
+[Contract ARC-SBX-A01-000190#P04](../03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000190p04)
+
+### Economic book assembly
+
+[Logical element ARC-SBX-A01-000200](../03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000200)
+
+#### ARC-SBX-A01-000200#M01
+
+**Order and align.** `books/calendar.py`
+
+Freeze required measures, regions, histories and closes. Preserve the observed dates and reasons for each supported adjustment.
+
+[Contract ARC-SBX-A01-000200#P01](../03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000200p01)
+
+#### ARC-SBX-A01-000200#M02
+
+**Assemble books.** `books/regional.py` and `books/national.py`
+
+Construct the three regional books and the national sheets against the fixed roster. Compare shared national appearances against independent expectations.
+
+[Contract ARC-SBX-A01-000200#P02](../03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000200p02)
+
+#### ARC-SBX-A01-000200#M03
+
+**Check readings.** `books/readback.py`
+
+Check agency, date, label, amount, unit and gap semantics in the received books. Distinguish withheld, absent, rounded and measured zero.
+
+[Contract ARC-SBX-A01-000200#P03](../03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000200p03)
+
+### Report presentation
+
+[Logical element ARC-SBX-A01-000210](../03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000210)
+
+#### ARC-SBX-A01-000210#M01
+
+**Describe a view.** `presentation/view.py`
+
+Bind positions, marks, scales, accessible descriptions and gap rules. Challenge reduced displays against the unreduced temporal selection.
+
+[Contract ARC-SBX-A01-000210#P01](../03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000210p01)
+
+#### ARC-SBX-A01-000210#M02
+
+**Detach a copy.** `presentation/detachment.py`
+
+Determine what must accompany a detached reading for its intended claim. Withhold a copy lacking required qualifications or release rights.
+
+[Contract ARC-SBX-A01-000210#P02](../03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000210p02)
+
+#### ARC-SBX-A01-000210#M03
+
+**Verify a treatment.** `presentation/treatment.py` and `adapters/rendering.py`
+
+Select treatment and verify the actual readable output. The renderer can supply measurements or a minimal drawing while the presentation owner decides legibility.
+
+[Contract ARC-SBX-A01-000210#P03](../03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000210p03)
+
+### Issue and correction authority
+
+[Logical element ARC-SBX-A01-000220](../03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000220)
+
+#### ARC-SBX-A01-000220#M01
+
+**Designate.** `publication/designation.py`
+
+Commit one complete roster and its visible designation under the intended scope. Inquire by original intent following a lost reply.
+
+[Contract ARC-SBX-A01-000220#P01](../03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000220p01)
+
+#### ARC-SBX-A01-000220#M02
+
+**Inspect and correct.** `publication/correction.py`
+
+Identify affected audiences, intervening use and the actual outgoing statement. Order an authorized replacement or withdrawal with its scope.
+
+[Contract ARC-SBX-A01-000220#P02](../03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000220p02)
+
+#### ARC-SBX-A01-000220#M03
+
+**Reconcile an external effect.** `publication/delivery.py`
+
+Bind order, destination, attempts and protected consequences. Require attributed evidence of the original effect and fresh authority before a possible repeat.
+
+[Contract ARC-SBX-A01-000220#P03](../03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000220p03)
+
+### Analytical catalogue and search
+
+[Logical element ARC-SBX-A01-000230](../04-SDK-and-extension-ports/01-Library-callers-and-adapters.md#arc-sbx-a01-000230)
+
+#### ARC-SBX-A01-000230#M01
+
+**Find an eligible action.** `catalogue/search.py`
+
+Resolve terms against the permitted operation descriptions. Retain alternatives where the user's requested measure is ambiguous.
+
+[Contract ARC-SBX-A01-000230#P01](../04-SDK-and-extension-ports/01-Library-callers-and-adapters.md#arc-sbx-a01-000230p01)
+
+#### ARC-SBX-A01-000230#M02
+
+**Bound and assess.** `catalogue/coverage.py`
+
+Assess the eligible search population, shared dependencies and unseen portions. Prevent an incomplete search from implying absence.
+
+[Contract ARC-SBX-A01-000230#P02](../04-SDK-and-extension-ports/01-Library-callers-and-adapters.md#arc-sbx-a01-000230p02)
+
+### SDK and notebook session
+
+[Logical element ARC-SBX-A01-000240](../04-SDK-and-extension-ports/01-Library-callers-and-adapters.md#arc-sbx-a01-000240)
+
+#### ARC-SBX-A01-000240#M01
+
+**Call or inspect.** `sdk/session.py` and `sdk/origin.py`
+
+Bind the effective package, resource set, session, action and space before a call. Separate retrieval and submission from local evaluation.
+
+[Contract ARC-SBX-A01-000240#P01](../04-SDK-and-extension-ports/01-Library-callers-and-adapters.md#arc-sbx-a01-000240p01)
+
+#### ARC-SBX-A01-000240#M02
+
+**Hand over.** `sdk/handover.py`
+
+Describe the retained selection, rights and outstanding commitments. Re-establish evidence in the receiving context before relying on an earlier session.
+
+[Contract ARC-SBX-A01-000240#P02](../04-SDK-and-extension-ports/01-Library-callers-and-adapters.md#arc-sbx-a01-000240p02)
+
+### File and service adapters
+
+[Logical element ARC-SBX-A01-000250](../04-SDK-and-extension-ports/01-Library-callers-and-adapters.md#arc-sbx-a01-000250)
+
+#### ARC-SBX-A01-000250#M01
+
+**Select a file use.** `adapters/files/profile.py`
+
+Select format, bounded role and preservation conditions. A display-only adapter cannot claim an editable round trip.
+
+[Contract ARC-SBX-A01-000250#P01](../04-SDK-and-extension-ports/01-Library-callers-and-adapters.md#arc-sbx-a01-000250p01)
+
+#### ARC-SBX-A01-000250#M02
+
+**Read members.** `adapters/files/members.py` and `adapters/files/readers.py`
+
+Bind the actual edition and required companions. Limit stream use, retain borrowed lifetimes and report incomplete material before interpretation.
+
+[Contract ARC-SBX-A01-000250#P02](../04-SDK-and-extension-ports/01-Library-callers-and-adapters.md#arc-sbx-a01-000250p02)
+
+#### ARC-SBX-A01-000250#M03
+
+**Check a returned file.** `adapters/files/verification.py` and `adapters/files/writers.py`
+
+Write only the authorized representation and verify recipient material against independent positions. Report unpreserved features and shared reader limitations.
+
+[Contract ARC-SBX-A01-000250#P03](../04-SDK-and-extension-ports/01-Library-callers-and-adapters.md#arc-sbx-a01-000250p03)
+
+#### ARC-SBX-A01-000250#M04
+
+**Request a service.** `adapters/services.py`
+
+Invoke only the qualified service entry on scoped material with its budget and evidence terms. Return attributed results for the relevant domain decision.
+
+[Contract ARC-SBX-A01-000250#P04](../04-SDK-and-extension-ports/01-Library-callers-and-adapters.md#arc-sbx-a01-000250p04)
+
+## 3. Isolation, recovery and change
+
+The existing SDK, discovery markers, lazy exports and notebook loading illustrate several ways to locate a candidate. They cannot establish that the active kernel uses its resources. Compare a fresh reader, an old kernel and a changed source in `tests/sdk/test_loaded_origin.py`. In `tests/contracts/test_combinations.py` exercise all C rows of the composition matrix with optional packages physically absent where required.
+
+At `tests/universe/test_adapter_equivalence.py` require the same pinned order, ties and gaps from the local adapter and a second eligible service. Inject a changed designation mid-read. Compare `tests/books/test_cross_edition.py` with `tests/publication/test_lost_designation.py`. Omit a required national position everywhere, then lose the reply after a complete replacement. The first cannot pass by agreement of two omissions. The second requires inquiry before another release. `tests/adapters/test_reader_independence.py` challenges identical writer and reader mistakes.
+
+Backend choice remains bounded by the contract. A database-specific facility can remain inside a storage implementation. A replacement that cannot recover old decisions or that silently changes ordering cannot inherit the earlier offer. Retain qualified read-only use independently.

@@ -27,17 +27,23 @@ A direct QI-1 call consumes supplied values. A catalogue command can introduce d
 
 #### ARC-SBX-A01-000010#P01
 
+[Physical assignment ARC-SBX-A01-000010#M01](../05-Repository-architecture/02-Statistical-contracts-and-source-owners.md#arc-sbx-a01-000010m01)
+
 **Discover.** Accept a catalogue edition, available capabilities and a caller's scope. Return the eligible action, named input and output contracts and outstanding conditions. A discoverable family can still lack a callable member.
 
 Read [SI-01](../../../02-What/01-Stratbox/03-Operation-contracts/06-Finding-an-analytical-action.md#1-what-can-i-ask-for) with [Discovering a callable analytical action](../../../03-How/01-Stratbox/01-Discovery-and-preparation/17-Discovering-a-callable-analytical-action.md) · [Matching named inputs and outputs](../../../03-How/01-Stratbox/01-Discovery-and-preparation/18-Matching-named-inputs-and-outputs.md).
 
 #### ARC-SBX-A01-000010#P02
 
+[Physical assignment ARC-SBX-A01-000010#M02](../05-Repository-architecture/02-Statistical-contracts-and-source-owners.md#arc-sbx-a01-000010m02)
+
 **Prepare.** Bind the selected operation, input roles, release choices, precision, destinations, cost ceiling and permitted variation. Return the reviewed description or a scoped refusal. Include the difference if the effective terms change. A preview grants no effect.
 
 Read [AR-01](../../../02-What/01-Stratbox/03-Operation-contracts/01-Analytical-requests-and-result-scope.md#1-three-ways-to-ask) with [Preparing an analytical request](../../../03-How/01-Stratbox/01-Discovery-and-preparation/09-Preparing-an-analytical-request.md) · [Reviewing a request before work](../../../03-How/01-Stratbox/01-Discovery-and-preparation/19-Reviewing-a-request-before-work.md).
 
 #### ARC-SBX-A01-000010#P03
+
+[Physical assignment ARC-SBX-A01-000010#M03](../05-Repository-architecture/02-Statistical-contracts-and-source-owners.md#arc-sbx-a01-000010m03)
 
 **Invoke.** Accept the prepared description and effective authority. Recheck all bound conditions at use. Return the corresponding typed answer, failure or unresolved extent. A direct, supplied-value operation can finish here without acquiring a workspace.
 
@@ -49,17 +55,23 @@ Read [AR-01](../../../02-What/01-Stratbox/03-Operation-contracts/01-Analytical-r
 
 #### ARC-SBX-A01-000020#P01
 
+[Physical assignment ARC-SBX-A01-000020#M01](../05-Repository-architecture/02-Statistical-contracts-and-source-owners.md#arc-sbx-a01-000020m01)
+
 **Admit a route.** Take input and requested output positions, transformation and any same-position change. Return the admissible steps and missing qualifications. Taking a shorter route never erases a required interpretation.
 
 Read [SP-01](../../../02-What/01-Stratbox/04-Data-identity-and-reuse/01-Statistical-positions-and-permitted-routes.md#1-what-the-reader-has) with [Choosing a statistical route](../../../03-How/01-Stratbox/01-Discovery-and-preparation/16-Choosing-a-statistical-route.md).
 
 #### ARC-SBX-A01-000020#P02
 
+[Physical assignment ARC-SBX-A01-000020#M02](../05-Repository-architecture/02-Statistical-contracts-and-source-owners.md#arc-sbx-a01-000020m02)
+
 **Qualify a row.** Resolve a table's common descriptors and each row's changing dimensions, period, release, territory and coverage against dated references. Reject an ambiguous split. Keep unallocated source observations available within their own scope.
 
 Read [CR-01](../../../02-What/01-Stratbox/04-Data-identity-and-reuse/02-Compact-records-and-detached-extracts.md#1-two-tables-one-family) with [Preparing compact records](../../../03-How/01-Stratbox/03-Interpretation-and-alignment/02-Preparing-compact-records.md) · [Resolving territories and reporting rows](../../../03-How/01-Stratbox/03-Interpretation-and-alignment/03-Resolving-territories-and-reporting-rows.md).
 
 #### ARC-SBX-A01-000020#P03
+
+[Physical assignment ARC-SBX-A01-000020#M03](../05-Repository-architecture/02-Statistical-contracts-and-source-owners.md#arc-sbx-a01-000020m03)
 
 **Match operands.** Compare economic meaning, time support, revision basis, unit, scale, precision, population and permitted use. Return an explicit correspondence with conversions and remaining gaps. Equal amounts cannot establish a match.
 
@@ -73,11 +85,15 @@ Read [YC-01](../../../02-What/01-Stratbox/04-Data-identity-and-reuse/21-Matching
 
 #### ARC-SBX-A01-000030#P01
 
+[Physical assignment ARC-SBX-A01-000030#M01](../05-Repository-architecture/02-Statistical-contracts-and-source-owners.md#arc-sbx-a01-000030m01)
+
 **Calculate an increment.** Take the fixed QI-1 period, series, two required positions or first-quarter reset, and sign rule. Establish disclosure restrictions before describing errors. Return the exact difference in base units, qualification and selected evidence, or one non-numeric disposition. No network, publication or implicit latest query.
 
 Read [QI-01](../../../02-What/01-Stratbox/01-Statistical-objects/01-Quarterly-increment.md#1-one-series-one-year-one-quarter) with [Calculating one quarter from a fixed selection](../../../03-How/01-Stratbox/04-Integration-and-calculation/02-Selected-quarter-calculation.md).
 
 #### ARC-SBX-A01-000030#P02
+
+[Physical assignment ARC-SBX-A01-000030#M02](../05-Repository-architecture/02-Statistical-contracts-and-source-owners.md#arc-sbx-a01-000030m02)
 
 **Explain a revision.** Take two independently qualified calculations and their selection histories. Separate changes to the earlier close, later close and basis. Without a bridge, return two labeled readings and the limit on attribution.
 

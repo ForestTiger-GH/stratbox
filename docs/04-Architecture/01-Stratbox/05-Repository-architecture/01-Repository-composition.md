@@ -82,3 +82,9 @@ Each Python project has `tests/`. For each assigned Python module `x/y.py` relat
 Start with a supplied cumulative 100 and 260 in the same unit, period definition and vintage. Require 160 as a separate increment. Repeat under a host, then remove the reference material needed for a different operation. That removal cannot invalidate the closed subtraction. Now ask for a workbook through a service. Lose the reply after possible placement, remove the initiating client and change the selected supplier. Require the original attempt and inquiry owner before any repeat. A successful calculation, fresh provider and visible file together still cannot prove which act committed.
 
 **BOUNDED_OPEN.** The release owner may select a compatible installer, application storage implementation or process isolation technology within the named contracts. Require clean-origin comparison, loss and recovery trials, comparable result and cost, and evidence that old rights cannot silently survive withdrawal. A missing owner, altered import boundary, new authoritative store, unsupported move or missing inquiry route reopens the corresponding allocation. Hold the affected use until resolved. These are design checks. Evidence for an actual delivery must come from that delivery.
+
+## Locate a module
+
+- [Which modules decide what an observation means?](02-Statistical-contracts-and-source-owners.md)
+- [Where do methods, estimates and executions separate?](03-Methods-models-and-execution.md)
+- [How does an analytical selection reach a reader?](04-Editions-products-and-adapters.md)

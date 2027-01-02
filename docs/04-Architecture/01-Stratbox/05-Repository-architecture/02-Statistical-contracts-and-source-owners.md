@@ -1,0 +1,285 @@
+# Which modules decide what an observation means?
+
+**The statistical package accepts a closed question without opening a store. Source interpreters must establish the same position contract before their readings can take that route.**
+
+Proposed physical architecture, edition 1. Apply the [composition rules](01-Repository-composition.md). Unless stated otherwise, module paths below start at `stratbox/src/stratbox/`. A physical assignment identifies who realizes an operation. The linked port and its bindings govern use.
+
+## Contents
+
+1. Package boundary and material.
+2. Modules and decision rights.
+3. Isolation, recovery and change.
+
+## 1. Package boundary and material
+
+**FIXED.** The `stratbox` project grants its root `pyproject.toml` and `MANIFEST.in` the C inventory only. Use explicit package and resource membership. The present package finder already restricts its namespace but the source tree nests forecast work and the SDK reaches into that implementation. The target C entry exports statistical calls through `sdk/session.py`. It has no forecast shim. A joint caller supplies an explicit selection. The separate forecast entry retains its own history.
+
+The `contracts/` directory adds `operation.json` for role, ports, budget and results, `position.json` for quantity, qualification and permitted transformations, and `selection.json` for retained factual evidence crossing the package boundary. The request owner controls operation terms. The position owner controls the second contract. Universe controls the selection envelope. A pure supplied call needs the applicable value contracts only. An independent example resides at project `examples/quarter.py`. It consumes the public entry, with no startup side effects required from the example itself.
+
+`positions/` admits values and imports no domain. `issues/` owns time, occurrence and the publisher catalogue. `domains/` can depend on position and issue value contracts. It receives files, dated references and prior choices through declared input ports. Network acquisition, policy to grant access and replacement of a published result belong outside the interpreters. An interpreter can submit an issue question but cannot install a new current choice. `requests/` consumes the contracts and selected operation through an injected entry. Avoid an import cycle between discovery and the operations discovered.
+
+Keep the public source grouping by issuer, separately recording the economy covered. Under `domains/russia/` the exact issuer directories are `cbr`, `domrf`, `fns`, `frank_rg`, `mineconomy`, `minfin`, `moex` and `rosstat`. Under `domains/world/` include `jpmorgan`. Each has `source.json` for identity, coverage, release checks, material roles and eligible operations. `issues/observations.py` consumes those declarations. For a monitoring-only offer the eligible set ends at observation. The presence of a directory never promises a statistical series. Bounded readers for each declared file family enter through the file adapter.
+
+Keep common dated inputs under `resources/reference/`. The bank set contains `banks/manifest.json`, `banks/aliases.csv`, `banks/selections.csv` and `banks/official.xlsx`. Geography contains `geography/manifest.json`, `geography/territories.csv`, `geography/aliases.csv`, `geography/transitions.csv` and `geography/regional.json`. Industry contains `okved2/manifest.json`, `okved2/data.csv`, `okved2/structure.csv` and `okved2/meta.csv`. Preserve source, issue, precision, coverage and mapping alternatives inside each versioned set. A flattened selection file must distinguish the earlier selection families. A new copy with the same filename cannot replace evidence for a historical answer.
+
+Inside `domains/russia/cbr/` use `forms/formN.csv` for N in 101, 102, 123, 135, 802 and 805. Use `sors/crosswalk_manifest.json`, `sors/atom_class_edges.csv`, `sors/legacy_atoms.csv` and `sors/legacy_node_membership.csv` for the dated sector bridge. Compare each set independently against its required membership and source identities. These are domain definitions. Incoming reports remain external materials.
+
+## 2. Modules and decision rights
+
+### Analytical request boundary
+
+[Logical element ARC-SBX-A01-000010](../01-Library-boundaries/01-Analytical-requests-and-values.md#arc-sbx-a01-000010)
+
+#### ARC-SBX-A01-000010#M01
+
+**Discover.** `requests/catalogue.py`
+
+Match the requested capability to the named input and return roles visible to this caller. Preserve the difference between a listed family and an invocable operation.
+
+[Contract ARC-SBX-A01-000010#P01](../01-Library-boundaries/01-Analytical-requests-and-values.md#arc-sbx-a01-000010p01)
+
+#### ARC-SBX-A01-000010#M02
+
+**Prepare.** `requests/terms.py`
+
+Freeze the selected question, choices and effect limits before planning. Return a changed term to its caller for a fresh decision.
+
+[Contract ARC-SBX-A01-000010#P02](../01-Library-boundaries/01-Analytical-requests-and-values.md#arc-sbx-a01-000010p02)
+
+#### ARC-SBX-A01-000010#M03
+
+**Invoke.** `requests/invoke.py`
+
+Recheck the sealed call against the active grant. Route an independent calculation directly and expose a separate uncertain outcome when a commissioned action loses contact.
+
+[Contract ARC-SBX-A01-000010#P03](../01-Library-boundaries/01-Analytical-requests-and-values.md#arc-sbx-a01-000010p03)
+
+### Statistical position contract
+
+[Logical element ARC-SBX-A01-000020](../01-Library-boundaries/01-Analytical-requests-and-values.md#arc-sbx-a01-000020)
+
+#### ARC-SBX-A01-000020#M01
+
+**Admit a route.** `positions/routes.py`
+
+Classify every requested material transition and repeat the check on a same-stage substitution. Reject a shortcut that would discard a required interpretation.
+
+[Contract ARC-SBX-A01-000020#P01](../01-Library-boundaries/01-Analytical-requests-and-values.md#arc-sbx-a01-000020p01)
+
+#### ARC-SBX-A01-000020#M02
+
+**Qualify a row.** `positions/rows.py` and `positions/references.py`
+
+Join common table terms to row dimensions and dated correspondences. Keep an unresolved split with the source population pending supporting evidence.
+
+[Contract ARC-SBX-A01-000020#P02](../01-Library-boundaries/01-Analytical-requests-and-values.md#arc-sbx-a01-000020p02)
+
+#### ARC-SBX-A01-000020#M03
+
+**Match operands.** `positions/match.py`
+
+Compare quantity, time support, revision bridge, population and scale before permitting conversion. Carry rounding bounds through a supported match.
+
+[Contract ARC-SBX-A01-000020#P03](../01-Library-boundaries/01-Analytical-requests-and-values.md#arc-sbx-a01-000020p03)
+
+### Quarter evaluator
+
+[Logical element ARC-SBX-A01-000030](../01-Library-boundaries/01-Analytical-requests-and-values.md#arc-sbx-a01-000030)
+
+#### ARC-SBX-A01-000030#M01
+
+**Calculate an increment.** `analysis/quarter.py`
+
+Own the entire disposition of the supplied increment, including the reset, compatible closes, sign, limits and permitted diagnostic. Accept values only.
+
+[Contract ARC-SBX-A01-000030#P01](../01-Library-boundaries/01-Analytical-requests-and-values.md#arc-sbx-a01-000030p01)
+
+#### ARC-SBX-A01-000030#M02
+
+**Explain a revision.** `analysis/quarter_revisions.py`
+
+Compare two complete quarter answers against their earlier and later closes. Refuse an attribution that requires an absent bridge.
+
+[Contract ARC-SBX-A01-000030#P02](../01-Library-boundaries/01-Analytical-requests-and-values.md#arc-sbx-a01-000030p02)
+
+### Publisher and issue catalogue
+
+[Logical element ARC-SBX-A01-000040](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000040)
+
+#### ARC-SBX-A01-000040#M01
+
+**Identify.** `issues/identity.py`
+
+Classify the occurrence against the issuer declaration and geographic coverage. Keep the delivery occurrence separate from a release.
+
+[Contract ARC-SBX-A01-000040#P01](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000040p01)
+
+#### ARC-SBX-A01-000040#M02
+
+**Select.** `issues/selection.py`
+
+Resolve admissible editions at the participant cutoff with retained selection evidence. Preserve tied incompatible choices for inquiry.
+
+[Contract ARC-SBX-A01-000040#P02](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000040p02)
+
+#### ARC-SBX-A01-000040#M03
+
+**Observe.** `issues/observations.py`
+
+Interpret a dated visit and the prior observed state. Report unobserved intervals and identify distinct notice intentions without sending them.
+
+[Contract ARC-SBX-A01-000040#P03](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000040p03)
+
+#### ARC-SBX-A01-000040#M04
+
+**Trace impact.** `issues/impact.py`
+
+Walk declared uses from the changed occurrence through selections and quotations. Mark breaks where the consumer history cannot be recovered.
+
+[Contract ARC-SBX-A01-000040#P04](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000040p04)
+
+### Supplied report reader
+
+[Logical element ARC-SBX-A01-000050](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000050)
+
+#### ARC-SBX-A01-000050#M01
+
+**Recognize supply.** `domains/russia/frank_rg/issues.py`
+
+Distinguish a repeat, competing report and supported correction before admitting sheet membership.
+
+[Contract ARC-SBX-A01-000050#P01](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000050p01)
+
+#### ARC-SBX-A01-000050#M02
+
+**Read the comparison.** `domains/russia/frank_rg/balances.py`
+
+Read dated retail balances under a fixed regional population. Exclude an unmatched side from the comparable difference.
+
+[Contract ARC-SBX-A01-000050#P02](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000050p02)
+
+#### ARC-SBX-A01-000050#M03
+
+**Specify a delivery.** `domains/russia/frank_rg/archive.py`
+
+Name the ordered original occurrences and related destinations owed for a delivery. Reopen membership on correction.
+
+[Contract ARC-SBX-A01-000050#P03](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000050p03)
+
+### Banking statistics interpreter
+
+[Logical element ARC-SBX-A01-000060](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000060)
+
+#### ARC-SBX-A01-000060#M01
+
+**Network and credit.** `domains/russia/cbr/offices.py` and `domains/russia/cbr/credit.py`
+
+Resolve office counts against dated institutions and places. In credit and funding separate stocks, monthly flows, rates, currencies and population before aggregation.
+
+[Contract ARC-SBX-A01-000060#P01](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000060p01)
+
+#### ARC-SBX-A01-000060#M02
+
+**Reporting forms.** `domains/russia/cbr/reporting.py`
+
+Select the effective form model and entity scope. Derive account windows, signs and expected positions independently of workbook output.
+
+[Contract ARC-SBX-A01-000060#P02](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000060p02)
+
+#### ARC-SBX-A01-000060#M03
+
+**Project finance.** `domains/russia/cbr/escrow.py`
+
+Bind the survey vintage, population and history bridge. Exclude a definition break from an unqualified change.
+
+[Contract ARC-SBX-A01-000060#P03](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000060p03)
+
+#### ARC-SBX-A01-000060#M04
+
+**Regional credit.** `domains/russia/cbr/regional.py`
+
+Apply the applicable sector crosswalk and common comparison budget. Preserve observed totals and the residual of each eligible reconstruction.
+
+[Contract ARC-SBX-A01-000060#P04](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000060p04)
+
+### Enterprise register interpreter
+
+[Logical element ARC-SBX-A01-000070](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000070)
+
+#### ARC-SBX-A01-000070#M01
+
+**Read a register.** `domains/russia/fns/register.py`
+
+Fix the actual legal-entity or small-business snapshot. Validate the population counted against its reported breakdown.
+
+[Contract ARC-SBX-A01-000070#P01](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000070p01)
+
+#### ARC-SBX-A01-000070#M02
+
+**Compare and return.** `domains/russia/fns/comparison.py`
+
+Qualify a source date mapped to a reporting period and the historical population. Return an explicit missing denominator.
+
+[Contract ARC-SBX-A01-000070#P02](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000070p02)
+
+### Fiscal statement interpreter
+
+[Logical element ARC-SBX-A01-000080](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000080)
+
+#### ARC-SBX-A01-000080#M01
+
+**Qualify a statement.** `domains/russia/minfin/statements.py`
+
+Read the line, cash basis, scope, deposit and valuation with its own currency date. Separate conversion from new spending.
+
+[Contract ARC-SBX-A01-000080#P01](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000080p01)
+
+#### ARC-SBX-A01-000080#M02
+
+**Reconcile an interval.** `domains/russia/minfin/intervals.py`
+
+Check resets, eligible closes and components. Preserve unexplained movement when reconciling stocks to flows.
+
+[Contract ARC-SBX-A01-000080#P02](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000080p02)
+
+#### ARC-SBX-A01-000080#M03
+
+**Supply a fiscal view.** `domains/russia/minfin/overview.py`
+
+Provide independent national positions and basis-specific captions. Reject a cumulative label on a period movement.
+
+[Contract ARC-SBX-A01-000080#P03](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000080p03)
+
+### Economic and population interpreter
+
+[Logical element ARC-SBX-A01-000090](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000090)
+
+#### ARC-SBX-A01-000090#M01
+
+**Read economic indicators.** `domains/russia/rosstat/economy.py`
+
+Qualify each economic series, index base, publication cell and reference period. Distinguish same-date observations across editions.
+
+[Contract ARC-SBX-A01-000090#P01](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000090p01)
+
+#### ARC-SBX-A01-000090#M02
+
+**Resolve population.** `domains/russia/rosstat/population.py`
+
+Resolve the effective locality map and actual denominator available at the cutoff. Keep reconstruction inputs and estimates distinct from counts.
+
+[Contract ARC-SBX-A01-000090#P02](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000090p02)
+
+#### ARC-SBX-A01-000090#M03
+
+**Carry a replacement.** `domains/russia/rosstat/replacement.py`
+
+Construct the compact table and identify changed positions. Return affected dependent periods without rewriting their earlier selections.
+
+[Contract ARC-SBX-A01-000090#P03](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000090p03)
+
+## 3. Isolation, recovery and change
+
+At project `tests/contracts/test_position_examples.py` compare a direct quarter with a report-derived selection under the same evidence. Change only the bank correspondence or historical classification and require a scoped difference. `tests/domains/test_source_inventory.py` checks all nine issuer declarations, six form models, the complete sector and reference sets, and a missing companion. `tests/domains/test_issue_history.py` changes availability while keeping bytes fixed. Preserve the former cutoff result and challenge all derived notices.
+
+The current tree separates bank, industry, geography, form and crosswalk resources and declares distinct package-data rules. Keep the identity distinctions. Reorganizing a reference is admissible only with a membership comparison and historical correspondence. A path-only translation cannot establish continuity. Release owners may vary internal indexing within this test. New issuers require an explicit declaration, supported material route and an owner for any new interpretation.
