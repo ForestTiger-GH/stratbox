@@ -59,6 +59,8 @@ In 2013–2016 the Arkhangelsk position excluding Nenets belongs to the regional
 
 For 2012 and all six operational issues require the published subject entries in the municipal material. For the 2013–2017 bulletins take Table 4 closing G on each of the all-persons, urban and rural sheets. Require aligned occupied positions with the same subject and perimeter at each. The 2013 Table 4 member carries suffix 12. Verify the actual closing date, title and issue. Never derive the reporting year from that suffix alone.
 
+For an independent country role in a 2013–2024 regional table require the actual full-country control, with the correct date, population and exclusions, in the same applicable source columns. Distinguish district and partial-country controls by heading and scope. Check the source authority for the published national position independently of subject coverage. For 2012 and the operational channel the subject headings on their own establish no country reading. A separate national claim needs its own qualified source.
+
 For 2018–2024 use Table 1 B–D for January and E–G for the previous-year mean, each in total, urban, rural order. Check actual year in the bulletin title as well in 2022–2024. On municipal sheets require any code before the name and the three population values after it. Require independent [header, coordinate and unit support](../01-Issue-and-revision-selection/03-LLD-SBX-A01-000070-Publisher-and-table-scope.md#lld-sbx-a01-000070r03). Hold a shifted component, unknown code heading, changed date or unexplained unit. A rounded figure in thousands cannot establish an exact number of persons by multiplication alone.
 
 ## 4. Establish dependence
