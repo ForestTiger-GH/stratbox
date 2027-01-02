@@ -147,3 +147,7 @@ If a notebook subtraction differs from the calculated flow, [check the working p
 [Choose the statistical route](01-Discovery-and-preparation/16-Choosing-a-statistical-route.md) and [prepare compact records](03-Interpretation-and-alignment/02-Preparing-compact-records.md). [Resolve a territory and its reporting perimeter](03-Interpretation-and-alignment/03-Resolving-territories-and-reporting-rows.md) before [matching observations across sources](03-Interpretation-and-alignment/04-Matching-statistical-operands.md).
 
 [Admit a Universe edition](04-Integration-and-calculation/07-Admitting-a-Universe-edition.md), [check a reading across engines](04-Integration-and-calculation/08-Reading-one-Universe-edition-across-engines.md) and [recover a shared publication decision](06-Edition-and-delivery/10-Publishing-and-recovering-a-Universe-edition.md). A direct report from qualified records can bypass integration.
+
+### Repeat or hand over an analysis
+
+[Reopen a notebook result](05-Execution-and-evidence/12-Working-in-and-handing-over-a-notebook.md) and [identify work that may be shared](05-Execution-and-evidence/13-Reusing-and-sharing-analytical-work.md). [Compare a supplied table with an integrated selection](04-Integration-and-calculation/09-Comparing-a-supplied-and-an-integrated-selection.md) before [repeating the agreed calculation](05-Execution-and-evidence/14-Repeating-a-calculation-independently.md). [Report what the comparison actually established](08-Recipient-verification/09-Reporting-a-reproduction-check.md).
