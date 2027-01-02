@@ -1,0 +1,299 @@
+# Where can the host run without a desktop?
+
+**An Engine installation can accept an obligation and answer for it after every client has left. The authority must be recoverable independently of the user interface.**
+
+Proposed physical architecture, edition 1. Apply the [composition rules](../../01-Stratbox/05-Repository-architecture/01-Repository-composition.md). Unless stated otherwise, module paths below start at `stratbox-engine/src/stratbox_engine/`. A physical assignment identifies who realizes an operation. The linked port and its bindings govern use.
+
+## Contents
+
+1. Package boundary and material.
+2. Modules and decision rights.
+3. Isolation, recovery and change.
+
+## 1. Package boundary and material
+
+**FIXED.** The `stratbox-engine` project owns `src/stratbox_engine/` and its independent `pyproject.toml`. `composition/foreground.py` is the public foreground factory exported at the package entry. `__main__.py` is the independent Web host entry. `appdock/manifest.json` at the project root names `composition/managed.py` for the managed host role. Each entry passes through `composition/authority.py`. `composition/worker.py` is the supervised worker entry for an already admitted obligation. It has no authority to open intake. The current Windows composition binds local stores and execution services within an application bootstrap. Reusing that bootstrap for a host would make a user's runtime a prerequisite for another client's recovery.
+
+Under `contracts/` the Engine owns `participant.json` for common application requests, responses, inquiry and continuity, `managed.json` for managed activation and attachment, `web.json` for browser and machine participation, `worker.json` for attempts and reports, `continuity.json` for the ordered store, `mandate.json` for grants and `exposure.json` for cumulative release. `service.json` is the caller profile. `contracts/examples/` contains `participant.json`, `managed.json` and `web.json` with accepted and rejected examples for each respective channel. The examples are versioned with their contracts. W and A take bounded projections. A machine participant uses the published Web profile and the common participant terms.
+
+`resources/profiles/foreground.json`, `resources/profiles/web.json` and `resources/profiles/managed.json` declare required capabilities, supported lifetimes and absence cases. `resources/site/index.html`, `resources/site/client.js` and `resources/site/style.css` provide the browser surface. Site resources can present a result only through the current session. A static copy cannot act for the host. `transport/network.py` binds the authorized network endpoint for Web clients. `transport/managed.py` binds the second managed installation. `transport/local.py` is a local call adapter. Each reaches the same admission, inquiry, session and disclosure decisions.
+
+`composition/` wires the selected scope and grants. `cases/`, `investigation/` and `watches/` use explicit decision and time contracts. `workers/` asks `participants/statistics.py` or `participants/forecast.py` to bind selected public entries. `participants/review.py` supplies the conditional history interface required by an attached Forecast authority. `services/selection.py`, `services/placement.py` and `services/activation.py` select an optional provider. `continuity/` cannot import a UI or a task implementation. `identity/` and `disclosure/` supply current guards at each effect point. `browser/` and `transport/` can ask for authorized observations and actions. They cannot write decision records directly.
+
+The operational root is granted outside the repository. Its `decisions/` retains the authoritative order, `attempts/` and `reservations/` retain recoverable obligations, `evidence/` holds protected references and `recovery/` receives isolated candidate restores. These are storage roles under one decision boundary. A transactional deployment maps them to corresponding partitions. Independent file writes cannot satisfy a joint decision. Attachments, domain selections and external effects retain their own custodians. Reject durable operations when the selected store lacks a required guarantee.
+
+## 2. Modules and decision rights
+
+### Application composition
+
+[Logical element ARC-SBX-A01-000350](../01-Host-and-client-topology/01-Application-authority-and-placement.md#arc-sbx-a01-000350)
+
+#### ARC-SBX-A01-000350#M01
+
+**Open an authority.** `composition/authority.py` and `composition/profiles.py`
+
+Select effective scope, profile, history and fencing evidence at startup. Hold overlapping exclusive work when an earlier writer may still act.
+
+[Contract ARC-SBX-A01-000350#P01](../01-Host-and-client-topology/01-Application-authority-and-placement.md#arc-sbx-a01-000350p01)
+
+#### ARC-SBX-A01-000350#M02
+
+**Attach.** `composition/attachment.py`
+
+Offer the actual authority, compatibility and inquiry scope on the selected channel. Verify a separate installation for managed attachment.
+
+[Contract ARC-SBX-A01-000350#P02](../01-Host-and-client-topology/01-Application-authority-and-placement.md#arc-sbx-a01-000350p02)
+
+#### ARC-SBX-A01-000350#M03
+
+**Close.** `composition/shutdown.py`
+
+Quiesce intake and inventory accepted obligations, outstanding writers and recovery points before ending this authority. Treat client departure separately.
+
+[Contract ARC-SBX-A01-000350#P03](../01-Host-and-client-topology/01-Application-authority-and-placement.md#arc-sbx-a01-000350p03)
+
+### Request authority
+
+[Logical element ARC-SBX-A01-000360](../02-Application-services/01-Case-admission-and-delegation.md#arc-sbx-a01-000360)
+
+#### ARC-SBX-A01-000360#M01
+
+**Admit.** `cases/admission.py`
+
+Bind one disposition to reviewed terms and the effective mandate. Preserve the dispatch obligation in the same durable decision as acceptance.
+
+[Contract ARC-SBX-A01-000360#P01](../02-Application-services/01-Case-admission-and-delegation.md#arc-sbx-a01-000360p01)
+
+#### ARC-SBX-A01-000360#M02
+
+**Inquire.** `cases/inquiry.py`
+
+Resolve an original intention across attempts and report the supported interval and gaps. Reading an unknown reference cannot submit it.
+
+[Contract ARC-SBX-A01-000360#P02](../02-Application-services/01-Case-admission-and-delegation.md#arc-sbx-a01-000360p02)
+
+#### ARC-SBX-A01-000360#M03
+
+**Resume a case.** `cases/resumption.py`
+
+Rebuild the authorized conversation, individual cursor and pending decisions. Apply the disclosure decision to the resumed view.
+
+[Contract ARC-SBX-A01-000360#P03](../02-Application-services/01-Case-admission-and-delegation.md#arc-sbx-a01-000360p03)
+
+#### ARC-SBX-A01-000360#M04
+
+**Close intake for an intention.** `cases/exclusion.py`
+
+Order an authorized intake closure against admission of that intention. Preserve the undertaking if it already won.
+
+[Contract ARC-SBX-A01-000360#P04](../02-Application-services/01-Case-admission-and-delegation.md#arc-sbx-a01-000360p04)
+
+### Investigation controller
+
+[Logical element ARC-SBX-A01-000370](../02-Application-services/01-Case-admission-and-delegation.md#arc-sbx-a01-000370)
+
+#### ARC-SBX-A01-000370#M01
+
+**Bind discretion.** `investigation/scope.py`
+
+Bind permitted inquiry steps, cost, consequences and stop conditions. Require fresh authority to widen the objective.
+
+[Contract ARC-SBX-A01-000370#P01](../02-Application-services/01-Case-admission-and-delegation.md#arc-sbx-a01-000370p01)
+
+#### ARC-SBX-A01-000370#M02
+
+**Request input.** `investigation/questions.py`
+
+Record the exact outstanding question and eligible respondent. Resume only the branch supported by the returned answer.
+
+[Contract ARC-SBX-A01-000370#P02](../02-Application-services/01-Case-admission-and-delegation.md#arc-sbx-a01-000370p02)
+
+#### ARC-SBX-A01-000370#M03
+
+**Close or derive.** `investigation/closure.py`
+
+End the discretionary scope, retain prior obligations and bound any reusable procedure by demonstrated evidence.
+
+[Contract ARC-SBX-A01-000370#P03](../02-Application-services/01-Case-admission-and-delegation.md#arc-sbx-a01-000370p03)
+
+### Watch coordinator
+
+[Logical element ARC-SBX-A01-000380](../02-Application-services/01-Case-admission-and-delegation.md#arc-sbx-a01-000380)
+
+#### ARC-SBX-A01-000380#M01
+
+**Register or move.** `watches/schedule.py`
+
+Assign clock, windows, subscribers and responsibility across transfer. Preserve uncovered periods when a schedule moves.
+
+[Contract ARC-SBX-A01-000380#P01](../02-Application-services/01-Case-admission-and-delegation.md#arc-sbx-a01-000380p01)
+
+#### ARC-SBX-A01-000380#M02
+
+**Classify a visit.** `watches/coverage.py`
+
+Compare visit and return times against the due interval. Carry late, missed and unobservable portions through later success.
+
+[Contract ARC-SBX-A01-000380#P02](../02-Application-services/01-Case-admission-and-delegation.md#arc-sbx-a01-000380p02)
+
+#### ARC-SBX-A01-000380#M03
+
+**Order follow-up.** `watches/followup.py`
+
+Order subscriber-specific consequences against an attributed observation. Retain the observation through notice failure or a changed destination.
+
+[Contract ARC-SBX-A01-000380#P03](../02-Application-services/01-Case-admission-and-delegation.md#arc-sbx-a01-000380p03)
+
+### Worker supervisor
+
+[Logical element ARC-SBX-A01-000390](../03-State-and-worker-boundaries/01-Job-control-and-continuity.md#arc-sbx-a01-000390)
+
+#### ARC-SBX-A01-000390#M01
+
+**Dispatch.** `workers/dispatch.py` and `workers/capacity.py`
+
+Claim an admitted obligation under current authority. Reserve shared capacity, check remaining limits and bind an attempt before dispatch.
+
+[Contract ARC-SBX-A01-000390#P01](../03-State-and-worker-boundaries/01-Job-control-and-continuity.md#arc-sbx-a01-000390p01)
+
+#### ARC-SBX-A01-000390#M02
+
+**Stop and settle.** `workers/withdrawal.py`
+
+Order a scoped stop against completion and outstanding obligations. Keep effects open and preserve work still owed to another consumer.
+
+[Contract ARC-SBX-A01-000390#P02](../03-State-and-worker-boundaries/01-Job-control-and-continuity.md#arc-sbx-a01-000390p02)
+
+#### ARC-SBX-A01-000390#M03
+
+**Contain blocked work.** `workers/containment.py`
+
+Retain the first failed prerequisite, protected partial results, remaining budget and conditions for continuation.
+
+[Contract ARC-SBX-A01-000390#P03](../03-State-and-worker-boundaries/01-Job-control-and-continuity.md#arc-sbx-a01-000390p03)
+
+#### ARC-SBX-A01-000390#M04
+
+**Return an outcome.** `workers/report.py`
+
+Validate attribution and active attempt before accepting a result. Record late effects separately from job completion.
+
+[Contract ARC-SBX-A01-000390#P04](../03-State-and-worker-boundaries/01-Job-control-and-continuity.md#arc-sbx-a01-000390p04)
+
+### Application continuity store
+
+[Logical element ARC-SBX-A01-000400](../03-State-and-worker-boundaries/01-Job-control-and-continuity.md#arc-sbx-a01-000400)
+
+#### ARC-SBX-A01-000400#M01
+
+**Order a change.** `continuity/order.py` and `continuity/store.py`
+
+Condition decision, state, grant, reservation and required follow-up on one effective order. Recover an existing disposition on an eligible repeat.
+
+[Contract ARC-SBX-A01-000400#P01](../03-State-and-worker-boundaries/01-Job-control-and-continuity.md#arc-sbx-a01-000400p01)
+
+#### ARC-SBX-A01-000400#M02
+
+**Restore or transfer.** `continuity/recovery.py`
+
+Verify independent recovery authority, restore a consistent isolated interval and establish exclusion of old actors before enabling conflicting work.
+
+[Contract ARC-SBX-A01-000400#P02](../03-State-and-worker-boundaries/01-Job-control-and-continuity.md#arc-sbx-a01-000400p02)
+
+#### ARC-SBX-A01-000400#M03
+
+**Read or import history.** `continuity/history.py`
+
+Return permitted records, missing intervals and remaining references. Identify imported user history separately from effective decisions.
+
+[Contract ARC-SBX-A01-000400#P03](../03-State-and-worker-boundaries/01-Job-control-and-continuity.md#arc-sbx-a01-000400p03)
+
+#### ARC-SBX-A01-000400#M04
+
+**Retire.** `continuity/retirement.py`
+
+Order the end of intake, assign surviving duties and record inquiry terms. Preserve missing history across a successful transfer.
+
+[Contract ARC-SBX-A01-000400#P04](../03-State-and-worker-boundaries/01-Job-control-and-continuity.md#arc-sbx-a01-000400p04)
+
+### Session and mandate authority
+
+[Logical element ARC-SBX-A01-000410](../04-Web-and-session-ports/01-Sessions-and-permitted-views.md#arc-sbx-a01-000410)
+
+#### ARC-SBX-A01-000410#M01
+
+**Establish a session.** `identity/session.py`
+
+Verify authority, participant, capacity, workspace, applicable client and term. Require a separately established mandate for recovery.
+
+[Contract ARC-SBX-A01-000410#P01](../04-Web-and-session-ports/01-Sessions-and-permitted-views.md#arc-sbx-a01-000410p01)
+
+#### ARC-SBX-A01-000410#M02
+
+**Authorize at use.** `identity/authorization.py`
+
+Test the exact act, object, purpose, audience and acting chain against the current grant at the deciding event. Decline an unsupported downstream guarantee.
+
+[Contract ARC-SBX-A01-000410#P02](../04-Web-and-session-ports/01-Sessions-and-permitted-views.md#arc-sbx-a01-000410p02)
+
+#### ARC-SBX-A01-000410#M03
+
+**End or narrow.** `identity/revocation.py`
+
+Order changes of right against uses and invalidate affected contexts. Preserve authorized evidence of earlier disclosures.
+
+[Contract ARC-SBX-A01-000410#P03](../04-Web-and-session-ports/01-Sessions-and-permitted-views.md#arc-sbx-a01-000410p03)
+
+### Disclosure authority
+
+[Logical element ARC-SBX-A01-000420](../04-Web-and-session-ports/01-Sessions-and-permitted-views.md#arc-sbx-a01-000420)
+
+#### ARC-SBX-A01-000420#M01
+
+**Select permitted material.** `disclosure/selection.py`
+
+Apply visibility before counts, rank or pagination. Present the actual candidate response, including indirect signals, to the exposure check.
+
+[Contract ARC-SBX-A01-000420#P01](../04-Web-and-session-ports/01-Sessions-and-permitted-views.md#arc-sbx-a01-000420p01)
+
+#### ARC-SBX-A01-000420#M02
+
+**Release.** `disclosure/release.py`
+
+Reserve cumulative exposure against prior and concurrent answers. Revalidate that reservation at the actual release and preserve possible exposure after loss.
+
+[Contract ARC-SBX-A01-000420#P02](../04-Web-and-session-ports/01-Sessions-and-permitted-views.md#arc-sbx-a01-000420p02)
+
+### Browser interface
+
+[Logical element ARC-SBX-A01-000430](../04-Web-and-session-ports/01-Sessions-and-permitted-views.md#arc-sbx-a01-000430)
+
+#### ARC-SBX-A01-000430#M01
+
+**Enter or refresh.** `browser/context.py`
+
+Bind site and session on access or refresh. Conceal a prior view through an unresolved change of host or capacity.
+
+[Contract ARC-SBX-A01-000430#P01](../04-Web-and-session-ports/01-Sessions-and-permitted-views.md#arc-sbx-a01-000430p01)
+
+#### ARC-SBX-A01-000430#M02
+
+**Interact.** `browser/actions.py`
+
+Submit an eligible interaction or ask about the original disposition. Preserve request identity through activity, withdrawal and late responses.
+
+[Contract ARC-SBX-A01-000430#P02](../04-Web-and-session-ports/01-Sessions-and-permitted-views.md#arc-sbx-a01-000430p02)
+
+#### ARC-SBX-A01-000430#M03
+
+**Leave.** `browser/departure.py`
+
+Distinguish closing a tab from ending a session. Explain surviving work and the scope of any remaining access.
+
+[Contract ARC-SBX-A01-000430#P03](../04-Web-and-session-ports/01-Sessions-and-permitted-views.md#arc-sbx-a01-000430p03)
+
+## 3. Isolation, recovery and change
+
+Use `tests/contracts/test_without_desktop.py` to remove W and the UI runtime entirely. Submit in a browser, withdraw where supported, inquire from a machine participant, close the browser and reconnect with a restricted grant. In `tests/contracts/test_managed_pair.py` distinguish two installations from two surfaces of one installation. Remove the Web offer and require Android refusal. Use `tests/contracts/test_shared_history.py` to race both offers on one intention. Reconnecting cannot double dispatch.
+
+In `tests/continuity/test_fenced_restore.py` interrupt acceptance before dispatch and restore a decision interval with an old writer still active. In `tests/disclosure/test_parallel_views.py` combine two individually innocuous replies. Release requires the combined authorization even across different clients. A different scheduler or durable store is bounded by the promised inquiry horizon, ordering, exclusion and recovery cases. A host without those capabilities must publish a narrower offer.

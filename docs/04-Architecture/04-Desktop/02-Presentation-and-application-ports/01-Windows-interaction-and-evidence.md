@@ -27,17 +27,23 @@ Confine live control updates and focus to the interface thread. Resolve slow ope
 
 #### ARC-SBX-A01-000450#P01
 
+[Physical assignment ARC-SBX-A01-000450#M01](../04-Client-layout/01-Windows-activation-and-local-state.md#arc-sbx-a01-000450m01)
+
 **Prepare.** Resolve keyboard and accessible commands, permitted searches, ranked ambiguities, chosen series and effective form inputs. Show the consequence and changed terms. Bind confirmation to that intent. Focus alone cannot submit it.
 
 Read [KB-01](../../../02-What/04-Desktop/02-Interactive-operations/07-Keyboard-access-and-visual-feedback.md#1-complete-a-task-by-keyboard) with [Controlling a task from the keyboard](../../../03-How/04-Desktop/02-Selection-and-dispatch/02-Controlling-a-task-from-the-keyboard.md) · [Finding a measure and an eligible action](../../../03-How/04-Desktop/02-Selection-and-dispatch/03-Finding-a-measure-and-an-eligible-action.md) · [Checking the scope of a command](../../../03-How/04-Desktop/02-Selection-and-dispatch/04-Checking-the-scope-of-a-command.md) · [Resolving ambiguity in a ranked answer](../../../03-How/04-Desktop/02-Selection-and-dispatch/05-Resolving-ambiguity-in-a-ranked-answer.md) · [Choosing Universe series for a conversation](../../../03-How/04-Desktop/02-Selection-and-dispatch/06-Choosing-Universe-series-for-a-conversation.md) · [Inspecting effective form inputs](../../../03-How/04-Desktop/02-Selection-and-dispatch/07-Inspecting-effective-form-inputs.md) · [Deciding what to authorise](../../../03-How/04-Desktop/02-Selection-and-dispatch/08-Deciding-what-to-authorise.md).
 
 #### ARC-SBX-A01-000450#P02
 
+[Physical assignment ARC-SBX-A01-000450#M02](../04-Client-layout/01-Windows-activation-and-local-state.md#arc-sbx-a01-000450m02)
+
 **Dispatch.** Send a confirmed command once through the active application. Scope assistant suggestions separately from authorized operations. Match the response with the user, workspace, case, input and view before applying it on the interface thread.
 
 Read [LR-01](../../../02-What/04-Desktop/02-Interactive-operations/08-Submission-and-late-replies.md#1-identify-the-request) with [Following a submission and late replies](../../../03-How/04-Desktop/02-Selection-and-dispatch/09-Following-a-submission-and-late-replies.md) · [Working with and without assistance](../../../03-How/04-Desktop/02-Selection-and-dispatch/10-Working-with-and-without-assistance.md) · [Reviewing a proposed investigation](../../../03-How/04-Desktop/02-Selection-and-dispatch/11-Reviewing-a-proposed-investigation.md).
 
 #### ARC-SBX-A01-000450#P03
+
+[Physical assignment ARC-SBX-A01-000450#M03](../04-Client-layout/01-Windows-activation-and-local-state.md#arc-sbx-a01-000450m03)
 
 **Observe or act.** Show attributable progress, remaining uncertainty, active watches, support evidence or a review notice. Resolve the effective request before asking to cancel, answering or sharing a diagnostic. Hide details beyond current rights.
 
@@ -51,17 +57,23 @@ Read [PG-01](../../../02-What/04-Desktop/03-Result-and-draft-visibility/04-Work-
 
 #### ARC-SBX-A01-000460#P01
 
+[Physical assignment ARC-SBX-A01-000460#M01](../04-Client-layout/01-Windows-activation-and-local-state.md#arc-sbx-a01-000460m01)
+
 **Inspect.** Locate the basis of a result, version, comparison population and limits of an independent check. When continuing from another device, require a common selection and compatible evidence. Preserve any decisive omission.
 
 Read [HN-01](../../../02-What/04-Desktop/03-Result-and-draft-visibility/16-Opening-an-unfinished-review.md#1-locate-the-outstanding-point) with [Opening the referenced evidence](../../../03-How/04-Desktop/05-Host-attachment/02-Opening-the-referenced-evidence.md) · [Reviewing a repeat on Windows](../../../03-How/04-Desktop/02-Selection-and-dispatch/01-Reviewing-a-repeat-on-Windows.md) · [Following an answer in a conversation](../../../03-How/04-Desktop/03-Editing-and-inspection/08-Following-an-answer-in-a-conversation.md) · [Checking the basis of a displayed number](../../../03-How/04-Desktop/03-Editing-and-inspection/09-Checking-the-basis-of-a-displayed-number.md) · [Comparing populations and revisions](../../../03-How/04-Desktop/03-Editing-and-inspection/10-Comparing-populations-and-revisions.md).
 
 #### ARC-SBX-A01-000460#P02
 
+[Physical assignment ARC-SBX-A01-000460#M02](../04-Client-layout/01-Windows-activation-and-local-state.md#arc-sbx-a01-000460m02)
+
 **Explore.** Map chart marks and reduced segments back to actual observations, fits and missing intervals. Changing the display does not recalculate a relationship. A request to refit creates a new analytical question for confirmation.
 
 Read [CG-01](../../../02-What/04-Desktop/03-Result-and-draft-visibility/03-Charts-and-underlying-tables.md#1-read-the-series) with [Reading a chart against its table](../../../03-How/04-Desktop/03-Editing-and-inspection/11-Reading-a-chart-against-its-table.md) · [Requesting a new fit from a chart](../../../03-How/04-Desktop/02-Selection-and-dispatch/12-Requesting-a-new-fit-from-a-chart.md) · [Looking through a reduced line](../../../03-How/04-Desktop/03-Editing-and-inspection/13-Looking-through-a-reduced-line.md).
 
 #### ARC-SBX-A01-000460#P03
+
+[Physical assignment ARC-SBX-A01-000460#M03](../04-Client-layout/01-Windows-activation-and-local-state.md#arc-sbx-a01-000460m03)
 
 **Preserve accessibility.** Keep the selected row, focus, active warning, next action and unit distinguishable under changes of size, contrast, motion and input method. A change of appearance leaves the analytical selection unchanged.
 
@@ -75,17 +87,23 @@ Read [SG-01](../../../02-What/04-Desktop/01-Local-and-connected-workspaces/07-Re
 
 #### ARC-SBX-A01-000470#P01
 
+[Physical assignment ARC-SBX-A01-000470#M01](../04-Client-layout/01-Windows-activation-and-local-state.md#arc-sbx-a01-000470m01)
+
 **Edit.** Resolve the active document, scenario, coordinates, units, locale and draft version before proposing a paste. Preserve an unfinished edit during redraw. Check actual changed positions on return, including a failed reload after a successful save.
 
 Read [PE-01](../../../02-What/04-Desktop/02-Interactive-operations/04-Editing-and-pasting-tables.md#1-source-and-destination) with [Pasting a range into a draft](../../../03-How/04-Desktop/03-Editing-and-inspection/04-Pasting-a-range-into-a-draft.md) · [Preserving an edit during redraw](../../../03-How/04-Desktop/03-Editing-and-inspection/12-Preserving-an-edit-during-redraw.md).
 
 #### ARC-SBX-A01-000470#P02
 
+[Physical assignment ARC-SBX-A01-000470#M02](../04-Client-layout/01-Windows-activation-and-local-state.md#arc-sbx-a01-000470m02)
+
 **Qualify a file.** Identify the permitted use, source workbook, required retained features and selected edition. Distinguish current destination contents from the copy attributed to a previous delivery. Preserve the original when a proposed edit loses required features.
 
 Read [AZ-01](../../../02-What/04-Desktop/02-Interactive-operations/12-Opening-and-saving-an-unfamiliar-file.md#1-what-does-open-promise) with [Opening and returning an unfamiliar workbook](../../../03-How/04-Desktop/03-Editing-and-inspection/05-Opening-and-returning-an-unfamiliar-workbook.md) · [Finding the delivered copy](../../../03-How/04-Desktop/03-Editing-and-inspection/06-Finding-the-delivered-copy.md).
 
 #### ARC-SBX-A01-000470#P03
+
+[Physical assignment ARC-SBX-A01-000470#M03](../04-Client-layout/01-Windows-activation-and-local-state.md#arc-sbx-a01-000470m03)
 
 **Render or export.** Apply the chosen style to the exact approved reading. Check preview, delivered file and print scope separately. Inspect clipping, precision and missing qualifications. A shorter copy may require another approval.
 

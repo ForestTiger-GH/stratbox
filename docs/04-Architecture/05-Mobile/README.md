@@ -14,3 +14,7 @@ For an old notification recover the event and its assignment before acting. Reco
 The phone decides whether the available view supports offering an action. The service and domain owner decide whether to accept it.
 
 Use the [applicable profiles](../README.md) and [proposed procedures](../../03-How/05-Mobile/README.md#target-procedures) for this subject.
+
+## Locate a module
+
+- [How does Android return to the right question?](03-Device-layout/01-Android-participation-and-return.md)

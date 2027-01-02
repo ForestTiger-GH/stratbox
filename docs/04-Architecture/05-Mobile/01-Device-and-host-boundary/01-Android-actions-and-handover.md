@@ -27,17 +27,23 @@ Resolve the service and active role before showing a task. A brief view can supp
 
 #### ARC-SBX-A01-000490#P01
 
+[Physical assignment ARC-SBX-A01-000490#M01](../03-Device-layout/01-Android-participation-and-return.md#arc-sbx-a01-000490m01)
+
 **Connect.** Bind service, account, role, workspace and supported operations. Require current authority before exposing prior activity. A paused or evicted process must reestablish its context before applying delayed responses.
 
 Read [MJ-01](../../../02-What/05-Mobile/01-Remote-capabilities/02-Joining-a-workspace-from-Android.md#1-which-workspace) with [Opening a remote request](../../../03-How/05-Mobile/01-Session-and-refresh/01-Opening-a-remote-request.md) · [Resuming a search on a phone](../../../03-How/05-Mobile/01-Session-and-refresh/05-Resuming-a-search-on-a-phone.md).
 
 #### ARC-SBX-A01-000490#P02
 
+[Physical assignment ARC-SBX-A01-000490#M02](../03-Device-layout/01-Android-participation-and-return.md#arc-sbx-a01-000490m02)
+
 **Request or inspect.** Send a deliberate, bounded analytical question to the host. Distinguish a reported result, a comparison independently checkable on the device and a restricted basis. Keep evidence of the original request when access drops.
 
 Read [MQ-01](../../../02-What/05-Mobile/01-Remote-capabilities/04-A-bounded-calculation-on-the-host.md#1-which-quarter) with [Requesting a quarter from the host](../../../03-How/05-Mobile/03-Review-and-submission/01-Requesting-a-quarter-from-the-host.md) · [Reading an independent check on Android](../../../03-How/05-Mobile/01-Session-and-refresh/02-Reading-an-independent-check-on-Android.md).
 
 #### ARC-SBX-A01-000490#P03
+
+[Physical assignment ARC-SBX-A01-000490#M03](../03-Device-layout/01-Android-participation-and-return.md#arc-sbx-a01-000490m03)
 
 **Hand over.** Carry the exact outstanding question and permitted reference to another eligible client. Keep an unsubmitted response on the original device unless transfer is explicitly authorized. A similar chat title cannot prove continuity.
 
@@ -51,11 +57,15 @@ Read [HF-01](../../../02-What/05-Mobile/02-Offline-and-stale-state/06-Continuing
 
 #### ARC-SBX-A01-000500#P01
 
+[Physical assignment ARC-SBX-A01-000500#M01](../03-Device-layout/01-Android-participation-and-return.md#arc-sbx-a01-000500m01)
+
 **Read.** Map the small view to the underlying range, dates, roles, scale, gaps and revision. Establish the use supported by a chart, report preview or downloaded copy. Hold a return requiring material that was never received.
 
 Read [MS-01](../../../02-What/05-Mobile/01-Remote-capabilities/05-Reading-a-short-result.md#1-what-is-selected) with [Reading a short result on Android](../../../03-How/05-Mobile/01-Session-and-refresh/03-Reading-a-short-result-on-Android.md) · [Inspecting a chart by date and role](../../../03-How/05-Mobile/01-Session-and-refresh/04-Inspecting-a-chart-by-date-and-role.md) · [Checking a report from a partial preview](../../../03-How/05-Mobile/03-Review-and-submission/02-Checking-a-report-from-a-partial-preview.md) · [Receiving and returning a workbook](../../../03-How/05-Mobile/03-Review-and-submission/03-Receiving-and-returning-a-workbook.md).
 
 #### ARC-SBX-A01-000500#P02
+
+[Physical assignment ARC-SBX-A01-000500#M02](../03-Device-layout/01-Android-participation-and-return.md#arc-sbx-a01-000500m02)
 
 **Respond.** Distinguish discussion, missing input, binding review and authorization of a later procedure. Inspect the active assignment and required evidence. Preserve the exact intention before sending. Withhold an unsupported approval and offer a narrower permitted inquiry.
 

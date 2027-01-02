@@ -90,3 +90,6 @@ Start with a supplied cumulative 100 and 260 in the same unit, period definition
 - [How does an analytical selection reach a reader?](04-Editions-products-and-adapters.md)
 - [What travels with Forecast?](../../02-Forecast/04-Package-layout/01-Portable-documents-and-decisions.md)
 - [Which files can select and replace a service?](../../06-Plugins/03-Provider-layout/01-Supplier-and-caller-boundaries.md)
+- [Where can the host run without a desktop?](../../03-Engine/05-Host-layout/01-Application-entry-and-continuity.md)
+- [Which decisions stay on Windows?](../../04-Desktop/04-Client-layout/01-Windows-activation-and-local-state.md)
+- [How does Android return to the right question?](../../05-Mobile/03-Device-layout/01-Android-participation-and-return.md)

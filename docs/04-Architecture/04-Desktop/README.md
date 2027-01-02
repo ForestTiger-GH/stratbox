@@ -15,3 +15,7 @@ For a late response compare its original workspace with the one now displayed. R
 A foreground computation can end at exit. A host undertaking has a separate owner. The Windows journal can retain an earlier observation of either.
 
 Use the [applicable profiles](../README.md) and [proposed procedures](../../03-How/04-Desktop/README.md#target-procedures) for this subject.
+
+## Locate a module
+
+- [Which decisions stay on Windows?](04-Client-layout/01-Windows-activation-and-local-state.md)

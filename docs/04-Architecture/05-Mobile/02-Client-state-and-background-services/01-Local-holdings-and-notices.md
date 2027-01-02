@@ -27,17 +27,23 @@ Separate stored drafts, pending submissions, released files, host decisions and 
 
 #### ARC-SBX-A01-000510#P01
 
+[Physical assignment ARC-SBX-A01-000510#M01](../03-Device-layout/01-Android-participation-and-return.md#arc-sbx-a01-000510m01)
+
 **Refresh or revoke.** Order incoming updates against their original context. Suspend mismatched, expired or unconfirmed states. Conceal prior-account holdings before another login. Distinguish a session closure from the disposition of copies already exported.
 
 Read [MV-01](../../../02-What/05-Mobile/02-Offline-and-stale-state/03-Refreshing-a-partial-view.md#1-starting-view) with [Reconciling overlapping updates](../../../03-How/05-Mobile/01-Session-and-refresh/06-Reconciling-overlapping-updates.md) · [Recovering access on a shared or lost phone](../../../03-How/05-Mobile/02-Background-and-resume/02-Recovering-access-on-a-shared-or-lost-phone.md) · [Checking disclosure across views](../../../03-How/05-Mobile/02-Background-and-resume/05-Checking-disclosure-across-views.md).
 
 #### ARC-SBX-A01-000510#P02
 
+[Physical assignment ARC-SBX-A01-000510#M02](../03-Device-layout/01-Android-participation-and-return.md#arc-sbx-a01-000510m02)
+
 **Stage.** Record a local change and identify its base revision. Before transmission retain the original intention and possible contact on the permitted durable route. If that recovery requirement cannot be met, withhold sending and preserve an eligible draft.
 
 Read [MU-01](../../../02-What/05-Mobile/02-Offline-and-stale-state/01-Local-drafts-and-suspension.md#1-before-losing-contact) with [Returning to an unsent or edited draft](../../../03-How/05-Mobile/02-Background-and-resume/08-Returning-to-an-unsent-or-edited-draft.md).
 
 #### ARC-SBX-A01-000510#P03
+
+[Physical assignment ARC-SBX-A01-000510#M03](../03-Device-layout/01-Android-participation-and-return.md#arc-sbx-a01-000510m03)
 
 **Reconcile.** Use the original reference to seek the authorized disposition. Relate late replies to the exact attempt and disclose any remaining uncertainty. A later refusal cannot establish what happened on an earlier attempt.
 
@@ -51,11 +57,15 @@ Read [MA-01](../../../02-What/05-Mobile/02-Offline-and-stale-state/02-Reconcilin
 
 #### ARC-SBX-A01-000520#P01
 
+[Physical assignment ARC-SBX-A01-000520#M01](../03-Device-layout/01-Android-participation-and-return.md#arc-sbx-a01-000520m01)
+
 **Expose a notice.** Select a permitted summary for the actual audience and device state. Where even the existence of the subject is protected, suppress all revealing signals. Recheck access on opening before showing the underlying event.
 
 Read [MN-01](../../../02-What/05-Mobile/03-Notification-disclosure/01-Notices-before-opening-the-app.md#1-where-will-the-notice-appear) with [Choosing what a notice may reveal](../../../03-How/05-Mobile/02-Background-and-resume/03-Choosing-what-a-notice-may-reveal.md) · [Opening a late notice on Android](../../../03-How/05-Mobile/02-Background-and-resume/04-Opening-a-late-notice-on-Android.md).
 
 #### ARC-SBX-A01-000520#P02
+
+[Physical assignment ARC-SBX-A01-000520#M02](../03-Device-layout/01-Android-participation-and-return.md#arc-sbx-a01-000520m02)
 
 **Reconstruct events.** Compare occurrence order with arrival order. Keep an intervening correction or earlier incident even when a reversal or recovery arrives first. Recover assignment and deadline from the responsible history. A local reminder never extends a deadline.
 

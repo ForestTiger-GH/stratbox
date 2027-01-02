@@ -16,3 +16,7 @@ For a lost reply examine admission before the worker. Follow the actual attempts
 The client can request work and decide which local context is active. The authorized application orders the request. The analytical and forecast owners decide its substantive result.
 
 Use the [applicable profiles](../README.md) and [proposed procedures](../../03-How/03-Engine/README.md#target-procedures) for this subject.
+
+## Locate a module
+
+- [Where can the host run without a desktop?](05-Host-layout/01-Application-entry-and-continuity.md)

@@ -27,11 +27,15 @@ Resolve standalone or managed launch and the intended workspace at the actual co
 
 #### ARC-SBX-A01-000440#P01
 
+[Physical assignment ARC-SBX-A01-000440#M01](../04-Client-layout/01-Windows-activation-and-local-state.md#arc-sbx-a01-000440m01)
+
 **Activate.** Resolve the supported activation contract, chosen workspace, effective settings, role and availability. Keep client preferences separate from authoritative task settings. A failed managed check cannot quietly open the same request under a different local authority.
 
 Read [PF-01](../../../02-What/04-Desktop/01-Local-and-connected-workspaces/03-Personal-settings-and-effective-choices.md#1-four-kinds-of-remembered-state) with [Resolving personal and workspace settings](../../../03-How/04-Desktop/01-Application-activation/01-Resolving-personal-and-workspace-settings.md).
 
 #### ARC-SBX-A01-000440#P02
+
+[Physical assignment ARC-SBX-A01-000440#M02](../04-Client-layout/01-Windows-activation-and-local-state.md#arc-sbx-a01-000440m02)
 
 **Attach or depart.** Establish the foreground or actual host identity, supported connection, access term and pending work. Before leaving, preserve permitted local changes separately from any confirmed undertaking. Reconnect by original identity and inquiry scope.
 

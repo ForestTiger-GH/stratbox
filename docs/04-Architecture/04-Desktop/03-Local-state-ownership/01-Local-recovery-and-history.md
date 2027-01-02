@@ -27,11 +27,15 @@ Capture the permitted original scope before sending a consequential request. Sep
 
 #### ARC-SBX-A01-000480#P01
 
+[Physical assignment ARC-SBX-A01-000480#M01](../04-Client-layout/01-Windows-activation-and-local-state.md#arc-sbx-a01-000480m01)
+
 **Checkpoint.** Retain the workspace, original intention and unsent change with their correct local owner. Record what was actually observed, which state was volatile and whether a send was possible. A displayed status cannot substitute for a saved receipt.
 
 Read [DF-01](../../../02-What/04-Desktop/03-Result-and-draft-visibility/09-Recovering-an-unfinished-draft.md#1-what-can-be-recovered) with [Recovering an interrupted draft](../../../03-How/04-Desktop/04-Local-history-and-restart/04-Recovering-an-interrupted-draft.md).
 
 #### ARC-SBX-A01-000480#P02
+
+[Physical assignment ARC-SBX-A01-000480#M02](../04-Client-layout/01-Windows-activation-and-local-state.md#arc-sbx-a01-000480m02)
 
 **Reopen.** Establish the effective workspace and current entitlement. Reconcile against the responsible history, restore a supported reading position and retain any gaps. Recheck intervening corrections and independently interrupted services before presenting a live action.
 
