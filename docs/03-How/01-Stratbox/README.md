@@ -154,6 +154,10 @@ If a notebook subtraction differs from the calculated flow, [check the working p
 
 [Withdraw work and recover partial results](05-Execution-and-evidence/19-Withdrawing-work-and-recovering-partial-results.md), [reconcile an uncertain write](07-Monitoring-and-recovery/14-Reconciling-an-uncertain-write.md) or [trace the reach of a failed read](07-Monitoring-and-recovery/15-Tracing-the-reach-of-a-failed-read.md). [Ask for the evidence that separates competing explanations](05-Execution-and-evidence/20-Returning-evidence-for-a-bounded-inquiry.md) before ordering another check.
 
+### Read and return a supplied file
+
+[Choose the file operation](01-Discovery-and-preparation/21-Choosing-a-file-operation.md) and [identify members and companion files](02-Collection-and-decoding/05-Resolving-members-and-reading-companions.md). [Check a returned workbook](08-Recipient-verification/10-Testing-a-returned-workbook.md) for editable relationships, the exact recipient and any outstanding correction.
+
 ### Work from a source to an integrated edition
 
 [Choose the statistical route](01-Discovery-and-preparation/16-Choosing-a-statistical-route.md) and [prepare compact records](03-Interpretation-and-alignment/02-Preparing-compact-records.md). [Resolve a territory and its reporting perimeter](03-Interpretation-and-alignment/03-Resolving-territories-and-reporting-rows.md) before [matching observations across sources](03-Interpretation-and-alignment/04-Matching-statistical-operands.md).
