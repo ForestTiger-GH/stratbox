@@ -165,6 +165,10 @@ Space SBX, series A01. Individual allocations below are issued with the correspo
 | LLD-SBX-A01-000910 | Signed currency reconciliation | Issued | I01, R01, R02, R03, R04, V01, V02 | [39-LLD-SBX-A01-000910-Currency-components.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/39-LLD-SBX-A01-000910-Currency-components.md) |
 | LLD-SBX-A01-000920 | Agribusiness and forestry in a credit matrix | Issued | I01, R01, R02, R03, R04, V01, V02 | [41-LLD-SBX-A01-000920-Industry-components.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/41-LLD-SBX-A01-000920-Industry-components.md) |
 | LLD-SBX-A01-000930 | Industry history and its missing controls | Issued | I01, R01, R02, R03, R04, V01, V02 | [43-LLD-SBX-A01-000930-Industry-history.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/43-LLD-SBX-A01-000930-Industry-history.md) |
+| LLD-SBX-A01-000940 | Reporting form dates and intervals | Issued | I01, R01, R02, R03, R04, V01, V02 | [45-LLD-SBX-A01-000940-Form-calendar.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/45-LLD-SBX-A01-000940-Form-calendar.md) |
+| LLD-SBX-A01-000950 | Bank and group reporting positions | Issued | I01, R01, R02, R03, R04, V01, V02 | [47-LLD-SBX-A01-000950-Reporting-subjects.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/47-LLD-SBX-A01-000950-Reporting-subjects.md) |
+| LLD-SBX-A01-000960 | Physical DBF evidence | Issued | I01, R01, R02, R03, R04, V01, V02 | [49-LLD-SBX-A01-000960-Form-conversion.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/49-LLD-SBX-A01-000960-Form-conversion.md) |
+| LLD-SBX-A01-000970 | Selection and replay of converted filings | Issued | I01, R01, R02, R03, R04, V01, V02 | [51-LLD-SBX-A01-000970-Form-replay.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/51-LLD-SBX-A01-000970-Form-replay.md) |
 
 ## 3. Retirement and succession
 

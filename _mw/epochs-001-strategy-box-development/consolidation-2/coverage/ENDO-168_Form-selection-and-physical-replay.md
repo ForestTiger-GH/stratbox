@@ -1,0 +1,16 @@
+# Which filing can the next analyst actually reopen?
+
+Work 41 under DEC-503 on 76c51947. Use ENDO-132–133 question 12-08 with BF and DP and How 01/01/23 and 01/02/10. Retain the issue, observation, route, evidence and custody contracts of 000040, 000070, 000120, 000290, 000460 and 000500–530. Apply time, typed identity, completeness, representation limits, recovery and protection of restricted contents. The synthetic population tests the design only. No original file is needed to establish the counterexamples.
+
+## 1. Different denominators
+
+- BF-01 and 03 to 000940 R01–04. Enumerate first days in the 36 months starting January 2024. The three monthly forms have 35 dates each. 102 has four in 2024 and 23 thereafter. The two quarterly forms have twelve each. The 156 pairs have no connection to the 156 roles in the lending directory. The supplied 102 interval can extend past the search basis. Derive January's income year from the previous day.
+- BF-02 to 000950 R03, 04 to R01, 05–06 to R02 and 07–08 to R03–04. Use distinct types for bank and group 7. A single bank register can support presence without an amount. Before confirming absence require coverage at the relevant subject and active member scope.
+- DP-01–03 to 000960 R01–04. Replacing a middle deleted record with a shifted ordinal preserves active totals. Transferring a deletion marker to another ordinal preserves the record count. Both defeat replay. The member interpreter owns physical order and the form owner the necessary roles. Their two deciding assignments concern different facts.
+- DP-04–07 to 000970 R01–04. An accepted complete April offer under partial terms leaves the selected May issue unfulfilled. A previously confirmed handover cannot imply that the current copy remains readable. A new interpretation requires its own field test.
+
+## 2. Challenge the order
+
+Of the 16 subsets of a two-form, two-date grid, seven cover both projections. Six of those seven remain incomplete. For four selected pairs let each be unavailable, qualified or invalid. Cross all 81 combinations with two invalidity choices and two coverage choices. With isolation and partial coverage 65 have a return and 16 no complete issue. With rejection and partial coverage 65 are rejected, 15 return a qualified subset or the full set and one is empty. With full coverage both policies accept exactly one. Isolation gives 16 empty and 64 incomplete outcomes. Rejection gives 65 rejected, one empty and 14 incomplete. These 324 cases concern established findings. A pending validity decision cannot inherit absence.
+
+The 15 obligations and ten actions activate both 000060 P02 conditions. All 15 new physical declarations have corresponding direct roles at their named rules. Four new reporting conditions reach 000260 R04. The joint 97 design proposals have 695 members and 1,429 direct facts. The omission, condition and target challenges cover the direct set. All 569 internal requirements resolve in 13 rounds. The 350 physical declarations agree with the exact reverse uses. All 1,316 documents and 17,336 links resolve, retaining target access without Science. Author checks only. Reopen on date rule, roster, scope of an override, physical representation, actual decoding, receipt or selection policy.
