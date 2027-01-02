@@ -33,6 +33,12 @@ For Stratbox `26.1229.1437`, [choose how the session will find a provider](01-Di
 
 [Assemble a report treatment](02-Binding-and-use/13-Assembling-a-report-treatment.md) or [replace a resource across several outputs](02-Binding-and-use/14-Replacing-a-report-resource.md). For an editable workbook, [qualify the file operation](02-Binding-and-use/15-Qualifying-a-file-operation.md) and [test a change of reader or writer](02-Binding-and-use/16-Testing-a-reader-and-writer-change.md).
 
+### Resource use and withdrawal
+
+[Borrow and return a reader](02-Binding-and-use/19-Borrowing-a-reader-and-returning-its-state.md), [share one retrieval between reports](02-Binding-and-use/20-Sharing-one-retrieval-between-reports.md) and [count starts, retries and waits](02-Binding-and-use/21-Counting-calls-and-waits.md).
+
+[Determine which activity a stop prevented](03-Replacement-and-cleanup/05-Stopping-one-part-of-a-service.md) and [close a resource while other uses remain](03-Replacement-and-cleanup/06-Closing-a-resource-with-work-outstanding.md).
+
 ### Recovery and independent evidence
 
 [Qualify a replacement for the required use](03-Replacement-and-cleanup/04-Qualifying-a-replacement-for-one-use.md) before transferring a suspended read or relying on a new default.
