@@ -142,6 +142,12 @@ If a notebook subtraction differs from the calculated flow, [check the working p
 
 [Resolve competing replacements for a calculation](07-Monitoring-and-recovery/13-Resolving-competing-calculations.md). [Quote a comparison from an actual release](06-Edition-and-delivery/07-Quoting-a-comparison-from-a-release.md), [replace a coherent group of books](06-Edition-and-delivery/08-Replacing-an-economic-book-set.md) and [check an older workbook against the new one](08-Recipient-verification/08-Checking-a-replaced-workbook.md). [Correct the statement each reader received](06-Edition-and-delivery/09-Correcting-an-issued-statement.md).
 
+### Choose and combine analytical operations
+
+[Discover a callable action](01-Discovery-and-preparation/17-Discovering-a-callable-analytical-action.md) and [match its named inputs and outputs](01-Discovery-and-preparation/18-Matching-named-inputs-and-outputs.md). [Review the request before work](01-Discovery-and-preparation/19-Reviewing-a-request-before-work.md) and [find a jointly feasible route](01-Discovery-and-preparation/20-Selecting-a-jointly-feasible-route.md) under the chosen source and cost limits.
+
+[Combine goals and independent obligations](05-Execution-and-evidence/15-Combining-goals-and-independent-obligations.md) and [resolve conditions and bounded repeats](05-Execution-and-evidence/16-Resolving-conditions-and-bounded-repeats.md). Check which failed save can prevent a package and when a final pass establishes convergence.
+
 ### Work from a source to an integrated edition
 
 [Choose the statistical route](01-Discovery-and-preparation/16-Choosing-a-statistical-route.md) and [prepare compact records](03-Interpretation-and-alignment/02-Preparing-compact-records.md). [Resolve a territory and its reporting perimeter](03-Interpretation-and-alignment/03-Resolving-territories-and-reporting-rows.md) before [matching observations across sources](03-Interpretation-and-alignment/04-Matching-statistical-operands.md).
