@@ -1,0 +1,28 @@
+# Historical advice or a simulated endpoint · Direct dependencies
+
+The [consuming decision](33-LLD-SBX-A01-002330-Revision-evidence.md) owns these bindings in the proposed design. Applies to a seasonal history examined at several information ends. Apply the stated condition to each row on the same edition. Hold the affected use if the condition cannot be established.
+
+## Contents
+
+1. Resolve the participants and constraints for this decision.
+
+## LLD-SBX-A01-002330
+
+| From | To | Relation | When |
+| --- | --- | --- | --- |
+| [LLD-SBX-A01-002330#I01](33-LLD-SBX-A01-002330-Revision-evidence.md#lld-sbx-a01-002330i01) | [ARC-SBX-A01-000130#P03](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/05-Statistical-estimation-and-assessment.md#arc-sbx-a01-000130p03) | requires an identified experiment, historical reconstruction or actual decision | Historical advice |
+| [LLD-SBX-A01-002330#R01](33-LLD-SBX-A01-002330-Revision-evidence.md#lld-sbx-a01-002330r01) | [LLD-SBX-A01-002170#R01](../03-Period-and-unit-rules/103-LLD-SBX-A01-002170-Calendar-identification.md#lld-sbx-a01-002170r01) | requires a stated centring basis and historical availability | Calendar assumptions |
+| [LLD-SBX-A01-002330#R01](33-LLD-SBX-A01-002330-Revision-evidence.md#lld-sbx-a01-002330r01) | [LLD-SBX-A01-002190#R03](../03-Period-and-unit-rules/107-LLD-SBX-A01-002190-Event-treatment.md#lld-sbx-a01-002190r03) | requires the actual opportunity set and selected dates | Intervention search |
+| [LLD-SBX-A01-002330#R01](33-LLD-SBX-A01-002330-Revision-evidence.md#lld-sbx-a01-002330r01) | [ARC-SBX-A01-000130#P03](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/05-Statistical-estimation-and-assessment.md#arc-sbx-a01-000130p03) | requires explicit identification of later information in a simulated origin | Prefix study |
+| [LLD-SBX-A01-002330#R02](33-LLD-SBX-A01-002330-Revision-evidence.md#lld-sbx-a01-002330r02) | [LLD-SBX-A01-000040#R04](../01-Issue-and-revision-selection/01-LLD-SBX-A01-000040-Issue-eligibility.md#lld-sbx-a01-000040r04) | requires the actual earlier release and information record | Input evidence |
+| [LLD-SBX-A01-002330#R02](33-LLD-SBX-A01-002330-Revision-evidence.md#lld-sbx-a01-002330r02) | [LLD-SBX-A01-002300#R04](27-LLD-SBX-A01-002300-Seasonal-verdict.md#lld-sbx-a01-002300r04) | requires the original review and supported scope | Historical recommendation |
+| [LLD-SBX-A01-002330#R02](33-LLD-SBX-A01-002330-Revision-evidence.md#lld-sbx-a01-002330r02) | [LLD-SBX-A01-000460#R02](../06-Edition-commit-and-recovery/13-LLD-SBX-A01-000460-Release-receipts.md#lld-sbx-a01-000460r02) | requires the applicable issue or communication stage | Published advice |
+| [LLD-SBX-A01-002330#R02](33-LLD-SBX-A01-002330-Revision-evidence.md#lld-sbx-a01-002330r02) | [ARC-SBX-A01-000040#P02](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000040p02) | requires the issue admissible at the historical decision time | Then-available basis |
+| [LLD-SBX-A01-002330#R03](33-LLD-SBX-A01-002330-Revision-evidence.md#lld-sbx-a01-002330r03) | [LLD-SBX-A01-001970#R03](../03-Period-and-unit-rules/89-LLD-SBX-A01-001970-Issue-substitutions.md#lld-sbx-a01-001970r03) | requires controlled changes and established intermediate comparisons | Attribution |
+| [LLD-SBX-A01-002330#R03](33-LLD-SBX-A01-002330-Revision-evidence.md#lld-sbx-a01-002330r03) | [LLD-SBX-A01-001980#R02](../03-Period-and-unit-rules/91-LLD-SBX-A01-001980-Explanation-support.md#lld-sbx-a01-001980r02) | requires an unsplit difference when the intervening basis cannot be identified | Missing overlap |
+| [LLD-SBX-A01-002330#R03](33-LLD-SBX-A01-002330-Revision-evidence.md#lld-sbx-a01-002330r03) | [ARC-SBX-A01-000130#P03](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/05-Statistical-estimation-and-assessment.md#arc-sbx-a01-000130p03) | requires the supported scope of individual effects and combined remainder | Revision account |
+| [LLD-SBX-A01-002330#R03](33-LLD-SBX-A01-002330-Revision-evidence.md#lld-sbx-a01-002330r03) | [ARC-SBX-A01-000110#P04](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000110p04) | requires the original reference basis and comparable conditions | Revision effects |
+| [LLD-SBX-A01-002330#R04](33-LLD-SBX-A01-002330-Revision-evidence.md#lld-sbx-a01-002330r04) | [LLD-SBX-A01-000060#R02](05-LLD-SBX-A01-000060-Correction-impact.md#lld-sbx-a01-000060r02) | requires actual earlier and later uses of every changed premise | Affected scope |
+| [LLD-SBX-A01-002330#R04](33-LLD-SBX-A01-002330-Revision-evidence.md#lld-sbx-a01-002330r04) | [ARC-SBX-A01-000040#P04](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000040p04) | requires reach through all dependent comparators and released statements | Revised history |
+| [LLD-SBX-A01-002330#V01](33-LLD-SBX-A01-002330-Revision-evidence.md#lld-sbx-a01-002330v01) | [ARC-SBX-A01-000040#P02](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000040p02) | verifies missing historical evidence despite a shorter current sample | Corrected input |
+| [LLD-SBX-A01-002330#V02](33-LLD-SBX-A01-002330-Revision-evidence.md#lld-sbx-a01-002330v02) | [ARC-SBX-A01-000130#P03](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/05-Statistical-estimation-and-assessment.md#arc-sbx-a01-000130p03) | verifies a sign reversal at a fixed last level | Changed predecessor |

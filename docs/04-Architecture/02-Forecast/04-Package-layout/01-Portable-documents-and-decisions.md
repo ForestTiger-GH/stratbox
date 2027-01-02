@@ -152,7 +152,7 @@ Test the observed issue and availability for its intended role. Keep information
 
 [Contract ARC-SBX-A01-000300#P01](../02-Document-and-calculation-owners/01-Forecast-documents-and-quantities.md#arc-sbx-a01-000300p01)
 
-**Detailed decisions (derived).** [LLD-SBX-A01-000590#R04](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/35-LLD-SBX-A01-000590-Country-correspondence.md#lld-sbx-a01-000590r04) · [LLD-SBX-A01-000760#R04](../../../05-LLD/01-Stratbox/02-Source-methods/09-LLD-SBX-A01-000760-Retail-election.md#lld-sbx-a01-000760r04) · [LLD-SBX-A01-001530#R02](../../../05-LLD/01-Stratbox/02-Source-methods/163-LLD-SBX-A01-001530-Population-revisions.md#lld-sbx-a01-001530r02)
+**Detailed decisions (derived).** [LLD-SBX-A01-000590#R04](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/35-LLD-SBX-A01-000590-Country-correspondence.md#lld-sbx-a01-000590r04) · [LLD-SBX-A01-000760#R04](../../../05-LLD/01-Stratbox/02-Source-methods/09-LLD-SBX-A01-000760-Retail-election.md#lld-sbx-a01-000760r04) · [LLD-SBX-A01-001530#R02](../../../05-LLD/01-Stratbox/02-Source-methods/163-LLD-SBX-A01-001530-Population-revisions.md#lld-sbx-a01-001530r02) · [LLD-SBX-A01-002370#R03](../../../05-LLD/01-Stratbox/05-Selective-recomputation/41-LLD-SBX-A01-002370-Adjusted-evidence.md#lld-sbx-a01-002370r03)
 
 #### ARC-SBX-A01-000300#M02
 
@@ -162,7 +162,7 @@ Match outcome and forecast, freeze loss direction and horizon, and account for u
 
 [Contract ARC-SBX-A01-000300#P02](../02-Document-and-calculation-owners/01-Forecast-documents-and-quantities.md#arc-sbx-a01-000300p02)
 
-**Detailed decisions (derived).** [LLD-SBX-A01-001780#R03](../../../05-LLD/01-Stratbox/03-Period-and-unit-rules/51-LLD-SBX-A01-001780-Panel-reassessment.md#lld-sbx-a01-001780r03) · [LLD-SBX-A01-002090#R04](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/45-LLD-SBX-A01-002090-Statement-support.md#lld-sbx-a01-002090r04)
+**Detailed decisions (derived).** [LLD-SBX-A01-001780#R03](../../../05-LLD/01-Stratbox/03-Period-and-unit-rules/51-LLD-SBX-A01-001780-Panel-reassessment.md#lld-sbx-a01-001780r03) · [LLD-SBX-A01-002090#R04](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/45-LLD-SBX-A01-002090-Statement-support.md#lld-sbx-a01-002090r04) · [LLD-SBX-A01-002370#R04](../../../05-LLD/01-Stratbox/05-Selective-recomputation/41-LLD-SBX-A01-002370-Adjusted-evidence.md#lld-sbx-a01-002370r04)
 
 #### ARC-SBX-A01-000300#M03
 

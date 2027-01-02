@@ -84,7 +84,7 @@ Compare returned selection, support, exclusions and independent checks. Preserve
 
 [Contract ARC-SBX-A01-000460#P01](../02-Presentation-and-application-ports/01-Windows-interaction-and-evidence.md#arc-sbx-a01-000460p01)
 
-**Detailed decisions (derived).** [LLD-SBX-A01-001530#R03](../../../05-LLD/01-Stratbox/02-Source-methods/163-LLD-SBX-A01-001530-Population-revisions.md#lld-sbx-a01-001530r03)
+**Detailed decisions (derived).** [LLD-SBX-A01-001530#R03](../../../05-LLD/01-Stratbox/02-Source-methods/163-LLD-SBX-A01-001530-Population-revisions.md#lld-sbx-a01-001530r03) · [LLD-SBX-A01-002370#R01](../../../05-LLD/01-Stratbox/05-Selective-recomputation/41-LLD-SBX-A01-002370-Adjusted-evidence.md#lld-sbx-a01-002370r01)
 
 #### ARC-SBX-A01-000460#M02
 

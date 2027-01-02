@@ -1,0 +1,30 @@
+# Revising an issued seasonal interpretation · Direct dependencies
+
+The [consuming decision](43-LLD-SBX-A01-002380-Adjusted-correction.md) owns these bindings in the proposed design. Applies to an earlier statement when a fit or its support changes. Apply the stated condition to each row on the same edition. Hold the affected use if the condition cannot be established.
+
+## Contents
+
+1. Resolve the participants and constraints for this decision.
+
+## LLD-SBX-A01-002380
+
+| From | To | Relation | When |
+| --- | --- | --- | --- |
+| [LLD-SBX-A01-002380#I01](43-LLD-SBX-A01-002380-Adjusted-correction.md#lld-sbx-a01-002380i01) | [ARC-SBX-A01-000130#P03](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/05-Statistical-estimation-and-assessment.md#arc-sbx-a01-000130p03) | requires an identified change of seasonal treatment and actual affected uses | Issued correction |
+| [LLD-SBX-A01-002380#R01](43-LLD-SBX-A01-002380-Adjusted-correction.md#lld-sbx-a01-002380r01) | [LLD-SBX-A01-002340#R01](35-LLD-SBX-A01-002340-Refit-policy.md#lld-sbx-a01-002340r01) | requires the effective renewal and freeze policy | Interpretation |
+| [LLD-SBX-A01-002380#R01](43-LLD-SBX-A01-002380-Adjusted-correction.md#lld-sbx-a01-002380r01) | [LLD-SBX-A01-002310#R03](29-LLD-SBX-A01-002310-Revision-clocks.md#lld-sbx-a01-002310r03) | requires both adjacent readings and their qualified revision | Level and movement |
+| [LLD-SBX-A01-002380#R01](43-LLD-SBX-A01-002380-Adjusted-correction.md#lld-sbx-a01-002380r01) | [LLD-SBX-A01-002330#R03](33-LLD-SBX-A01-002330-Revision-evidence.md#lld-sbx-a01-002330r03) | requires evidence of individual attributed effects | Revision cause |
+| [LLD-SBX-A01-002380#R01](43-LLD-SBX-A01-002380-Adjusted-correction.md#lld-sbx-a01-002380r01) | [ARC-SBX-A01-000130#P03](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/05-Statistical-estimation-and-assessment.md#arc-sbx-a01-000130p03) | requires actual earlier and renewed endpoints and treatment | Revised interpretation |
+| [LLD-SBX-A01-002380#R01](43-LLD-SBX-A01-002380-Adjusted-correction.md#lld-sbx-a01-002380r01) | [ARC-SBX-A01-000040#P02](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000040p02) | requires applicable information and issued estimates at both decision dates | Evidence |
+| [LLD-SBX-A01-002380#R02](43-LLD-SBX-A01-002380-Adjusted-correction.md#lld-sbx-a01-002380r02) | [LLD-SBX-A01-002350#R03](37-LLD-SBX-A01-002350-Estimate-reuse.md#lld-sbx-a01-002350r03) | requires the affected history and limits of a narrowed recheck | Reassessment |
+| [LLD-SBX-A01-002380#R02](43-LLD-SBX-A01-002380-Adjusted-correction.md#lld-sbx-a01-002380r02) | [LLD-SBX-A01-002370#R04](41-LLD-SBX-A01-002370-Adjusted-evidence.md#lld-sbx-a01-002370r04) | requires the earlier score and new outcome comparison on their own terms | Forecast impact |
+| [LLD-SBX-A01-002380#R02](43-LLD-SBX-A01-002380-Adjusted-correction.md#lld-sbx-a01-002380r02) | [ARC-SBX-A01-000040#P04](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000040p04) | requires impact through every affected release and downstream review | Trace |
+| [LLD-SBX-A01-002380#R03](43-LLD-SBX-A01-002380-Adjusted-correction.md#lld-sbx-a01-002380r03) | [LLD-SBX-A01-002110#R02](../04-Plan-and-value-lifetime/49-LLD-SBX-A01-002110-Interpretation-repair.md#lld-sbx-a01-002110r02) | requires the separate reader disposition on original and current claims | Remedy |
+| [LLD-SBX-A01-002380#R03](43-LLD-SBX-A01-002380-Adjusted-correction.md#lld-sbx-a01-002380r03) | [LLD-SBX-A01-002110#R03](../04-Plan-and-value-lifetime/49-LLD-SBX-A01-002110-Interpretation-repair.md#lld-sbx-a01-002110r03) | requires an authorized correction to the actual issued interpretation | Editorial action |
+| [LLD-SBX-A01-002380#R03](43-LLD-SBX-A01-002380-Adjusted-correction.md#lld-sbx-a01-002380r03) | [LLD-SBX-A01-002360#R04](39-LLD-SBX-A01-002360-Adjusted-issue.md#lld-sbx-a01-002360r04) | requires the effective issue boundary and scope of the new product | Replacement |
+| [LLD-SBX-A01-002380#R03](43-LLD-SBX-A01-002380-Adjusted-correction.md#lld-sbx-a01-002380r03) | [ARC-SBX-A01-000220#P02](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000220p02) | requires the actual editorial authority and affected readers | Withdraw or correct |
+| [LLD-SBX-A01-002380#R03](43-LLD-SBX-A01-002380-Adjusted-correction.md#lld-sbx-a01-002380r03) | [ARC-SBX-A01-000220#P01](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000220p01) | requires a new designation for any replacement issue | Reissue |
+| [LLD-SBX-A01-002380#R04](43-LLD-SBX-A01-002380-Adjusted-correction.md#lld-sbx-a01-002380r04) | [LLD-SBX-A01-000490#R04](../07-Delivery-and-reader-evidence/15-LLD-SBX-A01-000490-Reader-corrections.md#lld-sbx-a01-000490r04) | requires the promised stage and remaining obligation of every affected contact | Follow-up |
+| [LLD-SBX-A01-002380#R04](43-LLD-SBX-A01-002380-Adjusted-correction.md#lld-sbx-a01-002380r04) | [ARC-SBX-A01-000220#P03](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000220p03) | requires settlement of previous external outcomes before another delivery | Open transmission |
+| [LLD-SBX-A01-002380#V01](43-LLD-SBX-A01-002380-Adjusted-correction.md#lld-sbx-a01-002380v01) | [ARC-SBX-A01-000130#P03](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/05-Statistical-estimation-and-assessment.md#arc-sbx-a01-000130p03) | verifies opposing readings under different time boundaries | Historical wording |
+| [LLD-SBX-A01-002380#V02](43-LLD-SBX-A01-002380-Adjusted-correction.md#lld-sbx-a01-002380v02) | [ARC-SBX-A01-000220#P03](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000220p03) | verifies independent receipt and missing coverage after a new issue | Recipient history |

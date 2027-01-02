@@ -36,7 +36,7 @@ Check interface generation, operation terms, grant and budget on the actual serv
 
 [Contract ARC-SBX-A01-000530#P01](../01-Provider-and-consumer-ports/01-Service-capabilities-and-commitments.md#arc-sbx-a01-000530p01)
 
-**Detailed decisions (derived).** [LLD-SBX-A01-000740#R01](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/65-LLD-SBX-A01-000740-Service-at-invocation.md#lld-sbx-a01-000740r01)
+**Detailed decisions (derived).** [LLD-SBX-A01-000740#R01](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/65-LLD-SBX-A01-000740-Service-at-invocation.md#lld-sbx-a01-000740r01) · [LLD-SBX-A01-002250#R03](../../../05-LLD/01-Stratbox/05-Selective-recomputation/17-LLD-SBX-A01-002250-Seasonal-order.md#lld-sbx-a01-002250r03)
 
 #### ARC-SBX-A01-000530#M02
 
@@ -179,6 +179,8 @@ The caller binds effective settings, grant and lifetime. The selected entry acqu
 Resolve a switch, capacity and effective custodian separately for continuing work and historical inquiry. Keep every unsettled attempt attached to a responsible owner.
 
 [Contract ARC-SBX-A01-000570#P01](../02-Package-and-activation-boundaries/01-Provider-selection-and-retirement.md#arc-sbx-a01-000570p01)
+
+**Detailed decisions (derived).** [LLD-SBX-A01-002350#R02](../../../05-LLD/01-Stratbox/05-Selective-recomputation/37-LLD-SBX-A01-002350-Estimate-reuse.md#lld-sbx-a01-002350r02)
 
 #### ARC-SBX-A01-000570#M02
 

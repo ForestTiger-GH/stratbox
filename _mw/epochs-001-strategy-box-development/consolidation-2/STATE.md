@@ -2,8 +2,8 @@
 
 - Status ACTIVE
 - Stage LLD
-- Phase Seasonal treatment and coverage
-- Subject 13-07 through 002240 for 224 proposed mechanisms
+- Phase Seasonal evidence and issue
+- Subject 15-04 through 002380 with 238 proposed mechanisms
 - Work 41, LOW_LEVEL_DESIGN_FORMATION
 - Practice Systems Engineering & Design
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, R29 in SRC-047 and 048, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 050.
@@ -28,11 +28,11 @@ DEC-489 owns the issued address ledger. Keep VRF-427 and its correction under VR
 
 Coverage/ENDO-132–133 own the 104 questions in 27 homes and participant challenges. Keep coverage/ENDO-134–146, DEC-492–493 and the distinction between assessing and admitting a join. Coverage/ENDO-152 and verification/EVD-086 under DEC-498 bind the first 36 retrospectively. Continue with direct realization declarations and exact reverse links.
 
-Coverage/ENDO-153–160, DEC-499 and verification/EVD-087 retain the delivery and optional service contributions. Preserve VRF-432–435, DEC-500–503, coverage/ENDO-161,165 and verification/EVD-088–089. The amended Architecture at 958bc6d0 with 172 port assignments and 414 facts governs 41. Coverage/ENDO-162–164,166–178 and verification/EVD-090–091 cover the source questions, the agribusiness correction and national evidence. DEC-504 reconciles the 153 proposals as formation. Keep the 15-05 distinction between UK and the statistical evaluation questions. Coverage/ENDO-179–183 apply 13-02–06 to calendars, growth, precision, panel duties, rates, contributions, revaluation, comparisons and revision effects. Coverage/ENDO-184 adds 14-05 on personal definitions, bounded expressions, transfer, shared acceptance and corrections. Coverage/ENDO-185 adds 13-07 for seasonal design, exposure and aggregation. Total 224 proposals.
+Coverage/ENDO-153–160, DEC-499 and verification/EVD-087 retain the delivery and optional service contributions. Preserve VRF-432–435, DEC-500–503, coverage/ENDO-161,165 and verification/EVD-088–089. The amended Architecture at 958bc6d0 with 172 port assignments and 414 facts governs 41. Coverage/ENDO-162–164,166–178 and verification/EVD-090–091 cover the source questions, the agribusiness correction and national evidence. DEC-504 reconciles the 153 proposals as formation. Keep the 15-05 distinction between UK and the statistical evaluation questions. Coverage/ENDO-179–183 apply 13-02–06 to calendars, growth, precision, panel duties, rates, contributions, revaluation, comparisons and revision effects. Coverage/ENDO-184 adds 14-05 on personal definitions, bounded expressions, transfer, shared acceptance and corrections. Coverage/ENDO-185 adds 13-07 for seasonal design, exposure and aggregation. Coverage/ENDO-186 adds 15-04 on returns, review, revisions, issue and correction. Total 238 proposals.
 
 ## Next action
 
-Continue 41 at 15-04 under 334–339 with ZH through ZM. Match 000130 P02–03 to 000250 P04, 000040 P02, 000220 P01 and the effective design at P01. Distinguish technical result, review, matched origins, reuse and issue. Then 13-08.
+Continue 41 at 13-08 under 340–345, XA through XF. Compare the 000140 P01 allocation with the distinct owner needed for arithmetic on the pairs, rank and control evidence. Resolve any gap via 25 and 26 before dependent expansion. Then 15-05 apart from UK and 13-09.
 
 ## Open routes
 

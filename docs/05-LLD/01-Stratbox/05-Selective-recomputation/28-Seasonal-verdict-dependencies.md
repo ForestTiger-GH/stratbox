@@ -1,0 +1,30 @@
+# Deciding the permitted seasonal use · Direct dependencies
+
+The [consuming decision](27-LLD-SBX-A01-002300-Seasonal-verdict.md) owns these bindings in the proposed design. Covers limited use, rejection, uncertainty and purpose-specific acceptance. Apply the stated condition to each row on the same edition. Hold the affected use if the condition cannot be established.
+
+## Contents
+
+1. Resolve the participants and constraints for this decision.
+
+## LLD-SBX-A01-002300
+
+| From | To | Relation | When |
+| --- | --- | --- | --- |
+| [LLD-SBX-A01-002300#I01](27-LLD-SBX-A01-002300-Seasonal-verdict.md#lld-sbx-a01-002300i01) | [ARC-SBX-A01-000130#P02](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/05-Statistical-estimation-and-assessment.md#arc-sbx-a01-000130p02) | requires a competent finding on the specific use independent of publication | Verdict |
+| [LLD-SBX-A01-002300#R01](27-LLD-SBX-A01-002300-Seasonal-verdict.md#lld-sbx-a01-002300r01) | [LLD-SBX-A01-002290#R01](25-LLD-SBX-A01-002290-Seasonal-diagnostics.md#lld-sbx-a01-002290r01) | requires a prior review contract, purpose, authority and applicability | Review basis |
+| [LLD-SBX-A01-002300#R01](27-LLD-SBX-A01-002300-Seasonal-verdict.md#lld-sbx-a01-002300r01) | [LLD-SBX-A01-002200#R02](../03-Period-and-unit-rules/109-LLD-SBX-A01-002200-Decomposition-choice.md#lld-sbx-a01-002200r02) | requires the actual filters and effective X-11 diagnostics | X-11 |
+| [LLD-SBX-A01-002300#R01](27-LLD-SBX-A01-002300-Seasonal-verdict.md#lld-sbx-a01-002300r01) | [LLD-SBX-A01-002200#R03](../03-Period-and-unit-rules/109-LLD-SBX-A01-002200-Decomposition-choice.md#lld-sbx-a01-002200r03) | requires the actual decomposed model and authorized changes | SEATS |
+| [LLD-SBX-A01-002300#R01](27-LLD-SBX-A01-002300-Seasonal-verdict.md#lld-sbx-a01-002300r01) | [ARC-SBX-A01-000130#P01](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/05-Statistical-estimation-and-assessment.md#arc-sbx-a01-000130p01) | requires the effective methodology, alternatives and comparison scope | Method evidence |
+| [LLD-SBX-A01-002300#R02](27-LLD-SBX-A01-002300-Seasonal-verdict.md#lld-sbx-a01-002300r02) | [LLD-SBX-A01-002170#R02](../03-Period-and-unit-rules/103-LLD-SBX-A01-002170-Calendar-identification.md#lld-sbx-a01-002170r02) | requires support for a claimed separate calendar effect | Attribution |
+| [LLD-SBX-A01-002300#R02](27-LLD-SBX-A01-002300-Seasonal-verdict.md#lld-sbx-a01-002300r02) | [LLD-SBX-A01-002220#R03](../03-Period-and-unit-rules/113-LLD-SBX-A01-002220-Adjusted-aggregate.md#lld-sbx-a01-002220r03) | requires identified raw control and aggregate discrepancy | Headline claim |
+| [LLD-SBX-A01-002300#R02](27-LLD-SBX-A01-002300-Seasonal-verdict.md#lld-sbx-a01-002300r02) | [LLD-SBX-A01-002230#R03](../03-Period-and-unit-rules/115-LLD-SBX-A01-002230-Adjusted-frequency.md#lld-sbx-a01-002230r03) | requires the supported change across frequency and information end | Frequency comparison |
+| [LLD-SBX-A01-002300#R02](27-LLD-SBX-A01-002300-Seasonal-verdict.md#lld-sbx-a01-002300r02) | [LLD-SBX-A01-002320#R02](31-LLD-SBX-A01-002320-Revision-distribution.md#lld-sbx-a01-002320r02) | requires a common supported origin population | Revision evidence |
+| [LLD-SBX-A01-002300#R02](27-LLD-SBX-A01-002300-Seasonal-verdict.md#lld-sbx-a01-002300r02) | [ARC-SBX-A01-000130#P02](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/05-Statistical-estimation-and-assessment.md#arc-sbx-a01-000130p02) | requires treatment of the material competing explanation | Adverse case |
+| [LLD-SBX-A01-002300#R03](27-LLD-SBX-A01-002300-Seasonal-verdict.md#lld-sbx-a01-002300r03) | [LLD-SBX-A01-002280#R03](23-LLD-SBX-A01-002280-Adjustment-validation.md#lld-sbx-a01-002280r03) | requires the independent evidence roster and status of each required check | Technical result |
+| [LLD-SBX-A01-002300#R03](27-LLD-SBX-A01-002300-Seasonal-verdict.md#lld-sbx-a01-002300r03) | [LLD-SBX-A01-002290#R02](25-LLD-SBX-A01-002290-Seasonal-diagnostics.md#lld-sbx-a01-002290r02) | requires the effect and limited evidence findings | Pattern strength |
+| [LLD-SBX-A01-002300#R03](27-LLD-SBX-A01-002300-Seasonal-verdict.md#lld-sbx-a01-002300r03) | [LLD-SBX-A01-002290#R03](25-LLD-SBX-A01-002290-Seasonal-diagnostics.md#lld-sbx-a01-002290r03) | requires the diagnostic on the correct series and actual precision | Required check |
+| [LLD-SBX-A01-002300#R03](27-LLD-SBX-A01-002300-Seasonal-verdict.md#lld-sbx-a01-002300r03) | [LLD-SBX-A01-002290#R04](25-LLD-SBX-A01-002290-Seasonal-diagnostics.md#lld-sbx-a01-002290r04) | requires adverse findings including those beyond the original minimum | Statistical review |
+| [LLD-SBX-A01-002300#R03](27-LLD-SBX-A01-002300-Seasonal-verdict.md#lld-sbx-a01-002300r03) | [ARC-SBX-A01-000130#P02](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/05-Statistical-estimation-and-assessment.md#arc-sbx-a01-000130p02) | requires a separate decision and controlling reason for each permitted use | Disposition |
+| [LLD-SBX-A01-002300#R04](27-LLD-SBX-A01-002300-Seasonal-verdict.md#lld-sbx-a01-002300r04) | [ARC-SBX-A01-000410#P02](../../../04-Architecture/03-Engine/04-Web-and-session-ports/01-Sessions-and-permitted-views.md#arc-sbx-a01-000410p02) | requires the effective reviewer mandate at decision time | Application verdict |
+| [LLD-SBX-A01-002300#V01](27-LLD-SBX-A01-002300-Seasonal-verdict.md#lld-sbx-a01-002300v01) | [ARC-SBX-A01-000130#P02](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/05-Statistical-estimation-and-assessment.md#arc-sbx-a01-000130p02) | verifies an unsupported calendar conclusion despite a favourable seasonal result | Competing calendars |
+| [LLD-SBX-A01-002300#V02](27-LLD-SBX-A01-002300-Seasonal-verdict.md#lld-sbx-a01-002300v02) | [ARC-SBX-A01-000130#P02](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/05-Statistical-estimation-and-assessment.md#arc-sbx-a01-000130p02) | verifies the limited reach of a missing mandatory endpoint check | Two purposes |

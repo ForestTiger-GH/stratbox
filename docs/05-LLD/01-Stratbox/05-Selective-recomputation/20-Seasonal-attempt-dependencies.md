@@ -1,0 +1,29 @@
+# Bounded seasonal work and custody · Direct dependencies
+
+The [consuming decision](19-LLD-SBX-A01-002260-Seasonal-attempt.md) owns these bindings in the proposed design. Covers work, withdrawal, return and retention by actual role. Apply the stated condition to each row on the same edition. Hold the affected use if the condition cannot be established.
+
+## Contents
+
+1. Resolve the participants and constraints for this decision.
+
+## LLD-SBX-A01-002260
+
+| From | To | Relation | When |
+| --- | --- | --- | --- |
+| [LLD-SBX-A01-002260#I01](19-LLD-SBX-A01-002260-Seasonal-attempt.md#lld-sbx-a01-002260i01) | [ARC-SBX-A01-000130#P02](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/05-Statistical-estimation-and-assessment.md#arc-sbx-a01-000130p02) | requires the actual estimator attempt and outcome for each ordered role | Fit execution |
+| [LLD-SBX-A01-002260#R01](19-LLD-SBX-A01-002260-Seasonal-attempt.md#lld-sbx-a01-002260r01) | [LLD-SBX-A01-002250#R02](17-LLD-SBX-A01-002250-Seasonal-order.md#lld-sbx-a01-002250r02) | requires the agreed fit and comparison inventory | Bound attempt |
+| [LLD-SBX-A01-002260#R01](19-LLD-SBX-A01-002260-Seasonal-attempt.md#lld-sbx-a01-002260r01) | [LLD-SBX-A01-000740#R02](../07-Delivery-and-reader-evidence/65-LLD-SBX-A01-000740-Service-at-invocation.md#lld-sbx-a01-000740r02) | requires the coincident generation and handoff conditions | Estimator service |
+| [LLD-SBX-A01-002260#R01](19-LLD-SBX-A01-002260-Seasonal-attempt.md#lld-sbx-a01-002260r01) | [ARC-SBX-A01-000250#P04](../../../04-Architecture/01-Stratbox/04-SDK-and-extension-ports/01-Library-callers-and-adapters.md#arc-sbx-a01-000250p04) | requires the precise permitted operation and material at submission | Service use |
+| [LLD-SBX-A01-002260#R01](19-LLD-SBX-A01-002260-Seasonal-attempt.md#lld-sbx-a01-002260r01) | [ARC-SBX-A01-000410#P02](../../../04-Architecture/03-Engine/04-Web-and-session-ports/01-Sessions-and-permitted-views.md#arc-sbx-a01-000410p02) | requires a live mandate over work, placement and intended recipients | Hosted fit |
+| [LLD-SBX-A01-002260#R02](19-LLD-SBX-A01-002260-Seasonal-attempt.md#lld-sbx-a01-002260r02) | [LLD-SBX-A01-000260#R02](../04-Plan-and-value-lifetime/21-LLD-SBX-A01-000260-Execution-capacity.md#lld-sbx-a01-000260r02) | requires applicable resource reservations including failed work | Capacity |
+| [LLD-SBX-A01-002260#R02](19-LLD-SBX-A01-002260-Seasonal-attempt.md#lld-sbx-a01-002260r02) | [LLD-SBX-A01-000280#R03](../06-Edition-commit-and-recovery/05-LLD-SBX-A01-000280-Withdrawal-and-surviving-work.md#lld-sbx-a01-000280r03) | requires surviving work, unsettled obligations and actual stop | Withdrawal |
+| [LLD-SBX-A01-002260#R02](19-LLD-SBX-A01-002260-Seasonal-attempt.md#lld-sbx-a01-002260r02) | [ARC-SBX-A01-000170#P01](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/01-Selective-execution-and-recovery.md#arc-sbx-a01-000170p01) | requires enforced limits on work and attempted comparisons | Execution |
+| [LLD-SBX-A01-002260#R02](19-LLD-SBX-A01-002260-Seasonal-attempt.md#lld-sbx-a01-002260r02) | [ARC-SBX-A01-000170#P02](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/01-Selective-execution-and-recovery.md#arc-sbx-a01-000170p02) | requires containment of still-active work and borrowed resources | Stop |
+| [LLD-SBX-A01-002260#R03](19-LLD-SBX-A01-002260-Seasonal-attempt.md#lld-sbx-a01-002260r03) | [LLD-SBX-A01-001750#R03](../03-Period-and-unit-rules/45-LLD-SBX-A01-001750-Panel-outcomes.md#lld-sbx-a01-001750r03) | requires matching the original occurrences against the complete result account | Collection |
+| [LLD-SBX-A01-002260#R03](19-LLD-SBX-A01-002260-Seasonal-attempt.md#lld-sbx-a01-002260r03) | [LLD-SBX-A01-002220#R02](../03-Period-and-unit-rules/113-LLD-SBX-A01-002220-Adjusted-aggregate.md#lld-sbx-a01-002220r02) | requires independent qualification of the total and its contributing fits | Failed component |
+| [LLD-SBX-A01-002260#R03](19-LLD-SBX-A01-002260-Seasonal-attempt.md#lld-sbx-a01-002260r03) | [ARC-SBX-A01-000130#P02](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/05-Statistical-estimation-and-assessment.md#arc-sbx-a01-000130p02) | requires a distinct disposition for each estimate and diagnostic | Returned roles |
+| [LLD-SBX-A01-002260#R04](19-LLD-SBX-A01-002260-Seasonal-attempt.md#lld-sbx-a01-002260r04) | [LLD-SBX-A01-000290#R03](../06-Edition-commit-and-recovery/07-LLD-SBX-A01-000290-Repeating-an-uncertain-change.md#lld-sbx-a01-000290r03) | requires the original outcome inquiry | Lost confirmation |
+| [LLD-SBX-A01-002260#R04](19-LLD-SBX-A01-002260-Seasonal-attempt.md#lld-sbx-a01-002260r04) | [LLD-SBX-A01-000290#R04](../06-Edition-commit-and-recovery/07-LLD-SBX-A01-000290-Repeating-an-uncertain-change.md#lld-sbx-a01-000290r04) | requires protection of the still-unresolved effects on a repeat | Retry |
+| [LLD-SBX-A01-002260#R04](19-LLD-SBX-A01-002260-Seasonal-attempt.md#lld-sbx-a01-002260r04) | [ARC-SBX-A01-000360#P02](../../../04-Architecture/03-Engine/02-Application-services/01-Case-admission-and-delegation.md#arc-sbx-a01-000360p02) | requires the attributable application disposition and remaining work | Managed attempt |
+| [LLD-SBX-A01-002260#V01](19-LLD-SBX-A01-002260-Seasonal-attempt.md#lld-sbx-a01-002260v01) | [ARC-SBX-A01-000170#P02](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/01-Selective-execution-and-recovery.md#arc-sbx-a01-000170p02) | verifies an active attempt after one participant leaves | Shared work |
+| [LLD-SBX-A01-002260#V02](19-LLD-SBX-A01-002260-Seasonal-attempt.md#lld-sbx-a01-002260v02) | [ARC-SBX-A01-000130#P02](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/05-Statistical-estimation-and-assessment.md#arc-sbx-a01-000130p02) | verifies separate fit and retention outcomes | Lost evidence |

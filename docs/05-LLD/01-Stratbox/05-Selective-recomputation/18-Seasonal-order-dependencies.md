@@ -1,0 +1,29 @@
+# Seasonal orders and eligible offers · Direct dependencies
+
+The [consuming decision](17-LLD-SBX-A01-002250-Seasonal-order.md) owns these bindings in the proposed design. Applies to local, delegated, retained and published readings. Apply the stated condition to each row on the same edition. Hold the affected use if the condition cannot be established.
+
+## Contents
+
+1. Resolve the participants and constraints for this decision.
+
+## LLD-SBX-A01-002250
+
+| From | To | Relation | When |
+| --- | --- | --- | --- |
+| [LLD-SBX-A01-002250#I01](17-LLD-SBX-A01-002250-Seasonal-order.md#lld-sbx-a01-002250i01) | [ARC-SBX-A01-000130#P02](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/05-Statistical-estimation-and-assessment.md#arc-sbx-a01-000130p02) | requires a specific analytical service and expected evidence | Seasonal order |
+| [LLD-SBX-A01-002250#R01](17-LLD-SBX-A01-002250-Seasonal-order.md#lld-sbx-a01-002250r01) | [LLD-SBX-A01-002120#R01](../03-Period-and-unit-rules/93-LLD-SBX-A01-002120-Adjustment-target.md#lld-sbx-a01-002120r01) | requires actual reported treatment and source identity | Published reading |
+| [LLD-SBX-A01-002250#R01](17-LLD-SBX-A01-002250-Seasonal-order.md#lld-sbx-a01-002250r01) | [LLD-SBX-A01-002120#R02](../03-Period-and-unit-rules/93-LLD-SBX-A01-002120-Adjustment-target.md#lld-sbx-a01-002120r02) | requires declared output effects and information basis | New fit |
+| [LLD-SBX-A01-002250#R01](17-LLD-SBX-A01-002250-Seasonal-order.md#lld-sbx-a01-002250r01) | [LLD-SBX-A01-002150#R03](../03-Period-and-unit-rules/99-LLD-SBX-A01-002150-Seasonal-span.md#lld-sbx-a01-002150r03) | requires the effective eligible history for each series | Estimation |
+| [LLD-SBX-A01-002250#R01](17-LLD-SBX-A01-002250-Seasonal-order.md#lld-sbx-a01-002250r01) | [ARC-SBX-A01-000130#P02](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/05-Statistical-estimation-and-assessment.md#arc-sbx-a01-000130p02) | requires the distinct admission of inspection, repetition or a new estimate | Work intention |
+| [LLD-SBX-A01-002250#R01](17-LLD-SBX-A01-002250-Seasonal-order.md#lld-sbx-a01-002250r01) | [ARC-SBX-A01-000130#P01](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/05-Statistical-estimation-and-assessment.md#arc-sbx-a01-000130p01) | requires the actual target and fit design before service selection | Seasonal contract |
+| [LLD-SBX-A01-002250#R02](17-LLD-SBX-A01-002250-Seasonal-order.md#lld-sbx-a01-002250r02) | [LLD-SBX-A01-000230#R05](../04-Plan-and-value-lifetime/15-LLD-SBX-A01-000230-Obligation-expansion.md#lld-sbx-a01-000230r05) | requires finite expansion of fit, comparison and search work | Scope |
+| [LLD-SBX-A01-002250#R02](17-LLD-SBX-A01-002250-Seasonal-order.md#lld-sbx-a01-002250r02) | [LLD-SBX-A01-002220#R02](../03-Period-and-unit-rules/113-LLD-SBX-A01-002220-Adjusted-aggregate.md#lld-sbx-a01-002220r02) | requires all necessary component and total fits | Aggregate request |
+| [LLD-SBX-A01-002250#R02](17-LLD-SBX-A01-002250-Seasonal-order.md#lld-sbx-a01-002250r02) | [ARC-SBX-A01-000160#P01](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/01-Selective-execution-and-recovery.md#arc-sbx-a01-000160p01) | requires logical occurrences and retained comparisons independent of sharing | Request expansion |
+| [LLD-SBX-A01-002250#R03](17-LLD-SBX-A01-002250-Seasonal-order.md#lld-sbx-a01-002250r03) | [LLD-SBX-A01-000180#R01](../04-Plan-and-value-lifetime/09-LLD-SBX-A01-000180-Notebook-custody.md#lld-sbx-a01-000180r01) | requires actual library and execution context | Notebook calculation |
+| [LLD-SBX-A01-002250#R03](17-LLD-SBX-A01-002250-Seasonal-order.md#lld-sbx-a01-002250r03) | [LLD-SBX-A01-000740#R01](../07-Delivery-and-reader-evidence/65-LLD-SBX-A01-000740-Service-at-invocation.md#lld-sbx-a01-000740r01) | requires the active operation and generation for each submitted role | Delegated offer |
+| [LLD-SBX-A01-002250#R03](17-LLD-SBX-A01-002250-Seasonal-order.md#lld-sbx-a01-002250r03) | [ARC-SBX-A01-000250#P04](../../../04-Architecture/01-Stratbox/04-SDK-and-extension-ports/01-Library-callers-and-adapters.md#arc-sbx-a01-000250p04) | requires the actual bounded estimator service at the caller boundary | Service use |
+| [LLD-SBX-A01-002250#R03](17-LLD-SBX-A01-002250-Seasonal-order.md#lld-sbx-a01-002250r03) | [ARC-SBX-A01-000530#P01](../../../04-Architecture/06-Plugins/01-Provider-and-consumer-ports/01-Service-capabilities-and-commitments.md#arc-sbx-a01-000530p01) | requires operation-specific readiness, evidence and extent | Optional offer |
+| [LLD-SBX-A01-002250#R04](17-LLD-SBX-A01-002250-Seasonal-order.md#lld-sbx-a01-002250r04) | [LLD-SBX-A01-000250#R02](../04-Plan-and-value-lifetime/19-LLD-SBX-A01-000250-Feasible-plan-selection.md#lld-sbx-a01-000250r02) | requires a compatible complete assignment within the same terms | Plan selection |
+| [LLD-SBX-A01-002250#R04](17-LLD-SBX-A01-002250-Seasonal-order.md#lld-sbx-a01-002250r04) | [ARC-SBX-A01-000160#P02](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/01-Selective-execution-and-recovery.md#arc-sbx-a01-000160p02) | requires eligibility of the selected plan and supported partial scope | Work limit |
+| [LLD-SBX-A01-002250#V01](17-LLD-SBX-A01-002250-Seasonal-order.md#lld-sbx-a01-002250v01) | [ARC-SBX-A01-000130#P02](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/05-Statistical-estimation-and-assessment.md#arc-sbx-a01-000130p02) | verifies an inspectable result without a current estimator | Read versus repeat |
+| [LLD-SBX-A01-002250#V02](17-LLD-SBX-A01-002250-Seasonal-order.md#lld-sbx-a01-002250v02) | [ARC-SBX-A01-000160#P01](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/01-Selective-execution-and-recovery.md#arc-sbx-a01-000160p01) | verifies different missing contrasts at equal work counts | Truncated request |
