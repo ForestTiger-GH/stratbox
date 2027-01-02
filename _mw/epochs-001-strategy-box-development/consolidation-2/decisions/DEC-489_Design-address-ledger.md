@@ -169,6 +169,12 @@ Space SBX, series A01. Individual allocations below are issued with the correspo
 | LLD-SBX-A01-000950 | Bank and group reporting positions | Issued | I01, R01, R02, R03, R04, V01, V02 | [47-LLD-SBX-A01-000950-Reporting-subjects.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/47-LLD-SBX-A01-000950-Reporting-subjects.md) |
 | LLD-SBX-A01-000960 | Physical DBF evidence | Issued | I01, R01, R02, R03, R04, V01, V02 | [49-LLD-SBX-A01-000960-Form-conversion.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/49-LLD-SBX-A01-000960-Form-conversion.md) |
 | LLD-SBX-A01-000970 | Selection and replay of converted filings | Issued | I01, R01, R02, R03, R04, V01, V02 | [51-LLD-SBX-A01-000970-Form-replay.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/51-LLD-SBX-A01-000970-Form-replay.md) |
+| LLD-SBX-A01-000980 | Form 101 accounts and reporting windows | Issued | I01, R01, R02, R03, R04, R05, V01, V02 | [53-LLD-SBX-A01-000980-Account-windows.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/53-LLD-SBX-A01-000980-Account-windows.md) |
+| LLD-SBX-A01-000990 | Signed bank statement expressions | Issued | I01, R01, R02, R03, R04, R05, V01, V02 | [55-LLD-SBX-A01-000990-Statement-expressions.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/55-LLD-SBX-A01-000990-Statement-expressions.md) |
+| LLD-SBX-A01-001000 | Actual percentages and consolidated balances | Issued | I01, R01, R02, R03, R04, V01, V02 | [57-LLD-SBX-A01-001000-Reported-indicators.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/57-LLD-SBX-A01-001000-Reported-indicators.md) |
+| LLD-SBX-A01-001010 | Signed field adjustments | Issued | I01, R01, R02, R03, R04, V01, V02 | [59-LLD-SBX-A01-001010-Adjustment-pairs.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/59-LLD-SBX-A01-001010-Adjustment-pairs.md) |
+| LLD-SBX-A01-001020 | Bank workbook coverage | Issued | I01, R01, R02, R03, R04, R05, V01, V02 | [61-LLD-SBX-A01-001020-Form-workbooks.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/61-LLD-SBX-A01-001020-Form-workbooks.md) |
+| LLD-SBX-A01-001030 | Reopening and verifying a banking workbook | Issued | I01, R01, R02, R03, R04, V01, V02 | [63-LLD-SBX-A01-001030-Form-handover.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/63-LLD-SBX-A01-001030-Form-handover.md) |
 
 ## 3. Retirement and succession
 

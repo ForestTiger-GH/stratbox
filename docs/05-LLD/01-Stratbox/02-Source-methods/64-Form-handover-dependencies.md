@@ -1,0 +1,30 @@
+# Reopening and verifying a banking workbook · Direct dependencies
+
+The [consuming decision](63-LLD-SBX-A01-001030-Form-handover.md) owns these bindings in the proposed design. Reopen the actual evidence and resolve the earlier delivery before considering a repeat. Apply the stated condition to each row on the same edition. Hold the affected use if the condition cannot be established.
+
+## Contents
+
+1. Resolve the participants and constraints for this decision.
+
+## LLD-SBX-A01-001030
+
+| From | To | Relation | When |
+| --- | --- | --- | --- |
+| [LLD-SBX-A01-001030#I01](63-LLD-SBX-A01-001030-Form-handover.md#lld-sbx-a01-001030i01) | [ARC-SBX-A01-000060#P02](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000060p02) | requires the reporting model and permitted scope of reuse | Reopened banking workbook |
+| [LLD-SBX-A01-001030#R01](63-LLD-SBX-A01-001030-Form-handover.md#lld-sbx-a01-001030r01) | [LLD-SBX-A01-000970#R04](51-LLD-SBX-A01-000970-Form-replay.md#lld-sbx-a01-000970r04) | requires the actual active and physical record conditions | Checking a reconstructed financial field |
+| [LLD-SBX-A01-001030#R01](63-LLD-SBX-A01-001030-Form-handover.md#lld-sbx-a01-001030r01) | [LLD-SBX-A01-001020#R03](61-LLD-SBX-A01-001020-Form-workbooks.md#lld-sbx-a01-001020r03) | requires the current publication, subject and figure findings | Reissuing a model view |
+| [LLD-SBX-A01-001030#R01](63-LLD-SBX-A01-001030-Form-handover.md#lld-sbx-a01-001030r01) | [LLD-SBX-A01-001020#R04](61-LLD-SBX-A01-001020-Form-workbooks.md#lld-sbx-a01-001020r04) | requires the requested coverage terms and an eligible model | Rendering |
+| [LLD-SBX-A01-001030#R01](63-LLD-SBX-A01-001030-Form-handover.md#lld-sbx-a01-001030r01) | [ARC-SBX-A01-000060#P02](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000060p02) | requires compatible definitions and actual supporting positions | Reusing retained models |
+| [LLD-SBX-A01-001030#R02](63-LLD-SBX-A01-001030-Form-handover.md#lld-sbx-a01-001030r02) | [ARC-SBX-A01-000250#P03](../../../04-Architecture/01-Stratbox/04-SDK-and-extension-ports/01-Library-callers-and-adapters.md#arc-sbx-a01-000250p03) | requires the actual received member and independent correspondence | Book verification |
+| [LLD-SBX-A01-001030#R02](63-LLD-SBX-A01-001030-Form-handover.md#lld-sbx-a01-001030r02) | [ARC-SBX-A01-000210#P03](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000210p03) | requires evidence of legible signs, units and exclusions | Recipient presentation |
+| [LLD-SBX-A01-001030#R02](63-LLD-SBX-A01-001030-Form-handover.md#lld-sbx-a01-001030r02) | [LLD-SBX-A01-000460#R02](../06-Edition-commit-and-recovery/13-LLD-SBX-A01-000460-Release-receipts.md#lld-sbx-a01-000460r02) | requires the relevant event for the named recipient and edition | Handover claim |
+| [LLD-SBX-A01-001030#R02](63-LLD-SBX-A01-001030-Form-handover.md#lld-sbx-a01-001030r02) | [LLD-SBX-A01-000530#R04](../07-Delivery-and-reader-evidence/23-LLD-SBX-A01-000530-Editable-return.md#lld-sbx-a01-000530r04) | requires checks specific to the promised use | Verifying the representation |
+| [LLD-SBX-A01-001030#R03](63-LLD-SBX-A01-001030-Form-handover.md#lld-sbx-a01-001030r03) | [ARC-SBX-A01-000220#P03](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000220p03) | requires the attributable disposition at each destination | Transfer or replacement |
+| [LLD-SBX-A01-001030#R03](63-LLD-SBX-A01-001030-Form-handover.md#lld-sbx-a01-001030r03) | [LLD-SBX-A01-000290#R01](../06-Edition-commit-and-recovery/07-LLD-SBX-A01-000290-Repeating-an-uncertain-change.md#lld-sbx-a01-000290r01) | requires a protected joint decision on the agreed unit | Indivisible package |
+| [LLD-SBX-A01-001030#R03](63-LLD-SBX-A01-001030-Form-handover.md#lld-sbx-a01-001030r03) | [LLD-SBX-A01-000290#R02](../06-Edition-commit-and-recovery/07-LLD-SBX-A01-000290-Repeating-an-uncertain-change.md#lld-sbx-a01-000290r02) | requires the effective permission and predecessor | Destination change |
+| [LLD-SBX-A01-001030#R03](63-LLD-SBX-A01-001030-Form-handover.md#lld-sbx-a01-001030r03) | [LLD-SBX-A01-000290#R03](../06-Edition-commit-and-recovery/07-LLD-SBX-A01-000290-Repeating-an-uncertain-change.md#lld-sbx-a01-000290r03) | requires inquiry on the original histories | Uncertain delivery |
+| [LLD-SBX-A01-001030#R03](63-LLD-SBX-A01-001030-Form-handover.md#lld-sbx-a01-001030r03) | [LLD-SBX-A01-000290#R04](../06-Edition-commit-and-recovery/07-LLD-SBX-A01-000290-Repeating-an-uncertain-change.md#lld-sbx-a01-000290r04) | requires protection against additional effect | Repeat proposed |
+| [LLD-SBX-A01-001030#R04](63-LLD-SBX-A01-001030-Form-handover.md#lld-sbx-a01-001030r04) | [LLD-SBX-A01-000060#R02](../05-Selective-recomputation/05-LLD-SBX-A01-000060-Correction-impact.md#lld-sbx-a01-000060r02) | requires the original dependent selections | Amended model or issue |
+| [LLD-SBX-A01-001030#R04](63-LLD-SBX-A01-001030-Form-handover.md#lld-sbx-a01-001030r04) | [ARC-SBX-A01-000420#P02](../../../04-Architecture/03-Engine/04-Web-and-session-ports/01-Sessions-and-permitted-views.md#arc-sbx-a01-000420p02) | requires control of exposure across the requested views | Application release |
+| [LLD-SBX-A01-001030#V01](63-LLD-SBX-A01-001030-Form-handover.md#lld-sbx-a01-001030v01) | [ARC-SBX-A01-000060#P02](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000060p02) | verifies scope after loss of source material | New reading |
+| [LLD-SBX-A01-001030#V02](63-LLD-SBX-A01-001030-Form-handover.md#lld-sbx-a01-001030v02) | [ARC-SBX-A01-000220#P03](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000220p03) | verifies that a visible later book cannot establish earlier receipt | Lost confirmation |
