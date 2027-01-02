@@ -1,0 +1,21 @@
+# Which missing pages leave every value visible?
+
+**Work 18 — PASS on b2a8ee478ecb440d2447110cae0e262f0ec115ed** for coverage/ENDO-116 under DEC-403–404,472. Same author, separate review from the ordered set of positions. Read without Science. Compared the resulting decisions with coverage/ENDO-034–035, SYN-253 and the alternatives in IN-0113 739–773. No actual request, delivery, independent editor or measured operating claim.
+
+## 1. Reconstruct the consumer's set
+
+For the common November case use total, increment and growth in that order on each of A through F. Read the six triples from ZT-05. Generate transcription whenever November is present. For computation require the local check, actual closes and the correct domain. Compare successive increments by their ratios with positive earlier amounts only on the ordinary scale. With F lacking its calculation check the zero-based indices of usable results are 0,1,2,3,4,6,7,12,13,14,15. Four increments include the exact zero on E. B has an undefined rate, C has an inapplicable rate and D lacks all three. Two positions of F have a disposition for the decision-time reading. If still pending they cannot close the undertaking.
+
+For each page size 1 through 18 start at position zero, divide the ordered set into consecutive pages and remove each page separately. Of 70 omissions, 52 leave the maximum eligible rate visible and 16 preserve every numerical answer. All fail full inspection of the requested set. Reordering surviving rows or substituting a duplicate cannot supply the lost identities. The two-way check in 08/14 distinguishes those outcomes and permits the separately scoped view. Combining counts across restricted selections still needs an access decision.
+
+## 2. Change a control without moving the data
+
+Enumerate the 64 subsets of six lines with local calculation evidence, keeping transcription independent. Compare valid ratios by cross multiplication. F leads in 32, A in 16 and E in eight. In eight there is no eligible rate. The unused D check cannot overcome the missing November. Adding the missing F evidence to the initial case adds 39 and +30%, leaving all earlier figures intact. If the F check instead protects all computed results, missing evidence leaves only five independently transcribable amounts. A local check can no longer preserve a rate. Removing September alone affects growth and removing April distinguishes two methods. A partial parent cannot establish local independence.
+
+At 01/28 compare two quarter totals of 10 with corresponding monthly changes +100%, +100%, −25%. Their mean of 58 and one third percent is incompatible with the zero quarter change. At 01/29 require 47 or 141 outcomes as ordered, including stale members. Test replacing one diagonal choice, a new member, a withdrawn one, reserved December and an entirely empty November block. The all-current set, fixed cohort and latest per line remain distinguishable. At 05/23 try losing the final note while restricting to the first row and omitting the replacement under 04/09. Both can change the confirmed result despite exact arithmetic parity.
+
+## 3. Reopen for a different use
+
+At 07/18 the September change to 102 gives 38 and 38. The previous October comparison can also require investigation. Compare changed source authority alone and an added competitor. Follow XR-06 to Forecast QC-07 and 02/06 A5. Forecast less outcome changes from −10 to +20 only on the qualified restatement. Recover the historical +10 and revised −20 comparison at Stratbox 01/09, including the unknown prefix and separate zero case. At 06/07 preserve the distinction between the illustrative billions and the millions in the table. A changed editorial threshold or a failed receipt cannot issue a calculation against another release. Both a common entrance and reuse of a retained answer must meet these tests. No choice of interface location or storage is needed for this reliance.
+
+Checked 972 files, 9,216 links, 3,527 fragments and 315 target procedures with 2,792 keys in 2,800 uses. Redirected each first reference of UT, YS, OY, ZT and XR to the section for 08. Separately removed 06,03,05,04,06 respectively. Detected all ten defects. Return to 04.
