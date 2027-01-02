@@ -2,10 +2,10 @@
 
 - Status ACTIVE
 - Stage ARCHITECTURE
-- Phase Six-subject architecture candidate under DEC-488
-- Subject Responsibility and interface allocation including direct obligations
-- Work 25, ENGINEERING_PRODUCT_ARCHITECTURE_FORMATION
-- Practice Systems Engineering & Design
+- Phase Allocation returned by VRF-427
+- Subject Direct responsibility for live permission and exposure
+- Work 04, WORK_STATE_RECONCILIATION_AND_ROUTING
+- Practice Engineering Planning & Work Coordination
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, R29 in SRC-047 and 048, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 049.
 
 ## Established
@@ -28,11 +28,11 @@ Coverage/EVD-055 and SYN-326 under DEC-400 bind all 415 What families, eleven am
 
 Target How uses coverage/ENDO-053–127, VRF-343–424 and DEC-405–486. Keep verification/EVD-076–082. VRF-372,375,382,386,393,422 admit Forecast, Engine, Plugins, Mobile, Desktop and Stratbox respectively for joint review. Preserve VRF-371 on VF-04, VRF-381 on IQ-04, VRF-423 on the target entrance and all three repairs. VRF-424 under DEC-486 admits the combined How at 4f1dd673 for About with 376 procedures, 3,304 distinct controls and separate versioned guidance.
 
-Architecture/ENDO-101 at dddc8a65 under VRF-425 and DEC-487 admits the About contract for six subject guides, thirteen homes and separate retrieval for mailing and browser access. Coverage/ENDO-128 at de01ca5c under VRF-426 and DEC-488 admits About for reader orientation before product Architecture. Recheck after integrated design. Coverage/ENDO-129 identifies first owners for the 376 procedures. DEC-489 is the single design ledger. Coverage/ENDO-130 issues 57 elements and 170 ports under DEC-489 with 21 views and their separate dependency files. Combined product Architecture pending review.
+Architecture/ENDO-101 at dddc8a65 under VRF-425 and DEC-487 admits the About contract for six subject guides, thirteen homes and separate retrieval for mailing and browser access. Coverage/ENDO-128 at de01ca5c under VRF-426 and DEC-488 admits About for reader orientation before product Architecture. Recheck after integrated design. Coverage/ENDO-129 identifies first owners for the 376 procedures. DEC-489 is the single design ledger. Coverage/ENDO-130 issues 57 elements and 170 ports under DEC-489 with 21 views and their separate dependency files. VRF-427 at e140e250 under DEC-490 withholds combined admission for missing direct checks.
 
 ## Next action
 
-Use 26 on 04-Architecture, DEC-489 and coverage/ENDO-129–130. Reconstruct the technical owners and profile obligations, challenge ports and recovery. Then 04. No reliance for LLD yet.
+Apply 25 to VRF-427 under DEC-490 and preserve the original allocation ledger. Recheck earlier effect and no-write inquiry, returning views and effective mandates. Then 26 and 04.
 
 ## Open routes
 
