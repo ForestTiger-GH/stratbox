@@ -6,6 +6,8 @@
 
 [Check an adjustment to a projected balance](02-Calculation-and-revision/03-Verifying-a-forecast-adjustment.md) when different calculations give the same capped amount.
 
+[Choose what an observation may influence](02-Calculation-and-revision/04-Choosing-the-role-of-a-fact.md) and [check what the author could have known](02-Calculation-and-revision/05-Checking-a-forecast-input-at-origin.md). [Reopen the quarterly assessment](02-Calculation-and-revision/06-Reopening-a-quarterly-assessment.md) after a correction. [Restate the working calculation](02-Calculation-and-revision/07-Restating-a-forecast-on-a-revised-basis.md) or [review the earlier score](02-Calculation-and-revision/08-Reviewing-a-revised-outcome.md) under the applicable rule.
+
 ## Current local checks
 
 Use [clipboard and draft edits](01-Import-and-comparison/01-Current-clipboard-and-draft-edits.md) for the Python workspace in Stratbox `26.1229.1437` before applying a change.
