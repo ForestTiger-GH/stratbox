@@ -44,7 +44,7 @@ Resolve an ordered, pinned selection and independently compare a returned readin
 
 [Contract ARC-SBX-A01-000190#P02](../03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000190p02)
 
-**Detailed decisions (derived).** [LLD-SBX-A01-000160#R03](../../../05-LLD/01-Stratbox/06-Edition-commit-and-recovery/03-LLD-SBX-A01-000160-Universe-publication.md#lld-sbx-a01-000160r03) · [LLD-SBX-A01-000170#R01](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/07-LLD-SBX-A01-000170-Pinned-Universe-selection.md#lld-sbx-a01-000170r01) · [LLD-SBX-A01-000410#R03](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/05-LLD-SBX-A01-000410-Explanation-replies.md#lld-sbx-a01-000410r03)
+**Detailed decisions (derived).** [LLD-SBX-A01-000160#R03](../../../05-LLD/01-Stratbox/06-Edition-commit-and-recovery/03-LLD-SBX-A01-000160-Universe-publication.md#lld-sbx-a01-000160r03) · [LLD-SBX-A01-000170#R01](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/07-LLD-SBX-A01-000170-Pinned-Universe-selection.md#lld-sbx-a01-000170r01) · [LLD-SBX-A01-000410#R03](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/05-LLD-SBX-A01-000410-Explanation-replies.md#lld-sbx-a01-000410r03) · [LLD-SBX-A01-000550#R03](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/27-LLD-SBX-A01-000550-Economic-order.md#lld-sbx-a01-000550r03)
 
 #### ARC-SBX-A01-000190#M03
 
@@ -78,6 +78,8 @@ Freeze required measures, regions, histories and closes. Preserve the observed d
 
 [Contract ARC-SBX-A01-000200#P01](../03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000200p01)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-000550#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/27-LLD-SBX-A01-000550-Economic-order.md#lld-sbx-a01-000550r02) · [LLD-SBX-A01-000560#R01](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/29-LLD-SBX-A01-000560-Common-period-treatment.md#lld-sbx-a01-000560r01) · [LLD-SBX-A01-000580#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/33-LLD-SBX-A01-000580-Regional-obligations.md#lld-sbx-a01-000580r02)
+
 #### ARC-SBX-A01-000200#M02
 
 **Assemble books.** `books/regional.py` and `books/national.py`
@@ -86,7 +88,7 @@ Construct the three regional books and the national sheets against the fixed ros
 
 [Contract ARC-SBX-A01-000200#P02](../03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000200p02)
 
-**Detailed decisions (derived).** [LLD-SBX-A01-000420#R01](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/07-LLD-SBX-A01-000420-Workbook-methodology.md#lld-sbx-a01-000420r01) · [LLD-SBX-A01-000440#R01](../../../05-LLD/01-Stratbox/06-Edition-commit-and-recovery/09-LLD-SBX-A01-000440-Release-eligibility.md#lld-sbx-a01-000440r01)
+**Detailed decisions (derived).** [LLD-SBX-A01-000420#R01](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/07-LLD-SBX-A01-000420-Workbook-methodology.md#lld-sbx-a01-000420r01) · [LLD-SBX-A01-000440#R01](../../../05-LLD/01-Stratbox/06-Edition-commit-and-recovery/09-LLD-SBX-A01-000440-Release-eligibility.md#lld-sbx-a01-000440r01) · [LLD-SBX-A01-000550#R01](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/27-LLD-SBX-A01-000550-Economic-order.md#lld-sbx-a01-000550r01) · [LLD-SBX-A01-000570#R01](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/31-LLD-SBX-A01-000570-Regional-directory.md#lld-sbx-a01-000570r01) · [LLD-SBX-A01-000580#R03](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/33-LLD-SBX-A01-000580-Regional-obligations.md#lld-sbx-a01-000580r03)
 
 #### ARC-SBX-A01-000200#M03
 

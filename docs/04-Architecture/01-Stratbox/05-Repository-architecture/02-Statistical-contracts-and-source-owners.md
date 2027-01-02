@@ -52,7 +52,7 @@ Freeze the selected question, choices and effect limits before planning. Return 
 
 [Contract ARC-SBX-A01-000010#P02](../01-Library-boundaries/01-Analytical-requests-and-values.md#arc-sbx-a01-000010p02)
 
-**Detailed decisions (derived).** [LLD-SBX-A01-000120#R02](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/01-LLD-SBX-A01-000120-Statistical-route-admission.md#lld-sbx-a01-000120r02) · [LLD-SBX-A01-000140#R01](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/05-LLD-SBX-A01-000140-Analytical-invocation.md#lld-sbx-a01-000140r01) · [LLD-SBX-A01-000190#R01](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/11-LLD-SBX-A01-000190-Reuse-and-live-sharing.md#lld-sbx-a01-000190r01) · [LLD-SBX-A01-000240#R01](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/17-LLD-SBX-A01-000240-Request-review.md#lld-sbx-a01-000240r01) · [LLD-SBX-A01-000310#R01](../../../05-LLD/01-Stratbox/05-Selective-recomputation/13-LLD-SBX-A01-000310-Evidence-for-a-bounded-question.md#lld-sbx-a01-000310r01) · [LLD-SBX-A01-000330#R04](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/11-LLD-SBX-A01-000330-Question-resolution.md#lld-sbx-a01-000330r04)
+**Detailed decisions (derived).** [LLD-SBX-A01-000120#R02](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/01-LLD-SBX-A01-000120-Statistical-route-admission.md#lld-sbx-a01-000120r02) · [LLD-SBX-A01-000140#R01](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/05-LLD-SBX-A01-000140-Analytical-invocation.md#lld-sbx-a01-000140r01) · [LLD-SBX-A01-000190#R01](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/11-LLD-SBX-A01-000190-Reuse-and-live-sharing.md#lld-sbx-a01-000190r01) · [LLD-SBX-A01-000240#R01](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/17-LLD-SBX-A01-000240-Request-review.md#lld-sbx-a01-000240r01) · [LLD-SBX-A01-000310#R01](../../../05-LLD/01-Stratbox/05-Selective-recomputation/13-LLD-SBX-A01-000310-Evidence-for-a-bounded-question.md#lld-sbx-a01-000310r01) · [LLD-SBX-A01-000330#R04](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/11-LLD-SBX-A01-000330-Question-resolution.md#lld-sbx-a01-000330r04) · [LLD-SBX-A01-000550#R01](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/27-LLD-SBX-A01-000550-Economic-order.md#lld-sbx-a01-000550r01)
 
 #### ARC-SBX-A01-000010#M03
 
@@ -210,7 +210,7 @@ Resolve office counts against dated institutions and places. In credit and fundi
 
 [Contract ARC-SBX-A01-000060#P01](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000060p01)
 
-**Detailed decisions (derived).** [LLD-SBX-A01-000020#R02](../../../05-LLD/01-Stratbox/02-Source-methods/01-LLD-SBX-A01-000020-Monthly-loan-disbursements.md#lld-sbx-a01-000020r02) · [LLD-SBX-A01-000370#R02](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/17-LLD-SBX-A01-000370-Methodology-meaning.md#lld-sbx-a01-000370r02) · [LLD-SBX-A01-000390#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/01-LLD-SBX-A01-000390-Treatment-evidence.md#lld-sbx-a01-000390r02)
+**Detailed decisions (derived).** [LLD-SBX-A01-000020#R02](../../../05-LLD/01-Stratbox/02-Source-methods/01-LLD-SBX-A01-000020-Monthly-loan-disbursements.md#lld-sbx-a01-000020r02) · [LLD-SBX-A01-000370#R02](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/17-LLD-SBX-A01-000370-Methodology-meaning.md#lld-sbx-a01-000370r02) · [LLD-SBX-A01-000390#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/01-LLD-SBX-A01-000390-Treatment-evidence.md#lld-sbx-a01-000390r02) · [LLD-SBX-A01-000570#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/31-LLD-SBX-A01-000570-Regional-directory.md#lld-sbx-a01-000570r02)
 
 #### ARC-SBX-A01-000060#M02
 
@@ -228,6 +228,8 @@ Bind the survey vintage, population and history bridge. Exclude a definition bre
 
 [Contract ARC-SBX-A01-000060#P03](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000060p03)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-000560#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/29-LLD-SBX-A01-000560-Common-period-treatment.md#lld-sbx-a01-000560r02) · [LLD-SBX-A01-000570#R03](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/31-LLD-SBX-A01-000570-Regional-directory.md#lld-sbx-a01-000570r03) · [LLD-SBX-A01-000580#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/33-LLD-SBX-A01-000580-Regional-obligations.md#lld-sbx-a01-000580r02)
+
 #### ARC-SBX-A01-000060#M04
 
 **Regional credit.** `domains/russia/cbr/regional.py`
@@ -235,6 +237,8 @@ Bind the survey vintage, population and history bridge. Exclude a definition bre
 Apply the applicable sector crosswalk and common comparison budget. Preserve observed totals and the residual of each eligible reconstruction.
 
 [Contract ARC-SBX-A01-000060#P04](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000060p04)
+
+**Detailed decisions (derived).** [LLD-SBX-A01-000570#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/31-LLD-SBX-A01-000570-Regional-directory.md#lld-sbx-a01-000570r02)
 
 ### Enterprise register interpreter
 
@@ -248,6 +252,8 @@ Fix the actual legal-entity or small-business snapshot. Validate the population 
 
 [Contract ARC-SBX-A01-000070#P01](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000070p01)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-000570#R03](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/31-LLD-SBX-A01-000570-Regional-directory.md#lld-sbx-a01-000570r03)
+
 #### ARC-SBX-A01-000070#M02
 
 **Compare and return.** `domains/russia/fns/comparison.py`
@@ -255,6 +261,8 @@ Fix the actual legal-entity or small-business snapshot. Validate the population 
 Qualify a source date mapped to a reporting period and the historical population. Return an explicit missing denominator.
 
 [Contract ARC-SBX-A01-000070#P02](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000070p02)
+
+**Detailed decisions (derived).** [LLD-SBX-A01-000560#R01](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/29-LLD-SBX-A01-000560-Common-period-treatment.md#lld-sbx-a01-000560r01)
 
 ### Fiscal statement interpreter
 
@@ -276,6 +284,8 @@ Check resets, eligible closes and components. Preserve unexplained movement when
 
 [Contract ARC-SBX-A01-000080#P02](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000080p02)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-000560#R03](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/29-LLD-SBX-A01-000560-Common-period-treatment.md#lld-sbx-a01-000560r03)
+
 #### ARC-SBX-A01-000080#M03
 
 **Supply a fiscal view.** `domains/russia/minfin/overview.py`
@@ -296,6 +306,8 @@ Qualify each economic series, index base, publication cell and reference period.
 
 [Contract ARC-SBX-A01-000090#P01](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000090p01)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-000570#R03](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/31-LLD-SBX-A01-000570-Regional-directory.md#lld-sbx-a01-000570r03)
+
 #### ARC-SBX-A01-000090#M02
 
 **Resolve population.** `domains/russia/rosstat/population.py`
@@ -303,6 +315,8 @@ Qualify each economic series, index base, publication cell and reference period.
 Resolve the effective locality map and actual denominator available at the cutoff. Keep reconstruction inputs and estimates distinct from counts.
 
 [Contract ARC-SBX-A01-000090#P02](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000090p02)
+
+**Detailed decisions (derived).** [LLD-SBX-A01-000560#R01](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/29-LLD-SBX-A01-000560-Common-period-treatment.md#lld-sbx-a01-000560r01) · [LLD-SBX-A01-000570#R03](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/31-LLD-SBX-A01-000570-Regional-directory.md#lld-sbx-a01-000570r03)
 
 #### ARC-SBX-A01-000090#M03
 

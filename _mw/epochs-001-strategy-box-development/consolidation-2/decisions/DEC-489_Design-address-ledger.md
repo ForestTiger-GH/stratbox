@@ -126,6 +126,10 @@ Space SBX, series A01. Individual allocations below are issued with the correspo
 | LLD-SBX-A01-000520 | Decoding records across fragments | Issued | I01, R01, R02, R03, R04, V01, V02 | [21-LLD-SBX-A01-000520-Record-decoding.md](../../../../docs/05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/21-LLD-SBX-A01-000520-Record-decoding.md) |
 | LLD-SBX-A01-000530 | Preservation of an editable return | Issued | I01, R01, R02, R03, R04, V01, V02 | [23-LLD-SBX-A01-000530-Editable-return.md](../../../../docs/05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/23-LLD-SBX-A01-000530-Editable-return.md) |
 | LLD-SBX-A01-000540 | Remedy for a defective returned file | Issued | I01, R01, R02, R03, R04, V01, V02 | [25-LLD-SBX-A01-000540-Returned-file-remedy.md](../../../../docs/05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/25-LLD-SBX-A01-000540-Returned-file-remedy.md) |
+| LLD-SBX-A01-000550 | Economic order and closed calendars | Issued | I01, R01, R02, R03, R04, V01, V02 | [27-LLD-SBX-A01-000550-Economic-order.md](../../../../docs/05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/27-LLD-SBX-A01-000550-Economic-order.md) |
+| LLD-SBX-A01-000560 | Assigning a value to a reporting close | Issued | I01, R01, R02, R03, R04, V01, V02 | [29-LLD-SBX-A01-000560-Common-period-treatment.md](../../../../docs/05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/29-LLD-SBX-A01-000560-Common-period-treatment.md) |
+| LLD-SBX-A01-000570 | Regional sheets and source roles | Issued | I01, R01, R02, R03, R04, V01, V02 | [31-LLD-SBX-A01-000570-Regional-directory.md](../../../../docs/05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/31-LLD-SBX-A01-000570-Regional-directory.md) |
+| LLD-SBX-A01-000580 | Regional date and territory coverage | Issued | I01, R01, R02, R03, R04, V01, V02 | [33-LLD-SBX-A01-000580-Regional-obligations.md](../../../../docs/05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/33-LLD-SBX-A01-000580-Regional-obligations.md) |
 
 ## 3. Retirement and succession
 
