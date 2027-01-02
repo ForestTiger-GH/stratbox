@@ -162,6 +162,8 @@ Match outcome and forecast, freeze loss direction and horizon, and account for u
 
 [Contract ARC-SBX-A01-000300#P02](../02-Document-and-calculation-owners/01-Forecast-documents-and-quantities.md#arc-sbx-a01-000300p02)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-001780#R03](../../../05-LLD/01-Stratbox/03-Period-and-unit-rules/51-LLD-SBX-A01-001780-Panel-reassessment.md#lld-sbx-a01-001780r03)
+
 #### ARC-SBX-A01-000300#M03
 
 **Select at a deadline.** `assessment/deadline.py`

@@ -1,0 +1,28 @@
+# Shared panel evidence and failed controls · Direct dependencies
+
+The [consuming decision](43-LLD-SBX-A01-001740-Panel-controls.md) owns these bindings in the proposed design. Covers isolated calls, dependent positions and interruption. Apply the stated condition to each row on the same edition. Hold the affected use if the condition cannot be established.
+
+## Contents
+
+1. Resolve the participants and constraints for this decision.
+
+## LLD-SBX-A01-001740
+
+| From | To | Relation | When |
+| --- | --- | --- | --- |
+| [LLD-SBX-A01-001740#I01](43-LLD-SBX-A01-001740-Panel-controls.md#lld-sbx-a01-001740i01) | [ARC-SBX-A01-000110#P02](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000110p02) | requires individual qualification of each output and protected population | Common evidence |
+| [LLD-SBX-A01-001740#R01](43-LLD-SBX-A01-001740-Panel-controls.md#lld-sbx-a01-001740r01) | [LLD-SBX-A01-001730#R01](41-LLD-SBX-A01-001730-Panel-support.md#lld-sbx-a01-001730r01) | requires precise mandatory and alternative support roles | Evidence mapping |
+| [LLD-SBX-A01-001740#R01](43-LLD-SBX-A01-001740-Panel-controls.md#lld-sbx-a01-001740r01) | [LLD-SBX-A01-000190#R02](../04-Plan-and-value-lifetime/11-LLD-SBX-A01-000190-Reuse-and-live-sharing.md#lld-sbx-a01-000190r02) | requires eligibility of the actual retained material for this consumer | Reuse |
+| [LLD-SBX-A01-001740#R01](43-LLD-SBX-A01-001740-Panel-controls.md#lld-sbx-a01-001740r01) | [LLD-SBX-A01-000200#R03](../05-Selective-recomputation/07-LLD-SBX-A01-000200-Independent-repetition.md#lld-sbx-a01-000200r03) | requires distinct acts at the commissioned challenge boundary | Independent evaluation |
+| [LLD-SBX-A01-001740#R01](43-LLD-SBX-A01-001740-Panel-controls.md#lld-sbx-a01-001740r01) | [ARC-SBX-A01-000180#P01](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/01-Selective-execution-and-recovery.md#arc-sbx-a01-000180p01) | requires the intended independence property and distinct evidence | Independent repeat |
+| [LLD-SBX-A01-001740#R02](43-LLD-SBX-A01-001740-Panel-controls.md#lld-sbx-a01-001740r02) | [LLD-SBX-A01-000190#R03](../04-Plan-and-value-lifetime/11-LLD-SBX-A01-000190-Reuse-and-live-sharing.md#lld-sbx-a01-000190r03) | requires joint assessment without acquiring or attaching a participant | Proposed share |
+| [LLD-SBX-A01-001740#R02](43-LLD-SBX-A01-001740-Panel-controls.md#lld-sbx-a01-001740r02) | [LLD-SBX-A01-000190#R05](../04-Plan-and-value-lifetime/11-LLD-SBX-A01-000190-Reuse-and-live-sharing.md#lld-sbx-a01-000190r05) | requires the actual ordered admission of a consumer | Live share |
+| [LLD-SBX-A01-001740#R02](43-LLD-SBX-A01-001740-Panel-controls.md#lld-sbx-a01-001740r02) | [LLD-SBX-A01-000280#R02](../06-Edition-commit-and-recovery/05-LLD-SBX-A01-000280-Withdrawal-and-surviving-work.md#lld-sbx-a01-000280r02) | requires effective withdrawal on the correct generation | One participant leaves |
+| [LLD-SBX-A01-001740#R02](43-LLD-SBX-A01-001740-Panel-controls.md#lld-sbx-a01-001740r02) | [ARC-SBX-A01-000170#P01](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/01-Selective-execution-and-recovery.md#arc-sbx-a01-000170p01) | requires distinct logical results and actual physical charges | Supervised work |
+| [LLD-SBX-A01-001740#R03](43-LLD-SBX-A01-001740-Panel-controls.md#lld-sbx-a01-001740r03) | [LLD-SBX-A01-000300#R03](../05-Selective-recomputation/11-LLD-SBX-A01-000300-Reach-of-an-unsuccessful-read.md#lld-sbx-a01-000300r03) | requires evidence on all applicable routes and shared restrictions | Alternative qualification |
+| [LLD-SBX-A01-001740#R03](43-LLD-SBX-A01-001740-Panel-controls.md#lld-sbx-a01-001740r03) | [ARC-SBX-A01-000170#P02](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/01-Selective-execution-and-recovery.md#arc-sbx-a01-000170p02) | requires quarantine along all affected uses and preservation of independent work | Control defect |
+| [LLD-SBX-A01-001740#R03](43-LLD-SBX-A01-001740-Panel-controls.md#lld-sbx-a01-001740r03) | [ARC-SBX-A01-000110#P02](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000110p02) | requires the real affected set and independent support of surviving values | Table fitness |
+| [LLD-SBX-A01-001740#R04](43-LLD-SBX-A01-001740-Panel-controls.md#lld-sbx-a01-001740r04) | [LLD-SBX-A01-000280#R04](../06-Edition-commit-and-recovery/05-LLD-SBX-A01-000280-Withdrawal-and-surviving-work.md#lld-sbx-a01-000280r04) | requires the original branch, rights and evidence on return | Resumption |
+| [LLD-SBX-A01-001740#R04](43-LLD-SBX-A01-001740-Panel-controls.md#lld-sbx-a01-001740r04) | [ARC-SBX-A01-000170#P02](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/01-Selective-execution-and-recovery.md#arc-sbx-a01-000170p02) | requires an account of surviving work and pending effects | Stopped panel |
+| [LLD-SBX-A01-001740#V01](43-LLD-SBX-A01-001740-Panel-controls.md#lld-sbx-a01-001740v01) | [ARC-SBX-A01-000110#P02](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000110p02) | verifies different dependencies of three named outputs | Missing close |
+| [LLD-SBX-A01-001740#V02](43-LLD-SBX-A01-001740-Panel-controls.md#lld-sbx-a01-001740v02) | [ARC-SBX-A01-000170#P02](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/01-Selective-execution-and-recovery.md#arc-sbx-a01-000170p02) | verifies enlarged control reach despite overlapping gaps | Common check |
