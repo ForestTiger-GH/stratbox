@@ -162,6 +162,10 @@ If a notebook subtraction differs from the calculated flow, [check the working p
 
 [Distinguish price from volume](04-Integration-and-calculation/39-Separating-price-and-volume.md), [check the currency basis of a balance movement](04-Integration-and-calculation/40-Reconciling-currency-and-balance-movements.md) or [verify a rank or a historical claim](04-Integration-and-calculation/41-Checking-rank-and-historical-context.md). [Attribute a change across issues](04-Integration-and-calculation/42-Attributing-a-change-between-issues.md) when the method and the observation both changed.
 
+### Make or review a personal indicator
+
+[Define a regional lead](01-Discovery-and-preparation/30-Defining-a-personal-indicator.md) and [check the expression and its input roles](04-Integration-and-calculation/43-Checking-a-personal-expression.md). [Reopen the calculation as a second analyst](08-Recipient-verification/16-Reopening-an-indicator-from-another-analyst.md). [Review a method for shared use](06-Edition-and-delivery/24-Reviewing-a-method-for-shared-use.md) or [correct a quoted explanation](07-Monitoring-and-recovery/19-Correcting-an-analytical-explanation.md) within the appropriate authority.
+
 ### Trace the methodology of a result
 
 [Ask why a value or gap appears](01-Discovery-and-preparation/27-Asking-for-the-basis-of-a-result.md). [Identify the authority for the statement](03-Interpretation-and-alignment/21-Qualifying-a-methodology-statement.md), [recover the actual treatment](05-Execution-and-evidence/22-Recovering-the-treatment-of-a-result.md) and [follow its uses through a change of selection](03-Interpretation-and-alignment/22-Associating-explanations-with-positions.md). For a workbook [read the methodology on contents](06-Edition-and-delivery/23-Presenting-methodology-on-the-contents-sheet.md) and [check which recipients need a correction](07-Monitoring-and-recovery/17-Correcting-a-delivered-explanation.md).
