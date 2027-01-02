@@ -68,7 +68,11 @@ Space SBX, series A01. Each row is an individual allocation to the named respons
 
 ## 2. Low-level design
 
-Space SBX. No LLD identity reserved or issued. The first allocation will use its own series A01, independently of Architecture.
+Space SBX, series A01. Individual allocations below are issued with the corresponding definition. Each defining editor controls the listed local keys. The identity survives renumbering of the reading order.
+
+| Address | Responsibility | State | Local keys | Definition |
+| --- | --- | --- | --- | --- |
+| LLD-SBX-A01-000010 | Quarterly increment on a closed selection | Issued | I01, R01, R02, R03, R04, R05, V01, V02, V03 | [01-LLD-SBX-A01-000010-Quarterly-increment.md](../../../../docs/05-LLD/01-Stratbox/03-Period-and-unit-rules/01-LLD-SBX-A01-000010-Quarterly-increment.md) |
 
 ## 3. Retirement and succession
 

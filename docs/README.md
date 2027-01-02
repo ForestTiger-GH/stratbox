@@ -19,6 +19,8 @@ The proposed system includes hosting and Android participation. For each task di
 
 The [proposed architecture](04-Architecture/README.md) identifies the component responsible for each action. Follow an analytical result from a direct calculation to a published workbook, a host decision and an interrupted delivery. Each step has its own evidence.
 
+The [low-level design](05-LLD/README.md) gives exact decisions, failure cases and checks for individual mechanisms.
+
 ## Working with a quarterly figure
 
 - [Current Stratbox workflows](03-How/) show how to calculate a quarter in Python, find a figure in the workbooks and check the destination after an interrupted return. Follow the versioned guide for existing behavior.

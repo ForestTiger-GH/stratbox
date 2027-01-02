@@ -2,10 +2,10 @@
 
 - Status ACTIVE
 - Stage LLD
-- Phase Expected decisions reconciled for formation under DEC-492
-- Subject First numerical design on a fixed selection
-- Work 04, WORK_STATE_RECONCILIATION_AND_ROUTING
-- Practice Engineering Planning & Work Coordination
+- Phase First design contribution with direct allocation and checks
+- Subject Revision attribution and the monthly evidence boundary
+- Work 41, LOW_LEVEL_DESIGN_FORMATION
+- Practice Systems Engineering & Design
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, R29 in SRC-047 and 048, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 049.
 
 ## Established
@@ -28,11 +28,11 @@ Target How uses coverage/ENDO-053–127, VRF-343–424 and DEC-405–486. Keep v
 
 Architecture/ENDO-101 at dddc8a65 under VRF-425 and DEC-487 admits the About contract for six subject guides, thirteen homes and separate retrieval for mailing and browser access. Coverage/ENDO-128 at de01ca5c under VRF-426 and DEC-488 admits About for reader orientation before product Architecture. Recheck after integrated design. Coverage/ENDO-129–131, DEC-489 ledger and VRF-427 under DEC-490 preserve the failed Architecture on e140e250 and its return. Verification/EVD-083 under VRF-428 and DEC-491 admits ff1ff319 with 57 elements, 171 ports and 399 direct facts for LLD.
 
-Coverage/ENDO-132 on 17ad6a02 defines 104 decision questions from all protected action paths in 27 technical homes. Coverage/ENDO-133 under DEC-492 adds the participant traversal. Preserve all eighteen supporting decisions. No LLD issued.
+Coverage/ENDO-132 on 17ad6a02 defines 104 decision questions from all protected action paths in 27 technical homes. Coverage/ENDO-133 under DEC-492 adds the participant traversal. Preserve all eighteen supporting decisions. Coverage/ENDO-134 binds the first QI-1 design with DEC-489. Only producer checks so far.
 
 ## Next action
 
-Use 41 on coverage/ENDO-132 question 13-01, ENDO-133, QI-01 to QI-08 and the actual 000030 P01 callers. Issue the first definition and its separate dependencies with DEC-489.
+Continue 41 at coverage/ENDO-132 questions 15-01 and 12-06. Reconcile QI-1 with the two-result attribution and the monthly LD-1 path. Keep DEC-489 as the single ledger.
 
 ## Open routes
 
