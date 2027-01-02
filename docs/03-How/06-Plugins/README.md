@@ -16,3 +16,5 @@ For Stratbox `26.1229.1437`, [choose how the session will find a provider](01-Di
 [Resolve an unanswered change](03-Replacement-and-cleanup/01-Settling-an-uncertain-effect.md) before repeating it through another provider. Distinguish the placement, proof of its origin and an independent charge.
 
 [Recover the decisions behind a delivery](03-Replacement-and-cleanup/02-Recovering-decisions-and-material.md) or [change the active service](03-Replacement-and-cleanup/03-Changing-the-active-service.md). A new offer can leave an earlier inquiry with its original owner.
+
+[Check which evaluations can count as independent](02-Binding-and-use/02-Checking-independence-across-services.md) even when different providers return the same amount.

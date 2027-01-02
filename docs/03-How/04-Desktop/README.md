@@ -64,8 +64,10 @@ If you expected a ZIP but only a workbook opens, [identify the original format a
 
 In the [Windows forecast editor](03-Editing-and-inspection/01-Current-forecast-editor.md), check [which period is selected](03-Editing-and-inspection/01-Current-forecast-editor.md#2-which-period-is-under-the-cursor) before pasting. If the file contains an earlier amount, [compare the two export buttons](03-Editing-and-inspection/01-Current-forecast-editor.md#4-which-version-will-the-button-use) and [locate the year in the workbook](03-Editing-and-inspection/01-Current-forecast-editor.md#5-what-did-the-workbook-contain).
 
-## Target procedure
+## Target procedures
 
 [Leave and rejoin a host](05-Host-attachment/01-Leaving-and-rejoining-a-host.md) from Windows. Check which work remains local, which application owes an answer and whether a late result can still be shown.
 
 [Check evidence requested from another device](05-Host-attachment/02-Opening-the-referenced-evidence.md). Three views can agree on repeated figures and still give the wrong direction of change.
+
+[Review a repeat on Windows](02-Selection-and-dispatch/01-Reviewing-a-repeat-on-Windows.md) and keep the original reference when a reply arrives late.

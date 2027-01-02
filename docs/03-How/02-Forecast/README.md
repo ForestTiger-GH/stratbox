@@ -4,6 +4,8 @@
 
 [Open an independent forecast](01-Import-and-comparison/02-Opening-an-independent-forecast.md) from a table or workbook. [Check the meaning of submitted figures](01-Import-and-comparison/03-Recognising-submitted-positions.md) when two number conventions fit the same total. [Compare two forecasts](01-Import-and-comparison/04-Comparing-horizons-and-scenarios.md) when a horizon or a preferred scenario changes.
 
+[Check an adjustment to a projected balance](02-Calculation-and-revision/03-Verifying-a-forecast-adjustment.md) when different calculations give the same capped amount.
+
 ## Current local checks
 
 Use [clipboard and draft edits](01-Import-and-comparison/01-Current-clipboard-and-draft-edits.md) for the Python workspace in Stratbox `26.1229.1437` before applying a change.

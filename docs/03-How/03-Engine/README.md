@@ -17,3 +17,5 @@
 [Follow a job from acceptance to dispatch](03-Submission-and-supervision/02-Dispatching-and-rescheduling-work.md). [Answer a pending question](03-Submission-and-supervision/03-Resolving-an-open-input.md) without reopening a previous decision. [Interpret the background count](03-Submission-and-supervision/05-Reading-background-activity.md) before choosing [which work to stop and which results to keep](03-Submission-and-supervision/04-Withdrawing-work-and-settling-results.md).
 
 [Set up or move a watch](03-Submission-and-supervision/06-Establishing-and-moving-a-watch.md). [Check whether a revision can be qualified in time](03-Submission-and-supervision/07-Checking-observation-deadlines.md) and [account for missed visits and unresolved deliveries](03-Submission-and-supervision/08-Accounting-for-missed-visits.md).
+
+[Count actual independent evaluations](03-Submission-and-supervision/09-Counting-independent-evaluations.md) after a retry, comparison or service change.
