@@ -103,6 +103,11 @@ Space SBX, series A01. Individual allocations below are issued with the correspo
 | LLD-SBX-A01-000290 | Repeating an uncertain change | Issued | I01, R01, R02, R03, R04, R05, V01, V02 | [07-LLD-SBX-A01-000290-Repeating-an-uncertain-change.md](../../../../docs/05-LLD/01-Stratbox/06-Edition-commit-and-recovery/07-LLD-SBX-A01-000290-Repeating-an-uncertain-change.md) |
 | LLD-SBX-A01-000300 | Reach of an unsuccessful read | Issued | I01, R01, R02, R03, R04, V01, V02 | [11-LLD-SBX-A01-000300-Reach-of-an-unsuccessful-read.md](../../../../docs/05-LLD/01-Stratbox/05-Selective-recomputation/11-LLD-SBX-A01-000300-Reach-of-an-unsuccessful-read.md) |
 | LLD-SBX-A01-000310 | Evidence for a bounded question | Issued | I01, R01, R02, R03, R04, V01, V02 | [13-LLD-SBX-A01-000310-Evidence-for-a-bounded-question.md](../../../../docs/05-LLD/01-Stratbox/05-Selective-recomputation/13-LLD-SBX-A01-000310-Evidence-for-a-bounded-question.md) |
+| LLD-SBX-A01-000320 | Visible catalogue and evidence paths | Issued | I01, R01, R02, R03, R04, V01, V02 | [09-LLD-SBX-A01-000320-Visible-catalogue.md](../../../../docs/05-LLD/01-Stratbox/01-Issue-and-revision-selection/09-LLD-SBX-A01-000320-Visible-catalogue.md) |
+| LLD-SBX-A01-000330 | Meaning of a compound question | Issued | I01, R01, R02, R03, R04, V01, V02 | [11-LLD-SBX-A01-000330-Question-resolution.md](../../../../docs/05-LLD/01-Stratbox/01-Issue-and-revision-selection/11-LLD-SBX-A01-000330-Question-resolution.md) |
+| LLD-SBX-A01-000340 | Coverage of a common method | Issued | I01, R01, R02, R03, R04, V01, V02 | [13-LLD-SBX-A01-000340-Common-method-coverage.md](../../../../docs/05-LLD/01-Stratbox/01-Issue-and-revision-selection/13-LLD-SBX-A01-000340-Common-method-coverage.md) |
+| LLD-SBX-A01-000350 | Reopening a saved economic selection | Issued | I01, R01, R02, R03, R04, V01, V02 | [15-LLD-SBX-A01-000350-Saved-economic-selections.md](../../../../docs/05-LLD/01-Stratbox/01-Issue-and-revision-selection/15-LLD-SBX-A01-000350-Saved-economic-selections.md) |
+| LLD-SBX-A01-000360 | Comparing search decisions | Issued | I01, R01, R02, R03, R04, V01, V02 | [15-LLD-SBX-A01-000360-Comparing-search-decisions.md](../../../../docs/05-LLD/01-Stratbox/05-Selective-recomputation/15-LLD-SBX-A01-000360-Comparing-search-decisions.md) |
 
 ## 3. Retirement and succession
 
