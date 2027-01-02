@@ -90,6 +90,12 @@ In the [Windows forecast editor](03-Editing-and-inspection/01-Current-forecast-e
 
 [Find the delivered copy](03-Editing-and-inspection/06-Finding-the-delivered-copy.md) and [export or print a comparison](03-Editing-and-inspection/07-Exporting-and-printing-a-comparison.md). Check the actual member and the meaning that travels with it.
 
+### Read an analytical answer
+
+[Follow the table, calculation and chart in a conversation](03-Editing-and-inspection/08-Following-an-answer-in-a-conversation.md). [Check a displayed amount](03-Editing-and-inspection/09-Checking-the-basis-of-a-displayed-number.md) and [compare populations and revisions](03-Editing-and-inspection/10-Comparing-populations-and-revisions.md) before quoting a change.
+
+[Read the chart against its table](03-Editing-and-inspection/11-Reading-a-chart-against-its-table.md) or [recover the exact dates behind a reduced line](03-Editing-and-inspection/13-Looking-through-a-reduced-line.md). [Request a new fit](02-Selection-and-dispatch/12-Requesting-a-new-fit-from-a-chart.md) and [preserve a pending edit during redraw](03-Editing-and-inspection/12-Preserving-an-edit-during-redraw.md).
+
 ### Connected work and earlier evidence
 
 [Leave and rejoin a host](05-Host-attachment/01-Leaving-and-rejoining-a-host.md) from Windows. Check which work remains local, which application owes an answer and whether a late result can still be shown.
