@@ -188,6 +188,10 @@ Space SBX, series A01. Individual allocations below are issued with the correspo
 | LLD-SBX-A01-001140 | Ordered discrepancies and eligible prints | Issued | I01, R01, R02, R03, R04, V01, V02 | [85-LLD-SBX-A01-001140-Credit-objectives.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/85-LLD-SBX-A01-001140-Credit-objectives.md) |
 | LLD-SBX-A01-001150 | Preference and a joint allowance | Issued | I01, R01, R02, R03, R04, V01, V02 | [87-LLD-SBX-A01-001150-Credit-preference.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/87-LLD-SBX-A01-001150-Credit-preference.md) |
 | LLD-SBX-A01-001160 | Reading a regional credit edition | Issued | I01, R01, R02, R03, R04, V01, V02 | [89-LLD-SBX-A01-001160-Credit-edition.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/89-LLD-SBX-A01-001160-Credit-edition.md) |
+| LLD-SBX-A01-001170 | Native register issues and discovery | Issued | I01, R01, R02, R03, R04, V01, V02 | [91-LLD-SBX-A01-001170-Register-issues.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/91-LLD-SBX-A01-001170-Register-issues.md) |
+| LLD-SBX-A01-001180 | Register material and revision evidence | Issued | I01, R01, R02, R03, R04, V01, V02 | [93-LLD-SBX-A01-001180-Register-material.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/93-LLD-SBX-A01-001180-Register-material.md) |
+| LLD-SBX-A01-001190 | Dated legal kinds and entity counts | Issued | I01, R01, R02, R03, R04, V01, V02 | [95-LLD-SBX-A01-001190-Legal-kinds.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/95-LLD-SBX-A01-001190-Legal-kinds.md) |
+| LLD-SBX-A01-001200 | SME register snapshots and control scope | Issued | I01, R01, R02, R03, R04, V01, V02 | [97-LLD-SBX-A01-001200-SME-controls.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/97-LLD-SBX-A01-001200-SME-controls.md) |
 
 ## 3. Retirement and succession
 
