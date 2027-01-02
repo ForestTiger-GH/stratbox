@@ -44,6 +44,12 @@
 
 [Count participation and support](03-Discussion-and-approval/14-Counting-participation-and-support.md) under the stated rule. [Resolve a deadline or changed terms](03-Discussion-and-approval/15-Resolving-review-deadlines.md) and [establish agreement on the whole forecast](03-Discussion-and-approval/16-Deciding-on-the-combined-forecast.md). [Check the separate rights to issue and send](03-Discussion-and-approval/17-Checking-issue-and-distribution-rights.md) before [issuing the exact agreed material](04-Handoff-and-reopening/03-Issuing-the-agreed-forecast.md).
 
+### Circulation and correction
+
+[Resolve the audience](04-Handoff-and-reopening/04-Resolving-the-authorized-audience.md), [prepare each permitted copy](04-Handoff-and-reopening/05-Preparing-a-copy-for-each-audience.md) and [arrange individual or bulk email](04-Handoff-and-reopening/06-Arranging-a-bulk-mailing.md). [Reconcile an interrupted mailing](04-Handoff-and-reopening/07-Reconciling-an-interrupted-mailing.md) before repeating an attempt.
+
+[Stop circulation and establish who may have received the issue](04-Handoff-and-reopening/08-Stopping-distribution-and-bounding-exposure.md). [Resolve correction duties](04-Handoff-and-reopening/09-Correcting-an-earlier-distribution.md) when the audience has changed.
+
 ### Exchanging selected forecasts
 
 [Offer an authorized selection to Universe](04-Handoff-and-reopening/01-Offering-a-forecast-to-Universe.md). [Reconcile acceptance, a lost reply or withdrawal](04-Handoff-and-reopening/02-Accepting-and-withdrawing-a-selection.md). [Compare a forecast with observations](02-Calculation-and-revision/16-Matching-observations-to-forecast-issues.md) under explicit selection rules.
