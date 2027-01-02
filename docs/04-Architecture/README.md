@@ -2,6 +2,10 @@
 
 The proposed system separates the authority to calculate, to approve, to keep a job alive and to send a result. One process may perform several of these roles. Each decision still has one effective owner. The [intended capabilities](../02-What/) and [working procedures](../03-How/README.md#target-procedures) define the protected outcomes. This edition assigns responsibilities for them.
 
+## Find a target repository
+
+Start with [repository composition](01-Stratbox/05-Repository-architecture/01-Repository-composition.md). Choose an origin, operating profile and owner of outstanding work. Follow a physical member to its logical contract for the permitted interactions. A full `#M` address identifies a physical responsibility under its element. Search the same address in the [detailed design](../05-LLD/README.md) for realizing decisions as they are assigned. A missing assignment provides no design evidence.
+
 ## Choose a boundary
 
 | Decision | View |
