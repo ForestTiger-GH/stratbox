@@ -20,3 +20,39 @@ of About and write it from WHAT and HOW around readers' goals and first steps.
 
 Cross-layer checks, revisions and clearly labeled guides to current behavior
 can continue throughout.
+
+## Target repository architecture
+
+Architecture must establish both the logical product architecture and
+the complete physical architecture of the target repositories.
+
+Publish the target repository architecture under `docs/04-Architecture/`
+in one or more coordinated Markdown documents with a single entry point.
+
+Design the complete repository and directory structure, package and
+module boundaries, architecturally significant files, entry points,
+contracts, resources, configuration, tests and dependency directions.
+Identify concrete target paths, responsibilities and relationships to
+the logical architecture. Define reusable structural patterns and their
+applicability where appropriate.
+
+Resolve repository ownership, shared and independent package layouts,
+extraction boundaries and supported deployment variants. Evaluate the
+existing source organisation critically and design the target structure
+from engineering and functional requirements.
+
+Every LLD mechanism must explicitly identify its realizing elements in
+the target repository architecture, separately from its dependencies.
+Preserve stable references and support navigation in both directions.
+
+Verify completeness and consistency across the logical architecture,
+physical repository structure and LLD. Resolve missing or conflicting
+allocations at the Architecture level before accepting dependent LLD.
+
+Apply this requirement retrospectively to existing Architecture and LLD
+contributions. Complete and review the repository architecture before
+further substantial LLD expansion.
+
+Keep this work within architectural and low-level design. No source
+construction, repository creation, code relocation or CLD generation
+is authorized.
