@@ -158,6 +158,10 @@ If a notebook subtraction differs from the calculated flow, [check the working p
 
 [Choose the file operation](01-Discovery-and-preparation/21-Choosing-a-file-operation.md) and [identify members and companion files](02-Collection-and-decoding/05-Resolving-members-and-reading-companions.md). [Check a returned workbook](08-Recipient-verification/10-Testing-a-returned-workbook.md) for editable relationships, the exact recipient and any outstanding correction.
 
+### Read Bank of Russia data
+
+[Choose a bank or territorial office count](03-Interpretation-and-alignment/06-Reading-bank-and-territorial-office-counts.md). Check the date, stationary classes, mobile attribution and any retrospective substitution. [Compare the network and calculate density](04-Integration-and-calculation/11-Calculating-office-network-change-and-density.md) per 100,000 residents on 1 January.
+
 ### Use a supplied Frank RG report
 
 [Identify the family and issue](02-Collection-and-decoding/06-Identifying-supplied-Frank-RG-reports.md) and [choose between deliveries](01-Discovery-and-preparation/22-Choosing-between-Frank-RG-deliveries.md). Distinguish the newest original from the latest usable figure. [Read the actual workbook](02-Collection-and-decoding/07-Reading-a-Frank-RG-workbook.md), [check coverage of the requested observations](03-Interpretation-and-alignment/05-Selecting-Frank-RG-observations.md) and [compare balances, issuance, panels and shares](04-Integration-and-calculation/10-Comparing-retail-banking-amounts.md).
