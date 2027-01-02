@@ -153,6 +153,9 @@ Space SBX, series A01. Individual allocations below are issued with the correspo
 | LLD-SBX-A01-000790 | Retail amounts, periods and populations | Issued | I01, R01, R02, R03, R04, R05, V01, V02, V03 | [15-LLD-SBX-A01-000790-Retail-comparison.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/15-LLD-SBX-A01-000790-Retail-comparison.md) |
 | LLD-SBX-A01-000800 | Original reports in a ZIP | Issued | I01, R01, R02, R03, R04, R05, V01, V02 | [17-LLD-SBX-A01-000800-Retail-archive.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/17-LLD-SBX-A01-000800-Retail-archive.md) |
 | LLD-SBX-A01-000810 | Controlled changes to supplied originals | Issued | I01, R01, R02, R03, R04, R05, V01, V02 | [19-LLD-SBX-A01-000810-Retail-custody.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/19-LLD-SBX-A01-000810-Retail-custody.md) |
+| LLD-SBX-A01-000820 | Bank observations and territorial office classes | Issued | I01, R01, R02, R03, R04, V01, V02 | [21-LLD-SBX-A01-000820-Office-counts.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/21-LLD-SBX-A01-000820-Office-counts.md) |
+| LLD-SBX-A01-000830 | Office snapshots and network change | Issued | I01, R01, R02, R03, R04, V01, V02 | [23-LLD-SBX-A01-000830-Office-comparison.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/23-LLD-SBX-A01-000830-Office-comparison.md) |
+| LLD-SBX-A01-000840 | Stationary offices per resident | Issued | I01, R01, R02, R03, R04, V01, V02 | [25-LLD-SBX-A01-000840-Office-density.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/25-LLD-SBX-A01-000840-Office-density.md) |
 
 ## 3. Retirement and succession
 
