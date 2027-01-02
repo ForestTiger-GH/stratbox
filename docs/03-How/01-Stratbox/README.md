@@ -184,6 +184,12 @@ If a notebook subtraction differs from the calculated flow, [check the working p
 
 [Deliver and verify a ZIP of supplied reports](06-Edition-and-delivery/11-Delivering-a-ZIP-of-supplied-reports.md). [Review and reconcile changes to the supplied collection](07-Monitoring-and-recovery/16-Reconciling-changes-to-supplied-reports.md) when a custodian separately requests them. A latest archive can leave earlier originals unprotected.
 
+### Use the legal entity and SME registers
+
+[Identify the two FNS issues](02-Collection-and-decoding/11-Finding-dated-FNS-register-material.md), [read the fields of form 1-YUR](03-Interpretation-and-alignment/11-Reading-legal-entity-counts-in-form-1-YUR.md) and [verify SME counts against the relevant controls](03-Interpretation-and-alignment/12-Validating-SME-register-counts.md). Check the coverage of a narrow request before dropping the supporting fields.
+
+[Calculate permitted subtotals and test disclosure](04-Integration-and-calculation/21-Calculating-and-disclosing-register-measures.md), [retain records for a second reader](03-Interpretation-and-alignment/13-Preparing-and-reusing-register-records.md) and [close a register comparison](06-Edition-and-delivery/14-Closing-a-register-comparison.md) for the regional books. Check the two native dates and the earlier information cutoff.
+
 ### Work from a source to an integrated edition
 
 [Choose the statistical route](01-Discovery-and-preparation/16-Choosing-a-statistical-route.md) and [prepare compact records](03-Interpretation-and-alignment/02-Preparing-compact-records.md). [Resolve a territory and its reporting perimeter](03-Interpretation-and-alignment/03-Resolving-territories-and-reporting-rows.md) before [matching observations across sources](03-Interpretation-and-alignment/04-Matching-statistical-operands.md).
