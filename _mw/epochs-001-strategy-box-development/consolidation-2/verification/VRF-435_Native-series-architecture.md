@@ -1,0 +1,3 @@
+# PASS — native series ownership for the rolling reading
+
+Work 26 on 958bc6d0. EVD-089 resolves VRF-434 for the amended architecture. The port and physical assignment isolate maturity and observation meaning from file access, release priority, execution and any claim of independent confirmation. This separation is material when an analyst can read a supplied observation without opening an application or publishing an integrated issue. Preserve the other 57-element architecture findings within their prior bounds. Reopen on changed selection scope, transfer of source authority, new persistence, altered comparison duties or a missing caller. Same-author static review for detailed design only. No operational or complete LLD verdict.

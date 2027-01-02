@@ -1,0 +1,3 @@
+# Admit the amended rolling series boundary
+
+Work 04 under DEC-502. Accept the combined allocation on 958bc6d0 for detailed design within VRF-435. Retain the prior negative finding. Update the reading of ENDO-133 by adding 000060 P05 to 12-05 with five conditions and one incoming condition from 000170 P01. P01 at 000060 retains LF and UD under 12-05 plus its other questions. Preserve the previous 84 proposals within formation scope. Continue 41 with LF, RS and UD and include the activation at 000260 R04 in the same contribution. Keep the existing monthly calculation as the sole owner of its arithmetic. No implementation permission or product change.
