@@ -1,0 +1,15 @@
+# Compose delivery decisions with their effective service and authority
+
+Work 04 under DEC-498. The seven intervening commits from a82d3284 through 490d8148 carry coverage/ENDO-153–159, addresses 000370 through 000730, their supporting dependencies, reverse realization routes and checkpoint updates. Preserve each as formation. The complete docs tree 1635f24f7fcfdabdba1b900e74189355fde9fc8e matches all 1,268 recovered files in both directions by object, mode, size and path. Rechecked main, Windows, methods and additional input horizon. No new governing instruction or research premise. Keep the combined Architecture admission on its own edition and its dependencies in force.
+
+## 1. Disposition of the new work
+
+The 73 issued proposals touch 26 of the 104 questions in coverage/ENDO-132. Keep 78 untouched questions and their participant obligations open. Of the 26, 15-05 includes only the UK positions of How 01/08/23 under ENDO-146. Excluding its other seven procedures and 56 positions, the working scope has 73 procedures and 644 distinct What positions. These are associated populations for reconciliation. They establish neither full mechanism coverage nor a review result.
+
+For 17-01 through 17-07 recover 32 mechanisms, 28 procedures, 123 action labels, 232 protected positions, 14 distinct primary or supporting ports and 27 outgoing architectural conditions at those ports. The 431 direct facts of the 32 proposals and 139 realization assignments leave 26 incoming and 87 outgoing internal uses across this group boundary. In particular retain the application grant for issue at 000450 R02 in 16-01, and resolve the exact historical eligibility of each publisher contribution through 000550 R03 and 000040 R02.
+
+## 2. Route a concrete counterexample
+
+The participant-first comparison finds no explicit LLD consumption of ARC-SBX-A01-000560 P03 for an optional service. A nominal capability or an answer with a known provider name need not establish the active generation at invocation. The physical caller and provider roles already exist. Preserve the inspected 490d8148 baseline. Under Work 41 supply the missing use condition at the file and presentation call sites and establish any shared handoff that is needed. Trace both directions through the actual ports and their physical allocations. A dated book must also keep its historical selection and an application issue its live grant. Retest the in-scope compositions and recover the unfinished work for the provider owner. Preserve the current claim boundaries and report any architecture-level absence before relying on it.
+
+Use the current program instructions, METHOD-ROUTER, architecture/ENDO-003–004, verification/ENDO-001, coverage/ENDO-132–133 and 153–159, and the admitted product layers in STATE. Retain the issue, file and reading examples as adverse inputs. Then continue 12-02 and 12-03 for supplied originals and their analytical uses. The provider activation internals, shared handover and client effects retain their independent questions. No general admission or product work.
