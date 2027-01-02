@@ -148,6 +148,12 @@ If a notebook subtraction differs from the calculated flow, [check the working p
 
 [Assemble the macroeconomic rows](06-Edition-and-delivery/20-Assembling-the-macroeconomic-book.md) and [verify country observations across books](04-Integration-and-calculation/28-Matching-country-observations-across-books.md). [Check the reader’s view](06-Edition-and-delivery/21-Presenting-economic-workbooks.md) and [trace a briefing figure to its economic and numerical evidence](08-Recipient-verification/12-Checking-an-economic-figure-and-its-use.md) before relying on the delivered issue.
 
+### Trace the methodology of a result
+
+[Ask why a value or gap appears](01-Discovery-and-preparation/27-Asking-for-the-basis-of-a-result.md). [Identify the authority for the statement](03-Interpretation-and-alignment/21-Qualifying-a-methodology-statement.md), [recover the actual treatment](05-Execution-and-evidence/22-Recovering-the-treatment-of-a-result.md) and [follow its uses through a change of selection](03-Interpretation-and-alignment/22-Associating-explanations-with-positions.md). For a workbook [read the methodology on contents](06-Edition-and-delivery/23-Presenting-methodology-on-the-contents-sheet.md) and [check which recipients need a correction](07-Monitoring-and-recovery/17-Correcting-a-delivered-explanation.md).
+
+To change an explanation, [prepare a single statement](01-Discovery-and-preparation/26-Preparing-a-methodology-edit.md) and [check the proposed edition against its predecessor](06-Edition-and-delivery/22-Accepting-a-methodology-edition.md).
+
 ### Choose and combine analytical operations
 
 [Discover a callable action](01-Discovery-and-preparation/17-Discovering-a-callable-analytical-action.md) and [match its named inputs and outputs](01-Discovery-and-preparation/18-Matching-named-inputs-and-outputs.md). [Review the request before work](01-Discovery-and-preparation/19-Reviewing-a-request-before-work.md) and [find a jointly feasible route](01-Discovery-and-preparation/20-Selecting-a-jointly-feasible-route.md) under the chosen source and cost limits.
