@@ -93,6 +93,8 @@ Space SBX, series A01. Individual allocations below are issued with the correspo
 | LLD-SBX-A01-000190 | Reuse and shared work across callers | Issued | I01, R01, R02, R03, R04, V01, V02 | [11-LLD-SBX-A01-000190-Reuse-and-live-sharing.md](../../../../docs/05-LLD/01-Stratbox/04-Plan-and-value-lifetime/11-LLD-SBX-A01-000190-Reuse-and-live-sharing.md) |
 | LLD-SBX-A01-000200 | Evidence of independent repetition | Issued | I01, R01, R02, R03, R04, V01, V02 | [07-LLD-SBX-A01-000200-Independent-repetition.md](../../../../docs/05-LLD/01-Stratbox/05-Selective-recomputation/07-LLD-SBX-A01-000200-Independent-repetition.md) |
 | LLD-SBX-A01-000210 | Agreement on a declared comparison | Issued | I01, R01, R02, R03, R04, V01, V02 | [09-LLD-SBX-A01-000210-Reproduction-agreement.md](../../../../docs/05-LLD/01-Stratbox/05-Selective-recomputation/09-LLD-SBX-A01-000210-Reproduction-agreement.md) |
+| LLD-SBX-A01-000220 | Callable alternatives and named contributions | Issued | I01, R01, R02, R03, R04, V01, V02 | [13-LLD-SBX-A01-000220-Action-and-port-resolution.md](../../../../docs/05-LLD/01-Stratbox/04-Plan-and-value-lifetime/13-LLD-SBX-A01-000220-Action-and-port-resolution.md) |
+| LLD-SBX-A01-000230 | Finite expansion of an analytical order | Issued | I01, R01, R02, R03, R04, R05, V01, V02 | [15-LLD-SBX-A01-000230-Obligation-expansion.md](../../../../docs/05-LLD/01-Stratbox/04-Plan-and-value-lifetime/15-LLD-SBX-A01-000230-Obligation-expansion.md) |
 
 ## 3. Retirement and succession
 
