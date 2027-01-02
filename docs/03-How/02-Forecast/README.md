@@ -16,6 +16,12 @@
 
 [Choose what an observation may influence](02-Calculation-and-revision/04-Choosing-the-role-of-a-fact.md) and [check what the author could have known](02-Calculation-and-revision/05-Checking-a-forecast-input-at-origin.md). [Reopen the quarterly assessment](02-Calculation-and-revision/06-Reopening-a-quarterly-assessment.md) after a correction. [Restate the working calculation](02-Calculation-and-revision/07-Restating-a-forecast-on-a-revised-basis.md) or [review the earlier score](02-Calculation-and-revision/08-Reviewing-a-revised-outcome.md) under the applicable rule.
 
+[Choose closing positions and complete flow periods](02-Calculation-and-revision/21-Choosing-closes-and-covering-flows.md), [reconcile growth rates](02-Calculation-and-revision/22-Chaining-growth-on-compatible-bases.md), [combine shares and averages](02-Calculation-and-revision/23-Combining-rates-shares-and-averages.md) or [check components and currency conversion](02-Calculation-and-revision/24-Converting-and-reconciling-components.md).
+
+### Combining contributions
+
+[Assemble a team forecast](02-Calculation-and-revision/25-Assembling-a-team-forecast.md) and test the combined limits. [Explain a change in the panel result](02-Calculation-and-revision/26-Explaining-a-change-in-panel-results.md) and [check whether its component means still add up after a revision](02-Calculation-and-revision/27-Testing-a-table-of-component-means.md).
+
 ### Evaluating a forecast
 
 [Establish what resolves the prediction](02-Calculation-and-revision/09-Resolving-and-scoring-a-forecast.md) and [explain a change of error](02-Calculation-and-revision/10-Explaining-a-change-in-error.md). For incomplete observations [bound the comparison on common outcomes](02-Calculation-and-revision/11-Comparing-forecasts-with-partial-outcomes.md). For several years [test a coherent path](02-Calculation-and-revision/12-Scoring-a-path-on-one-history.md).
