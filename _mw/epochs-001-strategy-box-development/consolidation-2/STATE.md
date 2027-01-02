@@ -2,8 +2,8 @@
 
 - Status ACTIVE
 - Stage LLD
-- Phase Population vintage and identity
-- Subject LLD proposals 001430–001460 and January source requirements
+- Phase Formation and consumer reconciliation
+- Subject Population evidence, rates, qualified estimates, compact tables and January book appearances
 - Work 41, LOW_LEVEL_DESIGN_FORMATION
 - Practice Systems Engineering & Design
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, R29 in SRC-047 and 048, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 050.
@@ -28,11 +28,11 @@ DEC-489 owns the issued address ledger. Keep VRF-427 and its correction under VR
 
 Coverage/ENDO-132–133 own the 104 questions in 27 homes and participant challenges. Keep coverage/ENDO-134–146, DEC-492–493 and the distinction between assessing and admitting a join. Coverage/ENDO-152 and verification/EVD-086 under DEC-498 bind the first 36 retrospectively. Continue with direct realization declarations and exact reverse links.
 
-Coverage/ENDO-153–160, DEC-499 and verification/EVD-087 retain 74 proposals including the file and supervision repair. Keep the two scoped returns in VRF-432–435, DEC-500–503, coverage/ENDO-161,165 and verification/EVD-088–089. The amended Architecture at 958bc6d0 with 172 port assignments and 414 facts governs 41. Coverage/ENDO-162–164 and 166–171 cover 12-02–11, including the directory correction in verification/EVD-090 and the separate qualified regional credit inquiry. Keep the 000260 R04 conditions and checks on 000570–590. Coverage/ENDO-172–173 cover 12-12–13, the native register calendars and separate disclosure and book decisions. Coverage/ENDO-174–175 cover 12-14–15 with the fiscal quarter, fund movement and national comparisons. Coverage/ENDO-176 adds 12-16 on Rosstat indicators and recipient evidence. Coverage/ENDO-177 adds 12-17 on population eligibility, dated rosters and local identity. Total 146 proposals.
+Coverage/ENDO-153–160, DEC-499 and verification/EVD-087 retain 74 proposals including the file and supervision repair. Keep the two scoped returns in VRF-432–435, DEC-500–503, coverage/ENDO-161,165 and verification/EVD-088–089. The amended Architecture at 958bc6d0 with 172 port assignments and 414 facts governs 41. Coverage/ENDO-162–164 and 166–171 cover 12-02–11, including the directory correction in verification/EVD-090 and the separate qualified regional credit inquiry. Keep the 000260 R04 conditions and checks on 000570–590. Coverage/ENDO-172–173 cover 12-12–13, the native register calendars and separate disclosure and book decisions. Coverage/ENDO-174–175 cover 12-14–15 with the fiscal quarter, fund movement and national comparisons. Coverage/ENDO-176 adds 12-16 on Rosstat indicators and recipient evidence. Coverage/ENDO-177 adds 12-17 on population eligibility, dated rosters and local identity. Coverage/ENDO-178 adds 12-18 on shared population controls, reconstruction, portable roles, placement and receipt. Total 153 proposals.
 
 ## Next action
 
-Continue 41 at 12-18 with procedures 282–284, PN, PT and PV and 000090 P02–03. Reconcile 000840, 000560–580 and the distinct delivery and replacement decisions. Then compare all source-method proposals with ENDO-132–133 and their actual callers.
+Reconcile 12-01–18 under Work 41 and 04 against coverage/ENDO-132–133, the revised Architecture and decisions 000260, 000550–610 and 000840. Trace consumers and return any missing condition to its owner. Continue the general calculation questions from 13-02.
 
 ## Open routes
 

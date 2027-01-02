@@ -44,7 +44,7 @@ Bind the exact statement, basis and exceptions to the calculated or displayed po
 
 [Contract ARC-SBX-A01-000100#P02](../02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000100p02)
 
-**Detailed decisions (derived).** [LLD-SBX-A01-000390#R03](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/01-LLD-SBX-A01-000390-Treatment-evidence.md#lld-sbx-a01-000390r03) · [LLD-SBX-A01-000400#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/03-LLD-SBX-A01-000400-Explanation-bindings.md#lld-sbx-a01-000400r02) · [LLD-SBX-A01-000410#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/05-LLD-SBX-A01-000410-Explanation-replies.md#lld-sbx-a01-000410r02) · [LLD-SBX-A01-000420#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/07-LLD-SBX-A01-000420-Workbook-methodology.md#lld-sbx-a01-000420r02)
+**Detailed decisions (derived).** [LLD-SBX-A01-000390#R03](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/01-LLD-SBX-A01-000390-Treatment-evidence.md#lld-sbx-a01-000390r03) · [LLD-SBX-A01-000400#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/03-LLD-SBX-A01-000400-Explanation-bindings.md#lld-sbx-a01-000400r02) · [LLD-SBX-A01-000410#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/05-LLD-SBX-A01-000410-Explanation-replies.md#lld-sbx-a01-000410r02) · [LLD-SBX-A01-000420#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/07-LLD-SBX-A01-000420-Workbook-methodology.md#lld-sbx-a01-000420r02) · [LLD-SBX-A01-001500#R01](../../../05-LLD/01-Stratbox/02-Source-methods/157-LLD-SBX-A01-001500-Monthly-population.md#lld-sbx-a01-001500r01)
 
 #### ARC-SBX-A01-000100#M03
 
@@ -68,7 +68,7 @@ Choose an interval, growth, rolling, rate or index operation under explicit oper
 
 [Contract ARC-SBX-A01-000110#P01](../02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000110p01)
 
-**Detailed decisions (derived).** [LLD-SBX-A01-000470#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/11-LLD-SBX-A01-000470-Quoting-a-release.md#lld-sbx-a01-000470r02) · [LLD-SBX-A01-000560#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/29-LLD-SBX-A01-000560-Common-period-treatment.md#lld-sbx-a01-000560r02) · [LLD-SBX-A01-000660#R03](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/49-LLD-SBX-A01-000660-Base-comparison.md#lld-sbx-a01-000660r03) · [LLD-SBX-A01-000790#R03](../../../05-LLD/01-Stratbox/02-Source-methods/15-LLD-SBX-A01-000790-Retail-comparison.md#lld-sbx-a01-000790r03)
+**Detailed decisions (derived).** [LLD-SBX-A01-000470#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/11-LLD-SBX-A01-000470-Quoting-a-release.md#lld-sbx-a01-000470r02) · [LLD-SBX-A01-000560#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/29-LLD-SBX-A01-000560-Common-period-treatment.md#lld-sbx-a01-000560r02) · [LLD-SBX-A01-000660#R03](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/49-LLD-SBX-A01-000660-Base-comparison.md#lld-sbx-a01-000660r03) · [LLD-SBX-A01-000790#R03](../../../05-LLD/01-Stratbox/02-Source-methods/15-LLD-SBX-A01-000790-Retail-comparison.md#lld-sbx-a01-000790r03) · [LLD-SBX-A01-001490#R02](../../../05-LLD/01-Stratbox/02-Source-methods/155-LLD-SBX-A01-001490-Resident-ratios.md#lld-sbx-a01-001490r02) · [LLD-SBX-A01-001500#R03](../../../05-LLD/01-Stratbox/02-Source-methods/157-LLD-SBX-A01-001500-Monthly-population.md#lld-sbx-a01-001500r03)
 
 #### ARC-SBX-A01-000110#M02
 
@@ -86,7 +86,7 @@ Reconcile levels, weights, shares and the chosen decomposition. Return the unexp
 
 [Contract ARC-SBX-A01-000110#P03](../02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000110p03)
 
-**Detailed decisions (derived).** [LLD-SBX-A01-000790#R04](../../../05-LLD/01-Stratbox/02-Source-methods/15-LLD-SBX-A01-000790-Retail-comparison.md#lld-sbx-a01-000790r04)
+**Detailed decisions (derived).** [LLD-SBX-A01-000790#R04](../../../05-LLD/01-Stratbox/02-Source-methods/15-LLD-SBX-A01-000790-Retail-comparison.md#lld-sbx-a01-000790r04) · [LLD-SBX-A01-001490#R02](../../../05-LLD/01-Stratbox/02-Source-methods/155-LLD-SBX-A01-001490-Resident-ratios.md#lld-sbx-a01-001490r02)
 
 #### ARC-SBX-A01-000110#M04
 

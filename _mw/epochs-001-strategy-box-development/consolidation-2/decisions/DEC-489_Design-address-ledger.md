@@ -218,6 +218,13 @@ Space SBX, series A01. Individual allocations below are issued with the correspo
 | LLD-SBX-A01-001440 | Population material and dated subject rosters | Issued | I01, R01, R02, R03, R04, V01, V02 | [145-LLD-SBX-A01-001440-Population-sources.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/145-LLD-SBX-A01-001440-Population-sources.md) |
 | LLD-SBX-A01-001450 | Municipal paths and territorial correspondence | Issued | I01, R01, R02, R03, R04, V01, V02 | [147-LLD-SBX-A01-001450-Municipal-paths.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/147-LLD-SBX-A01-001450-Municipal-paths.md) |
 | LLD-SBX-A01-001460 | Repeated population blocks and physical rows | Issued | I01, R01, R02, R03, R04, V01, V02 | [149-LLD-SBX-A01-001460-Population-blocks.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/149-LLD-SBX-A01-001460-Population-blocks.md) |
+| LLD-SBX-A01-001470 | Resident counts and component evidence | Issued | I01, R01, R02, R03, R04, V01, V02 | [151-LLD-SBX-A01-001470-Resident-components.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/151-LLD-SBX-A01-001470-Resident-components.md) |
+| LLD-SBX-A01-001480 | Regional partitions and country controls | Issued | I01, R01, R02, R03, R04, V01, V02 | [153-LLD-SBX-A01-001480-Population-controls.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/153-LLD-SBX-A01-001480-Population-controls.md) |
+| LLD-SBX-A01-001490 | Population change and resident denominators | Issued | I01, R01, R02, R03, R04, V01, V02 | [155-LLD-SBX-A01-001490-Resident-ratios.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/155-LLD-SBX-A01-001490-Resident-ratios.md) |
+| LLD-SBX-A01-001500 | Evidence for a monthly reconstruction | Issued | I01, R01, R02, R03, R04, V01, V02 | [157-LLD-SBX-A01-001500-Monthly-population.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/157-LLD-SBX-A01-001500-Monthly-population.md) |
+| LLD-SBX-A01-001510 | Portable population rows and common origin | Issued | I01, R01, R02, R03, R04, V01, V02 | [159-LLD-SBX-A01-001510-Population-exchange.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/159-LLD-SBX-A01-001510-Population-exchange.md) |
+| LLD-SBX-A01-001520 | January stocks in the December books | Issued | I01, R01, R02, R03, R04, V01, V02 | [161-LLD-SBX-A01-001520-January-placement.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/161-LLD-SBX-A01-001520-January-placement.md) |
+| LLD-SBX-A01-001530 | Population revisions and evidence of receipt | Issued | I01, R01, R02, R03, R04, V01, V02 | [163-LLD-SBX-A01-001530-Population-revisions.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/163-LLD-SBX-A01-001530-Population-revisions.md) |
 
 ## 3. Retirement and succession
 
