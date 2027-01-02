@@ -156,6 +156,12 @@ If a notebook subtraction differs from the calculated flow, [check the working p
 
 [Reconcile overlapping windows](04-Integration-and-calculation/32-Comparing-rolling-totals-and-means.md), [derive an annual equivalent](04-Integration-and-calculation/33-Calculating-annual-equivalents-and-compound-rates.md) or [compare rates, spreads and index readings](04-Integration-and-calculation/34-Comparing-rates-spreads-and-index-readings.md). [Check the threshold and displayed digits independently](08-Recipient-verification/13-Verifying-precision-and-rounding.md).
 
+### Explain a total or compare a portfolio
+
+[Choose a denominator for a share or density](04-Integration-and-calculation/35-Calculating-shares-and-amounts-per-unit.md), [weight a rate or measure active time](04-Integration-and-calculation/36-Weighting-rates-and-active-time.md) and [separate changes in rates from changes in composition](04-Integration-and-calculation/37-Separating-rate-and-composition-effects.md). [Measure contributions to growth](04-Integration-and-calculation/38-Measuring-contributions-to-growth.md) and [test whether rounding can reconcile the total](08-Recipient-verification/15-Reconciling-a-total-with-reported-components.md).
+
+[Distinguish price from volume](04-Integration-and-calculation/39-Separating-price-and-volume.md), [check the currency basis of a balance movement](04-Integration-and-calculation/40-Reconciling-currency-and-balance-movements.md) or [verify a rank or a historical claim](04-Integration-and-calculation/41-Checking-rank-and-historical-context.md). [Attribute a change across issues](04-Integration-and-calculation/42-Attributing-a-change-between-issues.md) when the method and the observation both changed.
+
 ### Trace the methodology of a result
 
 [Ask why a value or gap appears](01-Discovery-and-preparation/27-Asking-for-the-basis-of-a-result.md). [Identify the authority for the statement](03-Interpretation-and-alignment/21-Qualifying-a-methodology-statement.md), [recover the actual treatment](05-Execution-and-evidence/22-Recovering-the-treatment-of-a-result.md) and [follow its uses through a change of selection](03-Interpretation-and-alignment/22-Associating-explanations-with-positions.md). For a workbook [read the methodology on contents](06-Edition-and-delivery/23-Presenting-methodology-on-the-contents-sheet.md) and [check which recipients need a correction](07-Monitoring-and-recovery/17-Correcting-a-delivered-explanation.md).
