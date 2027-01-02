@@ -78,6 +78,12 @@ In the [Windows forecast editor](03-Editing-and-inspection/01-Current-forecast-e
 
 [Choose Universe series for a conversation](02-Selection-and-dispatch/06-Choosing-Universe-series-for-a-conversation.md) from Explorer or a chat. Keep two specific pairs across filters and account for a missing supporting month.
 
+### Decide and send
+
+[Inspect effective form inputs](02-Selection-and-dispatch/07-Inspecting-effective-form-inputs.md), [decide what to authorise](02-Selection-and-dispatch/08-Deciding-what-to-authorise.md) and [follow a submission and late replies](02-Selection-and-dispatch/09-Following-a-submission-and-late-replies.md). Check the effect of a fourth issue and a delayed confirmation.
+
+[Work with or without assistance](02-Selection-and-dispatch/10-Working-with-and-without-assistance.md) and [review a proposed investigation](02-Selection-and-dispatch/11-Reviewing-a-proposed-investigation.md) before allowing further choices or saving a procedure.
+
 ### Connected work and earlier evidence
 
 [Leave and rejoin a host](05-Host-attachment/01-Leaving-and-rejoining-a-host.md) from Windows. Check which work remains local, which application owes an answer and whether a late result can still be shown.
