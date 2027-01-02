@@ -1,0 +1,3 @@
+# Admit physical and logical ownership for retrospective binding
+
+Under 04 accept the limited VRF-431 conclusion at f21c5fba. Retain the protected logical input of DEC-491 with the repository assignments, exact paths, constraints and profile evidence in EVD-084–085. Commission 41 to bind every existing mechanism to its realizing assignments and derive incoming links from those declarations separately from direct dependencies. Compare both sets and the unaffected meanings. Resolve any conflict first at its actual owner. Keep expansion on hold until the 36 have been reconciled. Preserve final 18 and 21 and all earlier limitations.
