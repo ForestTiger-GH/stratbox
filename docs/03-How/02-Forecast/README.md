@@ -4,6 +4,8 @@
 
 [Open an independent forecast](01-Import-and-comparison/02-Opening-an-independent-forecast.md) from a table or workbook. [Check the meaning of submitted figures](01-Import-and-comparison/03-Recognising-submitted-positions.md) when two number conventions fit the same total. [Compare two forecasts](01-Import-and-comparison/04-Comparing-horizons-and-scenarios.md) when a horizon or a preferred scenario changes.
 
+[Preview an analytical projection](01-Import-and-comparison/05-Importing-a-proposed-projection.md) before changing the draft. [Interpret a returned table](01-Import-and-comparison/06-Interpreting-a-returned-table.md) when agreeing totals leave several individual contributions possible.
+
 [Check an adjustment to a projected balance](02-Calculation-and-revision/03-Verifying-a-forecast-adjustment.md) when different calculations give the same capped amount.
 
 [Choose what an observation may influence](02-Calculation-and-revision/04-Choosing-the-role-of-a-fact.md) and [check what the author could have known](02-Calculation-and-revision/05-Checking-a-forecast-input-at-origin.md). [Reopen the quarterly assessment](02-Calculation-and-revision/06-Reopening-a-quarterly-assessment.md) after a correction. [Restate the working calculation](02-Calculation-and-revision/07-Restating-a-forecast-on-a-revised-basis.md) or [review the earlier score](02-Calculation-and-revision/08-Reviewing-a-revised-outcome.md) under the applicable rule.
@@ -13,6 +15,10 @@
 [Establish what resolves the prediction](02-Calculation-and-revision/09-Resolving-and-scoring-a-forecast.md) and [explain a change of error](02-Calculation-and-revision/10-Explaining-a-change-in-error.md). For incomplete observations [bound the comparison on common outcomes](02-Calculation-and-revision/11-Comparing-forecasts-with-partial-outcomes.md). For several years [test a coherent path](02-Calculation-and-revision/12-Scoring-a-path-on-one-history.md).
 
 [Compare authors despite missing cases](02-Calculation-and-revision/13-Ranking-forecasters-with-missing-cases.md). Before using the result for a new decision [reconstruct the errors available at each origin](02-Calculation-and-revision/14-Recovering-the-use-of-earlier-errors.md) and [select an answer by the deadline](02-Calculation-and-revision/15-Selecting-a-forecast-by-a-deadline.md).
+
+### Exchanging selected forecasts
+
+[Offer an authorized selection to Universe](04-Handoff-and-reopening/01-Offering-a-forecast-to-Universe.md). [Reconcile acceptance, a lost reply or withdrawal](04-Handoff-and-reopening/02-Accepting-and-withdrawing-a-selection.md). [Compare a forecast with observations](02-Calculation-and-revision/16-Matching-observations-to-forecast-issues.md) under explicit selection rules.
 
 ## Current local checks
 
