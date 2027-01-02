@@ -234,6 +234,12 @@ Space SBX, series A01. Individual allocations below are issued with the correspo
 | LLD-SBX-A01-001600 | Monthly revisions and a fixed peer | Issued | I01, R01, R02, R03, R04, V01, V02 | [15-LLD-SBX-A01-001600-Monthly-growth-revisions.md](../../../../docs/05-LLD/01-Stratbox/03-Period-and-unit-rules/15-LLD-SBX-A01-001600-Monthly-growth-revisions.md) |
 | LLD-SBX-A01-001610 | Complete windows and moving averages | Issued | I01, R01, R02, R03, R04, V01, V02 | [17-LLD-SBX-A01-001610-Window-membership.md](../../../../docs/05-LLD/01-Stratbox/03-Period-and-unit-rules/17-LLD-SBX-A01-001610-Window-membership.md) |
 | LLD-SBX-A01-001620 | Overlapping windows and permitted cancellation | Issued | I01, R01, R02, R03, R04, V01, V02 | [19-LLD-SBX-A01-001620-Window-differences.md](../../../../docs/05-LLD/01-Stratbox/03-Period-and-unit-rules/19-LLD-SBX-A01-001620-Window-differences.md) |
+| LLD-SBX-A01-001630 | Exact arithmetic and final rounding | Issued | I01, R01, R02, R03, R04, V01, V02 | [21-LLD-SBX-A01-001630-Exact-comparison.md](../../../../docs/05-LLD/01-Stratbox/03-Period-and-unit-rules/21-LLD-SBX-A01-001630-Exact-comparison.md) |
+| LLD-SBX-A01-001640 | Which decisions survive uncertainty | Issued | I01, R01, R02, R03, R04, V01, V02 | [23-LLD-SBX-A01-001640-Numerical-evidence.md](../../../../docs/05-LLD/01-Stratbox/03-Period-and-unit-rules/23-LLD-SBX-A01-001640-Numerical-evidence.md) |
+| LLD-SBX-A01-001650 | Annual totals, pace and compound growth | Issued | I01, R01, R02, R03, R04, V01, V02 | [25-LLD-SBX-A01-001650-Annual-basis.md](../../../../docs/05-LLD/01-Stratbox/03-Period-and-unit-rules/25-LLD-SBX-A01-001650-Annual-basis.md) |
+| LLD-SBX-A01-001660 | Rounding a positive compound factor | Issued | I01, R01, R02, R03, R04, V01, V02 | [27-LLD-SBX-A01-001660-Compound-precision.md](../../../../docs/05-LLD/01-Stratbox/03-Period-and-unit-rules/27-LLD-SBX-A01-001660-Compound-precision.md) |
+| LLD-SBX-A01-001670 | Rate movements and ordered spreads | Issued | I01, R01, R02, R03, R04, V01, V02 | [29-LLD-SBX-A01-001670-Rate-differences.md](../../../../docs/05-LLD/01-Stratbox/03-Period-and-unit-rules/29-LLD-SBX-A01-001670-Rate-differences.md) |
+| LLD-SBX-A01-001680 | Index readings, rebasing and chaining | Issued | I01, R01, R02, R03, R04, V01, V02 | [31-LLD-SBX-A01-001680-Index-reference.md](../../../../docs/05-LLD/01-Stratbox/03-Period-and-unit-rules/31-LLD-SBX-A01-001680-Index-reference.md) |
 
 ## 3. Retirement and succession
 
