@@ -96,6 +96,12 @@ In the [Windows forecast editor](03-Editing-and-inspection/01-Current-forecast-e
 
 [Read the chart against its table](03-Editing-and-inspection/11-Reading-a-chart-against-its-table.md) or [recover the exact dates behind a reduced line](03-Editing-and-inspection/13-Looking-through-a-reduced-line.md). [Request a new fit](02-Selection-and-dispatch/12-Requesting-a-new-fit-from-a-chart.md) and [preserve a pending edit during redraw](03-Editing-and-inspection/12-Preserving-an-edit-during-redraw.md).
 
+### Follow work and recover evidence
+
+[Check progress and remaining time](02-Selection-and-dispatch/13-Checking-progress-and-remaining-time.md) and [find active work across conversations](02-Selection-and-dispatch/14-Finding-active-work-across-conversations.md). [Follow a review notice](02-Selection-and-dispatch/15-Responding-to-a-review-notice.md) or [restore a passage and check the history](04-Local-history-and-restart/06-Restoring-a-passage-and-checking-history.md) without clearing an outstanding duty.
+
+[Return to an intervening correction](04-Local-history-and-restart/07-Returning-to-an-intervening-correction.md), [resolve a failure and request support](04-Local-history-and-restart/05-Resolving-a-failure-and-requesting-support.md) or [follow a shared interruption](05-Host-attachment/03-Following-a-shared-interruption.md) after the service recovers.
+
 ### Connected work and earlier evidence
 
 [Leave and rejoin a host](05-Host-attachment/01-Leaving-and-rejoining-a-host.md) from Windows. Check which work remains local, which application owes an answer and whether a late result can still be shown.
