@@ -2,10 +2,10 @@
 
 - Status ACTIVE
 - Stage HOW
-- Phase Mobile access and notices under DEC-445
-- Subject Before opening, after account change and upon recovery
-- Work 24, TARGET_HOW_FORMATION
-- Practice Systems Engineering & Design
+- Phase Access and notices admitted under DEC-446
+- Subject Mobile drafts, requests for input and pending decisions
+- Work 04, WORK_STATE_RECONCILIATION_AND_ROUTING
+- Practice Engineering Planning & Work Coordination
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, R29 in SRC-047 and 048, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 049.
 
 ## Established
@@ -26,11 +26,11 @@ Sources/SRC-049, coverage/SRC-337–348 and SYN-320–325 under DEC-390–399 re
 
 Coverage/EVD-055 and SYN-326 under DEC-400 bind all 415 What families, eleven amended bodies and 3,304 positions at 968b405d. Keep the retained corrections, exclusions and open source uses. Synthesis/EVD-085 and SYN-327 under DEC-401 compare 485 cross-product links and isolate the question at AL-08. Retain PD for evidence of placement. Coverage/ENDO-052 at 2ccfd09e and VRF-340 under DEC-402 establish AL-2 and all 27 routes for the combined comparison. Keep the adverse case in synthesis/EVD-085 section 3. VRF-341 and verification/EVD-075 under DEC-403 admit the combined What at 2ccfd09e for target procedure design and challenge. No whole How admission. Architecture/ENDO-100 at 253b0957 admitted under VRF-342 and DEC-404 governs the six procedure subjects. The applicable quarter lookup is coverage/ENDO-003 at e584d8d1 under VRF-096 and DEC-090.
 
-Target How coverage/ENDO-053–080 correspond in order to VRF-343–370 and DEC-405–432. Keep VRF-346–348,353–356 and the adverse cases of VRF-357–370. For Forecast retain the combined failure in VRF-371 at 8b08b271 under DEC-433. Verification/EVD-076 as amended by VRF-372 and coverage/ENDO-081 under DEC-434 admit the 68 Forecast procedures at b2217379 for combined challenge. Verify VF-04 at both owners. Coverage/ENDO-082 under VRF-373 and DEC-435 admits bounded investigation at dcbe5b38. Coverage/ENDO-083 under VRF-374 and DEC-436 admits Engine continuity at afd3b197. Verification/EVD-077 and VRF-375 under DEC-437 admit the combined 27 Engine procedures at ddf54eca. Preserve seven repeated roles. Coverage/ENDO-084 under VRF-376 and DEC-438 admits selection at 5a2865e6. Coverage/ENDO-085 under VRF-377 and DEC-439 admits object, observation and transfer at 237b5b9d. Coverage/ENDO-086 under VRF-378 and DEC-440 admits presentation and exchange at 192b30a2. Coverage/ENDO-087 under VRF-379 and DEC-441 admits suggestions and change of provider at 874a09dc. Coverage/ENDO-088 under VRF-380 and DEC-442 admits resource use and closure at 2c0a4f8a. Keep verification/EVD-078 and VRF-381 at b5cec0b6 under DEC-443. Coverage/ENDO-089 and VRF-382 under DEC-444 admit the 32 Plugins procedures at 66fdc82e after correcting the inquiry interval. Coverage/ENDO-090 under VRF-383 and DEC-445 admits Mobile reading and refresh at 488704e1. There are 171 target procedures with 1,661 distinct keys. No joint verdict. Coverage/ENDO-091 proposes six Mobile procedures for retained access, notices and recovery. Review pending.
+Target How coverage/ENDO-053–080 correspond in order to VRF-343–370 and DEC-405–432. Keep VRF-346–348,353–356 and the adverse cases of VRF-357–370. For Forecast retain the combined failure in VRF-371 at 8b08b271 under DEC-433. Verification/EVD-076 as amended by VRF-372 and coverage/ENDO-081 under DEC-434 admit the 68 Forecast procedures at b2217379 for combined challenge. Verify VF-04 at both owners. Coverage/ENDO-082 under VRF-373 and DEC-435 admits bounded investigation at dcbe5b38. Coverage/ENDO-083 under VRF-374 and DEC-436 admits Engine continuity at afd3b197. Verification/EVD-077 and VRF-375 under DEC-437 admit the combined 27 Engine procedures at ddf54eca. Preserve seven repeated roles. Coverage/ENDO-084 under VRF-376 and DEC-438 admits selection at 5a2865e6. Coverage/ENDO-085 under VRF-377 and DEC-439 admits object, observation and transfer at 237b5b9d. Coverage/ENDO-086 under VRF-378 and DEC-440 admits presentation and exchange at 192b30a2. Coverage/ENDO-087 under VRF-379 and DEC-441 admits suggestions and change of provider at 874a09dc. Coverage/ENDO-088 under VRF-380 and DEC-442 admits resource use and closure at 2c0a4f8a. Keep verification/EVD-078 and VRF-381 at b5cec0b6 under DEC-443. Coverage/ENDO-089 and VRF-382 under DEC-444 admit the 32 Plugins procedures at 66fdc82e after correcting the inquiry interval. Coverage/ENDO-090 under VRF-383 and DEC-445 admits Mobile reading and refresh at 488704e1. Coverage/ENDO-091 under VRF-384 and DEC-446 admits Mobile access and notices at d095f640. There are 177 target procedures with 1,707 distinct keys. No joint verdict.
 
 ## Next action
 
-Use 18 on coverage/ENDO-091. Test an intersection, a hidden event, the third issue and out-of-order restoration. Then 04.
+Use 24 under DEC-446 for MU, MA, MM except 04, MT, MD and BT. Compare interrupted confirmation, two holders and a changed question. Then 18 and 04.
 
 ## Open routes
 
