@@ -1,0 +1,9 @@
+# Which original can a custodian restore?
+
+Work 24 under DEC-459 at e8d765be43366901bf791388ed02a3cc181427bc. Apply DEC-403–404, architecture/ENDO-100 and coverage/ENDO-017 §§1–3. Preserve the G025 limits in coverage/SRC-024,216, SYN-187,233–234, synthesis/EVD-054 and DEC-088. Compare a delivery recipient, an independent custodian and a caller recovering a local action. The Frank RG family and chronological selection remain with 02/06 and 01/22. No right or live operation follows from this target definition.
+
+Stratbox 06/11 A1–A5 apply DZ-01–08. Use 135.1–27,190.13–48,226.34–47 on names and receipts, 133.31–46,135.16–27 with SYN-233 §4 and synthesis/EVD-054 §§2–3,5 on delivery, 177.330–335,190.17–48 with SYN-234 §4 on recovery. Compare the independent promise with the delivered set and with the threatened collection. Count the internal report. Test the latest-only case, renamed equivalent and expired archive. Keep Plugins 02/09 for placement and Stratbox 07/14 for repeat.
+
+07/16 A1–A5 apply DC-01–10. Use 134.1–32,177.9–35,134–329,426–439,190.5–31,226.13–31,49–53 with AR, EA, DW, MR, PS for scope. Use 134.13–24,177.134–329,336–425,190.13–48,226.25–47 with SYN-233 §4,234 §§1,4 for eligibility and protection. Use 134.13–30,177.330–439,190.32–72 and synthesis/EVD-054 §§4–5 for effect and recovery. Preserve the independent local offer and Engine 01/01. Require Plugins 02/08 and 03/01 protections where applicable. A single conditional action can avoid exposure between stages. A sequence can qualify only with intermediate states allowed and each dependency evidenced. Test a new occupant at commitment, an unexplained final state and a later restoration elsewhere.
+
+Producer check of 894 files, 8,082 links, 2,918 fragments and eighteen additional controls. Return to 18. Reopen for changed selection, recovery terms, output, adjudication, timing or authority.

@@ -162,6 +162,8 @@ If a notebook subtraction differs from the calculated flow, [check the working p
 
 [Identify the family and issue](02-Collection-and-decoding/06-Identifying-supplied-Frank-RG-reports.md) and [choose between deliveries](01-Discovery-and-preparation/22-Choosing-between-Frank-RG-deliveries.md). Distinguish the newest original from the latest usable figure. [Read the actual workbook](02-Collection-and-decoding/07-Reading-a-Frank-RG-workbook.md), [check coverage of the requested observations](03-Interpretation-and-alignment/05-Selecting-Frank-RG-observations.md) and [compare balances, issuance, panels and shares](04-Integration-and-calculation/10-Comparing-retail-banking-amounts.md).
 
+[Deliver and verify a ZIP of supplied reports](06-Edition-and-delivery/11-Delivering-a-ZIP-of-supplied-reports.md). [Review and reconcile changes to the supplied collection](07-Monitoring-and-recovery/16-Reconciling-changes-to-supplied-reports.md) when a custodian separately requests them. A latest archive can leave earlier originals unprotected.
+
 ### Work from a source to an integrated edition
 
 [Choose the statistical route](01-Discovery-and-preparation/16-Choosing-a-statistical-route.md) and [prepare compact records](03-Interpretation-and-alignment/02-Preparing-compact-records.md). [Resolve a territory and its reporting perimeter](03-Interpretation-and-alignment/03-Resolving-territories-and-reporting-rows.md) before [matching observations across sources](03-Interpretation-and-alignment/04-Matching-statistical-operands.md).
