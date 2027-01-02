@@ -196,6 +196,10 @@ If a notebook subtraction differs from the calculated flow, [check the working p
 
 [Read the fund movement matrix](03-Interpretation-and-alignment/15-Reading-National-Wealth-Fund-movements.md), [check separate reports on volume, shares or deposits](02-Collection-and-decoding/13-Checking-fund-reports-and-converted-deposits.md) and [explain a position change or residual](04-Integration-and-calculation/24-Explaining-a-fund-position-change.md). Review [what the fiscal records preserve](03-Interpretation-and-alignment/16-Preserving-fiscal-observations-and-evidence.md) and [verify the overviews and national rows](06-Edition-and-delivery/15-Delivering-fiscal-overviews-and-national-rows.md) after transfer.
 
+### Use Rosstat releases
+
+[Choose a publication or check a national report cell](02-Collection-and-decoding/14-Selecting-Rosstat-issues-and-report-evidence.md). For economic activity [read KEP2 measures and calendar headings](03-Interpretation-and-alignment/17-Reading-KEP2-indicators.md) or [identify the three regional industrial comparisons](03-Interpretation-and-alignment/18-Reading-regional-industrial-comparisons.md). [Convert an index or check a longer interval](04-Integration-and-calculation/25-Calculating-growth-and-comparing-indices.md) and [verify the monthly table and contributions to other books](06-Edition-and-delivery/16-Checking-economic-indicator-tables.md).
+
 ### Work from a source to an integrated edition
 
 [Choose the statistical route](01-Discovery-and-preparation/16-Choosing-a-statistical-route.md) and [prepare compact records](03-Interpretation-and-alignment/02-Preparing-compact-records.md). [Resolve a territory and its reporting perimeter](03-Interpretation-and-alignment/03-Resolving-territories-and-reporting-rows.md) before [matching observations across sources](03-Interpretation-and-alignment/04-Matching-statistical-operands.md).

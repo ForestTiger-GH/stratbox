@@ -1,0 +1,13 @@
+# Which period did the economic index compare?
+
+Work 24 for DEC-467 at 1dd9298f10502d6d86c39fa9ec3b7fe1e5e90957. Apply DEC-403–404, architecture/ENDO-100 and the first five families of coverage/ENDO-016 with coverage/SRC-257. Use S, C, D, F, K, R, T and I and exact spans in SYN-231 §§1–3. Preserve the limited physical readings of SYN-038 and ENDO-016 and the distinctions in SYN-232 §§1–3. No new publisher access, verified native edition or claim of current implementation.
+
+Stratbox 02/14 A1–A5 apply RX-01–08 with G025 152.1–31,153.1–58,154.1–94, C/publications, publication_rules, documents, D/publications, identification and interpretation/documents and SYN-215. The user selecting a numbered part needs agreement between request, candidate and material. An inferred main role can contradict a discovered label even when both share one address. Check the five channels including both population channels. Distinguish PDF transcription and accepted observation.
+
+03/17 A1–A5 apply KE-01–09 with 153.59–86, C/kep2, national_display and tokens, D/interpretation/kep2 and validation, K/analytical/kep2. Use KE-01 in place. Recover all measures, price basis, parent, actual section, marker, calendar, replacement and token evidence. Test the final blank, a quoted percent, extra agriculture heading and one valid zero. 03/18 A1–A5 apply IP-01–07 with 152.19–31,44–52,153.216–222, D/interpretation/regional_industry and the June excerpt at 11614,13166,26024,38882 as located in coverage/ENDO-016. Check the three calendars, weight year, district membership, horizon and missing combinations. Do not extrapolate physical evidence to July.
+
+04/25 A1–A5 apply IX-01–06 with 152.32–43,153.59–86,216–222, F/calculations/index_growth and SYN-232 §3. Compare level, annual and prior-period bases, rate and direction. An arithmetic average needs equal weights or equivalent proof. Even exact cumulative indices can leave an individual quarter unresolved. Use 04/02 only on eligible cumulative amounts. Test a rounded chain separately.
+
+06/16 A1–A5 apply KV-01–07 with 153.74–86,223–244, C/national_display and regional_display, F/products, D/rendering, R/real_economy and I/notebook_tasks/test_analytical_kep2. Check three different populations, the two unsupported agriculture roles, investment exclusion, cumulative December, an empty hidden month and distinct rights and receipt of the two formats. Recheck a detached selection against the exact basis. The national and regional readings need separate calendar rules. Revisit for changes to source, applicability, time, weights, unit, disclosure or destination.
+
+Producer check of 937 files, 8,667 links, 3,253 fragments and 37 new positions. Return to 18.
