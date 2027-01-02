@@ -1,9 +1,9 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage ABOUT
-- Phase Orientation assembled under the admitted publication contract
-- Subject Six subjects and their shared first steps
+- Stage ARCHITECTURE
+- Phase About admitted under DEC-488
+- Subject Responsibility and interface allocation across the six subjects
 - Work 04, WORK_STATE_RECONCILIATION_AND_ROUTING
 - Practice Engineering Planning & Work Coordination
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, R29 in SRC-047 and 048, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 049.
@@ -28,13 +28,13 @@ Coverage/EVD-055 and SYN-326 under DEC-400 bind all 415 What families, eleven am
 
 Target How uses coverage/ENDO-053–127, VRF-343–424 and DEC-405–486. Keep verification/EVD-076–082. VRF-372,375,382,386,393,422 admit Forecast, Engine, Plugins, Mobile, Desktop and Stratbox respectively for joint review. Preserve VRF-371 on VF-04, VRF-381 on IQ-04, VRF-423 on the target entrance and all three repairs. VRF-424 under DEC-486 admits the combined How at 4f1dd673 for About with 376 procedures, 3,304 distinct controls and separate versioned guidance.
 
-Architecture/ENDO-101 at dddc8a65 under VRF-425 and DEC-487 admits the About contract for six subject guides, thirteen homes and separate retrieval for mailing and browser access. Coverage/ENDO-128 presents fifteen About journeys and seven guides for separate review.
+Architecture/ENDO-101 at dddc8a65 under VRF-425 and DEC-487 admits the About contract for six subject guides, thirteen homes and separate retrieval for mailing and browser access. Coverage/ENDO-128 at de01ca5c under VRF-426 and DEC-488 admits About for reader orientation before product Architecture. Recheck after integrated design.
 
 ## Next action
 
-Use 18 on the published About under DEC-487. Reconstruct the duties in architecture/ENDO-101 and the first actions independently of coverage/ENDO-128. Then 04.
+Use architecture/ENDO-001–004 and verification/EVD-075–082 under DEC-488 to bind publication and address rules for 25. Recheck a material architecture-of-knowledge change under 13 and 14. Separate product review under 26.
 
 ## Open routes
 
 - Keep SYN-001, architecture/ENDO-001 to 004, verification/ENDO-001 and EVD-025. Recheck changes at substantive transitions. Return defects to the formation owner.
-- No general blocker. Independent editorial assurance, source conservation, About and later layer checks, composed LLD verification and audit remain open. No product change.
+- No general blocker. Independent editorial assurance, source conservation, combined Architecture and subsequent checks, composed LLD verification and audit remain open. No product change.
