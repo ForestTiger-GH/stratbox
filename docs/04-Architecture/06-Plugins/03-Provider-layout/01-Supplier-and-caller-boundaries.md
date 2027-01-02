@@ -120,7 +120,7 @@ Consult original history under a live inquiry grant. Separate known absence thro
 
 [Contract ARC-SBX-A01-000550#P02](../01-Provider-and-consumer-ports/01-Service-capabilities-and-commitments.md#arc-sbx-a01-000550p02)
 
-**Detailed decisions (derived).** [LLD-SBX-A01-000290#R03](../../../05-LLD/01-Stratbox/06-Edition-commit-and-recovery/07-LLD-SBX-A01-000290-Repeating-an-uncertain-change.md#lld-sbx-a01-000290r03)
+**Detailed decisions (derived).** [LLD-SBX-A01-000290#R03](../../../05-LLD/01-Stratbox/06-Edition-commit-and-recovery/07-LLD-SBX-A01-000290-Repeating-an-uncertain-change.md#lld-sbx-a01-000290r03) · [LLD-SBX-A01-000460#R03](../../../05-LLD/01-Stratbox/06-Edition-commit-and-recovery/13-LLD-SBX-A01-000460-Release-receipts.md#lld-sbx-a01-000460r03)
 
 #### ARC-SBX-A01-000550#M03
 

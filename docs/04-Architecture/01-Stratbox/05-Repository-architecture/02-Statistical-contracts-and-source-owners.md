@@ -134,7 +134,7 @@ Classify the occurrence against the issuer declaration and geographic coverage. 
 
 [Contract ARC-SBX-A01-000040#P01](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000040p01)
 
-**Detailed decisions (derived).** [LLD-SBX-A01-000040#R01](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/01-LLD-SBX-A01-000040-Issue-eligibility.md#lld-sbx-a01-000040r01) · [LLD-SBX-A01-000070#R02](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/03-LLD-SBX-A01-000070-Publisher-and-table-scope.md#lld-sbx-a01-000070r02)
+**Detailed decisions (derived).** [LLD-SBX-A01-000040#R01](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/01-LLD-SBX-A01-000040-Issue-eligibility.md#lld-sbx-a01-000040r01) · [LLD-SBX-A01-000070#R02](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/03-LLD-SBX-A01-000070-Publisher-and-table-scope.md#lld-sbx-a01-000070r02) · [LLD-SBX-A01-000470#R01](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/11-LLD-SBX-A01-000470-Quoting-a-release.md#lld-sbx-a01-000470r01)
 
 #### ARC-SBX-A01-000040#M02
 
@@ -168,7 +168,7 @@ Walk declared uses from the changed occurrence through selections and quotations
 
 [Contract ARC-SBX-A01-000040#P04](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000040p04)
 
-**Detailed decisions (derived).** [LLD-SBX-A01-000050#R04](../../../05-LLD/01-Stratbox/05-Selective-recomputation/03-LLD-SBX-A01-000050-Calculation-succession.md#lld-sbx-a01-000050r04) · [LLD-SBX-A01-000060#R02](../../../05-LLD/01-Stratbox/05-Selective-recomputation/05-LLD-SBX-A01-000060-Correction-impact.md#lld-sbx-a01-000060r02) · [LLD-SBX-A01-000350#R04](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/15-LLD-SBX-A01-000350-Saved-economic-selections.md#lld-sbx-a01-000350r04)
+**Detailed decisions (derived).** [LLD-SBX-A01-000050#R04](../../../05-LLD/01-Stratbox/05-Selective-recomputation/03-LLD-SBX-A01-000050-Calculation-succession.md#lld-sbx-a01-000050r04) · [LLD-SBX-A01-000060#R02](../../../05-LLD/01-Stratbox/05-Selective-recomputation/05-LLD-SBX-A01-000060-Correction-impact.md#lld-sbx-a01-000060r02) · [LLD-SBX-A01-000350#R04](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/15-LLD-SBX-A01-000350-Saved-economic-selections.md#lld-sbx-a01-000350r04) · [LLD-SBX-A01-000490#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/15-LLD-SBX-A01-000490-Reader-corrections.md#lld-sbx-a01-000490r02)
 
 ### Supplied report reader
 

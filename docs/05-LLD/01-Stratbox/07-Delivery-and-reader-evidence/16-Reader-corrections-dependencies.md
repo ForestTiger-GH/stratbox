@@ -1,0 +1,29 @@
+# Correction obligations by reader · Direct dependencies
+
+The [consuming decision](15-LLD-SBX-A01-000490-Reader-corrections.md) owns these bindings in the proposed design. Preserve distinct claims, editions, recipients and unresolved transmission attempts. Apply the stated condition to each row on the same edition. Hold the affected use if the condition cannot be established.
+
+## Contents
+
+1. Resolve the participants and constraints for this decision.
+
+## LLD-SBX-A01-000490
+
+| From | To | Relation | When |
+| --- | --- | --- | --- |
+| [LLD-SBX-A01-000490#I01](15-LLD-SBX-A01-000490-Reader-corrections.md#lld-sbx-a01-000490i01) | [ARC-SBX-A01-000220#P02](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000220p02) | requires a separate decision for each affected use | Every correction |
+| [LLD-SBX-A01-000490#R01](15-LLD-SBX-A01-000490-Reader-corrections.md#lld-sbx-a01-000490r01) | [LLD-SBX-A01-000480#R01](13-LLD-SBX-A01-000480-Replaced-workbook-reading.md#lld-sbx-a01-000480r01) | requires a correspondence based on economic meaning | Workbook change |
+| [LLD-SBX-A01-000490#R01](15-LLD-SBX-A01-000490-Reader-corrections.md#lld-sbx-a01-000490r01) | [LLD-SBX-A01-000430#R03](09-LLD-SBX-A01-000430-Delivered-explanation-corrections.md#lld-sbx-a01-000430r03) | requires the actual earlier explanation and association | Method change |
+| [LLD-SBX-A01-000490#R01](15-LLD-SBX-A01-000490-Reader-corrections.md#lld-sbx-a01-000490r01) | [LLD-SBX-A01-000060#R03](../05-Selective-recomputation/05-LLD-SBX-A01-000060-Correction-impact.md#lld-sbx-a01-000060r03) | requires ordered history through intervening changes | Affected earlier use |
+| [LLD-SBX-A01-000490#R01](15-LLD-SBX-A01-000490-Reader-corrections.md#lld-sbx-a01-000490r01) | [ARC-SBX-A01-000220#P03](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000220p03) | requires original exposure evidence | Sent or possibly sent copy |
+| [LLD-SBX-A01-000490#R02](15-LLD-SBX-A01-000490-Reader-corrections.md#lld-sbx-a01-000490r02) | [ARC-SBX-A01-000220#P02](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000220p02) | requires an effective disposition under the named scope | Claim-level assessment |
+| [LLD-SBX-A01-000490#R02](15-LLD-SBX-A01-000490-Reader-corrections.md#lld-sbx-a01-000490r02) | [ARC-SBX-A01-000040#P04](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000040p04) | requires the affected selections and remaining lineage gaps | Source correction |
+| [LLD-SBX-A01-000490#R03](15-LLD-SBX-A01-000490-Reader-corrections.md#lld-sbx-a01-000490r03) | [ARC-SBX-A01-000220#P02](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000220p02) | requires conditional correction and issue history | Committing a remedy |
+| [LLD-SBX-A01-000490#R03](15-LLD-SBX-A01-000490-Reader-corrections.md#lld-sbx-a01-000490r03) | [LLD-SBX-A01-000450#R02](../06-Edition-commit-and-recovery/11-LLD-SBX-A01-000450-Workbook-set-replacement.md#lld-sbx-a01-000450r02) | requires one qualified group decision | Replacement economic set |
+| [LLD-SBX-A01-000490#R03](15-LLD-SBX-A01-000490-Reader-corrections.md#lld-sbx-a01-000490r03) | [ARC-SBX-A01-000410#P02](../../../04-Architecture/03-Engine/04-Web-and-session-ports/01-Sessions-and-permitted-views.md#arc-sbx-a01-000410p02) | requires current authority for each application act | Application-mediated remedy |
+| [LLD-SBX-A01-000490#R03](15-LLD-SBX-A01-000490-Reader-corrections.md#lld-sbx-a01-000490r03) | [ARC-SBX-A01-000420#P02](../../../04-Architecture/03-Engine/04-Web-and-session-ports/01-Sessions-and-permitted-views.md#arc-sbx-a01-000420p02) | requires cumulative exposure clearance for the actual audience | Application response |
+| [LLD-SBX-A01-000490#R04](15-LLD-SBX-A01-000490-Reader-corrections.md#lld-sbx-a01-000490r04) | [LLD-SBX-A01-000460#R02](../06-Edition-commit-and-recovery/13-LLD-SBX-A01-000460-Release-receipts.md#lld-sbx-a01-000460r02) | requires evidence at the promised stage | Recipient obligation |
+| [LLD-SBX-A01-000490#R04](15-LLD-SBX-A01-000490-Reader-corrections.md#lld-sbx-a01-000490r04) | [LLD-SBX-A01-000290#R03](../06-Edition-commit-and-recovery/07-LLD-SBX-A01-000290-Repeating-an-uncertain-change.md#lld-sbx-a01-000290r03) | requires original transmission history | Lost acknowledgement |
+| [LLD-SBX-A01-000490#R04](15-LLD-SBX-A01-000490-Reader-corrections.md#lld-sbx-a01-000490r04) | [LLD-SBX-A01-000290#R04](../06-Edition-commit-and-recovery/07-LLD-SBX-A01-000290-Repeating-an-uncertain-change.md#lld-sbx-a01-000290r04) | requires remaining effect protection | Further contact |
+| [LLD-SBX-A01-000490#R04](15-LLD-SBX-A01-000490-Reader-corrections.md#lld-sbx-a01-000490r04) | [ARC-SBX-A01-000220#P03](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000220p03) | requires an independent account of each protected consequence | Correction delivery |
+| [LLD-SBX-A01-000490#V01](15-LLD-SBX-A01-000490-Reader-corrections.md#lld-sbx-a01-000490v01) | [ARC-SBX-A01-000220#P02](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000220p02) | verifies different remedies on restoration | Several editions in circulation |
+| [LLD-SBX-A01-000490#V02](15-LLD-SBX-A01-000490-Reader-corrections.md#lld-sbx-a01-000490v02) | [ARC-SBX-A01-000220#P02](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000220p02) | verifies that unchanged value cannot settle a coverage dispute | Restored national figure |

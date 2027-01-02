@@ -68,6 +68,8 @@ Choose an interval, growth, rolling, rate or index operation under explicit oper
 
 [Contract ARC-SBX-A01-000110#P01](../02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000110p01)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-000470#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/11-LLD-SBX-A01-000470-Quoting-a-release.md#lld-sbx-a01-000470r02)
+
 #### ARC-SBX-A01-000110#M02
 
 **Build a panel.** `analysis/panels.py`
@@ -120,7 +122,7 @@ Trace each issued component claim to its premises. Qualify the correction and af
 
 [Contract ARC-SBX-A01-000120#P03](../02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000120p03)
 
-**Detailed decisions (derived).** [LLD-SBX-A01-000370#R01](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/17-LLD-SBX-A01-000370-Methodology-meaning.md#lld-sbx-a01-000370r01)
+**Detailed decisions (derived).** [LLD-SBX-A01-000370#R01](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/17-LLD-SBX-A01-000370-Methodology-meaning.md#lld-sbx-a01-000370r01) · [LLD-SBX-A01-000470#R03](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/11-LLD-SBX-A01-000470-Quoting-a-release.md#lld-sbx-a01-000470r03)
 
 ### Seasonal analysis
 
