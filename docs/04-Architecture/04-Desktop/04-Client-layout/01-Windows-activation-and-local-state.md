@@ -130,6 +130,8 @@ Compare the approved reading with actual preview, delivered copy and print exten
 
 [Contract ARC-SBX-A01-000470#P03](../02-Presentation-and-application-ports/01-Windows-interaction-and-evidence.md#arc-sbx-a01-000470p03)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-000620#R04](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/41-LLD-SBX-A01-000620-Exact-and-displayed-values.md#lld-sbx-a01-000620r04)
+
 ### Local case journal
 
 [Logical element ARC-SBX-A01-000480](../03-Local-state-ownership/01-Local-recovery-and-history.md#arc-sbx-a01-000480)

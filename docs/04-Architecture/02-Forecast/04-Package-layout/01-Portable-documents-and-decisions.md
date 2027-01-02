@@ -150,6 +150,8 @@ Test the observed issue and availability for its intended role. Keep information
 
 [Contract ARC-SBX-A01-000300#P01](../02-Document-and-calculation-owners/01-Forecast-documents-and-quantities.md#arc-sbx-a01-000300p01)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-000590#R04](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/35-LLD-SBX-A01-000590-Country-correspondence.md#lld-sbx-a01-000590r04)
+
 #### ARC-SBX-A01-000300#M02
 
 **Score.** `assessment/scoring.py`

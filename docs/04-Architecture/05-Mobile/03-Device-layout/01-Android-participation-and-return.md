@@ -64,7 +64,7 @@ Resolve range, dates, scale, gaps, role and revision against the small represent
 
 [Contract ARC-SBX-A01-000500#P01](../01-Device-and-host-boundary/01-Android-actions-and-handover.md#arc-sbx-a01-000500p01)
 
-**Detailed decisions (derived).** [LLD-SBX-A01-000530#R04](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/23-LLD-SBX-A01-000530-Editable-return.md#lld-sbx-a01-000530r04)
+**Detailed decisions (derived).** [LLD-SBX-A01-000530#R04](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/23-LLD-SBX-A01-000530-Editable-return.md#lld-sbx-a01-000530r04) · [LLD-SBX-A01-000620#R04](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/41-LLD-SBX-A01-000620-Exact-and-displayed-values.md#lld-sbx-a01-000620r04)
 
 #### ARC-SBX-A01-000500#M02
 

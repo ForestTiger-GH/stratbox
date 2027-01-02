@@ -86,7 +86,7 @@ Join common table terms to row dimensions and dated correspondences. Keep an unr
 
 [Contract ARC-SBX-A01-000020#P02](../01-Library-boundaries/01-Analytical-requests-and-values.md#arc-sbx-a01-000020p02)
 
-**Detailed decisions (derived).** [LLD-SBX-A01-000070#R03](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/03-LLD-SBX-A01-000070-Publisher-and-table-scope.md#lld-sbx-a01-000070r03) · [LLD-SBX-A01-000100#R02](../../../05-LLD/01-Stratbox/02-Source-methods/03-LLD-SBX-A01-000100-Territory-and-perimeter.md#lld-sbx-a01-000100r02) · [LLD-SBX-A01-000110#R01](../../../05-LLD/01-Stratbox/02-Source-methods/05-LLD-SBX-A01-000110-Compact-statistical-records.md#lld-sbx-a01-000110r01) · [LLD-SBX-A01-000130#R01](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/03-LLD-SBX-A01-000130-Operand-correspondence.md#lld-sbx-a01-000130r01) · [LLD-SBX-A01-000150#R02](../../../05-LLD/01-Stratbox/06-Edition-commit-and-recovery/01-LLD-SBX-A01-000150-Universe-admission.md#lld-sbx-a01-000150r02) · [LLD-SBX-A01-000400#R01](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/03-LLD-SBX-A01-000400-Explanation-bindings.md#lld-sbx-a01-000400r01) · [LLD-SBX-A01-000520#R03](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/21-LLD-SBX-A01-000520-Record-decoding.md#lld-sbx-a01-000520r03)
+**Detailed decisions (derived).** [LLD-SBX-A01-000070#R03](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/03-LLD-SBX-A01-000070-Publisher-and-table-scope.md#lld-sbx-a01-000070r03) · [LLD-SBX-A01-000100#R02](../../../05-LLD/01-Stratbox/02-Source-methods/03-LLD-SBX-A01-000100-Territory-and-perimeter.md#lld-sbx-a01-000100r02) · [LLD-SBX-A01-000110#R01](../../../05-LLD/01-Stratbox/02-Source-methods/05-LLD-SBX-A01-000110-Compact-statistical-records.md#lld-sbx-a01-000110r01) · [LLD-SBX-A01-000130#R01](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/03-LLD-SBX-A01-000130-Operand-correspondence.md#lld-sbx-a01-000130r01) · [LLD-SBX-A01-000150#R02](../../../05-LLD/01-Stratbox/06-Edition-commit-and-recovery/01-LLD-SBX-A01-000150-Universe-admission.md#lld-sbx-a01-000150r02) · [LLD-SBX-A01-000400#R01](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/03-LLD-SBX-A01-000400-Explanation-bindings.md#lld-sbx-a01-000400r01) · [LLD-SBX-A01-000520#R03](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/21-LLD-SBX-A01-000520-Record-decoding.md#lld-sbx-a01-000520r03) · [LLD-SBX-A01-000590#R01](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/35-LLD-SBX-A01-000590-Country-correspondence.md#lld-sbx-a01-000590r01)
 
 #### ARC-SBX-A01-000020#M03
 
@@ -262,7 +262,7 @@ Qualify a source date mapped to a reporting period and the historical population
 
 [Contract ARC-SBX-A01-000070#P02](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000070p02)
 
-**Detailed decisions (derived).** [LLD-SBX-A01-000560#R01](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/29-LLD-SBX-A01-000560-Common-period-treatment.md#lld-sbx-a01-000560r01)
+**Detailed decisions (derived).** [LLD-SBX-A01-000560#R01](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/29-LLD-SBX-A01-000560-Common-period-treatment.md#lld-sbx-a01-000560r01) · [LLD-SBX-A01-000590#R03](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/35-LLD-SBX-A01-000590-Country-correspondence.md#lld-sbx-a01-000590r03)
 
 ### Fiscal statement interpreter
 
@@ -294,6 +294,8 @@ Provide independent national positions and basis-specific captions. Reject a cum
 
 [Contract ARC-SBX-A01-000080#P03](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000080p03)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-000600#R01](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/37-LLD-SBX-A01-000600-National-directory.md#lld-sbx-a01-000600r01) · [LLD-SBX-A01-000610#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/39-LLD-SBX-A01-000610-Workbook-navigation.md#lld-sbx-a01-000610r02)
+
 ### Economic and population interpreter
 
 [Logical element ARC-SBX-A01-000090](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000090)
@@ -306,7 +308,7 @@ Qualify each economic series, index base, publication cell and reference period.
 
 [Contract ARC-SBX-A01-000090#P01](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000090p01)
 
-**Detailed decisions (derived).** [LLD-SBX-A01-000570#R03](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/31-LLD-SBX-A01-000570-Regional-directory.md#lld-sbx-a01-000570r03)
+**Detailed decisions (derived).** [LLD-SBX-A01-000570#R03](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/31-LLD-SBX-A01-000570-Regional-directory.md#lld-sbx-a01-000570r03) · [LLD-SBX-A01-000600#R01](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/37-LLD-SBX-A01-000600-National-directory.md#lld-sbx-a01-000600r01)
 
 #### ARC-SBX-A01-000090#M02
 

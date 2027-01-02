@@ -130,6 +130,11 @@ Space SBX, series A01. Individual allocations below are issued with the correspo
 | LLD-SBX-A01-000560 | Assigning a value to a reporting close | Issued | I01, R01, R02, R03, R04, V01, V02 | [29-LLD-SBX-A01-000560-Common-period-treatment.md](../../../../docs/05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/29-LLD-SBX-A01-000560-Common-period-treatment.md) |
 | LLD-SBX-A01-000570 | Regional sheets and source roles | Issued | I01, R01, R02, R03, R04, V01, V02 | [31-LLD-SBX-A01-000570-Regional-directory.md](../../../../docs/05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/31-LLD-SBX-A01-000570-Regional-directory.md) |
 | LLD-SBX-A01-000580 | Regional date and territory coverage | Issued | I01, R01, R02, R03, R04, V01, V02 | [33-LLD-SBX-A01-000580-Regional-obligations.md](../../../../docs/05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/33-LLD-SBX-A01-000580-Regional-obligations.md) |
+| LLD-SBX-A01-000590 | Country correspondence across books | Issued | I01, R01, R02, R03, R04, V01, V02 | [35-LLD-SBX-A01-000590-Country-correspondence.md](../../../../docs/05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/35-LLD-SBX-A01-000590-Country-correspondence.md) |
+| LLD-SBX-A01-000600 | National directory and expected cells | Issued | I01, R01, R02, R03, R04, V01, V02 | [37-LLD-SBX-A01-000600-National-directory.md](../../../../docs/05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/37-LLD-SBX-A01-000600-National-directory.md) |
+| LLD-SBX-A01-000610 | Workbook navigation and latest readings | Issued | I01, R01, R02, R03, R04, V01, V02 | [39-LLD-SBX-A01-000610-Workbook-navigation.md](../../../../docs/05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/39-LLD-SBX-A01-000610-Workbook-navigation.md) |
+| LLD-SBX-A01-000620 | Exact numbers and visible previews | Issued | I01, R01, R02, R03, R04, V01, V02 | [41-LLD-SBX-A01-000620-Exact-and-displayed-values.md](../../../../docs/05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/41-LLD-SBX-A01-000620-Exact-and-displayed-values.md) |
+| LLD-SBX-A01-000630 | Assurance for a delivered economic figure | Issued | I01, R01, R02, R03, R04, V01, V02 | [43-LLD-SBX-A01-000630-Economic-reading-assurance.md](../../../../docs/05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/43-LLD-SBX-A01-000630-Economic-reading-assurance.md) |
 
 ## 3. Retirement and succession
 

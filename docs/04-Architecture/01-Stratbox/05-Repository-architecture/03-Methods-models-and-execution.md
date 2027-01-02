@@ -288,7 +288,7 @@ Compare both histories before reconciling values. Qualify the result with untest
 
 [Contract ARC-SBX-A01-000180#P02](../03-Execution-and-data-services/01-Selective-execution-and-recovery.md#arc-sbx-a01-000180p02)
 
-**Detailed decisions (derived).** [LLD-SBX-A01-000210#R03](../../../05-LLD/01-Stratbox/05-Selective-recomputation/09-LLD-SBX-A01-000210-Reproduction-agreement.md#lld-sbx-a01-000210r03)
+**Detailed decisions (derived).** [LLD-SBX-A01-000210#R03](../../../05-LLD/01-Stratbox/05-Selective-recomputation/09-LLD-SBX-A01-000210-Reproduction-agreement.md#lld-sbx-a01-000210r03) · [LLD-SBX-A01-000630#R03](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/43-LLD-SBX-A01-000630-Economic-reading-assurance.md#lld-sbx-a01-000630r03)
 
 ## 3. Isolation, recovery and change
 
