@@ -156,6 +156,10 @@ If a notebook subtraction differs from the calculated flow, [check the working p
 
 [Reconcile overlapping windows](04-Integration-and-calculation/32-Comparing-rolling-totals-and-means.md), [derive an annual equivalent](04-Integration-and-calculation/33-Calculating-annual-equivalents-and-compound-rates.md) or [compare rates, spreads and index readings](04-Integration-and-calculation/34-Comparing-rates-spreads-and-index-readings.md). [Check the threshold and displayed digits independently](08-Recipient-verification/13-Verifying-precision-and-rounding.md).
 
+### Check discovery and the report a reader receives
+
+[Assess search quality](08-Recipient-verification/23-Assessing-claims-about-search-quality.md) by the decisions users complete. [Specify a report treatment](01-Discovery-and-preparation/36-Requesting-a-report-treatment.md), [check it across all members](06-Edition-and-delivery/35-Checking-a-common-treatment-across-reports.md) and [verify the issued copy and its numerical basis](08-Recipient-verification/24-Checking-an-issued-report-and-its-basis.md).
+
 ### Read and transfer an analytical answer
 
 [Start without graphics](06-Edition-and-delivery/29-Using-an-analytical-answer-without-graphics.md). Check [time, signs and index bases](06-Edition-and-delivery/30-Drawing-dated-amounts-and-index-comparisons.md), [paired points and overlays](06-Edition-and-delivery/31-Checking-a-scatter-plot-and-its-line.md) and [observed, fitted and conditional values](06-Edition-and-delivery/32-Separating-observations-fits-and-predictions.md). Choose between [numeric transfer](06-Edition-and-delivery/33-Copying-a-number-or-data-table.md) and [a detached figure or summary](06-Edition-and-delivery/34-Preparing-a-detached-figure-or-summary.md).
