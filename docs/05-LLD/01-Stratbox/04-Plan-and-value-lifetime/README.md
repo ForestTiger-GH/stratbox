@@ -1,0 +1,9 @@
+# Planning an operation and keeping its values
+
+An analytical request has a precise question, a set of required contributions and a lifetime for each outcome. The proposed rules select admissible transformations before execution and keep each caller's evidence distinct.
+
+## Decisions
+
+- [Admissible statistical routes](01-LLD-SBX-A01-000120-Statistical-route-admission.md) — Check every named step and distinguish saving a copy from reading it back. [Dependencies](02-Statistical-route-admission-dependencies.md#lld-sbx-a01-000120).
+- [Matching operands in time and scope](03-LLD-SBX-A01-000130-Operand-correspondence.md) — Resolve expected members, date direction, duplicates and residual amounts. [Dependencies](04-Operand-correspondence-dependencies.md#lld-sbx-a01-000130).
+- [Analytical invocation and return](05-LLD-SBX-A01-000140-Analytical-invocation.md) — Freeze the meaning of a request and reconcile permitted independent results. [Dependencies](06-Analytical-invocation-dependencies.md#lld-sbx-a01-000140).

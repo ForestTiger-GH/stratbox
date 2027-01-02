@@ -1,0 +1,17 @@
+# Which unchanged values have lost their meaning?
+
+Work 41 at 3880eda7 under DEC-492 and coverage/ENDO-132–137. Keep the same five input roles. The direct caller, table recipient and execution owner must agree on every position, lifetime and ground for using it. Use DEC-043 and DEC-045 on the distinction between compact tables, early field decisions and full harmonisation at admission. Current encodings and examples can expose an unsafe shortcut without becoming mandatory formats.
+
+## 1. Recover both inquiries
+
+Use LLD-SBX-A01 here. For 12-01 take 01/03/03 A1–A6 into 000100. R01 identifies the applicable place under TP-01–03. R02–03 distinguish TP-04–05. R04 and V01–02 preserve TP-06–07 through changing boundaries and reordering. At 01/03/02 use 000110 for CR-01–08. R01 covers family and identity, R02 scope and states, R03 transformations and destination, R04 recipient verification. V01 tests lost file constants, V02 wrong but numerically equal evidence. Both use the native meaning at ARC 000040 P01 through the qualified positions of 000020 P02.
+
+For 14-01 use 01/01/16 in 000120. R01 decides SP-01–04, R02 takes SP-05–06, R03 handles SP-07–08 and R04 bounds the options. Preserve the route and readback counterexamples in V01–02. Use 01/03/04 in 000130. R01 defines YC-01–02, R02 tests YC-03–04, R03 distinguishes YC-05 and YC-07 and R04 carries YC-06 and YC-08 through the return. V01 and V02 detect wrong time direction and repeated operands. The actual match at ARC 000020 P03 requires P02 directly. Use 01/01/09 in 000140. I01 and R01 govern AR-01–02. R02–03 fix AR-03–04 including the supporting invocation duty at ARC 000010 P03. R04 and V01–02 govern AR-05–07. Keep the distinct conditions for direct and hosted work. Never interpret a permission for one as authorization of both.
+
+## 2. Producer checks
+
+Reconstruct the six-position adjacency from the proposed decision. Of 36 ordered pairs 14 are admitted including five internal self transitions. Enumerate simple paths without repeats from external to wiki. All eight cross records. Requiring both readables and Universe leaves two. Requiring that rendition from the retained original leaves one. An outside discovery produces another locator outside this matrix. A retained copy on a parallel path cannot prove that the interpretation actually used the copy.
+
+Exhaust the sixteen subsets of the inclusive parent and three components with amounts 40, 23, 12 and 5. Only the parent alone and all components alone cover each elementary unit exactly once. Make the last component zero and adjust the parent to 35. The parent plus the last component still totals 35 and fails coverage. With two sixes after an alphabetical sort, a swapped occurrence mapping similarly survives a sum check. Recheck the temporal tie, 27 June eligibility and independent 11 July knowledge boundary. In the invocation exercise the two missing and zero cases change comparison standing even though a one-area order can still succeed.
+
+The ownership and time provisions of ENDO-132 force a separate test of who authorized each effect, when the data could be known and which copy survived. Check all 14 definitions, 102 local keys and 147 consumer facts. Removing any one, selecting a different existing member or making a condition unconditional is distinguishable from the intended binding. Application intake, storage, plan and effects still require their own mechanisms. No independent review is claimed.

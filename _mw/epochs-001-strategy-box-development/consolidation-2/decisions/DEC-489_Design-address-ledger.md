@@ -81,6 +81,11 @@ Space SBX, series A01. Individual allocations below are issued with the correspo
 | LLD-SBX-A01-000070 | Publisher scope and table qualification | Issued | I01, R01, R02, R03, R04, V01, V02 | [03-LLD-SBX-A01-000070-Publisher-and-table-scope.md](../../../../docs/05-LLD/01-Stratbox/01-Issue-and-revision-selection/03-LLD-SBX-A01-000070-Publisher-and-table-scope.md) |
 | LLD-SBX-A01-000080 | Observation windows and evidence of change | Issued | I01, R01, R02, R03, R04, V01, V02 | [05-LLD-SBX-A01-000080-Observation-windows.md](../../../../docs/05-LLD/01-Stratbox/01-Issue-and-revision-selection/05-LLD-SBX-A01-000080-Observation-windows.md) |
 | LLD-SBX-A01-000090 | Publication transitions and notice delivery | Issued | I01, R01, R02, R03, R04, V01, V02 | [07-LLD-SBX-A01-000090-Publication-notices.md](../../../../docs/05-LLD/01-Stratbox/01-Issue-and-revision-selection/07-LLD-SBX-A01-000090-Publication-notices.md) |
+| LLD-SBX-A01-000100 | Territory identity and disjoint coverage | Issued | I01, R01, R02, R03, R04, V01, V02 | [03-LLD-SBX-A01-000100-Territory-and-perimeter.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/03-LLD-SBX-A01-000100-Territory-and-perimeter.md) |
+| LLD-SBX-A01-000110 | Compact statistical records | Issued | I01, R01, R02, R03, R04, V01, V02 | [05-LLD-SBX-A01-000110-Compact-statistical-records.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/05-LLD-SBX-A01-000110-Compact-statistical-records.md) |
+| LLD-SBX-A01-000120 | Admissible statistical routes | Issued | I01, R01, R02, R03, R04, V01, V02 | [01-LLD-SBX-A01-000120-Statistical-route-admission.md](../../../../docs/05-LLD/01-Stratbox/04-Plan-and-value-lifetime/01-LLD-SBX-A01-000120-Statistical-route-admission.md) |
+| LLD-SBX-A01-000130 | Matching operands in time and scope | Issued | I01, R01, R02, R03, R04, V01, V02 | [03-LLD-SBX-A01-000130-Operand-correspondence.md](../../../../docs/05-LLD/01-Stratbox/04-Plan-and-value-lifetime/03-LLD-SBX-A01-000130-Operand-correspondence.md) |
+| LLD-SBX-A01-000140 | Analytical invocation and return | Issued | I01, R01, R02, R03, R04, V01, V02 | [05-LLD-SBX-A01-000140-Analytical-invocation.md](../../../../docs/05-LLD/01-Stratbox/04-Plan-and-value-lifetime/05-LLD-SBX-A01-000140-Analytical-invocation.md) |
 
 ## 3. Retirement and succession
 
