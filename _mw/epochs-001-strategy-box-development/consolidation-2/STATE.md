@@ -2,10 +2,10 @@
 
 - Status ACTIVE
 - Stage LLD
-- Phase Combined Architecture admitted under DEC-491
-- Subject Mechanism inventory from protected decisions and actual interfaces
-- Work 04, WORK_STATE_RECONCILIATION_AND_ROUTING
-- Practice Engineering Planning & Work Coordination
+- Phase First inventory from What and How
+- Subject Independent inventory from state, control and effect owners
+- Work 41, LOW_LEVEL_DESIGN_FORMATION
+- Practice Systems Engineering & Design
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, R29 in SRC-047 and 048, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 049.
 
 ## Established
@@ -20,9 +20,7 @@ DEC-215 and VRF-249 admit Science at 6b7da073 for What after R28. For R29 use so
 
 What uses architecture/ENDO-095, coverage/ENDO-001,004–051, VRF-250, SYN-252–260,284–287 and synthesis/EVD-076–077,080–083. Keep VRF-252,281,305 and the corrected uses. VRF-307 and DEC-327 admit fifteen paired challenges at 457b79e8. Use VRF-313,317,333 and DEC-340,348,386 for UV and CJ at 15e920c7, WC-09–11 at 4f3e4940 and XS at 2db54dc9 respectively.
 
-Use sources/SRC-045–046, coverage/SRC-175,269–272,275–292 and SYN-244,247–251,261–283 for archive and historical comparisons. Preserve the 0.30 discrepancy and corrections in DEC-319. Keep the assignments of verification/EVD-041 §4. Use coverage/SRC-293–295,298–336, SYN-288–290,293–319 and coverage/EVD-030–050 for actual source, sample, example, cost, notebook, qualification and replacement evidence. Preserve VRF-319 and its repair under DEC-355–356.
-
-Sources/SRC-049, coverage/SRC-337–348 and SYN-320–325 under DEC-390–399 reconcile 2,676 paths, indirect layouts, Forecast checks, transfer, resources, timing and action discovery. Use coverage/EVD-051–054, VRF-336–339 and verification/EVD-071–074 for the latest current guides through 542018ed. For earlier versioned admissions follow verification/EVD-043–070 and their decisions.
+Use sources/SRC-045–046, coverage/SRC-175,269–272,275–292 and SYN-244,247–251,261–283 for archive and historical comparisons. Preserve the 0.30 discrepancy and corrections in DEC-319. Keep the assignments of verification/EVD-041 §4. Use coverage/SRC-293–295,298–336, SYN-288–290,293–319 and coverage/EVD-030–050 for actual source, sample, example, cost, notebook, qualification and replacement evidence. Preserve VRF-319 and its repair under DEC-355–356. Sources/SRC-049, coverage/SRC-337–348 and SYN-320–325 under DEC-390–399 reconcile 2,676 paths, indirect layouts, Forecast checks, transfer, resources, timing and action discovery. Use coverage/EVD-051–054, VRF-336–339 and verification/EVD-071–074 for the latest current guides through 542018ed. For earlier versioned admissions follow verification/EVD-043–070 and their decisions.
 
 Coverage/EVD-055 and SYN-326 under DEC-400 bind all 415 What families, eleven amended bodies and 3,304 positions at 968b405d. Keep the retained corrections, exclusions and open source uses. Synthesis/EVD-085 and SYN-327 under DEC-401 compare 485 cross-product links and isolate the question at AL-08. Retain PD for evidence of placement. Coverage/ENDO-052 at 2ccfd09e and VRF-340 under DEC-402 establish AL-2 and all 27 routes for the combined comparison. Keep the adverse case in synthesis/EVD-085 section 3. VRF-341 and verification/EVD-075 under DEC-403 admit the combined What at 2ccfd09e for target procedure design and challenge. Architecture/ENDO-100 at 253b0957 admitted under VRF-342 and DEC-404 governs the six procedure subjects. The applicable quarter lookup is coverage/ENDO-003 at e584d8d1 under VRF-096 and DEC-090.
 
@@ -30,9 +28,11 @@ Target How uses coverage/ENDO-053–127, VRF-343–424 and DEC-405–486. Keep v
 
 Architecture/ENDO-101 at dddc8a65 under VRF-425 and DEC-487 admits the About contract for six subject guides, thirteen homes and separate retrieval for mailing and browser access. Coverage/ENDO-128 at de01ca5c under VRF-426 and DEC-488 admits About for reader orientation before product Architecture. Recheck after integrated design. Coverage/ENDO-129–131, DEC-489 ledger and VRF-427 under DEC-490 preserve the failed Architecture on e140e250 and its return. Verification/EVD-083 under VRF-428 and DEC-491 admits ff1ff319 with 57 elements, 171 ports and 399 direct facts for LLD.
 
+Coverage/ENDO-132 on 17ad6a02 defines 104 decision questions from all protected action paths in 27 technical homes. No design issued.
+
 ## Next action
 
-Use 41 on the exact owners in DEC-491. Derive and reconcile the two expected inventories and their interactions under architecture/ENDO-002–004. Keep one ledger DEC-489. Then form the detailed mechanisms.
+Traverse all ports, state changes and dependency conditions under 41 from ff1ff319. Compare with coverage/ENDO-132. Resolve gaps and shared cases before using DEC-489.
 
 ## Open routes
 
