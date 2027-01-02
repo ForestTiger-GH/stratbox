@@ -15,6 +15,10 @@ Strategy Box helps analysts turn economic and banking statistics into figures th
 
 The proposed system includes hosting and Android participation. For each task distinguish the [intended capabilities](02-What/) from the [proposed procedures](03-How/README.md#target-procedures) and the evidence for a particular release. To examine assumptions, calculations and limits, follow the [scientific foundations](06-Science/).
 
+## Who owns a decision?
+
+The [proposed architecture](04-Architecture/README.md) identifies the component responsible for each action. Follow an analytical result from a direct calculation to a published workbook, a host decision and an interrupted delivery. Each step has its own evidence.
+
 ## Working with a quarterly figure
 
 - [Current Stratbox workflows](03-How/) show how to calculate a quarter in Python, find a figure in the workbooks and check the destination after an interrupted return. Follow the versioned guide for existing behavior.

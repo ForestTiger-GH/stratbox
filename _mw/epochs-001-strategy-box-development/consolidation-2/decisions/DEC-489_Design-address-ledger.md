@@ -8,63 +8,63 @@ Space SBX, series A01. Each row is an individual allocation to the named respons
 
 | Code | Responsibility | State | Local members | Defining view |
 | --- | --- | --- | --- | --- |
-| ARC-SBX-A01-000010 | Analytical request boundary | Reserved | — | 01-Analytical-requests-and-values.md |
-| ARC-SBX-A01-000020 | Statistical position contract | Reserved | — | 01-Analytical-requests-and-values.md |
-| ARC-SBX-A01-000030 | Quarter evaluator | Reserved | — | 01-Analytical-requests-and-values.md |
-| ARC-SBX-A01-000040 | Publisher and issue catalogue | Reserved | — | 01-Source-interpretation-and-coverage.md |
-| ARC-SBX-A01-000050 | Supplied report reader | Reserved | — | 01-Source-interpretation-and-coverage.md |
-| ARC-SBX-A01-000060 | Banking statistics interpreter | Reserved | — | 01-Source-interpretation-and-coverage.md |
-| ARC-SBX-A01-000070 | Enterprise register interpreter | Reserved | — | 01-Source-interpretation-and-coverage.md |
-| ARC-SBX-A01-000080 | Fiscal statement interpreter | Reserved | — | 01-Source-interpretation-and-coverage.md |
-| ARC-SBX-A01-000090 | Economic and population interpreter | Reserved | — | 01-Source-interpretation-and-coverage.md |
-| ARC-SBX-A01-000100 | Methodology register | Reserved | — | 03-Economic-calculations-and-explanations.md |
-| ARC-SBX-A01-000110 | Comparison evaluator | Reserved | — | 03-Economic-calculations-and-explanations.md |
-| ARC-SBX-A01-000120 | Personal indicator evaluator | Reserved | — | 03-Economic-calculations-and-explanations.md |
-| ARC-SBX-A01-000130 | Seasonal analysis | Reserved | — | 05-Statistical-estimation-and-assessment.md |
-| ARC-SBX-A01-000140 | Association search | Reserved | — | 05-Statistical-estimation-and-assessment.md |
-| ARC-SBX-A01-000150 | Regression and prediction | Reserved | — | 05-Statistical-estimation-and-assessment.md |
-| ARC-SBX-A01-000160 | Operation planner | Reserved | — | 01-Selective-execution-and-recovery.md |
-| ARC-SBX-A01-000170 | Execution supervisor | Reserved | — | 01-Selective-execution-and-recovery.md |
-| ARC-SBX-A01-000180 | Independent evaluation | Reserved | — | 01-Selective-execution-and-recovery.md |
-| ARC-SBX-A01-000190 | Universe edition owner | Reserved | — | 03-Editions-and-reader-products.md |
-| ARC-SBX-A01-000200 | Economic book assembly | Reserved | — | 03-Editions-and-reader-products.md |
-| ARC-SBX-A01-000210 | Report presentation | Reserved | — | 03-Editions-and-reader-products.md |
-| ARC-SBX-A01-000220 | Issue and correction authority | Reserved | — | 03-Editions-and-reader-products.md |
-| ARC-SBX-A01-000230 | Analytical catalogue and search | Reserved | — | 01-Library-callers-and-adapters.md |
-| ARC-SBX-A01-000240 | SDK and notebook session | Reserved | — | 01-Library-callers-and-adapters.md |
-| ARC-SBX-A01-000250 | File and service adapters | Reserved | — | 01-Library-callers-and-adapters.md |
-| ARC-SBX-A01-000260 | Forecast package entry | Reserved | — | 01-Forecast-entry-and-portability.md |
-| ARC-SBX-A01-000270 | Forecast exchange | Reserved | — | 01-Forecast-entry-and-portability.md |
-| ARC-SBX-A01-000280 | Document and position register | Reserved | — | 01-Forecast-documents-and-quantities.md |
-| ARC-SBX-A01-000290 | Projection calculator | Reserved | — | 01-Forecast-documents-and-quantities.md |
-| ARC-SBX-A01-000300 | Forecast assessment | Reserved | — | 01-Forecast-documents-and-quantities.md |
-| ARC-SBX-A01-000310 | Contributor combination | Reserved | — | 01-Forecast-documents-and-quantities.md |
-| ARC-SBX-A01-000320 | Review authority | Reserved | — | 01-Revision-review-and-distribution.md |
-| ARC-SBX-A01-000330 | Forecast issue register | Reserved | — | 01-Revision-review-and-distribution.md |
-| ARC-SBX-A01-000340 | Circulation manager | Reserved | — | 01-Revision-review-and-distribution.md |
-| ARC-SBX-A01-000350 | Application composition | Reserved | — | 01-Application-authority-and-placement.md |
-| ARC-SBX-A01-000360 | Request authority | Reserved | — | 01-Case-admission-and-delegation.md |
-| ARC-SBX-A01-000370 | Investigation controller | Reserved | — | 01-Case-admission-and-delegation.md |
-| ARC-SBX-A01-000380 | Watch coordinator | Reserved | — | 01-Case-admission-and-delegation.md |
-| ARC-SBX-A01-000390 | Worker supervisor | Reserved | — | 01-Job-control-and-continuity.md |
-| ARC-SBX-A01-000400 | Application continuity store | Reserved | — | 01-Job-control-and-continuity.md |
-| ARC-SBX-A01-000410 | Session and mandate authority | Reserved | — | 01-Sessions-and-permitted-views.md |
-| ARC-SBX-A01-000420 | Disclosure authority | Reserved | — | 01-Sessions-and-permitted-views.md |
-| ARC-SBX-A01-000430 | Browser interface | Reserved | — | 01-Sessions-and-permitted-views.md |
-| ARC-SBX-A01-000440 | Windows activation | Reserved | — | 01-Windows-activation-and-attachment.md |
-| ARC-SBX-A01-000450 | Windows interaction controller | Reserved | — | 01-Windows-interaction-and-evidence.md |
-| ARC-SBX-A01-000460 | Windows evidence view | Reserved | — | 01-Windows-interaction-and-evidence.md |
-| ARC-SBX-A01-000470 | Windows document editor | Reserved | — | 01-Windows-interaction-and-evidence.md |
-| ARC-SBX-A01-000480 | Local case journal | Reserved | — | 01-Local-recovery-and-history.md |
-| ARC-SBX-A01-000490 | Android connection | Reserved | — | 01-Android-actions-and-handover.md |
-| ARC-SBX-A01-000500 | Android evidence and response | Reserved | — | 01-Android-actions-and-handover.md |
-| ARC-SBX-A01-000510 | Device retention | Reserved | — | 01-Local-holdings-and-notices.md |
-| ARC-SBX-A01-000520 | Notice and return | Reserved | — | 01-Local-holdings-and-notices.md |
-| ARC-SBX-A01-000530 | Service contract boundary | Reserved | — | 01-Service-capabilities-and-commitments.md |
-| ARC-SBX-A01-000540 | Object and source service | Reserved | — | 01-Service-capabilities-and-commitments.md |
-| ARC-SBX-A01-000550 | Effect and inquiry service | Reserved | — | 01-Service-capabilities-and-commitments.md |
-| ARC-SBX-A01-000560 | Provider selection | Reserved | — | 01-Provider-selection-and-retirement.md |
-| ARC-SBX-A01-000570 | Resource and succession manager | Reserved | — | 01-Provider-selection-and-retirement.md |
+| ARC-SBX-A01-000010 | Analytical request boundary | Issued | P01, P02, P03 | [01-Analytical-requests-and-values.md](../../../../docs/04-Architecture/01-Stratbox/01-Library-boundaries/01-Analytical-requests-and-values.md#arc-sbx-a01-000010) |
+| ARC-SBX-A01-000020 | Statistical position contract | Issued | P01, P02, P03 | [01-Analytical-requests-and-values.md](../../../../docs/04-Architecture/01-Stratbox/01-Library-boundaries/01-Analytical-requests-and-values.md#arc-sbx-a01-000020) |
+| ARC-SBX-A01-000030 | Quarter evaluator | Issued | P01, P02 | [01-Analytical-requests-and-values.md](../../../../docs/04-Architecture/01-Stratbox/01-Library-boundaries/01-Analytical-requests-and-values.md#arc-sbx-a01-000030) |
+| ARC-SBX-A01-000040 | Publisher and issue catalogue | Issued | P01, P02, P03, P04 | [01-Source-interpretation-and-coverage.md](../../../../docs/04-Architecture/01-Stratbox/02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000040) |
+| ARC-SBX-A01-000050 | Supplied report reader | Issued | P01, P02, P03 | [01-Source-interpretation-and-coverage.md](../../../../docs/04-Architecture/01-Stratbox/02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000050) |
+| ARC-SBX-A01-000060 | Banking statistics interpreter | Issued | P01, P02, P03, P04 | [01-Source-interpretation-and-coverage.md](../../../../docs/04-Architecture/01-Stratbox/02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000060) |
+| ARC-SBX-A01-000070 | Enterprise register interpreter | Issued | P01, P02 | [01-Source-interpretation-and-coverage.md](../../../../docs/04-Architecture/01-Stratbox/02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000070) |
+| ARC-SBX-A01-000080 | Fiscal statement interpreter | Issued | P01, P02, P03 | [01-Source-interpretation-and-coverage.md](../../../../docs/04-Architecture/01-Stratbox/02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000080) |
+| ARC-SBX-A01-000090 | Economic and population interpreter | Issued | P01, P02, P03 | [01-Source-interpretation-and-coverage.md](../../../../docs/04-Architecture/01-Stratbox/02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000090) |
+| ARC-SBX-A01-000100 | Methodology register | Issued | P01, P02, P03 | [03-Economic-calculations-and-explanations.md](../../../../docs/04-Architecture/01-Stratbox/02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000100) |
+| ARC-SBX-A01-000110 | Comparison evaluator | Issued | P01, P02, P03, P04 | [03-Economic-calculations-and-explanations.md](../../../../docs/04-Architecture/01-Stratbox/02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000110) |
+| ARC-SBX-A01-000120 | Indicator and interpretation owner | Issued | P01, P02, P03 | [03-Economic-calculations-and-explanations.md](../../../../docs/04-Architecture/01-Stratbox/02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000120) |
+| ARC-SBX-A01-000130 | Seasonal analysis | Issued | P01, P02, P03 | [05-Statistical-estimation-and-assessment.md](../../../../docs/04-Architecture/01-Stratbox/02-Domain-and-action-owners/05-Statistical-estimation-and-assessment.md#arc-sbx-a01-000130) |
+| ARC-SBX-A01-000140 | Association search | Issued | P01, P02, P03 | [05-Statistical-estimation-and-assessment.md](../../../../docs/04-Architecture/01-Stratbox/02-Domain-and-action-owners/05-Statistical-estimation-and-assessment.md#arc-sbx-a01-000140) |
+| ARC-SBX-A01-000150 | Regression and prediction | Issued | P01, P02, P03 | [05-Statistical-estimation-and-assessment.md](../../../../docs/04-Architecture/01-Stratbox/02-Domain-and-action-owners/05-Statistical-estimation-and-assessment.md#arc-sbx-a01-000150) |
+| ARC-SBX-A01-000160 | Operation planner | Issued | P01, P02 | [01-Selective-execution-and-recovery.md](../../../../docs/04-Architecture/01-Stratbox/03-Execution-and-data-services/01-Selective-execution-and-recovery.md#arc-sbx-a01-000160) |
+| ARC-SBX-A01-000170 | Execution supervisor | Issued | P01, P02, P03 | [01-Selective-execution-and-recovery.md](../../../../docs/04-Architecture/01-Stratbox/03-Execution-and-data-services/01-Selective-execution-and-recovery.md#arc-sbx-a01-000170) |
+| ARC-SBX-A01-000180 | Independent evaluation | Issued | P01, P02 | [01-Selective-execution-and-recovery.md](../../../../docs/04-Architecture/01-Stratbox/03-Execution-and-data-services/01-Selective-execution-and-recovery.md#arc-sbx-a01-000180) |
+| ARC-SBX-A01-000190 | Universe edition owner | Issued | P01, P02, P03, P04 | [03-Editions-and-reader-products.md](../../../../docs/04-Architecture/01-Stratbox/03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000190) |
+| ARC-SBX-A01-000200 | Economic book assembly | Issued | P01, P02, P03 | [03-Editions-and-reader-products.md](../../../../docs/04-Architecture/01-Stratbox/03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000200) |
+| ARC-SBX-A01-000210 | Report presentation | Issued | P01, P02, P03 | [03-Editions-and-reader-products.md](../../../../docs/04-Architecture/01-Stratbox/03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000210) |
+| ARC-SBX-A01-000220 | Issue and correction authority | Issued | P01, P02, P03 | [03-Editions-and-reader-products.md](../../../../docs/04-Architecture/01-Stratbox/03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000220) |
+| ARC-SBX-A01-000230 | Analytical catalogue and search | Issued | P01, P02 | [01-Library-callers-and-adapters.md](../../../../docs/04-Architecture/01-Stratbox/04-SDK-and-extension-ports/01-Library-callers-and-adapters.md#arc-sbx-a01-000230) |
+| ARC-SBX-A01-000240 | SDK and notebook session | Issued | P01, P02 | [01-Library-callers-and-adapters.md](../../../../docs/04-Architecture/01-Stratbox/04-SDK-and-extension-ports/01-Library-callers-and-adapters.md#arc-sbx-a01-000240) |
+| ARC-SBX-A01-000250 | File and service adapters | Issued | P01, P02, P03, P04 | [01-Library-callers-and-adapters.md](../../../../docs/04-Architecture/01-Stratbox/04-SDK-and-extension-ports/01-Library-callers-and-adapters.md#arc-sbx-a01-000250) |
+| ARC-SBX-A01-000260 | Forecast package entry | Issued | P01, P02, P03 | [01-Forecast-entry-and-portability.md](../../../../docs/04-Architecture/02-Forecast/01-Portable-package/01-Forecast-entry-and-portability.md#arc-sbx-a01-000260) |
+| ARC-SBX-A01-000270 | Forecast exchange | Issued | P01, P02, P03 | [01-Forecast-entry-and-portability.md](../../../../docs/04-Architecture/02-Forecast/01-Portable-package/01-Forecast-entry-and-portability.md#arc-sbx-a01-000270) |
+| ARC-SBX-A01-000280 | Document and position register | Issued | P01, P02, P03, P04 | [01-Forecast-documents-and-quantities.md](../../../../docs/04-Architecture/02-Forecast/02-Document-and-calculation-owners/01-Forecast-documents-and-quantities.md#arc-sbx-a01-000280) |
+| ARC-SBX-A01-000290 | Projection calculator | Issued | P01, P02 | [01-Forecast-documents-and-quantities.md](../../../../docs/04-Architecture/02-Forecast/02-Document-and-calculation-owners/01-Forecast-documents-and-quantities.md#arc-sbx-a01-000290) |
+| ARC-SBX-A01-000300 | Forecast assessment | Issued | P01, P02, P03 | [01-Forecast-documents-and-quantities.md](../../../../docs/04-Architecture/02-Forecast/02-Document-and-calculation-owners/01-Forecast-documents-and-quantities.md#arc-sbx-a01-000300) |
+| ARC-SBX-A01-000310 | Contributor combination | Issued | P01, P02 | [01-Forecast-documents-and-quantities.md](../../../../docs/04-Architecture/02-Forecast/02-Document-and-calculation-owners/01-Forecast-documents-and-quantities.md#arc-sbx-a01-000310) |
+| ARC-SBX-A01-000320 | Review authority | Issued | P01, P02, P03, P04 | [01-Revision-review-and-distribution.md](../../../../docs/04-Architecture/02-Forecast/03-Revision-and-collaboration-ports/01-Revision-review-and-distribution.md#arc-sbx-a01-000320) |
+| ARC-SBX-A01-000330 | Forecast issue register | Issued | P01, P02, P03 | [01-Revision-review-and-distribution.md](../../../../docs/04-Architecture/02-Forecast/03-Revision-and-collaboration-ports/01-Revision-review-and-distribution.md#arc-sbx-a01-000330) |
+| ARC-SBX-A01-000340 | Circulation manager | Issued | P01, P02, P03 | [01-Revision-review-and-distribution.md](../../../../docs/04-Architecture/02-Forecast/03-Revision-and-collaboration-ports/01-Revision-review-and-distribution.md#arc-sbx-a01-000340) |
+| ARC-SBX-A01-000350 | Application composition | Issued | P01, P02, P03 | [01-Application-authority-and-placement.md](../../../../docs/04-Architecture/03-Engine/01-Host-and-client-topology/01-Application-authority-and-placement.md#arc-sbx-a01-000350) |
+| ARC-SBX-A01-000360 | Request authority | Issued | P01, P02, P03, P04 | [01-Case-admission-and-delegation.md](../../../../docs/04-Architecture/03-Engine/02-Application-services/01-Case-admission-and-delegation.md#arc-sbx-a01-000360) |
+| ARC-SBX-A01-000370 | Investigation controller | Issued | P01, P02, P03 | [01-Case-admission-and-delegation.md](../../../../docs/04-Architecture/03-Engine/02-Application-services/01-Case-admission-and-delegation.md#arc-sbx-a01-000370) |
+| ARC-SBX-A01-000380 | Watch coordinator | Issued | P01, P02, P03 | [01-Case-admission-and-delegation.md](../../../../docs/04-Architecture/03-Engine/02-Application-services/01-Case-admission-and-delegation.md#arc-sbx-a01-000380) |
+| ARC-SBX-A01-000390 | Worker supervisor | Issued | P01, P02, P03, P04 | [01-Job-control-and-continuity.md](../../../../docs/04-Architecture/03-Engine/03-State-and-worker-boundaries/01-Job-control-and-continuity.md#arc-sbx-a01-000390) |
+| ARC-SBX-A01-000400 | Application continuity store | Issued | P01, P02, P03, P04 | [01-Job-control-and-continuity.md](../../../../docs/04-Architecture/03-Engine/03-State-and-worker-boundaries/01-Job-control-and-continuity.md#arc-sbx-a01-000400) |
+| ARC-SBX-A01-000410 | Session and mandate authority | Issued | P01, P02, P03 | [01-Sessions-and-permitted-views.md](../../../../docs/04-Architecture/03-Engine/04-Web-and-session-ports/01-Sessions-and-permitted-views.md#arc-sbx-a01-000410) |
+| ARC-SBX-A01-000420 | Disclosure authority | Issued | P01, P02 | [01-Sessions-and-permitted-views.md](../../../../docs/04-Architecture/03-Engine/04-Web-and-session-ports/01-Sessions-and-permitted-views.md#arc-sbx-a01-000420) |
+| ARC-SBX-A01-000430 | Browser interface | Issued | P01, P02, P03 | [01-Sessions-and-permitted-views.md](../../../../docs/04-Architecture/03-Engine/04-Web-and-session-ports/01-Sessions-and-permitted-views.md#arc-sbx-a01-000430) |
+| ARC-SBX-A01-000440 | Windows activation | Issued | P01, P02 | [01-Windows-activation-and-attachment.md](../../../../docs/04-Architecture/04-Desktop/01-Startup-and-platform-adapters/01-Windows-activation-and-attachment.md#arc-sbx-a01-000440) |
+| ARC-SBX-A01-000450 | Windows interaction controller | Issued | P01, P02, P03 | [01-Windows-interaction-and-evidence.md](../../../../docs/04-Architecture/04-Desktop/02-Presentation-and-application-ports/01-Windows-interaction-and-evidence.md#arc-sbx-a01-000450) |
+| ARC-SBX-A01-000460 | Windows evidence view | Issued | P01, P02, P03 | [01-Windows-interaction-and-evidence.md](../../../../docs/04-Architecture/04-Desktop/02-Presentation-and-application-ports/01-Windows-interaction-and-evidence.md#arc-sbx-a01-000460) |
+| ARC-SBX-A01-000470 | Windows document editor | Issued | P01, P02, P03 | [01-Windows-interaction-and-evidence.md](../../../../docs/04-Architecture/04-Desktop/02-Presentation-and-application-ports/01-Windows-interaction-and-evidence.md#arc-sbx-a01-000470) |
+| ARC-SBX-A01-000480 | Local case journal | Issued | P01, P02 | [01-Local-recovery-and-history.md](../../../../docs/04-Architecture/04-Desktop/03-Local-state-ownership/01-Local-recovery-and-history.md#arc-sbx-a01-000480) |
+| ARC-SBX-A01-000490 | Android connection | Issued | P01, P02, P03 | [01-Android-actions-and-handover.md](../../../../docs/04-Architecture/05-Mobile/01-Device-and-host-boundary/01-Android-actions-and-handover.md#arc-sbx-a01-000490) |
+| ARC-SBX-A01-000500 | Android evidence and response | Issued | P01, P02 | [01-Android-actions-and-handover.md](../../../../docs/04-Architecture/05-Mobile/01-Device-and-host-boundary/01-Android-actions-and-handover.md#arc-sbx-a01-000500) |
+| ARC-SBX-A01-000510 | Device retention | Issued | P01, P02, P03 | [01-Local-holdings-and-notices.md](../../../../docs/04-Architecture/05-Mobile/02-Client-state-and-background-services/01-Local-holdings-and-notices.md#arc-sbx-a01-000510) |
+| ARC-SBX-A01-000520 | Notice and return | Issued | P01, P02 | [01-Local-holdings-and-notices.md](../../../../docs/04-Architecture/05-Mobile/02-Client-state-and-background-services/01-Local-holdings-and-notices.md#arc-sbx-a01-000520) |
+| ARC-SBX-A01-000530 | Service contract boundary | Issued | P01, P02, P03, P04 | [01-Service-capabilities-and-commitments.md](../../../../docs/04-Architecture/06-Plugins/01-Provider-and-consumer-ports/01-Service-capabilities-and-commitments.md#arc-sbx-a01-000530) |
+| ARC-SBX-A01-000540 | Object and source service | Issued | P01, P02, P03 | [01-Service-capabilities-and-commitments.md](../../../../docs/04-Architecture/06-Plugins/01-Provider-and-consumer-ports/01-Service-capabilities-and-commitments.md#arc-sbx-a01-000540) |
+| ARC-SBX-A01-000550 | Effect and inquiry service | Issued | P01, P02, P03 | [01-Service-capabilities-and-commitments.md](../../../../docs/04-Architecture/06-Plugins/01-Provider-and-consumer-ports/01-Service-capabilities-and-commitments.md#arc-sbx-a01-000550) |
+| ARC-SBX-A01-000560 | Provider selection | Issued | P01, P02, P03 | [01-Provider-selection-and-retirement.md](../../../../docs/04-Architecture/06-Plugins/02-Package-and-activation-boundaries/01-Provider-selection-and-retirement.md#arc-sbx-a01-000560) |
+| ARC-SBX-A01-000570 | Resource and succession manager | Issued | P01, P02, P03, P04 | [01-Provider-selection-and-retirement.md](../../../../docs/04-Architecture/06-Plugins/02-Package-and-activation-boundaries/01-Provider-selection-and-retirement.md#arc-sbx-a01-000570) |
 
 ## 2. Low-level design
 
