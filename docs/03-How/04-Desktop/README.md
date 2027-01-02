@@ -72,6 +72,12 @@ In the [Windows forecast editor](03-Editing-and-inspection/01-Current-forecast-e
 
 [Recover a reading after an appearance change](03-Editing-and-inspection/03-Keeping-a-reading-after-the-appearance-changes.md) and [complete a task using only the keyboard](02-Selection-and-dispatch/02-Controlling-a-task-from-the-keyboard.md) while replies arrive.
 
+### Choose a question
+
+[Find a measure and an eligible action](02-Selection-and-dispatch/03-Finding-a-measure-and-an-eligible-action.md), [clarify what a ranked result means](02-Selection-and-dispatch/05-Resolving-ambiguity-in-a-ranked-answer.md) and [check which members a command will affect](02-Selection-and-dispatch/04-Checking-the-scope-of-a-command.md).
+
+[Choose Universe series for a conversation](02-Selection-and-dispatch/06-Choosing-Universe-series-for-a-conversation.md) from Explorer or a chat. Keep two specific pairs across filters and account for a missing supporting month.
+
 ### Connected work and earlier evidence
 
 [Leave and rejoin a host](05-Host-attachment/01-Leaving-and-rejoining-a-host.md) from Windows. Check which work remains local, which application owes an answer and whether a late result can still be shown.
