@@ -10,7 +10,7 @@ Follow [the sharing procedure](../../../03-How/01-Stratbox/05-Execution-and-evid
 
 1. Decide whether the earlier contribution can answer this request.
 2. Check validity at the required time.
-3. Admit or refuse an additional participant.
+3. Assess a proposed join and admit it once.
 4. Reconcile failure and departure.
 
 ## 1. Identify the service
@@ -33,13 +33,19 @@ Check source, representation, conditions of acquisition, observer and permission
 
 A failed validation leaves any still defensible earlier use available on its own evidence. Preserve the refusal, missed condition or missing proof. A failed address lookup cannot imply failed interpretation of each row. Limit negative reuse to the same stage, conditions, permission and evidenced lifetime. One failure cited by several readers remains one observed failure.
 
-## 3. Admit a participant
+## 3. Assess and admit a participant
 
 ### LLD-SBX-A01-000190#R03
 
-For a live attempt keep its actual operation, bound inputs, completed work and omissions, remaining progress, generation, current participants, affected services, grants, costs, commitments and outstanding resource reservations. At the supervisor compare the attempt generation and participant set together with the proposed addition. Evaluate the joint schedule, capacity, work already spent, evidence missed, independence requirements, authorized charge for each participant and disclosure limits including waiting information. Recheck everybody's deadline. A new participant cannot inherit an earlier grant or demand lost evidence.
+**Assess without mutation.** For a planned common act use its declared start state. For a live attempt keep its actual operation, bound inputs, completed work and omissions, remaining progress, generation, current participants, affected services, grants, costs, commitments and outstanding resource reservations. At the supervisor compare the attempt generation and participant set together with the proposed addition. Evaluate the joint schedule, capacity, work already spent, evidence missed, independence requirements, authorized charge for each participant and disclosure limits including waiting information. Recheck everybody's deadline. A new participant cannot inherit an earlier grant or demand lost evidence.
 
-A successful join changes the participant set, accounting and reservations in one supervisor decision. Recheck the version before applying it. If changed, reconsider against the winning state within the remaining allowance. Reject a failed join without changing the earlier commitments. Charge one physical operation once, retain the agreed attribution per order and require separate destinations and release decisions. A shared active result must still pass the eligibility test for each recipient on return.
+Return the proposed charges, participant set, common attempt, remaining work, feasibility evidence and exact observed generation. The planner can compare this proposal with another route. No participant has joined and no capacity has been acquired.
+
+### LLD-SBX-A01-000190#R05
+
+**Commit a selected join.** Check the scoped join identity and current inquiry rights first. A known identical decision returns its permitted historical disposition without a new reservation. The same identity with other terms conflicts. An uncertain prior decision requires inquiry. For new work require [valid resource holds](21-LLD-SBX-A01-000260-Execution-capacity.md#lld-sbx-a01-000260r03) for every additional demand. Include outstanding uses and failed attempts. Retain the identity of each provisional hold. At the supervisor serialize join, withdrawal and completion under one comparison of the active attempt generation, current participants, effective permissions, remaining capacity and the reassessed terms of R03. Recheck the request identity there too. A pass records the original decision, revised participant set, charge attribution and binding of those holds to the attempt together and advances the generation. Preserve an attributable refusal under the same identity. A racing duplicate receives the earlier disposition under current visibility terms and releases only its own unused provisional holds. A later successful inquiry does not restore expired membership.
+
+If the guard fails, do not attach the new consumer. Release only its unconsumed provisional holds with proof. Preserve uncertain holds against capacity. Reconsider a changed attempt within the remaining allowance. A completed attempt requires a new reuse decision. If the external resource cannot support the claimed commitment, withhold the join. Charge one physical operation once, retain the agreed attribution per order and require separate destinations and release decisions. A shared active result must still pass the eligibility test for each recipient on return.
 
 **BOUNDED_OPEN.** The operator may share qualifying work or perform permitted separate steps. When sharing changes a promised deadline, independence, evidence, cost ceiling or exposure, the joint option is ineligible. A fallback requiring a new purchase, visit or transfer needs the corresponding authority. A one-off direct call uses its own lifetime. On behalf of an application preserve the application decision separately.
 
@@ -47,7 +53,7 @@ A successful join changes the participant set, accounting and reservations in on
 
 ### LLD-SBX-A01-000190#R04
 
-Serialize removal against a join, completion or cancellation on the same attempt generation. Freeze the departing participant's supported outcomes and stop rights. Check the surviving grants, resource commitments, remaining work and who still needs each contribution before stopping it. If the sole necessary grant leaves, hold dependent work until a replacement is effective. Do not cancel an independent branch. Preserve any initiated external effect and its inquiry under the original identity. Release a resource only after its last need and outstanding obligation end.
+Apply the [withdrawal guard](../06-Edition-commit-and-recovery/05-LLD-SBX-A01-000280-Withdrawal-and-surviving-work.md#lld-sbx-a01-000280r02). Serialize removal against a join, completion or cancellation on the same attempt generation. Freeze the departing participant's supported outcomes and stop rights. Check the surviving grants, resource commitments, remaining work and who still needs each contribution before stopping it. If the sole necessary grant leaves, hold dependent work until a replacement is effective. Do not cancel an independent branch. Preserve any initiated external effect and its [inquiry under the original identity](../06-Edition-commit-and-recovery/07-LLD-SBX-A01-000290-Repeating-an-uncertain-change.md#lld-sbx-a01-000290r03). Release a resource only after its last need and outstanding obligation end.
 
 For a bounded set of p participants and k recorded conditions, a full eligibility pass requires at most p × k individual checks plus the explicit joint feasibility test. Count schedule, evidence and resource work separately. Bound reconsideration by time and attempt limits. After loss of the participant history, do not infer that the set is empty. Recover the supported binding and outstanding effects or stop affected reuse.
 
@@ -57,4 +63,4 @@ An observation at second 10 is valid for 60 seconds with the end excluded. Admis
 
 ### LLD-SBX-A01-000190#V02
 
-Two ordinary analyses can share a permitted acquisition. Require a third independent extraction. It can reuse source material only if extraction actually begins after that common input. A requirement for a new independent visit precludes sharing that visit. Remove the sole retrieval grant before the next contact. Block that contact. Preserve an independently authorized local calculation from already admitted material. Repeat the join concurrently with departure and require the final participant set and charges to reflect one effective order.
+Two ordinary analyses can share a permitted acquisition. Require a third independent extraction. It can reuse source material only if extraction actually begins after that common input. A requirement for a new independent visit precludes sharing that visit. Remove the sole retrieval grant before the next contact. Block that contact. Preserve an independently authorized local calculation from already admitted material. Repeat the join concurrently with the departure of the last incumbent. A winning departure closes the attempt to a stale join. A winning join leaves the new authorized consumer in place. Lose the acceptance reply, complete the work and repeat the join identity. Recover the historical admission, with no new attachment or charge.
