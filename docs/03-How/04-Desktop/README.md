@@ -84,6 +84,12 @@ In the [Windows forecast editor](03-Editing-and-inspection/01-Current-forecast-e
 
 [Work with or without assistance](02-Selection-and-dispatch/10-Working-with-and-without-assistance.md) and [review a proposed investigation](02-Selection-and-dispatch/11-Reviewing-a-proposed-investigation.md) before allowing further choices or saving a procedure.
 
+### Edit and hand over a copy
+
+[Paste a range into a draft](03-Editing-and-inspection/04-Pasting-a-range-into-a-draft.md) or [open and return an unfamiliar workbook](03-Editing-and-inspection/05-Opening-and-returning-an-unfamiliar-workbook.md). [Recover an interrupted draft](04-Local-history-and-restart/04-Recovering-an-interrupted-draft.md) when the unit or shared edition has changed.
+
+[Find the delivered copy](03-Editing-and-inspection/06-Finding-the-delivered-copy.md) and [export or print a comparison](03-Editing-and-inspection/07-Exporting-and-printing-a-comparison.md). Check the actual member and the meaning that travels with it.
+
 ### Connected work and earlier evidence
 
 [Leave and rejoin a host](05-Host-attachment/01-Leaving-and-rejoining-a-host.md) from Windows. Check which work remains local, which application owes an answer and whether a late result can still be shown.
