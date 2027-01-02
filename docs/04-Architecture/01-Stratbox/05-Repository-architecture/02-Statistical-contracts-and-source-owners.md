@@ -14,6 +14,10 @@ Proposed physical architecture, edition 1. Apply the [composition rules](01-Repo
 
 **FIXED.** The `stratbox` project grants its root `pyproject.toml` and `MANIFEST.in` the C inventory only. Use explicit package and resource membership. The present package finder already restricts its namespace but the source tree nests forecast work and the SDK reaches into that implementation. The target C entry exports statistical calls through `sdk/session.py`. It has no forecast shim. A joint caller supplies an explicit selection. The separate forecast entry retains its own history.
 
+**Catalogue custody.** `contracts/catalogue-history.json` defines separate conditional orders for feed evidence and personal choices. `issues/history.py` binds the approved store and checks the promised uniqueness, durability, authority at commitment, ordered recovery, retention and inquiry interval. In the direct profile it supplies a local transactional implementation under the granted catalogue root outside the source tree. `feeds/` and `choices/` there delimit independent history scopes. Keep registration boundaries and source events for one feed in the same order. Keep saved-choice revisions in their holder's order. Validate nonoverlapping custodians on movement. A supplied service can provide a compatible store under the same checks. Missing support limits use to eligible reads or previews. Neither a Universe publication nor a client journal is a prerequisite.
+
+The analytical search owner can propose a match. The choice owner accepts it. Where an external destination actually decides a save, require its authoritative conditional history and bind the local entry to its attributed disposition. The release owner reconciles any separate transfer attempt. Never claim two independent commits form a single save. Apply current access and audience limits on every return.
+
 The `contracts/` directory adds `operation.json` for role, ports, budget and results, `position.json` for quantity, qualification and permitted transformations, and `selection.json` for retained factual evidence crossing the package boundary. The request owner controls operation terms. The position owner controls the second contract. Universe controls the selection envelope. A pure supplied call needs the applicable value contracts only. An independent example resides at project `examples/quarter.py`. It consumes the public entry, with no startup side effects required from the example itself.
 
 `positions/` admits values and imports no domain. `issues/` owns time, occurrence and the publisher catalogue. `domains/` can depend on position and issue value contracts. It receives files, dated references and prior choices through declared input ports. Network acquisition, policy to grant access and replacement of a published result belong outside the interpreters. An interpreter can submit an issue question but cannot install a new current choice. `requests/` consumes the contracts and selected operation through an injected entry. Avoid an import cycle between discovery and the operations discovered.
@@ -116,17 +120,21 @@ Classify the occurrence against the issuer declaration and geographic coverage. 
 
 #### ARC-SBX-A01-000040#M02
 
-**Select.** `issues/selection.py`
+**Select.** `issues/selection.py` and `issues/choices.py`
 
 Resolve admissible editions at the participant cutoff with retained selection evidence. Preserve tied incompatible choices for inquiry.
+
+The selection module resolves possible readings. The choices module binds the approved search rule, ordered favourite tuples or cited occurrence to the holder's own revision history. The holder decides permitted change and retention. Accept a save or retirement only under the effective right on the exact predecessor. Record revision and attributable decision as one conditional change. Recover the disposition by the original save identity before considering repetition. A current search can supply a newly qualified candidate. It cannot replace a historical pair, grant a new watch or decide that a lost save failed.
 
 [Contract ARC-SBX-A01-000040#P02](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000040p02)
 
 #### ARC-SBX-A01-000040#M03
 
-**Observe.** `issues/observations.py`
+**Observe.** `issues/observations.py` and `issues/feed.py`
 
 Interpret a dated visit and the prior observed state. Report unobserved intervals and identify distinct notice intentions without sending them.
+
+The observations module establishes which change the evidence supports. The feed module orders live acceptance and effective registrations within the feed and comparison scope. It commits the decision, position and any event indivisibly against the current predecessor, authority and observation identity. An earlier event cannot disappear on later registration or delivery failure. Status and preview stay read-only. Inquire by observation identity across a lost acknowledgement. Preserve unresolved ordering and missing intervals without advancing the accepted value. A separate application can order follow-up for the covered subscribers. Acceptance never waits for delivery.
 
 [Contract ARC-SBX-A01-000040#P03](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000040p03)
 
@@ -281,5 +289,7 @@ Construct the compact table and identify changed positions. Return affected depe
 ## 3. Isolation, recovery and change
 
 At project `tests/contracts/test_position_examples.py` compare a direct quarter with a report-derived selection under the same evidence. Change only the bank correspondence or historical classification and require a scoped difference. `tests/domains/test_source_inventory.py` checks all nine issuer declarations, six form models, the complete sector and reference sets, and a missing companion. `tests/domains/test_issue_history.py` changes availability while keeping bytes fixed. Preserve the former cutoff result and challenge all derived notices.
+
+At `tests/issues/test_history_loss.py` interrupt before and after the indivisible feed transition. Require either the former value and event sequence or the new pair with its registration boundary. In `tests/issues/test_choice_race.py` present two replacements of a two-pair favourite on the same revision. Lose the winner's reply. Require one accepted successor, the same answer on inquiry and no extra cross-pairs after catalogue growth. Repeat without Engine, desktop or Universe. Compare a separate external handoff with an unresolved reply. Neither a current search nor a locally visible file can settle it.
 
 The current tree separates bank, industry, geography, form and crosswalk resources and declares distinct package-data rules. Keep the identity distinctions. Reorganizing a reference is admissible only with a membership comparison and historical correspondence. A path-only translation cannot establish continuity. Release owners may vary internal indexing within this test. New issuers require an explicit declaration, supported material route and an owner for any new interpretation.

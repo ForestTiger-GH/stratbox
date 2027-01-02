@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage ARCHITECTURE
-- Phase Joint Architecture returned for two custody gaps
-- Subject Direct source transitions and concurrent saved choices
-- Work 25, ENGINEERING_PRODUCT_ARCHITECTURE_FORMATION
-- Practice Systems Engineering & Design
+- Stage VERIFICATION
+- Phase Catalogue assignment returned for fresh review
+- Subject Recheck physical and logical Architecture with direct catalogue custody
+- Work 26, ENGINEERING_PRODUCT_ARCHITECTURE_REVIEW
+- Practice Evaluation, Verification & Challenge
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, R29 in SRC-047 and 048, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 050.
 
 ## Established
@@ -28,11 +28,11 @@ Target How uses coverage/ENDO-053–127, VRF-343–424 and DEC-405–486. Keep v
 
 Architecture/ENDO-101 at dddc8a65 under VRF-425 and DEC-487 admits the About contract for six subject guides, thirteen homes and separate retrieval for mailing and browser access. Coverage/ENDO-128 at de01ca5c under VRF-426 and DEC-488 admits About for reader orientation before product Architecture. Recheck after integrated design. Coverage/ENDO-129–131, DEC-489 ledger and VRF-427 under DEC-490 preserve the failed Architecture on e140e250 and its return. Verification/EVD-083 under VRF-428 and DEC-491 covers 57 logical elements, 171 ports and 399 direct facts at ff1ff319. Reopened for physical allocation.
 
-Coverage/ENDO-132 on 17ad6a02 defines 104 decision questions from all protected action paths in 27 technical homes. Coverage/ENDO-133 under DEC-492 adds the participant traversal. Preserve all eighteen supporting decisions. Coverage/ENDO-134–144 bind 31 proposed decisions through bccb4e12 to the issued DEC-489 ledger. DEC-493 routes fifteen inquiries to scoped composition. Retain the other 89 and all conditional uses. Coverage/ENDO-145 repairs the distinction between assessing a join and admitting it. Keep local R03 and R05 distinct at 000190. Coverage/ENDO-146 covers 11-03 and the UK portion of 15-05. Sources/SRC-050 and DEC-494 bind 1dbea138. Hold LLD expansion. The 36 issued candidates at 321892a4 need realization. The seven methodology proposals were never issued. VRF-429 and DEC-495 admit architecture/ENDO-102 at abb50748 for the physical publication route. Coverage/ENDO-147 binds the composition choices and 55 nominal layouts. Coverage/ENDO-148–150 complete the proposed 171 physical assignments. Verification/EVD-084 and VRF-430 under DEC-496 return two catalogue decisions at bc9cf5e7.
+Coverage/ENDO-132 on 17ad6a02 defines 104 decision questions from all protected action paths in 27 technical homes. Coverage/ENDO-133 under DEC-492 adds the participant traversal. Preserve all eighteen supporting decisions. Coverage/ENDO-134–144 bind 31 proposed decisions through bccb4e12 to the issued DEC-489 ledger. DEC-493 routes fifteen inquiries to scoped composition. Retain the other 89 and all conditional uses. Coverage/ENDO-145 repairs the distinction between assessing a join and admitting it. Keep local R03 and R05 distinct at 000190. Coverage/ENDO-146 covers 11-03 and the UK portion of 15-05. Sources/SRC-050 and DEC-494 bind 1dbea138. Hold LLD expansion. The 36 issued candidates at 321892a4 need realization. The seven methodology proposals were never issued. VRF-429 and DEC-495 admit architecture/ENDO-102 at abb50748 for the physical publication route. Coverage/ENDO-147 binds the composition choices and 55 nominal layouts. Coverage/ENDO-148–150 complete the proposed 171 physical assignments. Verification/EVD-084 and VRF-430 under DEC-496 return two catalogue decisions at bc9cf5e7. Coverage/ENDO-151 binds the return for a new review.
 
 ## Next action
 
-Under 25 resolve durable standing in direct use at 000040 M02–03. Check related search and external delivery. Repeat 26 on the changed cut before LLD realization.
+Use 26 against the complete revised candidate. Retain the failed edition at bc9cf5e7. Compare earlier evidence, both returned cases and existing downstream contracts. Decide bounded reliance before any LLD retrofit.
 
 ## Open routes
 

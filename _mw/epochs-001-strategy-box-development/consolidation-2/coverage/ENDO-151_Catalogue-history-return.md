@@ -1,0 +1,7 @@
+# Direct histories for observations and choices
+
+Work 25 under DEC-496 on 3b103fa4. Resolve the physical responsibility missing in VRF-430 for the same UI and WN inputs and procedures, especially the two earlier mechanisms R01 at 000090 and R02 at 000350. Keep the approved logical distinctions, the direct profile and the externally decided variant. Reuse 000040 P02 for retention of the selected basis and P03 for comparison with the accepted publication state. They already own these jobs and their dedicated procedures. No new call, power or logical identity.
+
+Add the conditional history interface and supporting issues/history.py under the C package. Extend the M02 and M03 assignments with issues/choices.py and issues/feed.py respectively. A shared implementation of retention rules cannot merge the orders. A local store under the approved catalogue root may supply each without an application. A supplied destination must establish the same conditional order to decide the save. An additional transfer remains separately attributable. The search at 000230 M01 can return matches only. The delivery reconciliation at 000220 M03 cannot replace the original choice or event.
+
+Contrast a later delivery failure with a missing source event and an unconfirmed concurrent edit with current search membership. Require recovery at each effective decision. A split value and event or two accepted successor choices on one predecessor now violates the stated allocation. Check actual publication and repeat 26 from a separate reading. No LLD has been modified.
