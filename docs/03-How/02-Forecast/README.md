@@ -8,6 +8,12 @@
 
 [Choose what an observation may influence](02-Calculation-and-revision/04-Choosing-the-role-of-a-fact.md) and [check what the author could have known](02-Calculation-and-revision/05-Checking-a-forecast-input-at-origin.md). [Reopen the quarterly assessment](02-Calculation-and-revision/06-Reopening-a-quarterly-assessment.md) after a correction. [Restate the working calculation](02-Calculation-and-revision/07-Restating-a-forecast-on-a-revised-basis.md) or [review the earlier score](02-Calculation-and-revision/08-Reviewing-a-revised-outcome.md) under the applicable rule.
 
+### Evaluating a forecast
+
+[Establish what resolves the prediction](02-Calculation-and-revision/09-Resolving-and-scoring-a-forecast.md) and [explain a change of error](02-Calculation-and-revision/10-Explaining-a-change-in-error.md). For incomplete observations [bound the comparison on common outcomes](02-Calculation-and-revision/11-Comparing-forecasts-with-partial-outcomes.md). For several years [test a coherent path](02-Calculation-and-revision/12-Scoring-a-path-on-one-history.md).
+
+[Compare authors despite missing cases](02-Calculation-and-revision/13-Ranking-forecasters-with-missing-cases.md). Before using the result for a new decision [reconstruct the errors available at each origin](02-Calculation-and-revision/14-Recovering-the-use-of-earlier-errors.md) and [select an answer by the deadline](02-Calculation-and-revision/15-Selecting-a-forecast-by-a-deadline.md).
+
 ## Current local checks
 
 Use [clipboard and draft edits](01-Import-and-comparison/01-Current-clipboard-and-draft-edits.md) for the Python workspace in Stratbox `26.1229.1437` before applying a change.
