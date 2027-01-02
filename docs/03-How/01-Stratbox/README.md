@@ -150,6 +150,8 @@ If a notebook subtraction differs from the calculated flow, [check the working p
 
 ### Calculate an economic comparison
 
+[Select a standard calculation](01-Discovery-and-preparation/28-Selecting-a-standard-calculation.md) and [choose one line or a complete table](01-Discovery-and-preparation/29-Defining-a-comparison-table.md). [Determine the supporting history and common checks](05-Execution-and-evidence/23-Checking-required-history-and-common-controls.md), [account for values and gaps](08-Recipient-verification/14-Accounting-for-a-comparison-table.md) and [reconsider a conclusion after a revision](07-Monitoring-and-recovery/18-Reopening-a-comparison-and-its-conclusions.md). A newly eligible peer can change the leader without changing a single previous rate.
+
 [Match both periods](03-Interpretation-and-alignment/23-Matching-the-bounds-of-a-comparison.md) and [calculate the difference, growth or index](04-Integration-and-calculation/29-Calculating-movement-and-growth.md). [Compare activity since the start of a cycle](04-Integration-and-calculation/30-Measuring-activity-since-reset.md) or [recover two months from cumulative totals](04-Integration-and-calculation/31-Comparing-months-from-cumulative-closes.md). Check the effect of a revised middle close on the sign and rank.
 
 [Reconcile overlapping windows](04-Integration-and-calculation/32-Comparing-rolling-totals-and-means.md), [derive an annual equivalent](04-Integration-and-calculation/33-Calculating-annual-equivalents-and-compound-rates.md) or [compare rates, spreads and index readings](04-Integration-and-calculation/34-Comparing-rates-spreads-and-index-readings.md). [Check the threshold and displayed digits independently](08-Recipient-verification/13-Verifying-precision-and-rounding.md).
