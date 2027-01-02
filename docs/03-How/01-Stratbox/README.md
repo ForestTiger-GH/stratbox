@@ -156,6 +156,10 @@ If a notebook subtraction differs from the calculated flow, [check the working p
 
 [Reconcile overlapping windows](04-Integration-and-calculation/32-Comparing-rolling-totals-and-means.md), [derive an annual equivalent](04-Integration-and-calculation/33-Calculating-annual-equivalents-and-compound-rates.md) or [compare rates, spreads and index readings](04-Integration-and-calculation/34-Comparing-rates-spreads-and-index-readings.md). [Check the threshold and displayed digits independently](08-Recipient-verification/13-Verifying-precision-and-rounding.md).
 
+### Compare two indicators
+
+[Find the economic connection](01-Discovery-and-preparation/32-Finding-an-economic-connection.md) and [trace shared inputs](03-Interpretation-and-alignment/28-Tracing-shared-inputs-before-comparison.md) before [pairing dates and return intervals](03-Interpretation-and-alignment/29-Pairing-dates-and-return-intervals.md). [Calculate linear and rank correlations](04-Integration-and-calculation/47-Calculating-linear-and-rank-correlations.md), [challenge a common trend or season](04-Integration-and-calculation/48-Checking-common-patterns-and-controls.md) and [check lags against release time](04-Integration-and-calculation/49-Checking-lags-against-release-time.md).
+
 ### Interpret a seasonal estimate
 
 [Identify which movement to report](03-Interpretation-and-alignment/24-Identifying-the-movement-after-adjustment.md), [check the effective history](03-Interpretation-and-alignment/25-Qualifying-history-for-seasonal-adjustment.md) and [test calendar exposure](03-Interpretation-and-alignment/26-Testing-calendar-exposure.md). [Handle breaks and exceptional events](03-Interpretation-and-alignment/27-Handling-breaks-and-exceptional-events.md) before [comparing X-11 and SEATS estimates](04-Integration-and-calculation/44-Comparing-X-11-and-SEATS-estimates.md) or [combining components and months](04-Integration-and-calculation/45-Adjusting-an-aggregate-or-its-components.md). Keep each estimate with its own end of information.
