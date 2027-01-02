@@ -19,6 +19,8 @@ For Stratbox `26.1229.1437`, [choose how the session will find a provider](01-Di
 
 [Check authority on one complete route](02-Binding-and-use/03-Verifying-permission-at-the-point-of-use.md) before acting. [Test the scope of a support claim](01-Discovery-and-activation/09-Testing-a-claim-of-support.md) when a corrected stream fails only after restart.
 
+[Check a suggested action against what will run](02-Binding-and-use/17-Checking-a-suggested-action.md) and [measure errors on the complete requests that might bypass review](02-Binding-and-use/18-Measuring-errors-on-complete-requests.md).
+
 ### Reading and delivering material
 
 [Check a named object and its extent](02-Binding-and-use/04-Reading-the-right-object-and-extent.md). [Qualify a catalogue match](02-Binding-and-use/05-Qualifying-a-catalogue-match.md), [verify a source response](02-Binding-and-use/06-Checking-a-source-response-and-a-retained-copy.md) and [identify the last comparable observation](02-Binding-and-use/07-Reporting-what-changed-at-a-source.md).
@@ -32,6 +34,8 @@ For Stratbox `26.1229.1437`, [choose how the session will find a provider](01-Di
 [Assemble a report treatment](02-Binding-and-use/13-Assembling-a-report-treatment.md) or [replace a resource across several outputs](02-Binding-and-use/14-Replacing-a-report-resource.md). For an editable workbook, [qualify the file operation](02-Binding-and-use/15-Qualifying-a-file-operation.md) and [test a change of reader or writer](02-Binding-and-use/16-Testing-a-reader-and-writer-change.md).
 
 ### Recovery and independent evidence
+
+[Qualify a replacement for the required use](03-Replacement-and-cleanup/04-Qualifying-a-replacement-for-one-use.md) before transferring a suspended read or relying on a new default.
 
 [Resolve an unanswered change](03-Replacement-and-cleanup/01-Settling-an-uncertain-effect.md) before repeating it through another provider. Distinguish the placement, proof of its origin and an independent charge.
 
