@@ -34,6 +34,12 @@
 
 [Follow an objection through discussion](03-Discussion-and-approval/05-Resolving-a-question-in-discussion.md), [distinguish assisted wording from an adopted opinion](03-Discussion-and-approval/06-Using-assisted-drafts-in-a-review.md) or [continue when a factual source is unavailable](03-Discussion-and-approval/07-Reviewing-a-forecast-without-current-actuals.md).
 
+### Assigning work and recovering answers
+
+[Ask colleagues for advice](03-Discussion-and-approval/08-Assigning-sections-for-advice.md). [Check which opinion had to come first](03-Discussion-and-approval/09-Checking-the-order-of-required-opinions.md) and [establish joint independence](03-Discussion-and-approval/10-Verifying-a-joint-set-of-advisers.md) when required.
+
+[Transfer an open decision](03-Discussion-and-approval/11-Transferring-an-open-decision.md), [settle repeated or competing answers](03-Discussion-and-approval/12-Reconciling-repeated-and-competing-answers.md) and [resume a review after working offline](03-Discussion-and-approval/13-Resuming-an-offline-review.md).
+
 ### Exchanging selected forecasts
 
 [Offer an authorized selection to Universe](04-Handoff-and-reopening/01-Offering-a-forecast-to-Universe.md). [Reconcile acceptance, a lost reply or withdrawal](04-Handoff-and-reopening/02-Accepting-and-withdrawing-a-selection.md). [Compare a forecast with observations](02-Calculation-and-revision/16-Matching-observations-to-forecast-issues.md) under explicit selection rules.
