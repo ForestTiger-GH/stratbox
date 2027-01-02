@@ -68,7 +68,7 @@ Choose an interval, growth, rolling, rate or index operation under explicit oper
 
 [Contract ARC-SBX-A01-000110#P01](../02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000110p01)
 
-**Detailed decisions (derived).** [LLD-SBX-A01-000470#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/11-LLD-SBX-A01-000470-Quoting-a-release.md#lld-sbx-a01-000470r02) · [LLD-SBX-A01-000560#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/29-LLD-SBX-A01-000560-Common-period-treatment.md#lld-sbx-a01-000560r02)
+**Detailed decisions (derived).** [LLD-SBX-A01-000470#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/11-LLD-SBX-A01-000470-Quoting-a-release.md#lld-sbx-a01-000470r02) · [LLD-SBX-A01-000560#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/29-LLD-SBX-A01-000560-Common-period-treatment.md#lld-sbx-a01-000560r02) · [LLD-SBX-A01-000660#R03](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/49-LLD-SBX-A01-000660-Base-comparison.md#lld-sbx-a01-000660r03)
 
 #### ARC-SBX-A01-000110#M02
 
@@ -164,6 +164,8 @@ Admit matched pairs at their actual information dates with the prescribed lag, t
 
 [Contract ARC-SBX-A01-000140#P01](../02-Domain-and-action-owners/05-Statistical-estimation-and-assessment.md#arc-sbx-a01-000140p01)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-000670#R01](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/51-LLD-SBX-A01-000670-Paired-marks.md#lld-sbx-a01-000670r01)
+
 #### ARC-SBX-A01-000140#M02
 
 **Select and challenge.** `models/association/search.py`
@@ -171,6 +173,8 @@ Admit matched pairs at their actual information dates with the prescribed lag, t
 Account for examined candidates and selection evidence under the budget. Reject an independence claim on reused evidence.
 
 [Contract ARC-SBX-A01-000140#P02](../02-Domain-and-action-owners/05-Statistical-estimation-and-assessment.md#arc-sbx-a01-000140p02)
+
+**Detailed decisions (derived).** [LLD-SBX-A01-000670#R04](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/51-LLD-SBX-A01-000670-Paired-marks.md#lld-sbx-a01-000670r04)
 
 #### ARC-SBX-A01-000140#M03
 
@@ -192,6 +196,8 @@ Bind terms, sample and dimensions. Return coefficients with their rank and uncer
 
 [Contract ARC-SBX-A01-000150#P01](../02-Domain-and-action-owners/05-Statistical-estimation-and-assessment.md#arc-sbx-a01-000150p01)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-000670#R03](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/51-LLD-SBX-A01-000670-Paired-marks.md#lld-sbx-a01-000670r03) · [LLD-SBX-A01-000680#R01](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/53-LLD-SBX-A01-000680-Dated-roles.md#lld-sbx-a01-000680r01) · [LLD-SBX-A01-000700#R03](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/57-LLD-SBX-A01-000700-Detached-conclusion.md#lld-sbx-a01-000700r03)
+
 #### ARC-SBX-A01-000150#M02
 
 **Project and score.** `models/regression/prediction.py`
@@ -200,6 +206,8 @@ Separate conditional inputs from known factors at each origin. Score only the re
 
 [Contract ARC-SBX-A01-000150#P02](../02-Domain-and-action-owners/05-Statistical-estimation-and-assessment.md#arc-sbx-a01-000150p02)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-000680#R03](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/53-LLD-SBX-A01-000680-Dated-roles.md#lld-sbx-a01-000680r03) · [LLD-SBX-A01-000700#R03](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/57-LLD-SBX-A01-000700-Detached-conclusion.md#lld-sbx-a01-000700r03)
+
 #### ARC-SBX-A01-000150#M03
 
 **Reopen and qualify.** `models/regression/revision.py`
@@ -207,6 +215,8 @@ Separate conditional inputs from known factors at each origin. Score only the re
 Compare model, sample and future assumptions with the former derivation. Preserve changed evidence even for an equal prediction.
 
 [Contract ARC-SBX-A01-000150#P03](../02-Domain-and-action-owners/05-Statistical-estimation-and-assessment.md#arc-sbx-a01-000150p03)
+
+**Detailed decisions (derived).** [LLD-SBX-A01-000680#R03](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/53-LLD-SBX-A01-000680-Dated-roles.md#lld-sbx-a01-000680r03)
 
 ### Operation planner
 

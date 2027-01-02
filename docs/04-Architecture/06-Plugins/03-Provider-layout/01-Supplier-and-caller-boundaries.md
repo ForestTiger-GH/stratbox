@@ -52,6 +52,8 @@ Resolve supported display, file, print or transfer features and the treatment ac
 
 [Contract ARC-SBX-A01-000530#P03](../01-Provider-and-consumer-ports/01-Service-capabilities-and-commitments.md#arc-sbx-a01-000530p03)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-000640#R03](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/45-LLD-SBX-A01-000640-Table-evidence.md#lld-sbx-a01-000640r03)
+
 #### ARC-SBX-A01-000530#M04
 
 **Suggest.** `contract/suggestion.py`

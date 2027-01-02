@@ -1,0 +1,20 @@
+# Which claims survive a change of view?
+
+Work 41 under DEC-498 on 1b386861. Resolve question 17-06 in coverage/ENDO-132–133 for the caller, rendering and delivery authorities. Bind the requirements below, apply How 01/06/29–34, use the admitted 000210 and its reviewed participants, preserve the release and actual-reading obligations through coverage/ENDO-157, challenge the result with independent enumerations on public examples. Ownership of the answer, information time, quantity, evidence, safe interpretation, accessible presentation, capacity and conditional exposure determine the result. A new analytical operation needs its own admission.
+
+## 1. Ground each projection
+
+- TB-01–02 to 000640 R01, 03–04 to R02, 05–06 to R03 and 07–08 to R04. Preserve direct reading without a project, table before graphic and independent status for required drawing. Keep distinct the predicted request on notebook return and the surviving reading.
+- TD-01–02 to 000650 R01, 03–04 to R02, 05–06 to R03 and 07–08 to R02 and R04. TF-01–02 to 000660 R01, 03–04 to R02, 05–06 to R03 and 07–08 to R03–04. Keep displayed adjacency, economic continuity and the requested comparison independent.
+- TG-01–02 to 000670 R01, 03–04 to R02, 05–06 to R03 and 07–08 to R04. TH-01–04 to 000680 R01–02, 05–06 to R02 and V01, 07 to R03 and 08 to R04. The paired, fitted and foreground populations have independent evidence. A display filter cannot authorize a different training sample.
+- TR-01–04 to 000690 R01–02 and V02, 05–06 to R02 and V01, 07 to R04 and 08 to R03. TS-01–02 to 000700 R01, 03–04 to R02, 05–07 to R03 and 08 to R04. Keep actual transfer, interpretation, assessment time and recipient effect separately observable. Preserve 000620 R04 and 000440 R02 as consumers of the independent detached form. 000260 R04 counts the actual extent and achieved stage.
+
+## 2. Try the plausible shortcuts
+
+For five scheduled positions independently choose observed zero, observed nonzero, missing or hidden. For every choice try all four binary continuity boundaries, giving 16,384 cases. Compare immediate-neighbor edges and maximal runs to a partition by accumulated discontinuities and exclusions. Recover the exact same ordered member lists. In every case subtracting edge count from visible point count gives run count. Connecting all remaining points in order invents an edge in 11,744 cases. In 9,632 cases at least one mark survives but no line does. There are 13,056 isolated zero occurrences. Preserve individual point access.
+
+On How 01/04/51, 53–54 reconstruct the eight-month observations and two outcomes. Recompute centered products 42, 84 and 176 and squared residual sum four. Reverse slope 21/44 differs from the reciprocal 1/2. With the two additional assessed months recover the three error pairs (−3, −6), (−2, −5) and (−1, −2), mean absolute errors 4.5, 3.5 and 1.5 and first root mean square about 4.7434. These use common inputs. Enumerate the 1,024 visibility masks of the ten actuals with other roles fixed. Sixteen masks preserve all 16 occupied locations. Removing the July actual leaves 19 of 20 marks and four runs instead of three. An image coordinate count is insufficient.
+
+For scale transfer, dividing four times ten to the power 15 by 23 yields integer 173913043478260 with remainder 20. Both decimal payloads in 000690 R02 follow after rounding and independent placement of the decimal separator. A recipient multiplying percent units by another 100 fails even with perfect digit preservation. No reader or graphics engine was run.
+
+The 70 proposals give 501 members, 984 direct facts and 242 realization declarations with exact inverse readings. All 344 internal requirements resolve in ten rounds. Target changes, omissions and condition changes distinguish all direct facts. The 1,262 files and 15,759 links resolve. This is formation evidence by the same author. Reopen for changed role, unit, calendar, basis, custody, support or exposure. Report treatment and whole-design review remain open.

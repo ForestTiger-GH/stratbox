@@ -135,6 +135,13 @@ Space SBX, series A01. Individual allocations below are issued with the correspo
 | LLD-SBX-A01-000610 | Workbook navigation and latest readings | Issued | I01, R01, R02, R03, R04, V01, V02 | [39-LLD-SBX-A01-000610-Workbook-navigation.md](../../../../docs/05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/39-LLD-SBX-A01-000610-Workbook-navigation.md) |
 | LLD-SBX-A01-000620 | Exact numbers and visible previews | Issued | I01, R01, R02, R03, R04, V01, V02 | [41-LLD-SBX-A01-000620-Exact-and-displayed-values.md](../../../../docs/05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/41-LLD-SBX-A01-000620-Exact-and-displayed-values.md) |
 | LLD-SBX-A01-000630 | Assurance for a delivered economic figure | Issued | I01, R01, R02, R03, R04, V01, V02 | [43-LLD-SBX-A01-000630-Economic-reading-assurance.md](../../../../docs/05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/43-LLD-SBX-A01-000630-Economic-reading-assurance.md) |
+| LLD-SBX-A01-000640 | Table evidence and optional drawing | Issued | I01, R01, R02, R03, R04, V01, V02 | [45-LLD-SBX-A01-000640-Table-evidence.md](../../../../docs/05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/45-LLD-SBX-A01-000640-Table-evidence.md) |
+| LLD-SBX-A01-000650 | Time, gaps and signed bars | Issued | I01, R01, R02, R03, R04, V01, V02 | [47-LLD-SBX-A01-000650-Dated-marks.md](../../../../docs/05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/47-LLD-SBX-A01-000650-Dated-marks.md) |
+| LLD-SBX-A01-000660 | Magnitude and base comparisons | Issued | I01, R01, R02, R03, R04, V01, V02 | [49-LLD-SBX-A01-000660-Base-comparison.md](../../../../docs/05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/49-LLD-SBX-A01-000660-Base-comparison.md) |
+| LLD-SBX-A01-000670 | Paired marks and conditional lines | Issued | I01, R01, R02, R03, R04, V01, V02 | [51-LLD-SBX-A01-000670-Paired-marks.md](../../../../docs/05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/51-LLD-SBX-A01-000670-Paired-marks.md) |
+| LLD-SBX-A01-000680 | Observed, fitted and conditional roles | Issued | I01, R01, R02, R03, R04, V01, V02 | [53-LLD-SBX-A01-000680-Dated-roles.md](../../../../docs/05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/53-LLD-SBX-A01-000680-Dated-roles.md) |
+| LLD-SBX-A01-000690 | A numerical copy for a declared reader | Issued | I01, R01, R02, R03, R04, V01, V02 | [55-LLD-SBX-A01-000690-Numeric-copy.md](../../../../docs/05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/55-LLD-SBX-A01-000690-Numeric-copy.md) |
+| LLD-SBX-A01-000700 | A conclusion away from its original view | Issued | I01, R01, R02, R03, R04, V01, V02 | [57-LLD-SBX-A01-000700-Detached-conclusion.md](../../../../docs/05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/57-LLD-SBX-A01-000700-Detached-conclusion.md) |
 
 ## 3. Retirement and succession
 
