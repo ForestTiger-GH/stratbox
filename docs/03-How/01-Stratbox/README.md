@@ -156,6 +156,10 @@ If a notebook subtraction differs from the calculated flow, [check the working p
 
 [Reconcile overlapping windows](04-Integration-and-calculation/32-Comparing-rolling-totals-and-means.md), [derive an annual equivalent](04-Integration-and-calculation/33-Calculating-annual-equivalents-and-compound-rates.md) or [compare rates, spreads and index readings](04-Integration-and-calculation/34-Comparing-rates-spreads-and-index-readings.md). [Check the threshold and displayed digits independently](08-Recipient-verification/13-Verifying-precision-and-rounding.md).
 
+### Fit and examine an equation
+
+[Request a linear fit](01-Discovery-and-preparation/34-Requesting-an-ordinary-linear-fit.md) and [establish dates for each use](03-Interpretation-and-alignment/30-Establishing-dates-for-fitting-and-scoring.md). [Reconstruct the equation and R²](04-Integration-and-calculation/51-Fitting-a-line-and-reconstructing-R-squared.md), [compare equations on common months](04-Integration-and-calculation/52-Comparing-equations-on-common-dates.md), [check identification and precision](08-Recipient-verification/21-Checking-coefficients-under-changes-of-scale.md) and [review uncertainty in a slope](08-Recipient-verification/22-Assessing-uncertainty-in-a-fitted-slope.md).
+
 ### Compare two indicators
 
 [Find the economic connection](01-Discovery-and-preparation/32-Finding-an-economic-connection.md) and [trace shared inputs](03-Interpretation-and-alignment/28-Tracing-shared-inputs-before-comparison.md) before [pairing dates and return intervals](03-Interpretation-and-alignment/29-Pairing-dates-and-return-intervals.md). [Calculate linear and rank correlations](04-Integration-and-calculation/47-Calculating-linear-and-rank-correlations.md), [challenge a common trend or season](04-Integration-and-calculation/48-Checking-common-patterns-and-controls.md) and [check lags against release time](04-Integration-and-calculation/49-Checking-lags-against-release-time.md).
