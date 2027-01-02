@@ -142,6 +142,12 @@ If a notebook subtraction differs from the calculated flow, [check the working p
 
 [Resolve competing replacements for a calculation](07-Monitoring-and-recovery/13-Resolving-competing-calculations.md). [Quote a comparison from an actual release](06-Edition-and-delivery/07-Quoting-a-comparison-from-a-release.md), [replace a coherent group of books](06-Edition-and-delivery/08-Replacing-an-economic-book-set.md) and [check an older workbook against the new one](08-Recipient-verification/08-Checking-a-replaced-workbook.md). [Correct the statement each reader received](06-Edition-and-delivery/09-Correcting-an-issued-statement.md).
 
+### Request or verify the economic books
+
+[Choose the regional trio, macroeconomic workbook or joint edition](01-Discovery-and-preparation/25-Ordering-an-economic-book-edition.md). [Resolve a common closing column](04-Integration-and-calculation/27-Assigning-measures-to-a-common-close.md) and [assemble the regional sheets](06-Edition-and-delivery/18-Assembling-the-regional-book-trio.md). [Count the due territories and dates](06-Edition-and-delivery/19-Counting-regional-obligations.md) independently of the figures received.
+
+[Assemble the macroeconomic rows](06-Edition-and-delivery/20-Assembling-the-macroeconomic-book.md) and [verify country observations across books](04-Integration-and-calculation/28-Matching-country-observations-across-books.md). [Check the reader’s view](06-Edition-and-delivery/21-Presenting-economic-workbooks.md) and [trace a briefing figure to its economic and numerical evidence](08-Recipient-verification/12-Checking-an-economic-figure-and-its-use.md) before relying on the delivered issue.
+
 ### Choose and combine analytical operations
 
 [Discover a callable action](01-Discovery-and-preparation/17-Discovering-a-callable-analytical-action.md) and [match its named inputs and outputs](01-Discovery-and-preparation/18-Matching-named-inputs-and-outputs.md). [Review the request before work](01-Discovery-and-preparation/19-Reviewing-a-request-before-work.md) and [find a jointly feasible route](01-Discovery-and-preparation/20-Selecting-a-jointly-feasible-route.md) under the chosen source and cost limits.
