@@ -6,6 +6,13 @@ Use [the invocation requirements](../../../02-What/01-Stratbox/03-Operation-cont
 
 [Direct dependencies](06-Analytical-invocation-dependencies.md#lld-sbx-a01-000140) for this design on the same edition.
 
+**Physical realization**
+
+- Decides [ARC-SBX-A01-000010#M03](../../../04-Architecture/01-Stratbox/05-Repository-architecture/02-Statistical-contracts-and-source-owners.md#arc-sbx-a01-000010m03) · [R03](#lld-sbx-a01-000140r03). Controls the invocation-specific return and current authorization, including lost or incomplete results.
+- Contributes [ARC-SBX-A01-000010#M02](../../../04-Architecture/01-Stratbox/05-Repository-architecture/02-Statistical-contracts-and-source-owners.md#arc-sbx-a01-000010m02) · [R01](#lld-sbx-a01-000140r01). Freezes the question and its permitted variation before executing.
+- Contributes [ARC-SBX-A01-000240#M01](../../../04-Architecture/01-Stratbox/05-Repository-architecture/04-Editions-products-and-adapters.md#arc-sbx-a01-000240m01) · [R01](#lld-sbx-a01-000140r01). Binds the effective package and session for an SDK or notebook call.
+- Contributes [ARC-SBX-A01-000360#M01](../../../04-Architecture/03-Engine/05-Host-layout/01-Application-entry-and-continuity.md#arc-sbx-a01-000360m01) · [R03](#lld-sbx-a01-000140r03). Owns the separate acceptance when the caller explicitly requests application work.
+
 ## Contents
 
 1. Bind the input and required work.

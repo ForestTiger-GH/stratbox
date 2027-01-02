@@ -64,6 +64,8 @@ Qualify a factual link or offer an identified forecast position to the receiving
 
 [Contract ARC-SBX-A01-000270#P01](../01-Portable-package/01-Forecast-entry-and-portability.md#arc-sbx-a01-000270p01)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-000150#R02](../../../05-LLD/01-Stratbox/06-Edition-commit-and-recovery/01-LLD-SBX-A01-000150-Universe-admission.md#lld-sbx-a01-000150r02)
+
 #### ARC-SBX-A01-000270#M02
 
 **Transfer a collection.** `exchange/collection.py`

@@ -6,6 +6,11 @@ This proposed decision applies the [operand requirements](../../../02-What/01-St
 
 [Direct dependencies](04-Operand-correspondence-dependencies.md#lld-sbx-a01-000130) for this design on the same edition.
 
+**Physical realization**
+
+- Decides [ARC-SBX-A01-000020#M03](../../../04-Architecture/01-Stratbox/05-Repository-architecture/02-Statistical-contracts-and-source-owners.md#arc-sbx-a01-000020m03) · [R03](#lld-sbx-a01-000130r03). Selects corresponding operands under time, eligibility and multiplicity constraints for each required role.
+- Contributes [ARC-SBX-A01-000020#M02](../../../04-Architecture/01-Stratbox/05-Repository-architecture/02-Statistical-contracts-and-source-owners.md#arc-sbx-a01-000020m02) · [R01](#lld-sbx-a01-000130r01). Fixes row dimensions and reference identity before matching.
+
 ## Contents
 
 1. Fix the role and membership of each position.

@@ -6,6 +6,11 @@ Follow the [impact procedure](../../../03-How/01-Stratbox/07-Monitoring-and-reco
 
 [Direct dependencies](06-Correction-impact-dependencies.md#lld-sbx-a01-000060) for this design on the same edition.
 
+**Physical realization**
+
+- Decides [ARC-SBX-A01-000040#M04](../../../04-Architecture/01-Stratbox/05-Repository-architecture/02-Statistical-contracts-and-source-owners.md#arc-sbx-a01-000040m04) · [R02](#lld-sbx-a01-000060r02). Determines the reach of a correction over actual uses, intermediate readings and missing lineage.
+- Contributes [ARC-SBX-A01-000030#M02](../../../04-Architecture/01-Stratbox/05-Repository-architecture/02-Statistical-contracts-and-source-owners.md#arc-sbx-a01-000030m02) · [R02](#lld-sbx-a01-000060r02). Separates changes in the two cumulative endpoints when an affected use is a quarterly difference.
+
 ## Contents
 
 1. Establish the review population and its four baselines.

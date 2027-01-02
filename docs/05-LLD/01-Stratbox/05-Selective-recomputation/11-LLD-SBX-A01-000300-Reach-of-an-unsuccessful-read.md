@@ -6,6 +6,12 @@ This proposed supervisor decision follows the [failed-read contract](../../../02
 
 [Direct dependencies](12-Reach-of-an-unsuccessful-read-dependencies.md#lld-sbx-a01-000300) for this design on the same edition.
 
+**Physical realization**
+
+- Decides [ARC-SBX-A01-000170#M02](../../../04-Architecture/01-Stratbox/05-Repository-architecture/03-Methods-models-and-execution.md#arc-sbx-a01-000170m02) · [R02](#lld-sbx-a01-000300r02). Limits the failed read to its actual dependent uses and retains independent successes.
+- Contributes [ARC-SBX-A01-000160#M01](../../../04-Architecture/01-Stratbox/05-Repository-architecture/03-Methods-models-and-execution.md#arc-sbx-a01-000160m01) · [R02](#lld-sbx-a01-000300r02). Reconstructs all original obligations including hidden inputs and effects.
+- Contributes [ARC-SBX-A01-000160#M02](../../../04-Architecture/01-Stratbox/05-Repository-architecture/03-Methods-models-and-execution.md#arc-sbx-a01-000160m02) · [R03](#lld-sbx-a01-000300r03). Determines whether a complete replacement plan remains feasible on the permitted basis.
+
 ## Contents
 
 1. Preserve the observed failure.

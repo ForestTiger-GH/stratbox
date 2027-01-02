@@ -6,6 +6,13 @@ Use the [notice procedure](../../../03-How/01-Stratbox/07-Monitoring-and-recover
 
 [Direct dependencies](08-Publication-notices-dependencies.md#lld-sbx-a01-000090) for this design on the same edition.
 
+**Physical realization**
+
+- Decides [ARC-SBX-A01-000040#M03](../../../04-Architecture/01-Stratbox/05-Repository-architecture/02-Statistical-contracts-and-source-owners.md#arc-sbx-a01-000040m03) · [R01](#lld-sbx-a01-000090r01). Orders the accepted observation, position and any event in the feed history. The same order binds registration boundaries even in direct use.
+- Decides [ARC-SBX-A01-000380#M03](../../../04-Architecture/03-Engine/05-Host-layout/01-Application-entry-and-continuity.md#arc-sbx-a01-000380m03) · [R03](#lld-sbx-a01-000090r03). Orders the per-subscriber follow-up where the application manages delivery.
+- Contributes [ARC-SBX-A01-000220#M03](../../../04-Architecture/01-Stratbox/05-Repository-architecture/04-Editions-products-and-adapters.md#arc-sbx-a01-000220m03) · [R04](#lld-sbx-a01-000090r04). Reconciles the intention and outstanding effects of an external notice.
+- Contributes [ARC-SBX-A01-000550#M01](../../../04-Architecture/06-Plugins/03-Provider-layout/01-Supplier-and-caller-boundaries.md#arc-sbx-a01-000550m01) · [R04](#lld-sbx-a01-000090r04). Records actual service attempts and replies for commissioned delivery. A destination retains its own acceptance.
+
 ## Contents
 
 1. Order the observation with its event.

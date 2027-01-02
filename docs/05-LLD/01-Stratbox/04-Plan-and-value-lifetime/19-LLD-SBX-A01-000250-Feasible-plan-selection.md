@@ -6,6 +6,11 @@ Use this proposed planner decision with the [joint route procedure](../../../03-
 
 [Direct dependencies](20-Feasible-plan-selection-dependencies.md#lld-sbx-a01-000250) for this design on the same edition.
 
+**Physical realization**
+
+- Decides [ARC-SBX-A01-000160#M02](../../../04-Architecture/01-Stratbox/05-Repository-architecture/03-Methods-models-and-execution.md#arc-sbx-a01-000160m02) · [R02](#lld-sbx-a01-000250r02). Chooses a joint witness for all simultaneous obligations and reports the limit on any optimality claim.
+- Contributes [ARC-SBX-A01-000160#M01](../../../04-Architecture/01-Stratbox/05-Repository-architecture/03-Methods-models-and-execution.md#arc-sbx-a01-000160m01) · [R01](#lld-sbx-a01-000250r01). Supplies the expanded requirements, conditions and alternative entrances for the comparison.
+
 ## Contents
 
 1. Establish what an alternative must supply.

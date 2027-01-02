@@ -6,6 +6,11 @@ Use the [action discovery](../../../03-How/01-Stratbox/01-Discovery-and-preparat
 
 [Direct dependencies](14-Action-and-port-resolution-dependencies.md#lld-sbx-a01-000220) for this design on the same edition.
 
+**Physical realization**
+
+- Decides [ARC-SBX-A01-000010#M01](../../../04-Architecture/01-Stratbox/05-Repository-architecture/02-Statistical-contracts-and-source-owners.md#arc-sbx-a01-000010m01) · [R02](#lld-sbx-a01-000220r02). Resolves a complete callable alternative with compatible named ports and contributions.
+- Contributes [ARC-SBX-A01-000230#M01](../../../04-Architecture/01-Stratbox/05-Repository-architecture/04-Editions-products-and-adapters.md#arc-sbx-a01-000230m01) · [R01](#lld-sbx-a01-000220r01). Identifies visible actions and unresolved alternatives within the selected catalogue.
+
 ## Contents
 
 1. Search a fixed catalogue without merging alternatives.

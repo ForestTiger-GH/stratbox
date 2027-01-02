@@ -6,6 +6,13 @@ This proposed Universe admission rule accepts qualified records and supported ca
 
 [Direct dependencies](02-Universe-admission-dependencies.md#lld-sbx-a01-000150) for this design on the same edition.
 
+**Physical realization**
+
+- Decides [ARC-SBX-A01-000190#M01](../../../04-Architecture/01-Stratbox/05-Repository-architecture/04-Editions-products-and-adapters.md#arc-sbx-a01-000190m01) · [R03](#lld-sbx-a01-000150r03). Accepts integrated positions only with complete supported coverage and harmonisation, preserving unresolved evidence outside the candidate.
+- Contributes [ARC-SBX-A01-000020#M02](../../../04-Architecture/01-Stratbox/05-Repository-architecture/02-Statistical-contracts-and-source-owners.md#arc-sbx-a01-000020m02) · [R02](#lld-sbx-a01-000150r02). Reconstructs qualified positions from selected records.
+- Contributes [ARC-SBX-A01-000270#M01](../../../04-Architecture/02-Forecast/04-Package-layout/01-Portable-documents-and-decisions.md#arc-sbx-a01-000270m01) · [R02](#lld-sbx-a01-000150r02). Supplies a distinct contribution with its role and actual evidence where Forecast offers a selection.
+- Contributes [ARC-SBX-A01-000190#M04](../../../04-Architecture/01-Stratbox/05-Repository-architecture/04-Editions-products-and-adapters.md#arc-sbx-a01-000190m04) · [R04](#lld-sbx-a01-000150r04). Holds the immutable candidate under the selected storage guarantees.
+
 ## Contents
 
 1. Establish the exact target population.

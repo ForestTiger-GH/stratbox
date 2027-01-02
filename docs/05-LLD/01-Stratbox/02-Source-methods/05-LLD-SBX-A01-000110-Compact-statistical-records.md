@@ -6,6 +6,11 @@ This proposed contract implements the [records requirements](../../../02-What/01
 
 [Direct dependencies](06-Compact-statistical-records-dependencies.md#lld-sbx-a01-000110) for this design on the same edition.
 
+**Physical realization**
+
+- Decides [ARC-SBX-A01-000020#M02](../../../04-Architecture/01-Stratbox/05-Repository-architecture/02-Statistical-contracts-and-source-owners.md#arc-sbx-a01-000020m02) · [R01](#lld-sbx-a01-000110r01). Determines the observation key, common descriptors and row-varying dimensions. Rejects a compact form that loses a required distinction.
+- Contributes [ARC-SBX-A01-000190#M01](../../../04-Architecture/01-Stratbox/05-Repository-architecture/04-Editions-products-and-adapters.md#arc-sbx-a01-000190m01) · [R03](#lld-sbx-a01-000110r03). Checks the remaining harmonisation obligations when a compact table is offered for integration.
+
 ## Contents
 
 1. Identify the observation and the related tables.

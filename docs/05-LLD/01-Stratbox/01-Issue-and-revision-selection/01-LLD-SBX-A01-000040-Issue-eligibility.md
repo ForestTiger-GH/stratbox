@@ -6,6 +6,11 @@ The caller supplies the requested use and scope. The catalogue determines how fa
 
 [Direct dependencies](02-Issue-eligibility-dependencies.md#lld-sbx-a01-000040) for this design on the same edition.
 
+**Physical realization**
+
+- Decides [ARC-SBX-A01-000040#M02](../../../04-Architecture/01-Stratbox/05-Repository-architecture/02-Statistical-contracts-and-source-owners.md#arc-sbx-a01-000040m02) · [R04](#lld-sbx-a01-000040r04). Selects an eligible edition under the requested information rule, including unresolved competitors and earlier saved evidence.
+- Contributes [ARC-SBX-A01-000040#M01](../../../04-Architecture/01-Stratbox/05-Repository-architecture/02-Statistical-contracts-and-source-owners.md#arc-sbx-a01-000040m01) · [R01](#lld-sbx-a01-000040r01). Fixes the occurrence and publisher independently of subsequent availability.
+
 ## Contents
 
 1. Bind source occurrences to the event being tested.

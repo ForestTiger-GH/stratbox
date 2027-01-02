@@ -6,6 +6,12 @@ Use the [statistical position contract](../../../02-What/01-Stratbox/04-Data-ide
 
 [Direct dependencies](02-Statistical-route-admission-dependencies.md#lld-sbx-a01-000120) for this design on the same edition.
 
+**Physical realization**
+
+- Decides [ARC-SBX-A01-000020#M01](../../../04-Architecture/01-Stratbox/05-Repository-architecture/02-Statistical-contracts-and-source-owners.md#arc-sbx-a01-000020m01) · [R01](#lld-sbx-a01-000120r01). Decides whether the proposed material route preserves required meaning and evidence, including same-stage changes.
+- Contributes [ARC-SBX-A01-000010#M02](../../../04-Architecture/01-Stratbox/05-Repository-architecture/02-Statistical-contracts-and-source-owners.md#arc-sbx-a01-000010m02) · [R02](#lld-sbx-a01-000120r02). Binds each intended role and required result at preparation.
+- Contributes [ARC-SBX-A01-000160#M02](../../../04-Architecture/01-Stratbox/05-Repository-architecture/03-Methods-models-and-execution.md#arc-sbx-a01-000160m02) · [R04](#lld-sbx-a01-000120r04). Selects among the permitted alternatives for composed work only.
+
 ## Contents
 
 1. Decide which transitions are legal.

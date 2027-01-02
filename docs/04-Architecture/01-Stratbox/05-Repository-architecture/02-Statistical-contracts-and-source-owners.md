@@ -42,6 +42,8 @@ Match the requested capability to the named input and return roles visible to th
 
 [Contract ARC-SBX-A01-000010#P01](../01-Library-boundaries/01-Analytical-requests-and-values.md#arc-sbx-a01-000010p01)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-000220#R02](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/13-LLD-SBX-A01-000220-Action-and-port-resolution.md#lld-sbx-a01-000220r02) · [LLD-SBX-A01-000230#R01](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/15-LLD-SBX-A01-000230-Obligation-expansion.md#lld-sbx-a01-000230r01)
+
 #### ARC-SBX-A01-000010#M02
 
 **Prepare.** `requests/terms.py`
@@ -50,6 +52,8 @@ Freeze the selected question, choices and effect limits before planning. Return 
 
 [Contract ARC-SBX-A01-000010#P02](../01-Library-boundaries/01-Analytical-requests-and-values.md#arc-sbx-a01-000010p02)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-000120#R02](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/01-LLD-SBX-A01-000120-Statistical-route-admission.md#lld-sbx-a01-000120r02) · [LLD-SBX-A01-000140#R01](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/05-LLD-SBX-A01-000140-Analytical-invocation.md#lld-sbx-a01-000140r01) · [LLD-SBX-A01-000190#R01](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/11-LLD-SBX-A01-000190-Reuse-and-live-sharing.md#lld-sbx-a01-000190r01) · [LLD-SBX-A01-000240#R01](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/17-LLD-SBX-A01-000240-Request-review.md#lld-sbx-a01-000240r01) · [LLD-SBX-A01-000310#R01](../../../05-LLD/01-Stratbox/05-Selective-recomputation/13-LLD-SBX-A01-000310-Evidence-for-a-bounded-question.md#lld-sbx-a01-000310r01) · [LLD-SBX-A01-000330#R04](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/11-LLD-SBX-A01-000330-Question-resolution.md#lld-sbx-a01-000330r04)
+
 #### ARC-SBX-A01-000010#M03
 
 **Invoke.** `requests/invoke.py`
@@ -57,6 +61,8 @@ Freeze the selected question, choices and effect limits before planning. Return 
 Recheck the sealed call against the active grant. Route an independent calculation directly and expose a separate uncertain outcome when a commissioned action loses contact.
 
 [Contract ARC-SBX-A01-000010#P03](../01-Library-boundaries/01-Analytical-requests-and-values.md#arc-sbx-a01-000010p03)
+
+**Detailed decisions (derived).** [LLD-SBX-A01-000010#R05](../../../05-LLD/01-Stratbox/03-Period-and-unit-rules/01-LLD-SBX-A01-000010-Quarterly-increment.md#lld-sbx-a01-000010r05) · [LLD-SBX-A01-000140#R03](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/05-LLD-SBX-A01-000140-Analytical-invocation.md#lld-sbx-a01-000140r03) · [LLD-SBX-A01-000240#R03](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/17-LLD-SBX-A01-000240-Request-review.md#lld-sbx-a01-000240r03)
 
 ### Statistical position contract
 
@@ -70,6 +76,8 @@ Classify every requested material transition and repeat the check on a same-stag
 
 [Contract ARC-SBX-A01-000020#P01](../01-Library-boundaries/01-Analytical-requests-and-values.md#arc-sbx-a01-000020p01)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-000120#R01](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/01-LLD-SBX-A01-000120-Statistical-route-admission.md#lld-sbx-a01-000120r01)
+
 #### ARC-SBX-A01-000020#M02
 
 **Qualify a row.** `positions/rows.py` and `positions/references.py`
@@ -78,6 +86,8 @@ Join common table terms to row dimensions and dated correspondences. Keep an unr
 
 [Contract ARC-SBX-A01-000020#P02](../01-Library-boundaries/01-Analytical-requests-and-values.md#arc-sbx-a01-000020p02)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-000070#R03](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/03-LLD-SBX-A01-000070-Publisher-and-table-scope.md#lld-sbx-a01-000070r03) · [LLD-SBX-A01-000100#R02](../../../05-LLD/01-Stratbox/02-Source-methods/03-LLD-SBX-A01-000100-Territory-and-perimeter.md#lld-sbx-a01-000100r02) · [LLD-SBX-A01-000110#R01](../../../05-LLD/01-Stratbox/02-Source-methods/05-LLD-SBX-A01-000110-Compact-statistical-records.md#lld-sbx-a01-000110r01) · [LLD-SBX-A01-000130#R01](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/03-LLD-SBX-A01-000130-Operand-correspondence.md#lld-sbx-a01-000130r01) · [LLD-SBX-A01-000150#R02](../../../05-LLD/01-Stratbox/06-Edition-commit-and-recovery/01-LLD-SBX-A01-000150-Universe-admission.md#lld-sbx-a01-000150r02)
+
 #### ARC-SBX-A01-000020#M03
 
 **Match operands.** `positions/match.py`
@@ -85,6 +95,8 @@ Join common table terms to row dimensions and dated correspondences. Keep an unr
 Compare quantity, time support, revision bridge, population and scale before permitting conversion. Carry rounding bounds through a supported match.
 
 [Contract ARC-SBX-A01-000020#P03](../01-Library-boundaries/01-Analytical-requests-and-values.md#arc-sbx-a01-000020p03)
+
+**Detailed decisions (derived).** [LLD-SBX-A01-000020#R04](../../../05-LLD/01-Stratbox/02-Source-methods/01-LLD-SBX-A01-000020-Monthly-loan-disbursements.md#lld-sbx-a01-000020r04) · [LLD-SBX-A01-000100#R03](../../../05-LLD/01-Stratbox/02-Source-methods/03-LLD-SBX-A01-000100-Territory-and-perimeter.md#lld-sbx-a01-000100r03) · [LLD-SBX-A01-000130#R03](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/03-LLD-SBX-A01-000130-Operand-correspondence.md#lld-sbx-a01-000130r03) · [LLD-SBX-A01-000330#R03](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/11-LLD-SBX-A01-000330-Question-resolution.md#lld-sbx-a01-000330r03)
 
 ### Quarter evaluator
 
@@ -98,6 +110,8 @@ Own the entire disposition of the supplied increment, including the reset, compa
 
 [Contract ARC-SBX-A01-000030#P01](../01-Library-boundaries/01-Analytical-requests-and-values.md#arc-sbx-a01-000030p01)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-000010#R02](../../../05-LLD/01-Stratbox/03-Period-and-unit-rules/01-LLD-SBX-A01-000010-Quarterly-increment.md#lld-sbx-a01-000010r02) · [LLD-SBX-A01-000030#R01](../../../05-LLD/01-Stratbox/05-Selective-recomputation/01-LLD-SBX-A01-000030-Quarter-revision-attribution.md#lld-sbx-a01-000030r01)
+
 #### ARC-SBX-A01-000030#M02
 
 **Explain a revision.** `analysis/quarter_revisions.py`
@@ -105,6 +119,8 @@ Own the entire disposition of the supplied increment, including the reset, compa
 Compare two complete quarter answers against their earlier and later closes. Refuse an attribution that requires an absent bridge.
 
 [Contract ARC-SBX-A01-000030#P02](../01-Library-boundaries/01-Analytical-requests-and-values.md#arc-sbx-a01-000030p02)
+
+**Detailed decisions (derived).** [LLD-SBX-A01-000030#R02](../../../05-LLD/01-Stratbox/05-Selective-recomputation/01-LLD-SBX-A01-000030-Quarter-revision-attribution.md#lld-sbx-a01-000030r02) · [LLD-SBX-A01-000060#R02](../../../05-LLD/01-Stratbox/05-Selective-recomputation/05-LLD-SBX-A01-000060-Correction-impact.md#lld-sbx-a01-000060r02)
 
 ### Publisher and issue catalogue
 
@@ -118,6 +134,8 @@ Classify the occurrence against the issuer declaration and geographic coverage. 
 
 [Contract ARC-SBX-A01-000040#P01](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000040p01)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-000040#R01](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/01-LLD-SBX-A01-000040-Issue-eligibility.md#lld-sbx-a01-000040r01) · [LLD-SBX-A01-000070#R02](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/03-LLD-SBX-A01-000070-Publisher-and-table-scope.md#lld-sbx-a01-000070r02)
+
 #### ARC-SBX-A01-000040#M02
 
 **Select.** `issues/selection.py` and `issues/choices.py`
@@ -127,6 +145,8 @@ Resolve admissible editions at the participant cutoff with retained selection ev
 The selection module resolves possible readings. The choices module binds the approved search rule, ordered favourite tuples or cited occurrence to the holder's own revision history. The holder decides permitted change and retention. Accept a save or retirement only under the effective right on the exact predecessor. Record revision and attributable decision as one conditional change. Recover the disposition by the original save identity before considering repetition. A current search can supply a newly qualified candidate. It cannot replace a historical pair, grant a new watch or decide that a lost save failed.
 
 [Contract ARC-SBX-A01-000040#P02](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000040p02)
+
+**Detailed decisions (derived).** [LLD-SBX-A01-000040#R04](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/01-LLD-SBX-A01-000040-Issue-eligibility.md#lld-sbx-a01-000040r04) · [LLD-SBX-A01-000050#R02](../../../05-LLD/01-Stratbox/05-Selective-recomputation/03-LLD-SBX-A01-000050-Calculation-succession.md#lld-sbx-a01-000050r02) · [LLD-SBX-A01-000350#R02](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/15-LLD-SBX-A01-000350-Saved-economic-selections.md#lld-sbx-a01-000350r02)
 
 #### ARC-SBX-A01-000040#M03
 
@@ -138,6 +158,8 @@ The observations module establishes which change the evidence supports. The feed
 
 [Contract ARC-SBX-A01-000040#P03](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000040p03)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-000080#R03](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/05-LLD-SBX-A01-000080-Observation-windows.md#lld-sbx-a01-000080r03) · [LLD-SBX-A01-000090#R01](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/07-LLD-SBX-A01-000090-Publication-notices.md#lld-sbx-a01-000090r01)
+
 #### ARC-SBX-A01-000040#M04
 
 **Trace impact.** `issues/impact.py`
@@ -145,6 +167,8 @@ The observations module establishes which change the evidence supports. The feed
 Walk declared uses from the changed occurrence through selections and quotations. Mark breaks where the consumer history cannot be recovered.
 
 [Contract ARC-SBX-A01-000040#P04](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000040p04)
+
+**Detailed decisions (derived).** [LLD-SBX-A01-000050#R04](../../../05-LLD/01-Stratbox/05-Selective-recomputation/03-LLD-SBX-A01-000050-Calculation-succession.md#lld-sbx-a01-000050r04) · [LLD-SBX-A01-000060#R02](../../../05-LLD/01-Stratbox/05-Selective-recomputation/05-LLD-SBX-A01-000060-Correction-impact.md#lld-sbx-a01-000060r02) · [LLD-SBX-A01-000350#R04](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/15-LLD-SBX-A01-000350-Saved-economic-selections.md#lld-sbx-a01-000350r04)
 
 ### Supplied report reader
 
@@ -185,6 +209,8 @@ Name the ordered original occurrences and related destinations owed for a delive
 Resolve office counts against dated institutions and places. In credit and funding separate stocks, monthly flows, rates, currencies and population before aggregation.
 
 [Contract ARC-SBX-A01-000060#P01](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000060p01)
+
+**Detailed decisions (derived).** [LLD-SBX-A01-000020#R02](../../../05-LLD/01-Stratbox/02-Source-methods/01-LLD-SBX-A01-000020-Monthly-loan-disbursements.md#lld-sbx-a01-000020r02)
 
 #### ARC-SBX-A01-000060#M02
 

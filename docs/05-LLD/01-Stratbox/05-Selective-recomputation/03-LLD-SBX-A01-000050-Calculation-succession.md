@@ -6,6 +6,11 @@ Use the [succession conditions](../../../02-What/01-Stratbox/04-Data-identity-an
 
 [Direct dependencies](04-Calculation-succession-dependencies.md#lld-sbx-a01-000050) for this design on the same edition.
 
+**Physical realization**
+
+- Decides [ARC-SBX-A01-000040#M02](../../../04-Architecture/01-Stratbox/05-Repository-architecture/02-Statistical-contracts-and-source-owners.md#arc-sbx-a01-000040m02) · [R02](#lld-sbx-a01-000050r02). Resolves standing over the directed history of accepted selections. A read of competing branches cannot issue a replacement.
+- Contributes [ARC-SBX-A01-000040#M04](../../../04-Architecture/01-Stratbox/05-Repository-architecture/02-Statistical-contracts-and-source-owners.md#arc-sbx-a01-000040m04) · [R04](#lld-sbx-a01-000050r04). Identifies the uses requiring review when standing changes.
+
 ## Contents
 
 1. Decide which links belong to the question.

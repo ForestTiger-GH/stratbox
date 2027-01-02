@@ -6,6 +6,11 @@ Apply the [territory requirements](../../../02-What/01-Stratbox/04-Data-identity
 
 [Direct dependencies](04-Territory-and-perimeter-dependencies.md#lld-sbx-a01-000100) for this design on the same edition.
 
+**Physical realization**
+
+- Decides [ARC-SBX-A01-000020#M02](../../../04-Architecture/01-Stratbox/05-Repository-architecture/02-Statistical-contracts-and-source-owners.md#arc-sbx-a01-000020m02) · [R02](#lld-sbx-a01-000100r02). Resolves dated identity, attribution and disjoint population for each territorial row.
+- Contributes [ARC-SBX-A01-000020#M03](../../../04-Architecture/01-Stratbox/05-Repository-architecture/02-Statistical-contracts-and-source-owners.md#arc-sbx-a01-000020m03) · [R03](#lld-sbx-a01-000100r03). Enforces the common perimeter before accepting an additive comparison across rows.
+
 ## Contents
 
 1. Resolve the place under the applicable rule.

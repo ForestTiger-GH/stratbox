@@ -6,6 +6,11 @@ Consider four cumulative closes of 90, 102, 102 and 110 million. The period sum 
 
 [Direct dependencies](02-Monthly-loan-disbursements-dependencies.md#lld-sbx-a01-000020) for this design on the same edition.
 
+**Physical realization**
+
+- Decides [ARC-SBX-A01-000060#M01](../../../04-Architecture/01-Stratbox/05-Repository-architecture/02-Statistical-contracts-and-source-owners.md#arc-sbx-a01-000060m01) · [R02](#lld-sbx-a01-000020r02). The credit interpreter chooses eligible monthly flows and decides the quarter or year with its actual coverage and bounds.
+- Contributes [ARC-SBX-A01-000020#M03](../../../04-Architecture/01-Stratbox/05-Repository-architecture/02-Statistical-contracts-and-source-owners.md#arc-sbx-a01-000020m03) · [R04](#lld-sbx-a01-000020r04). Enforces correspondence of measurement basis where monthly operands require conversion or a change of scope.
+
 ## Contents
 
 1. Establish the month roster and select the evidence.

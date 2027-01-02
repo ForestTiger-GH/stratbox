@@ -6,6 +6,13 @@ Follow [the sharing procedure](../../../03-How/01-Stratbox/05-Execution-and-evid
 
 [Direct dependencies](12-Reuse-and-live-sharing-dependencies.md#lld-sbx-a01-000190) for this design on the same edition.
 
+**Physical realization**
+
+- Decides [ARC-SBX-A01-000170#M01](../../../04-Architecture/01-Stratbox/05-Repository-architecture/03-Methods-models-and-execution.md#arc-sbx-a01-000170m01) · [R05](#lld-sbx-a01-000190r05). Commits one qualified join to the actual attempt and its reservations after the read-only assessment.
+- Contributes [ARC-SBX-A01-000010#M02](../../../04-Architecture/01-Stratbox/05-Repository-architecture/02-Statistical-contracts-and-source-owners.md#arc-sbx-a01-000010m02) · [R01](#lld-sbx-a01-000190r01). Binds the service, evidence and independence terms separately for each caller.
+- Contributes [ARC-SBX-A01-000170#M02](../../../04-Architecture/01-Stratbox/05-Repository-architecture/03-Methods-models-and-execution.md#arc-sbx-a01-000170m02) · [R04](#lld-sbx-a01-000190r04). Orders detachment and preserves surviving interests on withdrawal.
+- Contributes [ARC-SBX-A01-000570#M02](../../../04-Architecture/06-Plugins/03-Provider-layout/01-Supplier-and-caller-boundaries.md#arc-sbx-a01-000570m02) · [R05](#lld-sbx-a01-000190r05). Accounts for the shared service reservation when the attempt uses an acquired resource.
+
 ## Contents
 
 1. Decide whether the earlier contribution can answer this request.

@@ -6,6 +6,13 @@ This proposed settlement decision applies the [write contract](../../../02-What/
 
 [Direct dependencies](08-Repeating-an-uncertain-change-dependencies.md#lld-sbx-a01-000290) for this design on the same edition.
 
+**Physical realization**
+
+- Decides [ARC-SBX-A01-000220#M03](../../../04-Architecture/01-Stratbox/05-Repository-architecture/04-Editions-products-and-adapters.md#arc-sbx-a01-000220m03) · [R04](#lld-sbx-a01-000290r04). Decides whether the entire intended change may be repeated under its original consequence terms and present rights.
+- Contributes [ARC-SBX-A01-000550#M01](../../../04-Architecture/06-Plugins/03-Provider-layout/01-Supplier-and-caller-boundaries.md#arc-sbx-a01-000550m01) · [R02](#lld-sbx-a01-000290r02). Records actual contact and protected effects on a service-backed attempt.
+- Contributes [ARC-SBX-A01-000550#M02](../../../04-Architecture/06-Plugins/03-Provider-layout/01-Supplier-and-caller-boundaries.md#arc-sbx-a01-000550m02) · [R03](#lld-sbx-a01-000290r03). Obtains attributable evidence from the original history under a separate inquiry mandate.
+- Contributes [ARC-SBX-A01-000570#M04](../../../04-Architecture/06-Plugins/03-Provider-layout/01-Supplier-and-caller-boundaries.md#arc-sbx-a01-000570m04) · [R04](#lld-sbx-a01-000290r04). Establishes which earlier consequences can be closed after a change of supplier.
+
 ## Contents
 
 1. Decide exactly what the writer may change.

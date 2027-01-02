@@ -6,6 +6,12 @@ Use the [notebook handover procedure](../../../03-How/01-Stratbox/05-Execution-a
 
 [Direct dependencies](10-Notebook-custody-dependencies.md#lld-sbx-a01-000180) for this design on the same edition.
 
+**Physical realization**
+
+- Decides [ARC-SBX-A01-000240#M02](../../../04-Architecture/01-Stratbox/05-Repository-architecture/04-Editions-products-and-adapters.md#arc-sbx-a01-000240m02) · [R03](#lld-sbx-a01-000180r03). Decides which evidence and outstanding duties a new authorized reader can recover after a notebook ends.
+- Contributes [ARC-SBX-A01-000240#M01](../../../04-Architecture/01-Stratbox/05-Repository-architecture/04-Editions-products-and-adapters.md#arc-sbx-a01-000240m01) · [R01](#lld-sbx-a01-000180r01). Resolves the effective package, resource set and action in the actual kernel.
+- Contributes [ARC-SBX-A01-000360#M02](../../../04-Architecture/03-Engine/05-Host-layout/01-Application-entry-and-continuity.md#arc-sbx-a01-000360m02) · [R03](#lld-sbx-a01-000180r03). Recovers admitted work by original intention when the notebook submitted a host request.
+
 ## Contents
 
 1. Bind an invocation to the actual running context.

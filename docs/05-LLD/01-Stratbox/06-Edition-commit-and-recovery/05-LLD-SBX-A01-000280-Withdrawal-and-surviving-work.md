@@ -6,6 +6,13 @@ This proposed execution decision implements the [partial result contract](../../
 
 [Direct dependencies](06-Withdrawal-and-surviving-work-dependencies.md#lld-sbx-a01-000280) for this design on the same edition.
 
+**Physical realization**
+
+- Decides [ARC-SBX-A01-000170#M02](../../../04-Architecture/01-Stratbox/05-Repository-architecture/03-Methods-models-and-execution.md#arc-sbx-a01-000170m02) · [R02](#lld-sbx-a01-000280r02). Orders withdrawal against active work and retains the obligations still owed to others.
+- Contributes [ARC-SBX-A01-000160#M01](../../../04-Architecture/01-Stratbox/05-Repository-architecture/03-Methods-models-and-execution.md#arc-sbx-a01-000160m01) · [R01](#lld-sbx-a01-000280r01). Provides the original obligation roster for a composed undertaking before detachment.
+- Contributes [ARC-SBX-A01-000570#M03](../../../04-Architecture/06-Plugins/03-Provider-layout/01-Supplier-and-caller-boundaries.md#arc-sbx-a01-000570m03) · [R03](#lld-sbx-a01-000280r03). Accounts for borrowed and owned supplier resources still outstanding at the stop boundary.
+- Contributes [ARC-SBX-A01-000220#M03](../../../04-Architecture/01-Stratbox/05-Repository-architecture/04-Editions-products-and-adapters.md#arc-sbx-a01-000220m03) · [R03](#lld-sbx-a01-000280r03). Reconciles earlier external consequences when withdrawal outlives a delivery attempt.
+
 ## Contents
 
 1. Preserve the expected work and actual coverage.

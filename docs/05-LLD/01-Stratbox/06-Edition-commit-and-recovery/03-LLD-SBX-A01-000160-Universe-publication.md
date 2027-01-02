@@ -6,6 +6,12 @@ Use the proposed [publication and recovery procedure](../../../03-How/01-Stratbo
 
 [Direct dependencies](04-Universe-publication-dependencies.md#lld-sbx-a01-000160) for this design on the same edition.
 
+**Physical realization**
+
+- Decides [ARC-SBX-A01-000190#M03](../../../04-Architecture/01-Stratbox/05-Repository-architecture/04-Editions-products-and-adapters.md#arc-sbx-a01-000190m03) · [R02](#lld-sbx-a01-000160r02). Orders designation at the effective predecessor and recovers the original disposition for every shared publication.
+- Contributes [ARC-SBX-A01-000190#M04](../../../04-Architecture/01-Stratbox/05-Repository-architecture/04-Editions-products-and-adapters.md#arc-sbx-a01-000190m04) · [R01](#lld-sbx-a01-000160r01). Supplies the conditional storage and inquiry boundary for the promised retention term.
+- Contributes [ARC-SBX-A01-000190#M02](../../../04-Architecture/01-Stratbox/05-Repository-architecture/04-Editions-products-and-adapters.md#arc-sbx-a01-000190m02) · [R03](#lld-sbx-a01-000160r03). Resolves the committed version for a qualified reader.
+
 ## Contents
 
 1. Decide whether this store can support the requested duty.

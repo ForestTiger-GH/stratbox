@@ -6,6 +6,13 @@ This proposed supervisor decision applies the [work accounting procedure](../../
 
 [Direct dependencies](22-Execution-capacity-dependencies.md#lld-sbx-a01-000260) for this design on the same edition.
 
+**Physical realization**
+
+- Decides [ARC-SBX-A01-000170#M01](../../../04-Architecture/01-Stratbox/05-Repository-architecture/03-Methods-models-and-execution.md#arc-sbx-a01-000170m01) · [R02](#lld-sbx-a01-000260r02). Owns reservations, actual charges and admission of bounded physical work for each participating logical occurrence.
+- Contributes [ARC-SBX-A01-000570#M02](../../../04-Architecture/06-Plugins/03-Provider-layout/01-Supplier-and-caller-boundaries.md#arc-sbx-a01-000570m02) · [R03](#lld-sbx-a01-000260r03). Enforces the supplier's joint capacity for a selected service reservation.
+- Contributes [ARC-SBX-A01-000170#M02](../../../04-Architecture/01-Stratbox/05-Repository-architecture/03-Methods-models-and-execution.md#arc-sbx-a01-000170m02) · [R04](#lld-sbx-a01-000260r04). Preserves outstanding obligations and release duties on a failed or withdrawn use.
+- Contributes [ARC-SBX-A01-000170#M03](../../../04-Architecture/01-Stratbox/05-Repository-architecture/03-Methods-models-and-execution.md#arc-sbx-a01-000170m03) · [R05](#lld-sbx-a01-000260r05). Derives attributable progress from the charged and qualified occurrences.
+
 ## Contents
 
 1. Bind resource terms to their actual scope.

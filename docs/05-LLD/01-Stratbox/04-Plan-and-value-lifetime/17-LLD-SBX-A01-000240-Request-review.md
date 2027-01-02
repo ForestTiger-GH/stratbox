@@ -6,6 +6,11 @@ Use the [review procedure](../../../03-How/01-Stratbox/01-Discovery-and-preparat
 
 [Direct dependencies](18-Request-review-dependencies.md#lld-sbx-a01-000240) for this design on the same edition.
 
+**Physical realization**
+
+- Decides [ARC-SBX-A01-000010#M02](../../../04-Architecture/01-Stratbox/05-Repository-architecture/02-Statistical-contracts-and-source-owners.md#arc-sbx-a01-000010m02) · [R01](#lld-sbx-a01-000240r01). Binds the terms actually reviewed and the limits of permitted variation before a change.
+- Decides [ARC-SBX-A01-000010#M03](../../../04-Architecture/01-Stratbox/05-Repository-architecture/02-Statistical-contracts-and-source-owners.md#arc-sbx-a01-000010m03) · [R03](#lld-sbx-a01-000240r03). Enforces those terms and effective authority at actual use. A prior preview cannot authorize an effect.
+
 ## Contents
 
 1. Preserve the effective proposal and the cost of checking it.

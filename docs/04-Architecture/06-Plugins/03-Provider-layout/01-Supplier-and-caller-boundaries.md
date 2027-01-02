@@ -80,6 +80,8 @@ Observe the named occurrence and report time, retained extent and interruptions.
 
 [Contract ARC-SBX-A01-000540#P01](../01-Provider-and-consumer-ports/01-Service-capabilities-and-commitments.md#arc-sbx-a01-000540p01)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-000080#R02](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/05-LLD-SBX-A01-000080-Observation-windows.md#lld-sbx-a01-000080r02)
+
 #### ARC-SBX-A01-000540#M02
 
 **Move material.** `material/movement.py`
@@ -108,6 +110,8 @@ Register possible contact before the first or repeated attempt. Record each dest
 
 [Contract ARC-SBX-A01-000550#P01](../01-Provider-and-consumer-ports/01-Service-capabilities-and-commitments.md#arc-sbx-a01-000550p01)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-000090#R04](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/07-LLD-SBX-A01-000090-Publication-notices.md#lld-sbx-a01-000090r04) · [LLD-SBX-A01-000290#R02](../../../05-LLD/01-Stratbox/06-Edition-commit-and-recovery/07-LLD-SBX-A01-000290-Repeating-an-uncertain-change.md#lld-sbx-a01-000290r02)
+
 #### ARC-SBX-A01-000550#M02
 
 **Inquire.** `consequences/inquiry.py`
@@ -115,6 +119,8 @@ Register possible contact before the first or repeated attempt. Record each dest
 Consult original history under a live inquiry grant. Separate known absence through a time from effective exclusion of later action.
 
 [Contract ARC-SBX-A01-000550#P02](../01-Provider-and-consumer-ports/01-Service-capabilities-and-commitments.md#arc-sbx-a01-000550p02)
+
+**Detailed decisions (derived).** [LLD-SBX-A01-000290#R03](../../../05-LLD/01-Stratbox/06-Edition-commit-and-recovery/07-LLD-SBX-A01-000290-Repeating-an-uncertain-change.md#lld-sbx-a01-000290r03)
 
 #### ARC-SBX-A01-000550#M03
 
@@ -172,6 +178,8 @@ Reserve shared capacity and charge actual uses with bounded waits. Preserve an a
 
 [Contract ARC-SBX-A01-000570#P02](../02-Package-and-activation-boundaries/01-Provider-selection-and-retirement.md#arc-sbx-a01-000570p02)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-000190#R05](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/11-LLD-SBX-A01-000190-Reuse-and-live-sharing.md#lld-sbx-a01-000190r05) · [LLD-SBX-A01-000260#R03](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/21-LLD-SBX-A01-000260-Execution-capacity.md#lld-sbx-a01-000260r03)
+
 #### ARC-SBX-A01-000570#M03
 
 **Stop and release.** `lifetime/release.py`
@@ -180,6 +188,8 @@ Detach the departing party, restore borrowed state and release owned resources o
 
 [Contract ARC-SBX-A01-000570#P03](../02-Package-and-activation-boundaries/01-Provider-selection-and-retirement.md#arc-sbx-a01-000570p03)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-000280#R03](../../../05-LLD/01-Stratbox/06-Edition-commit-and-recovery/05-LLD-SBX-A01-000280-Withdrawal-and-surviving-work.md#lld-sbx-a01-000280r03)
+
 #### ARC-SBX-A01-000570#M04
 
 **Conclude a handover.** `lifetime/handover.py`
@@ -187,6 +197,8 @@ Detach the departing party, restore borrowed state and release owned resources o
 Check prior attempts against the effective history and remaining exclusion period. Distinguish an assigned inquiry duty from an actually settled effect.
 
 [Contract ARC-SBX-A01-000570#P04](../02-Package-and-activation-boundaries/01-Provider-selection-and-retirement.md#arc-sbx-a01-000570p04)
+
+**Detailed decisions (derived).** [LLD-SBX-A01-000290#R04](../../../05-LLD/01-Stratbox/06-Edition-commit-and-recovery/07-LLD-SBX-A01-000290-Repeating-an-uncertain-change.md#lld-sbx-a01-000290r04)
 
 ## 3. Isolation, recovery and change
 

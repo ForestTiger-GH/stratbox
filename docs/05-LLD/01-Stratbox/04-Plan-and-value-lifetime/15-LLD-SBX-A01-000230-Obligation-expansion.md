@@ -6,6 +6,11 @@ This proposed expansion decision covers [combined obligations](../../../03-How/0
 
 [Direct dependencies](16-Obligation-expansion-dependencies.md#lld-sbx-a01-000230) for this design on the same edition.
 
+**Physical realization**
+
+- Decides [ARC-SBX-A01-000160#M01](../../../04-Architecture/01-Stratbox/05-Repository-architecture/03-Methods-models-and-execution.md#arc-sbx-a01-000160m01) · [R02](#lld-sbx-a01-000230r02). Owns finite expansion, ordering, conditional branches and the mapping from effects to required outcomes.
+- Contributes [ARC-SBX-A01-000010#M01](../../../04-Architecture/01-Stratbox/05-Repository-architecture/02-Statistical-contracts-and-source-owners.md#arc-sbx-a01-000010m01) · [R01](#lld-sbx-a01-000230r01). Resolves the admitted action edition behind each requested command or operation.
+
 ## Contents
 
 1. Recover every independently required occurrence.

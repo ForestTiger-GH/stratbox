@@ -34,6 +34,8 @@ Check harmonisation, definition versions, membership and evidence roles. Separat
 
 [Contract ARC-SBX-A01-000190#P01](../03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000190p01)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-000110#R03](../../../05-LLD/01-Stratbox/02-Source-methods/05-LLD-SBX-A01-000110-Compact-statistical-records.md#lld-sbx-a01-000110r03) · [LLD-SBX-A01-000150#R03](../../../05-LLD/01-Stratbox/06-Edition-commit-and-recovery/01-LLD-SBX-A01-000150-Universe-admission.md#lld-sbx-a01-000150r03)
+
 #### ARC-SBX-A01-000190#M02
 
 **Read a selection.** `universe/selection.py`
@@ -41,6 +43,8 @@ Check harmonisation, definition versions, membership and evidence roles. Separat
 Resolve an ordered, pinned selection and independently compare a returned reading. Retain missing positions, ties, usable precision and purpose.
 
 [Contract ARC-SBX-A01-000190#P02](../03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000190p02)
+
+**Detailed decisions (derived).** [LLD-SBX-A01-000160#R03](../../../05-LLD/01-Stratbox/06-Edition-commit-and-recovery/03-LLD-SBX-A01-000160-Universe-publication.md#lld-sbx-a01-000160r03) · [LLD-SBX-A01-000170#R01](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/07-LLD-SBX-A01-000170-Pinned-Universe-selection.md#lld-sbx-a01-000170r01)
 
 #### ARC-SBX-A01-000190#M03
 
@@ -50,6 +54,8 @@ Condition visibility on the predecessor, grant and durable completeness. Resolve
 
 [Contract ARC-SBX-A01-000190#P03](../03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000190p03)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-000160#R02](../../../05-LLD/01-Stratbox/06-Edition-commit-and-recovery/03-LLD-SBX-A01-000160-Universe-publication.md#lld-sbx-a01-000160r02)
+
 #### ARC-SBX-A01-000190#M04
 
 **Require storage.** `storage/contract.py` and `storage/local.py`
@@ -57,6 +63,8 @@ Condition visibility on the predecessor, grant and durable completeness. Resolve
 Require coherent pinned reads, immutable candidates and recoverable conditional designation. The local adapter may offer only the guarantees proved for its store.
 
 [Contract ARC-SBX-A01-000190#P04](../03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000190p04)
+
+**Detailed decisions (derived).** [LLD-SBX-A01-000150#R04](../../../05-LLD/01-Stratbox/06-Edition-commit-and-recovery/01-LLD-SBX-A01-000150-Universe-admission.md#lld-sbx-a01-000150r04) · [LLD-SBX-A01-000160#R01](../../../05-LLD/01-Stratbox/06-Edition-commit-and-recovery/03-LLD-SBX-A01-000160-Universe-publication.md#lld-sbx-a01-000160r01) · [LLD-SBX-A01-000170#R04](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/07-LLD-SBX-A01-000170-Pinned-Universe-selection.md#lld-sbx-a01-000170r04)
 
 ### Economic book assembly
 
@@ -142,6 +150,8 @@ Bind order, destination, attempts and protected consequences. Require attributed
 
 [Contract ARC-SBX-A01-000220#P03](../03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000220p03)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-000090#R04](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/07-LLD-SBX-A01-000090-Publication-notices.md#lld-sbx-a01-000090r04) · [LLD-SBX-A01-000280#R03](../../../05-LLD/01-Stratbox/06-Edition-commit-and-recovery/05-LLD-SBX-A01-000280-Withdrawal-and-surviving-work.md#lld-sbx-a01-000280r03) · [LLD-SBX-A01-000290#R04](../../../05-LLD/01-Stratbox/06-Edition-commit-and-recovery/07-LLD-SBX-A01-000290-Repeating-an-uncertain-change.md#lld-sbx-a01-000290r04) · [LLD-SBX-A01-000350#R02](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/15-LLD-SBX-A01-000350-Saved-economic-selections.md#lld-sbx-a01-000350r02)
+
 ### Analytical catalogue and search
 
 [Logical element ARC-SBX-A01-000230](../04-SDK-and-extension-ports/01-Library-callers-and-adapters.md#arc-sbx-a01-000230)
@@ -154,6 +164,8 @@ Resolve terms against the permitted operation descriptions. Retain alternatives 
 
 [Contract ARC-SBX-A01-000230#P01](../04-SDK-and-extension-ports/01-Library-callers-and-adapters.md#arc-sbx-a01-000230p01)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-000220#R01](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/13-LLD-SBX-A01-000220-Action-and-port-resolution.md#lld-sbx-a01-000220r01) · [LLD-SBX-A01-000320#R02](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/09-LLD-SBX-A01-000320-Visible-catalogue.md#lld-sbx-a01-000320r02) · [LLD-SBX-A01-000330#R03](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/11-LLD-SBX-A01-000330-Question-resolution.md#lld-sbx-a01-000330r03) · [LLD-SBX-A01-000350#R01](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/15-LLD-SBX-A01-000350-Saved-economic-selections.md#lld-sbx-a01-000350r01) · [LLD-SBX-A01-000360#R02](../../../05-LLD/01-Stratbox/05-Selective-recomputation/15-LLD-SBX-A01-000360-Comparing-search-decisions.md#lld-sbx-a01-000360r02)
+
 #### ARC-SBX-A01-000230#M02
 
 **Bound and assess.** `catalogue/coverage.py`
@@ -161,6 +173,8 @@ Resolve terms against the permitted operation descriptions. Retain alternatives 
 Assess the eligible search population, shared dependencies and unseen portions. Prevent an incomplete search from implying absence.
 
 [Contract ARC-SBX-A01-000230#P02](../04-SDK-and-extension-ports/01-Library-callers-and-adapters.md#arc-sbx-a01-000230p02)
+
+**Detailed decisions (derived).** [LLD-SBX-A01-000320#R02](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/09-LLD-SBX-A01-000320-Visible-catalogue.md#lld-sbx-a01-000320r02) · [LLD-SBX-A01-000340#R04](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/13-LLD-SBX-A01-000340-Common-method-coverage.md#lld-sbx-a01-000340r04) · [LLD-SBX-A01-000360#R03](../../../05-LLD/01-Stratbox/05-Selective-recomputation/15-LLD-SBX-A01-000360-Comparing-search-decisions.md#lld-sbx-a01-000360r03)
 
 ### SDK and notebook session
 
@@ -174,6 +188,8 @@ Bind the effective package, resource set, session, action and space before a cal
 
 [Contract ARC-SBX-A01-000240#P01](../04-SDK-and-extension-ports/01-Library-callers-and-adapters.md#arc-sbx-a01-000240p01)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-000140#R01](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/05-LLD-SBX-A01-000140-Analytical-invocation.md#lld-sbx-a01-000140r01) · [LLD-SBX-A01-000180#R01](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/09-LLD-SBX-A01-000180-Notebook-custody.md#lld-sbx-a01-000180r01)
+
 #### ARC-SBX-A01-000240#M02
 
 **Hand over.** `sdk/handover.py`
@@ -181,6 +197,8 @@ Bind the effective package, resource set, session, action and space before a cal
 Describe the retained selection, rights and outstanding commitments. Re-establish evidence in the receiving context before relying on an earlier session.
 
 [Contract ARC-SBX-A01-000240#P02](../04-SDK-and-extension-ports/01-Library-callers-and-adapters.md#arc-sbx-a01-000240p02)
+
+**Detailed decisions (derived).** [LLD-SBX-A01-000180#R03](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/09-LLD-SBX-A01-000180-Notebook-custody.md#lld-sbx-a01-000180r03)
 
 ### File and service adapters
 

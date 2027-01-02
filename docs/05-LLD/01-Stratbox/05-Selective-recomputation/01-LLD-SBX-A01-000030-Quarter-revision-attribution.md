@@ -6,6 +6,11 @@ Use the [cumulative correction rules](../../../02-What/01-Stratbox/01-Statistica
 
 [Direct dependencies](02-Quarter-revision-attribution-dependencies.md#lld-sbx-a01-000030) for this design on the same edition.
 
+**Physical realization**
+
+- Decides [ARC-SBX-A01-000030#M02](../../../04-Architecture/01-Stratbox/05-Repository-architecture/02-Statistical-contracts-and-source-owners.md#arc-sbx-a01-000030m02) · [R02](#lld-sbx-a01-000030r02). Assigns the signed change to supported boundaries, or keeps the two readings separate when attribution fails.
+- Contributes [ARC-SBX-A01-000030#M01](../../../04-Architecture/01-Stratbox/05-Repository-architecture/02-Statistical-contracts-and-source-owners.md#arc-sbx-a01-000030m01) · [R01](#lld-sbx-a01-000030r01). Evaluates each supplied quarter independently before comparison.
+
 ## Contents
 
 1. Re-establish the two answers and their common scope.

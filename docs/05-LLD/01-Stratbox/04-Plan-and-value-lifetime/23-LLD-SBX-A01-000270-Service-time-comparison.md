@@ -6,6 +6,11 @@ Use the [service-time procedure](../../../03-How/01-Stratbox/05-Execution-and-ev
 
 [Direct dependencies](24-Service-time-comparison-dependencies.md#lld-sbx-a01-000270) for this design on the same edition.
 
+**Physical realization**
+
+- Decides [ARC-SBX-A01-000170#M03](../../../04-Architecture/01-Stratbox/05-Repository-architecture/03-Methods-models-and-execution.md#arc-sbx-a01-000170m03) · [R04](#lld-sbx-a01-000270r04). Decides what event and deadline claims the observed sample supports, including paired waits and unobserved completions.
+- Contributes [ARC-SBX-A01-000170#M01](../../../04-Architecture/01-Stratbox/05-Repository-architecture/03-Methods-models-and-execution.md#arc-sbx-a01-000170m01) · [R03](#lld-sbx-a01-000270r03). Captures actual attempt intervals and observation conditions when this supervisor executes the work.
+
 ## Contents
 
 1. Recover the original request and endpoints.

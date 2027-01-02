@@ -6,6 +6,13 @@ This proposed catalogue decision supports the [discovery request](../../../02-Wh
 
 [Direct dependencies](10-Visible-catalogue-dependencies.md#lld-sbx-a01-000320) for this design on the same edition.
 
+**Physical realization**
+
+- Decides [ARC-SBX-A01-000230#M01](../../../04-Architecture/01-Stratbox/05-Repository-architecture/04-Editions-products-and-adapters.md#arc-sbx-a01-000230m01) · [R02](#lld-sbx-a01-000320r02). Resolves permitted catalogue paths to visible matches and retained evidence for this question.
+- Contributes [ARC-SBX-A01-000230#M02](../../../04-Architecture/01-Stratbox/05-Repository-architecture/04-Editions-products-and-adapters.md#arc-sbx-a01-000230m02) · [R02](#lld-sbx-a01-000320r02). Determines whether search coverage permits a complete result or a qualified continuation.
+- Contributes [ARC-SBX-A01-000420#M01](../../../04-Architecture/03-Engine/05-Host-layout/01-Application-entry-and-continuity.md#arc-sbx-a01-000420m01) · [R01](#lld-sbx-a01-000320r01). Restricts the population before ranking when the application returns a protected catalogue.
+- Contributes [ARC-SBX-A01-000420#M02](../../../04-Architecture/03-Engine/05-Host-layout/01-Application-entry-and-continuity.md#arc-sbx-a01-000420m02) · [R04](#lld-sbx-a01-000320r04). Decides whether the actual combined application response can be released.
+
 ## Contents
 
 1. Freeze the visible search space.

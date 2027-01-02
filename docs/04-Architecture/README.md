@@ -4,7 +4,7 @@ The proposed system separates the authority to calculate, to approve, to keep a 
 
 ## Find a target repository
 
-Start with [repository composition](01-Stratbox/05-Repository-architecture/01-Repository-composition.md). Choose an origin, operating profile and owner of outstanding work. Follow a physical member to its logical contract for the permitted interactions. A full `#M` address identifies a physical responsibility under its element. Search the same address in the [detailed design](../05-LLD/README.md) for realizing decisions as they are assigned. A missing assignment provides no design evidence.
+Start with [repository composition](01-Stratbox/05-Repository-architecture/01-Repository-composition.md). Choose an origin, operating profile and owner of outstanding work. Follow a physical member to its logical contract for the permitted interactions. A full `#M` address identifies a physical responsibility under its element. Search the same address in the [detailed design](../05-LLD/README.md) for realizing decisions as they are assigned. The detailed decisions listed at a physical member are derived from the realization declarations. Follow each to the relevant rule, then inspect the complete mechanism. If the list is missing or stale, search for the full physical address at the declarations. A missing assignment provides no design evidence.
 
 ## Choose a boundary
 

@@ -64,6 +64,8 @@ Bind one disposition to reviewed terms and the effective mandate. Preserve the d
 
 [Contract ARC-SBX-A01-000360#P01](../02-Application-services/01-Case-admission-and-delegation.md#arc-sbx-a01-000360p01)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-000140#R03](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/05-LLD-SBX-A01-000140-Analytical-invocation.md#lld-sbx-a01-000140r03)
+
 #### ARC-SBX-A01-000360#M02
 
 **Inquire.** `cases/inquiry.py`
@@ -71,6 +73,8 @@ Bind one disposition to reviewed terms and the effective mandate. Preserve the d
 Resolve an original intention across attempts and report the supported interval and gaps. Reading an unknown reference cannot submit it.
 
 [Contract ARC-SBX-A01-000360#P02](../02-Application-services/01-Case-admission-and-delegation.md#arc-sbx-a01-000360p02)
+
+**Detailed decisions (derived).** [LLD-SBX-A01-000180#R03](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/09-LLD-SBX-A01-000180-Notebook-custody.md#lld-sbx-a01-000180r03)
 
 #### ARC-SBX-A01-000360#M03
 
@@ -136,6 +140,8 @@ Compare visit and return times against the due interval. Carry late, missed and 
 
 [Contract ARC-SBX-A01-000380#P02](../02-Application-services/01-Case-admission-and-delegation.md#arc-sbx-a01-000380p02)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-000080#R04](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/05-LLD-SBX-A01-000080-Observation-windows.md#lld-sbx-a01-000080r04)
+
 #### ARC-SBX-A01-000380#M03
 
 **Order follow-up.** `watches/followup.py`
@@ -143,6 +149,8 @@ Compare visit and return times against the due interval. Carry late, missed and 
 Order subscriber-specific consequences against an attributed observation. Retain the observation through notice failure or a changed destination.
 
 [Contract ARC-SBX-A01-000380#P03](../02-Application-services/01-Case-admission-and-delegation.md#arc-sbx-a01-000380p03)
+
+**Detailed decisions (derived).** [LLD-SBX-A01-000090#R03](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/07-LLD-SBX-A01-000090-Publication-notices.md#lld-sbx-a01-000090r03)
 
 ### Worker supervisor
 
@@ -256,6 +264,8 @@ Apply visibility before counts, rank or pagination. Present the actual candidate
 
 [Contract ARC-SBX-A01-000420#P01](../04-Web-and-session-ports/01-Sessions-and-permitted-views.md#arc-sbx-a01-000420p01)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-000320#R01](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/09-LLD-SBX-A01-000320-Visible-catalogue.md#lld-sbx-a01-000320r01)
+
 #### ARC-SBX-A01-000420#M02
 
 **Release.** `disclosure/release.py`
@@ -263,6 +273,8 @@ Apply visibility before counts, rank or pagination. Present the actual candidate
 Reserve cumulative exposure against prior and concurrent answers. Revalidate that reservation at the actual release and preserve possible exposure after loss.
 
 [Contract ARC-SBX-A01-000420#P02](../04-Web-and-session-ports/01-Sessions-and-permitted-views.md#arc-sbx-a01-000420p02)
+
+**Detailed decisions (derived).** [LLD-SBX-A01-000310#R04](../../../05-LLD/01-Stratbox/05-Selective-recomputation/13-LLD-SBX-A01-000310-Evidence-for-a-bounded-question.md#lld-sbx-a01-000310r04) · [LLD-SBX-A01-000320#R04](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/09-LLD-SBX-A01-000320-Visible-catalogue.md#lld-sbx-a01-000320r04)
 
 ### Browser interface
 

@@ -6,6 +6,12 @@ Use the [release timing procedure](../../../03-How/01-Stratbox/07-Monitoring-and
 
 [Direct dependencies](06-Observation-windows-dependencies.md#lld-sbx-a01-000080) for this design on the same edition.
 
+**Physical realization**
+
+- Decides [ARC-SBX-A01-000040#M03](../../../04-Architecture/01-Stratbox/05-Repository-architecture/02-Statistical-contracts-and-source-owners.md#arc-sbx-a01-000040m03) · [R03](#lld-sbx-a01-000080r03). Bounds genuine observations and unknown intervals on the selected time basis.
+- Contributes [ARC-SBX-A01-000540#M01](../../../04-Architecture/06-Plugins/03-Provider-layout/01-Supplier-and-caller-boundaries.md#arc-sbx-a01-000540m01) · [R02](#lld-sbx-a01-000080r02). Supplies attributable visit evidence when the observation is commissioned from a service.
+- Contributes [ARC-SBX-A01-000380#M02](../../../04-Architecture/03-Engine/05-Host-layout/01-Application-entry-and-continuity.md#arc-sbx-a01-000380m02) · [R04](#lld-sbx-a01-000080r04). Applies the responsible clock and scheduled windows to a managed watch.
+
 ## Contents
 
 1. Generate the expected occasions.

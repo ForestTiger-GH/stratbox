@@ -6,6 +6,11 @@ The proposed Universe read decision covers [cross-engine access](../../../03-How
 
 [Direct dependencies](08-Pinned-Universe-selection-dependencies.md#lld-sbx-a01-000170) for this design on the same edition.
 
+**Physical realization**
+
+- Decides [ARC-SBX-A01-000190#M02](../../../04-Architecture/01-Stratbox/05-Repository-architecture/04-Editions-products-and-adapters.md#arc-sbx-a01-000190m02) · [R01](#lld-sbx-a01-000170r01). Pins membership and order once, validates returned evidence and decides comparability across readers.
+- Contributes [ARC-SBX-A01-000190#M04](../../../04-Architecture/01-Stratbox/05-Repository-architecture/04-Editions-products-and-adapters.md#arc-sbx-a01-000190m04) · [R04](#lld-sbx-a01-000170r04). Keeps the selected version stable across pages under the declared adapter contract.
+
 ## Contents
 
 1. Bind the logical request and choose an eligible reader.

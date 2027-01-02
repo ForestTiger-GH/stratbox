@@ -210,6 +210,8 @@ Expand commands, operations, scenarios and cascades into role-compatible work. R
 
 [Contract ARC-SBX-A01-000160#P01](../03-Execution-and-data-services/01-Selective-execution-and-recovery.md#arc-sbx-a01-000160p01)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-000230#R02](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/15-LLD-SBX-A01-000230-Obligation-expansion.md#lld-sbx-a01-000230r02) · [LLD-SBX-A01-000250#R01](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/19-LLD-SBX-A01-000250-Feasible-plan-selection.md#lld-sbx-a01-000250r01) · [LLD-SBX-A01-000280#R01](../../../05-LLD/01-Stratbox/06-Edition-commit-and-recovery/05-LLD-SBX-A01-000280-Withdrawal-and-surviving-work.md#lld-sbx-a01-000280r01) · [LLD-SBX-A01-000300#R02](../../../05-LLD/01-Stratbox/05-Selective-recomputation/11-LLD-SBX-A01-000300-Reach-of-an-unsuccessful-read.md#lld-sbx-a01-000300r02) · [LLD-SBX-A01-000340#R01](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/13-LLD-SBX-A01-000340-Common-method-coverage.md#lld-sbx-a01-000340r01)
+
 #### ARC-SBX-A01-000160#M02
 
 **Select.** `planning/selection.py`
@@ -217,6 +219,8 @@ Expand commands, operations, scenarios and cascades into role-compatible work. R
 Compare equivalent plans with a common capacity and consequence envelope. Preserve each consumer's loss, reuse and retry terms before choosing.
 
 [Contract ARC-SBX-A01-000160#P02](../03-Execution-and-data-services/01-Selective-execution-and-recovery.md#arc-sbx-a01-000160p02)
+
+**Detailed decisions (derived).** [LLD-SBX-A01-000120#R04](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/01-LLD-SBX-A01-000120-Statistical-route-admission.md#lld-sbx-a01-000120r04) · [LLD-SBX-A01-000200#R03](../../../05-LLD/01-Stratbox/05-Selective-recomputation/07-LLD-SBX-A01-000200-Independent-repetition.md#lld-sbx-a01-000200r03) · [LLD-SBX-A01-000250#R02](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/19-LLD-SBX-A01-000250-Feasible-plan-selection.md#lld-sbx-a01-000250r02) · [LLD-SBX-A01-000300#R03](../../../05-LLD/01-Stratbox/05-Selective-recomputation/11-LLD-SBX-A01-000300-Reach-of-an-unsuccessful-read.md#lld-sbx-a01-000300r03) · [LLD-SBX-A01-000340#R04](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/13-LLD-SBX-A01-000340-Common-method-coverage.md#lld-sbx-a01-000340r04)
 
 ### Execution supervisor
 
@@ -230,6 +234,8 @@ Order admitted physical attempts, account once for shared work and report logica
 
 [Contract ARC-SBX-A01-000170#P01](../03-Execution-and-data-services/01-Selective-execution-and-recovery.md#arc-sbx-a01-000170p01)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-000190#R05](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/11-LLD-SBX-A01-000190-Reuse-and-live-sharing.md#lld-sbx-a01-000190r05) · [LLD-SBX-A01-000200#R03](../../../05-LLD/01-Stratbox/05-Selective-recomputation/07-LLD-SBX-A01-000200-Independent-repetition.md#lld-sbx-a01-000200r03) · [LLD-SBX-A01-000260#R02](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/21-LLD-SBX-A01-000260-Execution-capacity.md#lld-sbx-a01-000260r02) · [LLD-SBX-A01-000270#R03](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/23-LLD-SBX-A01-000270-Service-time-comparison.md#lld-sbx-a01-000270r03)
+
 #### ARC-SBX-A01-000170#M02
 
 **Withdraw or fail.** `execution/withdrawal.py`
@@ -238,6 +244,8 @@ Remove the departing interest, quarantine unsupported descendants and stop eligi
 
 [Contract ARC-SBX-A01-000170#P02](../03-Execution-and-data-services/01-Selective-execution-and-recovery.md#arc-sbx-a01-000170p02)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-000190#R04](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/11-LLD-SBX-A01-000190-Reuse-and-live-sharing.md#lld-sbx-a01-000190r04) · [LLD-SBX-A01-000260#R04](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/21-LLD-SBX-A01-000260-Execution-capacity.md#lld-sbx-a01-000260r04) · [LLD-SBX-A01-000280#R02](../../../05-LLD/01-Stratbox/06-Edition-commit-and-recovery/05-LLD-SBX-A01-000280-Withdrawal-and-surviving-work.md#lld-sbx-a01-000280r02) · [LLD-SBX-A01-000300#R02](../../../05-LLD/01-Stratbox/05-Selective-recomputation/11-LLD-SBX-A01-000300-Reach-of-an-unsuccessful-read.md#lld-sbx-a01-000300r02)
+
 #### ARC-SBX-A01-000170#M03
 
 **Explain.** `execution/diagnostics.py`
@@ -245,6 +253,8 @@ Remove the departing interest, quarantine unsupported descendants and stop eligi
 Select the permitted history with resource and disclosure bounds. Identify gaps separately from observations of no work.
 
 [Contract ARC-SBX-A01-000170#P03](../03-Execution-and-data-services/01-Selective-execution-and-recovery.md#arc-sbx-a01-000170p03)
+
+**Detailed decisions (derived).** [LLD-SBX-A01-000260#R05](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/21-LLD-SBX-A01-000260-Execution-capacity.md#lld-sbx-a01-000260r05) · [LLD-SBX-A01-000270#R04](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/23-LLD-SBX-A01-000270-Service-time-comparison.md#lld-sbx-a01-000270r04) · [LLD-SBX-A01-000310#R03](../../../05-LLD/01-Stratbox/05-Selective-recomputation/13-LLD-SBX-A01-000310-Evidence-for-a-bounded-question.md#lld-sbx-a01-000310r03)
 
 ### Independent evaluation
 
@@ -258,6 +268,8 @@ Define the failure to challenge and allowed shared inputs. Require fresh work th
 
 [Contract ARC-SBX-A01-000180#P01](../03-Execution-and-data-services/01-Selective-execution-and-recovery.md#arc-sbx-a01-000180p01)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-000200#R01](../../../05-LLD/01-Stratbox/05-Selective-recomputation/07-LLD-SBX-A01-000200-Independent-repetition.md#lld-sbx-a01-000200r01) · [LLD-SBX-A01-000210#R01](../../../05-LLD/01-Stratbox/05-Selective-recomputation/09-LLD-SBX-A01-000210-Reproduction-agreement.md#lld-sbx-a01-000210r01) · [LLD-SBX-A01-000360#R01](../../../05-LLD/01-Stratbox/05-Selective-recomputation/15-LLD-SBX-A01-000360-Comparing-search-decisions.md#lld-sbx-a01-000360r01)
+
 #### ARC-SBX-A01-000180#M02
 
 **Report scope.** `assessment/comparison.py`
@@ -265,6 +277,8 @@ Define the failure to challenge and allowed shared inputs. Require fresh work th
 Compare both histories before reconciling values. Qualify the result with untested common dependencies and incompatible inputs.
 
 [Contract ARC-SBX-A01-000180#P02](../03-Execution-and-data-services/01-Selective-execution-and-recovery.md#arc-sbx-a01-000180p02)
+
+**Detailed decisions (derived).** [LLD-SBX-A01-000210#R03](../../../05-LLD/01-Stratbox/05-Selective-recomputation/09-LLD-SBX-A01-000210-Reproduction-agreement.md#lld-sbx-a01-000210r03)
 
 ## 3. Isolation, recovery and change
 

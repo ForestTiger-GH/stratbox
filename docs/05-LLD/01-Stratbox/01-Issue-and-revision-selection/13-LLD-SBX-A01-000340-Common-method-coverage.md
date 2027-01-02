@@ -6,6 +6,12 @@ This proposed coverage decision implements the [position contract](../../../02-W
 
 [Direct dependencies](14-Common-method-coverage-dependencies.md#lld-sbx-a01-000340) for this design on the same edition.
 
+**Physical realization**
+
+- Decides [ARC-SBX-A01-000230#M02](../../../04-Architecture/01-Stratbox/05-Repository-architecture/04-Editions-products-and-adapters.md#arc-sbx-a01-000230m02) · [R04](#lld-sbx-a01-000340r04). Decides whether one eligible method covers all required positions and reports the unsupported intersections.
+- Contributes [ARC-SBX-A01-000160#M01](../../../04-Architecture/01-Stratbox/05-Repository-architecture/03-Methods-models-and-execution.md#arc-sbx-a01-000160m01) · [R01](#lld-sbx-a01-000340r01). Expands the hidden prerequisite positions for each proposed route.
+- Contributes [ARC-SBX-A01-000160#M02](../../../04-Architecture/01-Stratbox/05-Repository-architecture/03-Methods-models-and-execution.md#arc-sbx-a01-000160m02) · [R04](#lld-sbx-a01-000340r04). Checks joint feasibility under the actual plan constraints before representing a common route as available.
+
 ## Contents
 
 1. Derive the population and control positions.

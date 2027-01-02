@@ -6,6 +6,11 @@ This proposed decision applies the [comparison procedure](../../../03-How/01-Str
 
 [Direct dependencies](10-Reproduction-agreement-dependencies.md#lld-sbx-a01-000210) for this design on the same edition.
 
+**Physical realization**
+
+- Decides [ARC-SBX-A01-000180#M02](../../../04-Architecture/01-Stratbox/05-Repository-architecture/03-Methods-models-and-execution.md#arc-sbx-a01-000180m02) · [R03](#lld-sbx-a01-000210r03). Decides agreement against the specified candidate pair, precision and decision rule and reports untested scope.
+- Contributes [ARC-SBX-A01-000180#M01](../../../04-Architecture/01-Stratbox/05-Repository-architecture/03-Methods-models-and-execution.md#arc-sbx-a01-000180m01) · [R01](#lld-sbx-a01-000210r01). Fixes the protected comparison and required independence before results are examined.
+
 ## Contents
 
 1. Recover the comparison population.

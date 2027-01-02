@@ -6,6 +6,11 @@ A revised March figure of 130 and a June figure of 260 give a second quarter of 
 
 [Direct dependencies](02-Quarterly-increment-dependencies.md#lld-sbx-a01-000010) for this design on the same edition.
 
+**Physical realization**
+
+- Decides [ARC-SBX-A01-000030#M01](../../../04-Architecture/01-Stratbox/05-Repository-architecture/02-Statistical-contracts-and-source-owners.md#arc-sbx-a01-000030m01) · [R02](#lld-sbx-a01-000010r02). Owns the sole disposition from the closed input through signed arithmetic, limits and return for every supplied quarter.
+- Contributes [ARC-SBX-A01-000010#M03](../../../04-Architecture/01-Stratbox/05-Repository-architecture/02-Statistical-contracts-and-source-owners.md#arc-sbx-a01-000010m03) · [R05](#lld-sbx-a01-000010r05). Returns that call's record to its own caller when reached through the request boundary.
+
 ## Contents
 
 1. Close the selection and distinguish evidence from a value.

@@ -6,6 +6,12 @@ This proposed decision applies the [evidence requirements](../../../02-What/01-S
 
 [Direct dependencies](14-Evidence-for-a-bounded-question-dependencies.md#lld-sbx-a01-000310) for this design on the same edition.
 
+**Physical realization**
+
+- Decides [ARC-SBX-A01-000170#M03](../../../04-Architecture/01-Stratbox/05-Repository-architecture/03-Methods-models-and-execution.md#arc-sbx-a01-000170m03) · [R03](#lld-sbx-a01-000310r03). Controls the permitted diagnostic, unresolved evidence and bounded follow-up for the selected result.
+- Contributes [ARC-SBX-A01-000010#M02](../../../04-Architecture/01-Stratbox/05-Repository-architecture/02-Statistical-contracts-and-source-owners.md#arc-sbx-a01-000010m02) · [R01](#lld-sbx-a01-000310r01). Fixes the claim and inspected extent before allocating diagnostic work.
+- Contributes [ARC-SBX-A01-000420#M02](../../../04-Architecture/03-Engine/05-Host-layout/01-Application-entry-and-continuity.md#arc-sbx-a01-000420m02) · [R04](#lld-sbx-a01-000310r04). Applies the cumulative release decision to diagnostic replies in the application profile.
+
 ## Contents
 
 1. Bind a checkable question.

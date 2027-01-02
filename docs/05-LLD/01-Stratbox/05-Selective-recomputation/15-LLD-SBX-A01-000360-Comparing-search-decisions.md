@@ -6,6 +6,12 @@ This proposed catalogue evaluation implements the [quality comparison](../../../
 
 [Direct dependencies](16-Comparing-search-decisions-dependencies.md#lld-sbx-a01-000360) for this design on the same edition.
 
+**Physical realization**
+
+- Decides [ARC-SBX-A01-000230#M02](../../../04-Architecture/01-Stratbox/05-Repository-architecture/04-Editions-products-and-adapters.md#arc-sbx-a01-000230m02) · [R03](#lld-sbx-a01-000360r03). Evaluates actual decisions on the original search population and separates coverage, refusal, clarification and completion.
+- Contributes [ARC-SBX-A01-000230#M01](../../../04-Architecture/01-Stratbox/05-Repository-architecture/04-Editions-products-and-adapters.md#arc-sbx-a01-000230m01) · [R02](#lld-sbx-a01-000360r02). Supplies the visible ranked extent and disposition under the original catalogue.
+- Contributes [ARC-SBX-A01-000180#M01](../../../04-Architecture/01-Stratbox/05-Repository-architecture/03-Methods-models-and-execution.md#arc-sbx-a01-000180m01) · [R01](#lld-sbx-a01-000360r01). Qualifies an independent comparison where a fresh challenge is part of the assessment.
+
 ## Contents
 
 1. Establish the questions and admissible responses.

@@ -6,6 +6,11 @@ For example, a table can have both requested regions and both requested dates ye
 
 [Direct dependencies](04-Publisher-and-table-scope-dependencies.md#lld-sbx-a01-000070) for this design on the same edition.
 
+**Physical realization**
+
+- Decides [ARC-SBX-A01-000040#M01](../../../04-Architecture/01-Stratbox/05-Repository-architecture/02-Statistical-contracts-and-source-owners.md#arc-sbx-a01-000040m01) · [R02](#lld-sbx-a01-000070r02). Qualifies issuer, entrance and supported extent for the requested publication use.
+- Contributes [ARC-SBX-A01-000020#M02](../../../04-Architecture/01-Stratbox/05-Repository-architecture/02-Statistical-contracts-and-source-owners.md#arc-sbx-a01-000020m02) · [R03](#lld-sbx-a01-000070r03). Qualifies the actual coordinates and dimensions where the claim extends to table positions.
+
 ## Contents
 
 1. Select the credited publisher and active sources.

@@ -6,6 +6,12 @@ Apply the proposed [repeat procedure](../../../03-How/01-Stratbox/05-Execution-a
 
 [Direct dependencies](08-Independent-repetition-dependencies.md#lld-sbx-a01-000200) for this design on the same edition.
 
+**Physical realization**
+
+- Decides [ARC-SBX-A01-000180#M01](../../../04-Architecture/01-Stratbox/05-Repository-architecture/03-Methods-models-and-execution.md#arc-sbx-a01-000180m01) · [R01](#lld-sbx-a01-000200r01). Sets the failure a fresh evaluation must challenge and rejects reuse through the disputed operation.
+- Contributes [ARC-SBX-A01-000170#M01](../../../04-Architecture/01-Stratbox/05-Repository-architecture/03-Methods-models-and-execution.md#arc-sbx-a01-000170m01) · [R03](#lld-sbx-a01-000200r03). Records actual work and attempted observations when the repeat executes.
+- Contributes [ARC-SBX-A01-000160#M02](../../../04-Architecture/01-Stratbox/05-Repository-architecture/03-Methods-models-and-execution.md#arc-sbx-a01-000160m02) · [R03](#lld-sbx-a01-000200r03). Preserves the required fresh work in the selected plan when repetition is planned.
+
 ## Contents
 
 1. Set the error to be tested and the permitted common inputs.

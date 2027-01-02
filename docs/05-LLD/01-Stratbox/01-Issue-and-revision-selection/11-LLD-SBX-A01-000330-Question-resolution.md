@@ -6,6 +6,12 @@ This proposed catalogue decision implements the [terminology rules](../../../02-
 
 [Direct dependencies](12-Question-resolution-dependencies.md#lld-sbx-a01-000330) for this design on the same edition.
 
+**Physical realization**
+
+- Decides [ARC-SBX-A01-000230#M01](../../../04-Architecture/01-Stratbox/05-Repository-architecture/04-Editions-products-and-adapters.md#arc-sbx-a01-000230m01) · [R03](#lld-sbx-a01-000330r03). Binds economic restrictions to each requested object and preserves materially different interpretations.
+- Contributes [ARC-SBX-A01-000020#M03](../../../04-Architecture/01-Stratbox/05-Repository-architecture/02-Statistical-contracts-and-source-owners.md#arc-sbx-a01-000020m03) · [R03](#lld-sbx-a01-000330r03). Qualifies correspondence when terms propose different measures or scopes.
+- Contributes [ARC-SBX-A01-000010#M02](../../../04-Architecture/01-Stratbox/05-Repository-architecture/02-Statistical-contracts-and-source-owners.md#arc-sbx-a01-000010m02) · [R04](#lld-sbx-a01-000330r04). Carries the confirmed interpretation into the effective question when an action is prepared.
+
 ## Contents
 
 1. Preserve exact expressions and typed relationships.

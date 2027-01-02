@@ -6,6 +6,13 @@ This proposed catalogue decision covers the [saved choices](../../../02-What/01-
 
 [Direct dependencies](16-Saved-economic-selections-dependencies.md#lld-sbx-a01-000350) for this design on the same edition.
 
+**Physical realization**
+
+- Decides [ARC-SBX-A01-000040#M02](../../../04-Architecture/01-Stratbox/05-Repository-architecture/02-Statistical-contracts-and-source-owners.md#arc-sbx-a01-000040m02) · [R02](#lld-sbx-a01-000350r02). Orders the saved choice against its predecessor in the selected history. Preserves tuple multiplicity, revision and inquiry on loss.
+- Contributes [ARC-SBX-A01-000230#M01](../../../04-Architecture/01-Stratbox/05-Repository-architecture/04-Editions-products-and-adapters.md#arc-sbx-a01-000230m01) · [R01](#lld-sbx-a01-000350r01). Reopens a dynamic search under the confirmed interpretation without expanding a fixed favourite or changing a citation.
+- Contributes [ARC-SBX-A01-000220#M03](../../../04-Architecture/01-Stratbox/05-Repository-architecture/04-Editions-products-and-adapters.md#arc-sbx-a01-000220m03) · [R02](#lld-sbx-a01-000350r02). Reconciles the attributed disposition when a separate destination can decide the save.
+- Contributes [ARC-SBX-A01-000040#M04](../../../04-Architecture/01-Stratbox/05-Repository-architecture/02-Statistical-contracts-and-source-owners.md#arc-sbx-a01-000040m04) · [R04](#lld-sbx-a01-000350r04). Traces the uses affected by changed definitions or lost historical support.
+
 ## Contents
 
 1. Bind the object and its custody.
