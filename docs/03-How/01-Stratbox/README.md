@@ -148,6 +148,12 @@ If a notebook subtraction differs from the calculated flow, [check the working p
 
 [Assemble the macroeconomic rows](06-Edition-and-delivery/20-Assembling-the-macroeconomic-book.md) and [verify country observations across books](04-Integration-and-calculation/28-Matching-country-observations-across-books.md). [Check the reader’s view](06-Edition-and-delivery/21-Presenting-economic-workbooks.md) and [trace a briefing figure to its economic and numerical evidence](08-Recipient-verification/12-Checking-an-economic-figure-and-its-use.md) before relying on the delivered issue.
 
+### Calculate an economic comparison
+
+[Match both periods](03-Interpretation-and-alignment/23-Matching-the-bounds-of-a-comparison.md) and [calculate the difference, growth or index](04-Integration-and-calculation/29-Calculating-movement-and-growth.md). [Compare activity since the start of a cycle](04-Integration-and-calculation/30-Measuring-activity-since-reset.md) or [recover two months from cumulative totals](04-Integration-and-calculation/31-Comparing-months-from-cumulative-closes.md). Check the effect of a revised middle close on the sign and rank.
+
+[Reconcile overlapping windows](04-Integration-and-calculation/32-Comparing-rolling-totals-and-means.md), [derive an annual equivalent](04-Integration-and-calculation/33-Calculating-annual-equivalents-and-compound-rates.md) or [compare rates, spreads and index readings](04-Integration-and-calculation/34-Comparing-rates-spreads-and-index-readings.md). [Check the threshold and displayed digits independently](08-Recipient-verification/13-Verifying-precision-and-rounding.md).
+
 ### Trace the methodology of a result
 
 [Ask why a value or gap appears](01-Discovery-and-preparation/27-Asking-for-the-basis-of-a-result.md). [Identify the authority for the statement](03-Interpretation-and-alignment/21-Qualifying-a-methodology-statement.md), [recover the actual treatment](05-Execution-and-evidence/22-Recovering-the-treatment-of-a-result.md) and [follow its uses through a change of selection](03-Interpretation-and-alignment/22-Associating-explanations-with-positions.md). For a workbook [read the methodology on contents](06-Edition-and-delivery/23-Presenting-methodology-on-the-contents-sheet.md) and [check which recipients need a correction](07-Monitoring-and-recovery/17-Correcting-a-delivered-explanation.md).
