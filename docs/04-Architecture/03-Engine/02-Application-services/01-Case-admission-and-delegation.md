@@ -39,7 +39,7 @@ Read [EA-06](../../../02-What/03-Engine/01-Execution-profiles/01-Application-wor
 
 #### ARC-SBX-A01-000360#P03
 
-**Resume a case.** Restore the original question, visible history, unread boundary, pending assignments and evidence references. A personal cursor is independent of task state. Compare an intervening correction before presenting a live choice.
+**Resume a case.** Restore the exact question, authorized history, unread boundary, pending assignments and evidence references. A personal cursor is independent of task state. Compare intervening changes. Require the exposure decision for this receiving audience, including earlier disclosures on other devices, before releasing the resumed view.
 
 Read [HC-01](../../../02-What/03-Engine/04-Continuity-and-retention/09-Continuing-a-question-on-another-client.md#1-the-unfinished-question) with [Resuming one question on another client](../../../03-How/03-Engine/04-Outcome-recovery/02-Resuming-one-question-on-another-client.md) · [Finding unread work after a return](../../../03-How/03-Engine/04-Outcome-recovery/05-Finding-unread-work-after-a-return.md).
 

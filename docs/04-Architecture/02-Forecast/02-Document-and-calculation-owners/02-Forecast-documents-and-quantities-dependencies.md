@@ -18,6 +18,7 @@ The document and position register consumes the following contracts. Read the co
 | [ARC-SBX-A01-000280#P02](01-Forecast-documents-and-quantities.md#arc-sbx-a01-000280p02) | [ARC-SBX-A01-000280#P01](01-Forecast-documents-and-quantities.md#arc-sbx-a01-000280p01) | requires evidence for each match | changing a table |
 | [ARC-SBX-A01-000280#P03](01-Forecast-documents-and-quantities.md#arc-sbx-a01-000280p03) | [ARC-SBX-A01-000280#P02](01-Forecast-documents-and-quantities.md#arc-sbx-a01-000280p02) | requires an identified predecessor and proposal | revising positions |
 | [ARC-SBX-A01-000280#P03](01-Forecast-documents-and-quantities.md#arc-sbx-a01-000280p03) | [ARC-SBX-A01-000290#P01](01-Forecast-documents-and-quantities.md#arc-sbx-a01-000290p01) | requires attributed calculated values and limits | applying a computed adjustment |
+| [ARC-SBX-A01-000280#P03](01-Forecast-documents-and-quantities.md#arc-sbx-a01-000280p03) | [ARC-SBX-A01-000410#P02](../../03-Engine/04-Web-and-session-ports/01-Sessions-and-permitted-views.md#arc-sbx-a01-000410p02) | requires a current editing mandate | application-mediated document edit |
 | [ARC-SBX-A01-000280#P04](01-Forecast-documents-and-quantities.md#arc-sbx-a01-000280p04) | [ARC-SBX-A01-000280#P03](01-Forecast-documents-and-quantities.md#arc-sbx-a01-000280p03) | requires the exact committed edition | reading an accepted change |
 
 ## ARC-SBX-A01-000290

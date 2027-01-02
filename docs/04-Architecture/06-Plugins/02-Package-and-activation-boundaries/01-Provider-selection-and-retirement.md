@@ -57,7 +57,7 @@ Read [NV-01](../../../02-What/06-Plugins/02-Compatibility-and-permissions/13-Rep
 
 #### ARC-SBX-A01-000570#P02
 
-**Reserve and account.** Track borrowed and owned resources, attempted calls, elapsed waits, capacity shared with other uses and remaining allowance. Reject commitments that would exceed the joint envelope. A stopped waiter can leave a call active.
+**Reserve and account.** Track borrowed and owned resources, attempted calls, elapsed waits, capacity shared with other uses and remaining allowance. Reject commitments that would exceed the joint envelope. A stopped waiter can leave a call active. Multiple participants can inspect one reservation. Keep one charge per actual use under the agreed charging rule.
 
 Read [CL-01](../../../02-What/06-Plugins/03-Resource-obligations/03-Calls-waits-and-limits.md#1-what-consumes-the-allowance) with [Counting calls and waits](../../../03-How/06-Plugins/02-Binding-and-use/21-Counting-calls-and-waits.md).
 

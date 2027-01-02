@@ -79,13 +79,13 @@ Read [IH-01](../../../02-What/02-Forecast/04-Revision-continuity/04-Reopening-an
 
 #### ARC-SBX-A01-000340#P01
 
-**Authorize copies.** Resolve actual recipients and destinations, overlaps, current permission and required parts of the issue. Verify the material exposed by each copy. An incomplete roster requires authority for proceeding with a subset.
+**Authorize copies.** Resolve actual recipients and destinations, overlaps, current permission and required parts of the issue. Verify the material exposed by each copy. An incomplete roster requires authority for proceeding with a subset. In independent use, the local authority must also account for combined disclosure or decline distribution. A list prepared earlier is insufficient at send time.
 
 Read [AU-01](../../../02-What/02-Forecast/04-Revision-continuity/07-Choosing-the-audience.md#1-who-was-meant-to-receive-the-issue) with [Resolving the authorized audience](../../../03-How/02-Forecast/04-Handoff-and-reopening/04-Resolving-the-authorized-audience.md) · [Preparing a copy for each audience](../../../03-How/02-Forecast/04-Handoff-and-reopening/05-Preparing-a-copy-for-each-audience.md).
 
 #### ARC-SBX-A01-000340#P02
 
-**Submit and reconcile.** Bind the permitted channel, budget, deadline and destination unit. Record possible contact before dispatch, including retries. Recover each original submission and consequence. Draft creation and successful submission are distinct outcomes.
+**Submit and reconcile.** For every submission, including internal repeats, check the exact issue, allowed copy, sender, live destination, grant, cost and deadline at their governing events. A changed destination invalidates earlier preparation. Record possible contact before dispatch. Recover each original submission and consequence. Draft creation and successful submission are distinct outcomes.
 
 Read [BS-01](../../../02-What/02-Forecast/04-Revision-continuity/09-Bulk-email-and-other-delivery-routes.md#1-which-route-fits-the-use) with [Arranging a bulk mailing](../../../03-How/02-Forecast/04-Handoff-and-reopening/06-Arranging-a-bulk-mailing.md) · [Reconciling an interrupted mailing by destination and attempt](../../../03-How/02-Forecast/04-Handoff-and-reopening/07-Reconciling-an-interrupted-mailing.md).
 

@@ -33,7 +33,7 @@ Read [JQ-01](../../../02-What/03-Engine/03-Case-and-job-outcomes/05-Queued-work-
 
 #### ARC-SBX-A01-000390#P02
 
-**Stop and settle.** Order withdrawal against completion and outstanding commitments. Detach a viewer independently of the job. A stopped branch cannot cancel shared work still owed elsewhere. Preserve every unresolved effect for inquiry.
+**Stop and settle.** At the effective boundary check the current participant, target and power to withdraw. Order the decision against completion and outstanding commitments. A view can detach without cancelling a job. Preserve every unresolved effect for inquiry and shared work still owed elsewhere.
 
 Read [WD-01](../../../02-What/03-Engine/03-Case-and-job-outcomes/09-Withdrawal-and-remaining-obligations.md#1-scope-of-the-request) with [Withdrawing work and settling results](../../../03-How/03-Engine/03-Submission-and-supervision/04-Withdrawing-work-and-settling-results.md) · [Closing a view during a calculation](../../../03-How/03-Engine/03-Submission-and-supervision/10-Closing-a-view-during-a-calculation.md).
 
@@ -59,13 +59,13 @@ Read [SJ-01](../../../02-What/03-Engine/03-Case-and-job-outcomes/15-A-report-wai
 
 #### ARC-SBX-A01-000400#P02
 
-**Restore or transfer.** Recover a consistent decision interval and its missing prerequisites. Establish exclusion of old actors at the decision points before enabling conflicting work. Apply the recovery terms to each accepted job and shared resource independently.
+**Restore or transfer.** Recover an isolated consistent decision interval under an operator's explicit recovery authority. Keep missing prerequisites visible. Establish exclusion of old actors before enabling conflicting work. Verify the current grant for each subsequent inspection, disclosure, continuation or new admission separately. An isolated restore alone permits none of them.
 
 Read [RR-01](../../../02-What/03-Engine/04-Continuity-and-retention/04-Interruption-and-restored-history.md#1-the-recovery-promise) with [Restoring and transferring authority](../../../03-How/03-Engine/04-Outcome-recovery/03-Restoring-and-transferring-authority.md) · [Resuming work after a shared failure](../../../03-How/03-Engine/04-Outcome-recovery/04-Resuming-work-after-a-shared-failure.md).
 
 #### ARC-SBX-A01-000400#P03
 
-**Read or import history.** Return the authorized prefix, gaps and evidence still available. Keep imported personal history distinct from effective decisions. A copy can explain a case without becoming its deciding history.
+**Read or import history.** Return the authorized prefix, gaps and evidence still available. Keep imported personal history distinct from effective decisions. A copy can explain a case without becoming its deciding history. The storage operation is internal. It conveys no right to expose a recovered record to the person requesting a view.
 
 Read [KT-06](../../../02-What/03-Engine/04-Continuity-and-retention/02-Retained-answers-and-file-custody.md#3-from-host-to-participant) with [Taking a copy and importing history](../../../03-How/03-Engine/04-Outcome-recovery/06-Taking-a-copy-and-importing-history.md).
 

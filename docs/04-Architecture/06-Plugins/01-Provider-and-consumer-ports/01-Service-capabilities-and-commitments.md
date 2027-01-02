@@ -49,6 +49,10 @@ Read [VV-01](../../../02-What/06-Plugins/01-Provider-capabilities/06-Preparing-a
 
 Read [BU-01](../../../02-What/06-Plugins/01-Provider-capabilities/13-Suggesting-an-analytical-action.md#1-what-could-the-service-contribute) with [Checking a suggested action](../../../03-How/06-Plugins/02-Binding-and-use/17-Checking-a-suggested-action.md) · [Measuring errors on complete requests](../../../03-How/06-Plugins/02-Binding-and-use/18-Measuring-errors-on-complete-requests.md).
 
+#### ARC-SBX-A01-000530#P05
+
+**Qualify a historical inquiry.** Use the original inquiry terms, actual custodian, question, participant, present inspection grant, permitted audience and remaining time and cost. Determine the covered interval and protection term independently. A read may remain available after withdrawal of write rights. Establish that the inquiry cannot place, submit, close intake or release an unrelated resource. Refuse an unavailable guarantee or return only a separately authorized narrower observation.
+
 ### ARC-SBX-A01-000540
 
 **Object and source service.** The service supplies identified source material within an agreed extent. It controls the acquired reader or observation handle. The publisher or analytical consumer interprets the returned evidence. A valid service observation can reveal a problem with the selected source.
@@ -87,13 +91,13 @@ Read [PD-01](../../../02-What/06-Plugins/01-Provider-capabilities/07-Delivering-
 
 #### ARC-SBX-A01-000550#P02
 
-**Inquire.** Resolve the original order, every actual attempt, protection terms and evidence interval. Preserve late commitments and distinguish absence through a time from inability to act later. A pure inquiry never writes on a miss.
+**Inquire.** Require live inquiry authority before contacting the original history. Resolve the order, every actual attempt, protection terms and evidence interval. Preserve late commitments and distinguish absence through a time from inability to act later. A pure inquiry never writes on a miss. Apply the current disclosure decision before returning even a negative to a protected audience.
 
 Read [IQ-01](../../../02-What/06-Plugins/03-Resource-obligations/06-Inquiry-and-repetition.md#1-which-operation-is-still-open) with [Settling an uncertain effect](../../../03-How/06-Plugins/03-Replacement-and-cleanup/01-Settling-an-uncertain-effect.md).
 
 #### ARC-SBX-A01-000550#P03
 
-**Recover evidence.** Restore decision records, retained material and their custody independently. Report the covered history and the surviving gaps. An effective exclusion now cannot prove absence before its boundary.
+**Recover evidence.** Recover the history and its missing interval only within the inspection grant. Verify custody and access separately for receipts and retained material. An effective exclusion now cannot prove absence before its boundary. Withhold an answer that requires an unavailable history.
 
 Read [RK-01](../../../02-What/06-Plugins/03-Resource-obligations/07-Retaining-decision-evidence.md#1-what-must-still-be-answerable) with [Recovering decisions and material](../../../03-How/06-Plugins/03-Replacement-and-cleanup/02-Recovering-decisions-and-material.md).
 

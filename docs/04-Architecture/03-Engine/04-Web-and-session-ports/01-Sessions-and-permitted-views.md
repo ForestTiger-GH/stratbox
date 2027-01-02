@@ -27,11 +27,11 @@ Apply visibility before ordering, paging and totals. Require a fresh grant at th
 
 #### ARC-SBX-A01-000410#P01
 
-**Establish a session.** Verify the responding authority, participant, acting capacity, workspace, client scope and term. Require a fresh context after role or workspace change. Bind separate sessions to the same person only on adequate evidence.
+**Establish a session.** Verify the responding authority, participant, acting capacity, workspace, client scope and term. Require a fresh context after role or workspace change. Bind separate sessions to the same person only on adequate evidence. An initial recovery operator must establish a separately verifiable recovery mandate before reading an isolated history. An unverified restored session cannot authorize its own recovery.
 
 #### ARC-SBX-A01-000410#P02
 
-**Authorize at use.** Compare the proposed act, purpose, exact object, audience, acting chain, limits and current grant at the actual decision point. Return only sufficient permitted evidence. A client-side check cannot extend a grant across revocation.
+**Authorize at use.** Compare the proposed act, purpose, exact object, audience, acting chain, limits and current grant at the actual decision point. Return only sufficient permitted evidence. A client-side check cannot extend a grant across revocation. Accept caller-carried evidence only for the precise event it binds. If a separate destination can act after this check, require protection at that destination or decline the promise.
 
 Read [DA-01](../../../02-What/03-Engine/02-Participant-authority/02-Delegation-and-machine-actions.md#1-authority-for-a-particular-act) with [Checking a delegated action](../../../03-How/03-Engine/02-Web-access-and-sessions/02-Checking-a-delegated-action.md).
 
@@ -47,13 +47,13 @@ Read [DA-01](../../../02-What/03-Engine/02-Participant-authority/02-Delegation-a
 
 #### ARC-SBX-A01-000420#P01
 
-**Select permitted material.** Take a current grant, intended purpose, query and required response form. Apply visibility before ranking, counting or paging. Omitted entries cannot leak through a total, continuation token or error text.
+**Select permitted material.** Take a current grant, intended purpose, query and required response form. Apply visibility before ranking, counting or paging. Omitted entries cannot leak through a total, continuation token or error text. For a visible reply, submit the actual page, count and continuation information together for exposure assessment.
 
 Read [UM-01](../../../02-What/03-Engine/02-Participant-authority/05-Authorised-search-and-continuation.md#1-which-population-can-i-see) with [Searching the permitted catalogue](../../../03-How/03-Engine/02-Web-access-and-sessions/04-Searching-the-permitted-catalogue.md).
 
 #### ARC-SBX-A01-000420#P02
 
-**Release.** Check the proposed response against prior and concurrent disclosures to the applicable audience. Reserve the consequence before transmission. Retain possible exposure after lost confirmation. Distinguish a status indication from reading, export and change rights.
+**Release.** Check the proposed response against prior and concurrent disclosures to the applicable audience. Reserve the consequence before transmission. Retain possible exposure after lost confirmation. Distinguish a status indication from reading, export and change rights. For a prepared copy, validate the same reservation against the actual attempt at release. A recheck cannot allocate another exposure for the same protected act. A changed audience requires a new decision.
 
 Read [AX-01](../../../02-What/03-Engine/02-Participant-authority/03-Access-to-results-and-shared-evidence.md#1-permitted-uses) with [Releasing results and failure evidence](../../../03-How/03-Engine/02-Web-access-and-sessions/03-Releasing-results-and-failure-evidence.md).
 
