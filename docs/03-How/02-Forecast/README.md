@@ -58,6 +58,10 @@
 
 [Offer an authorized selection to Universe](04-Handoff-and-reopening/01-Offering-a-forecast-to-Universe.md). [Reconcile acceptance, a lost reply or withdrawal](04-Handoff-and-reopening/02-Accepting-and-withdrawing-a-selection.md). [Compare a forecast with observations](02-Calculation-and-revision/16-Matching-observations-to-forecast-issues.md) under explicit selection rules.
 
+### Moving work and taking over
+
+[Check an independent Forecast installation](04-Handoff-and-reopening/15-Checking-an-independent-Forecast-installation.md), [transfer a forecast with its evidence](04-Handoff-and-reopening/16-Transferring-a-forecast-and-its-evidence.md) and [take over unfinished decisions](04-Handoff-and-reopening/17-Taking-over-a-forecast.md) after a change of analyst or service.
+
 ## Current local checks
 
 Use [clipboard and draft edits](01-Import-and-comparison/01-Current-clipboard-and-draft-edits.md) for the Python workspace in Stratbox `26.1229.1437` before applying a change.
