@@ -19,3 +19,9 @@
 ### Reports and workbooks
 
 [Check the scope of a partial preview](03-Review-and-submission/02-Checking-a-report-from-a-partial-preview.md) or [distinguish a received workbook from a working calculation](03-Review-and-submission/03-Receiving-and-returning-a-workbook.md) before returning an edit.
+
+### Access and notices
+
+[Check retained access on a shared or missing phone](02-Background-and-resume/02-Recovering-access-on-a-shared-or-lost-phone.md). [Decide what a notice may reveal](02-Background-and-resume/03-Choosing-what-a-notice-may-reveal.md), [open a late reminder](02-Background-and-resume/04-Opening-a-late-notice-on-Android.md) and [test what several views disclose together](02-Background-and-resume/05-Checking-disclosure-across-views.md).
+
+[Follow a correction after a reversal](02-Background-and-resume/06-Following-a-correction-after-a-reversal.md) or [resolve a recovery message that arrived before the warning](02-Background-and-resume/07-Reading-a-recovery-notice-before-the-warning.md).
