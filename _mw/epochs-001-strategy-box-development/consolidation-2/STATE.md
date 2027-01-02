@@ -2,8 +2,8 @@
 
 - Status ACTIVE
 - Stage LLD
-- Phase Existing mechanisms bound to their realizing assignments
-- Subject Composition check of 36 earlier designs and derived returns
+- Phase Existing declarations reconciled, detailed formation resumed
+- Subject Methodology evidence from authoritative text to delivered use
 - Work 41, LOW_LEVEL_DESIGN_FORMATION
 - Practice Systems Engineering & Design
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, R29 in SRC-047 and 048, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 050.
@@ -28,11 +28,11 @@ Target How uses coverage/ENDO-053–127, VRF-343–424 and DEC-405–486. Keep v
 
 Architecture/ENDO-101 at dddc8a65 under VRF-425 and DEC-487 admits the About contract for six subject guides, thirteen homes and separate retrieval for mailing and browser access. Coverage/ENDO-128 at de01ca5c under VRF-426 and DEC-488 admits About for reader orientation before product Architecture. Recheck after integrated design. Coverage/ENDO-129–131, DEC-489 ledger and VRF-427 under DEC-490 preserve the failed Architecture on e140e250 and its return. Verification/EVD-083 under VRF-428 and DEC-491 covers 57 logical elements, 171 ports and 399 direct facts at ff1ff319. Reopened for physical allocation.
 
-Coverage/ENDO-132 on 17ad6a02 defines 104 decision questions from all protected action paths in 27 technical homes. Coverage/ENDO-133 under DEC-492 adds the participant traversal. Preserve all eighteen supporting decisions. Coverage/ENDO-134–144 bind 31 proposed decisions through bccb4e12 to the issued DEC-489 ledger. DEC-493 routes fifteen inquiries to scoped composition. Retain the other 89 and all conditional uses. Coverage/ENDO-145 repairs the distinction between assessing a join and admitting it. Keep local R03 and R05 distinct at 000190. Coverage/ENDO-146 covers 11-03 and the UK portion of 15-05. Sources/SRC-050 and DEC-494 bind 1dbea138. Preserve the 36 candidates at 321892a4. Methodology proposals are held outside the ledger. VRF-429 and DEC-495 admit architecture/ENDO-102 at abb50748 for the physical publication route. Coverage/ENDO-147 binds the composition choices and 55 nominal layouts. Coverage/ENDO-148–150 complete the proposed 171 physical assignments. Verification/EVD-084 and VRF-430 under DEC-496 return two catalogue decisions at bc9cf5e7. Coverage/ENDO-151, verification/EVD-085 and VRF-431 under DEC-497 admit the combined Architecture on f21c5fba for retrospective binding. Coverage/ENDO-152 binds the 36 mechanisms to 42 physical members for reconciliation.
+Coverage/ENDO-132 on 17ad6a02 defines 104 decision questions from all protected action paths in 27 technical homes. Coverage/ENDO-133 under DEC-492 adds the participant traversal. Preserve all eighteen supporting decisions. Coverage/ENDO-134–144 bind 31 proposed decisions through bccb4e12 to the issued DEC-489 ledger. DEC-493 routes fifteen inquiries to scoped composition. Retain the other 89 and all conditional uses. Coverage/ENDO-145 repairs the distinction between assessing a join and admitting it. Keep local R03 and R05 distinct at 000190. Coverage/ENDO-146 covers 11-03 and the UK portion of 15-05. Sources/SRC-050 and DEC-494 bind 1dbea138. Preserve the 36 candidates at 321892a4. Methodology proposals are held outside the ledger. VRF-429 and DEC-495 admit architecture/ENDO-102 at abb50748 for the physical publication route. Coverage/ENDO-147 binds the composition choices and 55 nominal layouts. Coverage/ENDO-148–150 complete the proposed 171 physical assignments. Verification/EVD-084 and VRF-430 under DEC-496 return two catalogue decisions at bc9cf5e7. Coverage/ENDO-151, verification/EVD-085 and VRF-431 under DEC-497 admit the combined Architecture on f21c5fba for retrospective binding. Coverage/ENDO-152 binds the 36 mechanisms to 42 physical members at 54e70f72. Verification/EVD-086 and DEC-498 allow continued formation with realization required.
 
 ## Next action
 
-Under 41 and 04 reconcile the actual realization declarations on this cut. Challenge the distinguishing rules, exclusions and reverse lookup. If preserved, continue with 11-05 and 17-05 at the reviewed assignments. Keep the final 18 gate.
+Use 41 to bind the eight procedures in DEC-494 under 11-05 and 17-05. Reconcile all 64 positions, declarations, incoming returns and existing consumers. Follow with 16-01, 17-01 and 17-02.
 
 ## Open routes
 
