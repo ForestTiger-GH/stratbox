@@ -141,7 +141,7 @@ Read [QJ-01](../../../02-What/01-Stratbox/05-Product-and-release-obligations/29-
 
 [Physical assignment ARC-SBX-A01-000220#M03](../05-Repository-architecture/04-Editions-products-and-adapters.md#arc-sbx-a01-000220m03)
 
-**Reconcile an external effect.** Identify the authorized order, delivery unit, attempts, prior condition and all protected consequences. Query the actual decision point and recheck need and rights before a repeat. Missing evidence leaves the effect unresolved.
+**Reconcile an external effect.** Identify the authorized order, delivery unit, attempts, prior condition and all protected consequences. For a local file change require an effective conditional decision at the actual object. Account separately for destination placement, source removal and restoration. Query the actual decision point and recheck need and rights before a repeat. Missing evidence leaves the effect unresolved. A source interpreter can determine eligible material but cannot perform an implied removal.
 
 Read [OF-01](../../../02-What/01-Stratbox/03-Operation-contracts/14-Writes-and-repeated-attempts.md#1-which-value-will-be-saved) with [Reconciling an uncertain write](../../../03-How/01-Stratbox/07-Monitoring-and-recovery/14-Reconciling-an-uncertain-write.md).
 

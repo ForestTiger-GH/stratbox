@@ -14,7 +14,7 @@ Proposed physical architecture, edition 1. Apply the [composition rules](01-Repo
 
 **FIXED.** The `stratbox` project adds `examples/selection.ipynb` for a direct, read-only example, `benchmarks/selection.py` for controlled cost comparisons and `tests/fixtures/selection.json` for known answers. No runtime can load these as defaults. The source and method chapters together with this chapter enumerate C. Forecast owns its own sibling subtree. Provider placements are selected overlays. Repository tooling and automation do not participate in operation discovery.
 
-`contracts/storage.json` declares conditional designation, pinned read and recovery capabilities. `contracts/book.json` declares the roster and recipient semantics. `contracts/view.json` binds display to evidence. `contracts/file.json` declares formats, member limits and preservation requirements. `contracts/service.json` is the C consumer profile for optional operations. `resources/books/regional.json` and `resources/books/national.json` specify the independently expected positions. `resources/styles/standard.json` and `resources/styles/compact.json` specify treatments, with no executable formulas or hidden data.
+`contracts/storage.json` declares conditional designation, pinned read and recovery capabilities. `contracts/book.json` declares the roster and recipient semantics. `contracts/view.json` binds display to evidence. `contracts/file.json` declares formats, member limits and preservation requirements. `contracts/local-changes.json` defines the action set, exact object conditions, allowed intermediate states, evidence and recovery commitments. Keep the durable action record under the granted custody root outside the package in `changes/`, separate from supplied files. Bind the real local decision history or decline any promise that requires it. Use `tests/publication/test_supplied_recovery.py` with synthetic replacements and loss after placement. `contracts/service.json` is the C consumer profile for optional operations. `resources/books/regional.json` and `resources/books/national.json` specify the independently expected positions. `resources/styles/standard.json` and `resources/styles/compact.json` specify treatments, with no executable formulas or hidden data.
 
 `universe/` owns harmonised membership and consumes a storage interface. `storage/` implements that interface. `books/` can consume qualified records or a pinned selection. `presentation/` works from qualified views. `publication/` controls the decision to release an exact set. `adapters/` provides bounded file, service and rendering ports to composition. `catalogue/` searches only descriptions visible to its caller. `sdk/` binds the preceding parts, rechecks effective origin and exposes the public operations. A caller never needs to construct the backend graph to subtract two closes.
 
@@ -160,9 +160,9 @@ Identify affected audiences, intervening use and the actual outgoing statement. 
 
 #### ARC-SBX-A01-000220#M03
 
-**Reconcile an external effect.** `publication/delivery.py`
+**Reconcile an external effect.** `publication/delivery.py` + `publication/local_changes.py`
 
-Bind order, destination, attempts and protected consequences. Require attributed evidence of the original effect and fresh authority before a possible repeat.
+The delivery owner binds order, destination, attempts, inquiry and settlement terms. The local participant checks the exact approved action and the effective predecessor at each file change. Bind an authorized custodian and durable attempt history when later inquiry is required. Refuse an unsupported conditional change or recovery promise. Keep this route independent of an application or optional supplier. A service-backed move returns through the same evidence boundary.
 
 [Contract ARC-SBX-A01-000220#P03](../03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000220p03)
 

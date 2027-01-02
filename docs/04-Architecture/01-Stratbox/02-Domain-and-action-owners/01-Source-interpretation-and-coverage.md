@@ -67,7 +67,7 @@ Read [QH-01](../../../02-What/01-Stratbox/03-Operation-contracts/35-Checking-the
 
 [Physical assignment ARC-SBX-A01-000050#M01](../05-Repository-architecture/02-Statistical-contracts-and-source-owners.md#arc-sbx-a01-000050m01)
 
-**Recognize supply.** Accept a source envelope, claimed report family and period. Distinguish duplicate delivery, correction and overlapping alternative. Record unsupported sheets or ambiguous completeness before selecting a Frank RG issue.
+**Recognize supply.** Accept a source envelope, claimed report family and native issue. Distinguish duplicate delivery, correction and overlapping alternative. Establish the interpretation basis, table and exact occurrence evidence for each candidate. Return the qualified extent, unresolved competing claims and observed gaps. An unreadable workbook may retain its identity for unchanged carriage.
 
 Read [DR-01](../../../02-What/01-Stratbox/02-Publisher-coverage/24-Frank-RG-supplied-reports.md#1-what-the-supplier-provided) with [Identifying supplied Frank RG reports](../../../03-How/01-Stratbox/02-Collection-and-decoding/06-Identifying-supplied-Frank-RG-reports.md) · [Choosing between Frank RG deliveries](../../../03-How/01-Stratbox/01-Discovery-and-preparation/22-Choosing-between-Frank-RG-deliveries.md) · [Reading a Frank RG workbook](../../../03-How/01-Stratbox/02-Collection-and-decoding/07-Reading-a-Frank-RG-workbook.md).
 
@@ -75,7 +75,7 @@ Read [DR-01](../../../02-What/01-Stratbox/02-Publisher-coverage/24-Frank-RG-supp
 
 [Physical assignment ARC-SBX-A01-000050#M02](../05-Repository-architecture/02-Statistical-contracts-and-source-owners.md#arc-sbx-a01-000050m02)
 
-**Read the comparison.** Return balances for identified dates, population and retail segment. Require both sides for each comparison. The union of two regional lists cannot supply a missing earlier amount.
+**Read the comparison.** Return qualified retail positions and matched populations. For balances bind the actual day. For issuance and refinancing bind both interval limits, the inclusion relation and whether the amount is cumulative. Preserve bank and territorial roles, coverage, scale and precision. Require both sides of each change and all components needed for its basis. Keep an unmatched member outside a continuing panel. Return the operands and qualification to the requested calculation. A supported commercial panel cannot establish the entire market.
 
 Read [DS-01](../../../02-What/01-Stratbox/03-Operation-contracts/03-Selecting-observations-in-a-report.md#1-what-is-due) with [Selecting Frank RG observations](../../../03-How/01-Stratbox/03-Interpretation-and-alignment/05-Selecting-Frank-RG-observations.md) · [Comparing retail banking amounts](../../../03-How/01-Stratbox/04-Integration-and-calculation/10-Comparing-retail-banking-amounts.md).
 
@@ -83,7 +83,7 @@ Read [DS-01](../../../02-What/01-Stratbox/03-Operation-contracts/03-Selecting-ob
 
 [Physical assignment ARC-SBX-A01-000050#M03](../05-Repository-architecture/02-Statistical-contracts-and-source-owners.md#arc-sbx-a01-000050m03)
 
-**Specify a delivery.** Return the exact ordered file set and source qualifications for a requested archive. On change, reconcile retained originals, outgoing membership and previous destinations. A successful export of parsed figures cannot stand for this archive.
+**Specify a delivery.** Return the exact ordered originals and qualifications owed for the archive. Independently determine which occurrences can enter an explicitly approved local change and which originals and associations require recoverable protection. Give the effect owner one bounded action set with predecessors, dependencies, approval and recovery terms. Reconcile retained originals, outgoing membership and previous destinations against its actual dispositions. A reading, election or archive order alone never authorizes a source change.
 
 Read [DZ-01](../../../02-What/01-Stratbox/05-Product-and-release-obligations/08-Report-archives-and-receipts.md#1-what-the-archive-must-contain) with [Delivering a ZIP of supplied reports](../../../03-How/01-Stratbox/06-Edition-and-delivery/11-Delivering-a-ZIP-of-supplied-reports.md) · [Reconciling changes to supplied reports](../../../03-How/01-Stratbox/07-Monitoring-and-recovery/16-Reconciling-changes-to-supplied-reports.md).
 

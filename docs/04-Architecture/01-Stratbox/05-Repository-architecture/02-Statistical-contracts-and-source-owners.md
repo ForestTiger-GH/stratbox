@@ -176,25 +176,25 @@ Walk declared uses from the changed occurrence through selections and quotations
 
 #### ARC-SBX-A01-000050#M01
 
-**Recognize supply.** `domains/russia/frank_rg/issues.py`
+**Recognize supply.** `domains/russia/frank_rg/issues.py` + `domains/russia/frank_rg/workbooks.py`
 
-Distinguish a repeat, competing report and supported correction before admitting sheet membership.
+The issue reader distinguishes encounters, competing reports and supported revisions. The workbook interpreter binds each permitted reading to actual sheets, headings, periods, controls and source coordinates. Return the original identity even when numerical acceptance fails.
 
 [Contract ARC-SBX-A01-000050#P01](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000050p01)
 
 #### ARC-SBX-A01-000050#M02
 
-**Read the comparison.** `domains/russia/frank_rg/balances.py`
+**Read the comparison.** `domains/russia/frank_rg/balances.py` + `domains/russia/frank_rg/flows.py`
 
-Read dated retail balances under a fixed regional population. Exclude an unmatched side from the comparable difference.
+The balance reader owns the dated population and its missing sides for both banks and territories. The flow reader owns interval coverage, cumulative inclusion and refinancing membership. Both preserve source scale and eligibility. Supply qualified operands to the common numerical contracts through the selected operation. Never import an application or a rendering provider here.
 
 [Contract ARC-SBX-A01-000050#P02](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000050p02)
 
 #### ARC-SBX-A01-000050#M03
 
-**Specify a delivery.** `domains/russia/frank_rg/archive.py`
+**Specify a delivery.** `domains/russia/frank_rg/archive.py` + `domains/russia/frank_rg/custody.py`
 
-Name the ordered original occurrences and related destinations owed for a delivery. Reopen membership on correction.
+The archive owner specifies ordered original occurrences, member mapping, delivery evidence and gaps. The custody owner qualifies each proposed local change and its required recovery set, including threatened destinations. Preserve dependencies on prior delivery. Neither module mutates a supplied collection. Pass the approved conditions by value to the effect boundary and reconcile its answers by occurrence.
 
 [Contract ARC-SBX-A01-000050#P03](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000050p03)
 
