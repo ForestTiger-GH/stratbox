@@ -175,6 +175,11 @@ Space SBX, series A01. Individual allocations below are issued with the correspo
 | LLD-SBX-A01-001010 | Signed field adjustments | Issued | I01, R01, R02, R03, R04, V01, V02 | [59-LLD-SBX-A01-001010-Adjustment-pairs.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/59-LLD-SBX-A01-001010-Adjustment-pairs.md) |
 | LLD-SBX-A01-001020 | Bank workbook coverage | Issued | I01, R01, R02, R03, R04, R05, V01, V02 | [61-LLD-SBX-A01-001020-Form-workbooks.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/61-LLD-SBX-A01-001020-Form-workbooks.md) |
 | LLD-SBX-A01-001030 | Reopening and verifying a banking workbook | Issued | I01, R01, R02, R03, R04, V01, V02 | [63-LLD-SBX-A01-001030-Form-handover.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/63-LLD-SBX-A01-001030-Form-handover.md) |
+| LLD-SBX-A01-001040 | Survey positions and debt exclusions | Issued | I01, R01, R02, R03, R04, V01, V02 | [65-LLD-SBX-A01-001040-Survey-positions.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/65-LLD-SBX-A01-001040-Survey-positions.md) |
+| LLD-SBX-A01-001050 | Project balances and account populations | Issued | I01, R01, R02, R03, R04, V01, V02 | [67-LLD-SBX-A01-001050-Account-populations.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/67-LLD-SBX-A01-001050-Account-populations.md) |
+| LLD-SBX-A01-001060 | Monthly escrow release coverage | Issued | I01, R01, R02, R03, R04, V01, V02 | [69-LLD-SBX-A01-001060-Escrow-releases.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/69-LLD-SBX-A01-001060-Escrow-releases.md) |
+| LLD-SBX-A01-001070 | Ten-sheet project finance history | Issued | I01, R01, R02, R03, R04, V01, V02, V03 | [71-LLD-SBX-A01-001070-Survey-history.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/71-LLD-SBX-A01-001070-Survey-history.md) |
+| LLD-SBX-A01-001080 | Project history delivery and replay | Issued | I01, R01, R02, R03, R04, V01, V02 | [73-LLD-SBX-A01-001080-Survey-handover.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/73-LLD-SBX-A01-001080-Survey-handover.md) |
 
 ## 3. Retirement and succession
 
