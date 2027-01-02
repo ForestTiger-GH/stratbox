@@ -2,10 +2,10 @@
 
 - Status ACTIVE
 - Stage LLD
-- Phase Reconciliation after report design
-- Subject 73 proposals through 490d8148 and effective service binding
-- Work 04, WORK_STATE_RECONCILIATION_AND_ROUTING
-- Practice Engineering Planning & Work Coordination
+- Phase Delivery composition and effective service
+- Subject 17-01 through 17-07 including preflight and actual destination
+- Work 41, LOW_LEVEL_DESIGN_FORMATION
+- Practice Systems Engineering & Design
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, R29 in SRC-047 and 048, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 050.
 
 ## Established
@@ -28,11 +28,11 @@ DEC-489 owns the issued address ledger. Keep VRF-427 and its correction under VR
 
 Coverage/ENDO-132–133 own the 104 questions in 27 homes and participant challenges. Keep coverage/ENDO-134–146, DEC-492–493 and the distinction between assessing and admitting a join. Coverage/ENDO-152 and verification/EVD-086 under DEC-498 bind the first 36 retrospectively. Continue with direct realization declarations and exact reverse links.
 
-Coverage/ENDO-153–159 supply the next 37 decisions through 490d8148. DEC-499 reconciles the 73 proposals, including the limited 15-05 work. Keep the unresolved participant connections and unfinished questions explicit.
+Coverage/ENDO-153–159 supply the next 37 decisions through 490d8148. DEC-499 reconciles the 73 proposals, including the limited 15-05 work. Coverage/ENDO-160 and verification/EVD-087 bind the serving generation and separate prepared from received readings. Total 74 proposals. Keep the provider, client and other unfinished questions open.
 
 ## Next action
 
-Apply 41 under DEC-499. Reconcile 000250 P04 with 000560 P03 for optional file and rendering calls, preserve 000040 P02 and 000410 P02 at their own scope, and check 17 across its 14 ports and 27 conditions. Then take 12-02 and 12-03.
+Continue 41 at 12-02 and 12-03 using procedures 229–235. Establish supplied occurrence, revision, coordinate, comparison and original ZIP membership. Apply 000500–000540 and 000740 to supplied files and effects. Then 12-04 and 12-05.
 
 ## Open routes
 

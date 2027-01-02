@@ -36,6 +36,8 @@ Check interface generation, operation terms, grant and budget on the actual serv
 
 [Contract ARC-SBX-A01-000530#P01](../01-Provider-and-consumer-ports/01-Service-capabilities-and-commitments.md#arc-sbx-a01-000530p01)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-000740#R01](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/65-LLD-SBX-A01-000740-Service-at-invocation.md#lld-sbx-a01-000740r01)
+
 #### ARC-SBX-A01-000530#M02
 
 **Resolve material.** `contract/extent.py`
@@ -52,7 +54,7 @@ Resolve supported display, file, print or transfer features and the treatment ac
 
 [Contract ARC-SBX-A01-000530#P03](../01-Provider-and-consumer-ports/01-Service-capabilities-and-commitments.md#arc-sbx-a01-000530p03)
 
-**Detailed decisions (derived).** [LLD-SBX-A01-000640#R03](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/45-LLD-SBX-A01-000640-Table-evidence.md#lld-sbx-a01-000640r03) · [LLD-SBX-A01-000710#R03](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/59-LLD-SBX-A01-000710-Treatment-precedence.md#lld-sbx-a01-000710r03) · [LLD-SBX-A01-000730#R04](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/63-LLD-SBX-A01-000730-Issued-treatment.md#lld-sbx-a01-000730r04)
+**Detailed decisions (derived).** [LLD-SBX-A01-000640#R03](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/45-LLD-SBX-A01-000640-Table-evidence.md#lld-sbx-a01-000640r03) · [LLD-SBX-A01-000710#R03](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/59-LLD-SBX-A01-000710-Treatment-precedence.md#lld-sbx-a01-000710r03) · [LLD-SBX-A01-000730#R04](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/63-LLD-SBX-A01-000730-Issued-treatment.md#lld-sbx-a01-000730r04) · [LLD-SBX-A01-000740#R03](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/65-LLD-SBX-A01-000740-Service-at-invocation.md#lld-sbx-a01-000740r03)
 
 #### ARC-SBX-A01-000530#M04
 
@@ -162,6 +164,8 @@ The caller binds effective settings, grant and lifetime. The selected entry acqu
 
 [Contract ARC-SBX-A01-000560#P03](../02-Package-and-activation-boundaries/01-Provider-selection-and-retirement.md#arc-sbx-a01-000560p03)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-000740#R01](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/65-LLD-SBX-A01-000740-Service-at-invocation.md#lld-sbx-a01-000740r01)
+
 ### Resource and succession manager
 
 [Logical element ARC-SBX-A01-000570](../02-Package-and-activation-boundaries/01-Provider-selection-and-retirement.md#arc-sbx-a01-000570)
@@ -182,7 +186,7 @@ Reserve shared capacity and charge actual uses with bounded waits. Preserve an a
 
 [Contract ARC-SBX-A01-000570#P02](../02-Package-and-activation-boundaries/01-Provider-selection-and-retirement.md#arc-sbx-a01-000570p02)
 
-**Detailed decisions (derived).** [LLD-SBX-A01-000190#R05](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/11-LLD-SBX-A01-000190-Reuse-and-live-sharing.md#lld-sbx-a01-000190r05) · [LLD-SBX-A01-000260#R03](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/21-LLD-SBX-A01-000260-Execution-capacity.md#lld-sbx-a01-000260r03) · [LLD-SBX-A01-000720#R03](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/61-LLD-SBX-A01-000720-Joint-treatment.md#lld-sbx-a01-000720r03)
+**Detailed decisions (derived).** [LLD-SBX-A01-000190#R05](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/11-LLD-SBX-A01-000190-Reuse-and-live-sharing.md#lld-sbx-a01-000190r05) · [LLD-SBX-A01-000260#R03](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/21-LLD-SBX-A01-000260-Execution-capacity.md#lld-sbx-a01-000260r03) · [LLD-SBX-A01-000720#R03](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/61-LLD-SBX-A01-000720-Joint-treatment.md#lld-sbx-a01-000720r03) · [LLD-SBX-A01-000740#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/65-LLD-SBX-A01-000740-Service-at-invocation.md#lld-sbx-a01-000740r02)
 
 #### ARC-SBX-A01-000570#M03
 
@@ -192,7 +196,7 @@ Detach the departing party, restore borrowed state and release owned resources o
 
 [Contract ARC-SBX-A01-000570#P03](../02-Package-and-activation-boundaries/01-Provider-selection-and-retirement.md#arc-sbx-a01-000570p03)
 
-**Detailed decisions (derived).** [LLD-SBX-A01-000280#R03](../../../05-LLD/01-Stratbox/06-Edition-commit-and-recovery/05-LLD-SBX-A01-000280-Withdrawal-and-surviving-work.md#lld-sbx-a01-000280r03)
+**Detailed decisions (derived).** [LLD-SBX-A01-000280#R03](../../../05-LLD/01-Stratbox/06-Edition-commit-and-recovery/05-LLD-SBX-A01-000280-Withdrawal-and-surviving-work.md#lld-sbx-a01-000280r03) · [LLD-SBX-A01-000740#R04](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/65-LLD-SBX-A01-000740-Service-at-invocation.md#lld-sbx-a01-000740r04)
 
 #### ARC-SBX-A01-000570#M04
 

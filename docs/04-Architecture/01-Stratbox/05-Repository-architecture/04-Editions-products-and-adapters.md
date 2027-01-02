@@ -258,7 +258,7 @@ Invoke only the qualified service entry on scoped material with its budget and e
 
 [Contract ARC-SBX-A01-000250#P04](../04-SDK-and-extension-ports/01-Library-callers-and-adapters.md#arc-sbx-a01-000250p04)
 
-**Detailed decisions (derived).** [LLD-SBX-A01-000500#R03](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/17-LLD-SBX-A01-000500-File-use-contract.md#lld-sbx-a01-000500r03) · [LLD-SBX-A01-000640#R03](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/45-LLD-SBX-A01-000640-Table-evidence.md#lld-sbx-a01-000640r03)
+**Detailed decisions (derived).** [LLD-SBX-A01-000500#R03](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/17-LLD-SBX-A01-000500-File-use-contract.md#lld-sbx-a01-000500r03) · [LLD-SBX-A01-000640#R03](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/45-LLD-SBX-A01-000640-Table-evidence.md#lld-sbx-a01-000640r03) · [LLD-SBX-A01-000740#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/65-LLD-SBX-A01-000740-Service-at-invocation.md#lld-sbx-a01-000740r02)
 
 ## 3. Isolation, recovery and change
 

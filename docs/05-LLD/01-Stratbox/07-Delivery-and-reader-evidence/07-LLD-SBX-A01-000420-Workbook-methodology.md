@@ -2,7 +2,7 @@
 
 **Check the workbook by starting at a blank cell.** A reader away from the original application must be able to find the required calculation, identify the missing month and return to the same period.
 
-This proposed decision applies the [contents requirements](../../../02-What/01-Stratbox/05-Product-and-release-obligations/15-Methodology-in-an-economic-book.md#1-where-can-i-read-the-explanation) and [detached reading procedure](../../../03-How/01-Stratbox/06-Edition-and-delivery/23-Presenting-methodology-on-the-contents-sheet.md) to a regional or national workbook and an authorized extract. It checks the account delivered to this audience.
+This proposed decision applies the [contents requirements](../../../02-What/01-Stratbox/05-Product-and-release-obligations/15-Methodology-in-an-economic-book.md#1-where-can-i-read-the-explanation) and [detached reading procedure](../../../03-How/01-Stratbox/06-Edition-and-delivery/23-Presenting-methodology-on-the-contents-sheet.md) to a regional or national workbook and an authorized extract. It distinguishes the candidate prepared for an audience from the actual reading after delivery.
 
 [Direct dependencies](08-Workbook-methodology-dependencies.md#lld-sbx-a01-000420) for this design on the same edition.
 
@@ -26,7 +26,7 @@ This proposed decision applies the [contents requirements](../../../02-What/01-S
 
 ### LLD-SBX-A01-000420#I01
 
-**FIXED.** The book assembler owns the intended order, positions and reading routes. The register supplies approved qualifications and associations. The recipient check concerns the delivered file under its promised reading conditions. A successful export alone cannot establish that result.
+**FIXED.** The book assembler owns the intended order, positions and reading routes. The register supplies approved qualifications and associations. The pre-issue check concerns the exact prepared file under the required reading conditions. The recipient check concerns the file actually delivered. A successful export alone cannot establish that result.
 
 ### LLD-SBX-A01-000420#R01
 
@@ -50,7 +50,11 @@ For an extract derive the new requested occurrences first. Carry the original ec
 
 ### LLD-SBX-A01-000420#R04
 
-Reopen the copy identified at the receiving destination. Confirm the full roster and headings before reading the explanations. For every applicable use verify readable words, references, grouping, layout, return route and actual visible meaning with actions enabled and again by static reading. Test expansion and the smallest promised display. Mark missing, inconsistent, truncated, illegible, misplaced and unexamined positions separately. Withhold complete-book assurance if a required use fails. Preserve independently supported readings and the exact scope needing correction.
+Bind each test to a stage, exact member, audience, required reader, applicable settings, evidence term and accessible companions. Before designation independently reopen the completed candidate in an authorized inspection context under the promised conditions. Check the form the intended reader would receive without exposing it to that reader. Require evidence for each mandatory condition. An inspection that cannot establish a required recipient capability leaves the corresponding promise open. A passed candidate test permits further release review only.
+
+After delivery reopen the copy identified at the receiving destination under the actual reading conditions. Reconcile identity, permitted transformations and all companions anew. With no access to the received version leave that reading unestablished. A preparation record cannot substitute for destination evidence. Keep the two findings separately even when independent inspection establishes equal content.
+
+At either stage confirm the full roster and headings before reading the explanations. For every applicable use verify readable words, references, grouping, layout, return route and actual visible meaning with actions enabled and again by static reading. Test expansion and the smallest promised display. Mark missing, inconsistent, truncated, illegible, misplaced and unexamined positions separately. Withhold complete-book assurance if a required use fails. Preserve independently supported readings and the exact scope needing correction.
 
 Bound the number of views, page extents, expanded uses, file sizes and time. One indexed traversal visits each position, association and navigation edge per promised view, plus actual rendering and evidence checks. An interrupted inspection must reopen the same copy or start a separate reading. A new export, changed display promise or revised qualification requires another comparison.
 
@@ -71,3 +75,5 @@ Require four period statements and two geographic ones. Every position needs bot
 ### LLD-SBX-A01-000420#V02
 
 Retain C7 and C9 as B7 and B8 respectively. Both now require residence. B7 needs the missing February explanation and B8 the direct quarterly flow. Require three distinct statements and four uses. Exchange the period assignments. Both positions now fail even if the two geography links still work.
+
+Now approve the correctly associated candidate in a controlled reading and stop before sending it. The candidate can qualify. No destination reading has been established. If the eventual receiver obtains a derivative without the methodology section, retain the successful preparation finding and reject the detached reading of that derivative.

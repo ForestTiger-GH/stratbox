@@ -1,0 +1,27 @@
+# The serving generation at a delegated call · Direct dependencies
+
+The [consuming decision](65-LLD-SBX-A01-000740-Service-at-invocation.md) owns these bindings in the proposed design. Keep current authority, provider readiness and return attribution together. Apply the stated condition to each row on the same edition. Hold the affected use if the condition cannot be established.
+
+## Contents
+
+1. Resolve the participants and constraints for this decision.
+
+## LLD-SBX-A01-000740
+
+| From | To | Relation | When |
+| --- | --- | --- | --- |
+| [LLD-SBX-A01-000740#I01](65-LLD-SBX-A01-000740-Service-at-invocation.md#lld-sbx-a01-000740i01) | [ARC-SBX-A01-000250#P04](../../../04-Architecture/01-Stratbox/04-SDK-and-extension-ports/01-Library-callers-and-adapters.md#arc-sbx-a01-000250p04) | requires a caller-controlled submission to the authorized service | Delegated operation |
+| [LLD-SBX-A01-000740#R01](65-LLD-SBX-A01-000740-Service-at-invocation.md#lld-sbx-a01-000740r01) | [ARC-SBX-A01-000560#P03](../../../04-Architecture/06-Plugins/02-Package-and-activation-boundaries/01-Provider-selection-and-retirement.md#arc-sbx-a01-000560p03) | requires the effective generation, settings and activation interval | Selected supplier |
+| [LLD-SBX-A01-000740#R01](65-LLD-SBX-A01-000740-Service-at-invocation.md#lld-sbx-a01-000740r01) | [ARC-SBX-A01-000530#P01](../../../04-Architecture/06-Plugins/01-Provider-and-consumer-ports/01-Service-capabilities-and-commitments.md#arc-sbx-a01-000530p01) | requires operation-specific readiness on actual arguments | Bound service |
+| [LLD-SBX-A01-000740#R02](65-LLD-SBX-A01-000740-Service-at-invocation.md#lld-sbx-a01-000740r02) | [ARC-SBX-A01-000250#P04](../../../04-Architecture/01-Stratbox/04-SDK-and-extension-ports/01-Library-callers-and-adapters.md#arc-sbx-a01-000250p04) | requires guarded handoff of the allowed portion | Before service use |
+| [LLD-SBX-A01-000740#R02](65-LLD-SBX-A01-000740-Service-at-invocation.md#lld-sbx-a01-000740r02) | [ARC-SBX-A01-000410#P02](../../../04-Architecture/03-Engine/04-Web-and-session-ports/01-Sessions-and-permitted-views.md#arc-sbx-a01-000410p02) | requires current application authority at the actual act | Hosted participant |
+| [LLD-SBX-A01-000740#R02](65-LLD-SBX-A01-000740-Service-at-invocation.md#lld-sbx-a01-000740r02) | [LLD-SBX-A01-000260#R03](../04-Plan-and-value-lifetime/21-LLD-SBX-A01-000260-Execution-capacity.md#lld-sbx-a01-000260r03) | requires enforceable reservations and release terms | Bounded work |
+| [LLD-SBX-A01-000740#R02](65-LLD-SBX-A01-000740-Service-at-invocation.md#lld-sbx-a01-000740r02) | [LLD-SBX-A01-000290#R02](../06-Edition-commit-and-recovery/07-LLD-SBX-A01-000290-Repeating-an-uncertain-change.md#lld-sbx-a01-000290r02) | requires independent effect protection | Possible external change |
+| [LLD-SBX-A01-000740#R02](65-LLD-SBX-A01-000740-Service-at-invocation.md#lld-sbx-a01-000740r02) | [ARC-SBX-A01-000570#P02](../../../04-Architecture/06-Plugins/02-Package-and-activation-boundaries/01-Provider-selection-and-retirement.md#arc-sbx-a01-000570p02) | requires actual provider capacity with correct charging | Service resources |
+| [LLD-SBX-A01-000740#R03](65-LLD-SBX-A01-000740-Service-at-invocation.md#lld-sbx-a01-000740r03) | [ARC-SBX-A01-000530#P03](../../../04-Architecture/06-Plugins/01-Provider-and-consumer-ports/01-Service-capabilities-and-commitments.md#arc-sbx-a01-000530p03) | requires actual representation and feature losses | Drawing, printing or file exchange |
+| [LLD-SBX-A01-000740#R03](65-LLD-SBX-A01-000740-Service-at-invocation.md#lld-sbx-a01-000740r03) | [ARC-SBX-A01-000250#P04](../../../04-Architecture/01-Stratbox/04-SDK-and-extension-ports/01-Library-callers-and-adapters.md#arc-sbx-a01-000250p04) | requires return attribution at the caller | Every supplied result |
+| [LLD-SBX-A01-000740#R04](65-LLD-SBX-A01-000740-Service-at-invocation.md#lld-sbx-a01-000740r04) | [ARC-SBX-A01-000570#P03](../../../04-Architecture/06-Plugins/02-Package-and-activation-boundaries/01-Provider-selection-and-retirement.md#arc-sbx-a01-000570p03) | requires settlement or isolation of residual capacity | Partial acquisition or stop |
+| [LLD-SBX-A01-000740#R04](65-LLD-SBX-A01-000740-Service-at-invocation.md#lld-sbx-a01-000740r04) | [LLD-SBX-A01-000290#R03](../06-Edition-commit-and-recovery/07-LLD-SBX-A01-000290-Repeating-an-uncertain-change.md#lld-sbx-a01-000290r03) | requires history at the original decision point | Lost external reply |
+| [LLD-SBX-A01-000740#R04](65-LLD-SBX-A01-000740-Service-at-invocation.md#lld-sbx-a01-000740r04) | [LLD-SBX-A01-000290#R04](../06-Edition-commit-and-recovery/07-LLD-SBX-A01-000290-Repeating-an-uncertain-change.md#lld-sbx-a01-000290r04) | requires a protected repeat on unchanged intent | Another possible effect |
+| [LLD-SBX-A01-000740#V01](65-LLD-SBX-A01-000740-Service-at-invocation.md#lld-sbx-a01-000740v01) | [ARC-SBX-A01-000560#P03](../../../04-Architecture/06-Plugins/02-Package-and-activation-boundaries/01-Provider-selection-and-retirement.md#arc-sbx-a01-000560p03) | verifies that a reused name cannot supply generation identity | Two switches |
+| [LLD-SBX-A01-000740#V02](65-LLD-SBX-A01-000740-Service-at-invocation.md#lld-sbx-a01-000740v02) | [ARC-SBX-A01-000530#P01](../../../04-Architecture/06-Plugins/01-Provider-and-consumer-ports/01-Service-capabilities-and-commitments.md#arc-sbx-a01-000530p01) | verifies capability independent of activation and a single value | Stream failure |

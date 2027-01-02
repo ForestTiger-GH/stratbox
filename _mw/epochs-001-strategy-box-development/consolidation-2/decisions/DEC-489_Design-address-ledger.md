@@ -145,6 +145,7 @@ Space SBX, series A01. Individual allocations below are issued with the correspo
 | LLD-SBX-A01-000710 | Treatment requirements and precedence | Issued | I01, R01, R02, R03, R04, V01, V02 | [59-LLD-SBX-A01-000710-Treatment-precedence.md](../../../../docs/05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/59-LLD-SBX-A01-000710-Treatment-precedence.md) |
 | LLD-SBX-A01-000720 | One treatment across several outputs | Issued | I01, R01, R02, R03, R04, V01, V02 | [61-LLD-SBX-A01-000720-Joint-treatment.md](../../../../docs/05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/61-LLD-SBX-A01-000720-Joint-treatment.md) |
 | LLD-SBX-A01-000730 | An issued report at the point of use | Issued | I01, R01, R02, R03, R04, R05, V01, V02 | [63-LLD-SBX-A01-000730-Issued-treatment.md](../../../../docs/05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/63-LLD-SBX-A01-000730-Issued-treatment.md) |
+| LLD-SBX-A01-000740 | The serving generation at a delegated call | Issued | I01, R01, R02, R03, R04, V01, V02 | [65-LLD-SBX-A01-000740-Service-at-invocation.md](../../../../docs/05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/65-LLD-SBX-A01-000740-Service-at-invocation.md) |
 
 ## 3. Retirement and succession
 
