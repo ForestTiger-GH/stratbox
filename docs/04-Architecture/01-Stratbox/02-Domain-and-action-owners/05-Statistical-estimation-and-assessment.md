@@ -51,7 +51,7 @@ Read [ZK-01](../../../02-What/01-Stratbox/04-Data-identity-and-reuse/23-Revision
 
 ### ARC-SBX-A01-000140
 
-**Association search.** The search owner can propose and examine an association. Its retained question includes the opportunities examined, selection rule and information already consumed. A pair discovered on those data cannot be presented as independently confirmed by the same search.
+**Association search.** The analytical owner can describe an economic link, measure a named association or select one among alternatives. Retain any earlier inspection that shaped the question. A pair discovered on those data cannot be presented as independently confirmed by the same search.
 
 [Direct dependencies of association search](06-Statistical-estimation-and-assessment-dependencies.md#arc-sbx-a01-000140)
 
@@ -59,25 +59,49 @@ Read [ZK-01](../../../02-What/01-Stratbox/04-Data-identity-and-reuse/23-Revision
 
 [Physical assignment ARC-SBX-A01-000140#M01](../05-Repository-architecture/03-Methods-models-and-execution.md#arc-sbx-a01-000140m01)
 
-**Bind pairs.** Take the two series, shared inputs, transformation, effective dates, lag rule and matching window. Return eligible pairs and exclusions. Compare actual availability at each origin, independently of the date printed on the series.
+**Bind pairs.** Take both histories, effective intervals, calendars, transformation, shared inputs, editions, decision times, lag and matching rule. Return expected and usable pairs, actual support, exclusions and evidence of availability at each origin. Keep the unshifted question and any dependence introduced by overlapping bases. A fitted input filter must qualify on its own evidence before applying that same filter to the response.
 
-Read [XA-01](../../../02-What/01-Stratbox/01-Statistical-objects/44-Economic-links-between-indicators.md#1-is-this-the-same-quantity) with [Finding an economic connection](../../../03-How/01-Stratbox/01-Discovery-and-preparation/32-Finding-an-economic-connection.md) · [Tracing shared inputs before comparison](../../../03-How/01-Stratbox/03-Interpretation-and-alignment/28-Tracing-shared-inputs-before-comparison.md) · [Pairing dates and return intervals](../../../03-How/01-Stratbox/03-Interpretation-and-alignment/29-Pairing-dates-and-return-intervals.md) · [Calculating linear and rank correlations](../../../03-How/01-Stratbox/04-Integration-and-calculation/47-Calculating-linear-and-rank-correlations.md) · [Checking common patterns and controls](../../../03-How/01-Stratbox/04-Integration-and-calculation/48-Checking-common-patterns-and-controls.md) · [Checking lags against release time](../../../03-How/01-Stratbox/04-Integration-and-calculation/49-Checking-lags-against-release-time.md).
+Read [XC-01](../../../02-What/01-Stratbox/04-Data-identity-and-reuse/25-Pairs-of-dates-and-return-intervals.md#1-what-defines-a-pair) with [Pairing dates and return intervals](../../../03-How/01-Stratbox/03-Interpretation-and-alignment/29-Pairing-dates-and-return-intervals.md) · [Checking lags against release time](../../../03-How/01-Stratbox/04-Integration-and-calculation/49-Checking-lags-against-release-time.md).
 
 #### ARC-SBX-A01-000140#P02
 
 [Physical assignment ARC-SBX-A01-000140#M02](../05-Repository-architecture/03-Methods-models-and-execution.md#arc-sbx-a01-000140m02)
 
-**Select and challenge.** Bind the candidate set, search budget, comparisons, evidence used and any reserved dates. Account for all eligible candidates and the selection actually made. Withhold an independent confirmation when the proposed test has already influenced selection.
+**Select and challenge.** Bind the allowed alternatives, earlier inspections, budget, rankings, tie and stop rules and reserved dates. Account for all candidates, failures and the selection actually made. For a prespecified confirmation decide whether the evidence is unused and the frozen direction, size and stability conditions hold. Keep this decision separate from the probability assigned to a search.
 
-Read [XG-01](../../../02-What/01-Stratbox/03-Operation-contracts/25-Searching-for-related-indicators.md#1-what-can-be-considered) with [Searching for related indicators within a fixed budget](../../../03-How/01-Stratbox/01-Discovery-and-preparation/33-Searching-for-related-indicators.md) · [Checking uncertainty after a search](../../../03-How/01-Stratbox/08-Recipient-verification/19-Checking-uncertainty-after-a-search.md) · [Checking a selected relationship on unused dates](../../../03-How/01-Stratbox/08-Recipient-verification/20-Confirming-a-selected-relationship.md).
+Read [XG-01](../../../02-What/01-Stratbox/03-Operation-contracts/25-Searching-for-related-indicators.md#1-what-can-be-considered) with [Searching for related indicators within a fixed budget](../../../03-How/01-Stratbox/01-Discovery-and-preparation/33-Searching-for-related-indicators.md) · [Checking a selected relationship on unused dates](../../../03-How/01-Stratbox/08-Recipient-verification/20-Confirming-a-selected-relationship.md).
 
 #### ARC-SBX-A01-000140#P03
 
 [Physical assignment ARC-SBX-A01-000140#M03](../05-Repository-architecture/03-Methods-models-and-execution.md#arc-sbx-a01-000140m03)
 
-**Release context.** Compare a prediction with its feasible baseline, preserving original support, failures and rank. Return the permitted description, limitations and quotation evidence. A subsequent winner on surviving dates does not replace the original choice.
+**Release context.** Compare a prediction with its feasible baseline, preserving original support, failures and rank. Resolve any claim against the actual statistic, selection, uncertainty, control history and audience. Return the supported description, limitations and quotation evidence. Reopen affected statements after revisions or changes in permitted peers. A subsequent winner on surviving dates does not replace the original choice.
 
 Read [XJ-01](../../../02-What/01-Stratbox/01-Statistical-objects/50-Predictive-value-against-a-baseline.md#1-which-decision-is-being-evaluated) with [Comparing predictions with a feasible baseline](../../../03-How/01-Stratbox/04-Integration-and-calculation/50-Comparing-predictions-with-a-feasible-baseline.md) · [Reopening a comparison after the peer group changes](../../../03-How/01-Stratbox/07-Monitoring-and-recovery/21-Reopening-a-comparison-and-its-rank.md) · [Presenting context for a number](../../../03-How/01-Stratbox/06-Edition-and-delivery/26-Presenting-context-for-a-number.md) · [Quoting a statistical relationship in a briefing](../../../03-How/01-Stratbox/06-Edition-and-delivery/27-Quoting-a-statistical-relationship.md).
+
+#### ARC-SBX-A01-000140#P04
+
+[Physical assignment ARC-SBX-A01-000140#M04](../05-Repository-architecture/03-Methods-models-and-execution.md#arc-sbx-a01-000140m04)
+
+**Measure association.** Take the named comparison on a fixed set of eligible pairs, with support limits, tie rule, transformations and control terms. Return linear or rank correlation, the variation and counts behind it, or a specific undefined or unresolved outcome. Compare known components, fitted residuals, influential observations and overlapping windows on their declared populations. Fitting the controls and interpreting the resulting association are separate decisions.
+
+Read [XD-01](../../../02-What/01-Stratbox/01-Statistical-objects/46-Correlation-of-levels-changes-and-ranks.md#1-which-two-quantities-move) with [Calculating linear and rank correlations](../../../03-How/01-Stratbox/04-Integration-and-calculation/47-Calculating-linear-and-rank-correlations.md) · [Checking common patterns and controls](../../../03-How/01-Stratbox/04-Integration-and-calculation/48-Checking-common-patterns-and-controls.md).
+
+#### ARC-SBX-A01-000140#P05
+
+[Physical assignment ARC-SBX-A01-000140#M05](../05-Repository-architecture/03-Methods-models-and-execution.md#arc-sbx-a01-000140m05)
+
+**Establish a connection.** Take one selected quantity, allowed inventory, period, definitions and intended use. Resolve aliases, parts, counterparts, peers and common inputs with direction, time limits, provenance and unresolved terms. Return supported links and permitted exclusions even without a paired sample. Before proposing comparison with the rest, establish an eligible partition and assess combined disclosure. Distinguish an exhausted lookup from an interrupted one within the allowed scope.
+
+Read [XA-01](../../../02-What/01-Stratbox/01-Statistical-objects/44-Economic-links-between-indicators.md#1-is-this-the-same-quantity) with [Finding an economic connection](../../../03-How/01-Stratbox/01-Discovery-and-preparation/32-Finding-an-economic-connection.md) · [Tracing shared inputs before comparison](../../../03-How/01-Stratbox/03-Interpretation-and-alignment/28-Tracing-shared-inputs-before-comparison.md).
+
+#### ARC-SBX-A01-000140#P06
+
+[Physical assignment ARC-SBX-A01-000140#M06](../05-Repository-architecture/03-Methods-models-and-execution.md#arc-sbx-a01-000140m06)
+
+**Assess uncertainty.** Take the claim, statistic, assumptions, support, reference rule and error criterion. For selected comparisons require the effective family and the complete choice procedure. Assess dependence, reference repetitions, ties, error control and adequacy. Return the supported range, probability or restriction with the scope it covers. A fixed-pair assessment can proceed without a search. An incomplete reference exercise cannot qualify as the planned one.
+
+Read [XH-01](../../../02-What/01-Stratbox/01-Statistical-objects/49-Uncertainty-after-a-search.md#1-which-event-needs-a-probability) with [Checking uncertainty after a search](../../../03-How/01-Stratbox/08-Recipient-verification/19-Checking-uncertainty-after-a-search.md).
 
 ### ARC-SBX-A01-000150
 
@@ -112,6 +136,8 @@ Read [VO-01](../../../02-What/01-Stratbox/04-Data-identity-and-reuse/28-Reusing-
 ## 3. Failure and recovery test
 
 Keep the fitted values and replace a future factor by a later observation available only after the forecast. Reopen the assessment even if the numerical prediction agrees. In another run keep the inputs but return the raw series with no estimate. Withhold an adjustment claim.
+
+For one review keep all five pairs (1, 4), (2, 3), (3, 2), (4, 1) and (5, 11). The positive linear result and the zero rank result belong to the same support. Remove just the last pair on an expressly restricted scope and both results are −1. A chart can motivate that restriction. Preserve the full result and the fact of prior inspection. If a later reference exercise stops early, keep the descriptive comparison and the open inference distinct. Reusing an old rank after a change of permitted peers requires a new assessment.
 
 ## 4. Permitted variation
 

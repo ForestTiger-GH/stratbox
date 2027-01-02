@@ -176,7 +176,7 @@ Compare origins and separate revisions from refits or changed methods. Limit the
 
 **Bind pairs.** `models/association/pairs.py`
 
-Admit matched pairs at their actual information dates with the prescribed lag, transformation and exclusions.
+Admit matched pairs at their actual information dates with the prescribed lag, transformation and exclusions. Recover joint closes, prior bases and support lost to each requested filter. Return the positions in both the intended and the used sample.
 
 [Contract ARC-SBX-A01-000140#P01](../02-Domain-and-action-owners/05-Statistical-estimation-and-assessment.md#arc-sbx-a01-000140p01)
 
@@ -186,7 +186,7 @@ Admit matched pairs at their actual information dates with the prescribed lag, t
 
 **Select and challenge.** `models/association/search.py`
 
-Account for examined candidates and selection evidence under the budget. Reject an independence claim on reused evidence.
+Account for examined candidates and selection evidence under the budget. Reject an independence claim on reused evidence. Freeze the selected question and check prospective confirmation on its actual support. A simulated repetition of selection cannot consume a live reservation.
 
 [Contract ARC-SBX-A01-000140#P02](../02-Domain-and-action-owners/05-Statistical-estimation-and-assessment.md#arc-sbx-a01-000140p02)
 
@@ -196,9 +196,33 @@ Account for examined candidates and selection evidence under the budget. Reject 
 
 **Release context.** `models/association/context.py`
 
-Preserve the original ranking and feasible baseline. Limit the quotation when failures or selective evaluation alter the apparent lead.
+Preserve the original ranking and feasible baseline. Limit the quotation when failures or selective evaluation alter the apparent lead. Reassess the wording and disclosure on an edited or detached view. Leave delivery and correction authority with the issue owner.
 
 [Contract ARC-SBX-A01-000140#P03](../02-Domain-and-action-owners/05-Statistical-estimation-and-assessment.md#arc-sbx-a01-000140p03)
+
+#### ARC-SBX-A01-000140#M04
+
+**Measure association.** `models/association/coefficients.py`
+
+Calculate Pearson and Spearman coefficients on the used pairs. Recompute ranks after exclusions. Consume eligible fit evidence for a partial correlation, identify a constant residual and preserve the original comparison alongside a sensitivity check. Return numerical support without certifying a search or issuing a prediction.
+
+[Contract ARC-SBX-A01-000140#P04](../02-Domain-and-action-owners/05-Statistical-estimation-and-assessment.md#arc-sbx-a01-000140p04)
+
+#### ARC-SBX-A01-000140#M05
+
+**Establish a connection.** `models/association/relations.py`
+
+Trace a quantity to its operands and back to the uses in scope. Check counterpart constraints, shared construction, overlap, expiry and permission. Preserve incomplete accounts and unknown dependence. A measured example may illustrate a link only through a separately qualified calculation.
+
+[Contract ARC-SBX-A01-000140#P05](../02-Domain-and-action-owners/05-Statistical-estimation-and-assessment.md#arc-sbx-a01-000140p05)
+
+#### ARC-SBX-A01-000140#M06
+
+**Assess uncertainty.** `models/association/uncertainty.py`
+
+Qualify fixed and selected comparisons under the declared reference assumptions. Account for block support, selection repeated within a reference draw, extreme values and unresolved repetitions. Keep the observed search immutable. Return the scope of any inference to the claim owner.
+
+[Contract ARC-SBX-A01-000140#P06](../02-Domain-and-action-owners/05-Statistical-estimation-and-assessment.md#arc-sbx-a01-000140p06)
 
 ### Regression and prediction
 
@@ -320,4 +344,6 @@ Compare both histories before reconciling values. Qualify the result with untest
 
 The present action families help users describe different questions. Treating their count as physical executions would charge twice for a shared read and could cancel one user's work on another's withdrawal. In `tests/planning/test_shared_interest.py` distinguish one executed read with two qualifications from a requested independent repeat. In `tests/execution/test_effect_loss.py` close the worker between possible placement and reply. The effect remains open while unused capacity can be released.
 
-Use `tests/methods/test_collection.py` for statement-body, missing-list, duplicate and succession checks in both source and installed forms. Use `tests/models/test_origin_cut.py` for an apparently successful model based on unavailable future evidence. A solver change is bounded by the controlling assessment, resource envelope and reference cases. A different sample, historical method or independence claim requires a new decision.
+Use `tests/methods/test_collection.py` for statement-body, missing-list, duplicate and succession checks in both source and installed forms. Use `tests/models/test_origin_cut.py` for an apparently successful model based on unavailable future evidence. At `tests/models/test_association.py` require a documented counterpart without a second history, unequal statistics on identical pairs, a constant residual and a selected maximum with a tied reference value. Interrupt evaluation after selection. No partial run can overwrite the original population or confirm its own winner.
+
+A solver change is bounded by the controlling assessment, resource envelope and reference cases. A different sample, historical method or independence claim requires a new decision.
