@@ -56,6 +56,8 @@ Resolve accessible commands, choice, input and consequence. Invalidate confirmat
 
 [Contract ARC-SBX-A01-000450#P01](../02-Presentation-and-application-ports/01-Windows-interaction-and-evidence.md#arc-sbx-a01-000450p01)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-002770#R01](../../../05-LLD/01-Stratbox/05-Selective-recomputation/87-LLD-SBX-A01-002770-Inspection-intent.md#lld-sbx-a01-002770r01)
+
 #### ARC-SBX-A01-000450#M02
 
 **Dispatch.** `interaction/dispatch.py`
@@ -63,6 +65,8 @@ Resolve accessible commands, choice, input and consequence. Invalidate confirmat
 Bind the confirmed intent to one active session. Check user, workspace, case, input and view before applying any response on the interface thread.
 
 [Contract ARC-SBX-A01-000450#P02](../02-Presentation-and-application-ports/01-Windows-interaction-and-evidence.md#arc-sbx-a01-000450p02)
+
+**Detailed decisions (derived).** [LLD-SBX-A01-002770#R03](../../../05-LLD/01-Stratbox/05-Selective-recomputation/87-LLD-SBX-A01-002770-Inspection-intent.md#lld-sbx-a01-002770r03)
 
 #### ARC-SBX-A01-000450#M03
 
@@ -101,6 +105,8 @@ Relate marks and reduced intervals to original dates, fitted positions and gaps.
 Preserve selected row, unit, warning, focus and next action under changes of size, contrast, input mode or motion.
 
 [Contract ARC-SBX-A01-000460#P03](../02-Presentation-and-application-ports/01-Windows-interaction-and-evidence.md#arc-sbx-a01-000460p03)
+
+**Detailed decisions (derived).** [LLD-SBX-A01-002780#R02](../../../05-LLD/01-Stratbox/05-Selective-recomputation/89-LLD-SBX-A01-002780-Equivalent-readings.md#lld-sbx-a01-002780r02)
 
 ### Windows document editor
 

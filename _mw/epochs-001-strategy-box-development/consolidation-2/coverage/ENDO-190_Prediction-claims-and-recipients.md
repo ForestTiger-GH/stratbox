@@ -1,0 +1,23 @@
+# Which performance claim survives a change of decision, competitor or copy?
+
+Work 41 contribution on 54e42ee6. Resolve the remainder of 15-05 in coverage/ENDO-132,133 and 187 with XJ–XM under DEC-403, How 01/04/50, 01/07/21 and 01/06/26–27 under DEC-486 and 000140 P03 under DEC-506. Retain the distinct reader-quality question at 000360 for UK and the statistical selection and confirmation in coverage/ENDO-189. Use the actual audience, eligibility, timing, display and placement conditions for direct, mediated and detached readings. Check the analyst, challenger, sender and recipient separately. Fictional examples and static paths only.
+
+## 1. Score the decision it was possible to make
+
+XJ-01–02 to 002690, 03–04 to 002700, 05–06 to 002710, 07–08 to 002720. Use 000150 P02 on the qualified outcomes, 000300 for a Forecast assessment and 000330 for standing. Preserve the declared sign across different conventions. In particular 000680 R03 uses observation less prediction. The illustrative scoring profile in 002710 uses prediction less observation. Require identification and conversion before any signed comparison. Check a factor arriving on 20 March and an error arriving on 6 March against the 5 March decision. Neither is usable then.
+
+On shared decisions the baseline errors 2 and 4 average three against one. On all three with final baseline error 12 the strategy using a timely fallback gives 14 against 18. A charge of 16 instead ties. At that charge enumerate all eight decision subsets for gains 1, 3 and −4. The empty subset has no mean. Three favour the candidate, three favour the baseline and only the complete set ties. Preserve original horizon, coverage and loss policy. A revised outcome can reverse a preference while leaving both projections unchanged.
+
+## 2. Restore the claim within scope
+
+XK-01–02 to 002730, 03–04 and 07–08 to 002740, 05–06 to 002750. Reuse 000040 P04 on revisions. Changing 160 to 170 between cumulative values 100 and 250 reverses the effects of ten on adjacent increments, leaving 150 unchanged. Distinguish a new stronger competitor from a new representation. Check 000350 R03–04 on a saved selection.
+
+As a visibility challenge take five strictly ordered competitors on fixed support. Independently vary two permission sets over all 32 masks each. In 243 of 1,024 cases there is no shared candidate, matching three nonshared states at each position. In 341 both sets have the same first candidate. In the remaining 440 there is a shared candidate but the two leading identities differ. Even an exact score attached to a shared identity cannot transfer the earlier order. A common date mask controlled by a now hidden candidate can affect the visible score itself.
+
+## 3. Preserve the actual reading
+
+XL-01–04 to 002760, 05–06 to 002770 and 07–08 to 002780. Restore both bases of October 104 and the two movements +4 percent and −20 percent. Refuse an unsupported complete quarter. Keep the masked gap, provisional seasonal status and signed unit. Challenge a late return after A, B and A again. Fifty visits to a point entail no additional calculation order. Check direct notebook use, the host, Windows, web, mobile, workbook and bounded machine reply. Require actual reader evidence for any usability advantage.
+
+XM-01–04 to 002790, 05–06 to 002800 and 07–08 to 002810. Use 000210 P02 for the actual copy. Two amounts rising in the same month need their own earlier observations. A positive overall coefficient can coexist with opposite last movements. A cropped superlative missing its examined scope fails. A prior fixed-list leader can survive historically when another current candidate wins. If that candidate was wrongly excluded in the original review the earlier words need correction. Track prior delivery independently of replacement.
+
+The combined question includes eight procedures, 64 duty positions and 32 actions. It now has 27 proposed mechanisms, 348 direct facts and 111 physical declarations. The four owning ports and targets of all thirteen outgoing conditions are represented. The 38 incoming and 93 outgoing uses across the question boundary remain part of the composed assessment. The joint 281 design proposals have 1,987 members and 4,348 direct facts. The omission, condition and target challenges cover the direct set. All 2,039 internal requirements resolve in 17 rounds. The 1,056 physical declarations agree with the exact reverse uses. All 1,684 documents and 27,294 links resolve, retaining target access without Science. Author checks only. Reopen on changed information, loss, coverage, scope, decision, grant, representation or delivery evidence.

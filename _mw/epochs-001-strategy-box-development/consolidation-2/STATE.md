@@ -2,8 +2,8 @@
 
 - Status ACTIVE
 - Stage LLD
-- Phase Search and statistical confirmation
-- Subject 15-05 XG through XI with UK retained, 268 proposals through 002680
+- Phase Predictive value and recipient evidence
+- Subject 15-05 including UK through 002810 with 281 proposed mechanisms
 - Work 41, LOW_LEVEL_DESIGN_FORMATION
 - Practice Systems Engineering & Design
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, R29 in SRC-047 and 048, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 050.
@@ -28,11 +28,11 @@ DEC-489 owns the issued address ledger. Keep VRF-427 and its correction under VR
 
 Coverage/ENDO-132–133 own the 104 questions in 27 homes and participant challenges. Keep coverage/ENDO-134–146, DEC-492–493 and the distinction between assessing and admitting a join. Coverage/ENDO-152 and verification/EVD-086 under DEC-498 bind the first 36 retrospectively. Continue with direct realization declarations and exact reverse links.
 
-Coverage/ENDO-153–160, DEC-499 and verification/EVD-087 retain the delivery and optional service contributions. Preserve VRF-432–435, DEC-500–503, coverage/ENDO-161,165 and verification/EVD-088–089. The 958bc6d0 allocation precedes DEC-506. Coverage/ENDO-162–164,166–178 and verification/EVD-090–091 cover the source questions, the agribusiness correction and national evidence. DEC-504 reconciles the 153 proposals as formation. Keep the 15-05 distinction between UK and the statistical evaluation questions. Coverage/ENDO-179–183 apply 13-02–06 to calendars, growth, precision, panel duties, rates, contributions, revaluation, comparisons and revision effects. Coverage/ENDO-184 adds 14-05 on personal definitions, bounded expressions, transfer, shared acceptance and corrections. Coverage/ENDO-185 adds 13-07 for seasonal design, exposure and aggregation. Coverage/ENDO-186 adds 15-04 on returns, review, revisions, issue and correction. VRF-436 under DEC-505 reopens the assignment for economic connections and measured association in 13-08 and its evidence in 15-05. Coverage/ENDO-187 at 1c38dd78 passes the return under verification/EVD-092 and VRF-437. DEC-506 admits the amended Architecture with 175 port assignments and 438 facts for detailed design. Coverage/ENDO-188 adds 13-08 for economic connections, actual pairs, coefficients and controls. Coverage/ENDO-189 adds XG, XH and XI at 15-05 including the distinct balanced-panel counts. XJ–XM remain. Total 268 proposals.
+Coverage/ENDO-153–160, DEC-499 and verification/EVD-087 retain the delivery and optional service contributions. Preserve VRF-432–435, DEC-500–503, coverage/ENDO-161,165 and verification/EVD-088–089. The 958bc6d0 allocation precedes DEC-506. Coverage/ENDO-162–164,166–178 and verification/EVD-090–091 cover the source questions, the agribusiness correction and national evidence. DEC-504 reconciles the 153 proposals as formation. Keep the 15-05 distinction between UK and the statistical evaluation questions. Coverage/ENDO-179–183 apply 13-02–06 to calendars, growth, precision, panel duties, rates, contributions, revaluation, comparisons and revision effects. Coverage/ENDO-184 adds 14-05 on personal definitions, bounded expressions, transfer, shared acceptance and corrections. Coverage/ENDO-185 adds 13-07 for seasonal design, exposure and aggregation. Coverage/ENDO-186 adds 15-04 on returns, review, revisions, issue and correction. VRF-436 under DEC-505 reopens the assignment for economic connections and measured association in 13-08 and its evidence in 15-05. Coverage/ENDO-187 at 1c38dd78 passes the return under verification/EVD-092 and VRF-437. DEC-506 admits the amended Architecture with 175 port assignments and 438 facts for detailed design. Coverage/ENDO-188 adds 13-08 for economic connections, actual pairs, coefficients and controls. Coverage/ENDO-189 adds XG, XH and XI at 15-05 including the distinct balanced-panel counts. Coverage/ENDO-190 adds XJ–XM and reconciles the 15-05 question including UK. Total 281 proposals.
 
 ## Next action
 
-Continue 41 at 15-05 with XJ–XM under 349–352 and 000140 P03. Require 000150 P02, 000210 P02 and 000040 P04 with the applicable selection, inference and recipient conditions. Reconcile all of 15-05 including UK, then 13-09 and 13-10.
+Continue 41 at 13-09 under VA–VD and VG–VJ, How 353–358 and 000150 P01 with 000020 P03. Keep actual sample, rank, units, uncertainty and training fit separate. Then 13-10 and reconcile the Stratbox subject under 04.
 
 ## Open routes
 

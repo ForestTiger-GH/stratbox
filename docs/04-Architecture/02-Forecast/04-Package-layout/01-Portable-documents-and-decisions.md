@@ -162,7 +162,7 @@ Match outcome and forecast, freeze loss direction and horizon, and account for u
 
 [Contract ARC-SBX-A01-000300#P02](../02-Document-and-calculation-owners/01-Forecast-documents-and-quantities.md#arc-sbx-a01-000300p02)
 
-**Detailed decisions (derived).** [LLD-SBX-A01-001780#R03](../../../05-LLD/01-Stratbox/03-Period-and-unit-rules/51-LLD-SBX-A01-001780-Panel-reassessment.md#lld-sbx-a01-001780r03) · [LLD-SBX-A01-002090#R04](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/45-LLD-SBX-A01-002090-Statement-support.md#lld-sbx-a01-002090r04) · [LLD-SBX-A01-002370#R04](../../../05-LLD/01-Stratbox/05-Selective-recomputation/41-LLD-SBX-A01-002370-Adjusted-evidence.md#lld-sbx-a01-002370r04)
+**Detailed decisions (derived).** [LLD-SBX-A01-001780#R03](../../../05-LLD/01-Stratbox/03-Period-and-unit-rules/51-LLD-SBX-A01-001780-Panel-reassessment.md#lld-sbx-a01-001780r03) · [LLD-SBX-A01-002090#R04](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/45-LLD-SBX-A01-002090-Statement-support.md#lld-sbx-a01-002090r04) · [LLD-SBX-A01-002370#R04](../../../05-LLD/01-Stratbox/05-Selective-recomputation/41-LLD-SBX-A01-002370-Adjusted-evidence.md#lld-sbx-a01-002370r04) · [LLD-SBX-A01-002710#R01](../../../05-LLD/01-Stratbox/05-Selective-recomputation/75-LLD-SBX-A01-002710-Missed-decision.md#lld-sbx-a01-002710r01) · [LLD-SBX-A01-002720#R03](../../../05-LLD/01-Stratbox/05-Selective-recomputation/77-LLD-SBX-A01-002720-Predictive-gain.md#lld-sbx-a01-002720r03)
 
 #### ARC-SBX-A01-000300#M03
 
@@ -171,6 +171,8 @@ Match outcome and forecast, freeze loss direction and horizon, and account for u
 Rebuild the usable comparison history at the decision time. Exclude an error that became known later.
 
 [Contract ARC-SBX-A01-000300#P03](../02-Document-and-calculation-owners/01-Forecast-documents-and-quantities.md#arc-sbx-a01-000300p03)
+
+**Detailed decisions (derived).** [LLD-SBX-A01-002700#R02](../../../05-LLD/01-Stratbox/05-Selective-recomputation/73-LLD-SBX-A01-002700-Origin-evidence.md#lld-sbx-a01-002700r02)
 
 ### Contributor combination
 
@@ -257,6 +259,8 @@ Select the actual starting version and comparison baseline. Carry supported entr
 Recover the effective decision chain and unresolved earlier work. A repeated amount in a new round cannot discharge an old assignment.
 
 [Contract ARC-SBX-A01-000330#P03](../03-Revision-and-collaboration-ports/01-Revision-review-and-distribution.md#arc-sbx-a01-000330p03)
+
+**Detailed decisions (derived).** [LLD-SBX-A01-002720#R03](../../../05-LLD/01-Stratbox/05-Selective-recomputation/77-LLD-SBX-A01-002720-Predictive-gain.md#lld-sbx-a01-002720r03)
 
 ### Circulation manager
 
