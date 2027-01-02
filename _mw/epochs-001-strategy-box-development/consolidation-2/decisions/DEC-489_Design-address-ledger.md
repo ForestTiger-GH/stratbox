@@ -200,6 +200,14 @@ Space SBX, series A01. Individual allocations below are issued with the correspo
 | LLD-SBX-A01-001260 | Selecting a fiscal attachment and revision | Issued | I01, R01, R02, R03, R04, V01, V02 | [109-LLD-SBX-A01-001260-Fiscal-selection.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/109-LLD-SBX-A01-001260-Fiscal-selection.md) |
 | LLD-SBX-A01-001270 | Budget line identity and annual eligibility | Issued | I01, R01, R02, R03, R04, V01, V02 | [111-LLD-SBX-A01-001270-Budget-roles.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/111-LLD-SBX-A01-001270-Budget-roles.md) |
 | LLD-SBX-A01-001280 | Fund movement positions and boundary checks | Issued | I01, R01, R02, R03, R04, V01, V02 | [113-LLD-SBX-A01-001280-Fund-positions.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/113-LLD-SBX-A01-001280-Fund-positions.md) |
+| LLD-SBX-A01-001290 | Fund documents and converted deposits | Issued | I01, R01, R02, R03, R04, V01, V02 | [115-LLD-SBX-A01-001290-Fund-documents.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/115-LLD-SBX-A01-001290-Fund-documents.md) |
+| LLD-SBX-A01-001300 | Reported budget balances and precision | Issued | I01, R01, R02, R03, R04, V01, V02 | [117-LLD-SBX-A01-001300-Budget-balances.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/117-LLD-SBX-A01-001300-Budget-balances.md) |
+| LLD-SBX-A01-001310 | Comparable fiscal releases | Issued | I01, R01, R02, R03, R04, V01, V02 | [119-LLD-SBX-A01-001310-Fiscal-pairs.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/119-LLD-SBX-A01-001310-Fiscal-pairs.md) |
+| LLD-SBX-A01-001320 | Budget increments on a common basis | Issued | I01, R01, R02, R03, R04, V01, V02 | [121-LLD-SBX-A01-001320-Fiscal-increments.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/121-LLD-SBX-A01-001320-Fiscal-increments.md) |
+| LLD-SBX-A01-001330 | Annual fiscal changes and signed ratios | Issued | I01, R01, R02, R03, R04, V01, V02 | [123-LLD-SBX-A01-001330-Fiscal-ratios.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/123-LLD-SBX-A01-001330-Fiscal-ratios.md) |
+| LLD-SBX-A01-001340 | Fund residual, change and activity | Issued | I01, R01, R02, R03, R04, V01, V02 | [125-LLD-SBX-A01-001340-Fund-residual.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/125-LLD-SBX-A01-001340-Fund-residual.md) |
+| LLD-SBX-A01-001350 | Fiscal records after projection | Issued | I01, R01, R02, R03, R04, V01, V02 | [127-LLD-SBX-A01-001350-Fiscal-records.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/127-LLD-SBX-A01-001350-Fiscal-records.md) |
+| LLD-SBX-A01-001360 | Fiscal overviews and national book acceptance | Issued | I01, R01, R02, R03, R04, V01, V02 | [129-LLD-SBX-A01-001360-Fiscal-delivery.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/129-LLD-SBX-A01-001360-Fiscal-delivery.md) |
 
 ## 3. Retirement and succession
 

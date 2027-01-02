@@ -1,0 +1,32 @@
+# Fiscal overviews and national book acceptance · Direct dependencies
+
+The [consuming decision](129-LLD-SBX-A01-001360-Fiscal-delivery.md) owns these bindings in the proposed design. Machine overviews, national headings and delivery. Apply the stated condition to each row on the same edition. Hold the affected use if the condition cannot be established.
+
+## Contents
+
+1. Resolve the participants and constraints for this decision.
+
+## LLD-SBX-A01-001360
+
+| From | To | Relation | When |
+| --- | --- | --- | --- |
+| [LLD-SBX-A01-001360#I01](129-LLD-SBX-A01-001360-Fiscal-delivery.md#lld-sbx-a01-001360i01) | [ARC-SBX-A01-000080#P03](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000080p03) | requires the independent product roster and interpretation | Fiscal return |
+| [LLD-SBX-A01-001360#R01](129-LLD-SBX-A01-001360-Fiscal-delivery.md#lld-sbx-a01-001360r01) | [LLD-SBX-A01-001350#R04](127-LLD-SBX-A01-001350-Fiscal-records.md#lld-sbx-a01-001350r04) | requires the actual detached roles, evidence and surviving uses | Machine overview |
+| [LLD-SBX-A01-001360#R01](129-LLD-SBX-A01-001360-Fiscal-delivery.md#lld-sbx-a01-001360r01) | [ARC-SBX-A01-000020#P02](../../../04-Architecture/01-Stratbox/01-Library-boundaries/01-Analytical-requests-and-values.md#arc-sbx-a01-000020p02) | requires preserved evidence for each returned fiscal line | Report |
+| [LLD-SBX-A01-001360#R02](129-LLD-SBX-A01-001360-Fiscal-delivery.md#lld-sbx-a01-001360r02) | [LLD-SBX-A01-001300#R01](117-LLD-SBX-A01-001300-Budget-balances.md#lld-sbx-a01-001300r01) | requires one reported headline triple | Budget overview |
+| [LLD-SBX-A01-001360#R02](129-LLD-SBX-A01-001360-Fiscal-delivery.md#lld-sbx-a01-001360r02) | [LLD-SBX-A01-001300#R02](117-LLD-SBX-A01-001300-Budget-balances.md#lld-sbx-a01-001300r02) | requires the separate signed balance assessment | Budget reconciliation |
+| [LLD-SBX-A01-001360#R02](129-LLD-SBX-A01-001360-Fiscal-delivery.md#lld-sbx-a01-001360r02) | [LLD-SBX-A01-001320#R03](121-LLD-SBX-A01-001320-Fiscal-increments.md#lld-sbx-a01-001320r03) | requires qualified increments and their actual extent | Additional flows |
+| [LLD-SBX-A01-001360#R02](129-LLD-SBX-A01-001360-Fiscal-delivery.md#lld-sbx-a01-001360r02) | [LLD-SBX-A01-001340#R01](125-LLD-SBX-A01-001340-Fund-residual.md#lld-sbx-a01-001340r01) | requires the residual on the actual source pair | Fund overview |
+| [LLD-SBX-A01-001360#R02](129-LLD-SBX-A01-001360-Fiscal-delivery.md#lld-sbx-a01-001360r02) | [ARC-SBX-A01-000080#P02](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000080p02) | requires the applicable fiscal calculations and allowances | Derived positions |
+| [LLD-SBX-A01-001360#R03](129-LLD-SBX-A01-001360-Fiscal-delivery.md#lld-sbx-a01-001360r03) | [LLD-SBX-A01-001270#R02](111-LLD-SBX-A01-001270-Budget-roles.md#lld-sbx-a01-001270r02) | requires actual headlines from the three perimeters | National finance |
+| [LLD-SBX-A01-001360#R03](129-LLD-SBX-A01-001360-Fiscal-delivery.md#lld-sbx-a01-001360r03) | [LLD-SBX-A01-001310#R02](119-LLD-SBX-A01-001310-Fiscal-pairs.md#lld-sbx-a01-001310r02) | requires the complete expected pair population | Requested cross-cadence comparison |
+| [LLD-SBX-A01-001360#R03](129-LLD-SBX-A01-001360-Fiscal-delivery.md#lld-sbx-a01-001360r03) | [ARC-SBX-A01-000080#P03](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000080p03) | requires the nine native positions and applicable time captions | National block |
+| [LLD-SBX-A01-001360#R03](129-LLD-SBX-A01-001360-Fiscal-delivery.md#lld-sbx-a01-001360r03) | [ARC-SBX-A01-000200#P02](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000200p02) | requires the actual frequency grid and contents correspondence | National assembly |
+| [LLD-SBX-A01-001360#R03](129-LLD-SBX-A01-001360-Fiscal-delivery.md#lld-sbx-a01-001360r03) | [ARC-SBX-A01-000200#P03](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000200p03) | requires the reading of the final headings, issuer and time basis | Delivered workbook |
+| [LLD-SBX-A01-001360#R04](129-LLD-SBX-A01-001360-Fiscal-delivery.md#lld-sbx-a01-001360r04) | [LLD-SBX-A01-000450#R02](../06-Edition-commit-and-recovery/11-LLD-SBX-A01-000450-Workbook-set-replacement.md#lld-sbx-a01-000450r02) | requires the actual group designation decision | Shared edition |
+| [LLD-SBX-A01-001360#R04](129-LLD-SBX-A01-001360-Fiscal-delivery.md#lld-sbx-a01-001360r04) | [LLD-SBX-A01-000460#R02](../06-Edition-commit-and-recovery/13-LLD-SBX-A01-000460-Release-receipts.md#lld-sbx-a01-000460r02) | requires observed receipt for the promised stage | Handover |
+| [LLD-SBX-A01-001360#R04](129-LLD-SBX-A01-001360-Fiscal-delivery.md#lld-sbx-a01-001360r04) | [LLD-SBX-A01-000290#R03](../06-Edition-commit-and-recovery/07-LLD-SBX-A01-000290-Repeating-an-uncertain-change.md#lld-sbx-a01-000290r03) | requires history of the original effect | Uncertain delivery |
+| [LLD-SBX-A01-001360#R04](129-LLD-SBX-A01-001360-Fiscal-delivery.md#lld-sbx-a01-001360r04) | [LLD-SBX-A01-000060#R02](../05-Selective-recomputation/05-LLD-SBX-A01-000060-Correction-impact.md#lld-sbx-a01-000060r02) | requires the affected controls, calculations and uses | Correction |
+| [LLD-SBX-A01-001360#R04](129-LLD-SBX-A01-001360-Fiscal-delivery.md#lld-sbx-a01-001360r04) | [ARC-SBX-A01-000220#P03](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000220p03) | requires actual attempt and protected outcome inquiry | Consequential repeat |
+| [LLD-SBX-A01-001360#V01](129-LLD-SBX-A01-001360-Fiscal-delivery.md#lld-sbx-a01-001360v01) | [ARC-SBX-A01-000080#P03](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000080p03) | verifies reported and derived positions after a missing month | May |
+| [LLD-SBX-A01-001360#V02](129-LLD-SBX-A01-001360-Fiscal-delivery.md#lld-sbx-a01-001360v02) | [ARC-SBX-A01-000080#P03](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000080p03) | verifies independent parent identity and annual coverage | Equivalent amount |
