@@ -1,0 +1,27 @@
+# Withdrawal and surviving work · Direct dependencies
+
+The [consuming decision](05-LLD-SBX-A01-000280-Withdrawal-and-surviving-work.md) owns these bindings in the proposed design. Separate the authority to withdraw a use from the evidence that a running effect can no longer occur. Apply the stated condition to each row on the same edition. Hold the affected use if the condition cannot be established.
+
+## Contents
+
+1. Resolve the participants and constraints for this decision.
+
+## LLD-SBX-A01-000280
+
+| From | To | Relation | When |
+| --- | --- | --- | --- |
+| [LLD-SBX-A01-000280#I01](05-LLD-SBX-A01-000280-Withdrawal-and-surviving-work.md#lld-sbx-a01-000280i01) | [ARC-SBX-A01-000170#P02](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/01-Selective-execution-and-recovery.md#arc-sbx-a01-000170p02) | requires a consumer-specific stop and failure account | Every interrupted run |
+| [LLD-SBX-A01-000280#R01](05-LLD-SBX-A01-000280-Withdrawal-and-surviving-work.md#lld-sbx-a01-000280r01) | [ARC-SBX-A01-000160#P01](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/01-Selective-execution-and-recovery.md#arc-sbx-a01-000160p01) | requires a roster independent of physical work | Composed undertaking |
+| [LLD-SBX-A01-000280#R01](05-LLD-SBX-A01-000280-Withdrawal-and-surviving-work.md#lld-sbx-a01-000280r01) | [LLD-SBX-A01-000230#R01](../04-Plan-and-value-lifetime/15-LLD-SBX-A01-000230-Obligation-expansion.md#lld-sbx-a01-000230r01) | requires distinct logical obligations even under sharing | Composed undertaking |
+| [LLD-SBX-A01-000280#R02](05-LLD-SBX-A01-000280-Withdrawal-and-surviving-work.md#lld-sbx-a01-000280r02) | [ARC-SBX-A01-000170#P02](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/01-Selective-execution-and-recovery.md#arc-sbx-a01-000170p02) | requires an ordered effective withdrawal | A consumer requests a stop |
+| [LLD-SBX-A01-000280#R02](05-LLD-SBX-A01-000280-Withdrawal-and-surviving-work.md#lld-sbx-a01-000280r02) | [ARC-SBX-A01-000410#P02](../../../04-Architecture/03-Engine/04-Web-and-session-ports/01-Sessions-and-permitted-views.md#arc-sbx-a01-000410p02) | requires the effective right over the named scope | Application-mediated withdrawal |
+| [LLD-SBX-A01-000280#R02](05-LLD-SBX-A01-000280-Withdrawal-and-surviving-work.md#lld-sbx-a01-000280r02) | [ARC-SBX-A01-000170#P01](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/01-Selective-execution-and-recovery.md#arc-sbx-a01-000170p01) | prohibits further admission under the ended grant | Withdrawal accepted |
+| [LLD-SBX-A01-000280#R03](05-LLD-SBX-A01-000280-Withdrawal-and-surviving-work.md#lld-sbx-a01-000280r03) | [ARC-SBX-A01-000570#P03](../../../04-Architecture/06-Plugins/02-Package-and-activation-boundaries/01-Provider-selection-and-retirement.md#arc-sbx-a01-000570p03) | requires remaining use, cessation and release evidence | Shared provider work |
+| [LLD-SBX-A01-000280#R03](05-LLD-SBX-A01-000280-Withdrawal-and-surviving-work.md#lld-sbx-a01-000280r03) | [LLD-SBX-A01-000260#R03](../04-Plan-and-value-lifetime/21-LLD-SBX-A01-000260-Execution-capacity.md#lld-sbx-a01-000260r03) | requires proven release or enforceable expiry of a hold | Restoring capacity |
+| [LLD-SBX-A01-000280#R03](05-LLD-SBX-A01-000280-Withdrawal-and-surviving-work.md#lld-sbx-a01-000280r03) | [ARC-SBX-A01-000550#P02](../../../04-Architecture/06-Plugins/01-Provider-and-consumer-ports/01-Service-capabilities-and-commitments.md#arc-sbx-a01-000550p02) | requires settlement with the original service before unprotected repetition | Uncertain service effect |
+| [LLD-SBX-A01-000280#R03](05-LLD-SBX-A01-000280-Withdrawal-and-surviving-work.md#lld-sbx-a01-000280r03) | [ARC-SBX-A01-000220#P03](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000220p03) | requires the original effect account | A write may have escaped |
+| [LLD-SBX-A01-000280#R03](05-LLD-SBX-A01-000280-Withdrawal-and-surviving-work.md#lld-sbx-a01-000280r03) | [LLD-SBX-A01-000290#R03](07-LLD-SBX-A01-000290-Repeating-an-uncertain-change.md#lld-sbx-a01-000290r03) | requires separate histories for every consequence | A write may have escaped |
+| [LLD-SBX-A01-000280#R04](05-LLD-SBX-A01-000280-Withdrawal-and-surviving-work.md#lld-sbx-a01-000280r04) | [LLD-SBX-A01-000300#R02](../05-Selective-recomputation/11-LLD-SBX-A01-000300-Reach-of-an-unsuccessful-read.md#lld-sbx-a01-000300r02) | requires qualified surviving paths | Failed read |
+| [LLD-SBX-A01-000280#R04](05-LLD-SBX-A01-000280-Withdrawal-and-surviving-work.md#lld-sbx-a01-000280r04) | [LLD-SBX-A01-000310#R04](../05-Selective-recomputation/13-LLD-SBX-A01-000310-Evidence-for-a-bounded-question.md#lld-sbx-a01-000310r04) | requires the permitted account of the diagnostic scope | Returning findings |
+| [LLD-SBX-A01-000280#V01](05-LLD-SBX-A01-000280-Withdrawal-and-surviving-work.md#lld-sbx-a01-000280v01) | [ARC-SBX-A01-000170#P02](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/01-Selective-execution-and-recovery.md#arc-sbx-a01-000170p02) | verifies independent permission after detachment | One shared consumer leaves |
+| [LLD-SBX-A01-000280#V02](05-LLD-SBX-A01-000280-Withdrawal-and-surviving-work.md#lld-sbx-a01-000280v02) | [ARC-SBX-A01-000220#P03](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000220p03) | verifies retention of a possible change | Stop after handoff |

@@ -99,6 +99,10 @@ Space SBX, series A01. Individual allocations below are issued with the correspo
 | LLD-SBX-A01-000250 | Joint feasibility of an analytical plan | Issued | I01, R01, R02, R03, R04, V01, V02 | [19-LLD-SBX-A01-000250-Feasible-plan-selection.md](../../../../docs/05-LLD/01-Stratbox/04-Plan-and-value-lifetime/19-LLD-SBX-A01-000250-Feasible-plan-selection.md) |
 | LLD-SBX-A01-000260 | Resource reservation and actual consumption | Issued | I01, R01, R02, R03, R04, R05, V01, V02 | [21-LLD-SBX-A01-000260-Execution-capacity.md](../../../../docs/05-LLD/01-Stratbox/04-Plan-and-value-lifetime/21-LLD-SBX-A01-000260-Execution-capacity.md) |
 | LLD-SBX-A01-000270 | Service time and deadline evidence | Issued | I01, R01, R02, R03, R04, V01, V02 | [23-LLD-SBX-A01-000270-Service-time-comparison.md](../../../../docs/05-LLD/01-Stratbox/04-Plan-and-value-lifetime/23-LLD-SBX-A01-000270-Service-time-comparison.md) |
+| LLD-SBX-A01-000280 | Withdrawal and surviving work | Issued | I01, R01, R02, R03, R04, V01, V02 | [05-LLD-SBX-A01-000280-Withdrawal-and-surviving-work.md](../../../../docs/05-LLD/01-Stratbox/06-Edition-commit-and-recovery/05-LLD-SBX-A01-000280-Withdrawal-and-surviving-work.md) |
+| LLD-SBX-A01-000290 | Repeating an uncertain change | Issued | I01, R01, R02, R03, R04, R05, V01, V02 | [07-LLD-SBX-A01-000290-Repeating-an-uncertain-change.md](../../../../docs/05-LLD/01-Stratbox/06-Edition-commit-and-recovery/07-LLD-SBX-A01-000290-Repeating-an-uncertain-change.md) |
+| LLD-SBX-A01-000300 | Reach of an unsuccessful read | Issued | I01, R01, R02, R03, R04, V01, V02 | [11-LLD-SBX-A01-000300-Reach-of-an-unsuccessful-read.md](../../../../docs/05-LLD/01-Stratbox/05-Selective-recomputation/11-LLD-SBX-A01-000300-Reach-of-an-unsuccessful-read.md) |
+| LLD-SBX-A01-000310 | Evidence for a bounded question | Issued | I01, R01, R02, R03, R04, V01, V02 | [13-LLD-SBX-A01-000310-Evidence-for-a-bounded-question.md](../../../../docs/05-LLD/01-Stratbox/05-Selective-recomputation/13-LLD-SBX-A01-000310-Evidence-for-a-bounded-question.md) |
 
 ## 3. Retirement and succession
 
