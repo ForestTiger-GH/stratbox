@@ -99,7 +99,7 @@ Read [DZ-01](../../../02-What/01-Stratbox/05-Product-and-release-obligations/08-
 
 **Network and credit.** Resolve the unit of an office count, bank scope, geography and observation date separately from resident denominators. For lending and funding distinguish flows, balances, currencies and rates. Require eligible monthly disbursements for a quarterly sum and explicit coverage for industry combinations.
 
-Read [BO-01](../../../02-What/01-Stratbox/02-Publisher-coverage/05-Bank-of-Russia-office-counts.md#1-which-observation) with [Reading bank and territorial office counts](../../../03-How/01-Stratbox/03-Interpretation-and-alignment/06-Reading-bank-and-territorial-office-counts.md) · [Calculating office network change and density](../../../03-How/01-Stratbox/04-Integration-and-calculation/11-Calculating-office-network-change-and-density.md) · [Selecting lending and funding tables](../../../03-How/01-Stratbox/02-Collection-and-decoding/08-Selecting-lending-and-funding-tables.md) · [Reconciling rolling statistical tables](../../../03-How/01-Stratbox/02-Collection-and-decoding/09-Reconciling-rolling-statistical-tables.md) · [Identifying the lending measure](../../../03-How/01-Stratbox/03-Interpretation-and-alignment/07-Identifying-the-lending-measure.md) · [Building quarterly and annual loan disbursements](../../../03-How/01-Stratbox/04-Integration-and-calculation/12-Building-quarterly-and-annual-loan-disbursements.md) · [Checking overdue shares and currency components](../../../03-How/01-Stratbox/04-Integration-and-calculation/13-Checking-overdue-shares-and-currency-components.md) · [Calculating agribusiness and forestry aggregates](../../../03-How/01-Stratbox/04-Integration-and-calculation/14-Calculating-agribusiness-and-forestry-aggregates.md).
+Read [BO-01](../../../02-What/01-Stratbox/02-Publisher-coverage/05-Bank-of-Russia-office-counts.md#1-which-observation) with [Reading bank and territorial office counts](../../../03-How/01-Stratbox/03-Interpretation-and-alignment/06-Reading-bank-and-territorial-office-counts.md) · [Calculating office network change and density](../../../03-How/01-Stratbox/04-Integration-and-calculation/11-Calculating-office-network-change-and-density.md) · [Selecting lending and funding tables](../../../03-How/01-Stratbox/02-Collection-and-decoding/08-Selecting-lending-and-funding-tables.md) · [Identifying the lending measure](../../../03-How/01-Stratbox/03-Interpretation-and-alignment/07-Identifying-the-lending-measure.md) · [Building quarterly and annual loan disbursements](../../../03-How/01-Stratbox/04-Integration-and-calculation/12-Building-quarterly-and-annual-loan-disbursements.md) · [Checking overdue shares and currency components](../../../03-How/01-Stratbox/04-Integration-and-calculation/13-Checking-overdue-shares-and-currency-components.md) · [Calculating agribusiness and forestry aggregates](../../../03-How/01-Stratbox/04-Integration-and-calculation/14-Calculating-agribusiness-and-forestry-aggregates.md).
 
 #### ARC-SBX-A01-000060#P02
 
@@ -124,6 +124,14 @@ Read [HP-01](../../../02-What/01-Stratbox/02-Publisher-coverage/10-Housing-proje
 **Regional credit.** Resolve the SORS population and eligible sector bridge. Bind a common input and cost envelope to alternative reconstructions. Preserve the original amount, estimated components and uncertainty. Reconcile the table with the independently specified required regions.
 
 Read [SV-01](../../../02-What/01-Stratbox/02-Publisher-coverage/11-SORS-credit-source-populations.md#1-stock-selection) with [Qualifying the SORS credit populations](../../../03-How/01-Stratbox/03-Interpretation-and-alignment/10-Qualifying-the-SORS-credit-populations.md) · [Controlling a regional credit inquiry](../../../03-How/01-Stratbox/05-Execution-and-evidence/21-Controlling-a-regional-credit-inquiry.md) · [Reconstructing regional corporate credit](../../../03-How/01-Stratbox/04-Integration-and-calculation/18-Reconstructing-regional-corporate-credit.md) · [Testing industry correspondences](../../../03-How/01-Stratbox/04-Integration-and-calculation/19-Testing-industry-correspondences.md) · [Comparing credit estimates under one budget](../../../03-How/01-Stratbox/04-Integration-and-calculation/20-Comparing-credit-estimates-under-one-budget.md) · [Verifying regional credit tables](../../../03-How/01-Stratbox/08-Recipient-verification/11-Verifying-regional-credit-tables.md).
+
+#### ARC-SBX-A01-000060#P05
+
+[Physical assignment ARC-SBX-A01-000060#M05](../05-Repository-architecture/02-Statistical-contracts-and-source-owners.md#arc-sbx-a01-000060m05)
+
+**Rolling monetary and debt series.** Accept a native series, eligible edition, role, period and bounded evidence from the original tables. Resolve monetary, balance, exchange, household, external debt and securities readings against their full published hierarchy. Keep each debt range, row and maturity basis. Settle an equivalent tie by a declared representative rule. Require a supported selection among differing readings. Return the native positions, unresolved alternatives, missing controls and limits of any independent comparison. A selected quotation establishes neither precedence across releases nor admission to Universe.
+
+Read [RS-01](../../../02-What/01-Stratbox/02-Publisher-coverage/07-Rolling-statistical-tables.md#1-selection-and-evidence) with [Reconciling rolling statistical tables](../../../03-How/01-Stratbox/02-Collection-and-decoding/09-Reconciling-rolling-statistical-tables.md).
 
 ### ARC-SBX-A01-000070
 
@@ -210,6 +218,8 @@ Read [PT-01](../../../02-What/01-Stratbox/04-Data-identity-and-reuse/11-Compact-
 ## 3. Failure and recovery test
 
 Receive a later issue with identical bytes and a newly dated territorial split. Preserve both occurrences. Keep a valid earlier comparison. Hold an allocation across successor areas when no correspondence supports it. Remove a month from a reported loan flow. An end balance cannot complete the disbursement sum.
+
+For the same debt position let a second range repeat the amount and change the maturity basis. Return both readings. Withhold an automatic tie and keep a later explicit choice within its permitted use. Remove the second range from a filtered copy. The copy cannot establish that the original had one candidate.
 
 ## 4. Permitted variation
 

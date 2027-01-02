@@ -55,6 +55,11 @@ The banking statistics interpreter consumes the following contracts. Read the co
 | [ARC-SBX-A01-000060#P03](01-Source-interpretation-and-coverage.md#arc-sbx-a01-000060p03) | [ARC-SBX-A01-000040#P02](01-Source-interpretation-and-coverage.md#arc-sbx-a01-000040p02) | requires the survey version and availability | survey history |
 | [ARC-SBX-A01-000060#P04](01-Source-interpretation-and-coverage.md#arc-sbx-a01-000060p04) | [ARC-SBX-A01-000020#P03](../01-Library-boundaries/01-Analytical-requests-and-values.md#arc-sbx-a01-000020p03) | requires the applicable industry correspondence | credit allocation |
 | [ARC-SBX-A01-000060#P04](01-Source-interpretation-and-coverage.md#arc-sbx-a01-000060p04) | [ARC-SBX-A01-000170#P03](../03-Execution-and-data-services/01-Selective-execution-and-recovery.md#arc-sbx-a01-000170p03) | requires the bounded investigation record | competing regional estimates |
+| [ARC-SBX-A01-000060#P05](01-Source-interpretation-and-coverage.md#arc-sbx-a01-000060p05) | [ARC-SBX-A01-000040#P02](01-Source-interpretation-and-coverage.md#arc-sbx-a01-000040p02) | requires the eligible edition and evidence cutoff | rolling statistical series |
+| [ARC-SBX-A01-000060#P05](01-Source-interpretation-and-coverage.md#arc-sbx-a01-000060p05) | [ARC-SBX-A01-000020#P02](../01-Library-boundaries/01-Analytical-requests-and-values.md#arc-sbx-a01-000020p02) | requires the actual published hierarchy and period | native position |
+| [ARC-SBX-A01-000060#P05](01-Source-interpretation-and-coverage.md#arc-sbx-a01-000060p05) | [ARC-SBX-A01-000020#P03](../01-Library-boundaries/01-Analytical-requests-and-values.md#arc-sbx-a01-000020p03) | requires comparable quantities and time bases | two readings compared |
+| [ARC-SBX-A01-000060#P05](01-Source-interpretation-and-coverage.md#arc-sbx-a01-000060p05) | [ARC-SBX-A01-000250#P02](../04-SDK-and-extension-ports/01-Library-callers-and-adapters.md#arc-sbx-a01-000250p02) | requires actual members and the inspected extent | workbook reading |
+| [ARC-SBX-A01-000060#P05](01-Source-interpretation-and-coverage.md#arc-sbx-a01-000060p05) | [ARC-SBX-A01-000180#P02](../03-Execution-and-data-services/01-Selective-execution-and-recovery.md#arc-sbx-a01-000180p02) | requires the independent scope and untested dependencies | claim of independent comparison |
 
 ## ARC-SBX-A01-000070
 

@@ -246,6 +246,16 @@ Apply the applicable sector crosswalk and common comparison budget. Preserve obs
 
 **Detailed decisions (derived).** [LLD-SBX-A01-000570#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/31-LLD-SBX-A01-000570-Regional-directory.md#lld-sbx-a01-000570r02)
 
+#### ARC-SBX-A01-000060#M05
+
+**Rolling monetary and debt series.** `domains/russia/cbr/series.py`
+
+
+Interpret the thirteen rolling series declared for this issuer. Resolve the growth base, adjustment, sign, exchange convention, valuation and maturity at the native position. Keep overlapping debt ranges with their alternatives and any scoped decision. Receive the selected material, edition and explicit choice through value contracts. Return the verified extent even after a partial reading. Let the common issue owner decide historical eligibility. Keep this module independent of the lending directory, client state, any specific file reader and integrated storage.
+
+
+[Contract ARC-SBX-A01-000060#P05](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000060p05)
+
 ### Enterprise register interpreter
 
 [Logical element ARC-SBX-A01-000070](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000070)
@@ -339,5 +349,8 @@ Construct the compact table and identify changed positions. Return affected depe
 At project `tests/contracts/test_position_examples.py` compare a direct quarter with a report-derived selection under the same evidence. Change only the bank correspondence or historical classification and require a scoped difference. `tests/domains/test_source_inventory.py` checks all nine issuer declarations, six form models, the complete sector and reference sets, and a missing companion. `tests/domains/test_issue_history.py` changes availability while keeping bytes fixed. Preserve the former cutoff result and challenge all derived notices.
 
 At `tests/issues/test_history_loss.py` interrupt before and after the indivisible feed transition. Require either the former value and event sequence or the new pair with its registration boundary. In `tests/issues/test_choice_race.py` present two replacements of a two-pair favourite on the same revision. Lose the winner's reply. Require one accepted successor, the same answer on inquiry and no extra cross-pairs after catalogue growth. Repeat without Engine, desktop or Universe. Compare a separate external handoff with an unresolved reply. Neither a current search nor a locally visible file can settle it.
+
+At `tests/domains/russia/cbr/test_series.py` hold the amount and period fixed, then vary the maturity, parent and selected range one at a time. Compare an explicit narrow quotation with a complete historical inquiry. Repeat on the same permitted positions in a direct call and a mediated call. Require identical scope and uncertainty. Deny a wider answer when the original control cells are unavailable.
+
 
 The current tree separates bank, industry, geography, form and crosswalk resources and declares distinct package-data rules. Keep the identity distinctions. Reorganizing a reference is admissible only with a membership comparison and historical correspondence. A path-only translation cannot establish continuity. Release owners may vary internal indexing within this test. New issuers require an explicit declaration, supported material route and an owner for any new interpretation.
