@@ -43,7 +43,7 @@ For Stratbox `26.1229.1437`, [choose how the session will find a provider](01-Di
 
 [Qualify a replacement for the required use](03-Replacement-and-cleanup/04-Qualifying-a-replacement-for-one-use.md) before transferring a suspended read or relying on a new default.
 
-[Resolve an unanswered change](03-Replacement-and-cleanup/01-Settling-an-uncertain-effect.md) before repeating it through another provider. Distinguish the placement, proof of its origin and an independent charge.
+[Resolve an unanswered change](03-Replacement-and-cleanup/01-Settling-an-uncertain-effect.md) before repeating it through another provider. Check the interval between a negative inquiry and the end of the earlier writer's authority. Distinguish placement, proof of origin and an independent charge.
 
 [Recover the decisions behind a delivery](03-Replacement-and-cleanup/02-Recovering-decisions-and-material.md) or [change the active service](03-Replacement-and-cleanup/03-Changing-the-active-service.md). A new offer can leave an earlier inquiry with its original owner.
 

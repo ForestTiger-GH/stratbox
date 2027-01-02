@@ -9,7 +9,7 @@ Reed may have replaced a table before its reply was lost. Pine can now write the
 1. Recover the original unit, terms and consequences.
 2. Ask the party that can establish the fact.
 3. Associate replies with their possible subjects.
-4. Test every consequence of a repeat.
+4. Compare a negative history with the end of authority before a repeat.
 5. Assign each outstanding duty after a change of service.
 6. Close an inquiry or seek a remedy.
 
@@ -62,6 +62,19 @@ For [PS-05](../../../02-What/06-Plugins/01-Provider-capabilities/01-Optional-ser
 
 - The earlier consequence is excluded and can no longer occur.
 - An enforceable common decision prevents any additional instance, including through late action by the former participant. It covers the actual terms and the full interval when the attempts can interact.
+
+**Join the evidence before relying on exclusion.** For the same consequence, list all earlier attempts and the decision points at which each could still have taken effect. Use the actual destination's ordering. Identify how far the negative history reaches and from which decision onward the former participant is conclusively unable to commit. Require coverage of every possible point, including the boundary itself. A ban on new starts leaves earlier attempts to examine under [the effective stop](05-Stopping-one-part-of-a-service.md).
+
+Suppose the negative history for Reed is complete through 10:02. The destination excludes any commitment by Reed from 10:05 inclusive. Reed could have committed at 10:04. Even a negative reply received at 10:06 leaves that possibility if it describes only the history through 10:02. Keep Pine's repeat on hold.
+
+| Subsequent evidence for this order | Decision on this consequence |
+| --- | --- |
+| Complete negative history through the exclusion decision, with exclusion still enforced | Earlier occurrence ruled out and later occurrence prevented |
+| A commitment at 10:04 discovered after the change | Preserve the earlier effect and seek the required receipt |
+| Only the present file, or records that could have expired | Earlier occurrence remains open |
+| Same time label on both reports with no established order or endpoint coverage | Keep any unexamined decision possible |
+
+Obtain a permitted read-only historical inquiry covering the missing interval after establishing exclusion, or use other evidence that accounts for every possible decision there. Check retained coverage, authority and [remaining inquiry capacity](../02-Binding-and-use/21-Counting-calls-and-waits.md) first. If records may have vanished, a later query alone cannot restore coverage. If exclusion can lapse or Reed can restart with the old order, recheck the full interaction. Without sufficient evidence keep the repeat on hold unless the separate common protection applies. Test placement, charge and notification independently.
 
 A decision protecting an earlier effect also has to prevent an extra one when the later call arrives first. Count every outer and inner attempt against its own allowance. Include recovery calls where charged. If a necessary limit or protection cannot be established, hold the repeat. A completed obligation needs no replay. Seeking its receipt is still possible.
 
