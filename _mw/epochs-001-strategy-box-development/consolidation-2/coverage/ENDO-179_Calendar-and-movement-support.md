@@ -1,0 +1,23 @@
+# Which movement does this comparison establish?
+
+Work 41 contribution for statistical readers and comparison callers on a627f3bf under DEC-504. Bind LY, GF, YD, ZF and RW to coverage/ENDO-132–133 at 13-02 and How 01/03/23 and 01/04/29–32. Carry 000110 P01 and M01 with the actual 000020 P03 and 000030 P01 conditions. Respect the separate closed quarter decision, operand, issue, release, resource, disclosure and change obligations. Apply time, typed quantity, precision, observation identity, bounded algorithm, history and evidence criteria. The challenges below compare different definitions on identical input and the consequences of relaxing shared support.
+
+## 1. Bind the economic question
+
+LY-01–02 to 001540 R01–02 and 001550 R02, 03–04 to 001550 R01–02, 05–06 to 001540 R03, 07–08 to 001550 R03–04. Keep the primary fiscal date test under 001330 R01. For every Gregorian month end in 2001 through 2400 compare the corresponding end one year earlier to the date 365 days earlier. Of 4,800 positions 1,164 differ by a day. Across 97 leap years, 194 February pairs have different last included days. A common exclusive successor day cannot decide fiscal comparability. Retain the hidden February, closure and two-return cases.
+
+GF-01–02 to 001560 R01–02, 03–05 and 07 to R03 and 06 and 08 to R04 with R01. A valid difference of a signed balance does not license ordinary growth even at positive endpoints. Separate a zero, an unknown denominator and the minimum rule. The publication-specific rounding at 000470 R02 remains local. Keep exact operand and general decision evidence for 13-03.
+
+YD-01–05 to 001570 R01–03, 06 to 001580 R01–04, 07–08 to 001570 R04. Distinguish an interval from a composition, a carried balance from a confirmed reset and a revised prefix from new activity. For an original prefix 80, restatement 82 and total 101 the two-unit revision accounts for the excess in a naive difference of 21. A refused QI-1 retains its disposition inside the enclosing calculation. A national or fiscal month chain still needs its separate evidence.
+
+## 2. Challenge the shared terms
+
+ZF-01–04 to 001590 R01–04, 05–06 to 001600 R01–02 and 07–08 to R03–04. Reproduce the 27-case table by direct recovery of both flows and cross-products. Giving a separate later use of the middle close its own correction produces 81 assignments. Compared with reusing the first middle value for each of those assignments, 16 movement classifications and 26 peer classifications differ. The three common-shift cases tie the peer. Keep the prefix guard and the independent December and January openings.
+
+Separately enumerate all nondecreasing cumulative triples from 0 through 16 with integer corrections from −2 through 2 at each close. Retain the 83,348 cases leaving nonnegative nondecreasing corrected closes. The direct changes of both flows agree in every case with the signed coefficients +1, −2, +1 for movement. Exactly 11,855 reverse strict direction. In 10,054 cases the later amount stays positive and fixed while the earlier changes between positive bases. Those percentages must change even if the later amount alone is cached.
+
+RW-01–04 to 001610 R01–03, 05–07 to 001620 R01–03 and 08 to 001610 R01 and R04. For lengths 1 through 60 and displacements 0 through 72 enumerate both windows from earlier start zero. At each ordinal i take the remainder on division by nine and in the later issue add two at multiples of three. All 4,380 pairs agree on union size and the difference obtained both from complete sums and the entering, leaving and revised contributions. The union counts sum to 229,360. Unknown common values require actual proof of identity for the limited difference. Reopen 001620 R04 on changes to either side.
+
+## 3. Preserve the callers
+
+The 40 protected positions and 20 actions give nine mechanisms with 118 direct facts. Twenty-three incoming conditions from the seven caller groups in DEC-504 bind actual operation, period support, correction and precision limits. The 23 new physical declarations have positive port support at the exact named rules. The joint 162 design proposals have 1,154 members and 2,523 direct facts. The omission, condition and target challenges cover the direct set. All 1,113 internal requirements resolve in 17 rounds. The 598 physical declarations agree with the exact reverse uses. All 1,446 documents and 21,096 links resolve, retaining target access without Science. Author checks only. Reopen on calendar, reset, interpretation, quantity type, revision relationship, exposure, bounds, rights or support rule changes. Continue 13-03 under the precision and transformation obligations.

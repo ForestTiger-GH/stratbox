@@ -2,10 +2,10 @@
 
 - Status ACTIVE
 - Stage LLD
-- Phase Reconciliation and routing
-- Subject Source-method proposals and the remaining comparison decisions
-- Work 04, WORK_STATE_RECONCILIATION_AND_ROUTING
-- Practice Engineering Planning & Work Coordination
+- Phase Formation
+- Subject Calendar support, signed movement, resets, monthly growth and overlapping windows
+- Work 41, LOW_LEVEL_DESIGN_FORMATION
+- Practice Systems Engineering & Design
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, R29 in SRC-047 and 048, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 050.
 
 ## Established
@@ -28,11 +28,11 @@ DEC-489 owns the issued address ledger. Keep VRF-427 and its correction under VR
 
 Coverage/ENDO-132–133 own the 104 questions in 27 homes and participant challenges. Keep coverage/ENDO-134–146, DEC-492–493 and the distinction between assessing and admitting a join. Coverage/ENDO-152 and verification/EVD-086 under DEC-498 bind the first 36 retrospectively. Continue with direct realization declarations and exact reverse links.
 
-Coverage/ENDO-153–160, DEC-499 and verification/EVD-087 retain the delivery and optional service contributions. Preserve VRF-432–435, DEC-500–503, coverage/ENDO-161,165 and verification/EVD-088–089. The amended Architecture at 958bc6d0 with 172 port assignments and 414 facts governs 41. Coverage/ENDO-162–164,166–178 and verification/EVD-090–091 cover the source questions, the agribusiness correction and national evidence. DEC-504 reconciles the 153 proposals as formation. Keep the 15-05 distinction between UK and the statistical evaluation questions.
+Coverage/ENDO-153–160, DEC-499 and verification/EVD-087 retain the delivery and optional service contributions. Preserve VRF-432–435, DEC-500–503, coverage/ENDO-161,165 and verification/EVD-088–089. The amended Architecture at 958bc6d0 with 172 port assignments and 414 facts governs 41. Coverage/ENDO-162–164,166–178 and verification/EVD-090–091 cover the source questions, the agribusiness correction and national evidence. DEC-504 reconciles the 153 proposals as formation. Keep the 15-05 distinction between UK and the statistical evaluation questions. Coverage/ENDO-179 adds 13-02, bringing the proposal total to 162.
 
 ## Next action
 
-Under 41 resume 13-02 at How 01/03/23 and 01/04/29–32 with LY, GF, YD, ZF, RW and 000110 P01 and M01. Check the reset, missing member and original QI-1 scope, then the seven caller groups in DEC-504. Continue 13-03–06 and 14-05.
+Continue 41 at 13-03 with AY, GY, GE through 306–308 and 000110 P01. Reconcile 001560, 000470, 000660, 001410, source and book rules with the general precision decision. Then 13-04–06 and 14-05.
 
 ## Open routes
 
