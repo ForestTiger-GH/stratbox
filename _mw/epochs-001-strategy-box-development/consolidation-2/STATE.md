@@ -2,10 +2,10 @@
 
 - Status ACTIVE
 - Stage HOW
-- Phase Optional forecast exchange under DEC-422
-- Subject Interpretation, authority, analytical admission and paired reads
-- Work 24, TARGET_HOW_FORMATION
-- Practice Systems Engineering & Design
+- Phase Optional exchange admitted under DEC-423
+- Subject Proposed changes and the governing forecast calculation
+- Work 04, WORK_STATE_RECONCILIATION_AND_ROUTING
+- Practice Engineering Planning & Work Coordination
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, R29 in SRC-047 and 048, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 049.
 
 ## Established
@@ -26,11 +26,11 @@ Sources/SRC-049, coverage/SRC-337–348 and SYN-320–325 under DEC-390–399 re
 
 Coverage/EVD-055 and SYN-326 under DEC-400 bind all 415 What families, eleven amended bodies and 3,304 positions at 968b405d. Keep the retained corrections, exclusions and open source uses. Synthesis/EVD-085 and SYN-327 under DEC-401 compare 485 cross-product links and isolate the question at AL-08. Retain PD for evidence of placement. Coverage/ENDO-052 at 2ccfd09e and VRF-340 under DEC-402 establish AL-2 and all 27 routes for the combined comparison. Keep the adverse case in synthesis/EVD-085 section 3. VRF-341 and verification/EVD-075 under DEC-403 admit the combined What at 2ccfd09e for target procedure design and challenge. No whole How admission. Architecture/ENDO-100 at 253b0957 admitted under VRF-342 and DEC-404 governs the six procedure subjects. The applicable quarter lookup is coverage/ENDO-003 at e584d8d1 under VRF-096 and DEC-090.
 
-For Target How use the applicable coverage, review and decision together. ENDO-053 through 058 in coverage correspond in order to VRF-343 through 348 and DEC-405 through 410. Use aa46d88f for request preparation and admission, 8cbf4c44 for inquiry, 33a94e72 for Forecast entry, 1918d04a for the clients, 4d5d40f9 for continuing a question and 87dfd59d for host and session controls. Retain the challenges in VRF-346 §3,347 §§1–2 and 348. For coverage/ENDO-059–066 use VRF-349–356 and DEC-411–418 respectively. Recovery cf555a4e, dispatch 90197a64, recurring checks a059444a, publishers 0367852a, search fbaa5927, historical selection 75872f79, succession and delivery f7610ad4, records and Universe ff4b4983. Keep the adverse cases in VRF-353–356. Coverage/ENDO-067 under VRF-357 and DEC-419 admits notebooks and fresh trials at 7d14dccc. Coverage/ENDO-068 under VRF-358 and DEC-420 admits the five companion procedures at c4801cf6. Coverage/ENDO-069 under VRF-359 and DEC-421 admits optional facts and restatement at 928dd80b. Coverage/ENDO-070 under VRF-360 and DEC-422 admits assessment and selection at 9fe29f52. Seventy-five target procedures. No joint verdict. Coverage/ENDO-071 proposes five procedures for exchange. Review pending.
+For Target How use the applicable coverage, review and decision together. ENDO-053 through 058 in coverage correspond in order to VRF-343 through 348 and DEC-405 through 410. Use aa46d88f for request preparation and admission, 8cbf4c44 for inquiry, 33a94e72 for Forecast entry, 1918d04a for the clients, 4d5d40f9 for continuing a question and 87dfd59d for host and session controls. Retain the challenges in VRF-346 §3,347 §§1–2 and 348. For coverage/ENDO-059–066 use VRF-349–356 and DEC-411–418 respectively. Recovery cf555a4e, dispatch 90197a64, recurring checks a059444a, publishers 0367852a, search fbaa5927, historical selection 75872f79, succession and delivery f7610ad4, records and Universe ff4b4983. Keep the adverse cases in VRF-353–356. Coverage/ENDO-067 under VRF-357 and DEC-419 admits notebooks and fresh trials at 7d14dccc. Coverage/ENDO-068 under VRF-358 and DEC-420 admits the five companion procedures at c4801cf6. Coverage/ENDO-069 under VRF-359 and DEC-421 admits optional facts and restatement at 928dd80b. Coverage/ENDO-070 under VRF-360 and DEC-422 admits assessment and selection at 9fe29f52. Coverage/ENDO-071 under VRF-361 and DEC-423 admits optional exchange at 4ae5753a. Eighty target procedures. No joint verdict.
 
 ## Next action
 
-Use 18 on coverage/ENDO-071. Vary number conventions, offer membership, timing of withdrawal and equal observations. Then 04.
+Use 24 under DEC-423 for NE, FP, CM, FE, FM, AP, CD and AJ. Follow the earlier return through an edit, recalculation and loss of a response. Then 18 and 04.
 
 ## Open routes
 
