@@ -2,8 +2,8 @@
 
 - Status ACTIVE
 - Stage ABOUT
-- Phase Orientation assembly contract accepted under DEC-487
-- Subject First decisions, observed results and routes after interruption
+- Phase Orientation assembled under the admitted publication contract
+- Subject Six subjects and their shared first steps
 - Work 04, WORK_STATE_RECONCILIATION_AND_ROUTING
 - Practice Engineering Planning & Work Coordination
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, R29 in SRC-047 and 048, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 049.
@@ -28,11 +28,11 @@ Coverage/EVD-055 and SYN-326 under DEC-400 bind all 415 What families, eleven am
 
 Target How uses coverage/ENDO-053–127, VRF-343–424 and DEC-405–486. Keep verification/EVD-076–082. VRF-372,375,382,386,393,422 admit Forecast, Engine, Plugins, Mobile, Desktop and Stratbox respectively for joint review. Preserve VRF-371 on VF-04, VRF-381 on IQ-04, VRF-423 on the target entrance and all three repairs. VRF-424 under DEC-486 admits the combined How at 4f1dd673 for About with 376 procedures, 3,304 distinct controls and separate versioned guidance.
 
-Architecture/ENDO-101 at dddc8a65 under VRF-425 and DEC-487 admits the About contract for six subject guides, thirteen homes and separate retrieval for mailing and browser access.
+Architecture/ENDO-101 at dddc8a65 under VRF-425 and DEC-487 admits the About contract for six subject guides, thirteen homes and separate retrieval for mailing and browser access. Coverage/ENDO-128 presents fifteen About journeys and seven guides for separate review.
 
 ## Next action
 
-Compose the reader journeys under architecture/ENDO-101 and DEC-487 using the actual What and How owners. Preserve all prior root destinations. Test the assembled edition under 18 and return to 04.
+Use 18 on the published About under DEC-487. Reconstruct the duties in architecture/ENDO-101 and the first actions independently of coverage/ENDO-128. Then 04.
 
 ## Open routes
 
