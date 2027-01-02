@@ -13,6 +13,14 @@ For Stratbox `26.1229.1437`, [choose how the session will find a provider](01-Di
 
 ## Target procedures
 
+### Choosing a service
+
+[Define the actual service and useful result](01-Discovery-and-activation/04-Choosing-a-service-for-an-actual-request.md), [resolve competing offers](01-Discovery-and-activation/05-Resolving-competing-offers.md) and [check package location, editions and combinations](01-Discovery-and-activation/06-Checking-package-placement-and-editions.md). [Determine the active settings](01-Discovery-and-activation/07-Applying-settings-and-starting-a-provider.md) and [verify the operation the request needs](01-Discovery-and-activation/08-Checking-readiness-for-the-actual-operation.md).
+
+[Check authority on one complete route](02-Binding-and-use/03-Verifying-permission-at-the-point-of-use.md) before acting. [Test the scope of a support claim](01-Discovery-and-activation/09-Testing-a-claim-of-support.md) when a corrected stream fails only after restart.
+
+### Recovery and independent evidence
+
 [Resolve an unanswered change](03-Replacement-and-cleanup/01-Settling-an-uncertain-effect.md) before repeating it through another provider. Distinguish the placement, proof of its origin and an independent charge.
 
 [Recover the decisions behind a delivery](03-Replacement-and-cleanup/02-Recovering-decisions-and-material.md) or [change the active service](03-Replacement-and-cleanup/03-Changing-the-active-service.md). A new offer can leave an earlier inquiry with its original owner.
