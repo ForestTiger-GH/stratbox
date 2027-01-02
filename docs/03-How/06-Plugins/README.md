@@ -25,6 +25,12 @@ For Stratbox `26.1229.1437`, [choose how the session will find a provider](01-Di
 
 [Copy or move a specific edition](02-Binding-and-use/08-Copying-or-moving-a-specific-edition.md) and [test whether several members changed together](02-Binding-and-use/09-Testing-delivery-of-a-complete-set.md) before relying on a final listing.
 
+### Views, reports and editable files
+
+[Check what a view lets the reader conclude](02-Binding-and-use/10-Preserving-the-meaning-of-a-view.md), [draw an existing analytical answer](02-Binding-and-use/11-Drawing-an-existing-answer.md) and [verify the reading and action at the destination](02-Binding-and-use/12-Checking-the-destination-and-the-action.md).
+
+[Assemble a report treatment](02-Binding-and-use/13-Assembling-a-report-treatment.md) or [replace a resource across several outputs](02-Binding-and-use/14-Replacing-a-report-resource.md). For an editable workbook, [qualify the file operation](02-Binding-and-use/15-Qualifying-a-file-operation.md) and [test a change of reader or writer](02-Binding-and-use/16-Testing-a-reader-and-writer-change.md).
+
 ### Recovery and independent evidence
 
 [Resolve an unanswered change](03-Replacement-and-cleanup/01-Settling-an-uncertain-effect.md) before repeating it through another provider. Distinguish the placement, proof of its origin and an independent charge.
