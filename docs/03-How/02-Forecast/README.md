@@ -32,7 +32,7 @@
 
 [Follow a limited reply through approval and distribution](03-Discussion-and-approval/18-From-a-limited-reply-to-a-released-forecast.md) when a phone shows the amount without the supporting note.
 
-[Open a review](03-Discussion-and-approval/01-Opening-a-forecast-review.md), [identify the actual participants](03-Discussion-and-approval/02-Assigning-positions-to-contacts.md) and [fix the question and submitted version](03-Discussion-and-approval/03-Fixing-the-question-and-the-reviewed-copy.md). [Check the approved presentation](03-Discussion-and-approval/04-Checking-the-presentation-approved-for-use.md) against the copy at hand.
+[Open a review](03-Discussion-and-approval/01-Opening-a-forecast-review.md), [identify the actual participants](03-Discussion-and-approval/02-Assigning-positions-to-contacts.md) and [fix the question and submitted version](03-Discussion-and-approval/03-Fixing-the-question-and-the-reviewed-copy.md). [Check an approved page, printout, translation or chart](03-Discussion-and-approval/04-Checking-the-presentation-approved-for-use.md) against the copy at hand.
 
 [Follow an objection through discussion](03-Discussion-and-approval/05-Resolving-a-question-in-discussion.md), [distinguish assisted wording from an adopted opinion](03-Discussion-and-approval/06-Using-assisted-drafts-in-a-review.md) or [continue when a factual source is unavailable](03-Discussion-and-approval/07-Reviewing-a-forecast-without-current-actuals.md).
 
