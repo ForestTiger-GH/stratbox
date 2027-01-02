@@ -190,6 +190,12 @@ If a notebook subtraction differs from the calculated flow, [check the working p
 
 [Calculate permitted subtotals and test disclosure](04-Integration-and-calculation/21-Calculating-and-disclosing-register-measures.md), [retain records for a second reader](03-Interpretation-and-alignment/13-Preparing-and-reusing-register-records.md) and [close a register comparison](06-Edition-and-delivery/14-Closing-a-register-comparison.md) for the regional books. Check the two native dates and the earlier information cutoff.
 
+### Check Minfin budgets and the National Wealth Fund
+
+[Select a dated publication](02-Collection-and-decoding/12-Selecting-budget-and-fund-publications.md) and [match its budget lines](03-Interpretation-and-alignment/14-Matching-budget-execution-lines.md). [Reconcile the headline balances and compare releases](04-Integration-and-calculation/22-Reconciling-budget-balances-and-releases.md) or [calculate an increment, change or ratio](04-Integration-and-calculation/23-Calculating-budget-increments-and-ratios.md). A six-month cumulative can support a quarter even when the month-by-month breakdown has a gap.
+
+[Read the fund movement matrix](03-Interpretation-and-alignment/15-Reading-National-Wealth-Fund-movements.md), [check separate reports on volume, shares or deposits](02-Collection-and-decoding/13-Checking-fund-reports-and-converted-deposits.md) and [explain a position change or residual](04-Integration-and-calculation/24-Explaining-a-fund-position-change.md). Review [what the fiscal records preserve](03-Interpretation-and-alignment/16-Preserving-fiscal-observations-and-evidence.md) and [verify the overviews and national rows](06-Edition-and-delivery/15-Delivering-fiscal-overviews-and-national-rows.md) after transfer.
+
 ### Work from a source to an integrated edition
 
 [Choose the statistical route](01-Discovery-and-preparation/16-Choosing-a-statistical-route.md) and [prepare compact records](03-Interpretation-and-alignment/02-Preparing-compact-records.md). [Resolve a territory and its reporting perimeter](03-Interpretation-and-alignment/03-Resolving-territories-and-reporting-rows.md) before [matching observations across sources](03-Interpretation-and-alignment/04-Matching-statistical-operands.md).
