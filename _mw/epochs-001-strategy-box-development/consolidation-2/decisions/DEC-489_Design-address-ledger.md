@@ -75,6 +75,9 @@ Space SBX, series A01. Individual allocations below are issued with the correspo
 | LLD-SBX-A01-000010 | Quarterly increment on a closed selection | Issued | I01, R01, R02, R03, R04, R05, V01, V02, V03 | [01-LLD-SBX-A01-000010-Quarterly-increment.md](../../../../docs/05-LLD/01-Stratbox/03-Period-and-unit-rules/01-LLD-SBX-A01-000010-Quarterly-increment.md) |
 | LLD-SBX-A01-000020 | Loan disbursements from qualified months | Issued | I01, R01, R02, R03, R04, R05, R06, V01, V02 | [01-LLD-SBX-A01-000020-Monthly-loan-disbursements.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/01-LLD-SBX-A01-000020-Monthly-loan-disbursements.md) |
 | LLD-SBX-A01-000030 | Attributing a changed quarterly result | Issued | I01, R01, R02, R03, R04, V01, V02 | [01-LLD-SBX-A01-000030-Quarter-revision-attribution.md](../../../../docs/05-LLD/01-Stratbox/05-Selective-recomputation/01-LLD-SBX-A01-000030-Quarter-revision-attribution.md) |
+| LLD-SBX-A01-000040 | Selecting an issue at an information boundary | Issued | I01, R01, R02, R03, R04, V01, V02 | [01-LLD-SBX-A01-000040-Issue-eligibility.md](../../../../docs/05-LLD/01-Stratbox/01-Issue-and-revision-selection/01-LLD-SBX-A01-000040-Issue-eligibility.md) |
+| LLD-SBX-A01-000050 | Succession of accepted calculations | Issued | I01, R01, R02, R03, R04, V01, V02 | [03-LLD-SBX-A01-000050-Calculation-succession.md](../../../../docs/05-LLD/01-Stratbox/05-Selective-recomputation/03-LLD-SBX-A01-000050-Calculation-succession.md) |
+| LLD-SBX-A01-000060 | Reconsidering uses after a correction | Issued | I01, R01, R02, R03, R04, V01, V02 | [05-LLD-SBX-A01-000060-Correction-impact.md](../../../../docs/05-LLD/01-Stratbox/05-Selective-recomputation/05-LLD-SBX-A01-000060-Correction-impact.md) |
 
 ## 3. Retirement and succession
 
