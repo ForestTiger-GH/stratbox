@@ -9,3 +9,5 @@ Start with the exact question about a release, a period or an output. A valid nu
 - [Periods and units](03-Period-and-unit-rules/README.md) covers the specific evidence and arithmetic required to isolate a quarter.
 - [Plans and value lifetimes](04-Plan-and-value-lifetime/README.md) connects admissible data routes, operand matching and individual calls.
 - [Selective recomputation](05-Selective-recomputation/README.md) follows changes to endpoints, comparisons and evidence.
+
+- [Edition commitment and recovery](06-Edition-commit-and-recovery/README.md) distinguishes a qualified Universe candidate from a published successor.

@@ -1,0 +1,27 @@
+# Shared designation and recovery · Direct dependencies
+
+The [consuming decision](03-LLD-SBX-A01-000160-Universe-publication.md) owns these bindings in the proposed design. Scope covers one authority for a shared name, including a change of custodian. Apply the stated condition to each row on the same edition. Hold the affected use if the condition cannot be established.
+
+## Contents
+
+1. Resolve the participants and constraints for this decision.
+
+## LLD-SBX-A01-000160
+
+| From | To | Relation | When |
+| --- | --- | --- | --- |
+| [LLD-SBX-A01-000160#I01](03-LLD-SBX-A01-000160-Universe-publication.md#lld-sbx-a01-000160i01) | [ARC-SBX-A01-000190](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000190) | requires the Universe authority to interpret the logical edition and decision | All designations |
+| [LLD-SBX-A01-000160#R01](03-LLD-SBX-A01-000160-Universe-publication.md#lld-sbx-a01-000160r01) | [ARC-SBX-A01-000190#P04](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000190p04) | requires contracted retention, read consistency and settlement guarantees | Adapter-backed operation |
+| [LLD-SBX-A01-000160#R01](03-LLD-SBX-A01-000160-Universe-publication.md#lld-sbx-a01-000160r01) | [ARC-SBX-A01-000530#P01](../../../04-Architecture/06-Plugins/01-Provider-and-consumer-ports/01-Service-capabilities-and-commitments.md#arc-sbx-a01-000530p01) | requires qualification of the actual storage service and terms | Provider-supplied persistence |
+| [LLD-SBX-A01-000160#R02](03-LLD-SBX-A01-000160-Universe-publication.md#lld-sbx-a01-000160r02) | [ARC-SBX-A01-000190#P03](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000190p03) | requires an ordered conditional decision on the original request | Publication order |
+| [LLD-SBX-A01-000160#R02](03-LLD-SBX-A01-000160-Universe-publication.md#lld-sbx-a01-000160r02) | [ARC-SBX-A01-000190#P01](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000190p01) | requires complete qualified membership | Integrated publication |
+| [LLD-SBX-A01-000160#R02](03-LLD-SBX-A01-000160-Universe-publication.md#lld-sbx-a01-000160r02) | [LLD-SBX-A01-000150#R03](01-LLD-SBX-A01-000150-Universe-admission.md#lld-sbx-a01-000150r03) | requires independent roster and state checks | Integrated publication |
+| [LLD-SBX-A01-000160#R02](03-LLD-SBX-A01-000160-Universe-publication.md#lld-sbx-a01-000160r02) | [LLD-SBX-A01-000150#R04](01-LLD-SBX-A01-000150-Universe-admission.md#lld-sbx-a01-000150r04) | requires the frozen logical body and its evidence | Designation of a qualified edition |
+| [LLD-SBX-A01-000160#R02](03-LLD-SBX-A01-000160-Universe-publication.md#lld-sbx-a01-000160r02) | [ARC-SBX-A01-000190#P04](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000190p04) | requires durable atomic designation with the recoverable outcome | Committing a shared name |
+| [LLD-SBX-A01-000160#R02](03-LLD-SBX-A01-000160-Universe-publication.md#lld-sbx-a01-000160r02) | [ARC-SBX-A01-000410#P02](../../../04-Architecture/03-Engine/04-Web-and-session-ports/01-Sessions-and-permitted-views.md#arc-sbx-a01-000410p02) | requires the effective publisher mandate | Application-mediated designation |
+| [LLD-SBX-A01-000160#R03](03-LLD-SBX-A01-000160-Universe-publication.md#lld-sbx-a01-000160r03) | [ARC-SBX-A01-000190#P02](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000190p02) | requires an edition-bound read | Opening a named edition |
+| [LLD-SBX-A01-000160#R03](03-LLD-SBX-A01-000160-Universe-publication.md#lld-sbx-a01-000160r03) | [ARC-SBX-A01-000190#P04](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000190p04) | requires consistent read support for the selected lifetime | Adapter-backed reading |
+| [LLD-SBX-A01-000160#R04](03-LLD-SBX-A01-000160-Universe-publication.md#lld-sbx-a01-000160r04) | [ARC-SBX-A01-000190#P03](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000190p03) | requires inquiry on the original binding through the evidence term | Lost reply or authority transfer |
+| [LLD-SBX-A01-000160#R04](03-LLD-SBX-A01-000160-Universe-publication.md#lld-sbx-a01-000160r04) | [ARC-SBX-A01-000190#P04](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000190p04) | requires a restored history and exclusion of obsolete writers | Resuming designation after recovery |
+| [LLD-SBX-A01-000160#V01](03-LLD-SBX-A01-000160-Universe-publication.md#lld-sbx-a01-000160v01) | [ARC-SBX-A01-000190#P03](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000190p03) | verifies that a reused content identity cannot admit a stale writer | Return to an earlier edition |
+| [LLD-SBX-A01-000160#V02](03-LLD-SBX-A01-000160-Universe-publication.md#lld-sbx-a01-000160v02) | [ARC-SBX-A01-000190#P04](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000190p04) | verifies survival on the committed side of the boundary | Interrupted publication |
