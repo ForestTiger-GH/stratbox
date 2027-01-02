@@ -214,6 +214,8 @@ Check the current mandate, appointment, version and conflicting answers at accep
 
 [Contract ARC-SBX-A01-000320#P03](../03-Revision-and-collaboration-ports/01-Revision-review-and-distribution.md#arc-sbx-a01-000320p03)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-000540#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/25-LLD-SBX-A01-000540-Returned-file-remedy.md#lld-sbx-a01-000540r02)
+
 #### ARC-SBX-A01-000320#M04
 
 **Require a decision history.** `history/ordering.py` and `history/local.py`
@@ -277,6 +279,8 @@ Revalidate every submission at its governing events. Record possible contact bef
 Stop future submissions, preserve earlier exposure and address the affected audience. Require a separate grant for corrective delivery.
 
 [Contract ARC-SBX-A01-000340#P03](../03-Revision-and-collaboration-ports/01-Revision-review-and-distribution.md#arc-sbx-a01-000340p03)
+
+**Detailed decisions (derived).** [LLD-SBX-A01-000540#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/25-LLD-SBX-A01-000540-Returned-file-remedy.md#lld-sbx-a01-000540r02)
 
 ## 3. Isolation, recovery and change
 

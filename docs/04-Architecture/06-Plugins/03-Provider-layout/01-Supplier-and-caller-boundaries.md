@@ -98,6 +98,8 @@ Bind reader position, ownership and permitted use. Isolate incompatible reuse an
 
 [Contract ARC-SBX-A01-000540#P03](../01-Provider-and-consumer-ports/01-Service-capabilities-and-commitments.md#arc-sbx-a01-000540p03)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-000510#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/19-LLD-SBX-A01-000510-Members-and-companions.md#lld-sbx-a01-000510r02)
+
 ### Effect and inquiry service
 
 [Logical element ARC-SBX-A01-000550](../01-Provider-and-consumer-ports/01-Service-capabilities-and-commitments.md#arc-sbx-a01-000550)

@@ -120,6 +120,8 @@ Qualify the selected file and required retained features. Preserve original mate
 
 [Contract ARC-SBX-A01-000470#P02](../02-Presentation-and-application-ports/01-Windows-interaction-and-evidence.md#arc-sbx-a01-000470p02)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-000530#R04](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/23-LLD-SBX-A01-000530-Editable-return.md#lld-sbx-a01-000530r04)
+
 #### ARC-SBX-A01-000470#M03
 
 **Render or export.** `editor/output.py`

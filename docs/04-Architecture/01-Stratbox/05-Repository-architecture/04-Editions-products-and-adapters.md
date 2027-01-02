@@ -130,7 +130,7 @@ Select treatment and verify the actual readable output. The renderer can supply 
 
 [Contract ARC-SBX-A01-000210#P03](../03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000210p03)
 
-**Detailed decisions (derived).** [LLD-SBX-A01-000420#R04](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/07-LLD-SBX-A01-000420-Workbook-methodology.md#lld-sbx-a01-000420r04) · [LLD-SBX-A01-000440#R02](../../../05-LLD/01-Stratbox/06-Edition-commit-and-recovery/09-LLD-SBX-A01-000440-Release-eligibility.md#lld-sbx-a01-000440r02)
+**Detailed decisions (derived).** [LLD-SBX-A01-000420#R04](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/07-LLD-SBX-A01-000420-Workbook-methodology.md#lld-sbx-a01-000420r04) · [LLD-SBX-A01-000440#R02](../../../05-LLD/01-Stratbox/06-Edition-commit-and-recovery/09-LLD-SBX-A01-000440-Release-eligibility.md#lld-sbx-a01-000440r02) · [LLD-SBX-A01-000530#R04](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/23-LLD-SBX-A01-000530-Editable-return.md#lld-sbx-a01-000530r04)
 
 ### Issue and correction authority
 
@@ -154,7 +154,7 @@ Identify affected audiences, intervening use and the actual outgoing statement. 
 
 [Contract ARC-SBX-A01-000220#P02](../03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000220p02)
 
-**Detailed decisions (derived).** [LLD-SBX-A01-000430#R04](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/09-LLD-SBX-A01-000430-Delivered-explanation-corrections.md#lld-sbx-a01-000430r04) · [LLD-SBX-A01-000480#R04](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/13-LLD-SBX-A01-000480-Replaced-workbook-reading.md#lld-sbx-a01-000480r04) · [LLD-SBX-A01-000490#R03](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/15-LLD-SBX-A01-000490-Reader-corrections.md#lld-sbx-a01-000490r03)
+**Detailed decisions (derived).** [LLD-SBX-A01-000430#R04](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/09-LLD-SBX-A01-000430-Delivered-explanation-corrections.md#lld-sbx-a01-000430r04) · [LLD-SBX-A01-000480#R04](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/13-LLD-SBX-A01-000480-Replaced-workbook-reading.md#lld-sbx-a01-000480r04) · [LLD-SBX-A01-000490#R03](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/15-LLD-SBX-A01-000490-Reader-corrections.md#lld-sbx-a01-000490r03) · [LLD-SBX-A01-000540#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/25-LLD-SBX-A01-000540-Returned-file-remedy.md#lld-sbx-a01-000540r02)
 
 #### ARC-SBX-A01-000220#M03
 
@@ -164,7 +164,7 @@ Bind order, destination, attempts and protected consequences. Require attributed
 
 [Contract ARC-SBX-A01-000220#P03](../03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000220p03)
 
-**Detailed decisions (derived).** [LLD-SBX-A01-000090#R04](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/07-LLD-SBX-A01-000090-Publication-notices.md#lld-sbx-a01-000090r04) · [LLD-SBX-A01-000280#R03](../../../05-LLD/01-Stratbox/06-Edition-commit-and-recovery/05-LLD-SBX-A01-000280-Withdrawal-and-surviving-work.md#lld-sbx-a01-000280r03) · [LLD-SBX-A01-000290#R04](../../../05-LLD/01-Stratbox/06-Edition-commit-and-recovery/07-LLD-SBX-A01-000290-Repeating-an-uncertain-change.md#lld-sbx-a01-000290r04) · [LLD-SBX-A01-000350#R02](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/15-LLD-SBX-A01-000350-Saved-economic-selections.md#lld-sbx-a01-000350r02) · [LLD-SBX-A01-000430#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/09-LLD-SBX-A01-000430-Delivered-explanation-corrections.md#lld-sbx-a01-000430r02) · [LLD-SBX-A01-000450#R03](../../../05-LLD/01-Stratbox/06-Edition-commit-and-recovery/11-LLD-SBX-A01-000450-Workbook-set-replacement.md#lld-sbx-a01-000450r03) · [LLD-SBX-A01-000460#R02](../../../05-LLD/01-Stratbox/06-Edition-commit-and-recovery/13-LLD-SBX-A01-000460-Release-receipts.md#lld-sbx-a01-000460r02) · [LLD-SBX-A01-000490#R04](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/15-LLD-SBX-A01-000490-Reader-corrections.md#lld-sbx-a01-000490r04)
+**Detailed decisions (derived).** [LLD-SBX-A01-000090#R04](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/07-LLD-SBX-A01-000090-Publication-notices.md#lld-sbx-a01-000090r04) · [LLD-SBX-A01-000280#R03](../../../05-LLD/01-Stratbox/06-Edition-commit-and-recovery/05-LLD-SBX-A01-000280-Withdrawal-and-surviving-work.md#lld-sbx-a01-000280r03) · [LLD-SBX-A01-000290#R04](../../../05-LLD/01-Stratbox/06-Edition-commit-and-recovery/07-LLD-SBX-A01-000290-Repeating-an-uncertain-change.md#lld-sbx-a01-000290r04) · [LLD-SBX-A01-000350#R02](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/15-LLD-SBX-A01-000350-Saved-economic-selections.md#lld-sbx-a01-000350r02) · [LLD-SBX-A01-000430#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/09-LLD-SBX-A01-000430-Delivered-explanation-corrections.md#lld-sbx-a01-000430r02) · [LLD-SBX-A01-000450#R03](../../../05-LLD/01-Stratbox/06-Edition-commit-and-recovery/11-LLD-SBX-A01-000450-Workbook-set-replacement.md#lld-sbx-a01-000450r03) · [LLD-SBX-A01-000460#R02](../../../05-LLD/01-Stratbox/06-Edition-commit-and-recovery/13-LLD-SBX-A01-000460-Release-receipts.md#lld-sbx-a01-000460r02) · [LLD-SBX-A01-000490#R04](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/15-LLD-SBX-A01-000490-Reader-corrections.md#lld-sbx-a01-000490r04) · [LLD-SBX-A01-000510#R05](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/19-LLD-SBX-A01-000510-Members-and-companions.md#lld-sbx-a01-000510r05) · [LLD-SBX-A01-000540#R04](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/25-LLD-SBX-A01-000540-Returned-file-remedy.md#lld-sbx-a01-000540r04)
 
 ### Analytical catalogue and search
 
@@ -226,6 +226,8 @@ Select format, bounded role and preservation conditions. A display-only adapter 
 
 [Contract ARC-SBX-A01-000250#P01](../04-SDK-and-extension-ports/01-Library-callers-and-adapters.md#arc-sbx-a01-000250p01)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-000500#R01](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/17-LLD-SBX-A01-000500-File-use-contract.md#lld-sbx-a01-000500r01) · [LLD-SBX-A01-000510#R01](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/19-LLD-SBX-A01-000510-Members-and-companions.md#lld-sbx-a01-000510r01)
+
 #### ARC-SBX-A01-000250#M02
 
 **Read members.** `adapters/files/members.py` and `adapters/files/readers.py`
@@ -233,6 +235,8 @@ Select format, bounded role and preservation conditions. A display-only adapter 
 Bind the actual edition and required companions. Limit stream use, retain borrowed lifetimes and report incomplete material before interpretation.
 
 [Contract ARC-SBX-A01-000250#P02](../04-SDK-and-extension-ports/01-Library-callers-and-adapters.md#arc-sbx-a01-000250p02)
+
+**Detailed decisions (derived).** [LLD-SBX-A01-000500#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/17-LLD-SBX-A01-000500-File-use-contract.md#lld-sbx-a01-000500r02) · [LLD-SBX-A01-000510#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/19-LLD-SBX-A01-000510-Members-and-companions.md#lld-sbx-a01-000510r02) · [LLD-SBX-A01-000520#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/21-LLD-SBX-A01-000520-Record-decoding.md#lld-sbx-a01-000520r02)
 
 #### ARC-SBX-A01-000250#M03
 
@@ -242,7 +246,7 @@ Write only the authorized representation and verify recipient material against i
 
 [Contract ARC-SBX-A01-000250#P03](../04-SDK-and-extension-ports/01-Library-callers-and-adapters.md#arc-sbx-a01-000250p03)
 
-**Detailed decisions (derived).** [LLD-SBX-A01-000420#R04](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/07-LLD-SBX-A01-000420-Workbook-methodology.md#lld-sbx-a01-000420r04) · [LLD-SBX-A01-000430#R01](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/09-LLD-SBX-A01-000430-Delivered-explanation-corrections.md#lld-sbx-a01-000430r01) · [LLD-SBX-A01-000450#R02](../../../05-LLD/01-Stratbox/06-Edition-commit-and-recovery/11-LLD-SBX-A01-000450-Workbook-set-replacement.md#lld-sbx-a01-000450r02) · [LLD-SBX-A01-000460#R02](../../../05-LLD/01-Stratbox/06-Edition-commit-and-recovery/13-LLD-SBX-A01-000460-Release-receipts.md#lld-sbx-a01-000460r02) · [LLD-SBX-A01-000480#R01](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/13-LLD-SBX-A01-000480-Replaced-workbook-reading.md#lld-sbx-a01-000480r01)
+**Detailed decisions (derived).** [LLD-SBX-A01-000420#R04](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/07-LLD-SBX-A01-000420-Workbook-methodology.md#lld-sbx-a01-000420r04) · [LLD-SBX-A01-000430#R01](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/09-LLD-SBX-A01-000430-Delivered-explanation-corrections.md#lld-sbx-a01-000430r01) · [LLD-SBX-A01-000450#R02](../../../05-LLD/01-Stratbox/06-Edition-commit-and-recovery/11-LLD-SBX-A01-000450-Workbook-set-replacement.md#lld-sbx-a01-000450r02) · [LLD-SBX-A01-000460#R02](../../../05-LLD/01-Stratbox/06-Edition-commit-and-recovery/13-LLD-SBX-A01-000460-Release-receipts.md#lld-sbx-a01-000460r02) · [LLD-SBX-A01-000480#R01](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/13-LLD-SBX-A01-000480-Replaced-workbook-reading.md#lld-sbx-a01-000480r01) · [LLD-SBX-A01-000530#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/23-LLD-SBX-A01-000530-Editable-return.md#lld-sbx-a01-000530r02) · [LLD-SBX-A01-000540#I01](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/25-LLD-SBX-A01-000540-Returned-file-remedy.md#lld-sbx-a01-000540i01)
 
 #### ARC-SBX-A01-000250#M04
 
@@ -251,6 +255,8 @@ Write only the authorized representation and verify recipient material against i
 Invoke only the qualified service entry on scoped material with its budget and evidence terms. Return attributed results for the relevant domain decision.
 
 [Contract ARC-SBX-A01-000250#P04](../04-SDK-and-extension-ports/01-Library-callers-and-adapters.md#arc-sbx-a01-000250p04)
+
+**Detailed decisions (derived).** [LLD-SBX-A01-000500#R03](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/17-LLD-SBX-A01-000500-File-use-contract.md#lld-sbx-a01-000500r03)
 
 ## 3. Isolation, recovery and change
 

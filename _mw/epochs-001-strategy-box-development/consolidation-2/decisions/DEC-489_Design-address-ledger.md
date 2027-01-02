@@ -121,6 +121,11 @@ Space SBX, series A01. Individual allocations below are issued with the correspo
 | LLD-SBX-A01-000470 | A checkable quotation from a release | Issued | I01, R01, R02, R03, R04, V01, V02 | [11-LLD-SBX-A01-000470-Quoting-a-release.md](../../../../docs/05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/11-LLD-SBX-A01-000470-Quoting-a-release.md) |
 | LLD-SBX-A01-000480 | Recovering a workbook reading across editions | Issued | I01, R01, R02, R03, R04, V01, V02, V03 | [13-LLD-SBX-A01-000480-Replaced-workbook-reading.md](../../../../docs/05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/13-LLD-SBX-A01-000480-Replaced-workbook-reading.md) |
 | LLD-SBX-A01-000490 | Correction obligations by reader | Issued | I01, R01, R02, R03, R04, V01, V02 | [15-LLD-SBX-A01-000490-Reader-corrections.md](../../../../docs/05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/15-LLD-SBX-A01-000490-Reader-corrections.md) |
+| LLD-SBX-A01-000500 | Choosing a supported file use | Issued | I01, R01, R02, R03, R04, V01, V02 | [17-LLD-SBX-A01-000500-File-use-contract.md](../../../../docs/05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/17-LLD-SBX-A01-000500-File-use-contract.md) |
+| LLD-SBX-A01-000510 | Member identity and companion scope | Issued | I01, R01, R02, R03, R05, R04, V01, V02 | [19-LLD-SBX-A01-000510-Members-and-companions.md](../../../../docs/05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/19-LLD-SBX-A01-000510-Members-and-companions.md) |
+| LLD-SBX-A01-000520 | Decoding records across fragments | Issued | I01, R01, R02, R03, R04, V01, V02 | [21-LLD-SBX-A01-000520-Record-decoding.md](../../../../docs/05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/21-LLD-SBX-A01-000520-Record-decoding.md) |
+| LLD-SBX-A01-000530 | Preservation of an editable return | Issued | I01, R01, R02, R03, R04, V01, V02 | [23-LLD-SBX-A01-000530-Editable-return.md](../../../../docs/05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/23-LLD-SBX-A01-000530-Editable-return.md) |
+| LLD-SBX-A01-000540 | Remedy for a defective returned file | Issued | I01, R01, R02, R03, R04, V01, V02 | [25-LLD-SBX-A01-000540-Returned-file-remedy.md](../../../../docs/05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/25-LLD-SBX-A01-000540-Returned-file-remedy.md) |
 
 ## 3. Retirement and succession
 

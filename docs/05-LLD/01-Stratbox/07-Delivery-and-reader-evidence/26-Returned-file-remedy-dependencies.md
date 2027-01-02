@@ -1,0 +1,28 @@
+# Remedy for a defective returned file · Direct dependencies
+
+The [consuming decision](25-LLD-SBX-A01-000540-Returned-file-remedy.md) owns these bindings in the proposed design. Keep editorial, forecast and placement authority separate. Apply the stated condition to each row on the same edition. Hold the affected use if the condition cannot be established.
+
+## Contents
+
+1. Resolve the participants and constraints for this decision.
+
+## LLD-SBX-A01-000540
+
+| From | To | Relation | When |
+| --- | --- | --- | --- |
+| [LLD-SBX-A01-000540#I01](25-LLD-SBX-A01-000540-Returned-file-remedy.md#lld-sbx-a01-000540i01) | [ARC-SBX-A01-000250#P03](../../../04-Architecture/01-Stratbox/04-SDK-and-extension-ports/01-Library-callers-and-adapters.md#arc-sbx-a01-000250p03) | requires the failed return and affected properties to be identified | Defective or unresolved file |
+| [LLD-SBX-A01-000540#R01](25-LLD-SBX-A01-000540-Returned-file-remedy.md#lld-sbx-a01-000540r01) | [LLD-SBX-A01-000530#R02](23-LLD-SBX-A01-000530-Editable-return.md#lld-sbx-a01-000530r02) | requires the actual changed relationship | Defect reconstruction |
+| [LLD-SBX-A01-000540#R01](25-LLD-SBX-A01-000540-Returned-file-remedy.md#lld-sbx-a01-000540r01) | [LLD-SBX-A01-000290#R03](../06-Edition-commit-and-recovery/07-LLD-SBX-A01-000290-Repeating-an-uncertain-change.md#lld-sbx-a01-000290r03) | requires original evidence for each possibly effective attempt | Prior exposure |
+| [LLD-SBX-A01-000540#R01](25-LLD-SBX-A01-000540-Returned-file-remedy.md#lld-sbx-a01-000540r01) | [ARC-SBX-A01-000550#P02](../../../04-Architecture/06-Plugins/01-Provider-and-consumer-ports/01-Service-capabilities-and-commitments.md#arc-sbx-a01-000550p02) | requires attributable history within the inquiry grant | Provider placement |
+| [LLD-SBX-A01-000540#R02](25-LLD-SBX-A01-000540-Returned-file-remedy.md#lld-sbx-a01-000540r02) | [LLD-SBX-A01-000490#R02](15-LLD-SBX-A01-000490-Reader-corrections.md#lld-sbx-a01-000490r02) | requires decision against the earlier reference | Statistical statement |
+| [LLD-SBX-A01-000540#R02](25-LLD-SBX-A01-000540-Returned-file-remedy.md#lld-sbx-a01-000540r02) | [ARC-SBX-A01-000220#P02](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000220p02) | requires a competent release decision | Previously issued content |
+| [LLD-SBX-A01-000540#R02](25-LLD-SBX-A01-000540-Returned-file-remedy.md#lld-sbx-a01-000540r02) | [ARC-SBX-A01-000280#P04](../../../04-Architecture/02-Forecast/02-Document-and-calculation-owners/01-Forecast-documents-and-quantities.md#arc-sbx-a01-000280p04) | requires the representation and document actually reviewed | Forecast contribution |
+| [LLD-SBX-A01-000540#R02](25-LLD-SBX-A01-000540-Returned-file-remedy.md#lld-sbx-a01-000540r02) | [ARC-SBX-A01-000320#P03](../../../04-Architecture/02-Forecast/03-Revision-and-collaboration-ports/01-Revision-review-and-distribution.md#arc-sbx-a01-000320p03) | requires disposition under the effective appointment | Forecast review |
+| [LLD-SBX-A01-000540#R02](25-LLD-SBX-A01-000540-Returned-file-remedy.md#lld-sbx-a01-000540r02) | [ARC-SBX-A01-000340#P03](../../../04-Architecture/02-Forecast/03-Revision-and-collaboration-ports/01-Revision-review-and-distribution.md#arc-sbx-a01-000340p03) | requires earlier distribution to be considered by its owner | Forecast correction |
+| [LLD-SBX-A01-000540#R03](25-LLD-SBX-A01-000540-Returned-file-remedy.md#lld-sbx-a01-000540r03) | [ARC-SBX-A01-000420#P02](../../../04-Architecture/03-Engine/04-Web-and-session-ports/01-Sessions-and-permitted-views.md#arc-sbx-a01-000420p02) | requires a permitted combination even for a warning | Application response |
+| [LLD-SBX-A01-000540#R03](25-LLD-SBX-A01-000540-Returned-file-remedy.md#lld-sbx-a01-000540r03) | [LLD-SBX-A01-000290#R04](../06-Edition-commit-and-recovery/07-LLD-SBX-A01-000290-Repeating-an-uncertain-change.md#lld-sbx-a01-000290r04) | requires protection of every earlier consequence | Conflicting retry |
+| [LLD-SBX-A01-000540#R03](25-LLD-SBX-A01-000540-Returned-file-remedy.md#lld-sbx-a01-000540r03) | [ARC-SBX-A01-000550#P01](../../../04-Architecture/06-Plugins/01-Provider-and-consumer-ports/01-Service-capabilities-and-commitments.md#arc-sbx-a01-000550p01) | requires attributable attempts and current terms | Service delivery |
+| [LLD-SBX-A01-000540#R04](25-LLD-SBX-A01-000540-Returned-file-remedy.md#lld-sbx-a01-000540r04) | [LLD-SBX-A01-000460#R02](../06-Edition-commit-and-recovery/13-LLD-SBX-A01-000460-Release-receipts.md#lld-sbx-a01-000460r02) | requires evidence for the promised terminal stage | Following a remedy |
+| [LLD-SBX-A01-000540#R04](25-LLD-SBX-A01-000540-Returned-file-remedy.md#lld-sbx-a01-000540r04) | [ARC-SBX-A01-000220#P03](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000220p03) | requires separate histories for distinct deliveries | External transfer |
+| [LLD-SBX-A01-000540#V01](25-LLD-SBX-A01-000540-Returned-file-remedy.md#lld-sbx-a01-000540v01) | [ARC-SBX-A01-000550#P01](../../../04-Architecture/06-Plugins/01-Provider-and-consumer-ports/01-Service-capabilities-and-commitments.md#arc-sbx-a01-000550p01) | prohibits service determination of the editorial remedy | Identical receipts |
+| [LLD-SBX-A01-000540#V02](25-LLD-SBX-A01-000540-Returned-file-remedy.md#lld-sbx-a01-000540v02) | [ARC-SBX-A01-000320#P03](../../../04-Architecture/02-Forecast/03-Revision-and-collaboration-ports/01-Revision-review-and-distribution.md#arc-sbx-a01-000320p03) | verifies that receipt cannot renew an approval | Overlapping obligations |
