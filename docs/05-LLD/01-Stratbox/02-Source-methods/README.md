@@ -10,6 +10,7 @@ Match a dated publication to a precise economic object. Similar labels can deman
 - [Project finance and escrow](#project-finance-and-escrow)
 - [Regional credit reconstruction](#regional-credit-reconstruction)
 - [Legal entities and the SME register](#legal-entities-and-the-sme-register)
+- [Budget execution and the National Wealth Fund](#budget-execution-and-the-national-wealth-fund)
 
 ## Decisions
 
@@ -90,3 +91,9 @@ Match a dated publication to a precise economic object. Similar labels can deman
 - [Net register movement and shares](103-LLD-SBX-A01-001230-Register-arithmetic.md) — Test endpoints and populations before forming a net change or fraction. [Dependencies](104-Register-arithmetic-dependencies.md#lld-sbx-a01-001230).
 - [Joint disclosure of register counts](105-LLD-SBX-A01-001240-Register-disclosure.md) — Test what the audience can infer across overlapping releases. [Dependencies](106-Register-disclosure-dependencies.md#lld-sbx-a01-001240).
 - [Closing and reopening a register comparison](107-LLD-SBX-A01-001250-Register-comparison.md) — Find the last common close and test actual book coverage and delivery. [Dependencies](108-Register-comparison-dependencies.md#lld-sbx-a01-001250).
+
+### Budget execution and the National Wealth Fund
+
+- [Selecting a fiscal attachment and revision](109-LLD-SBX-A01-001260-Fiscal-selection.md) — Resolve thirteen independent publication roles and their actual clocks. [Dependencies](110-Fiscal-selection-dependencies.md#lld-sbx-a01-001260).
+- [Budget line identity and annual eligibility](111-LLD-SBX-A01-001270-Budget-roles.md) — Qualify a line under its actual annex, parent, cadence and measured year. [Dependencies](112-Budget-roles-dependencies.md#lld-sbx-a01-001270).
+- [Fund movement positions and boundary checks](113-LLD-SBX-A01-001280-Fund-positions.md) — Distinguish calendar activity, revaluation, stocks and a dated ratio. [Dependencies](114-Fund-positions-dependencies.md#lld-sbx-a01-001280).

@@ -197,6 +197,9 @@ Space SBX, series A01. Individual allocations below are issued with the correspo
 | LLD-SBX-A01-001230 | Net register movement and shares | Issued | I01, R01, R02, R03, R04, V01, V02 | [103-LLD-SBX-A01-001230-Register-arithmetic.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/103-LLD-SBX-A01-001230-Register-arithmetic.md) |
 | LLD-SBX-A01-001240 | Joint disclosure of register counts | Issued | I01, R01, R02, R03, R04, V01, V02 | [105-LLD-SBX-A01-001240-Register-disclosure.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/105-LLD-SBX-A01-001240-Register-disclosure.md) |
 | LLD-SBX-A01-001250 | Closing and reopening a register comparison | Issued | I01, R01, R02, R03, R04, V01, V02 | [107-LLD-SBX-A01-001250-Register-comparison.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/107-LLD-SBX-A01-001250-Register-comparison.md) |
+| LLD-SBX-A01-001260 | Selecting a fiscal attachment and revision | Issued | I01, R01, R02, R03, R04, V01, V02 | [109-LLD-SBX-A01-001260-Fiscal-selection.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/109-LLD-SBX-A01-001260-Fiscal-selection.md) |
+| LLD-SBX-A01-001270 | Budget line identity and annual eligibility | Issued | I01, R01, R02, R03, R04, V01, V02 | [111-LLD-SBX-A01-001270-Budget-roles.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/111-LLD-SBX-A01-001270-Budget-roles.md) |
+| LLD-SBX-A01-001280 | Fund movement positions and boundary checks | Issued | I01, R01, R02, R03, R04, V01, V02 | [113-LLD-SBX-A01-001280-Fund-positions.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/113-LLD-SBX-A01-001280-Fund-positions.md) |
 
 ## 3. Retirement and succession
 
