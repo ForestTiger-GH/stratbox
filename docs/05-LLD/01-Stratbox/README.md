@@ -4,4 +4,6 @@ Start with the exact question about a release, a period or an output. A valid nu
 
 ## Choose a decision
 
+- [Source methods](02-Source-methods/README.md) explains why some amounts require every intervening month.
 - [Periods and units](03-Period-and-unit-rules/README.md) covers the specific evidence and arithmetic required to isolate a quarter.
+- [Selective recomputation](05-Selective-recomputation/README.md) follows changes to endpoints, comparisons and evidence.

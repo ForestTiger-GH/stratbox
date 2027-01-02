@@ -73,6 +73,8 @@ Space SBX, series A01. Individual allocations below are issued with the correspo
 | Address | Responsibility | State | Local keys | Definition |
 | --- | --- | --- | --- | --- |
 | LLD-SBX-A01-000010 | Quarterly increment on a closed selection | Issued | I01, R01, R02, R03, R04, R05, V01, V02, V03 | [01-LLD-SBX-A01-000010-Quarterly-increment.md](../../../../docs/05-LLD/01-Stratbox/03-Period-and-unit-rules/01-LLD-SBX-A01-000010-Quarterly-increment.md) |
+| LLD-SBX-A01-000020 | Loan disbursements from qualified months | Issued | I01, R01, R02, R03, R04, R05, R06, V01, V02 | [01-LLD-SBX-A01-000020-Monthly-loan-disbursements.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/01-LLD-SBX-A01-000020-Monthly-loan-disbursements.md) |
+| LLD-SBX-A01-000030 | Attributing a changed quarterly result | Issued | I01, R01, R02, R03, R04, V01, V02 | [01-LLD-SBX-A01-000030-Quarter-revision-attribution.md](../../../../docs/05-LLD/01-Stratbox/05-Selective-recomputation/01-LLD-SBX-A01-000030-Quarter-revision-attribution.md) |
 
 ## 3. Retirement and succession
 
