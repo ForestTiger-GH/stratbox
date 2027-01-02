@@ -23,3 +23,7 @@
 ### Conducting an investigation
 
 [Search the permitted catalogue](02-Web-access-and-sessions/04-Searching-the-permitted-catalogue.md) and [set the assistant’s discretion](02-Web-access-and-sessions/05-Granting-discretion-for-an-investigation.md). [Check what a closed view left running](03-Submission-and-supervision/10-Closing-a-view-during-a-calculation.md) and [resume or end an assisted inquiry](03-Submission-and-supervision/11-Ending-an-assisted-investigation.md) within the actual allowance. [Derive a reusable instruction](03-Submission-and-supervision/12-Deriving-a-reusable-procedure-from-a-case.md) and check the alternative branch before using it again.
+
+### Resuming and closing work
+
+[Resolve a report waiting for a resource](03-Submission-and-supervision/13-Handling-a-report-blocked-before-release.md) or [resume an interrupted conversion](03-Submission-and-supervision/14-Resuming-a-conversion-within-its-limits.md) within the remaining allowance. [Find unread work](04-Outcome-recovery/05-Finding-unread-work-after-a-return.md) after changing devices, [keep a copy or import its history](04-Outcome-recovery/06-Taking-a-copy-and-importing-history.md) and [check what survives expiry or retirement](04-Outcome-recovery/07-Retiring-a-service-with-outstanding-obligations.md).
