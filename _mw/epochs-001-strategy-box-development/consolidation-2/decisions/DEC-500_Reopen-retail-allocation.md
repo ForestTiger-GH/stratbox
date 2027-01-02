@@ -1,0 +1,5 @@
+# Reopen the supplied collection boundary
+
+Work 04 after ENDO-160, verification/EVD-087 and VRF-432. Adopt the negative finding for the stated reliance. The direct service and two-stage inspection repairs at 6fdbbe8e remain formation evidence. No new issue, source or method event changed the operative requirement. The counterexamples arise from the existing accepted inputs. The earlier VRF-431 and DEC-497 remain historical evidence. Suspend the affected allocation for new detailed reliance.
+
+Route 25 on 000050 and its actual consumers, including 000170 P01, 000220 P03, file contracts, numerical and optional service owners. Keep source interpretation and the authority to change material independent. Require both logical and repository views, direct bindings, variant checks and the effect on earlier LLD. Use the same What, How, architecture/ENDO-102 and owner mandate as DEC-497. Freeze the resulting candidate, review separately under 26 and decide reliance under 04. Return to the unissued 12-02 and 12-03 questions only after that decision. Preserve all remaining questions, provider internals and final review obligations.
