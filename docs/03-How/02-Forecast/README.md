@@ -40,6 +40,10 @@
 
 [Transfer an open decision](03-Discussion-and-approval/11-Transferring-an-open-decision.md), [settle repeated or competing answers](03-Discussion-and-approval/12-Reconciling-repeated-and-competing-answers.md) and [resume a review after working offline](03-Discussion-and-approval/13-Resuming-an-offline-review.md).
 
+### Agreement and issue
+
+[Count participation and support](03-Discussion-and-approval/14-Counting-participation-and-support.md) under the stated rule. [Resolve a deadline or changed terms](03-Discussion-and-approval/15-Resolving-review-deadlines.md) and [establish agreement on the whole forecast](03-Discussion-and-approval/16-Deciding-on-the-combined-forecast.md). [Check the separate rights to issue and send](03-Discussion-and-approval/17-Checking-issue-and-distribution-rights.md) before [issuing the exact agreed material](04-Handoff-and-reopening/03-Issuing-the-agreed-forecast.md).
+
 ### Exchanging selected forecasts
 
 [Offer an authorized selection to Universe](04-Handoff-and-reopening/01-Offering-a-forecast-to-Universe.md). [Reconcile acceptance, a lost reply or withdrawal](04-Handoff-and-reopening/02-Accepting-and-withdrawing-a-selection.md). [Compare a forecast with observations](02-Calculation-and-revision/16-Matching-observations-to-forecast-issues.md) under explicit selection rules.
