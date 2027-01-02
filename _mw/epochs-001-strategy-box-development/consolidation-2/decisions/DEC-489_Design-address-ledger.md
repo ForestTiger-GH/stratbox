@@ -78,6 +78,9 @@ Space SBX, series A01. Individual allocations below are issued with the correspo
 | LLD-SBX-A01-000040 | Selecting an issue at an information boundary | Issued | I01, R01, R02, R03, R04, V01, V02 | [01-LLD-SBX-A01-000040-Issue-eligibility.md](../../../../docs/05-LLD/01-Stratbox/01-Issue-and-revision-selection/01-LLD-SBX-A01-000040-Issue-eligibility.md) |
 | LLD-SBX-A01-000050 | Succession of accepted calculations | Issued | I01, R01, R02, R03, R04, V01, V02 | [03-LLD-SBX-A01-000050-Calculation-succession.md](../../../../docs/05-LLD/01-Stratbox/05-Selective-recomputation/03-LLD-SBX-A01-000050-Calculation-succession.md) |
 | LLD-SBX-A01-000060 | Reconsidering uses after a correction | Issued | I01, R01, R02, R03, R04, V01, V02 | [05-LLD-SBX-A01-000060-Correction-impact.md](../../../../docs/05-LLD/01-Stratbox/05-Selective-recomputation/05-LLD-SBX-A01-000060-Correction-impact.md) |
+| LLD-SBX-A01-000070 | Publisher scope and table qualification | Issued | I01, R01, R02, R03, R04, V01, V02 | [03-LLD-SBX-A01-000070-Publisher-and-table-scope.md](../../../../docs/05-LLD/01-Stratbox/01-Issue-and-revision-selection/03-LLD-SBX-A01-000070-Publisher-and-table-scope.md) |
+| LLD-SBX-A01-000080 | Observation windows and evidence of change | Issued | I01, R01, R02, R03, R04, V01, V02 | [05-LLD-SBX-A01-000080-Observation-windows.md](../../../../docs/05-LLD/01-Stratbox/01-Issue-and-revision-selection/05-LLD-SBX-A01-000080-Observation-windows.md) |
+| LLD-SBX-A01-000090 | Publication transitions and notice delivery | Issued | I01, R01, R02, R03, R04, V01, V02 | [07-LLD-SBX-A01-000090-Publication-notices.md](../../../../docs/05-LLD/01-Stratbox/01-Issue-and-revision-selection/07-LLD-SBX-A01-000090-Publication-notices.md) |
 
 ## 3. Retirement and succession
 
