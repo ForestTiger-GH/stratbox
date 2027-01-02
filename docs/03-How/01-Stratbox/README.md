@@ -148,6 +148,12 @@ If a notebook subtraction differs from the calculated flow, [check the working p
 
 [Combine goals and independent obligations](05-Execution-and-evidence/15-Combining-goals-and-independent-obligations.md) and [resolve conditions and bounded repeats](05-Execution-and-evidence/16-Resolving-conditions-and-bounded-repeats.md). Check which failed save can prevent a package and when a final pass establishes convergence.
 
+### Bound work and investigate an incomplete answer
+
+[Bound work and measure resource use](05-Execution-and-evidence/17-Bounding-work-and-measuring-resource-use.md) and [compare service times and deadlines](05-Execution-and-evidence/18-Comparing-service-times-and-deadlines.md). Check the observation interval and the original population.
+
+[Withdraw work and recover partial results](05-Execution-and-evidence/19-Withdrawing-work-and-recovering-partial-results.md), [reconcile an uncertain write](07-Monitoring-and-recovery/14-Reconciling-an-uncertain-write.md) or [trace the reach of a failed read](07-Monitoring-and-recovery/15-Tracing-the-reach-of-a-failed-read.md). [Ask for the evidence that separates competing explanations](05-Execution-and-evidence/20-Returning-evidence-for-a-bounded-inquiry.md) before ordering another check.
+
 ### Work from a source to an integrated edition
 
 [Choose the statistical route](01-Discovery-and-preparation/16-Choosing-a-statistical-route.md) and [prepare compact records](03-Interpretation-and-alignment/02-Preparing-compact-records.md). [Resolve a territory and its reporting perimeter](03-Interpretation-and-alignment/03-Resolving-territories-and-reporting-rows.md) before [matching observations across sources](03-Interpretation-and-alignment/04-Matching-statistical-operands.md).
