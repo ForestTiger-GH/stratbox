@@ -1,0 +1,17 @@
+# Can a reader distinguish a source assignment from a dependency?
+
+Work 14. PASS for the publication contract change only, architecture/ENDO-102 at abb507484f3d3df5af03e016a3c48d343e508382, blob 3c253cec2533a4f03e3433548e2ae24ac0e5bf5d, on the unchanged documentation tree of SRC-050. Same agent in a separate review role. The acceptance tests below come from the amended mandate and existing reader jobs. This supplies a separate assessment of the contract with common authorship risk, no independent human reading or assessment of future implementation.
+
+## 1. Required distinctions
+
+Use the governing addition as primary question, established publication contract, owner history, exact earlier addresses and deployed publication routes as baseline. Require the knowledge and product boundary, one editorial allocation, direct and reverse lookup, restricted source separation, correction and archive independence. Activate variant, large-set and stale locator tests. Use the existing direct increment and notebook designs to challenge the scheme. No downstream content decision follows from this review.
+
+Checked the six actual subject entrances, 57 logical owners with 171 P members and 36 issued decisions. All 36 address more than one architecture port in their outgoing records. Of 345 direct port rows, 15 are prohibitions. Treating every such target as a realizing module would place a pure calculation in an optional provider. Taking the first target only can instead choose the caller. The proposed binding at the design and separate physical member avoid both errors. An alleged inverse rebuilt from the direct dependency partitions fails the stipulated check. The cross-subject entry and chapter owners avoid a second copy of the logical constraints. Current operation, editorial decisions, science and supporting evidence keep their prior authorities.
+
+## 2. Retrieval and change
+
+Walked a reader from the direct quarter to the existing calculation port and its restrictions. The additional route must select the module enforcing the arithmetic, distinguish the invocation guard and return to the exact design. From a recovered notebook, losing the ability to open the earlier edition can prevent replay even though the same method is installed. A deployment view omitting the owner of reader lifetime would fail the port traversal. A mobile client with no current code still needs its own target assignment. None of these jobs needs an archive link or Science to locate authority.
+
+Simulated a moved location with identical responsibility, an extracted package with a missing resource, a split retaining an obsolete anchor and a same-name responsibility under another owner. The first requires updated navigation on the same address. The second fails the reverse root traversal. The latter two require semantic requalification and, on succession, historical disposition in DEC-489. Distinct local keys under different full addresses cannot collide. The actual declaration wins over stale inverse links, which still require repair. Changed authorities and late inputs reopen the affected assembly. Per-subject chapters and one local binding per affected decision suffice without another maintained graph.
+
+No contract defect on these criteria. This result cannot demonstrate that a particular target path, direct edge, variant or realization is correct. That requires the actual product allocation, separate 26 review, subsequent realization and composed verification.
