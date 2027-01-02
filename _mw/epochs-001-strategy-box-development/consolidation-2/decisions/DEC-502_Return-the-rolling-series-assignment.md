@@ -1,0 +1,3 @@
+# Return the rolling series allocation
+
+Work 04 applies VRF-434 to 12-05 after ENDO-164 on 6182d815. Preserve the affected prior verdict as historical evidence. Suspend reliance for RS native reading and overlap selection. Route 25 to establish owner, transfer, occurrence and time responsibilities, concrete module, consumer, direct conditions, normal and adverse cases in direct and mediated use. Preserve existing P01 obligations and issued identities. Use ENDO-102 and the accepted What and How, including the deliberately limited scope of RS-07. Address any newly issued key under DEC-489. Recheck the whole changed allocation and inherited uses under 26 before a new 04 decision. Keep unrelated source and implementation work outside this return.
