@@ -2,8 +2,8 @@
 
 - Status ACTIVE
 - Stage LLD
-- Phase Project survey history
-- Subject 12-10 survey calendars, native observations, monthly releases and evidence of the resulting history
+- Phase Regional credit reconstruction
+- Subject LLD proposals 001090–001160 and the eight supervisory conditions
 - Work 41, LOW_LEVEL_DESIGN_FORMATION
 - Practice Systems Engineering & Design
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, R29 in SRC-047 and 048, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 050.
@@ -28,11 +28,11 @@ DEC-489 owns the issued address ledger. Keep VRF-427 and its correction under VR
 
 Coverage/ENDO-132–133 own the 104 questions in 27 homes and participant challenges. Keep coverage/ENDO-134–146, DEC-492–493 and the distinction between assessing and admitting a join. Coverage/ENDO-152 and verification/EVD-086 under DEC-498 bind the first 36 retrospectively. Continue with direct realization declarations and exact reverse links.
 
-Coverage/ENDO-153–160, DEC-499 and verification/EVD-087 retain 74 proposals including the file and supervision repair. Keep the two scoped returns in VRF-432–435, DEC-500–503, coverage/ENDO-161,165 and verification/EVD-088–089. The amended Architecture at 958bc6d0 with 172 port assignments and 414 facts governs 41. Coverage/ENDO-162–164 bind 12-02–04 on 6182d815. Coverage/ENDO-166 adds 12-05 and the 000260 R04 condition for native series. Coverage/ENDO-167 and verification/EVD-090 add 12-07 and correct the regional directory at 000570 R02. Coverage/ENDO-168 adds 12-08 on reporting populations, DBF evidence and replay. Coverage/ENDO-169 adds 12-09 bank readings and workbook decisions. Coverage/ENDO-170 adds 12-10 and reconciles the survey inputs to the regional and national books. Total 108 proposals.
+Coverage/ENDO-153–160, DEC-499 and verification/EVD-087 retain 74 proposals including the file and supervision repair. Keep the two scoped returns in VRF-432–435, DEC-500–503, coverage/ENDO-161,165 and verification/EVD-088–089. The amended Architecture at 958bc6d0 with 172 port assignments and 414 facts governs 41. Coverage/ENDO-162–164 bind 12-02–04 on 6182d815. Coverage/ENDO-166 adds 12-05 and the 000260 R04 condition for native series. Coverage/ENDO-167 and verification/EVD-090 add 12-07 and correct the regional directory at 000570 R02. Coverage/ENDO-168 adds 12-08 on reporting populations, DBF evidence and replay. Coverage/ENDO-169 adds 12-09 bank readings and workbook decisions. Coverage/ENDO-170 adds 12-10 and reconciles the survey inputs to the regional and national books. Coverage/ENDO-171 adds 12-11, preserving 000570 R02 separately from the conditional credit analysis. Total 116 proposals.
 
 ## Next action
 
-Continue 41 at 12-11, procedures 253–258. Bind 000060 P04 to the qualified regional populations, explicit correspondence, estimation limits, common budget and recipient checks. Keep this route distinct from 000570 R02. Then 12-12.
+Continue 41 at 12-12 with procedures 259–261, FR, YR and SM and 000070 P01. Distinguish dated evidence from a reporting label. Then reconcile 12-13 with the regional books and specific register controls.
 
 ## Open routes
 

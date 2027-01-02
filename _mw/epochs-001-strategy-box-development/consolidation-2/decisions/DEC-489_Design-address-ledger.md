@@ -180,6 +180,14 @@ Space SBX, series A01. Individual allocations below are issued with the correspo
 | LLD-SBX-A01-001060 | Monthly escrow release coverage | Issued | I01, R01, R02, R03, R04, V01, V02 | [69-LLD-SBX-A01-001060-Escrow-releases.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/69-LLD-SBX-A01-001060-Escrow-releases.md) |
 | LLD-SBX-A01-001070 | Ten-sheet project finance history | Issued | I01, R01, R02, R03, R04, V01, V02, V03 | [71-LLD-SBX-A01-001070-Survey-history.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/71-LLD-SBX-A01-001070-Survey-history.md) |
 | LLD-SBX-A01-001080 | Project history delivery and replay | Issued | I01, R01, R02, R03, R04, V01, V02 | [73-LLD-SBX-A01-001080-Survey-handover.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/73-LLD-SBX-A01-001080-Survey-handover.md) |
+| LLD-SBX-A01-001090 | Regional credit observation supports | Issued | I01, R01, R02, R03, R04, V01, V02 | [75-LLD-SBX-A01-001090-Credit-supports.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/75-LLD-SBX-A01-001090-Credit-supports.md) |
+| LLD-SBX-A01-001100 | Scope and recovery of a credit inquiry | Issued | I01, R01, R02, R03, R04, V01, V02 | [77-LLD-SBX-A01-001100-Credit-inquiry.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/77-LLD-SBX-A01-001100-Credit-inquiry.md) |
+| LLD-SBX-A01-001110 | Common feasibility of regional stocks | Issued | I01, R01, R02, R03, R04, V01, V02 | [79-LLD-SBX-A01-001110-Stock-feasibility.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/79-LLD-SBX-A01-001110-Stock-feasibility.md) |
+| LLD-SBX-A01-001120 | Inheritance and proof strength | Issued | I01, R01, R02, R03, R04, V01, V02 | [81-LLD-SBX-A01-001120-Credit-proofs.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/81-LLD-SBX-A01-001120-Credit-proofs.md) |
+| LLD-SBX-A01-001130 | Conditional industry allocations | Issued | I01, R01, R02, R03, R04, V01, V02 | [83-LLD-SBX-A01-001130-Industry-allocations.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/83-LLD-SBX-A01-001130-Industry-allocations.md) |
+| LLD-SBX-A01-001140 | Ordered discrepancies and eligible prints | Issued | I01, R01, R02, R03, R04, V01, V02 | [85-LLD-SBX-A01-001140-Credit-objectives.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/85-LLD-SBX-A01-001140-Credit-objectives.md) |
+| LLD-SBX-A01-001150 | Preference and a joint allowance | Issued | I01, R01, R02, R03, R04, V01, V02 | [87-LLD-SBX-A01-001150-Credit-preference.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/87-LLD-SBX-A01-001150-Credit-preference.md) |
+| LLD-SBX-A01-001160 | Reading a regional credit edition | Issued | I01, R01, R02, R03, R04, V01, V02 | [89-LLD-SBX-A01-001160-Credit-edition.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/89-LLD-SBX-A01-001160-Credit-edition.md) |
 
 ## 3. Retirement and succession
 
