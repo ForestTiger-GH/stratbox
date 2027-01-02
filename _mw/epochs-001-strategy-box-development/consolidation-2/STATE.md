@@ -2,10 +2,10 @@
 
 - Status ACTIVE
 - Stage ARCHITECTURE
-- Phase Association allocation candidate
-- Subject 13-08 and 15-05 under 000140 with the existing paired mark and execution contracts
-- Work 25, ENGINEERING_PRODUCT_ARCHITECTURE_FORMATION
-- Practice Systems Engineering & Design
+- Phase Scoped allocation review
+- Subject 13-08 and the association consumers under 15-05 on 1c38dd78
+- Work 26, ENGINEERING_PRODUCT_ARCHITECTURE_REVIEW
+- Practice Evaluation, Verification & Challenge
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, R29 in SRC-047 and 048, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 050.
 
 ## Established
@@ -28,11 +28,11 @@ DEC-489 owns the issued address ledger. Keep VRF-427 and its correction under VR
 
 Coverage/ENDO-132–133 own the 104 questions in 27 homes and participant challenges. Keep coverage/ENDO-134–146, DEC-492–493 and the distinction between assessing and admitting a join. Coverage/ENDO-152 and verification/EVD-086 under DEC-498 bind the first 36 retrospectively. Continue with direct realization declarations and exact reverse links.
 
-Coverage/ENDO-153–160, DEC-499 and verification/EVD-087 retain the delivery and optional service contributions. Preserve VRF-432–435, DEC-500–503, coverage/ENDO-161,165 and verification/EVD-088–089. The amended Architecture at 958bc6d0 with 172 port assignments and 414 facts governs 41. Coverage/ENDO-162–164,166–178 and verification/EVD-090–091 cover the source questions, the agribusiness correction and national evidence. DEC-504 reconciles the 153 proposals as formation. Keep the 15-05 distinction between UK and the statistical evaluation questions. Coverage/ENDO-179–183 apply 13-02–06 to calendars, growth, precision, panel duties, rates, contributions, revaluation, comparisons and revision effects. Coverage/ENDO-184 adds 14-05 on personal definitions, bounded expressions, transfer, shared acceptance and corrections. Coverage/ENDO-185 adds 13-07 for seasonal design, exposure and aggregation. Coverage/ENDO-186 adds 15-04 on returns, review, revisions, issue and correction. Total 238 proposals. VRF-436 under DEC-505 reopens the assignment for economic connections and measured association in 13-08 and its evidence in 15-05. Coverage/ENDO-187 proposes the new split and its direct uses for review.
+Coverage/ENDO-153–160, DEC-499 and verification/EVD-087 retain the delivery and optional service contributions. Preserve VRF-432–435, DEC-500–503, coverage/ENDO-161,165 and verification/EVD-088–089. The amended Architecture at 958bc6d0 with 172 port assignments and 414 facts governs 41. Coverage/ENDO-162–164,166–178 and verification/EVD-090–091 cover the source questions, the agribusiness correction and national evidence. DEC-504 reconciles the 153 proposals as formation. Keep the 15-05 distinction between UK and the statistical evaluation questions. Coverage/ENDO-179–183 apply 13-02–06 to calendars, growth, precision, panel duties, rates, contributions, revaluation, comparisons and revision effects. Coverage/ENDO-184 adds 14-05 on personal definitions, bounded expressions, transfer, shared acceptance and corrections. Coverage/ENDO-185 adds 13-07 for seasonal design, exposure and aggregation. Coverage/ENDO-186 adds 15-04 on returns, review, revisions, issue and correction. Total 238 proposals. VRF-436 under DEC-505 reopens the assignment for economic connections and measured association in 13-08 and its evidence in 15-05. Coverage/ENDO-187 at 1c38dd78 passes the return under verification/EVD-092 and VRF-437. DEC-506 admits the amended Architecture with 175 port assignments and 438 facts for detailed design.
 
 ## Next action
 
-Recheck the 000140 allocation and its callers under 26 on this exact revision against VRF-436. Compare selected and prespecified questions, fitted controls and interrupted reference evaluation. Apply 04 before returning to 41.
+Continue 41 at 13-08 under XA–XF, How 340–345, 000140 P05, P01 and P04 and the direct calls in 000260. Then 15-05 with XG–XM and the existing UK contribution, followed by 13-09 and 13-10.
 
 ## Open routes
 

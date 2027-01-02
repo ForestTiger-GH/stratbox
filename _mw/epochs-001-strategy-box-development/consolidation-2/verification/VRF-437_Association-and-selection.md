@@ -1,0 +1,3 @@
+# PASS — economic links, measured association and selection evidence
+
+Work 26 on 1c38dd78 under DEC-505. EVD-092 resolves the affected reliance in VRF-436. The separation preserves a successful link with no matched sample, a successful coefficient with no supported inference, and a selected result without fresh confirmation. A qualified quotation needs the evidence for its own claim and audience. Existing paired marks and consumption of evidence preserve their identities. The rest of the combined design retains the prior findings under their original limits. Same-author static review for 41 only. Reopen for changed selection rights, client arithmetic, model ownership, new disclosure paths, participant or support discrepancies.
