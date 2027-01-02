@@ -1,4 +1,4 @@
-# Confirming a selected relationship
+# Checking a selected relationship on unused dates
 
 **If the first peer was selected in advance and only the second succeeded later, the first failed its check.** The second may be evidence about a rule that allows another choice.
 

@@ -1,4 +1,4 @@
-# Reporting a reproduction check
+# Reporting the scope and outcome of a reproduction check
 
 **State which result was compared to which reference under which rule.** A second and a third calculation can each agree with the first within an allowance and disagree with each other. A completed check can establish a disagreement.
 

@@ -1,4 +1,4 @@
-# Entering a future factor path
+# Entering a future factor path by period and role
 
 **Match entries by period and factor.** Reversing the row and column order of a labelled table should leave the proposed assignments intact. Swapping the values under the same labels changes the assumptions.
 

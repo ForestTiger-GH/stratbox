@@ -1,4 +1,4 @@
-# Ending an assisted investigation
+# Closing an assisted investigation while work remains active
 
 **The assistant has stopped choosing operations. A report may still be running and an earlier transmission may have succeeded.** Give the analyst a separate answer about the investigation, the work in progress and the effects outside it.
 

@@ -1,4 +1,4 @@
-# Reconciling an interrupted mailing
+# Reconciling an interrupted mailing by destination and attempt
 
 **A later confirmation can establish that a destination was accepted at least once while leaving the first attempt unresolved.** Recover the individual attempts as well as the current status of each intended delivery.
 

@@ -1,4 +1,4 @@
-# Defining a personal indicator
+# Defining a personal indicator from a worked comparison
 
 **Describe the question before writing the expression.** A cumulative June lead of 20 million can correspond to a second-quarter lead of only 10 million.
 

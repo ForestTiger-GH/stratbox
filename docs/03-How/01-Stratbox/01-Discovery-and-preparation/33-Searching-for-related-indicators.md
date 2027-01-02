@@ -1,4 +1,4 @@
-# Searching for related indicators
+# Searching for related indicators within a fixed budget
 
 **An analyst who stops after 400 comparisons can report a useful association.** Calling it the strongest in a planned set of 560 takes additional evidence.
 

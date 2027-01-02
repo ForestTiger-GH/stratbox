@@ -1,4 +1,4 @@
-# Reopening a comparison and its rank
+# Reopening a comparison after the peer group changes
 
 **An unchanged coefficient can lose first place.** Restore the pair, its competition and the permission to show each claim separately.
 

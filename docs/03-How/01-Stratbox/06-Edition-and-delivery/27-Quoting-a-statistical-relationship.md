@@ -1,4 +1,4 @@
-# Quoting a statistical relationship
+# Quoting a statistical relationship in a briefing
 
 **“Both rose in March” can survive the failure of a search for a stable relation.** Use the narrowest statement that answers the reader's question and carries its own decisive qualification.
 

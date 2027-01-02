@@ -1,4 +1,4 @@
-# Refitting and reusing seasonal estimates
+# Refitting a seasonal estimate after a new observation
 
 **Choose the renewal rule before looking at the new sign.** A fixed rule can reverse the assessment of October twice without a single change to the original September or October amounts.
 

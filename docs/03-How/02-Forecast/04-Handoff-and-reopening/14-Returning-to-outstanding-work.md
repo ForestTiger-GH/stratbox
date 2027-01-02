@@ -1,4 +1,4 @@
-# Returning to outstanding work
+# Returning to outstanding forecast decisions across devices
 
 **Start with the work still owed, including items that produced no new notice.** A supervisor can have two completed opinions, an unresolved objection and a previous mailing with an uncertain outcome at the same time.
 

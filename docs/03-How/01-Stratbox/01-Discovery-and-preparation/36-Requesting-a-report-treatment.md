@@ -1,4 +1,4 @@
-# Requesting a report treatment
+# Requesting a report treatment for a specific use
 
 **Ask which differences from the previous report would make the new one unusable.** A precise page break, the identity of a style revision and the survival of a warning require different checks.
 

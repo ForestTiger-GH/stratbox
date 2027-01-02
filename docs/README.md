@@ -6,7 +6,7 @@ Start with the [scientific foundations](06-Science/). Follow a reported amount i
 
 ## What should happen when I leave?
 
-Start with [the proposed product obligations](02-What/) to compare an independent notebook calculation, a forecast without a database and work accepted by a host. Follow a Windows request onto a phone or find out what a replacement service can establish after a lost reply. These are target definitions. For existing behavior use the versioned guides below.
+Start with [the proposed product obligations](02-What/) to compare an independent notebook calculation, a forecast without a database and work accepted by a host. Follow a Windows request onto a phone or find out what a replacement service can establish after a lost reply. Use the [target procedures by task](03-How/README.md#target-procedures) to follow the proposed actions through interruption and recovery. For existing behavior use the [versioned guides](03-How/README.md#current-behavior).
 
 ## Was a seasonal estimate actually calculated?
 

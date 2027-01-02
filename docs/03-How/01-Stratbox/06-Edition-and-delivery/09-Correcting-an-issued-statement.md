@@ -1,4 +1,4 @@
-# Correcting an issued statement
+# Correcting an issued statement for each affected reader
 
 **Start from the copy each reader could have used.** A restored lead of 10 can agree with the first report and contradict a later one describing a deficit of 20. The same source change can leave different obligations for the two readers.
 
