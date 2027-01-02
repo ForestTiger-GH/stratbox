@@ -1,0 +1,29 @@
+# Which analytical words survive a revision · Direct dependencies
+
+The [consuming decision](45-LLD-SBX-A01-002090-Statement-support.md) owns these bindings in the proposed design. Applies to issued analyses, quotations, chart readings and forecast assessments. Apply the stated condition to each row on the same edition. Hold the affected use if the condition cannot be established.
+
+## Contents
+
+1. Resolve the participants and constraints for this decision.
+
+## LLD-SBX-A01-002090
+
+| From | To | Relation | When |
+| --- | --- | --- | --- |
+| [LLD-SBX-A01-002090#I01](45-LLD-SBX-A01-002090-Statement-support.md#lld-sbx-a01-002090i01) | [ARC-SBX-A01-000120#P03](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000120p03) | requires an attributable interpretation on the exact signed or issued basis | Analytical claim |
+| [LLD-SBX-A01-002090#R01](45-LLD-SBX-A01-002090-Statement-support.md#lld-sbx-a01-002090r01) | [LLD-SBX-A01-000460#R02](../06-Edition-commit-and-recovery/13-LLD-SBX-A01-000460-Release-receipts.md#lld-sbx-a01-000460r02) | requires the actual stage and receiving scope of the issued material | Recipient reading |
+| [LLD-SBX-A01-002090#R01](45-LLD-SBX-A01-002090-Statement-support.md#lld-sbx-a01-002090r01) | [LLD-SBX-A01-000700#R01](../07-Delivery-and-reader-evidence/57-LLD-SBX-A01-000700-Detached-conclusion.md#lld-sbx-a01-000700r01) | requires a self-contained meaning for the quoted point or conclusion | Chart citation |
+| [LLD-SBX-A01-002090#R01](45-LLD-SBX-A01-002090-Statement-support.md#lld-sbx-a01-002090r01) | [LLD-SBX-A01-000400#R02](../07-Delivery-and-reader-evidence/03-LLD-SBX-A01-000400-Explanation-bindings.md#lld-sbx-a01-000400r02) | requires the exact position, explanation and evidence associations | Claim binding |
+| [LLD-SBX-A01-002090#R01](45-LLD-SBX-A01-002090-Statement-support.md#lld-sbx-a01-002090r01) | [ARC-SBX-A01-000210#P01](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000210p01) | requires the specific source role, mark and underlying quantity | Graphic evidence |
+| [LLD-SBX-A01-002090#R01](45-LLD-SBX-A01-002090-Statement-support.md#lld-sbx-a01-002090r01) | [ARC-SBX-A01-000220#P02](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000220p02) | requires the actual copy and recipients subject to review | Published reading |
+| [LLD-SBX-A01-002090#R02](45-LLD-SBX-A01-002090-Statement-support.md#lld-sbx-a01-002090r02) | [LLD-SBX-A01-001980#R03](../03-Period-and-unit-rules/91-LLD-SBX-A01-001980-Explanation-support.md#lld-sbx-a01-001980r03) | requires the strength of the assertion over admissible cases | Statement testing |
+| [LLD-SBX-A01-002090#R02](45-LLD-SBX-A01-002090-Statement-support.md#lld-sbx-a01-002090r02) | [LLD-SBX-A01-001640#R02](../03-Period-and-unit-rules/23-LLD-SBX-A01-001640-Numerical-evidence.md#lld-sbx-a01-001640r02) | requires qualified joint evidence for direction and thresholds | Precision |
+| [LLD-SBX-A01-002090#R02](45-LLD-SBX-A01-002090-Statement-support.md#lld-sbx-a01-002090r02) | [LLD-SBX-A01-001940#R03](../03-Period-and-unit-rules/83-LLD-SBX-A01-001940-Peer-rank.md#lld-sbx-a01-001940r03) | requires comparisons against every relevant competitor | Rank |
+| [LLD-SBX-A01-002090#R02](45-LLD-SBX-A01-002090-Statement-support.md#lld-sbx-a01-002090r02) | [ARC-SBX-A01-000120#P03](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000120p03) | requires a finding per component of the original wording | Interpretation |
+| [LLD-SBX-A01-002090#R03](45-LLD-SBX-A01-002090-Statement-support.md#lld-sbx-a01-002090r03) | [LLD-SBX-A01-001970#R01](../03-Period-and-unit-rules/89-LLD-SBX-A01-001970-Issue-substitutions.md#lld-sbx-a01-001970r01) | requires the real differences of basis, definition, issue and precision | Correction |
+| [LLD-SBX-A01-002090#R03](45-LLD-SBX-A01-002090-Statement-support.md#lld-sbx-a01-002090r03) | [LLD-SBX-A01-001830#R01](../03-Period-and-unit-rules/61-LLD-SBX-A01-001830-Rate-and-mix.md#lld-sbx-a01-001830r01) | requires actual rates and exposures on both dates | Portfolio explanation |
+| [LLD-SBX-A01-002090#R03](45-LLD-SBX-A01-002090-Statement-support.md#lld-sbx-a01-002090r03) | [ARC-SBX-A01-000110#P03](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000110p03) | requires the contributing amounts and factor terms behind a headline | Factor claim |
+| [LLD-SBX-A01-002090#R04](45-LLD-SBX-A01-002090-Statement-support.md#lld-sbx-a01-002090r04) | [LLD-SBX-A01-001780#R03](../03-Period-and-unit-rules/51-LLD-SBX-A01-001780-Panel-reassessment.md#lld-sbx-a01-001780r03) | requires two assessments on separately eligible outcome selections | Forecast reference |
+| [LLD-SBX-A01-002090#R04](45-LLD-SBX-A01-002090-Statement-support.md#lld-sbx-a01-002090r04) | [ARC-SBX-A01-000300#P02](../../../04-Architecture/02-Forecast/02-Document-and-calculation-owners/01-Forecast-documents-and-quantities.md#arc-sbx-a01-000300p02) | requires the authorized assessment with the issued forecast preserved | Outcome change |
+| [LLD-SBX-A01-002090#V01](45-LLD-SBX-A01-002090-Statement-support.md#lld-sbx-a01-002090v01) | [ARC-SBX-A01-000110#P03](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000110p03) | verifies an invalid group direction at an unchanged mean | Corrected rates |
+| [LLD-SBX-A01-002090#V02](45-LLD-SBX-A01-002090-Statement-support.md#lld-sbx-a01-002090v02) | [ARC-SBX-A01-000300#P02](../../../04-Architecture/02-Forecast/02-Document-and-calculation-owners/01-Forecast-documents-and-quantities.md#arc-sbx-a01-000300p02) | verifies the separate factual change and earlier prediction | Revised assessment |

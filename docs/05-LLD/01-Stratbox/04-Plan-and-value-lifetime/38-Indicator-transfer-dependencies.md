@@ -1,0 +1,29 @@
+# What survives an indicator transfer · Direct dependencies
+
+The [consuming decision](37-LLD-SBX-A01-002050-Indicator-transfer.md) owns these bindings in the proposed design. Applies to an analyst reopening a calculation locally or through a shared service. Apply the stated condition to each row on the same edition. Hold the affected use if the condition cannot be established.
+
+## Contents
+
+1. Resolve the participants and constraints for this decision.
+
+## LLD-SBX-A01-002050
+
+| From | To | Relation | When |
+| --- | --- | --- | --- |
+| [LLD-SBX-A01-002050#I01](37-LLD-SBX-A01-002050-Indicator-transfer.md#lld-sbx-a01-002050i01) | [ARC-SBX-A01-000120#P02](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000120p02) | requires a separate decision for each intended reuse | Indicator transfer |
+| [LLD-SBX-A01-002050#R01](37-LLD-SBX-A01-002050-Indicator-transfer.md#lld-sbx-a01-002050r01) | [LLD-SBX-A01-000180#R04](09-LLD-SBX-A01-000180-Notebook-custody.md#lld-sbx-a01-000180r04) | requires the actual retained package, promise, omissions and term | Notebook handover |
+| [LLD-SBX-A01-002050#R01](37-LLD-SBX-A01-002050-Indicator-transfer.md#lld-sbx-a01-002050r01) | [LLD-SBX-A01-000390#R02](../07-Delivery-and-reader-evidence/01-LLD-SBX-A01-000390-Treatment-evidence.md#lld-sbx-a01-000390r02) | requires the governing methodology decision for the actual use | Shared indicator |
+| [LLD-SBX-A01-002050#R01](37-LLD-SBX-A01-002050-Indicator-transfer.md#lld-sbx-a01-002050r01) | [ARC-SBX-A01-000100#P02](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000100p02) | requires the definition applicable to the recorded selection | Shared rule |
+| [LLD-SBX-A01-002050#R01](37-LLD-SBX-A01-002050-Indicator-transfer.md#lld-sbx-a01-002050r01) | [ARC-SBX-A01-000240#P02](../../../04-Architecture/01-Stratbox/04-SDK-and-extension-ports/01-Library-callers-and-adapters.md#arc-sbx-a01-000240p02) | requires the delivered selection and limits on continuing access | SDK handover |
+| [LLD-SBX-A01-002050#R02](37-LLD-SBX-A01-002050-Indicator-transfer.md#lld-sbx-a01-002050r02) | [LLD-SBX-A01-002040#R02](35-LLD-SBX-A01-002040-Expression-evaluation.md#lld-sbx-a01-002040r02) | requires exact operands and calculation convention | Arithmetic check |
+| [LLD-SBX-A01-002050#R02](37-LLD-SBX-A01-002050-Indicator-transfer.md#lld-sbx-a01-002050r02) | [LLD-SBX-A01-000200#R03](../05-Selective-recomputation/07-LLD-SBX-A01-000200-Independent-repetition.md#lld-sbx-a01-000200r03) | requires the repeated work under the intended independent challenge | Source verification |
+| [LLD-SBX-A01-002050#R02](37-LLD-SBX-A01-002050-Indicator-transfer.md#lld-sbx-a01-002050r02) | [ARC-SBX-A01-000120#P01](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000120p01) | requires binding against the selected edition and original terms | Reevaluation |
+| [LLD-SBX-A01-002050#R02](37-LLD-SBX-A01-002050-Indicator-transfer.md#lld-sbx-a01-002050r02) | [ARC-SBX-A01-000410#P02](../../../04-Architecture/03-Engine/04-Web-and-session-ports/01-Sessions-and-permitted-views.md#arc-sbx-a01-000410p02) | requires the effective right for each specific action | Application access |
+| [LLD-SBX-A01-002050#R03](37-LLD-SBX-A01-002050-Indicator-transfer.md#lld-sbx-a01-002050r03) | [LLD-SBX-A01-000400#R04](../07-Delivery-and-reader-evidence/03-LLD-SBX-A01-000400-Explanation-bindings.md#lld-sbx-a01-000400r04) | requires original and received position associations in both directions | Transferred evidence |
+| [LLD-SBX-A01-002050#R03](37-LLD-SBX-A01-002050-Indicator-transfer.md#lld-sbx-a01-002050r03) | [LLD-SBX-A01-000170#R03](07-LLD-SBX-A01-000170-Pinned-Universe-selection.md#lld-sbx-a01-000170r03) | requires actual values and controls on a pinned selection | Universe evidence |
+| [LLD-SBX-A01-002050#R03](37-LLD-SBX-A01-002050-Indicator-transfer.md#lld-sbx-a01-002050r03) | [ARC-SBX-A01-000190#P02](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000190p02) | requires mapped operands at the selected integrated edition | Universe transfer |
+| [LLD-SBX-A01-002050#R03](37-LLD-SBX-A01-002050-Indicator-transfer.md#lld-sbx-a01-002050r03) | [ARC-SBX-A01-000120#P02](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000120p02) | requires coverage of every occurrence and role | Reopened selection |
+| [LLD-SBX-A01-002050#R04](37-LLD-SBX-A01-002050-Indicator-transfer.md#lld-sbx-a01-002050r04) | [LLD-SBX-A01-000460#R03](../06-Edition-commit-and-recovery/13-LLD-SBX-A01-000460-Release-receipts.md#lld-sbx-a01-000460r03) | requires recovery of the original transmission history | Lost reply on an issued copy |
+| [LLD-SBX-A01-002050#R04](37-LLD-SBX-A01-002050-Indicator-transfer.md#lld-sbx-a01-002050r04) | [ARC-SBX-A01-000120#P02](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000120p02) | requires actual retained scope and outstanding duties | Interrupted transfer |
+| [LLD-SBX-A01-002050#V01](37-LLD-SBX-A01-002050-Indicator-transfer.md#lld-sbx-a01-002050v01) | [ARC-SBX-A01-000120#P02](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000120p02) | verifies different evidence needs for arithmetic and publication | Extract |
+| [LLD-SBX-A01-002050#V02](37-LLD-SBX-A01-002050-Indicator-transfer.md#lld-sbx-a01-002050v02) | [ARC-SBX-A01-000120#P02](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000120p02) | verifies association changes at unchanged counts | Mapping |

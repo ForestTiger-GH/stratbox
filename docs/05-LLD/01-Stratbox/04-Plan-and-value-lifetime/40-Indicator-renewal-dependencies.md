@@ -1,0 +1,30 @@
+# A variant and a renewed reading · Direct dependencies
+
+The [consuming decision](39-LLD-SBX-A01-002060-Indicator-renewal.md) owns these bindings in the proposed design. Applies to changed parameters, sources, methods and continued reliance. Apply the stated condition to each row on the same edition. Hold the affected use if the condition cannot be established.
+
+## Contents
+
+1. Resolve the participants and constraints for this decision.
+
+## LLD-SBX-A01-002060
+
+| From | To | Relation | When |
+| --- | --- | --- | --- |
+| [LLD-SBX-A01-002060#I01](39-LLD-SBX-A01-002060-Indicator-renewal.md#lld-sbx-a01-002060i01) | [ARC-SBX-A01-000120#P02](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000120p02) | requires preservation of the historical reading on its own evidence | Variant |
+| [LLD-SBX-A01-002060#R01](39-LLD-SBX-A01-002060-Indicator-renewal.md#lld-sbx-a01-002060r01) | [LLD-SBX-A01-002050#R02](37-LLD-SBX-A01-002050-Indicator-transfer.md#lld-sbx-a01-002050r02) | requires a permitted purpose and sufficient original evidence | Historical use |
+| [LLD-SBX-A01-002060#R01](39-LLD-SBX-A01-002060-Indicator-renewal.md#lld-sbx-a01-002060r01) | [LLD-SBX-A01-002050#R03](37-LLD-SBX-A01-002050-Indicator-transfer.md#lld-sbx-a01-002050r03) | requires the actual associations of the surviving material | Transferred result |
+| [LLD-SBX-A01-002060#R01](39-LLD-SBX-A01-002060-Indicator-renewal.md#lld-sbx-a01-002060r01) | [ARC-SBX-A01-000100#P02](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000100p02) | requires the applicable method on the actual historical positions | Shared definition |
+| [LLD-SBX-A01-002060#R01](39-LLD-SBX-A01-002060-Indicator-renewal.md#lld-sbx-a01-002060r01) | [ARC-SBX-A01-000040#P02](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000040p02) | requires the original information boundary and issue selection | Historical release |
+| [LLD-SBX-A01-002060#R02](39-LLD-SBX-A01-002060-Indicator-renewal.md#lld-sbx-a01-002060r02) | [LLD-SBX-A01-001990#R02](25-LLD-SBX-A01-001990-Indicator-definition.md#lld-sbx-a01-001990r02) | requires the scope of authorized variation | New terms |
+| [LLD-SBX-A01-002060#R02](39-LLD-SBX-A01-002060-Indicator-renewal.md#lld-sbx-a01-002060r02) | [ARC-SBX-A01-000120#P01](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000120p01) | requires binding of the updated parameters to the correct rule | Adaptation |
+| [LLD-SBX-A01-002060#R03](39-LLD-SBX-A01-002060-Indicator-renewal.md#lld-sbx-a01-002060r03) | [LLD-SBX-A01-000170#R02](07-LLD-SBX-A01-000170-Pinned-Universe-selection.md#lld-sbx-a01-000170r02) | requires the applicable replacement population in the selected edition | Integrated source |
+| [LLD-SBX-A01-002060#R03](39-LLD-SBX-A01-002060-Indicator-renewal.md#lld-sbx-a01-002060r03) | [LLD-SBX-A01-002000#R02](27-LLD-SBX-A01-002000-Regional-lead.md#lld-sbx-a01-002000r02) | requires the actual resolved quarters of both parties | Regional example |
+| [LLD-SBX-A01-002060#R03](39-LLD-SBX-A01-002060-Indicator-renewal.md#lld-sbx-a01-002060r03) | [LLD-SBX-A01-000030#R01](../05-Selective-recomputation/01-LLD-SBX-A01-000030-Quarter-revision-attribution.md#lld-sbx-a01-000030r01) | requires separate decisions on the original and revised selections | New cumulative basis |
+| [LLD-SBX-A01-002060#R03](39-LLD-SBX-A01-002060-Indicator-renewal.md#lld-sbx-a01-002060r03) | [ARC-SBX-A01-000030#P02](../../../04-Architecture/01-Stratbox/01-Library-boundaries/01-Analytical-requests-and-values.md#arc-sbx-a01-000030p02) | requires a qualified change in earlier subtotal or later close | Revised quarter |
+| [LLD-SBX-A01-002060#R04](39-LLD-SBX-A01-002060-Indicator-renewal.md#lld-sbx-a01-002060r04) | [LLD-SBX-A01-000060#R02](../05-Selective-recomputation/05-LLD-SBX-A01-000060-Correction-impact.md#lld-sbx-a01-000060r02) | requires an established affected extent in both directions | Selective reassessment |
+| [LLD-SBX-A01-002060#R04](39-LLD-SBX-A01-002060-Indicator-renewal.md#lld-sbx-a01-002060r04) | [LLD-SBX-A01-000350#R02](../01-Issue-and-revision-selection/15-LLD-SBX-A01-000350-Saved-economic-selections.md#lld-sbx-a01-000350r02) | requires a conditional saved revision and original decision inquiry | Retained variant |
+| [LLD-SBX-A01-002060#R04](39-LLD-SBX-A01-002060-Indicator-renewal.md#lld-sbx-a01-002060r04) | [ARC-SBX-A01-000040#P02](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000040p02) | requires a separate decision on a retained selection against its predecessor | Saved variant |
+| [LLD-SBX-A01-002060#R04](39-LLD-SBX-A01-002060-Indicator-renewal.md#lld-sbx-a01-002060r04) | [ARC-SBX-A01-000040#P04](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000040p04) | requires the affected dependent uses and claims | Changed evidence |
+| [LLD-SBX-A01-002060#R04](39-LLD-SBX-A01-002060-Indicator-renewal.md#lld-sbx-a01-002060r04) | [ARC-SBX-A01-000120#P02](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000120p02) | requires separate historical and proposed results with the actual change | Renewal |
+| [LLD-SBX-A01-002060#V01](39-LLD-SBX-A01-002060-Indicator-renewal.md#lld-sbx-a01-002060v01) | [ARC-SBX-A01-000120#P01](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000120p01) | verifies different bindings and a different denominator | Variants |
+| [LLD-SBX-A01-002060#V02](39-LLD-SBX-A01-002060-Indicator-renewal.md#lld-sbx-a01-002060v02) | [ARC-SBX-A01-000030#P02](../../../04-Architecture/01-Stratbox/01-Library-boundaries/01-Analytical-requests-and-values.md#arc-sbx-a01-000030p02) | verifies an unchanged later number without a confirmed inclusion | Quarter renewal |

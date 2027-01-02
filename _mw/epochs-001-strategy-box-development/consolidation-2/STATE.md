@@ -2,8 +2,8 @@
 
 - Status ACTIVE
 - Stage LLD
-- Phase Economic drivers and context
-- Subject 13-06 through 001980, including the actual incoming rank and explanation uses
+- Phase Personal indicators and editorial reach
+- Subject 14-05 through 002110 with the pre-issue attribution separated from release evidence
 - Work 41, LOW_LEVEL_DESIGN_FORMATION
 - Practice Systems Engineering & Design
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, R29 in SRC-047 and 048, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 050.
@@ -28,11 +28,11 @@ DEC-489 owns the issued address ledger. Keep VRF-427 and its correction under VR
 
 Coverage/ENDO-132–133 own the 104 questions in 27 homes and participant challenges. Keep coverage/ENDO-134–146, DEC-492–493 and the distinction between assessing and admitting a join. Coverage/ENDO-152 and verification/EVD-086 under DEC-498 bind the first 36 retrospectively. Continue with direct realization declarations and exact reverse links.
 
-Coverage/ENDO-153–160, DEC-499 and verification/EVD-087 retain the delivery and optional service contributions. Preserve VRF-432–435, DEC-500–503, coverage/ENDO-161,165 and verification/EVD-088–089. The amended Architecture at 958bc6d0 with 172 port assignments and 414 facts governs 41. Coverage/ENDO-162–164,166–178 and verification/EVD-090–091 cover the source questions, the agribusiness correction and national evidence. DEC-504 reconciles the 153 proposals as formation. Keep the 15-05 distinction between UK and the statistical evaluation questions. Coverage/ENDO-179–183 apply 13-02–06 to calendars, growth, precision, panel duties, rates, contributions, revaluation, comparisons and revision effects. Total 198 proposals.
+Coverage/ENDO-153–160, DEC-499 and verification/EVD-087 retain the delivery and optional service contributions. Preserve VRF-432–435, DEC-500–503, coverage/ENDO-161,165 and verification/EVD-088–089. The amended Architecture at 958bc6d0 with 172 port assignments and 414 facts governs 41. Coverage/ENDO-162–164,166–178 and verification/EVD-090–091 cover the source questions, the agribusiness correction and national evidence. DEC-504 reconciles the 153 proposals as formation. Keep the 15-05 distinction between UK and the statistical evaluation questions. Coverage/ENDO-179–183 apply 13-02–06 to calendars, growth, precision, panel duties, rates, contributions, revaluation, comparisons and revision effects. Coverage/ENDO-184 adds 14-05 on personal definitions, bounded expressions, transfer, shared acceptance and corrections. Total 211 proposals.
 
 ## Next action
 
-Continue 41 at 14-05 under 323–327 with YA, YB, YO, YP and YQ. Check 000120 P01–03 and 000100 P01 against personal binding, replay, independent challenge, acceptance race, issued explanation and recipient correction. Then 13-07 and 15-04.
+Continue 41 at 13-07 under 328–333, ZA, ZB, ZC, ZD, ZE and ZG with 000130 P01. Establish the eligible history, effects, exposure, estimator and aggregate questions separately from the service result. Then 15-04 and 13-08.
 
 ## Open routes
 

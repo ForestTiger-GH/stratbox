@@ -1,0 +1,28 @@
+# Repairing an issued interpretation · Direct dependencies
+
+The [consuming decision](49-LLD-SBX-A01-002110-Interpretation-repair.md) owns these bindings in the proposed design. Covers annual and interim statements across independent recipients. Apply the stated condition to each row on the same edition. Hold the affected use if the condition cannot be established.
+
+## Contents
+
+1. Resolve the participants and constraints for this decision.
+
+## LLD-SBX-A01-002110
+
+| From | To | Relation | When |
+| --- | --- | --- | --- |
+| [LLD-SBX-A01-002110#I01](49-LLD-SBX-A01-002110-Interpretation-repair.md#lld-sbx-a01-002110i01) | [ARC-SBX-A01-000120#P03](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000120p03) | requires an identified affected interpretation and accountable reviewer | Editorial correction |
+| [LLD-SBX-A01-002110#R01](49-LLD-SBX-A01-002110-Interpretation-repair.md#lld-sbx-a01-002110r01) | [LLD-SBX-A01-002090#R03](45-LLD-SBX-A01-002090-Statement-support.md#lld-sbx-a01-002090r03) | requires each affected premise and its supported historical reading | Claim change |
+| [LLD-SBX-A01-002110#R01](49-LLD-SBX-A01-002110-Interpretation-repair.md#lld-sbx-a01-002110r01) | [LLD-SBX-A01-000060#R02](../05-Selective-recomputation/05-LLD-SBX-A01-000060-Correction-impact.md#lld-sbx-a01-000060r02) | requires the complete affected scope including previously absent contributors | Forward use |
+| [LLD-SBX-A01-002110#R01](49-LLD-SBX-A01-002110-Interpretation-repair.md#lld-sbx-a01-002110r01) | [LLD-SBX-A01-000430#R03](../07-Delivery-and-reader-evidence/09-LLD-SBX-A01-000430-Delivered-explanation-corrections.md#lld-sbx-a01-000430r03) | requires the delivered note and its actual qualification | Method wording |
+| [LLD-SBX-A01-002110#R01](49-LLD-SBX-A01-002110-Interpretation-repair.md#lld-sbx-a01-002110r01) | [ARC-SBX-A01-000040#P04](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000040p04) | requires the revised source effects through all known uses | Impact |
+| [LLD-SBX-A01-002110#R01](49-LLD-SBX-A01-002110-Interpretation-repair.md#lld-sbx-a01-002110r01) | [ARC-SBX-A01-000100#P03](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000100p03) | requires a correction request for the affected issued note | Methodology statement |
+| [LLD-SBX-A01-002110#R02](49-LLD-SBX-A01-002110-Interpretation-repair.md#lld-sbx-a01-002110r02) | [LLD-SBX-A01-000490#R02](../07-Delivery-and-reader-evidence/15-LLD-SBX-A01-000490-Reader-corrections.md#lld-sbx-a01-000490r02) | requires a reader-specific finding on the old and current use | Disposition |
+| [LLD-SBX-A01-002110#R02](49-LLD-SBX-A01-002110-Interpretation-repair.md#lld-sbx-a01-002110r02) | [ARC-SBX-A01-000120#P03](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000120p03) | requires the supported scope of any remaining assertion | Repair |
+| [LLD-SBX-A01-002110#R03](49-LLD-SBX-A01-002110-Interpretation-repair.md#lld-sbx-a01-002110r03) | [LLD-SBX-A01-000490#R03](../07-Delivery-and-reader-evidence/15-LLD-SBX-A01-000490-Reader-corrections.md#lld-sbx-a01-000490r03) | requires the actual editor, predecessor and designated remedy | Conditional decision |
+| [LLD-SBX-A01-002110#R03](49-LLD-SBX-A01-002110-Interpretation-repair.md#lld-sbx-a01-002110r03) | [LLD-SBX-A01-002100#R04](47-LLD-SBX-A01-002100-Correction-disclosure.md#lld-sbx-a01-002100r04) | requires the permitted response and assessment at release | Correction content |
+| [LLD-SBX-A01-002110#R03](49-LLD-SBX-A01-002110-Interpretation-repair.md#lld-sbx-a01-002110r03) | [ARC-SBX-A01-000220#P02](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000220p02) | requires an attributable correction or withdrawal on the actual issue | Editorial authority |
+| [LLD-SBX-A01-002110#R03](49-LLD-SBX-A01-002110-Interpretation-repair.md#lld-sbx-a01-002110r03) | [ARC-SBX-A01-000420#P02](../../../04-Architecture/03-Engine/04-Web-and-session-ports/01-Sessions-and-permitted-views.md#arc-sbx-a01-000420p02) | requires the combined assessment of replacement wording and evidence | Application release |
+| [LLD-SBX-A01-002110#R04](49-LLD-SBX-A01-002110-Interpretation-repair.md#lld-sbx-a01-002110r04) | [LLD-SBX-A01-000490#R04](../07-Delivery-and-reader-evidence/15-LLD-SBX-A01-000490-Reader-corrections.md#lld-sbx-a01-000490r04) | requires the original obligation and actual remaining recipient action | Recovery |
+| [LLD-SBX-A01-002110#R04](49-LLD-SBX-A01-002110-Interpretation-repair.md#lld-sbx-a01-002110r04) | [ARC-SBX-A01-000220#P03](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000220p03) | requires reconciliation of possible delivery and authorized further attempts | Notice |
+| [LLD-SBX-A01-002110#V01](49-LLD-SBX-A01-002110-Interpretation-repair.md#lld-sbx-a01-002110v01) | [ARC-SBX-A01-000120#P03](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000120p03) | verifies different treatment of a number, a caption and a factor claim | Partial correction |
+| [LLD-SBX-A01-002110#V02](49-LLD-SBX-A01-002110-Interpretation-repair.md#lld-sbx-a01-002110v02) | [ARC-SBX-A01-000220#P02](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000220p02) | verifies separated editorial and recipient outcomes | Two earlier readers |
