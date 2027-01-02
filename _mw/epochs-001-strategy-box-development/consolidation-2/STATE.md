@@ -1,11 +1,11 @@
 # Strategy Box documentation checkpoint
 
 - Status ACTIVE
-- Stage ARCHITECTURE
-- Phase Native series return reviewed
-- Subject 12-05 qualified for formation after the separate review
-- Work 26, ENGINEERING_PRODUCT_ARCHITECTURE_REVIEW
-- Practice Evaluation, Verification & Challenge
+- Stage LLD
+- Phase Banking source selection
+- Subject 12-05 lending, mortgages, client funds and the rolling series allocation
+- Work 41, LOW_LEVEL_DESIGN_FORMATION
+- Practice Systems Engineering & Design
 - Input cuts T and V in sources/SRC-007, P in SRC-009, R25, R26c and M1 in SRC-011 to 014, R27 in SRC-015 to 016, R28 in SRC-043 and 044, R29 in SRC-047 and 048, earlier research in SRC-003, 004, 006, 010 and 012. Apply METHOD-ROUTER and sources/SRC-018 to 050.
 
 ## Established
@@ -28,11 +28,11 @@ DEC-489 owns the issued address ledger. Keep VRF-427 and its correction under VR
 
 Coverage/ENDO-132–133 own the 104 questions in 27 homes and participant challenges. Keep coverage/ENDO-134–146, DEC-492–493 and the distinction between assessing and admitting a join. Coverage/ENDO-152 and verification/EVD-086 under DEC-498 bind the first 36 retrospectively. Continue with direct realization declarations and exact reverse links.
 
-Coverage/ENDO-153–159 supply the next 37 decisions through 490d8148. DEC-499 reconciles the 73 proposals, including the limited 15-05 work. Coverage/ENDO-160 and verification/EVD-087 bind the serving generation and separate prepared from received readings. Total 74 proposals. VRF-432 and DEC-500 reopen the supplied retail assignment after the 6fdbbe8e composition. Coverage/ENDO-161 at 57b3c3dc passes the focused return under verification/EVD-088 and VRF-433. DEC-501 admits the combined allocation as amended with 408 direct facts and 205 assigned module paths. Coverage/ENDO-162 establishes the supplied inventory, election, interpretation and candidate positions for 12-02. Coverage/ENDO-163 completes formation for 12-03, including the independent recovery and local change terms. Coverage/ENDO-164 adds 12-04 including the direct and reconstructed January rate. Total 84 proposals. VRF-434 and DEC-502 reopen the architectural allocation for RS within 12-05 before further dependent design. Coverage/ENDO-165 at 958bc6d0 assigns RS to 000060 P05 and M05. Verification/EVD-089, VRF-435 and DEC-503 admit the amended allocation with 172 assignments and 414 facts for Work 41.
+Coverage/ENDO-153–160, DEC-499 and verification/EVD-087 retain 74 proposals including the file and supervision repair. Keep the two scoped returns in VRF-432–435, DEC-500–503, coverage/ENDO-161,165 and verification/EVD-088–089. The amended Architecture at 958bc6d0 with 172 port assignments and 414 facts governs 41. Coverage/ENDO-162–164 bind 12-02–04 on 6182d815. Coverage/ENDO-166 adds 12-05 and the 000260 R04 condition for native series. Total 89 proposals.
 
 ## Next action
 
-Continue 41 at 12-05 with LF, RS and UD. Bind 000060 P01 and P05 separately, including the 000260 R04 execution consumer. Then 12-07 and the affected 12-06 operands.
+Continue 41 at 12-07, How 01/04/13–14, OC and IG. Reopen 000020 and 000570 R02 at their concrete credit operands. Then 12-08 reporting subjects and DBF issue recovery.
 
 ## Open routes
 

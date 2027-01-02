@@ -156,6 +156,11 @@ Space SBX, series A01. Individual allocations below are issued with the correspo
 | LLD-SBX-A01-000820 | Bank observations and territorial office classes | Issued | I01, R01, R02, R03, R04, V01, V02 | [21-LLD-SBX-A01-000820-Office-counts.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/21-LLD-SBX-A01-000820-Office-counts.md) |
 | LLD-SBX-A01-000830 | Office snapshots and network change | Issued | I01, R01, R02, R03, R04, V01, V02 | [23-LLD-SBX-A01-000830-Office-comparison.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/23-LLD-SBX-A01-000830-Office-comparison.md) |
 | LLD-SBX-A01-000840 | Stationary offices per resident | Issued | I01, R01, R02, R03, R04, V01, V02 | [25-LLD-SBX-A01-000840-Office-density.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/25-LLD-SBX-A01-000840-Office-density.md) |
+| LLD-SBX-A01-000850 | Lending and funding publication roles | Issued | I01, R01, R02, R03, R04, V01, V02 | [27-LLD-SBX-A01-000850-Credit-roles.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/27-LLD-SBX-A01-000850-Credit-roles.md) |
+| LLD-SBX-A01-000860 | Mortgage portfolios and client funds | Issued | I01, R01, R02, R03, R04, V01, V02 | [29-LLD-SBX-A01-000860-Portfolios-and-funding.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/29-LLD-SBX-A01-000860-Portfolios-and-funding.md) |
+| LLD-SBX-A01-000870 | Loan units and rate exposures | Issued | I01, R01, R02, R03, R04, V01, V02 | [31-LLD-SBX-A01-000870-Loan-units.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/31-LLD-SBX-A01-000870-Loan-units.md) |
+| LLD-SBX-A01-000880 | Monetary surveys and published market readings | Issued | I01, R01, R02, R03, R04, V01, V02 | [33-LLD-SBX-A01-000880-Monetary-observations.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/33-LLD-SBX-A01-000880-Monetary-observations.md) |
+| LLD-SBX-A01-000890 | Overlapping external debt ranges | Issued | I01, R01, R02, R03, R04, V01, V02 | [35-LLD-SBX-A01-000890-Debt-ranges.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/35-LLD-SBX-A01-000890-Debt-ranges.md) |
 
 ## 3. Retirement and succession
 
