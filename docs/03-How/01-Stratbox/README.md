@@ -158,6 +158,10 @@ If a notebook subtraction differs from the calculated flow, [check the working p
 
 [Choose the file operation](01-Discovery-and-preparation/21-Choosing-a-file-operation.md) and [identify members and companion files](02-Collection-and-decoding/05-Resolving-members-and-reading-companions.md). [Check a returned workbook](08-Recipient-verification/10-Testing-a-returned-workbook.md) for editable relationships, the exact recipient and any outstanding correction.
 
+### Use a supplied Frank RG report
+
+[Identify the family and issue](02-Collection-and-decoding/06-Identifying-supplied-Frank-RG-reports.md) and [choose between deliveries](01-Discovery-and-preparation/22-Choosing-between-Frank-RG-deliveries.md). Distinguish the newest original from the latest usable figure. [Read the actual workbook](02-Collection-and-decoding/07-Reading-a-Frank-RG-workbook.md), [check coverage of the requested observations](03-Interpretation-and-alignment/05-Selecting-Frank-RG-observations.md) and [compare balances, issuance, panels and shares](04-Integration-and-calculation/10-Comparing-retail-banking-amounts.md).
+
 ### Work from a source to an integrated edition
 
 [Choose the statistical route](01-Discovery-and-preparation/16-Choosing-a-statistical-route.md) and [prepare compact records](03-Interpretation-and-alignment/02-Preparing-compact-records.md). [Resolve a territory and its reporting perimeter](03-Interpretation-and-alignment/03-Resolving-territories-and-reporting-rows.md) before [matching observations across sources](03-Interpretation-and-alignment/04-Matching-statistical-operands.md).
