@@ -1,0 +1,16 @@
+# Which supplied occurrence supports both amounts?
+
+Work 41 under DEC-501 on b02f4594. For direct, notebook and application readers bind 12-02 in ENDO-132–133 to DR, DI, DL, DS and How 01/02/06, 01/01/22, 01/02/07 and 01/03/05. Use the architecture amended under ENDO-161 and EVD-088. Preserve the prior catalogue, compact records, bounded file, service and supervision decisions at 6fdbbe8e. The synthetic choices below challenge rank, typing and coverage. Apply bounded enumeration, identity, authorization, timing, uncertainty and recovery. No inference about unoffered material or live support.
+
+## 1. Follow the decisions
+
+- DR-01–02 to 000750 R01, 03–04 to R02, 05–06 to R03 and 07–08 to R04. Separate the native issue and observation date, actual spelling and technical evidence. Verify the fourteen codes by full designation. Five regional entries lead with region. The other nine lead with bank. Nine flows require both boundaries. Five balances require a day.
+- DI-01–02 to 000760 R01, 03–05 to R02, 06 to R03 and 07–08 to R04. 000170 P01 first obtains a fixed-candidate reading where required. 000050 P02 uses P01 for that candidate, never the winner of the same search. Its qualified per-candidate evidence can then be ranked on the agreed terms. For leading issue first settle the rank, then test the requested reading there. No accidental recursion, mixed winner or automatic fallback.
+- DL-01–02 to 000770 R01, 03–04 to R02, 05 to R03 and 06–08 to R04. Compare exact original, reviewed membership and self-description. Use V01–02 to distinguish a mark from an amount and row uniqueness from coordinate uniqueness. A retained definition of an earlier file cannot justify a replacement with an altered heading.
+- DS-01–02 to 000780 I01 and R01, 03 to R02, 04–05 to R03 and 06–08 to R04. 000260 R04 consumes the actual support at the appropriate stage. Preserve common controls above a selected region, direct records to an authorized report and the distinct fully harmonised entry to Universe.
+
+## 2. Independently enumerate the shortcut
+
+Allow four ordered issues with two required positions each. For this challenge every present number is otherwise eligible, with an empty, left, right or full issue. In all 256 masks compare the greatest issue with both positions against separate maxima. There are 256 − 81 = 175 cases with a common issue and 256 − 16 − 16 + 1 = 225 with both positions somewhere. In 140 the independent maxima differ. Of these 90 have an earlier complete issue and 50 have none. A single issue must be elected on its complete candidate population. Reinterpret the same masks as four pairs on one sheet. Among the 28 choices of six present numbers, four lose an entire pair and 24 retain only two fully matched pairs. Totals cannot distinguish these outcomes.
+
+The proposed set now has 78 mechanisms, 558 local members and 1,108 direct facts with substitution, omission and altered condition challenges. All 402 internal requirements resolve in 13 rounds. The 278 physical declarations and their derived returns match. The full 1,278 files and 16,218 links resolve, retaining the target-only reading. Formation by the same author. Preserve the open arithmetic and source-custody decisions of 12-03. Reopen for changed entrance, issue precedence, basis, role or required control.

@@ -146,6 +146,10 @@ Space SBX, series A01. Individual allocations below are issued with the correspo
 | LLD-SBX-A01-000720 | One treatment across several outputs | Issued | I01, R01, R02, R03, R04, V01, V02 | [61-LLD-SBX-A01-000720-Joint-treatment.md](../../../../docs/05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/61-LLD-SBX-A01-000720-Joint-treatment.md) |
 | LLD-SBX-A01-000730 | An issued report at the point of use | Issued | I01, R01, R02, R03, R04, R05, V01, V02 | [63-LLD-SBX-A01-000730-Issued-treatment.md](../../../../docs/05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/63-LLD-SBX-A01-000730-Issued-treatment.md) |
 | LLD-SBX-A01-000740 | The serving generation at a delegated call | Issued | I01, R01, R02, R03, R04, V01, V02 | [65-LLD-SBX-A01-000740-Service-at-invocation.md](../../../../docs/05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/65-LLD-SBX-A01-000740-Service-at-invocation.md) |
+| LLD-SBX-A01-000750 | Frank RG supply and attribution | Issued | I01, R01, R02, R03, R04, V01, V02 | [07-LLD-SBX-A01-000750-Retail-supply.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/07-LLD-SBX-A01-000750-Retail-supply.md) |
+| LLD-SBX-A01-000760 | Election among supplied issues | Issued | I01, R01, R02, R03, R04, V01, V02 | [09-LLD-SBX-A01-000760-Retail-election.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/09-LLD-SBX-A01-000760-Retail-election.md) |
+| LLD-SBX-A01-000770 | Evidence behind a retail workbook reading | Issued | I01, R01, R02, R03, R04, V01, V02 | [11-LLD-SBX-A01-000770-Retail-interpretation.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/11-LLD-SBX-A01-000770-Retail-interpretation.md) |
+| LLD-SBX-A01-000780 | Required retail positions and usable pairs | Issued | I01, R01, R02, R03, R04, V01, V02 | [13-LLD-SBX-A01-000780-Retail-positions.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/13-LLD-SBX-A01-000780-Retail-positions.md) |
 
 ## 3. Retirement and succession
 

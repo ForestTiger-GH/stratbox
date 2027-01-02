@@ -34,7 +34,7 @@ Check harmonisation, definition versions, membership and evidence roles. Separat
 
 [Contract ARC-SBX-A01-000190#P01](../03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000190p01)
 
-**Detailed decisions (derived).** [LLD-SBX-A01-000110#R03](../../../05-LLD/01-Stratbox/02-Source-methods/05-LLD-SBX-A01-000110-Compact-statistical-records.md#lld-sbx-a01-000110r03) · [LLD-SBX-A01-000150#R03](../../../05-LLD/01-Stratbox/06-Edition-commit-and-recovery/01-LLD-SBX-A01-000150-Universe-admission.md#lld-sbx-a01-000150r03)
+**Detailed decisions (derived).** [LLD-SBX-A01-000110#R03](../../../05-LLD/01-Stratbox/02-Source-methods/05-LLD-SBX-A01-000110-Compact-statistical-records.md#lld-sbx-a01-000110r03) · [LLD-SBX-A01-000150#R03](../../../05-LLD/01-Stratbox/06-Edition-commit-and-recovery/01-LLD-SBX-A01-000150-Universe-admission.md#lld-sbx-a01-000150r03) · [LLD-SBX-A01-000780#R04](../../../05-LLD/01-Stratbox/02-Source-methods/13-LLD-SBX-A01-000780-Retail-positions.md#lld-sbx-a01-000780r04)
 
 #### ARC-SBX-A01-000190#M02
 
@@ -238,7 +238,7 @@ Bind the actual edition and required companions. Limit stream use, retain borrow
 
 [Contract ARC-SBX-A01-000250#P02](../04-SDK-and-extension-ports/01-Library-callers-and-adapters.md#arc-sbx-a01-000250p02)
 
-**Detailed decisions (derived).** [LLD-SBX-A01-000500#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/17-LLD-SBX-A01-000500-File-use-contract.md#lld-sbx-a01-000500r02) · [LLD-SBX-A01-000510#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/19-LLD-SBX-A01-000510-Members-and-companions.md#lld-sbx-a01-000510r02) · [LLD-SBX-A01-000520#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/21-LLD-SBX-A01-000520-Record-decoding.md#lld-sbx-a01-000520r02)
+**Detailed decisions (derived).** [LLD-SBX-A01-000500#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/17-LLD-SBX-A01-000500-File-use-contract.md#lld-sbx-a01-000500r02) · [LLD-SBX-A01-000510#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/19-LLD-SBX-A01-000510-Members-and-companions.md#lld-sbx-a01-000510r02) · [LLD-SBX-A01-000520#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/21-LLD-SBX-A01-000520-Record-decoding.md#lld-sbx-a01-000520r02) · [LLD-SBX-A01-000750#R01](../../../05-LLD/01-Stratbox/02-Source-methods/07-LLD-SBX-A01-000750-Retail-supply.md#lld-sbx-a01-000750r01) · [LLD-SBX-A01-000770#R01](../../../05-LLD/01-Stratbox/02-Source-methods/11-LLD-SBX-A01-000770-Retail-interpretation.md#lld-sbx-a01-000770r01)
 
 #### ARC-SBX-A01-000250#M03
 
