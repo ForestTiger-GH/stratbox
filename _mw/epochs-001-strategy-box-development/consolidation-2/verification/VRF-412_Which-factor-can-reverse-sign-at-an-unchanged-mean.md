@@ -1,0 +1,25 @@
+# Which factor can reverse sign at an unchanged mean?
+
+**Work 18 — PASS on b1a9167e2deecf9b4e11fdbbd4b5b099fa723a57** for coverage/ENDO-117 under DEC-403–404,473. Same author, separate test of the claims a second analyst can infer. Started without Science. Compared independent finite constructions, exact identities and limiting cases with coverage/ENDO-035 and SYN-254. No independent external editor, actual rate data, observed disclosure or implemented execution claim.
+
+## 1. Hold group rates fixed at the start
+
+Take earlier rates 4 and 10 percent. Let original and later weights of A independently range from one through nine tenths. Give B the complement. Let each later rate independently take every integer 0 through 15. For each of 20,736 cases form both endpoint means and both crossed means by direct weighting. Subtract the earlier mean from the new rates at old weights and, separately, the old rates at new weights from the later mean. These are the effects of rates in the two orders. With weights w/10 and v/10 and final rates x,y, their difference is (w − v)(x − y + 6)/10. Check the complementary weight effects against the endpoint change.
+
+In 17,712 cases the two rate effects differ, including 3,912 with strictly opposite signs. In 194 both group rates fall while the aggregate rises. In 932 the aggregate rises with a strictly negative equally averaged rate effect. These counts describe the trial grid only. At w = 9 and v = 1 the final 8.4 leaves precisely (3,9) and (12,8), with averaged rate effects −1 and +3. For (3,9) among 1,001 allocations by thousandths only 100 for A fits the exact mean. The sign alone can select the rate pair. Check the actual combined audience before explaining the result.
+
+For the entrant case the new mean is 0.8 × 8.4 + 0.2 × 6 = 7.92. At earlier entrant rates 4 and 10 the corresponding symmetric rate and weight effects in points are (−0.7,+4.02) and (−1.3,+4.62). Each pair sums to 3.32. The two largest effects cannot be combined. If the earlier rate is unsupported, the isolated entry effect of −0.48 survives. Check 04/36–37 with exposure zero, a missing rate at positive weight, volume rather than time and the loss of second-stage weights.
+
+## 2. Challenge the nominal rounding allowance
+
+In tenths choose each of three displayed amounts from 10 through 29. Choose the independently displayed total from their sum minus two through their sum plus two. Each rule has 40,000 trials within the loose discrepancy bound. For each printed component enumerate hundredths within five hundredths that round back to it. The sums fill the integer interval from the sum of the three minima to the sum of the three maxima. Check the rounded interval against the printed total.
+
+With ties to even 26,000 are feasible, including 2,000 at the two extreme discrepancies. With positive half-up 24,000 are feasible and none at the extremes. An extreme requires all four half-steps in opposite directions between parts and total. For even ties the three parts must all end in even tenths, giving 10³ triples with two possible extremes each. For half-up the required opposite tie cannot occur. For the other three discrepancies per triple, taking each part two hundredths above or below the printed value, or exactly as printed, supplies witnesses. This also settles the continuous case. At 1.0,1.0,1.0 and 2.8 the witness 0.95 three times requires even ties. Recheck 08/15 at the three odd tenths and the interior witness. Agreement on a regenerated aggregate cannot establish independent control.
+
+## 3. Vary the interpretation
+
+For 04/35 take earlier parts p and 5 − p for p = 0,1,2. Directly average 100p/2, 100(5 − p)/8 and 10. The results are 145/6, 220/6 and 295/6 percent. This direct calculation corrects an initial arithmetic slip in the review trial's common denominator. The article's two examples stand. The quarter remains 14%. Rebuild the four debt and population combinations and average the two allocations of the 5,625 change. At 04/38 preserve +6 and −6 with no net shares. For a decline of one, −600% and +700% reconcile.
+
+At 04/39 divide 112 by 105, 106 and 104. Preserve the interaction of one third of a point on the first basis and the conditional volume bounds on the others. At 04/40 retain 10 + 10 + 2. Unbounded nonnegative repayments t and advances t + 7 leave the same twelve after adding five. The two quantity and two rate readings for translation supply no missing transaction record. At 04/41 check the tie at the limit, strict and inclusive percentiles 25 and 75, a possible fifth leader and the interrupted run. At 04/42 the two substitutions after revision sum to thirteen, ruling out jointly claiming twelve and seven. Remove the prior measurement under the new method. The forward order survives without the reverse order.
+
+Checked 981 files, 9,340 links, 3,599 fragments and 324 target procedures with 2,864 keys in 2,872 uses. Redirected each first reference of YE, YF, YG, YH, YI, YJ, YK, YM and YN to the section for 08. Separately removed 07,03,06,05,06,07,06,07,04 respectively. Detected all eighteen defects. Return to 04.
