@@ -50,6 +50,10 @@
 
 [Stop circulation and establish who may have received the issue](04-Handoff-and-reopening/08-Stopping-distribution-and-bounding-exposure.md). [Resolve correction duties](04-Handoff-and-reopening/09-Correcting-an-earlier-distribution.md) when the audience has changed.
 
+### Continuing work
+
+[Open the next round](04-Handoff-and-reopening/10-Opening-the-next-forecast-round.md) and [choose what carries forward](04-Handoff-and-reopening/11-Carrying-selected-work-into-a-new-round.md). [Reconcile competing drafts](04-Handoff-and-reopening/12-Reconciling-competing-drafts.md) without losing the parent. [Recover an earlier issue and its uses](04-Handoff-and-reopening/13-Recovering-an-earlier-issue-and-its-use.md) or [return to unfinished work](04-Handoff-and-reopening/14-Returning-to-outstanding-work.md) after an absence.
+
 ### Exchanging selected forecasts
 
 [Offer an authorized selection to Universe](04-Handoff-and-reopening/01-Offering-a-forecast-to-Universe.md). [Reconcile acceptance, a lost reply or withdrawal](04-Handoff-and-reopening/02-Accepting-and-withdrawing-a-selection.md). [Compare a forecast with observations](02-Calculation-and-revision/16-Matching-observations-to-forecast-issues.md) under explicit selection rules.
