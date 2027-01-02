@@ -214,6 +214,10 @@ Space SBX, series A01. Individual allocations below are issued with the correspo
 | LLD-SBX-A01-001400 | Regional industrial comparisons | Issued | I01, R01, R02, R03, R04, V01, V02 | [137-LLD-SBX-A01-001400-Industrial-periods.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/137-LLD-SBX-A01-001400-Industrial-periods.md) |
 | LLD-SBX-A01-001410 | Index changes, weights and chains | Issued | I01, R01, R02, R03, R04, V01, V02 | [139-LLD-SBX-A01-001410-Index-arithmetic.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/139-LLD-SBX-A01-001410-Index-arithmetic.md) |
 | LLD-SBX-A01-001420 | Economic indicator outputs | Issued | I01, R01, R02, R03, R04, V01, V02 | [141-LLD-SBX-A01-001420-Indicator-delivery.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/141-LLD-SBX-A01-001420-Indicator-delivery.md) |
+| LLD-SBX-A01-001430 | Population editions and information boundaries | Issued | I01, R01, R02, R03, R04, V01, V02 | [143-LLD-SBX-A01-001430-Population-selection.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/143-LLD-SBX-A01-001430-Population-selection.md) |
+| LLD-SBX-A01-001440 | Population material and dated subject rosters | Issued | I01, R01, R02, R03, R04, V01, V02 | [145-LLD-SBX-A01-001440-Population-sources.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/145-LLD-SBX-A01-001440-Population-sources.md) |
+| LLD-SBX-A01-001450 | Municipal paths and territorial correspondence | Issued | I01, R01, R02, R03, R04, V01, V02 | [147-LLD-SBX-A01-001450-Municipal-paths.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/147-LLD-SBX-A01-001450-Municipal-paths.md) |
+| LLD-SBX-A01-001460 | Repeated population blocks and physical rows | Issued | I01, R01, R02, R03, R04, V01, V02 | [149-LLD-SBX-A01-001460-Population-blocks.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/149-LLD-SBX-A01-001460-Population-blocks.md) |
 
 ## 3. Retirement and succession
 

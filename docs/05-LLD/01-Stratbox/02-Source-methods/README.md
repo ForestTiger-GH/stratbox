@@ -12,6 +12,7 @@ Match a dated publication to a precise economic object. Similar labels can deman
 - [Legal entities and the SME register](#legal-entities-and-the-sme-register)
 - [Budget execution and the National Wealth Fund](#budget-execution-and-the-national-wealth-fund)
 - [Rosstat economic indicators](#rosstat-economic-indicators)
+- [Population by issue and territory](#population-by-issue-and-territory)
 
 ## Decisions
 
@@ -115,3 +116,10 @@ Match a dated publication to a precise economic object. Similar labels can deman
 - [Regional industrial comparisons](137-LLD-SBX-A01-001400-Industrial-periods.md) — Bind three publication roles to measured periods, weights and territorial vintage. [Dependencies](138-Industrial-periods-dependencies.md#lld-sbx-a01-001400).
 - [Index changes, weights and chains](139-LLD-SBX-A01-001410-Index-arithmetic.md) — Choose the calculation warranted by the actual base and precision. [Dependencies](140-Index-arithmetic-dependencies.md#lld-sbx-a01-001410).
 - [Economic indicator outputs](141-LLD-SBX-A01-001420-Indicator-delivery.md) — Verify the monthly, national and regional use of each actual observation. [Dependencies](142-Indicator-delivery-dependencies.md#lld-sbx-a01-001420).
+
+### Population by issue and territory
+
+- [Population editions and information boundaries](143-LLD-SBX-A01-001430-Population-selection.md) — Choose the preferred eligible channel and preserve an earlier decision. [Dependencies](144-Population-selection-dependencies.md#lld-sbx-a01-001430).
+- [Population material and dated subject rosters](145-LLD-SBX-A01-001440-Population-sources.md) — Find the actual table and each regional, municipal or locality source. [Dependencies](146-Population-sources-dependencies.md#lld-sbx-a01-001440).
+- [Municipal paths and territorial correspondence](147-LLD-SBX-A01-001450-Municipal-paths.md) — Separate local identity from a cross-year territorial match. [Dependencies](148-Municipal-paths-dependencies.md#lld-sbx-a01-001450).
+- [Repeated population blocks and physical rows](149-LLD-SBX-A01-001460-Population-blocks.md) — Establish what can be counted once and account for all rows examined. [Dependencies](150-Population-blocks-dependencies.md#lld-sbx-a01-001460).
