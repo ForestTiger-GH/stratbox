@@ -14,3 +14,7 @@ For a failed delivery check the original terms, each possible effect, the decisi
 The provider controls its actual service obligations. The consuming owner decides whether they satisfy the requested meaning. A service may refuse an operation even after application approval.
 
 Use the [applicable profiles](../README.md) and [proposed procedures](../../03-How/06-Plugins/README.md#target-procedures) for this subject.
+
+## Locate a module
+
+- [Which files can select and replace a service?](03-Provider-layout/01-Supplier-and-caller-boundaries.md)

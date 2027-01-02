@@ -27,11 +27,15 @@ A contact service locates a person. The review owner establishes the active hold
 
 #### ARC-SBX-A01-000320#P01
 
+[Physical assignment ARC-SBX-A01-000320#M01](../04-Package-layout/01-Portable-documents-and-decisions.md#arc-sbx-a01-000320m01)
+
 **Open and assign.** Fix the question, subject, revision, representation, permitted evidence, participants, deadlines and requested effect. Resolve verified contacts, scope assisted drafts and keep discussion separate from binding acts. Permit advice on forecasts without actuals where the question allows it.
 
 Read [QR-01](../../../02-What/02-Forecast/03-Review-and-decision-rights/01-What-is-being-requested.md#1-what-can-the-sender-ask) with [Opening a forecast review](../../../03-How/02-Forecast/03-Discussion-and-approval/01-Opening-a-forecast-review.md) · [Assigning positions to contacts](../../../03-How/02-Forecast/03-Discussion-and-approval/02-Assigning-positions-to-contacts.md) · [Fixing the question and the reviewed copy](../../../03-How/02-Forecast/03-Discussion-and-approval/03-Fixing-the-question-and-the-reviewed-copy.md) · [Checking the presentation approved for use](../../../03-How/02-Forecast/03-Discussion-and-approval/04-Checking-the-presentation-approved-for-use.md) · [Resolving a question in discussion](../../../03-How/02-Forecast/03-Discussion-and-approval/05-Resolving-a-question-in-discussion.md) · [Using assisted drafts in a review](../../../03-How/02-Forecast/03-Discussion-and-approval/06-Using-assisted-drafts-in-a-review.md) · [Reviewing a forecast without current actuals](../../../03-How/02-Forecast/03-Discussion-and-approval/07-Reviewing-a-forecast-without-current-actuals.md).
 
 #### ARC-SBX-A01-000320#P02
+
+[Physical assignment ARC-SBX-A01-000320#M02](../04-Package-layout/01-Portable-documents-and-decisions.md#arc-sbx-a01-000320m02)
 
 **Delegate.** Order required opinions, advice, joint participation and transfer of the deciding position. Record the effective holder and what earlier assignees still owe. Prevent one mandatory place from being filled twice by the same repeated answer.
 
@@ -39,11 +43,15 @@ Read [AD-01](../../../02-What/02-Forecast/03-Review-and-decision-rights/05-Assig
 
 #### ARC-SBX-A01-000320#P03
 
+[Physical assignment ARC-SBX-A01-000320#M03](../04-Package-layout/01-Portable-documents-and-decisions.md#arc-sbx-a01-000320m03)
+
 **Decide.** Compare the exact act, current grant, appointment, time, evidence, prior disposition and competing responses at acceptance. Record the answer and changed standing together. Preserve uncertainty on an offline attempt. Issue the joint conclusion only after required participation and conditions hold.
 
 Read [RN-01](../../../02-What/02-Forecast/03-Review-and-decision-rights/09-Repeated-and-competing-answers.md#1-what-is-being-repeated) with [Reconciling repeated and competing answers](../../../03-How/02-Forecast/03-Discussion-and-approval/12-Reconciling-repeated-and-competing-answers.md) · [Resuming an offline review](../../../03-How/02-Forecast/03-Discussion-and-approval/13-Resuming-an-offline-review.md) · [Counting participation and support](../../../03-How/02-Forecast/03-Discussion-and-approval/14-Counting-participation-and-support.md) · [Resolving review deadlines](../../../03-How/02-Forecast/03-Discussion-and-approval/15-Resolving-review-deadlines.md) · [Deciding on the combined forecast](../../../03-How/02-Forecast/03-Discussion-and-approval/16-Deciding-on-the-combined-forecast.md) · [From a limited reply to a released forecast](../../../03-How/02-Forecast/03-Discussion-and-approval/18-From-a-limited-reply-to-a-released-forecast.md).
 
 #### ARC-SBX-A01-000320#P04
+
+[Physical assignment ARC-SBX-A01-000320#M04](../04-Package-layout/01-Portable-documents-and-decisions.md#arc-sbx-a01-000320m04)
 
 **Require a decision history.** Require one effective order for the position, current grant and reviewed identity, atomic decision with evidence and supported inquiry by original act. A standalone collection supplies this locally. A shared application must bind the same conditions at its effective decision.
 
@@ -55,17 +63,23 @@ Read [RN-01](../../../02-What/02-Forecast/03-Review-and-decision-rights/09-Repea
 
 #### ARC-SBX-A01-000330#P01
 
+[Physical assignment ARC-SBX-A01-000330#M01](../04-Package-layout/01-Portable-documents-and-decisions.md#arc-sbx-a01-000330m01)
+
 **Designate or withdraw.** Check the issuing authority, approved body and note, scope, effective time, predecessor and unresolved conditions. Order the designation and record its inquiry answer together. A lost reply cannot justify a parallel successor.
 
 Read [IA-01](../../../02-What/02-Forecast/03-Review-and-decision-rights/14-Permission-to-issue-and-distribute.md#1-who-can-issue-the-forecast) with [Checking issue and distribution rights](../../../03-How/02-Forecast/03-Discussion-and-approval/17-Checking-issue-and-distribution-rights.md) · [Issuing the agreed forecast](../../../03-How/02-Forecast/04-Handoff-and-reopening/03-Issuing-the-agreed-forecast.md).
 
 #### ARC-SBX-A01-000330#P02
 
+[Physical assignment ARC-SBX-A01-000330#M02](../04-Package-layout/01-Portable-documents-and-decisions.md#arc-sbx-a01-000330m02)
+
 **Start another round.** Select the actual starting version and comparison baseline. Reconcile competing drafts and carry eligible entries with explicit lineage. A repeated amount cannot inherit a prior appointment or agreement.
 
 Read [OR-01](../../../02-What/02-Forecast/04-Revision-continuity/01-Starting-the-next-round.md#1-why-start-again) with [Opening the next forecast round](../../../03-How/02-Forecast/04-Handoff-and-reopening/10-Opening-the-next-forecast-round.md) · [Carrying selected work into a new round](../../../03-How/02-Forecast/04-Handoff-and-reopening/11-Carrying-selected-work-into-a-new-round.md) · [Reconciling competing drafts](../../../03-How/02-Forecast/04-Handoff-and-reopening/12-Reconciling-competing-drafts.md).
 
 #### ARC-SBX-A01-000330#P03
+
+[Physical assignment ARC-SBX-A01-000330#M03](../04-Package-layout/01-Portable-documents-and-decisions.md#arc-sbx-a01-000330m03)
 
 **Recover standing.** Locate the earlier issue, later changes of standing and outstanding work for the permitted participant. Reopen the original assignment even when the current round displays the same figure.
 
@@ -79,17 +93,23 @@ Read [IH-01](../../../02-What/02-Forecast/04-Revision-continuity/04-Reopening-an
 
 #### ARC-SBX-A01-000340#P01
 
+[Physical assignment ARC-SBX-A01-000340#M01](../04-Package-layout/01-Portable-documents-and-decisions.md#arc-sbx-a01-000340m01)
+
 **Authorize copies.** Resolve actual recipients and destinations, overlaps, current permission and required parts of the issue. Verify the material exposed by each copy. An incomplete roster requires authority for proceeding with a subset. In independent use, the local authority must also account for combined disclosure or decline distribution. A list prepared earlier is insufficient at send time.
 
 Read [AU-01](../../../02-What/02-Forecast/04-Revision-continuity/07-Choosing-the-audience.md#1-who-was-meant-to-receive-the-issue) with [Resolving the authorized audience](../../../03-How/02-Forecast/04-Handoff-and-reopening/04-Resolving-the-authorized-audience.md) · [Preparing a copy for each audience](../../../03-How/02-Forecast/04-Handoff-and-reopening/05-Preparing-a-copy-for-each-audience.md).
 
 #### ARC-SBX-A01-000340#P02
 
+[Physical assignment ARC-SBX-A01-000340#M02](../04-Package-layout/01-Portable-documents-and-decisions.md#arc-sbx-a01-000340m02)
+
 **Submit and reconcile.** For every submission, including internal repeats, check the exact issue, allowed copy, sender, live destination, grant, cost and deadline at their governing events. A changed destination invalidates earlier preparation. Record possible contact before dispatch. Recover each original submission and consequence. Draft creation and successful submission are distinct outcomes.
 
 Read [BS-01](../../../02-What/02-Forecast/04-Revision-continuity/09-Bulk-email-and-other-delivery-routes.md#1-which-route-fits-the-use) with [Arranging a bulk mailing](../../../03-How/02-Forecast/04-Handoff-and-reopening/06-Arranging-a-bulk-mailing.md) · [Reconciling an interrupted mailing by destination and attempt](../../../03-How/02-Forecast/04-Handoff-and-reopening/07-Reconciling-an-interrupted-mailing.md).
 
 #### ARC-SBX-A01-000340#P03
+
+[Physical assignment ARC-SBX-A01-000340#M03](../04-Package-layout/01-Portable-documents-and-decisions.md#arc-sbx-a01-000340m03)
 
 **Stop or correct.** Stop further submissions at the applicable boundary, retain possible exposures and address corrections to the affected audience. A revoked grant can block a further mailing while investigation remains permitted.
 

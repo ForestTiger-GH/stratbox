@@ -88,3 +88,5 @@ Start with a supplied cumulative 100 and 260 in the same unit, period definition
 - [Which modules decide what an observation means?](02-Statistical-contracts-and-source-owners.md)
 - [Where do methods, estimates and executions separate?](03-Methods-models-and-execution.md)
 - [How does an analytical selection reach a reader?](04-Editions-products-and-adapters.md)
+- [What travels with Forecast?](../../02-Forecast/04-Package-layout/01-Portable-documents-and-decisions.md)
+- [Which files can select and replace a service?](../../06-Plugins/03-Provider-layout/01-Supplier-and-caller-boundaries.md)

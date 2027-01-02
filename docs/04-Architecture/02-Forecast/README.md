@@ -15,3 +15,7 @@ For a new version check the position correspondence, calculation, reviewed repre
 The application can supply ordered storage and effective membership. It cannot decide that a response approves a different question. A sender's receipt confers no review power.
 
 Use the [applicable profiles](../README.md) and [proposed procedures](../../03-How/02-Forecast/README.md#target-procedures) for this subject.
+
+## Locate a module
+
+- [What travels with Forecast?](04-Package-layout/01-Portable-documents-and-decisions.md)
