@@ -172,6 +172,12 @@ If a notebook subtraction differs from the calculated flow, [check the working p
 
 [Read the housing project finance survey](03-Interpretation-and-alignment/09-Reading-housing-project-finance-surveys.md) and [compare open and funded accounts or add monthly releases](04-Integration-and-calculation/17-Comparing-escrow-accounts-and-monthly-releases.md). [Verify a ten-sheet history](06-Edition-and-delivery/13-Checking-a-project-finance-history.md) against its requested geography and dated field definitions.
 
+### Reconstruct regional corporate credit with SORS
+
+[Choose the work and search limits](05-Execution-and-evidence/21-Controlling-a-regional-credit-inquiry.md), [qualify the ten source populations](03-Interpretation-and-alignment/10-Qualifying-the-SORS-credit-populations.md) and [test the coupled portfolios](04-Integration-and-calculation/18-Reconstructing-regional-corporate-credit.md). Check whether a balance is merely possible or forced at a stated precision.
+
+[Test industry correspondences](04-Integration-and-calculation/19-Testing-industry-correspondences.md) and [compare estimates under one allowance](04-Integration-and-calculation/20-Comparing-credit-estimates-under-one-budget.md). [Verify the six tables and the proof behind one quotation](08-Recipient-verification/11-Verifying-regional-credit-tables.md) before relying on an issued result.
+
 ### Use a supplied Frank RG report
 
 [Identify the family and issue](02-Collection-and-decoding/06-Identifying-supplied-Frank-RG-reports.md) and [choose between deliveries](01-Discovery-and-preparation/22-Choosing-between-Frank-RG-deliveries.md). Distinguish the newest original from the latest usable figure. [Read the actual workbook](02-Collection-and-decoding/07-Reading-a-Frank-RG-workbook.md), [check coverage of the requested observations](03-Interpretation-and-alignment/05-Selecting-Frank-RG-observations.md) and [compare balances, issuance, panels and shares](04-Integration-and-calculation/10-Comparing-retail-banking-amounts.md).

@@ -1,0 +1,13 @@
+# Which corporate balance can be defended?
+
+Work 24 under DEC-464 at 7571d49b6fd4d26df75ac8b91b614a76dc90cf09. Apply DEC-403–404, architecture/ENDO-100 and coverage/ENDO-013 with the S paths and precise source assignments in SYN-225–226. Preserve the reference assumptions, definition edition and the limits of DEC-127. The source analyst, person requesting a calculation and reader challenging a displayed amount each need a route. No actual model execution, new benchmark or statistical endorsement.
+
+Stratbox 03/10 A1–A5 apply SV-01–08 with G025 35.1–42, coverage/SRC-192 H0072–74, S/inputs, registries, validation, strict/quantities and C/common/workbooks. Retain SYN-029,042,167 §1,168,225 §2 and synthesis/EVD-049 §4. Use the complete class and source assignments of SV-02,05 in place. Reproduce both counts. Challenge the district residual with one wrong heading and the optional history with a disputed position. Keep the two source obligations but only one centre.
+
+05/21 A1–A5 apply RQ-01–08 with 35,157.43–118, SYN-140 §4,167 §§2,3,6, S/stages, contracts, serialization and SDK and synthesis/EVD-037 §§1–3,6. Distinguish stability, existence and actual work. Compare full and prioritized questions, an incomplete direction and a late reply on a displaced basis.
+
+04/18 A1–A5 apply RC-01–08 with 157.1–41,228, coverage/SRC-030, SYN-029,039,167 §2,169 §1,226 §§1–3, S/metrics, schema, portfolio, strict, publication and synthesis/EVD-037 §§4–5. Test open endpoints, a half-step under a tiny tolerance, the two partition witnesses, effective tiers and independent stronger proof. 04/19 A1–A5 apply CW-01–07 with 230.21–27, coverage/SRC-192 H0071, S/crosswalk, industry/schema, SYN-167 §4,225 §3 and 226 §1. Use CW-02,03 for exact assignments. Contrast a projected alternative with the common witness requirement. The projection can still exclude an impossible value. It cannot alone justify a joint answer.
+
+04/20 A1–A5 apply CE-01–07 with 230.13–19, coverage/SRC-192 H0069–70, SYN-029,167 §3,169 §§2–4,226 §2 and S/optimization, contracts and stages. Test repetitions, actual rival bound direction, open endpoints, free allowance and separate batches. Require explicit permission for the weaker controlled choice. 08/11 A1–A5 apply RT-01–08 with 35,157,230.29–49, coverage/SRC-157, S/records, result_grid, assembly, identity and pack, synthesis/EVD-037 §§2–5, SYN-225 §3 and VRF-143–144. Check row versus amount coverage, source versus proof, conditional versus primary and selected versus complete receipt.
+
+Producer check of 917 files, 8,386 links, 3,095 fragments and 46 further positions. Return to 18. Reopen for changed source, mapping, step, target, criterion, membership, proof or right.
