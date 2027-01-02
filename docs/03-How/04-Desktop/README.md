@@ -66,6 +66,14 @@ In the [Windows forecast editor](03-Editing-and-inspection/01-Current-forecast-e
 
 ## Target procedures
 
+### Settings and interaction
+
+[Find the effective personal and workspace choices](01-Application-activation/01-Resolving-personal-and-workspace-settings.md) or [choose a report style for one use](01-Application-activation/02-Choosing-a-report-style-for-one-use.md). Check what survives a refused save and a second window.
+
+[Recover a reading after an appearance change](03-Editing-and-inspection/03-Keeping-a-reading-after-the-appearance-changes.md) and [complete a task using only the keyboard](02-Selection-and-dispatch/02-Controlling-a-task-from-the-keyboard.md) while replies arrive.
+
+### Connected work and earlier evidence
+
 [Leave and rejoin a host](05-Host-attachment/01-Leaving-and-rejoining-a-host.md) from Windows. Check which work remains local, which application owes an answer and whether a late result can still be shown.
 
 [Check evidence requested from another device](05-Host-attachment/02-Opening-the-referenced-evidence.md). Three views can agree on repeated figures and still give the wrong direction of change.
