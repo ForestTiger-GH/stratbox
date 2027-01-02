@@ -1,0 +1,29 @@
+# Recovering and handing over notebook work · Direct dependencies
+
+The [consuming decision](09-LLD-SBX-A01-000180-Notebook-custody.md) owns these bindings in the proposed design. Scope covers direct, SDK and explicitly hosted analytical work begun in a notebook. Apply the stated condition to each row on the same edition. Hold the affected use if the condition cannot be established.
+
+## Contents
+
+1. Resolve the participants and constraints for this decision.
+
+## LLD-SBX-A01-000180
+
+| From | To | Relation | When |
+| --- | --- | --- | --- |
+| [LLD-SBX-A01-000180#I01](09-LLD-SBX-A01-000180-Notebook-custody.md#lld-sbx-a01-000180i01) | [ARC-SBX-A01-000240](../../../04-Architecture/01-Stratbox/04-SDK-and-extension-ports/01-Library-callers-and-adapters.md#arc-sbx-a01-000240) | requires the SDK and notebook session to own translation and correlation | Notebook work |
+| [LLD-SBX-A01-000180#R01](09-LLD-SBX-A01-000180-Notebook-custody.md#lld-sbx-a01-000180r01) | [ARC-SBX-A01-000240#P01](../../../04-Architecture/01-Stratbox/04-SDK-and-extension-ports/01-Library-callers-and-adapters.md#arc-sbx-a01-000240p01) | requires resolution of the actual loaded context | Every cell action |
+| [LLD-SBX-A01-000180#R02](09-LLD-SBX-A01-000180-Notebook-custody.md#lld-sbx-a01-000180r02) | [ARC-SBX-A01-000010#P02](../../../04-Architecture/01-Stratbox/01-Library-boundaries/01-Analytical-requests-and-values.md#arc-sbx-a01-000010p02) | requires a reviewed analytical operation | SDK task |
+| [LLD-SBX-A01-000180#R02](09-LLD-SBX-A01-000180-Notebook-custody.md#lld-sbx-a01-000180r02) | [LLD-SBX-A01-000140#R01](05-LLD-SBX-A01-000140-Analytical-invocation.md#lld-sbx-a01-000140r01) | requires the exact reviewed analytical description | Named invocation |
+| [LLD-SBX-A01-000180#R02](09-LLD-SBX-A01-000180-Notebook-custody.md#lld-sbx-a01-000180r02) | [ARC-SBX-A01-000010#P03](../../../04-Architecture/01-Stratbox/01-Library-boundaries/01-Analytical-requests-and-values.md#arc-sbx-a01-000010p03) | requires an attributed result for the effective invocation | Library calculation |
+| [LLD-SBX-A01-000180#R02](09-LLD-SBX-A01-000180-Notebook-custody.md#lld-sbx-a01-000180r02) | [LLD-SBX-A01-000140#R03](05-LLD-SBX-A01-000140-Analytical-invocation.md#lld-sbx-a01-000140r03) | requires an isolated receiving slot and effective grant | Direct invocation |
+| [LLD-SBX-A01-000180#R02](09-LLD-SBX-A01-000180-Notebook-custody.md#lld-sbx-a01-000180r02) | [ARC-SBX-A01-000360#P01](../../../04-Architecture/03-Engine/02-Application-services/01-Case-admission-and-delegation.md#arc-sbx-a01-000360p01) | requires explicit application admission | Hosted work selected |
+| [LLD-SBX-A01-000180#R03](09-LLD-SBX-A01-000180-Notebook-custody.md#lld-sbx-a01-000180r03) | [ARC-SBX-A01-000240#P02](../../../04-Architecture/01-Stratbox/04-SDK-and-extension-ports/01-Library-callers-and-adapters.md#arc-sbx-a01-000240p02) | requires retained work to be distinguished from fresh action | After interruption |
+| [LLD-SBX-A01-000180#R03](09-LLD-SBX-A01-000180-Notebook-custody.md#lld-sbx-a01-000180r03) | [ARC-SBX-A01-000190#P02](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000190p02) | requires the specific edition and availability terms | Reopening or handing over an integrated reference |
+| [LLD-SBX-A01-000180#R03](09-LLD-SBX-A01-000180-Notebook-custody.md#lld-sbx-a01-000180r03) | [LLD-SBX-A01-000170#R01](07-LLD-SBX-A01-000170-Pinned-Universe-selection.md#lld-sbx-a01-000170r01) | requires the original frozen selection or an explicit new question | Integrated work |
+| [LLD-SBX-A01-000180#R03](09-LLD-SBX-A01-000180-Notebook-custody.md#lld-sbx-a01-000180r03) | [LLD-SBX-A01-000170#R04](07-LLD-SBX-A01-000170-Pinned-Universe-selection.md#lld-sbx-a01-000170r04) | requires continuity through the confirmed extent | Paged read after restart |
+| [LLD-SBX-A01-000180#R03](09-LLD-SBX-A01-000180-Notebook-custody.md#lld-sbx-a01-000180r03) | [ARC-SBX-A01-000190#P03](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000190p03) | requires the original designation decision | Shared publication unresolved |
+| [LLD-SBX-A01-000180#R03](09-LLD-SBX-A01-000180-Notebook-custody.md#lld-sbx-a01-000180r03) | [LLD-SBX-A01-000160#R04](../06-Edition-commit-and-recovery/03-LLD-SBX-A01-000160-Universe-publication.md#lld-sbx-a01-000160r04) | requires original authority and binding for inquiry | Lost publication reply |
+| [LLD-SBX-A01-000180#R03](09-LLD-SBX-A01-000180-Notebook-custody.md#lld-sbx-a01-000180r03) | [ARC-SBX-A01-000360#P02](../../../04-Architecture/03-Engine/02-Application-services/01-Case-admission-and-delegation.md#arc-sbx-a01-000360p02) | requires inquiry by original intention | Uncertain hosted submission |
+| [LLD-SBX-A01-000180#R03](09-LLD-SBX-A01-000180-Notebook-custody.md#lld-sbx-a01-000180r03) | [ARC-SBX-A01-000550#P02](../../../04-Architecture/06-Plugins/01-Provider-and-consumer-ports/01-Service-capabilities-and-commitments.md#arc-sbx-a01-000550p02) | requires settlement of a prior service attempt before another offer | Service transfer unresolved |
+| [LLD-SBX-A01-000180#R04](09-LLD-SBX-A01-000180-Notebook-custody.md#lld-sbx-a01-000180r04) | [ARC-SBX-A01-000240#P02](../../../04-Architecture/01-Stratbox/04-SDK-and-extension-ports/01-Library-callers-and-adapters.md#arc-sbx-a01-000240p02) | requires an explicit recipient claim and custody limit | Handing over material |
+| [LLD-SBX-A01-000180#V02](09-LLD-SBX-A01-000180-Notebook-custody.md#lld-sbx-a01-000180v02) | [ARC-SBX-A01-000360#P01](../../../04-Architecture/03-Engine/02-Application-services/01-Case-admission-and-delegation.md#arc-sbx-a01-000360p01) | prohibits automatic second admission on a restart | Prior hosted request unresolved |
