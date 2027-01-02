@@ -254,7 +254,7 @@ Order admitted physical attempts, account once for shared work and report logica
 
 [Contract ARC-SBX-A01-000170#P01](../03-Execution-and-data-services/01-Selective-execution-and-recovery.md#arc-sbx-a01-000170p01)
 
-**Detailed decisions (derived).** [LLD-SBX-A01-000190#R05](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/11-LLD-SBX-A01-000190-Reuse-and-live-sharing.md#lld-sbx-a01-000190r05) · [LLD-SBX-A01-000200#R03](../../../05-LLD/01-Stratbox/05-Selective-recomputation/07-LLD-SBX-A01-000200-Independent-repetition.md#lld-sbx-a01-000200r03) · [LLD-SBX-A01-000260#R02](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/21-LLD-SBX-A01-000260-Execution-capacity.md#lld-sbx-a01-000260r02) · [LLD-SBX-A01-000270#R03](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/23-LLD-SBX-A01-000270-Service-time-comparison.md#lld-sbx-a01-000270r03)
+**Detailed decisions (derived).** [LLD-SBX-A01-000190#R05](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/11-LLD-SBX-A01-000190-Reuse-and-live-sharing.md#lld-sbx-a01-000190r05) · [LLD-SBX-A01-000200#R03](../../../05-LLD/01-Stratbox/05-Selective-recomputation/07-LLD-SBX-A01-000200-Independent-repetition.md#lld-sbx-a01-000200r03) · [LLD-SBX-A01-000260#R02](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/21-LLD-SBX-A01-000260-Execution-capacity.md#lld-sbx-a01-000260r02) · [LLD-SBX-A01-000270#R03](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/23-LLD-SBX-A01-000270-Service-time-comparison.md#lld-sbx-a01-000270r03) · [LLD-SBX-A01-000720#R03](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/61-LLD-SBX-A01-000720-Joint-treatment.md#lld-sbx-a01-000720r03)
 
 #### ARC-SBX-A01-000170#M02
 

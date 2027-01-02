@@ -118,6 +118,8 @@ Return permitted original, revision and shown representation independently. Pres
 
 [Contract ARC-SBX-A01-000280#P04](../02-Document-and-calculation-owners/01-Forecast-documents-and-quantities.md#arc-sbx-a01-000280p04)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-000730#R05](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/63-LLD-SBX-A01-000730-Issued-treatment.md#lld-sbx-a01-000730r05)
+
 ### Projection calculator
 
 [Logical element ARC-SBX-A01-000290](../02-Document-and-calculation-owners/01-Forecast-documents-and-quantities.md#arc-sbx-a01-000290)

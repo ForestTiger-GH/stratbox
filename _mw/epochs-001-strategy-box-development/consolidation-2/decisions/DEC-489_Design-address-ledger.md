@@ -142,6 +142,9 @@ Space SBX, series A01. Individual allocations below are issued with the correspo
 | LLD-SBX-A01-000680 | Observed, fitted and conditional roles | Issued | I01, R01, R02, R03, R04, V01, V02 | [53-LLD-SBX-A01-000680-Dated-roles.md](../../../../docs/05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/53-LLD-SBX-A01-000680-Dated-roles.md) |
 | LLD-SBX-A01-000690 | A numerical copy for a declared reader | Issued | I01, R01, R02, R03, R04, V01, V02 | [55-LLD-SBX-A01-000690-Numeric-copy.md](../../../../docs/05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/55-LLD-SBX-A01-000690-Numeric-copy.md) |
 | LLD-SBX-A01-000700 | A conclusion away from its original view | Issued | I01, R01, R02, R03, R04, V01, V02 | [57-LLD-SBX-A01-000700-Detached-conclusion.md](../../../../docs/05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/57-LLD-SBX-A01-000700-Detached-conclusion.md) |
+| LLD-SBX-A01-000710 | Treatment requirements and precedence | Issued | I01, R01, R02, R03, R04, V01, V02 | [59-LLD-SBX-A01-000710-Treatment-precedence.md](../../../../docs/05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/59-LLD-SBX-A01-000710-Treatment-precedence.md) |
+| LLD-SBX-A01-000720 | One treatment across several outputs | Issued | I01, R01, R02, R03, R04, V01, V02 | [61-LLD-SBX-A01-000720-Joint-treatment.md](../../../../docs/05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/61-LLD-SBX-A01-000720-Joint-treatment.md) |
+| LLD-SBX-A01-000730 | An issued report at the point of use | Issued | I01, R01, R02, R03, R04, R05, V01, V02 | [63-LLD-SBX-A01-000730-Issued-treatment.md](../../../../docs/05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/63-LLD-SBX-A01-000730-Issued-treatment.md) |
 
 ## 3. Retirement and succession
 
