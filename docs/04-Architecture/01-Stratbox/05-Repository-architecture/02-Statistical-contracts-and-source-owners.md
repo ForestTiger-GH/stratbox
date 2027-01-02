@@ -62,7 +62,7 @@ Recheck the sealed call against the active grant. Route an independent calculati
 
 [Contract ARC-SBX-A01-000010#P03](../01-Library-boundaries/01-Analytical-requests-and-values.md#arc-sbx-a01-000010p03)
 
-**Detailed decisions (derived).** [LLD-SBX-A01-000010#R05](../../../05-LLD/01-Stratbox/03-Period-and-unit-rules/01-LLD-SBX-A01-000010-Quarterly-increment.md#lld-sbx-a01-000010r05) · [LLD-SBX-A01-000140#R03](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/05-LLD-SBX-A01-000140-Analytical-invocation.md#lld-sbx-a01-000140r03) · [LLD-SBX-A01-000240#R03](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/17-LLD-SBX-A01-000240-Request-review.md#lld-sbx-a01-000240r03)
+**Detailed decisions (derived).** [LLD-SBX-A01-000010#R05](../../../05-LLD/01-Stratbox/03-Period-and-unit-rules/01-LLD-SBX-A01-000010-Quarterly-increment.md#lld-sbx-a01-000010r05) · [LLD-SBX-A01-000140#R03](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/05-LLD-SBX-A01-000140-Analytical-invocation.md#lld-sbx-a01-000140r03) · [LLD-SBX-A01-000240#R03](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/17-LLD-SBX-A01-000240-Request-review.md#lld-sbx-a01-000240r03) · [LLD-SBX-A01-000410#R03](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/05-LLD-SBX-A01-000410-Explanation-replies.md#lld-sbx-a01-000410r03)
 
 ### Statistical position contract
 
@@ -86,7 +86,7 @@ Join common table terms to row dimensions and dated correspondences. Keep an unr
 
 [Contract ARC-SBX-A01-000020#P02](../01-Library-boundaries/01-Analytical-requests-and-values.md#arc-sbx-a01-000020p02)
 
-**Detailed decisions (derived).** [LLD-SBX-A01-000070#R03](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/03-LLD-SBX-A01-000070-Publisher-and-table-scope.md#lld-sbx-a01-000070r03) · [LLD-SBX-A01-000100#R02](../../../05-LLD/01-Stratbox/02-Source-methods/03-LLD-SBX-A01-000100-Territory-and-perimeter.md#lld-sbx-a01-000100r02) · [LLD-SBX-A01-000110#R01](../../../05-LLD/01-Stratbox/02-Source-methods/05-LLD-SBX-A01-000110-Compact-statistical-records.md#lld-sbx-a01-000110r01) · [LLD-SBX-A01-000130#R01](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/03-LLD-SBX-A01-000130-Operand-correspondence.md#lld-sbx-a01-000130r01) · [LLD-SBX-A01-000150#R02](../../../05-LLD/01-Stratbox/06-Edition-commit-and-recovery/01-LLD-SBX-A01-000150-Universe-admission.md#lld-sbx-a01-000150r02)
+**Detailed decisions (derived).** [LLD-SBX-A01-000070#R03](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/03-LLD-SBX-A01-000070-Publisher-and-table-scope.md#lld-sbx-a01-000070r03) · [LLD-SBX-A01-000100#R02](../../../05-LLD/01-Stratbox/02-Source-methods/03-LLD-SBX-A01-000100-Territory-and-perimeter.md#lld-sbx-a01-000100r02) · [LLD-SBX-A01-000110#R01](../../../05-LLD/01-Stratbox/02-Source-methods/05-LLD-SBX-A01-000110-Compact-statistical-records.md#lld-sbx-a01-000110r01) · [LLD-SBX-A01-000130#R01](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/03-LLD-SBX-A01-000130-Operand-correspondence.md#lld-sbx-a01-000130r01) · [LLD-SBX-A01-000150#R02](../../../05-LLD/01-Stratbox/06-Edition-commit-and-recovery/01-LLD-SBX-A01-000150-Universe-admission.md#lld-sbx-a01-000150r02) · [LLD-SBX-A01-000400#R01](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/03-LLD-SBX-A01-000400-Explanation-bindings.md#lld-sbx-a01-000400r01)
 
 #### ARC-SBX-A01-000020#M03
 
@@ -210,7 +210,7 @@ Resolve office counts against dated institutions and places. In credit and fundi
 
 [Contract ARC-SBX-A01-000060#P01](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000060p01)
 
-**Detailed decisions (derived).** [LLD-SBX-A01-000020#R02](../../../05-LLD/01-Stratbox/02-Source-methods/01-LLD-SBX-A01-000020-Monthly-loan-disbursements.md#lld-sbx-a01-000020r02)
+**Detailed decisions (derived).** [LLD-SBX-A01-000020#R02](../../../05-LLD/01-Stratbox/02-Source-methods/01-LLD-SBX-A01-000020-Monthly-loan-disbursements.md#lld-sbx-a01-000020r02) · [LLD-SBX-A01-000370#R02](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/17-LLD-SBX-A01-000370-Methodology-meaning.md#lld-sbx-a01-000370r02) · [LLD-SBX-A01-000390#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/01-LLD-SBX-A01-000390-Treatment-evidence.md#lld-sbx-a01-000390r02)
 
 #### ARC-SBX-A01-000060#M02
 

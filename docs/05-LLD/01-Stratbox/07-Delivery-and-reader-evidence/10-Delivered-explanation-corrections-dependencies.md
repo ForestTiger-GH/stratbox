@@ -1,0 +1,27 @@
+# Correcting a delivered explanation · Direct dependencies
+
+The [consuming decision](09-LLD-SBX-A01-000430-Delivered-explanation-corrections.md) owns these bindings in the proposed design. Use the actual earlier association and recipient disposition. Apply the stated condition to each row on the same edition. Hold the affected use if the condition cannot be established.
+
+## Contents
+
+1. Resolve the participants and constraints for this decision.
+
+## LLD-SBX-A01-000430
+
+| From | To | Relation | When |
+| --- | --- | --- | --- |
+| [LLD-SBX-A01-000430#I01](09-LLD-SBX-A01-000430-Delivered-explanation-corrections.md#lld-sbx-a01-000430i01) | [ARC-SBX-A01-000100#P03](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000100p03) | requires the affected edition and actual qualification | Every methodological correction |
+| [LLD-SBX-A01-000430#R01](09-LLD-SBX-A01-000430-Delivered-explanation-corrections.md#lld-sbx-a01-000430r01) | [LLD-SBX-A01-000380#R03](../01-Issue-and-revision-selection/19-LLD-SBX-A01-000380-Methodology-edition.md#lld-sbx-a01-000380r03) | requires expected assignment, wording and inventory | Editable collection promised |
+| [LLD-SBX-A01-000430#R01](09-LLD-SBX-A01-000430-Delivered-explanation-corrections.md#lld-sbx-a01-000430r01) | [ARC-SBX-A01-000250#P03](../../../04-Architecture/01-Stratbox/04-SDK-and-extension-ports/01-Library-callers-and-adapters.md#arc-sbx-a01-000250p03) | requires a read of the actual returned material | File destination |
+| [LLD-SBX-A01-000430#R02](09-LLD-SBX-A01-000430-Delivered-explanation-corrections.md#lld-sbx-a01-000430r02) | [ARC-SBX-A01-000220#P03](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000220p03) | requires the actual disposition under each original intention | Recipient delivery |
+| [LLD-SBX-A01-000430#R02](09-LLD-SBX-A01-000430-Delivered-explanation-corrections.md#lld-sbx-a01-000430r02) | [LLD-SBX-A01-000290#R03](../06-Edition-commit-and-recovery/07-LLD-SBX-A01-000290-Repeating-an-uncertain-change.md#lld-sbx-a01-000290r03) | requires surviving contact evidence | Transfer is uncertain |
+| [LLD-SBX-A01-000430#R03](09-LLD-SBX-A01-000430-Delivered-explanation-corrections.md#lld-sbx-a01-000430r03) | [LLD-SBX-A01-000400#R04](03-LLD-SBX-A01-000400-Explanation-bindings.md#lld-sbx-a01-000400r04) | requires the exact earlier associations and transformation history | Locating affected uses |
+| [LLD-SBX-A01-000430#R03](09-LLD-SBX-A01-000430-Delivered-explanation-corrections.md#lld-sbx-a01-000430r03) | [LLD-SBX-A01-000420#R04](07-LLD-SBX-A01-000420-Workbook-methodology.md#lld-sbx-a01-000420r04) | requires the original recipient reading or its established limits | Economic book |
+| [LLD-SBX-A01-000430#R03](09-LLD-SBX-A01-000430-Delivered-explanation-corrections.md#lld-sbx-a01-000430r03) | [LLD-SBX-A01-000060#R02](../05-Selective-recomputation/05-LLD-SBX-A01-000060-Correction-impact.md#lld-sbx-a01-000060r02) | requires actual downstream dependencies and missing scope | Correction can affect a comparison |
+| [LLD-SBX-A01-000430#R04](09-LLD-SBX-A01-000430-Delivered-explanation-corrections.md#lld-sbx-a01-000430r04) | [ARC-SBX-A01-000220#P02](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000220p02) | requires a controlled decision about the affected released explanation | Earlier explanation was issued |
+| [LLD-SBX-A01-000430#R04](09-LLD-SBX-A01-000430-Delivered-explanation-corrections.md#lld-sbx-a01-000430r04) | [ARC-SBX-A01-000410#P02](../../../04-Architecture/03-Engine/04-Web-and-session-ports/01-Sessions-and-permitted-views.md#arc-sbx-a01-000410p02) | requires authority for each correction at use | Application correction |
+| [LLD-SBX-A01-000430#R04](09-LLD-SBX-A01-000430-Delivered-explanation-corrections.md#lld-sbx-a01-000430r04) | [ARC-SBX-A01-000420#P02](../../../04-Architecture/03-Engine/04-Web-and-session-ports/01-Sessions-and-permitted-views.md#arc-sbx-a01-000420p02) | requires a permitted warning or replacement for each audience | Application response |
+| [LLD-SBX-A01-000430#R04](09-LLD-SBX-A01-000430-Delivered-explanation-corrections.md#lld-sbx-a01-000430r04) | [LLD-SBX-A01-000290#R04](../06-Edition-commit-and-recovery/07-LLD-SBX-A01-000290-Repeating-an-uncertain-change.md#lld-sbx-a01-000290r04) | requires protection against additional contact consequences | Repeat after interrupted transfer |
+| [LLD-SBX-A01-000430#V01](09-LLD-SBX-A01-000430-Delivered-explanation-corrections.md#lld-sbx-a01-000430v01) | [LLD-SBX-A01-000420#V01](07-LLD-SBX-A01-000420-Workbook-methodology.md#lld-sbx-a01-000420v01) | verifies the earlier full association | Closing balance clarification |
+| [LLD-SBX-A01-000430#V01](09-LLD-SBX-A01-000430-Delivered-explanation-corrections.md#lld-sbx-a01-000430v01) | [LLD-SBX-A01-000420#V02](07-LLD-SBX-A01-000420-Workbook-methodology.md#lld-sbx-a01-000420v02) | verifies the different role at the same address | Extract recipient |
+| [LLD-SBX-A01-000430#V02](09-LLD-SBX-A01-000430-Delivered-explanation-corrections.md#lld-sbx-a01-000430v02) | [ARC-SBX-A01-000220#P02](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000220p02) | verifies that changed rights narrow the correction | Recipient can receive only a warning |

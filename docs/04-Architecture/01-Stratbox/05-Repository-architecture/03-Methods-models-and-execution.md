@@ -34,6 +34,8 @@ Decide identity, conflicts and applicability against the prior edition. Assemble
 
 [Contract ARC-SBX-A01-000100#P01](../02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000100p01)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-000370#I01](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/17-LLD-SBX-A01-000370-Methodology-meaning.md#lld-sbx-a01-000370i01) · [LLD-SBX-A01-000380#R04](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/19-LLD-SBX-A01-000380-Methodology-edition.md#lld-sbx-a01-000380r04) · [LLD-SBX-A01-000390#R01](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/01-LLD-SBX-A01-000390-Treatment-evidence.md#lld-sbx-a01-000390r01)
+
 #### ARC-SBX-A01-000100#M02
 
 **Explain a position.** `methods/explanation.py`
@@ -42,6 +44,8 @@ Bind the exact statement, basis and exceptions to the calculated or displayed po
 
 [Contract ARC-SBX-A01-000100#P02](../02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000100p02)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-000390#R03](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/01-LLD-SBX-A01-000390-Treatment-evidence.md#lld-sbx-a01-000390r03) · [LLD-SBX-A01-000400#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/03-LLD-SBX-A01-000400-Explanation-bindings.md#lld-sbx-a01-000400r02) · [LLD-SBX-A01-000410#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/05-LLD-SBX-A01-000410-Explanation-replies.md#lld-sbx-a01-000410r02) · [LLD-SBX-A01-000420#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/07-LLD-SBX-A01-000420-Workbook-methodology.md#lld-sbx-a01-000420r02)
+
 #### ARC-SBX-A01-000100#M03
 
 **Correct a method note.** `methods/correction.py`
@@ -49,6 +53,8 @@ Bind the exact statement, basis and exceptions to the calculated or displayed po
 Find issued claims using a superseded qualification. Preserve their original wording and request the scoped correction from the release owner.
 
 [Contract ARC-SBX-A01-000100#P03](../02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000100p03)
+
+**Detailed decisions (derived).** [LLD-SBX-A01-000430#R03](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/09-LLD-SBX-A01-000430-Delivered-explanation-corrections.md#lld-sbx-a01-000430r03)
 
 ### Comparison evaluator
 
@@ -113,6 +119,8 @@ Resolve the retained definition, grants and actual inputs. Separate a historical
 Trace each issued component claim to its premises. Qualify the correction and affected uses even where the aggregate is unchanged.
 
 [Contract ARC-SBX-A01-000120#P03](../02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000120p03)
+
+**Detailed decisions (derived).** [LLD-SBX-A01-000370#R01](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/17-LLD-SBX-A01-000370-Methodology-meaning.md#lld-sbx-a01-000370r01)
 
 ### Seasonal analysis
 

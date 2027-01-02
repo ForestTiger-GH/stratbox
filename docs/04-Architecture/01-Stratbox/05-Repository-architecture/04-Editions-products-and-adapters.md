@@ -44,7 +44,7 @@ Resolve an ordered, pinned selection and independently compare a returned readin
 
 [Contract ARC-SBX-A01-000190#P02](../03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000190p02)
 
-**Detailed decisions (derived).** [LLD-SBX-A01-000160#R03](../../../05-LLD/01-Stratbox/06-Edition-commit-and-recovery/03-LLD-SBX-A01-000160-Universe-publication.md#lld-sbx-a01-000160r03) · [LLD-SBX-A01-000170#R01](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/07-LLD-SBX-A01-000170-Pinned-Universe-selection.md#lld-sbx-a01-000170r01)
+**Detailed decisions (derived).** [LLD-SBX-A01-000160#R03](../../../05-LLD/01-Stratbox/06-Edition-commit-and-recovery/03-LLD-SBX-A01-000160-Universe-publication.md#lld-sbx-a01-000160r03) · [LLD-SBX-A01-000170#R01](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/07-LLD-SBX-A01-000170-Pinned-Universe-selection.md#lld-sbx-a01-000170r01) · [LLD-SBX-A01-000410#R03](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/05-LLD-SBX-A01-000410-Explanation-replies.md#lld-sbx-a01-000410r03)
 
 #### ARC-SBX-A01-000190#M03
 
@@ -86,6 +86,8 @@ Construct the three regional books and the national sheets against the fixed ros
 
 [Contract ARC-SBX-A01-000200#P02](../03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000200p02)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-000420#R01](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/07-LLD-SBX-A01-000420-Workbook-methodology.md#lld-sbx-a01-000420r01)
+
 #### ARC-SBX-A01-000200#M03
 
 **Check readings.** `books/readback.py`
@@ -93,6 +95,8 @@ Construct the three regional books and the national sheets against the fixed ros
 Check agency, date, label, amount, unit and gap semantics in the received books. Distinguish withheld, absent, rounded and measured zero.
 
 [Contract ARC-SBX-A01-000200#P03](../03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000200p03)
+
+**Detailed decisions (derived).** [LLD-SBX-A01-000400#R04](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/03-LLD-SBX-A01-000400-Explanation-bindings.md#lld-sbx-a01-000400r04) · [LLD-SBX-A01-000420#R04](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/07-LLD-SBX-A01-000420-Workbook-methodology.md#lld-sbx-a01-000420r04)
 
 ### Report presentation
 
@@ -106,6 +110,8 @@ Bind positions, marks, scales, accessible descriptions and gap rules. Challenge 
 
 [Contract ARC-SBX-A01-000210#P01](../03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000210p01)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-000400#R04](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/03-LLD-SBX-A01-000400-Explanation-bindings.md#lld-sbx-a01-000400r04)
+
 #### ARC-SBX-A01-000210#M02
 
 **Detach a copy.** `presentation/detachment.py`
@@ -114,6 +120,8 @@ Determine what must accompany a detached reading for its intended claim. Withhol
 
 [Contract ARC-SBX-A01-000210#P02](../03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000210p02)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-000410#R04](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/05-LLD-SBX-A01-000410-Explanation-replies.md#lld-sbx-a01-000410r04) · [LLD-SBX-A01-000420#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/07-LLD-SBX-A01-000420-Workbook-methodology.md#lld-sbx-a01-000420r02)
+
 #### ARC-SBX-A01-000210#M03
 
 **Verify a treatment.** `presentation/treatment.py` and `adapters/rendering.py`
@@ -121,6 +129,8 @@ Determine what must accompany a detached reading for its intended claim. Withhol
 Select treatment and verify the actual readable output. The renderer can supply measurements or a minimal drawing while the presentation owner decides legibility.
 
 [Contract ARC-SBX-A01-000210#P03](../03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000210p03)
+
+**Detailed decisions (derived).** [LLD-SBX-A01-000420#R04](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/07-LLD-SBX-A01-000420-Workbook-methodology.md#lld-sbx-a01-000420r04)
 
 ### Issue and correction authority
 
@@ -142,6 +152,8 @@ Identify affected audiences, intervening use and the actual outgoing statement. 
 
 [Contract ARC-SBX-A01-000220#P02](../03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000220p02)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-000430#R04](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/09-LLD-SBX-A01-000430-Delivered-explanation-corrections.md#lld-sbx-a01-000430r04)
+
 #### ARC-SBX-A01-000220#M03
 
 **Reconcile an external effect.** `publication/delivery.py`
@@ -150,7 +162,7 @@ Bind order, destination, attempts and protected consequences. Require attributed
 
 [Contract ARC-SBX-A01-000220#P03](../03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000220p03)
 
-**Detailed decisions (derived).** [LLD-SBX-A01-000090#R04](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/07-LLD-SBX-A01-000090-Publication-notices.md#lld-sbx-a01-000090r04) · [LLD-SBX-A01-000280#R03](../../../05-LLD/01-Stratbox/06-Edition-commit-and-recovery/05-LLD-SBX-A01-000280-Withdrawal-and-surviving-work.md#lld-sbx-a01-000280r03) · [LLD-SBX-A01-000290#R04](../../../05-LLD/01-Stratbox/06-Edition-commit-and-recovery/07-LLD-SBX-A01-000290-Repeating-an-uncertain-change.md#lld-sbx-a01-000290r04) · [LLD-SBX-A01-000350#R02](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/15-LLD-SBX-A01-000350-Saved-economic-selections.md#lld-sbx-a01-000350r02)
+**Detailed decisions (derived).** [LLD-SBX-A01-000090#R04](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/07-LLD-SBX-A01-000090-Publication-notices.md#lld-sbx-a01-000090r04) · [LLD-SBX-A01-000280#R03](../../../05-LLD/01-Stratbox/06-Edition-commit-and-recovery/05-LLD-SBX-A01-000280-Withdrawal-and-surviving-work.md#lld-sbx-a01-000280r03) · [LLD-SBX-A01-000290#R04](../../../05-LLD/01-Stratbox/06-Edition-commit-and-recovery/07-LLD-SBX-A01-000290-Repeating-an-uncertain-change.md#lld-sbx-a01-000290r04) · [LLD-SBX-A01-000350#R02](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/15-LLD-SBX-A01-000350-Saved-economic-selections.md#lld-sbx-a01-000350r02) · [LLD-SBX-A01-000430#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/09-LLD-SBX-A01-000430-Delivered-explanation-corrections.md#lld-sbx-a01-000430r02)
 
 ### Analytical catalogue and search
 
@@ -227,6 +239,8 @@ Bind the actual edition and required companions. Limit stream use, retain borrow
 Write only the authorized representation and verify recipient material against independent positions. Report unpreserved features and shared reader limitations.
 
 [Contract ARC-SBX-A01-000250#P03](../04-SDK-and-extension-ports/01-Library-callers-and-adapters.md#arc-sbx-a01-000250p03)
+
+**Detailed decisions (derived).** [LLD-SBX-A01-000420#R04](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/07-LLD-SBX-A01-000420-Workbook-methodology.md#lld-sbx-a01-000420r04) · [LLD-SBX-A01-000430#R01](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/09-LLD-SBX-A01-000430-Delivered-explanation-corrections.md#lld-sbx-a01-000430r01)
 
 #### ARC-SBX-A01-000250#M04
 

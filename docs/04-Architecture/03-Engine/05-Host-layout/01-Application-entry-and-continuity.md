@@ -244,6 +244,8 @@ Test the exact act, object, purpose, audience and acting chain against the curre
 
 [Contract ARC-SBX-A01-000410#P02](../04-Web-and-session-ports/01-Sessions-and-permitted-views.md#arc-sbx-a01-000410p02)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-000380#R04](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/19-LLD-SBX-A01-000380-Methodology-edition.md#lld-sbx-a01-000380r04)
+
 #### ARC-SBX-A01-000410#M03
 
 **End or narrow.** `identity/revocation.py`
@@ -274,7 +276,7 @@ Reserve cumulative exposure against prior and concurrent answers. Revalidate tha
 
 [Contract ARC-SBX-A01-000420#P02](../04-Web-and-session-ports/01-Sessions-and-permitted-views.md#arc-sbx-a01-000420p02)
 
-**Detailed decisions (derived).** [LLD-SBX-A01-000310#R04](../../../05-LLD/01-Stratbox/05-Selective-recomputation/13-LLD-SBX-A01-000310-Evidence-for-a-bounded-question.md#lld-sbx-a01-000310r04) · [LLD-SBX-A01-000320#R04](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/09-LLD-SBX-A01-000320-Visible-catalogue.md#lld-sbx-a01-000320r04)
+**Detailed decisions (derived).** [LLD-SBX-A01-000310#R04](../../../05-LLD/01-Stratbox/05-Selective-recomputation/13-LLD-SBX-A01-000310-Evidence-for-a-bounded-question.md#lld-sbx-a01-000310r04) · [LLD-SBX-A01-000320#R04](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/09-LLD-SBX-A01-000320-Visible-catalogue.md#lld-sbx-a01-000320r04) · [LLD-SBX-A01-000410#R04](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/05-LLD-SBX-A01-000410-Explanation-replies.md#lld-sbx-a01-000410r04) · [LLD-SBX-A01-000430#R04](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/09-LLD-SBX-A01-000430-Delivered-explanation-corrections.md#lld-sbx-a01-000430r04)
 
 ### Browser interface
 
