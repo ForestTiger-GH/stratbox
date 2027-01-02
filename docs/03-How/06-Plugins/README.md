@@ -19,6 +19,12 @@ For Stratbox `26.1229.1437`, [choose how the session will find a provider](01-Di
 
 [Check authority on one complete route](02-Binding-and-use/03-Verifying-permission-at-the-point-of-use.md) before acting. [Test the scope of a support claim](01-Discovery-and-activation/09-Testing-a-claim-of-support.md) when a corrected stream fails only after restart.
 
+### Reading and delivering material
+
+[Check a named object and its extent](02-Binding-and-use/04-Reading-the-right-object-and-extent.md). [Qualify a catalogue match](02-Binding-and-use/05-Qualifying-a-catalogue-match.md), [verify a source response](02-Binding-and-use/06-Checking-a-source-response-and-a-retained-copy.md) and [identify the last comparable observation](02-Binding-and-use/07-Reporting-what-changed-at-a-source.md).
+
+[Copy or move a specific edition](02-Binding-and-use/08-Copying-or-moving-a-specific-edition.md) and [test whether several members changed together](02-Binding-and-use/09-Testing-delivery-of-a-complete-set.md) before relying on a final listing.
+
 ### Recovery and independent evidence
 
 [Resolve an unanswered change](03-Replacement-and-cleanup/01-Settling-an-uncertain-effect.md) before repeating it through another provider. Distinguish the placement, proof of its origin and an independent charge.
