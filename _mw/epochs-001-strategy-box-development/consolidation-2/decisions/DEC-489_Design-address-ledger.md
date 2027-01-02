@@ -192,6 +192,11 @@ Space SBX, series A01. Individual allocations below are issued with the correspo
 | LLD-SBX-A01-001180 | Register material and revision evidence | Issued | I01, R01, R02, R03, R04, V01, V02 | [93-LLD-SBX-A01-001180-Register-material.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/93-LLD-SBX-A01-001180-Register-material.md) |
 | LLD-SBX-A01-001190 | Dated legal kinds and entity counts | Issued | I01, R01, R02, R03, R04, V01, V02 | [95-LLD-SBX-A01-001190-Legal-kinds.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/95-LLD-SBX-A01-001190-Legal-kinds.md) |
 | LLD-SBX-A01-001200 | SME register snapshots and control scope | Issued | I01, R01, R02, R03, R04, V01, V02 | [97-LLD-SBX-A01-001200-SME-controls.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/97-LLD-SBX-A01-001200-SME-controls.md) |
+| LLD-SBX-A01-001210 | Register profiles and detached evidence | Issued | I01, R01, R02, R03, R04, V01, V02 | [99-LLD-SBX-A01-001210-Register-profiles.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/99-LLD-SBX-A01-001210-Register-profiles.md) |
+| LLD-SBX-A01-001220 | Admissible SME calculations | Issued | I01, R01, R02, R03, R04, V01, V02 | [101-LLD-SBX-A01-001220-SME-calculations.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/101-LLD-SBX-A01-001220-SME-calculations.md) |
+| LLD-SBX-A01-001230 | Net register movement and shares | Issued | I01, R01, R02, R03, R04, V01, V02 | [103-LLD-SBX-A01-001230-Register-arithmetic.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/103-LLD-SBX-A01-001230-Register-arithmetic.md) |
+| LLD-SBX-A01-001240 | Joint disclosure of register counts | Issued | I01, R01, R02, R03, R04, V01, V02 | [105-LLD-SBX-A01-001240-Register-disclosure.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/105-LLD-SBX-A01-001240-Register-disclosure.md) |
+| LLD-SBX-A01-001250 | Closing and reopening a register comparison | Issued | I01, R01, R02, R03, R04, V01, V02 | [107-LLD-SBX-A01-001250-Register-comparison.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/107-LLD-SBX-A01-001250-Register-comparison.md) |
 
 ## 3. Retirement and succession
 

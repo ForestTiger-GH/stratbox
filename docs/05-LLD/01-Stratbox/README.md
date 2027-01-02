@@ -5,7 +5,7 @@ Start with the exact question about a release, a period or an output. A valid nu
 ## Choose a decision
 
 - [Issue and revision selection](01-Issue-and-revision-selection/README.md) locates the release eligible for a particular information boundary, resolves a search and qualifies a methodology statement.
-- [Source methods](02-Source-methods/README.md) explains why some amounts require every intervening month.
+- [Source methods](02-Source-methods/README.md) covers compact records, native dates, geography, lender reports, banking forms, project finance, credit reconstruction and registers. Start at the publication behind the number.
 - [Periods and units](03-Period-and-unit-rules/README.md) covers the specific evidence and arithmetic required to isolate a quarter.
 - [Plans and value lifetimes](04-Plan-and-value-lifetime/README.md) connects admissible data routes, operand matching and individual calls.
 - [Selective recomputation](05-Selective-recomputation/README.md) follows changes to endpoints, comparisons and evidence.
