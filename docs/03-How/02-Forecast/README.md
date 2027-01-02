@@ -6,6 +6,12 @@
 
 [Preview an analytical projection](01-Import-and-comparison/05-Importing-a-proposed-projection.md) before changing the draft. [Interpret a returned table](01-Import-and-comparison/06-Interpreting-a-returned-table.md) when agreeing totals leave several individual contributions possible.
 
+[Follow an entry as columns move](01-Import-and-comparison/07-Following-a-position-through-table-changes.md), [check its explanation](01-Import-and-comparison/08-Checking-an-explanation-against-the-table.md) and [apply or reverse a proposal](01-Import-and-comparison/09-Applying-and-reversing-a-proposal.md) on the intended version.
+
+### Calculating a position
+
+[Choose the governing amount and inspect its formula](02-Calculation-and-revision/17-Selecting-and-recalculating-a-forecast-value.md). [Reproduce the arithmetic](02-Calculation-and-revision/18-Reproducing-the-arithmetic-of-a-forecast.md) before [resolving a discrepancy](02-Calculation-and-revision/19-Resolving-discrepancies-and-missing-checks.md). [Carry or withdraw an adjustment](02-Calculation-and-revision/20-Carrying-or-withdrawing-an-adjustment.md) when the underlying calculation changes.
+
 [Check an adjustment to a projected balance](02-Calculation-and-revision/03-Verifying-a-forecast-adjustment.md) when different calculations give the same capped amount.
 
 [Choose what an observation may influence](02-Calculation-and-revision/04-Choosing-the-role-of-a-fact.md) and [check what the author could have known](02-Calculation-and-revision/05-Checking-a-forecast-input-at-origin.md). [Reopen the quarterly assessment](02-Calculation-and-revision/06-Reopening-a-quarterly-assessment.md) after a correction. [Restate the working calculation](02-Calculation-and-revision/07-Restating-a-forecast-on-a-revised-basis.md) or [review the earlier score](02-Calculation-and-revision/08-Reviewing-a-revised-outcome.md) under the applicable rule.
