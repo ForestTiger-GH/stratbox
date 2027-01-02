@@ -161,6 +161,10 @@ Space SBX, series A01. Individual allocations below are issued with the correspo
 | LLD-SBX-A01-000870 | Loan units and rate exposures | Issued | I01, R01, R02, R03, R04, V01, V02 | [31-LLD-SBX-A01-000870-Loan-units.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/31-LLD-SBX-A01-000870-Loan-units.md) |
 | LLD-SBX-A01-000880 | Monetary surveys and published market readings | Issued | I01, R01, R02, R03, R04, V01, V02 | [33-LLD-SBX-A01-000880-Monetary-observations.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/33-LLD-SBX-A01-000880-Monetary-observations.md) |
 | LLD-SBX-A01-000890 | Overlapping external debt ranges | Issued | I01, R01, R02, R03, R04, V01, V02 | [35-LLD-SBX-A01-000890-Debt-ranges.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/35-LLD-SBX-A01-000890-Debt-ranges.md) |
+| LLD-SBX-A01-000900 | Overdue principal and its share | Issued | I01, R01, R02, R03, R04, V01, V02 | [37-LLD-SBX-A01-000900-Overdue-share.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/37-LLD-SBX-A01-000900-Overdue-share.md) |
+| LLD-SBX-A01-000910 | Signed currency reconciliation | Issued | I01, R01, R02, R03, R04, V01, V02 | [39-LLD-SBX-A01-000910-Currency-components.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/39-LLD-SBX-A01-000910-Currency-components.md) |
+| LLD-SBX-A01-000920 | Agribusiness and forestry in a credit matrix | Issued | I01, R01, R02, R03, R04, V01, V02 | [41-LLD-SBX-A01-000920-Industry-components.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/41-LLD-SBX-A01-000920-Industry-components.md) |
+| LLD-SBX-A01-000930 | Industry history and its missing controls | Issued | I01, R01, R02, R03, R04, V01, V02 | [43-LLD-SBX-A01-000930-Industry-history.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/43-LLD-SBX-A01-000930-Industry-history.md) |
 
 ## 3. Retirement and succession
 
