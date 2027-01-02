@@ -19,3 +19,7 @@
 [Set up or move a watch](03-Submission-and-supervision/06-Establishing-and-moving-a-watch.md). [Check whether a revision can be qualified in time](03-Submission-and-supervision/07-Checking-observation-deadlines.md) and [account for missed visits and unresolved deliveries](03-Submission-and-supervision/08-Accounting-for-missed-visits.md).
 
 [Count actual independent evaluations](03-Submission-and-supervision/09-Counting-independent-evaluations.md) after a retry, comparison or service change.
+
+### Conducting an investigation
+
+[Search the permitted catalogue](02-Web-access-and-sessions/04-Searching-the-permitted-catalogue.md) and [set the assistant’s discretion](02-Web-access-and-sessions/05-Granting-discretion-for-an-investigation.md). [Check what a closed view left running](03-Submission-and-supervision/10-Closing-a-view-during-a-calculation.md) and [resume or end an assisted inquiry](03-Submission-and-supervision/11-Ending-an-assisted-investigation.md) within the actual allowance. [Derive a reusable instruction](03-Submission-and-supervision/12-Deriving-a-reusable-procedure-from-a-case.md) and check the alternative branch before using it again.
