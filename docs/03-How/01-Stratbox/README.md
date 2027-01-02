@@ -162,6 +162,10 @@ If a notebook subtraction differs from the calculated flow, [check the working p
 
 [Choose a bank or territorial office count](03-Interpretation-and-alignment/06-Reading-bank-and-territorial-office-counts.md). Check the date, stationary classes, mobile attribution and any retrospective substitution. [Compare the network and calculate density](04-Integration-and-calculation/11-Calculating-office-network-change-and-density.md) per 100,000 residents on 1 January.
 
+[Select lending and funding tables](02-Collection-and-decoding/08-Selecting-lending-and-funding-tables.md) or [reconcile rolling monetary and debt tables](02-Collection-and-decoding/09-Reconciling-rolling-statistical-tables.md). [Distinguish borrowers, contracts, advances and rates](03-Interpretation-and-alignment/07-Identifying-the-lending-measure.md) before combining observations.
+
+[Calculate quarterly and annual disbursements from months](04-Integration-and-calculation/12-Building-quarterly-and-annual-loan-disbursements.md), [check overdue shares and currency components](04-Integration-and-calculation/13-Checking-overdue-shares-and-currency-components.md) or [calculate agribusiness and forestry totals](04-Integration-and-calculation/14-Calculating-agribusiness-and-forestry-aggregates.md). Check the unrounded figures and the required controls for the promised breakdown.
+
 ### Use a supplied Frank RG report
 
 [Identify the family and issue](02-Collection-and-decoding/06-Identifying-supplied-Frank-RG-reports.md) and [choose between deliveries](01-Discovery-and-preparation/22-Choosing-between-Frank-RG-deliveries.md). Distinguish the newest original from the latest usable figure. [Read the actual workbook](02-Collection-and-decoding/07-Reading-a-Frank-RG-workbook.md), [check coverage of the requested observations](03-Interpretation-and-alignment/05-Selecting-Frank-RG-observations.md) and [compare balances, issuance, panels and shares](04-Integration-and-calculation/10-Comparing-retail-banking-amounts.md).
