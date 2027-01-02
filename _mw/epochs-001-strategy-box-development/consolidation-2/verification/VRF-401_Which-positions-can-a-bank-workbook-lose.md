@@ -1,0 +1,23 @@
+# Which positions can a bank workbook lose?
+
+**Work 18 — PASS on 3d7e77fbe7c3f5d5f02804aa85896ada30b3022b** for coverage/ENDO-106 under DEC-403–404,462. Same editor. Fresh read of six public model resources, separate parsing of the definition tables, assignment and ordering comparisons and a finite availability challenge. No product execution or assurance about a future issuer layout.
+
+## 1. Check what must be asked for
+
+For 01/23 reconstruct three monthly sets of 35, one set of four plus 23 and two quarterly sets of twelve. This gives 156 form-date pairs. Neither an unbounded 134 nor an 803 adjustment can close the set. Confirm the full 2023 interval at 1 January 2024, reject automatic use at 1 February 2024 and retain the interval at 1 December 2026 outside closed search. Select bank 007 with group 7 on 805. Adding bank 7 repeats a scoped key. Removing the bank list cannot authorize an override on another form.
+
+For 02/10 take four required pairs and independently set each unavailable, complete or invalid. Of 81 selections, under permitted isolation and partial terms 65 have at least one usable pair. Rejection on any invalid reduces this to fifteen, the nonempty complete subsets without damage. Full coverage admits only one in either case. Losing a deleted middle record leaves the active values but fails a required physical replay. Keep the receipt of one supplied issue apart from a two-issue selection.
+
+Check 03/08 by crossing four movements with three denominations. For the April example the three turnover windows have 31, 91 and 183 days. A change to a bank-specific flag changes the opening test. Keep IITG if independently qualified. In the later restricted treatment remove currency and turnover evidence even when zero is present. Swap the chapter A side 1 amount and the other chapter without changing the displayed sum. The answer must change.
+
+## 2. Verify the table bindings used in 04/15 and 04/16
+
+At this candidate re-read the six form model CSV resources named in SYN-221 §3. Every blob agrees there. Parse quoted fields against thirteen columns. Compare each formula in form order to the referenced BM-1 table with spaces and mathematical minus normalized only. Compare the 101 side separately. All 22 agree. Count 129, 39 and 4 signed uses with 90, 38 and 3 distinct keys for 101, 102 and 123 respectively. The 408 change from one to three affects the accounts subtotal, corporate funds and escrow in parallel. The two positive 24000 terms still overlap. A reported negative expense would change sign under its negative coefficient. Substituting blank for 000 defeats the total alone.
+
+Compare percentage lists to direct actual percentage codes in order, applying the two 805 aliases. Match thirteen and seven. Expand the RI-1 group directory into 86 code and parent pairs. Match every pair to the group total assignments in thousands of rubles. Follow all 52 non-root edges to their named root in at most two steps. Reducing to exact titles gives 74 identities. Neither the 34-root view nor those 74 titles can support a full 86-position answer. Test a missing VSEGO with otherwise valid adjustments and a missing optional field with a valid total. For 134 and 803 hold the subject, period, section and root as applicable. A magnitude ten and signed minus ten give the same adjustment against 28 only on their declared conventions. Reject magnitude ten declared signed and any magnitude reaching ten to the sixteenth.
+
+## 3. Compare publication and amount policy
+
+For 06/12 take three ordered dates, one selected bank and six possibilities independently on each day. Use unavailable publication, isolated reader failure, damage invalidating the form, processed without a selected model, model with a required numerical gap and complete model. Assume otherwise authorized rendering and a closed calendar. Of 216 combinations, 91 have damage and 27 more have no model. Of the 98 with a surviving model, 72 require partial publication. Of the 26 satisfying complete publication, eighteen have at least one day without a model, seven have models throughout with a numerical gap and only one has all amounts. This independently splits the 25 intermediate cases in SYN-222 §1. A later receipt for a matching filename cannot establish the selection, proof of contribution or right to disclose it.
+
+Checked 908 files, 8,260 links, 3,026 fragments and 251 procedures with 2,291 keys in 2,299 uses. Followed task entry, direct lookup and linked definitions without Science. Redirected BF, DP, AB, BM, RI and BW 01 to their final headings. Separately omitted 04,02,04,04,04,05 respectively. All twelve defects detected. Return to 04.
