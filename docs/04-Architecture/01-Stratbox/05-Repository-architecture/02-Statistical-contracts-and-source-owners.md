@@ -96,7 +96,7 @@ Compare quantity, time support, revision bridge, population and scale before per
 
 [Contract ARC-SBX-A01-000020#P03](../01-Library-boundaries/01-Analytical-requests-and-values.md#arc-sbx-a01-000020p03)
 
-**Detailed decisions (derived).** [LLD-SBX-A01-000020#R04](../../../05-LLD/01-Stratbox/02-Source-methods/01-LLD-SBX-A01-000020-Monthly-loan-disbursements.md#lld-sbx-a01-000020r04) · [LLD-SBX-A01-000100#R03](../../../05-LLD/01-Stratbox/02-Source-methods/03-LLD-SBX-A01-000100-Territory-and-perimeter.md#lld-sbx-a01-000100r03) · [LLD-SBX-A01-000130#R03](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/03-LLD-SBX-A01-000130-Operand-correspondence.md#lld-sbx-a01-000130r03) · [LLD-SBX-A01-000330#R03](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/11-LLD-SBX-A01-000330-Question-resolution.md#lld-sbx-a01-000330r03) · [LLD-SBX-A01-000650#R01](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/47-LLD-SBX-A01-000650-Dated-marks.md#lld-sbx-a01-000650r01) · [LLD-SBX-A01-000660#R01](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/49-LLD-SBX-A01-000660-Base-comparison.md#lld-sbx-a01-000660r01) · [LLD-SBX-A01-000780#R03](../../../05-LLD/01-Stratbox/02-Source-methods/13-LLD-SBX-A01-000780-Retail-positions.md#lld-sbx-a01-000780r03)
+**Detailed decisions (derived).** [LLD-SBX-A01-000020#R04](../../../05-LLD/01-Stratbox/02-Source-methods/01-LLD-SBX-A01-000020-Monthly-loan-disbursements.md#lld-sbx-a01-000020r04) · [LLD-SBX-A01-000100#R03](../../../05-LLD/01-Stratbox/02-Source-methods/03-LLD-SBX-A01-000100-Territory-and-perimeter.md#lld-sbx-a01-000100r03) · [LLD-SBX-A01-000130#R03](../../../05-LLD/01-Stratbox/04-Plan-and-value-lifetime/03-LLD-SBX-A01-000130-Operand-correspondence.md#lld-sbx-a01-000130r03) · [LLD-SBX-A01-000330#R03](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/11-LLD-SBX-A01-000330-Question-resolution.md#lld-sbx-a01-000330r03) · [LLD-SBX-A01-000650#R01](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/47-LLD-SBX-A01-000650-Dated-marks.md#lld-sbx-a01-000650r01) · [LLD-SBX-A01-000660#R01](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/49-LLD-SBX-A01-000660-Base-comparison.md#lld-sbx-a01-000660r01) · [LLD-SBX-A01-000780#R03](../../../05-LLD/01-Stratbox/02-Source-methods/13-LLD-SBX-A01-000780-Retail-positions.md#lld-sbx-a01-000780r03) · [LLD-SBX-A01-000790#R01](../../../05-LLD/01-Stratbox/02-Source-methods/15-LLD-SBX-A01-000790-Retail-comparison.md#lld-sbx-a01-000790r01)
 
 ### Quarter evaluator
 
@@ -182,7 +182,7 @@ The issue reader distinguishes encounters, competing reports and supported revis
 
 [Contract ARC-SBX-A01-000050#P01](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000050p01)
 
-**Detailed decisions (derived).** [LLD-SBX-A01-000750#R02](../../../05-LLD/01-Stratbox/02-Source-methods/07-LLD-SBX-A01-000750-Retail-supply.md#lld-sbx-a01-000750r02) · [LLD-SBX-A01-000760#R02](../../../05-LLD/01-Stratbox/02-Source-methods/09-LLD-SBX-A01-000760-Retail-election.md#lld-sbx-a01-000760r02) · [LLD-SBX-A01-000770#R02](../../../05-LLD/01-Stratbox/02-Source-methods/11-LLD-SBX-A01-000770-Retail-interpretation.md#lld-sbx-a01-000770r02) · [LLD-SBX-A01-000780#R02](../../../05-LLD/01-Stratbox/02-Source-methods/13-LLD-SBX-A01-000780-Retail-positions.md#lld-sbx-a01-000780r02)
+**Detailed decisions (derived).** [LLD-SBX-A01-000750#R02](../../../05-LLD/01-Stratbox/02-Source-methods/07-LLD-SBX-A01-000750-Retail-supply.md#lld-sbx-a01-000750r02) · [LLD-SBX-A01-000760#R02](../../../05-LLD/01-Stratbox/02-Source-methods/09-LLD-SBX-A01-000760-Retail-election.md#lld-sbx-a01-000760r02) · [LLD-SBX-A01-000770#R02](../../../05-LLD/01-Stratbox/02-Source-methods/11-LLD-SBX-A01-000770-Retail-interpretation.md#lld-sbx-a01-000770r02) · [LLD-SBX-A01-000780#R02](../../../05-LLD/01-Stratbox/02-Source-methods/13-LLD-SBX-A01-000780-Retail-positions.md#lld-sbx-a01-000780r02) · [LLD-SBX-A01-000790#R02](../../../05-LLD/01-Stratbox/02-Source-methods/15-LLD-SBX-A01-000790-Retail-comparison.md#lld-sbx-a01-000790r02) · [LLD-SBX-A01-000800#R01](../../../05-LLD/01-Stratbox/02-Source-methods/17-LLD-SBX-A01-000800-Retail-archive.md#lld-sbx-a01-000800r01) · [LLD-SBX-A01-000810#R01](../../../05-LLD/01-Stratbox/02-Source-methods/19-LLD-SBX-A01-000810-Retail-custody.md#lld-sbx-a01-000810r01)
 
 #### ARC-SBX-A01-000050#M02
 
@@ -192,7 +192,7 @@ The balance reader owns the dated population and its missing sides for both bank
 
 [Contract ARC-SBX-A01-000050#P02](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000050p02)
 
-**Detailed decisions (derived).** [LLD-SBX-A01-000780#R03](../../../05-LLD/01-Stratbox/02-Source-methods/13-LLD-SBX-A01-000780-Retail-positions.md#lld-sbx-a01-000780r03)
+**Detailed decisions (derived).** [LLD-SBX-A01-000780#R03](../../../05-LLD/01-Stratbox/02-Source-methods/13-LLD-SBX-A01-000780-Retail-positions.md#lld-sbx-a01-000780r03) · [LLD-SBX-A01-000790#R04](../../../05-LLD/01-Stratbox/02-Source-methods/15-LLD-SBX-A01-000790-Retail-comparison.md#lld-sbx-a01-000790r04)
 
 #### ARC-SBX-A01-000050#M03
 
@@ -201,6 +201,8 @@ The balance reader owns the dated population and its missing sides for both bank
 The archive owner specifies ordered original occurrences, member mapping, delivery evidence and gaps. The custody owner qualifies each proposed local change and its required recovery set, including threatened destinations. Preserve dependencies on prior delivery. Neither module mutates a supplied collection. Pass the approved conditions by value to the effect boundary and reconcile its answers by occurrence.
 
 [Contract ARC-SBX-A01-000050#P03](../02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000050p03)
+
+**Detailed decisions (derived).** [LLD-SBX-A01-000800#R02](../../../05-LLD/01-Stratbox/02-Source-methods/17-LLD-SBX-A01-000800-Retail-archive.md#lld-sbx-a01-000800r02) · [LLD-SBX-A01-000810#R02](../../../05-LLD/01-Stratbox/02-Source-methods/19-LLD-SBX-A01-000810-Retail-custody.md#lld-sbx-a01-000810r02)
 
 ### Banking statistics interpreter
 

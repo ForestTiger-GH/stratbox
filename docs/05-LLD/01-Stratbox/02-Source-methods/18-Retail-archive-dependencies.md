@@ -1,0 +1,30 @@
+# Original reports in a ZIP · Direct dependencies
+
+The [consuming decision](17-LLD-SBX-A01-000800-Retail-archive.md) owns these bindings in the proposed design. Require independent membership evidence and separate proof of restoration. Apply the stated condition to each row on the same edition. Hold the affected use if the condition cannot be established.
+
+## Contents
+
+1. Resolve the participants and constraints for this decision.
+
+## LLD-SBX-A01-000800
+
+| From | To | Relation | When |
+| --- | --- | --- | --- |
+| [LLD-SBX-A01-000800#I01](17-LLD-SBX-A01-000800-Retail-archive.md#lld-sbx-a01-000800i01) | [ARC-SBX-A01-000050#P03](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000050p03) | requires an independent original delivery roster | Every archive |
+| [LLD-SBX-A01-000800#R01](17-LLD-SBX-A01-000800-Retail-archive.md#lld-sbx-a01-000800r01) | [ARC-SBX-A01-000050#P01](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000050p01) | requires source identity and requested election | Supplied original |
+| [LLD-SBX-A01-000800#R01](17-LLD-SBX-A01-000800-Retail-archive.md#lld-sbx-a01-000800r01) | [LLD-SBX-A01-000760#R02](09-LLD-SBX-A01-000760-Retail-election.md#lld-sbx-a01-000760r02) | requires election on the requested window | Latest order |
+| [LLD-SBX-A01-000800#R01](17-LLD-SBX-A01-000800-Retail-archive.md#lld-sbx-a01-000800r01) | [LLD-SBX-A01-000750#R04](07-LLD-SBX-A01-000750-Retail-supply.md#lld-sbx-a01-000750r04) | requires identified original content and designation | Every original occurrence |
+| [LLD-SBX-A01-000800#R01](17-LLD-SBX-A01-000800-Retail-archive.md#lld-sbx-a01-000800r01) | [LLD-SBX-A01-000510#R03](../07-Delivery-and-reader-evidence/19-LLD-SBX-A01-000510-Members-and-companions.md#lld-sbx-a01-000510r03) | requires a safe distinct mapping for the recipient | Proposed names |
+| [LLD-SBX-A01-000800#R02](17-LLD-SBX-A01-000800-Retail-archive.md#lld-sbx-a01-000800r02) | [LLD-SBX-A01-000260#R02](../04-Plan-and-value-lifetime/21-LLD-SBX-A01-000260-Execution-capacity.md#lld-sbx-a01-000260r02) | requires capacity for the entire applicable charge | Planning and assembly |
+| [LLD-SBX-A01-000800#R02](17-LLD-SBX-A01-000800-Retail-archive.md#lld-sbx-a01-000800r02) | [ARC-SBX-A01-000050#P03](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000050p03) | requires the permitted roster and explicit gaps | Reduced membership |
+| [LLD-SBX-A01-000800#R03](17-LLD-SBX-A01-000800-Retail-archive.md#lld-sbx-a01-000800r03) | [LLD-SBX-A01-000510#R02](../07-Delivery-and-reader-evidence/19-LLD-SBX-A01-000510-Members-and-companions.md#lld-sbx-a01-000510r02) | requires every actual occurrence on the frozen edition | Member traversal |
+| [LLD-SBX-A01-000800#R03](17-LLD-SBX-A01-000800-Retail-archive.md#lld-sbx-a01-000800r03) | [ARC-SBX-A01-000250#P03](../../../04-Architecture/01-Stratbox/04-SDK-and-extension-ports/01-Library-callers-and-adapters.md#arc-sbx-a01-000250p03) | requires independent evidence of full correspondence | Finished and received archives |
+| [LLD-SBX-A01-000800#R04](17-LLD-SBX-A01-000800-Retail-archive.md#lld-sbx-a01-000800r04) | [ARC-SBX-A01-000220#P03](../../../04-Architecture/01-Stratbox/03-Execution-and-data-services/03-Editions-and-reader-products.md#arc-sbx-a01-000220p03) | requires an attributable disposition by consequence | Outgoing archive or external report |
+| [LLD-SBX-A01-000800#R04](17-LLD-SBX-A01-000800-Retail-archive.md#lld-sbx-a01-000800r04) | [LLD-SBX-A01-000510#R05](../07-Delivery-and-reader-evidence/19-LLD-SBX-A01-000510-Members-and-companions.md#lld-sbx-a01-000510r05) | requires the protected predecessor and effective placement terms | Actual placement |
+| [LLD-SBX-A01-000800#R04](17-LLD-SBX-A01-000800-Retail-archive.md#lld-sbx-a01-000800r04) | [LLD-SBX-A01-000290#R02](../06-Edition-commit-and-recovery/07-LLD-SBX-A01-000290-Repeating-an-uncertain-change.md#lld-sbx-a01-000290r02) | requires the qualified attempt and prior evidence | Transfer or replacement |
+| [LLD-SBX-A01-000800#R04](17-LLD-SBX-A01-000800-Retail-archive.md#lld-sbx-a01-000800r04) | [LLD-SBX-A01-000460#R02](../06-Edition-commit-and-recovery/13-LLD-SBX-A01-000460-Release-receipts.md#lld-sbx-a01-000460r02) | requires the promised event for each required output | Delivery claim |
+| [LLD-SBX-A01-000800#R04](17-LLD-SBX-A01-000800-Retail-archive.md#lld-sbx-a01-000800r04) | [LLD-SBX-A01-000290#R03](../06-Edition-commit-and-recovery/07-LLD-SBX-A01-000290-Repeating-an-uncertain-change.md#lld-sbx-a01-000290r03) | requires inspection of the original decision | Unanswered attempt |
+| [LLD-SBX-A01-000800#R04](17-LLD-SBX-A01-000800-Retail-archive.md#lld-sbx-a01-000800r04) | [LLD-SBX-A01-000290#R04](../06-Edition-commit-and-recovery/07-LLD-SBX-A01-000290-Repeating-an-uncertain-change.md#lld-sbx-a01-000290r04) | requires safe outstanding effect terms | Repeat considered |
+| [LLD-SBX-A01-000800#R05](17-LLD-SBX-A01-000800-Retail-archive.md#lld-sbx-a01-000800r05) | [ARC-SBX-A01-000250#P03](../../../04-Architecture/01-Stratbox/04-SDK-and-extension-ports/01-Library-callers-and-adapters.md#arc-sbx-a01-000250p03) | requires independently retrievable exact bodies and their associations | Recovery assertion |
+| [LLD-SBX-A01-000800#V01](17-LLD-SBX-A01-000800-Retail-archive.md#lld-sbx-a01-000800v01) | [ARC-SBX-A01-000250#P03](../../../04-Architecture/01-Stratbox/04-SDK-and-extension-ports/01-Library-callers-and-adapters.md#arc-sbx-a01-000250p03) | verifies an equal-length substitution despite unchanged names | Corrected edition |
+| [LLD-SBX-A01-000800#V02](17-LLD-SBX-A01-000800-Retail-archive.md#lld-sbx-a01-000800v02) | [ARC-SBX-A01-000050#P03](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000050p03) | verifies whether the correspondence is uniquely recoverable | Shared content |

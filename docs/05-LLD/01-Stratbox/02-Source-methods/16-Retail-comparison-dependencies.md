@@ -1,0 +1,32 @@
+# Retail amounts, periods and populations · Direct dependencies
+
+The [consuming decision](15-LLD-SBX-A01-000790-Retail-comparison.md) owns these bindings in the proposed design. Preserve precision, source intervals, overlaps and revision conditions. Apply the stated condition to each row on the same edition. Hold the affected use if the condition cannot be established.
+
+## Contents
+
+1. Resolve the participants and constraints for this decision.
+
+## LLD-SBX-A01-000790
+
+| From | To | Relation | When |
+| --- | --- | --- | --- |
+| [LLD-SBX-A01-000790#I01](15-LLD-SBX-A01-000790-Retail-comparison.md#lld-sbx-a01-000790i01) | [ARC-SBX-A01-000050#P02](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000050p02) | requires the supplied measurement basis and membership | Every retail comparison |
+| [LLD-SBX-A01-000790#R01](15-LLD-SBX-A01-000790-Retail-comparison.md#lld-sbx-a01-000790r01) | [LLD-SBX-A01-000780#R03](13-LLD-SBX-A01-000780-Retail-positions.md#lld-sbx-a01-000780r03) | requires the matching roles and both observations | Paired change |
+| [LLD-SBX-A01-000790#R01](15-LLD-SBX-A01-000790-Retail-comparison.md#lld-sbx-a01-000790r01) | [ARC-SBX-A01-000020#P03](../../../04-Architecture/01-Stratbox/01-Library-boundaries/01-Analytical-requests-and-values.md#arc-sbx-a01-000020p03) | requires one qualified valuation and exact conversion | Amount comparison |
+| [LLD-SBX-A01-000790#R01](15-LLD-SBX-A01-000790-Retail-comparison.md#lld-sbx-a01-000790r01) | [ARC-SBX-A01-000110#P01](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000110p01) | requires a signed difference with explicit precision | Balance change |
+| [LLD-SBX-A01-000790#R02](15-LLD-SBX-A01-000790-Retail-comparison.md#lld-sbx-a01-000790r02) | [ARC-SBX-A01-000050#P01](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000050p01) | requires the attributed original and actual period convention | Reading a flow |
+| [LLD-SBX-A01-000790#R02](15-LLD-SBX-A01-000790-Retail-comparison.md#lld-sbx-a01-000790r02) | [LLD-SBX-A01-000770#R04](11-LLD-SBX-A01-000770-Retail-interpretation.md#lld-sbx-a01-000770r04) | requires the selected amount and its interpretation | Supplied flow |
+| [LLD-SBX-A01-000790#R02](15-LLD-SBX-A01-000790-Retail-comparison.md#lld-sbx-a01-000790r02) | [LLD-SBX-A01-000010#R02](../03-Period-and-unit-rules/01-LLD-SBX-A01-000010-Quarterly-increment.md#lld-sbx-a01-000010r02) | requires both qualified cumulative positions or a valid reset | Quarterly increment |
+| [LLD-SBX-A01-000790#R02](15-LLD-SBX-A01-000790-Retail-comparison.md#lld-sbx-a01-000790r02) | [LLD-SBX-A01-000010#R05](../03-Period-and-unit-rules/01-LLD-SBX-A01-000010-Quarterly-increment.md#lld-sbx-a01-000010r05) | requires the complete qualified return | Direct cumulative evaluation |
+| [LLD-SBX-A01-000790#R02](15-LLD-SBX-A01-000790-Retail-comparison.md#lld-sbx-a01-000790r02) | [LLD-SBX-A01-000020#R01](01-LLD-SBX-A01-000020-Monthly-loan-disbursements.md#lld-sbx-a01-000020r01) | requires a complete ordered month set | Monthly construction |
+| [LLD-SBX-A01-000790#R02](15-LLD-SBX-A01-000790-Retail-comparison.md#lld-sbx-a01-000790r02) | [LLD-SBX-A01-000020#R06](01-LLD-SBX-A01-000020-Monthly-loan-disbursements.md#lld-sbx-a01-000020r06) | requires all monthly dispositions and supported total | Aggregated issuance |
+| [LLD-SBX-A01-000790#R03](15-LLD-SBX-A01-000790-Retail-comparison.md#lld-sbx-a01-000790r03) | [ARC-SBX-A01-000110#P01](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000110p01) | requires exact interval support and stated bounds | Other flow calculation |
+| [LLD-SBX-A01-000790#R04](15-LLD-SBX-A01-000790-Retail-comparison.md#lld-sbx-a01-000790r04) | [LLD-SBX-A01-000100#R02](03-LLD-SBX-A01-000100-Territory-and-perimeter.md#lld-sbx-a01-000100r02) | requires dated geographic correspondence | Regional comparison |
+| [LLD-SBX-A01-000790#R04](15-LLD-SBX-A01-000790-Retail-comparison.md#lld-sbx-a01-000790r04) | [LLD-SBX-A01-000100#R03](03-LLD-SBX-A01-000100-Territory-and-perimeter.md#lld-sbx-a01-000100r03) | requires evidence of disjoint coverage | Territorial total |
+| [LLD-SBX-A01-000790#R04](15-LLD-SBX-A01-000790-Retail-comparison.md#lld-sbx-a01-000790r04) | [ARC-SBX-A01-000110#P03](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000110p03) | requires qualified numerator, denominator and inclusion | Share or contribution |
+| [LLD-SBX-A01-000790#R04](15-LLD-SBX-A01-000790-Retail-comparison.md#lld-sbx-a01-000790r04) | [ARC-SBX-A01-000050#P02](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000050p02) | requires separate actual and continuing membership | Changing panel |
+| [LLD-SBX-A01-000790#R05](15-LLD-SBX-A01-000790-Retail-comparison.md#lld-sbx-a01-000790r05) | [LLD-SBX-A01-000030#R01](../05-Selective-recomputation/01-LLD-SBX-A01-000030-Quarter-revision-attribution.md#lld-sbx-a01-000030r01) | requires the two complete selections | Quarter revision |
+| [LLD-SBX-A01-000790#R05](15-LLD-SBX-A01-000790-Retail-comparison.md#lld-sbx-a01-000790r05) | [LLD-SBX-A01-000060#R02](../05-Selective-recomputation/05-LLD-SBX-A01-000060-Correction-impact.md#lld-sbx-a01-000060r02) | requires reassessment of the dependent uses | Revised source |
+| [LLD-SBX-A01-000790#V01](15-LLD-SBX-A01-000790-Retail-comparison.md#lld-sbx-a01-000790v01) | [ARC-SBX-A01-000020#P03](../../../04-Architecture/01-Stratbox/01-Library-boundaries/01-Analytical-requests-and-values.md#arc-sbx-a01-000020p03) | verifies whether the sign survives reporting uncertainty | Mixed monetary scales |
+| [LLD-SBX-A01-000790#V02](15-LLD-SBX-A01-000790-Retail-comparison.md#lld-sbx-a01-000790v02) | [ARC-SBX-A01-000110#P01](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000110p01) | verifies bounds without an invented daily split | Boundary week |
+| [LLD-SBX-A01-000790#V03](15-LLD-SBX-A01-000790-Retail-comparison.md#lld-sbx-a01-000790v03) | [ARC-SBX-A01-000050#P02](../../../04-Architecture/01-Stratbox/02-Domain-and-action-owners/01-Source-interpretation-and-coverage.md#arc-sbx-a01-000050p02) | verifies opposite changes on different populations | Panel entry |

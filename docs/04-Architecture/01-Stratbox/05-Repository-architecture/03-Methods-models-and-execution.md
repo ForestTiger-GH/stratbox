@@ -68,7 +68,7 @@ Choose an interval, growth, rolling, rate or index operation under explicit oper
 
 [Contract ARC-SBX-A01-000110#P01](../02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000110p01)
 
-**Detailed decisions (derived).** [LLD-SBX-A01-000470#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/11-LLD-SBX-A01-000470-Quoting-a-release.md#lld-sbx-a01-000470r02) · [LLD-SBX-A01-000560#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/29-LLD-SBX-A01-000560-Common-period-treatment.md#lld-sbx-a01-000560r02) · [LLD-SBX-A01-000660#R03](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/49-LLD-SBX-A01-000660-Base-comparison.md#lld-sbx-a01-000660r03)
+**Detailed decisions (derived).** [LLD-SBX-A01-000470#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/11-LLD-SBX-A01-000470-Quoting-a-release.md#lld-sbx-a01-000470r02) · [LLD-SBX-A01-000560#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/29-LLD-SBX-A01-000560-Common-period-treatment.md#lld-sbx-a01-000560r02) · [LLD-SBX-A01-000660#R03](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/49-LLD-SBX-A01-000660-Base-comparison.md#lld-sbx-a01-000660r03) · [LLD-SBX-A01-000790#R03](../../../05-LLD/01-Stratbox/02-Source-methods/15-LLD-SBX-A01-000790-Retail-comparison.md#lld-sbx-a01-000790r03)
 
 #### ARC-SBX-A01-000110#M02
 
@@ -85,6 +85,8 @@ Freeze required membership, exposures and history before selecting rows. Preserv
 Reconcile levels, weights, shares and the chosen decomposition. Return the unexplained residual independently of rounding.
 
 [Contract ARC-SBX-A01-000110#P03](../02-Domain-and-action-owners/03-Economic-calculations-and-explanations.md#arc-sbx-a01-000110p03)
+
+**Detailed decisions (derived).** [LLD-SBX-A01-000790#R04](../../../05-LLD/01-Stratbox/02-Source-methods/15-LLD-SBX-A01-000790-Retail-comparison.md#lld-sbx-a01-000790r04)
 
 #### ARC-SBX-A01-000110#M04
 

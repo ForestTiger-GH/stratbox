@@ -244,7 +244,7 @@ Test the exact act, object, purpose, audience and acting chain against the curre
 
 [Contract ARC-SBX-A01-000410#P02](../04-Web-and-session-ports/01-Sessions-and-permitted-views.md#arc-sbx-a01-000410p02)
 
-**Detailed decisions (derived).** [LLD-SBX-A01-000380#R04](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/19-LLD-SBX-A01-000380-Methodology-edition.md#lld-sbx-a01-000380r04) · [LLD-SBX-A01-000740#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/65-LLD-SBX-A01-000740-Service-at-invocation.md#lld-sbx-a01-000740r02)
+**Detailed decisions (derived).** [LLD-SBX-A01-000380#R04](../../../05-LLD/01-Stratbox/01-Issue-and-revision-selection/19-LLD-SBX-A01-000380-Methodology-edition.md#lld-sbx-a01-000380r04) · [LLD-SBX-A01-000740#R02](../../../05-LLD/01-Stratbox/07-Delivery-and-reader-evidence/65-LLD-SBX-A01-000740-Service-at-invocation.md#lld-sbx-a01-000740r02) · [LLD-SBX-A01-000810#R03](../../../05-LLD/01-Stratbox/02-Source-methods/19-LLD-SBX-A01-000810-Retail-custody.md#lld-sbx-a01-000810r03)
 
 #### ARC-SBX-A01-000410#M03
 

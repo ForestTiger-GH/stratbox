@@ -94,6 +94,8 @@ Resolve source condition, destination and retained copy. Require attributable pl
 
 [Contract ARC-SBX-A01-000540#P02](../01-Provider-and-consumer-ports/01-Service-capabilities-and-commitments.md#arc-sbx-a01-000540p02)
 
+**Detailed decisions (derived).** [LLD-SBX-A01-000810#R03](../../../05-LLD/01-Stratbox/02-Source-methods/19-LLD-SBX-A01-000810-Retail-custody.md#lld-sbx-a01-000810r03)
+
 #### ARC-SBX-A01-000540#M03
 
 **Lend a reader.** `material/reader.py`

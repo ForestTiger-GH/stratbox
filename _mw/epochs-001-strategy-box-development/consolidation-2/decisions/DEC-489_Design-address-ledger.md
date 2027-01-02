@@ -150,6 +150,9 @@ Space SBX, series A01. Individual allocations below are issued with the correspo
 | LLD-SBX-A01-000760 | Election among supplied issues | Issued | I01, R01, R02, R03, R04, V01, V02 | [09-LLD-SBX-A01-000760-Retail-election.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/09-LLD-SBX-A01-000760-Retail-election.md) |
 | LLD-SBX-A01-000770 | Evidence behind a retail workbook reading | Issued | I01, R01, R02, R03, R04, V01, V02 | [11-LLD-SBX-A01-000770-Retail-interpretation.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/11-LLD-SBX-A01-000770-Retail-interpretation.md) |
 | LLD-SBX-A01-000780 | Required retail positions and usable pairs | Issued | I01, R01, R02, R03, R04, V01, V02 | [13-LLD-SBX-A01-000780-Retail-positions.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/13-LLD-SBX-A01-000780-Retail-positions.md) |
+| LLD-SBX-A01-000790 | Retail amounts, periods and populations | Issued | I01, R01, R02, R03, R04, R05, V01, V02, V03 | [15-LLD-SBX-A01-000790-Retail-comparison.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/15-LLD-SBX-A01-000790-Retail-comparison.md) |
+| LLD-SBX-A01-000800 | Original reports in a ZIP | Issued | I01, R01, R02, R03, R04, R05, V01, V02 | [17-LLD-SBX-A01-000800-Retail-archive.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/17-LLD-SBX-A01-000800-Retail-archive.md) |
+| LLD-SBX-A01-000810 | Controlled changes to supplied originals | Issued | I01, R01, R02, R03, R04, R05, V01, V02 | [19-LLD-SBX-A01-000810-Retail-custody.md](../../../../docs/05-LLD/01-Stratbox/02-Source-methods/19-LLD-SBX-A01-000810-Retail-custody.md) |
 
 ## 3. Retirement and succession
 
