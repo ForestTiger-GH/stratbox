@@ -28,6 +28,12 @@
 
 [Compare authors despite missing cases](02-Calculation-and-revision/13-Ranking-forecasters-with-missing-cases.md). Before using the result for a new decision [reconstruct the errors available at each origin](02-Calculation-and-revision/14-Recovering-the-use-of-earlier-errors.md) and [select an answer by the deadline](02-Calculation-and-revision/15-Selecting-a-forecast-by-a-deadline.md).
 
+### Preparing a review
+
+[Open a review](03-Discussion-and-approval/01-Opening-a-forecast-review.md), [identify the actual participants](03-Discussion-and-approval/02-Assigning-positions-to-contacts.md) and [fix the question and submitted version](03-Discussion-and-approval/03-Fixing-the-question-and-the-reviewed-copy.md). [Check the approved presentation](03-Discussion-and-approval/04-Checking-the-presentation-approved-for-use.md) against the copy at hand.
+
+[Follow an objection through discussion](03-Discussion-and-approval/05-Resolving-a-question-in-discussion.md), [distinguish assisted wording from an adopted opinion](03-Discussion-and-approval/06-Using-assisted-drafts-in-a-review.md) or [continue when a factual source is unavailable](03-Discussion-and-approval/07-Reviewing-a-forecast-without-current-actuals.md).
+
 ### Exchanging selected forecasts
 
 [Offer an authorized selection to Universe](04-Handoff-and-reopening/01-Offering-a-forecast-to-Universe.md). [Reconcile acceptance, a lost reply or withdrawal](04-Handoff-and-reopening/02-Accepting-and-withdrawing-a-selection.md). [Compare a forecast with observations](02-Calculation-and-revision/16-Matching-observations-to-forecast-issues.md) under explicit selection rules.
