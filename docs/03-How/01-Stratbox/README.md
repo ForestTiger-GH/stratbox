@@ -166,6 +166,10 @@ If a notebook subtraction differs from the calculated flow, [check the working p
 
 [Calculate quarterly and annual disbursements from months](04-Integration-and-calculation/12-Building-quarterly-and-annual-loan-disbursements.md), [check overdue shares and currency components](04-Integration-and-calculation/13-Checking-overdue-shares-and-currency-components.md) or [calculate agribusiness and forestry totals](04-Integration-and-calculation/14-Calculating-agribusiness-and-forestry-aggregates.md). Check the unrounded figures and the required controls for the promised breakdown.
 
+[Choose forms, dates, banks and groups](01-Discovery-and-preparation/23-Selecting-reporting-forms-banks-and-groups.md), [convert and reopen DBF issues](02-Collection-and-decoding/10-Converting-and-reopening-DBF-issues.md) and [determine the form 101 reporting window](03-Interpretation-and-alignment/08-Reading-account-windows-on-form-101.md). Use the bank’s own period and disclosure conditions.
+
+[Evaluate the statement formulas](04-Integration-and-calculation/15-Evaluating-bank-statement-formulas.md) or [read direct indicators and signed adjustments](04-Integration-and-calculation/16-Reading-direct-indicators-and-signed-adjustments.md). [Prepare and check a workbook](06-Edition-and-delivery/12-Producing-and-checking-a-bank-form-workbook.md) against its requested publications, subjects and numerical positions.
+
 ### Use a supplied Frank RG report
 
 [Identify the family and issue](02-Collection-and-decoding/06-Identifying-supplied-Frank-RG-reports.md) and [choose between deliveries](01-Discovery-and-preparation/22-Choosing-between-Frank-RG-deliveries.md). Distinguish the newest original from the latest usable figure. [Read the actual workbook](02-Collection-and-decoding/07-Reading-a-Frank-RG-workbook.md), [check coverage of the requested observations](03-Interpretation-and-alignment/05-Selecting-Frank-RG-observations.md) and [compare balances, issuance, panels and shares](04-Integration-and-calculation/10-Comparing-retail-banking-amounts.md).
